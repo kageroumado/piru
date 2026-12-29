@@ -151,11 +151,9 @@ enum QuickLogManager {
     /// straight back on the next open. Logging the substance again clears its
     /// entry (see ``apply(_:fixedOrder:all:context:)``), so the suppression is a
     /// statement about the list, not a ban.
-    static let suppressedRecentsDefaultsKey = "quickLogSuppressedRecents"
-
     static var suppressedRecents: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: suppressedRecentsDefaultsKey) ?? []) }
-        set { UserDefaults.standard.set(Array(newValue), forKey: suppressedRecentsDefaultsKey) }
+        get { Set(Defaults[.quickLogSuppressedRecents]) }
+        set { Defaults[.quickLogSuppressedRecents] = Array(newValue) }
     }
 
     /// Remove a whole substance from the quick-log list — every chip, every

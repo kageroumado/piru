@@ -17,14 +17,14 @@ import SwiftData
 ///
 /// Same safety protocol as ``PSIDBackfillMigration``:
 /// 1. **Backup first** — snapshot the SQLite store once, lazily, right before the
-///    first `DoseEntry` mutation (health data), guarded by ``snapshotDoneKey``.
+///    first `DoseEntry` mutation (health data), guarded by `DefaultsKey.esterIdentityBackfillSnapshotTaken`.
 /// 2. **Exact resolution only** — a row is a candidate iff its stored name resolves
 ///    to a known ester alias (via ``SubstanceStore/saltForm(forNameOrAlias:)``); a
 ///    plain "Estradiol" or a typo is never touched.
 /// 3. **Idempotent, data-driven** — the gate is `saltForm == nil`, so once a row is
 ///    reclassified it is skipped, and a re-run (or a restore) finds only true
 ///    candidates. No decoupled "completed" flag.
-/// 4. **Kill-switch** (``disabledKey``) skips the run entirely.
+/// 4. **Kill-switch** (`DefaultsKey.esterIdentityBackfillDisabled`) skips the run entirely.
 ///
 /// Unlike the other backfills this **rewrites** the `substance` string (from the
 /// ester name to the canonical parent), which is why `DoseEntry` gets the store
@@ -32,16 +32,10 @@ import SwiftData
 /// favorites, daily items) are rebuildable, so they are rewritten without one.
 @MainActor
 enum EsterIdentityBackfillMigration {
-    /// Field kill-switch: when `true`, the backfill is skipped entirely.
-    static let disabledKey = "ester.identityBackfill.v1.disabled"
-    /// Set once the pre-migration store snapshot has been taken, so we snapshot at
-    /// most once per install.
-    static let snapshotDoneKey = "ester.identityBackfill.v1.snapshotTaken"
-
     /// Run unless disabled. Cheap and safe every launch — a store with no
     /// ester-named rows finds nothing pending and returns after a few counts.
     static func runIfNeeded(container: ModelContainer, defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: disabledKey) else {
+        guard !defaults[.esterIdentityBackfillDisabled] else {
             Logger.esterIdentityBackfill.notice("Ester identity backfill skipped (kill-switch set); will re-evaluate next launch.")
             return
         }
@@ -51,7 +45,7 @@ enum EsterIdentityBackfillMigration {
     /// The migration body. `snapshotsStore` is disabled by tests (in-memory store,
     /// no file to snapshot); production always snapshots before the first dose write.
     static func run(context: ModelContext, defaults: UserDefaults = .standard, snapshotsStore: Bool = true) {
-        var snapshotted = defaults.bool(forKey: snapshotDoneKey)
+        var snapshotted = defaults[.esterIdentityBackfillSnapshotTaken]
         var resolved = 0
 
         // Dose history first — the only rows worth a snapshot. The snapshot fires
@@ -62,7 +56,7 @@ enum EsterIdentityBackfillMigration {
             if snapshotsStore, !snapshotted {
                 try? context.save() // flush pending writes into the files first
                 StoreRecovery.snapshotStore(reason: "preester")
-                defaults.set(true, forKey: snapshotDoneKey)
+                defaults[.esterIdentityBackfillSnapshotTaken] = true
                 snapshotted = true
             }
             entry.saltForm = rewrite.ester

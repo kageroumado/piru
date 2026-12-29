@@ -12,10 +12,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
         rawValue
     }
 
-    var defaultsKey: String {
-        "contextualTip.dismissed.\(rawValue)"
-    }
-
     var icon: String {
         switch self {
         case .combinationProducts: "pills.circle"
@@ -132,7 +128,6 @@ nonisolated enum ContextualTipRules {
 @MainActor
 final class ContextualTipStore {
     static let shared = ContextualTipStore()
-    static let visitedToleranceKey = "contextualTip.visitedTolerance"
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let honorsScreenshotSuppression: Bool
@@ -144,15 +139,15 @@ final class ContextualTipStore {
         self.defaults = defaults
         self.honorsScreenshotSuppression = honorsScreenshotSuppression
         var loaded: Set<ContextualTipKind> = []
-        for kind in ContextualTipKind.allCases where defaults.bool(forKey: kind.defaultsKey) {
+        for kind in ContextualTipKind.allCases where defaults[.contextualTipDismissed(kind.rawValue)] {
             loaded.insert(kind)
         }
         dismissed = loaded
-        hasVisitedTolerance = defaults.bool(forKey: Self.visitedToleranceKey)
+        hasVisitedTolerance = defaults[.contextualTipVisitedTolerance]
     }
 
     var isOnboardingComplete: Bool {
-        defaults.bool(forKey: OnboardingState.completedKey)
+        defaults[.hasCompletedOnboarding]
     }
 
     private var isSuppressedForScreenshots: Bool {
@@ -166,20 +161,20 @@ final class ContextualTipStore {
 
     func dismiss(_ kind: ContextualTipKind) {
         guard dismissed.insert(kind).inserted else { return }
-        defaults.set(true, forKey: kind.defaultsKey)
+        defaults[.contextualTipDismissed(kind.rawValue)] = true
     }
 
     func markToleranceVisited() {
         hasVisitedTolerance = true
-        defaults.set(true, forKey: Self.visitedToleranceKey)
+        defaults[.contextualTipVisitedTolerance] = true
         dismiss(.toleranceRecovery)
     }
 
     func resetAll() {
         for kind in ContextualTipKind.allCases {
-            defaults.removeObject(forKey: kind.defaultsKey)
+            defaults.remove(.contextualTipDismissed(kind.rawValue))
         }
-        defaults.removeObject(forKey: Self.visitedToleranceKey)
+        defaults.remove(.contextualTipVisitedTolerance)
         dismissed = []
         hasVisitedTolerance = false
     }

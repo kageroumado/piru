@@ -25,10 +25,6 @@ nonisolated enum MedAlarmAuthorizationStatus: Equatable, Sendable {
 /// macOS and Android); non-iOS platforms use the no-op stubs at the bottom of this file.
 @MainActor
 enum MedAlarmManager {
-    /// Local-only UserDefaults key holding tracked alarm UUID strings per profile so
-    /// removed, edited, or paused meds cancel cleanly.
-    nonisolated static let scheduledIDsKey = "medAlarmScheduledIDs"
-
     /// Conservative ceiling under iOS's per-app AlarmKit limit.
     nonisolated static let maxScheduledAlarms = 24
 
@@ -428,17 +424,15 @@ enum MedAlarmManager {
     // MARK: - Tracked ID storage
 
     static func trackedIDs(for profileID: UUID, defaults: UserDefaults = .standard) -> Set<UUID> {
-        let key = ProfileScope.key(scheduledIDsKey, for: profileID)
-        let raw = defaults.stringArray(forKey: key) ?? []
-        return Set(raw.compactMap(UUID.init(uuidString:)))
+        Set(defaults[.medAlarmScheduledIDs.forProfile(profileID)].compactMap(UUID.init(uuidString:)))
     }
 
     static func saveTrackedIDs(_ ids: Set<UUID>, for profileID: UUID, defaults: UserDefaults = .standard) {
-        let key = ProfileScope.key(scheduledIDsKey, for: profileID)
+        let key: DefaultsKey<[String]> = .medAlarmScheduledIDs.forProfile(profileID)
         if ids.isEmpty {
-            defaults.removeObject(forKey: key)
+            defaults.remove(key)
         } else {
-            defaults.set(ids.map(\.uuidString).sorted(), forKey: key)
+            defaults[key] = ids.map(\.uuidString).sorted()
         }
     }
 

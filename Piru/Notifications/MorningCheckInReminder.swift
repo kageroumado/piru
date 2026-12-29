@@ -8,7 +8,6 @@ import UserNotifications
 /// Scheduled medications never trigger or consume this reminder, and the
 /// notification copy never names any substance or amount.
 enum MorningCheckInReminder {
-    nonisolated static let handledKey = "morningCheckInReminderHandled"
     nonisolated static let categoryID = "morningCheckIn"
     private nonisolated static let hour = 9
 
@@ -86,8 +85,8 @@ enum MorningCheckInReminder {
     ) -> Task<Bool, Never>? {
         #if !os(Android) && !SKIP
             guard !entries.isEmpty, DoseLogService.takesBookkeeping(ProfileScope.currentID) else { return nil }
-            let storageKey = ProfileScope.key(handledKey)
-            guard !defaults.bool(forKey: storageKey) else { return nil }
+            let handled: DefaultsKey<Bool> = .morningCheckInReminderHandled.perProfile
+            guard !defaults[handled] else { return nil }
 
             let scheduledMeds = ((try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []).filter { !$0.isAsNeeded }
             let products = CustomSubstanceStore.shared.productMeds
@@ -100,16 +99,15 @@ enum MorningCheckInReminder {
                 !loggedIDs.contains(entry.id) && isUnscheduled(entry, scheduledMeds: scheduledMeds, products: products)
             }
             if hasPriorUnscheduled {
-                defaults.set(true, forKey: storageKey)
+                defaults[handled] = true
                 return nil
             }
 
             let today = calendar.journalDay(for: now)
             guard unscheduled.contains(where: { $0.journalDay(in: calendar) == today }) else { return nil }
 
-            defaults.set(true, forKey: storageKey)
-            let masterEnabled = defaults.object(forKey: "notificationMasterEnabled") as? Bool ?? true
-            guard masterEnabled else { return nil }
+            defaults[handled] = true
+            guard defaults[.notificationMasterEnabled] else { return nil }
 
             let generation = JournalResetGeneration.current()
             let request = makeRequest(after: now, calendar: calendar)
@@ -134,6 +132,6 @@ enum MorningCheckInReminder {
 
     /// Clears the one-shot latch for the active profile after Delete Everything.
     static func reset(defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: ProfileScope.key(handledKey))
+        defaults.remove(.morningCheckInReminderHandled.perProfile)
     }
 }

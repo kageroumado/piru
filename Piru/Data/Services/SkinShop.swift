@@ -81,7 +81,7 @@ final class SkinShop {
     func setOwned(_ productIDs: Set<String>) {
         guard productIDs != owned else { return }
         owned = productIDs
-        defaults.set(productIDs.sorted(), forKey: SkinDefaults.ownedProductsKey)
+        defaults[.skinOwnedProducts] = productIDs.sorted()
         skins.ownershipChanged()
         WidgetCenter.shared.reloadAllTimelines()
     }

@@ -8,7 +8,7 @@ import SwiftData
 /// under the current token found everything it looks for already handled,
 /// so the full-log fetch it would open with is skipped. Every pass keeps its
 /// own idempotent body, so a stale or missing token only costs the scan.
-/// Each profile's store keeps its own tokens (``ProfileScope/key(_:)``).
+/// Each profile's store keeps its own tokens (`DefaultsKey.launchPassToken(_:)`, per profile).
 ///
 /// The same gate serves a foreground re-activation: the token is read fresh
 /// each time (one `COUNT` query), so a dose logged from the widget while the
@@ -23,11 +23,11 @@ enum LaunchPassGate {
     /// Run `pass` unless it already ran under this launch's token, and record
     /// the token once it has.
     static func run(_ name: String, container: ModelContainer, defaults: UserDefaults = .standard, pass: () -> Void) {
-        let key = ProfileScope.key("launchPass.\(name).token")
+        let key: DefaultsKey<String?> = .launchPassToken(name).perProfile
         let token = token(container: container)
-        guard defaults.string(forKey: key) != token else { return }
+        guard defaults[key] != token else { return }
         pass()
-        defaults.set(token, forKey: key)
+        defaults[key] = token
     }
 
     /// ``run(_:container:defaults:pass:)`` for a pass that does its work on
@@ -35,10 +35,10 @@ enum LaunchPassGate {
     static func runAsync(
         _ name: String, container: ModelContainer, defaults: UserDefaults = .standard, pass: () async -> Void,
     ) async {
-        let key = ProfileScope.key("launchPass.\(name).token")
+        let key: DefaultsKey<String?> = .launchPassToken(name).perProfile
         let token = token(container: container)
-        guard defaults.string(forKey: key) != token else { return }
+        guard defaults[key] != token else { return }
         await pass()
-        defaults.set(token, forKey: key)
+        defaults[key] = token
     }
 }

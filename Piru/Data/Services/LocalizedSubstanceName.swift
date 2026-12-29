@@ -56,7 +56,7 @@ nonisolated enum LocalizedSubstanceName {
     /// (`UserDefaults` is thread-safe) so flipping the setting takes effect on
     /// the next render without a relaunch.
     static var usesEnglishNames: Bool {
-        UserDefaults.standard.bool(forKey: englishNamesKey)
+        Defaults[.substanceNamesInEnglish]
     }
 
     /// Whether the app runs in a language that has localized names at all —

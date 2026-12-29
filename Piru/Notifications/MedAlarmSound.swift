@@ -39,6 +39,6 @@ nonisolated enum MedAlarmSound: String, CaseIterable, Identifiable, Sendable {
     }
 
     static func current(defaults: UserDefaults = .standard) -> MedAlarmSound {
-        defaults.string(forKey: storageKey).flatMap(MedAlarmSound.init(rawValue:)) ?? .system
+        defaults[.medAlarmSound]
     }
 }

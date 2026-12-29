@@ -23,13 +23,10 @@ import SwiftData
 /// convenience rows, and every write is additive, so there is nothing to lose.
 @MainActor
 enum CuratedIdentityBackfillMigration {
-    /// Field kill-switch: when `true`, the backfill is skipped entirely.
-    static let disabledKey = "psid.curatedBackfill.v1.disabled"
-
     /// Run unless disabled. Cheap and safe every launch — a migrated store finds
     /// nothing pending and returns after three counts.
     static func runIfNeeded(container: ModelContainer, defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: disabledKey) else {
+        guard !defaults[.psidCuratedBackfillDisabled] else {
             Logger.curatedIdentityBackfill.notice("Curated identity backfill skipped (kill-switch set); will re-evaluate next launch.")
             return
         }

@@ -61,13 +61,8 @@ final class SkinStore {
     init(defaults: UserDefaults) {
         self.defaults = defaults
         chosen = SkinDefaults.storedSkin(in: defaults)
-        if let raw = defaults.string(forKey: SkinDefaults.colorSchemeKey),
-           let scheme = SkinColorScheme(rawValue: raw) {
-            colorScheme = scheme
-        } else {
-            colorScheme = SkinDefaults.colorSchemeDefault
-        }
-        decorationsEnabled = defaults.object(forKey: SkinDefaults.decorationsKey) as? Bool ?? SkinDefaults.decorationsDefault
+        colorScheme = defaults[.skinColorScheme]
+        decorationsEnabled = defaults[.skinDecorations]
         #if DEBUG
             let args = ProcessInfo.processInfo.arguments
             // `-piruSkin <id>` / `-piruScheme light|dark` wear a skin at launch,
@@ -90,7 +85,7 @@ final class SkinStore {
     }
 
     func setDecorationsEnabled(_ enabled: Bool) {
-        defaults.set(enabled, forKey: SkinDefaults.decorationsKey)
+        defaults[.skinDecorations] = enabled
         if enabled != decorationsEnabled { decorationsEnabled = enabled }
     }
 
@@ -99,7 +94,7 @@ final class SkinStore {
     /// A skin this person does not own is refused.
     func setSkin(_ skin: Skin) {
         guard SkinDefaults.usable(skin, in: defaults) else { return }
-        defaults.set(skin.rawValue, forKey: SkinDefaults.skinKey)
+        defaults[.skin] = skin
         let isNewChoice = skin != chosen
         changingLook(to: skin) {
             if tryingOn != nil { tryingOn = nil }
@@ -148,14 +143,14 @@ final class SkinStore {
     /// import rewrote them.
     func reloadFromDefaults() {
         ownershipChanged()
-        let scheme = defaults.string(forKey: SkinDefaults.colorSchemeKey).flatMap(SkinColorScheme.init) ?? SkinDefaults.colorSchemeDefault
+        let scheme = defaults[.skinColorScheme]
         if scheme != colorScheme { colorScheme = scheme }
-        let decorations = defaults.object(forKey: SkinDefaults.decorationsKey) as? Bool ?? SkinDefaults.decorationsDefault
+        let decorations = defaults[.skinDecorations]
         if decorations != decorationsEnabled { decorationsEnabled = decorations }
     }
 
     func setColorScheme(_ scheme: SkinColorScheme) {
-        defaults.set(scheme.rawValue, forKey: SkinDefaults.colorSchemeKey)
+        defaults[.skinColorScheme] = scheme
         if scheme != colorScheme { colorScheme = scheme }
     }
 }

@@ -17,13 +17,13 @@ enum OnboardingTips {
             .datastoreLocation(.applicationDefault),
         ])
         isConfigured = true
-        if UserDefaults.standard.bool(forKey: OnboardingState.completedKey) {
+        if Defaults[.hasCompletedOnboarding] {
             markOnboardingComplete()
         }
         #if DEBUG
             // Debug builds reset the simulator constantly and every reset re-arms the whole
             // ladder, so tips stay hidden unless a run opts in with `-piruShowTips YES`.
-            if !UserDefaults.standard.bool(forKey: "piruShowTips") {
+            if !Defaults[.debugShowTips] {
                 Tips.hideAllTipsForTesting()
             }
         #endif

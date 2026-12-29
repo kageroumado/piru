@@ -164,7 +164,7 @@ struct MorningCheckInReminderTests {
         )
         #expect(task == nil)
         #expect(center.added.isEmpty)
-        #expect(defaults.bool(forKey: ProfileScope.key(MorningCheckInReminder.handledKey)))
+        #expect(defaults.bool(forKey: ProfileScope.key("morningCheckInReminderHandled")))
     }
 
     @Test

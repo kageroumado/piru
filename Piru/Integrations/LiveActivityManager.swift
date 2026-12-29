@@ -124,7 +124,7 @@ struct DoseSnapshot {
         /// This gates only auto-start; the user can always start one manually from a
         /// day/entry detail view (see `startLiveActivity()`), regardless of this flag.
         var isAutoStartEnabled: Bool {
-            UserDefaults.standard.object(forKey: "liveActivityEnabled") as? Bool ?? false
+            Defaults[.liveActivityEnabled]
         }
 
         private init() {
