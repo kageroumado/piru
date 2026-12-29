@@ -40,7 +40,7 @@ struct TimelineStackedPeakTests {
         }
     }
 
-    @Test(arguments: [(90.0, 6.0), (240, 4), (1_440, 24), (4 * 1_440, 24)])
+    @Test(arguments: [(90.0, 6.0), (240.0, 4.0), (1_440.0, 24.0), (5_760.0, 24.0)] as [(Double, Double)])
     func `The stacked peak agrees with the sum of every earlier dose`(halfLife: Double, everyHours: Double) {
         let doses = doses(halfLifeMinutes: halfLife, everyHours: everyHours, count: 300)
         let full = oracle(doses)
