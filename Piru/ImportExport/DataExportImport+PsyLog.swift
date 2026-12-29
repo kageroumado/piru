@@ -6,58 +6,58 @@ import SwiftData
 enum PsyLogColorMap {
     /// PsychonautWiki's `SubstanceColor` palette, by raw value. PW decodes a
     /// color strictly, so one name outside its enum makes it reject the file.
-    static let nameToHex: [String: String] = [
-        "BLUE": "007AFF",
-        "PURPLE": "AF52DE",
-        "PINK": "FF2D55",
-        "RED": "FF3B30",
-        "ORANGE": "FF9500",
-        "YELLOW": "FFCC00",
-        "GREEN": "34C759",
-        "CYAN": "00BCD4",
-        "MINT": "00C7BE",
-        "TEAL": "30B0C7",
-        "INDIGO": "5856D6",
-        "BROWN": "A2845E",
-        "DEEP_PINK": "FF1493",
-        "MAGENTA": "E91E63",
-        "FUCHSIA": "CA1F7B",
-        "FIRE_ENGINE_RED": "CE2029",
-        "MAROON": "800000",
-        "CINNABAR": "E34234",
-        "BYZANTIUM": "702963",
-        "JAZZBERRY_JAM": "A50B5E",
-        "DARK_MAGENTA": "8B008B",
-        "HELIOTROPE": "DF73FF",
-        "DEEP_LAVENDER": "CE93D8",
-        "LIME_GREEN": "32CD32",
-        "ROYAL_BLUE": "4169E1",
-        "AUBURN": "A52A2A",
-        "BLUE_VIOLET": "8A2BE2",
-        "BRONZE": "CD7F32",
-        "CORAL": "FF7F50",
-        "DARK_GOLD": "B8860B",
-        "DARK_OLIVE_GREEN": "556B2F",
-        "DARK_ORANGE": "FF8C00",
-        "DARK_TURQUOISE": "00CED1",
-        "DARK_VIOLET": "9400D3",
-        "DODGER_BLUE": "1E90FF",
-        "FOREST_GREEN": "228B22",
-        "GOLD": "FFD700",
-        "GRAYISH_MAGENTA": "9E7C93",
-        "HOT_PINK": "FF69B4",
-        "JUNGLE_GREEN": "29AB87",
-        "KHAKI": "BDB76B",
-        "LIGHT_SEA_GREEN": "20B2AA",
-        "LIME": "00FF00",
-        "MOSS_GREEN": "8A9A5B",
-        "OLIVE": "808000",
-        "OLIVE_DRAB": "6B8E23",
-        "ORANGE_RED": "FF4500",
-        "RUST": "B7410E",
-        "SADDLE_BROWN": "8B4513",
-        "SEA_GREEN": "2E8B57",
-        "TOMATO": "FF6347",
+    static let palette: [String: Oklch] = [
+        "BLUE": Oklch(l: 0.6028, c: 0.2177, h: 257.42),
+        "PURPLE": Oklch(l: 0.6149, c: 0.2129, h: 312.41),
+        "PINK": Oklch(l: 0.6497, c: 0.2383, h: 17.90),
+        "RED": Oklch(l: 0.6542, c: 0.2321, h: 28.66),
+        "ORANGE": Oklch(l: 0.7652, c: 0.1752, h: 62.57),
+        "YELLOW": Oklch(l: 0.8652, c: 0.1768, h: 90.38),
+        "GREEN": Oklch(l: 0.7303, c: 0.1944, h: 147.44),
+        "CYAN": Oklch(l: 0.7291, c: 0.1265, h: 210.82),
+        "MINT": Oklch(l: 0.7481, c: 0.1296, h: 189.03),
+        "TEAL": Oklch(l: 0.6998, c: 0.1109, h: 212.72),
+        "INDIGO": Oklch(l: 0.5295, c: 0.1910, h: 278.34),
+        "BROWN": Oklch(l: 0.6322, c: 0.0643, h: 72.82),
+        "DEEP_PINK": Oklch(l: 0.6549, c: 0.2613, h: 356.94),
+        "MAGENTA": Oklch(l: 0.6062, c: 0.2298, h: 9.63),
+        "FUCHSIA": Oklch(l: 0.5592, c: 0.2131, h: 354.74),
+        "FIRE_ENGINE_RED": Oklch(l: 0.5482, c: 0.2058, h: 25.52),
+        "MAROON": Oklch(l: 0.3767, c: 0.1546, h: 29.23),
+        "CINNABAR": Oklch(l: 0.6129, c: 0.2000, h: 29.14),
+        "BYZANTIUM": Oklch(l: 0.4062, c: 0.1244, h: 335.43),
+        "JAZZBERRY_JAM": Oklch(l: 0.4738, c: 0.1881, h: 356.64),
+        "DARK_MAGENTA": Oklch(l: 0.4468, c: 0.2053, h: 328.36),
+        "HELIOTROPE": Oklch(l: 0.7324, c: 0.2174, h: 317.96),
+        "DEEP_LAVENDER": Oklch(l: 0.7437, c: 0.1161, h: 321.55),
+        "LIME_GREEN": Oklch(l: 0.7419, c: 0.2286, h: 142.83),
+        "ROYAL_BLUE": Oklch(l: 0.5598, c: 0.1882, h: 266.40),
+        "AUBURN": Oklch(l: 0.4806, c: 0.1597, h: 25.56),
+        "BLUE_VIOLET": Oklch(l: 0.5338, c: 0.2503, h: 301.37),
+        "BRONZE": Oklch(l: 0.6661, c: 0.1315, h: 61.29),
+        "CORAL": Oklch(l: 0.7351, c: 0.1680, h: 40.25),
+        "DARK_GOLD": Oklch(l: 0.6521, c: 0.1322, h: 81.57),
+        "DARK_OLIVE_GREEN": Oklch(l: 0.4955, c: 0.0896, h: 126.19),
+        "DARK_ORANGE": Oklch(l: 0.7505, c: 0.1791, h: 58.28),
+        "DARK_TURQUOISE": Oklch(l: 0.7719, c: 0.1314, h: 196.64),
+        "DARK_VIOLET": Oklch(l: 0.5149, c: 0.2607, h: 309.81),
+        "DODGER_BLUE": Oklch(l: 0.6520, c: 0.1901, h: 253.21),
+        "FOREST_GREEN": Oklch(l: 0.5578, c: 0.1688, h: 142.89),
+        "GOLD": Oklch(l: 0.8868, c: 0.1822, h: 95.33),
+        "GRAYISH_MAGENTA": Oklch(l: 0.6262, c: 0.0529, h: 338.44),
+        "HOT_PINK": Oklch(l: 0.7283, c: 0.1971, h: 351.99),
+        "JUNGLE_GREEN": Oklch(l: 0.6641, c: 0.1218, h: 169.38),
+        "KHAKI": Oklch(l: 0.7675, c: 0.0980, h: 104.51),
+        "LIGHT_SEA_GREEN": Oklch(l: 0.6912, c: 0.1142, h: 188.96),
+        "LIME": Oklch(l: 0.8664, c: 0.2948, h: 142.50),
+        "MOSS_GREEN": Oklch(l: 0.6583, c: 0.0883, h: 120.51),
+        "OLIVE": Oklch(l: 0.5807, c: 0.1266, h: 109.77),
+        "OLIVE_DRAB": Oklch(l: 0.5995, c: 0.1374, h: 126.32),
+        "ORANGE_RED": Oklch(l: 0.6602, c: 0.2294, h: 35.40),
+        "RUST": Oklch(l: 0.5351, c: 0.1625, h: 39.51),
+        "SADDLE_BROWN": Oklch(l: 0.4708, c: 0.1121, h: 50.85),
+        "SEA_GREEN": Oklch(l: 0.5685, c: 0.1187, h: 154.95),
+        "TOMATO": Oklch(l: 0.6962, c: 0.1955, h: 32.32),
     ]
 
     /// The PsyLog color nearest `tint`, by Oklab distance. PsyLog stores a
@@ -67,8 +67,8 @@ enum PsyLogColorMap {
         let target = oklab(Oklch(displayP3: tint))
         var closest = "BLUE"
         var minDistance = Double.greatestFiniteMagnitude
-        for (name, hex) in nameToHex {
-            let candidate = oklab(Oklch(displayP3: LegacyColorImport.p3(fromSRGBHex: hex)))
+        for (name, color) in palette {
+            let candidate = oklab(color)
             let distance = pow(target.l - candidate.l, 2) + pow(target.a - candidate.a, 2) + pow(target.b - candidate.b, 2)
             if distance < minDistance { minDistance = distance; closest = name }
         }
@@ -150,7 +150,7 @@ nonisolated struct PsyLogFile: Codable {
         self.dailyDoseItems = dailyDoseItems
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         experiences = try c.decode([PsyLogExperience].self, forKey: .experiences)
         substanceCompanions = try c.decodeIfPresent([PsyLogCompanion].self, forKey: .substanceCompanions) ?? []
@@ -178,7 +178,7 @@ nonisolated struct PsyLogFile: Codable {
     /// per-dose location) is deliberately omitted; full-fidelity round-trips
     /// use the Piru-native format instead. This keeps the file importable by
     /// PsychonautWiki.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(Self.exportSourceValue, forKey: .exportSource)
         try c.encode(experiences, forKey: .experiences)
@@ -208,7 +208,7 @@ nonisolated struct PsyLogCustomSubstance: Codable, Equatable {
         case description
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         units = try c.decodeIfPresent(String.self, forKey: .units) ?? "mg"
@@ -254,7 +254,7 @@ nonisolated struct PsyLogTimedNote: Codable {
         case isPartOfTimeline
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         time = try c.decode(Int64.self, forKey: .time)
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
@@ -288,14 +288,14 @@ nonisolated struct PsyLogRating: Codable, Equatable {
         case option
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         option = try c.decode(String.self, forKey: .option)
         time = (try? c.decodeIfPresent(Int64.self, forKey: .time)) ?? nil
         creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? time ?? 0
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(creationDate, forKey: .creationDate)
         if let time {
@@ -378,7 +378,7 @@ nonisolated struct PsyLogExperience: Codable {
         self.timedNotes = timedNotes
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
         isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
@@ -402,7 +402,7 @@ nonisolated struct PsyLogExperience: Codable {
         sortDate = decodedSort ?? earliestIngestion ?? creationDate
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(ratings, forKey: .ratings)
         try c.encode(title, forKey: .title)
@@ -488,7 +488,7 @@ nonisolated struct PsyLogIngestion: Codable {
         self.location = location
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         substanceName = try c.decodeIfPresent(String.self, forKey: .substanceName)
         customUnitId = try c.decodeIfPresent(Int.self, forKey: .customUnitId)
@@ -507,7 +507,7 @@ nonisolated struct PsyLogIngestion: Codable {
         location = try c.decodeIfPresent(PsyLogLocation.self, forKey: .location)
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         if let customUnitId {
             try c.encode(customUnitId, forKey: .customUnitId)
@@ -561,7 +561,7 @@ nonisolated struct PsyLogCompanion: Codable {
         self.substanceName = substanceName
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         color = try c.decode(String.self, forKey: .color)
         substanceName = try c.decode(String.self, forKey: .substanceName)
@@ -569,7 +569,7 @@ nonisolated struct PsyLogCompanion: Codable {
 
     /// PsychonautWiki 18's companion shape: its tags and timeline flag are
     /// written empty and visible.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode([String](), forKey: .tags)
         try c.encode(false, forKey: .isHiddenInTimeline)
@@ -634,7 +634,7 @@ nonisolated struct PsyLogCustomUnitComponent: Equatable, Decodable {
         self.estimatedDoseStandardDeviation = estimatedDoseStandardDeviation
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let rawName = (try? c.decodeIfPresent(String.self, forKey: .substanceName))?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -753,7 +753,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         self.creationDate = creationDate
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(Int.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
@@ -781,7 +781,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
 
     /// Every key PW 18 writes, with `null` where Piru has no value: PW reads
     /// both a null and an absent tag, tolerance or plural.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)

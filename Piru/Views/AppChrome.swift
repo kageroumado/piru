@@ -87,17 +87,11 @@ extension View {
         /// Only for a control that fits the bar's width.
         @ToolbarContentBuilder
         func fitsVerticalBar() -> some ToolbarContent {
-            // `axisBehavior` exists only in the iOS 27.1 SDK; CI's older Xcode
-            // compiles this without it.
-            #if compiler(>=6.4)
-                if #available(iOS 27.1, *) {
-                    axisBehavior(.verticalPreferred)
-                } else {
-                    self
-                }
-            #else
+            if #available(iOS 27.1, *) {
+                axisBehavior(.verticalPreferred)
+            } else {
                 self
-            #endif
+            }
         }
 
         /// Keeps an item beside the title, out of a vertical bar (iPhone Duo). Left to itself the
@@ -106,15 +100,11 @@ extension View {
         /// into the overflow menu.
         @ToolbarContentBuilder
         func staysBesideTitle() -> some ToolbarContent {
-            #if compiler(>=6.4)
-                if #available(iOS 27.1, *) {
-                    axisBehavior(.horizontalOnly)
-                } else {
-                    self
-                }
-            #else
+            if #available(iOS 27.1, *) {
+                axisBehavior(.horizontalOnly)
+            } else {
                 self
-            #endif
+            }
         }
     }
 #endif

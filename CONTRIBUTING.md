@@ -35,7 +35,7 @@ Security- or privacy-sensitive issues shouldn't go in public issues — see [SEC
 
 Run `pipeline/fetch-db.sh` before building to fetch the bundled substance database; the app requires it at launch.
 
-Open in Xcode and Run the **Piru** scheme on an iOS 26+ simulator or device:
+Open in Xcode and Run the **Piru** scheme on an iOS 27+ simulator or device:
 
 ```sh
 open Piru.xcodeproj
@@ -48,7 +48,7 @@ pipeline/xc.py build          # the Mac app
 pipeline/xc.py build --ios    # for the simulator
 ```
 
-Requires **Xcode 26+** and **Swift 6**.
+Requires **Xcode 27.3+** (Swift 6.4).
 
 ### Tests
 

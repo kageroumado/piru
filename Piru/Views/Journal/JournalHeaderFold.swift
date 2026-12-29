@@ -189,12 +189,6 @@ struct HeaderFoldStack<Full: View, Folded: View>: View {
     }
 }
 
-extension EnvironmentValues {
-    /// How much of a header form's details show, set per form by
-    /// ``HeaderFoldStack``.
-    @Entry var headerFoldDetailOpacity: Double = 1
-}
-
 extension View {
     /// Marks this part of a header form as a detail: inside a
     /// ``HeaderFoldStack`` it fades with its form while the title stays.

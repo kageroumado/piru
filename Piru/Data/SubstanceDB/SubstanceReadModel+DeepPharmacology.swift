@@ -534,7 +534,7 @@ extension SubstanceReadModel {
 
     private func loadClassContext(
         matching predicate: String,
-        argument: DatabaseValueConvertible,
+        argument: any DatabaseValueConvertible,
         excluding substanceID: Int64? = nil,
     ) -> ClassContext? {
         do {

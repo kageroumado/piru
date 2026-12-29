@@ -375,7 +375,7 @@ final class ArcadeProfile {
 
         // Written by hand so a profile saved before a field existed still
         // loads, with that field at its default.
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? 0
             levels = try c.decodeIfPresent([ArcadeUpgrade: Int].self, forKey: .levels) ?? [:]

@@ -18,7 +18,7 @@ nonisolated struct SyncReference<Model: AnyObject>: Sendable {
     let targetType: String
     let read: @Sendable (Model) -> UUID?
     /// Sets the target, `nil` for none. Answers `false` when the model is of the wrong type.
-    let write: @Sendable (Model, (any PersistentModel)?) -> Bool
+    let write: @Sendable (Model, any PersistentModel?) -> Bool
 }
 
 /// A record that refers to another through `field`.
@@ -93,7 +93,7 @@ nonisolated extension SyncRecord {
 
 nonisolated extension SyncField {
     private static func make<Value>(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Value> & Sendable,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Value> & Sendable,
         encode: @escaping @Sendable (Value) -> SyncValue, decode: @escaping @Sendable (SyncValue) -> Value?,
     ) -> Self {
         Self(name: name, read: { encode($0[keyPath: path]) }, write: { model, value in
@@ -105,7 +105,7 @@ nonisolated extension SyncField {
 
     /// An optional property: `.null` is `nil`, anything else decodes through `decode`.
     private static func optional<Value>(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Value?> & Sendable,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Value?> & Sendable,
         encode: @escaping @Sendable (Value) -> SyncValue, decode: @escaping @Sendable (SyncValue) -> Value?,
     ) -> Self {
         make(name, path, encode: { $0.map(encode) ?? .null }, decode: { value in
@@ -114,16 +114,16 @@ nonisolated extension SyncField {
         })
     }
 
-    static func string(_ name: String, _ path: ReferenceWritableKeyPath<Model, String> & Sendable) -> Self {
+    static func string(_ name: String, _ path: any ReferenceWritableKeyPath<Model, String> & Sendable) -> Self {
         make(name, path, encode: SyncValue.string, decode: \.stringValue)
     }
 
-    static func string(_ name: String, _ path: ReferenceWritableKeyPath<Model, String?> & Sendable) -> Self {
+    static func string(_ name: String, _ path: any ReferenceWritableKeyPath<Model, String?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.string, decode: \.stringValue)
     }
 
     static func double(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Double> & Sendable, min lower: Double? = nil,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Double> & Sendable, min lower: Double? = nil,
     ) -> Self {
         make(name, path, encode: SyncValue.double, decode: { value in
             guard let number = value.doubleValue, lower.map({ number >= $0 }) ?? true else { return nil }
@@ -132,7 +132,7 @@ nonisolated extension SyncField {
     }
 
     static func double(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Double?> & Sendable, min lower: Double? = nil,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Double?> & Sendable, min lower: Double? = nil,
     ) -> Self {
         optional(name, path, encode: SyncValue.double, decode: { value in
             guard let number = value.doubleValue, lower.map({ number >= $0 }) ?? true else { return nil }
@@ -141,7 +141,7 @@ nonisolated extension SyncField {
     }
 
     static func int(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Int> & Sendable, range: ClosedRange<Int>? = nil,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Int> & Sendable, range: ClosedRange<Int>? = nil,
     ) -> Self {
         make(name, path, encode: { .int(Int64($0)) }, decode: { value in
             guard let number = value.intValue, range?.contains(number) ?? true else { return nil }
@@ -150,7 +150,7 @@ nonisolated extension SyncField {
     }
 
     static func int(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Int?> & Sendable, range: ClosedRange<Int>? = nil,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Int?> & Sendable, range: ClosedRange<Int>? = nil,
     ) -> Self {
         optional(name, path, encode: { .int(Int64($0)) }, decode: { value in
             guard let number = value.intValue, range?.contains(number) ?? true else { return nil }
@@ -158,46 +158,46 @@ nonisolated extension SyncField {
         })
     }
 
-    static func bool(_ name: String, _ path: ReferenceWritableKeyPath<Model, Bool> & Sendable) -> Self {
+    static func bool(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Bool> & Sendable) -> Self {
         make(name, path, encode: SyncValue.bool, decode: \.boolValue)
     }
 
-    static func bool(_ name: String, _ path: ReferenceWritableKeyPath<Model, Bool?> & Sendable) -> Self {
+    static func bool(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Bool?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.bool, decode: \.boolValue)
     }
 
-    static func date(_ name: String, _ path: ReferenceWritableKeyPath<Model, Date> & Sendable) -> Self {
+    static func date(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Date> & Sendable) -> Self {
         make(name, path, encode: SyncValue.date, decode: \.dateValue)
     }
 
-    static func date(_ name: String, _ path: ReferenceWritableKeyPath<Model, Date?> & Sendable) -> Self {
+    static func date(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Date?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.date, decode: \.dateValue)
     }
 
-    static func uuid(_ name: String, _ path: ReferenceWritableKeyPath<Model, UUID> & Sendable) -> Self {
+    static func uuid(_ name: String, _ path: any ReferenceWritableKeyPath<Model, UUID> & Sendable) -> Self {
         make(name, path, encode: SyncValue.uuid, decode: \.uuidValue)
     }
 
-    static func uuid(_ name: String, _ path: ReferenceWritableKeyPath<Model, UUID?> & Sendable) -> Self {
+    static func uuid(_ name: String, _ path: any ReferenceWritableKeyPath<Model, UUID?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.uuid, decode: \.uuidValue)
     }
 
-    static func data(_ name: String, _ path: ReferenceWritableKeyPath<Model, Data> & Sendable) -> Self {
+    static func data(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Data> & Sendable) -> Self {
         make(name, path, encode: SyncValue.data, decode: \.dataValue)
     }
 
-    static func data(_ name: String, _ path: ReferenceWritableKeyPath<Model, Data?> & Sendable) -> Self {
+    static func data(_ name: String, _ path: any ReferenceWritableKeyPath<Model, Data?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.data, decode: \.dataValue)
     }
 
-    static func strings(_ name: String, _ path: ReferenceWritableKeyPath<Model, [String]> & Sendable) -> Self {
+    static func strings(_ name: String, _ path: any ReferenceWritableKeyPath<Model, [String]> & Sendable) -> Self {
         make(name, path, encode: SyncValue.strings, decode: \.stringsValue)
     }
 
     /// A string-backed enum, synced as its raw value. A raw value this build does not know is
     /// left unapplied rather than mapped to some other case.
     static func raw<Value: RawRepresentable<String> & Sendable>(
-        _ name: String, _ path: ReferenceWritableKeyPath<Model, Value> & Sendable,
+        _ name: String, _ path: any ReferenceWritableKeyPath<Model, Value> & Sendable,
     ) -> Self {
         make(name, path, encode: { .string($0.rawValue) }, decode: { $0.stringValue.flatMap(Value.init(rawValue:)) })
     }

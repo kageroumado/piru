@@ -166,7 +166,7 @@ struct SyncRelayJoinTests {
             try await guest.join.post(Data("again".utf8), to: code.slot)
         }
 
-        let taken = try await #require(try await guest.join.takeWelcome(for: joined))
+        let taken = try #require(try await guest.join.takeWelcome(for: joined))
         try guest.members.install(taken.open(joined), device: guest.identity.device, stateDirectory: guest.directory)
     }
 
@@ -217,7 +217,7 @@ struct SyncRelayJoinTests {
         #expect(try await guest.join.takeWelcome(for: confirmation) == nil)
 
         try await host.join.deliver(welcome, to: guest.party)
-        let taken = try await #require(try await guest.join.takeWelcome(for: confirmation))
+        let taken = try #require(try await guest.join.takeWelcome(for: confirmation))
         #expect(taken == welcome)
         _ = try taken.open(confirmation)
         #expect(relay.items(in: guest.mailbox).map(\.from) == [mallory.mailbox, mallory.mailbox])

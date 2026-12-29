@@ -4,8 +4,8 @@ import Foundation
 /// (which the iOS detail view surfaces directly to users). These represent
 /// non-obvious risks where the standard category banner is insufficient.
 enum SafetyWarnings {
-    private struct Rule {
-        let predicate: (String, [String]) -> Bool
+    private struct Rule: Sendable {
+        let predicate: @Sendable (String, [String]) -> Bool
         let warning: String
     }
 

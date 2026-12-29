@@ -56,7 +56,7 @@ piru://quicklog?substance=Concerta&amount=27&unit=mg&route=oral&time=2026-10-18T
 
 ## 其他信息
 
-- iOS/watchOS/macOS 26+；Android 9+ 及 64 位 ARM。Mac 支持 Apple 芯片和 Intel；Apple Watch 版随 iPhone 版提供。
+- iOS/watchOS/macOS 27+；Android 9+ 及 64 位 ARM。Mac 需要 Apple 芯片；Apple Watch 版随 iPhone 版提供。
 - Android 更新：将本仓库添加到 [Obtainium](https://github.com/ImranR98/Obtainium)，并按 `android-` 筛选发布版本。
 - [网站](https://piruapp.com/) · [错误报告](BUG-REPORTS.md) · [参与开发](CONTRIBUTING.md) · [安全](SECURITY.md) · [同步中继](https://github.com/kageroumado/piru-relay) · [English](README.md)。
 

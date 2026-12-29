@@ -28,9 +28,6 @@ final class HealthKitVitals {
     private var diastolicType: HKQuantityType {
         HKQuantityType(.bloodPressureDiastolic)
     }
-    private var bloodPressureType: HKCorrelationType {
-        HKCorrelationType(.bloodPressure)
-    }
     private var workoutType: HKSampleType {
         HKObjectType.workoutType()
     }
@@ -271,129 +268,99 @@ final class HealthKitVitals {
     // MARK: - Queries
 
     //
-    // Each completion handler runs on HealthKit's own serial queue, not the main actor — so it
-    // captures only the Sendable `continuation`, never `self`, and rebuilds any HKUnit /
-    // HKQuantityType it needs inside the handler (those are not Sendable) rather than capturing them.
+    // Each read runs off the main actor, so mapping a long sample list never holds it. A failed
+    // read logs and answers empty, the same soft failure as no access; a cancelled one answers
+    // empty without logging.
 
-    private func heartRateSamples(from start: Date, to end: Date) async -> [HeartRateSample] {
-        let type = heartRateType
-        return await withCheckedContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
-            let query = HKSampleQuery(
-                sampleType: type, predicate: predicate,
-                limit: HKObjectQueryNoLimit, sortDescriptors: [sort],
-            ) { _, samples, error in
-                if let error {
-                    Logger.healthKitVitals.error("Heart-rate query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let unit = HKUnit.count().unitDivided(by: .minute())
-                let out = (samples as? [HKQuantitySample])?.map {
-                    HeartRateSample(date: $0.startDate, bpm: $0.quantity.doubleValue(for: unit))
-                } ?? []
-                continuation.resume(returning: out)
-            }
-            store.execute(query)
+    @concurrent
+    private nonisolated func heartRateSamples(from start: Date, to end: Date) async -> [HeartRateSample] {
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.heartRate), predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate)],
+        )
+        let unit = HKUnit.count().unitDivided(by: .minute())
+        return await Self.read(descriptor, from: store, named: "Heart-rate").map {
+            HeartRateSample(date: $0.startDate, bpm: $0.quantity.doubleValue(for: unit))
         }
     }
 
-    private func bloodPressureReadings(from start: Date, to end: Date) async -> [BloodPressureReading] {
-        let type = bloodPressureType
-        return await withCheckedContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
-            let query = HKCorrelationQuery(
-                type: type, predicate: predicate, samplePredicates: nil,
-            ) { _, correlations, error in
-                if let error {
-                    Logger.healthKitVitals.error("Blood-pressure query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let systolicType = HKQuantityType(.bloodPressureSystolic)
-                let diastolicType = HKQuantityType(.bloodPressureDiastolic)
-                let mmHg = HKUnit.millimeterOfMercury()
-                let out: [BloodPressureReading] = (correlations ?? []).compactMap { correlation in
-                    guard
-                        let sys = (correlation.objects(for: systolicType).first as? HKQuantitySample)?
-                            .quantity.doubleValue(for: mmHg),
-                        let dia = (correlation.objects(for: diastolicType).first as? HKQuantitySample)?
-                            .quantity.doubleValue(for: mmHg)
-                    else { return nil }
-                    return BloodPressureReading(date: correlation.startDate, systolic: sys, diastolic: dia)
-                }
-                .sorted { $0.date < $1.date }
-                continuation.resume(returning: out)
-            }
-            store.execute(query)
+    @concurrent
+    private nonisolated func bloodPressureReadings(from start: Date, to end: Date) async -> [BloodPressureReading] {
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.correlation(type: HKCorrelationType(.bloodPressure), predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate)],
+        )
+        let systolicType = HKQuantityType(.bloodPressureSystolic)
+        let diastolicType = HKQuantityType(.bloodPressureDiastolic)
+        let mmHg = HKUnit.millimeterOfMercury()
+        return await Self.read(descriptor, from: store, named: "Blood-pressure").compactMap { correlation in
+            guard
+                let sys = (correlation.objects(for: systolicType).first as? HKQuantitySample)?
+                    .quantity.doubleValue(for: mmHg),
+                let dia = (correlation.objects(for: diastolicType).first as? HKQuantitySample)?
+                    .quantity.doubleValue(for: mmHg)
+            else { return nil }
+            return BloodPressureReading(date: correlation.startDate, systolic: sys, diastolic: dia)
         }
     }
 
     /// Every workout overlapping the window. The predicate deliberately carries no strict
     /// option: a run that started before the session still covers the samples inside it.
-    private func workoutIntervals(from start: Date, to end: Date) async -> [DateInterval] {
-        let type = workoutType
-        return await withCheckedContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
-            let query = HKSampleQuery(
-                sampleType: type, predicate: predicate,
-                limit: HKObjectQueryNoLimit, sortDescriptors: nil,
-            ) { _, samples, error in
-                if let error {
-                    Logger.healthKitVitals.error("Workout query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let out = (samples ?? [])
-                    .filter { $0.endDate > $0.startDate }
-                    .map { DateInterval(start: $0.startDate, end: $0.endDate) }
-                continuation.resume(returning: out)
-            }
-            store.execute(query)
-        }
+    @concurrent
+    private nonisolated func workoutIntervals(from start: Date, to end: Date) async -> [DateInterval] {
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+        let descriptor = HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: [])
+        return await Self.read(descriptor, from: store, named: "Workout")
+            .filter { $0.endDate > $0.startDate }
+            .map { DateInterval(start: $0.startDate, end: $0.endDate) }
     }
 
     /// Most-recent resting-heart-rate sample in bpm, or nil if none is readable.
-    private func latestRestingHeartRate() async -> Double? {
-        let type = restingHeartRateType
-        return await withCheckedContinuation { continuation in
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-            let query = HKSampleQuery(
-                sampleType: type, predicate: nil, limit: 1, sortDescriptors: [sort],
-            ) { _, samples, error in
-                if let error {
-                    Logger.healthKitVitals.error("Resting-HR query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let unit = HKUnit.count().unitDivided(by: .minute())
-                let bpm = (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit)
-                continuation.resume(returning: bpm)
-            }
-            store.execute(query)
-        }
+    @concurrent
+    private nonisolated func latestRestingHeartRate() async -> Double? {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.restingHeartRate))],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1,
+        )
+        let unit = HKUnit.count().unitDivided(by: .minute())
+        return await Self.read(descriptor, from: store, named: "Resting-HR").first?.quantity.doubleValue(for: unit)
     }
 
     /// Asleep sleep-analysis intervals overlapping `[start, end]`, excluding `.inBed` and `.awake`.
-    private func asleepSleepIntervals(from start: Date, to end: Date) async -> [SleepInterval] {
+    @concurrent
+    private nonisolated func asleepSleepIntervals(from start: Date, to end: Date) async -> [SleepInterval] {
         guard end > start else { return [] }
-        let type = sleepAnalysisType
-        return await withCheckedContinuation { continuation in
-            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
-            let query = HKSampleQuery(
-                sampleType: type, predicate: predicate,
-                limit: HKObjectQueryNoLimit, sortDescriptors: [sort],
-            ) { _, samples, error in
-                if let error {
-                    Logger.healthKitVitals.error("Sleep-analysis query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let asleepValues: Set<Int> = [
-                    HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
-                    HKCategoryValueSleepAnalysis.asleepCore.rawValue,
-                    HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
-                    HKCategoryValueSleepAnalysis.asleepREM.rawValue,
-                ]
-                let out: [SleepInterval] = (samples as? [HKCategorySample])?.compactMap { sample in
-                    guard asleepValues.contains(sample.value), sample.endDate > sample.startDate else { return nil }
-                    return SleepInterval(start: sample.startDate, end: sample.endDate)
-                } ?? []
-                continuation.resume(returning: out)
-            }
-            store.execute(query)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\.startDate)],
+        )
+        let asleepValues: Set<Int> = [
+            HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
+            HKCategoryValueSleepAnalysis.asleepCore.rawValue,
+            HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
+            HKCategoryValueSleepAnalysis.asleepREM.rawValue,
+        ]
+        return await Self.read(descriptor, from: store, named: "Sleep-analysis").compactMap { sample in
+            guard asleepValues.contains(sample.value), sample.endDate > sample.startDate else { return nil }
+            return SleepInterval(start: sample.startDate, end: sample.endDate)
+        }
+    }
+
+    /// Runs one read, answering no samples when it fails.
+    private nonisolated static func read<Sample: HKSample>(
+        _ descriptor: HKSampleQueryDescriptor<Sample>, from store: HKHealthStore, named name: StaticString,
+    ) async -> [Sample] {
+        do {
+            return try await descriptor.result(for: store)
+        } catch is CancellationError {
+            return []
+        } catch {
+            Logger.healthKitVitals.error("\(name, privacy: .public) query failed: \(error.localizedDescription, privacy: .public)")
+            return []
         }
     }
 }

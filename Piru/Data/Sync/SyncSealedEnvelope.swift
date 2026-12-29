@@ -259,9 +259,3 @@ nonisolated extension SyncDeviceID {
         )))
     }
 }
-
-private nonisolated extension Data {
-    mutating func appendBigEndian(_ value: UInt32) {
-        append(contentsOf: [UInt8(value >> 24 & 0xFF), UInt8(value >> 16 & 0xFF), UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF)])
-    }
-}

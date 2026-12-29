@@ -44,6 +44,7 @@ struct TakeMedIntent: AppIntent {
         self.identityKey = identityKey
     }
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         MedIntentLogger.logRemainingDose { $0.identityKey == identityKey }
         return .result()
@@ -59,6 +60,7 @@ struct TakeQuietMedsIntent: AppIntent {
     static let description = IntentDescription("Logs your remaining supplements for today.")
     static let isDiscoverable = false
 
+    @MainActor
     func perform() async throws -> some IntentResult {
         MedIntentLogger.logRemainingDose { $0.isQuiet }
         return .result()

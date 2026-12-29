@@ -8,13 +8,11 @@
 
     extension MedAlarmManager {
         static var isSupported: Bool {
-            if #available(iOS 26.1, *) { return true }
-            return false
+            true
         }
 
         static var authorizationStatus: MedAlarmAuthorizationStatus {
-            guard #available(iOS 26.1, *) else { return .unsupported }
-            return mapAuthorization(AlarmManager.shared.authorizationState)
+            mapAuthorization(AlarmManager.shared.authorizationState)
         }
 
         static var canDeliverAlarms: Bool {
@@ -23,7 +21,6 @@
 
         @discardableResult
         static func requestAuthorization() async -> MedAlarmAuthorizationStatus {
-            guard #available(iOS 26.1, *) else { return .unsupported }
             do {
                 let state = try await AlarmManager.shared.requestAuthorization()
                 return mapAuthorization(state)
@@ -35,7 +32,6 @@
         }
 
         static func applyPlan(_ plan: AlarmPlan, profileID: UUID, generation: Int) async {
-            guard #available(iOS 26.1, *) else { return }
             guard JournalResetGeneration.current() == generation else { return }
 
             let manager = AlarmManager.shared
@@ -127,7 +123,6 @@
         }
 
         static func cancelAll(keeping keptProfiles: Set<UUID> = []) async {
-            guard #available(iOS 26.1, *) else { return }
             let manager = AlarmManager.shared
             let profiles = ProfileDirectory.shared.profiles.map(\.id)
             var keptAlarmIDs: Set<UUID> = []
@@ -152,7 +147,6 @@
             }
         }
 
-        @available(iOS 26.1, *)
         private static func mapAuthorization(_ state: AlarmManager.AuthorizationState) -> MedAlarmAuthorizationStatus {
             switch state {
             case .notDetermined: .notDetermined
@@ -162,7 +156,6 @@
             }
         }
 
-        @available(iOS 26.1, *)
         private static func alarmSchedule(for trigger: PlannedAlarm.Trigger) -> Alarm.Schedule {
             switch trigger {
             case let .fixed(date):

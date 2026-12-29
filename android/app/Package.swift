@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 // Piru for Android: a Skip Fuse package that android/tools/stage.py fills with the iOS app's
 // sources. Edit this template in android/app, never the staged copy.
 import PackageDescription
@@ -6,17 +6,21 @@ import PackageDescription
 /// The app's Swift settings, mirrored from Piru.xcodeproj so a staged file means what it
 /// means in the iOS build. MemberImportVisibility is left off: it only narrows what a file
 /// sees, and Skip supplies Foundation types (LocalizedStringResource, UserDefaults, Bundle)
-/// from SkipAndroidBridge, a module no upstream file names.
+/// from SkipAndroidBridge, a module no upstream file names. InternalImportsByDefault is left
+/// off too: skipstone's generated `*_Bridge.swift` files declare public JNI entry points with
+/// SkipBridge types through a plain `import`, which that feature makes internal.
 let appSwiftSettings: [SwiftSetting] = [
     .defaultIsolation(MainActor.self),
-    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("ImmutableWeakCaptures"),
     .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
 ]
 
 let package = Package(
     name: "piru-android",
     defaultLocalization: "en",
-    platforms: [.iOS(.v26), .macOS(.v26)],
+    platforms: [.iOS(.v27), .macOS(.v27)],
     products: [
         .library(name: "Piru", type: .dynamic, targets: ["Piru"]),
     ],

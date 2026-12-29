@@ -603,7 +603,7 @@ struct QuickLogView: View {
         // update, one save). Deferred a tick so it doesn't block the
         // dismissal's first frame, but kept prompt so the journal behind the
         // sheet shows the dose as the sheet slides away — no pop-in.
-        DispatchQueue.main.async {
+        Task {
             // The For chip's choice, or the journal on screen. Someone else's
             // doses join a session linked to the live one here.
             let recipient = recipientID.flatMap { DoseRecipient.other($0) }

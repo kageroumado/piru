@@ -2,6 +2,9 @@ import Foundation
 import GRDB
 import Testing
 @testable import Piru
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 /// The locking discipline behind the `0xdead10cc` fix: substance connections
 /// open lock-free through an `immutable` URI, the prefs store runs in WAL so
@@ -31,6 +34,27 @@ struct DatabaseLockingTests {
             )
         }
     }
+
+    #if canImport(UIKit) && !os(watchOS)
+        /// UIKit posts the transitions by name; the observers have to run inside that post,
+        /// before the app is suspended, and stay registered after `install` returns.
+        @Test
+        func `app transitions suspend and resume within the post`() {
+            let center = NotificationCenter()
+            DatabaseSuspension.install(on: center)
+            defer {
+                DatabaseSuspension.resume()
+                DatabaseSuspension.install()
+            }
+            center.post(name: UIApplication.didEnterBackgroundNotification, object: UIApplication.shared)
+            #expect(DatabaseSuspension.isSuspended)
+            center.post(name: UIApplication.willEnterForegroundNotification, object: UIApplication.shared)
+            #expect(!DatabaseSuspension.isSuspended)
+            center.post(name: UIApplication.didEnterBackgroundNotification, object: UIApplication.shared)
+            center.post(name: UIApplication.didBecomeActiveNotification, object: UIApplication.shared)
+            #expect(!DatabaseSuspension.isSuspended)
+        }
+    #endif
 
     @Test
     func `The immutable URI percent-encodes the characters the URI grammar reserves`() {

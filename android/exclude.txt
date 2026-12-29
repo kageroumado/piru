@@ -9,6 +9,9 @@ Piru/PiruApp.swift
 # SyncPushHost.provider, so it syncs only while open.
 Piru/App/RemoteWake.swift
 
+# Key-value observing, which swift-corelibs-foundation does not implement; only UIKit code reads it.
+Piru/Extensions/NSObject+KeyValueChanges.swift
+
 # macOS-only companions (the iOS target excludes these the same way).
 *+macOS.swift
 
@@ -29,6 +32,7 @@ Piru/Integrations/HealthKitVitals.swift
 Piru/Integrations/HealthKitBodyMass.swift
 Piru/Data/Services/SkinShop.swift
 Piru/Views/Journal/DailyDose/LocationPickerView.swift
+Piru/Extensions/CLLocationCoordinate2D+Extensions.swift
 Piru/Integrations/OnboardingTips.swift
 
 # Custom ShapeStyles, which SkipFuseUI cannot bridge; Android/ContrastAwareStyles+Android.swift.

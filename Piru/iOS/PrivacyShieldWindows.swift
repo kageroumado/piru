@@ -12,37 +12,40 @@ final class PrivacyShieldWindows {
     static let shared = PrivacyShieldWindows()
 
     private var shields: [ObjectIdentifier: SceneShield] = [:]
-    private var observers: [any NSObjectProtocol] = []
+    private var observers: [NotificationCenter.ObservationToken] = []
 
     /// Start covering scenes as they connect. Call once, before the first
     /// scene connects.
     func install() {
         guard observers.isEmpty else { return }
-        observe(UIScene.willConnectNotification) { shields, scene in
-            guard let scene = scene as? UIWindowScene else { return }
-            shields.shields[ObjectIdentifier(scene)] = SceneShield(scene: scene)
-        }
-        observe(UIScene.didDisconnectNotification) { shields, scene in
-            guard let scene else { return }
-            shields.shields[ObjectIdentifier(scene)] = nil
-        }
-        observe(UIScene.didActivateNotification) { shields, scene in
-            guard let scene else { return }
-            shields.shields[ObjectIdentifier(scene)]?.setActive(true)
-        }
-        // Before iOS takes the app-switcher snapshot.
-        observe(UIScene.willDeactivateNotification) { shields, scene in
-            guard let scene else { return }
-            shields.shields[ObjectIdentifier(scene)]?.setActive(false)
-        }
-        observe(UIApplication.didEnterBackgroundNotification) { shields, _ in
-            AppLockStore.shared.movedToBackground()
-            shields.refresh()
-        }
-        observe(UIApplication.willEnterForegroundNotification) { shields, _ in
-            AppLockStore.shared.returningToForeground()
-            shields.refresh()
-        }
+        // UIKit posts these on the main thread, and each observer runs there,
+        // synchronously with the post. The center removes an observer once its
+        // token is released.
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(of: UIScene.self, for: .willConnect) { [weak self] message in
+                guard let self, let scene = message.scene as? UIWindowScene else { return }
+                shields[ObjectIdentifier(scene)] = SceneShield(scene: scene)
+            },
+            center.addObserver(for: SceneDidDisconnect.self) { [weak self] message in
+                self?.shields[ObjectIdentifier(message.scene)] = nil
+            },
+            center.addObserver(of: UIScene.self, for: .didActivate) { [weak self] message in
+                self?.shields[ObjectIdentifier(message.scene)]?.setActive(true)
+            },
+            // Before iOS takes the app-switcher snapshot.
+            center.addObserver(of: UIScene.self, for: .willDeactivate) { [weak self] message in
+                self?.shields[ObjectIdentifier(message.scene)]?.setActive(false)
+            },
+            center.addObserver(of: UIApplication.self, for: .didEnterBackground) { [weak self] _ in
+                AppLockStore.shared.movedToBackground()
+                self?.refresh()
+            },
+            center.addObserver(of: UIApplication.self, for: .willEnterForeground) { [weak self] _ in
+                AppLockStore.shared.returningToForeground()
+                self?.refresh()
+            },
+        ]
         AppLockStore.shared.listen { [weak self] event in
             if event == .locked {
                 // A keyboard is drawn above every window of the app.
@@ -59,17 +62,25 @@ final class PrivacyShieldWindows {
             shield.refresh()
         }
     }
+}
 
-    private func observe(_ name: Notification.Name, _ handle: @escaping @MainActor (PrivacyShieldWindows, UIScene?) -> Void) {
-        // UIKit posts scene and application notifications on the main thread,
-        // and a nil queue runs the block there, synchronously with the post.
-        observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] note in
-            let scene = note.object as? UIScene
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                handle(self, scene)
-            }
-        })
+/// A scene left the app. UIKit declares a message for the other scene
+/// notifications and none for this one.
+private struct SceneDidDisconnect: NotificationCenter.MainActorMessage {
+    typealias Subject = UIScene
+
+    static var name: Notification.Name {
+        UIScene.didDisconnectNotification
+    }
+
+    let scene: UIScene
+
+    static func makeMessage(_ notification: Notification) -> Self? {
+        (notification.object as? UIScene).map(Self.init)
+    }
+
+    static func makeNotification(_ message: Self) -> Notification {
+        Notification(name: name, object: message.scene)
     }
 }
 

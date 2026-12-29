@@ -184,10 +184,10 @@ private struct RootSheetAccessibilityModifier: ViewModifier {
 
         final class IsolatorView: UIView {
             var keepsFullScreenCoverWithDock = false
-            private var windowSublayersObserver: NSKeyValueObservation?
-            private var rootSublayersObserver: NSKeyValueObservation?
+            /// Syncs whenever the window's or its root view's layers change.
+            private var layerChanges: [Task<Void, Never>] = []
             private var hiddenViews = NSHashTable<UIView>.weakObjects()
-            private var pendingResyncs: [DispatchWorkItem] = []
+            private var pendingResyncs: Task<Void, Never>?
 
             init() {
                 super.init(frame: .zero)
@@ -214,54 +214,49 @@ private struct RootSheetAccessibilityModifier: ViewModifier {
             }
 
             private func installObservers() {
-                windowSublayersObserver?.invalidate()
-                rootSublayersObserver?.invalidate()
-                windowSublayersObserver = nil
-                rootSublayersObserver = nil
-
+                stopLayerChanges()
                 guard let window else { return }
-                windowSublayersObserver = window.layer.observe(\.sublayers, options: [.new, .old]) { [weak self] _, _ in
-                    DispatchQueue.main.async { [weak self] in
-                        self?.scheduleSync()
-                    }
-                }
-                if let rootLayer = window.rootViewController?.view.layer {
-                    rootSublayersObserver = rootLayer.observe(\.sublayers, options: [.new, .old]) { [weak self] _, _ in
-                        DispatchQueue.main.async { [weak self] in
+                layerChanges = [window.layer, window.rootViewController?.view.layer].compactMap { layer in
+                    guard let changes = layer?.changes(of: \.sublayers) else { return nil }
+                    return Task { [weak self] in
+                        for await _ in changes {
                             self?.scheduleSync()
                         }
                     }
                 }
             }
 
+            private func stopLayerChanges() {
+                for task in layerChanges {
+                    task.cancel()
+                }
+                layerChanges = []
+            }
+
             private func teardown() {
-                windowSublayersObserver?.invalidate()
-                rootSublayersObserver?.invalidate()
-                windowSublayersObserver = nil
-                rootSublayersObserver = nil
+                stopLayerChanges()
                 cancelPendingResyncs()
                 restoreAllHiddenViews()
             }
 
             private func cancelPendingResyncs() {
-                for work in pendingResyncs {
-                    work.cancel()
-                }
-                pendingResyncs.removeAll()
+                pendingResyncs?.cancel()
+                pendingResyncs = nil
             }
 
+            /// Syncs now, on the next main-actor turn, and again 0.15, 0.45 and
+            /// 0.75 s on, while a presentation settles.
             func scheduleSync() {
                 syncNow()
-                DispatchQueue.main.async { [weak self] in
-                    self?.syncNow()
-                }
                 cancelPendingResyncs()
-                for delay in [0.15, 0.45, 0.75] {
-                    let work = DispatchWorkItem { [weak self] in
+                pendingResyncs = Task { [weak self] in
+                    self?.syncNow()
+                    var elapsed = 0.0
+                    for mark in [0.15, 0.45, 0.75] {
+                        guard await (try? Task.sleep(for: .seconds(mark - elapsed))) != nil else { return }
+                        elapsed = mark
                         self?.syncNow()
                     }
-                    pendingResyncs.append(work)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
                 }
             }
 
@@ -274,7 +269,7 @@ private struct RootSheetAccessibilityModifier: ViewModifier {
                 for controller in chain {
                     if let coordinator = controller.transitionCoordinator {
                         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-                            DispatchQueue.main.async { [weak self] in
+                            Task { [weak self] in
                                 self?.syncNow()
                             }
                         }

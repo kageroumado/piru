@@ -431,7 +431,7 @@ private struct FoldBackLabel: View {
             override func didMoveToWindow() {
                 super.didMoveToWindow()
                 apply()
-                DispatchQueue.main.async { [weak self] in self?.apply() }
+                Task { [weak self] in self?.apply() }
             }
 
             override func layoutSubviews() {

@@ -121,7 +121,7 @@ struct DoseWikiReportDraft {
         let substances = report.doses.prefix(Limit.substances).map { dose in
             Substance(
                 name: capped(dose.name, Limit.substanceName),
-                slug: slug(dose).nilIfBlank,
+                slug: slug(dose).nonBlank,
                 dose: Self.doseText(dose).map { capped($0, Limit.dose) },
                 roa: Self.roa(dose.route),
             )
@@ -147,7 +147,7 @@ struct DoseWikiReportDraft {
         }
         if timeline != Timeline() { payload.timeline = timeline }
 
-        payload.conclusion = report.summary?.nilIfBlank.map { capped($0, Limit.conclusion) }
+        payload.conclusion = report.summary?.nonBlank.map { capped($0, Limit.conclusion) }
         payload.tags = Self.tags(for: report)
 
         let fitted = Self.fit(payload, maxBytes: maxBytes)
@@ -161,7 +161,7 @@ struct DoseWikiReportDraft {
     /// The session title, or a neutral one built from what was taken: each
     /// substance once, with its first dose ("MDMA, 120 mg + LSD, 100 µg").
     static func title(for report: TripReport) -> String {
-        if let title = report.title?.nilIfBlank { return title }
+        if let title = report.title?.nonBlank { return title }
         var seen = Set<String>()
         let parts = report.doses.filter { seen.insert($0.name).inserted }.map { dose in
             doseText(dose).map { "\(dose.name), \($0)" } ?? dose.name
@@ -173,7 +173,7 @@ struct DoseWikiReportDraft {
     /// logged without an amount.
     static func doseText(_ dose: TripReport.Dose) -> String? {
         guard !dose.isUnknownDose else { return nil }
-        return "\(dose.amountDisplay) \(dose.unit)".trimmingCharacters(in: .whitespaces).nilIfBlank
+        return "\(dose.amountDisplay) \(dose.unit)".trimmingCharacters(in: .whitespaces).nonBlank
     }
 
     /// Piru's route as dose.wiki's form names it. `TripReport` carries the
@@ -357,17 +357,5 @@ struct DoseWikiReportDraft {
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
-    }
-}
-
-private extension String {
-    nonisolated var nilIfBlank: String? {
-        trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : self
-    }
-}
-
-private extension String? {
-    nonisolated var nilIfBlank: String? {
-        self?.nilIfBlank
     }
 }

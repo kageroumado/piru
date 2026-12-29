@@ -600,16 +600,6 @@ final class AppNavigator {
     }
 }
 
-private extension Array where Element: Equatable {
-    func ends(with suffix: [Element]) -> Bool {
-        count >= suffix.count && Array(self[(count - suffix.count)...]) == suffix
-    }
-}
-
-extension EnvironmentValues {
-    @Entry var appNavigator: AppNavigator = .shared
-}
-
 /// A change to the record open beside a tab's list: another record, or none.
 struct PendingRecordChange: Equatable {
     let tab: TabID

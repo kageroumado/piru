@@ -91,7 +91,7 @@ final class DataStorageModel {
         }
     }
 
-    func finishPlainExport(_ result: Result<URL, Error>) {
+    func finishPlainExport(_ result: Result<URL, any Error>) {
         plainExportDocument = nil
         plainExportFilename = nil
         if case let .failure(error) = result {
@@ -116,7 +116,7 @@ final class DataStorageModel {
 
     /// Routes a picked file: a spreadsheet goes to the spreadsheet import, and every other file
     /// is read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
-    func route(picked result: Result<URL, Error>, context: ModelContext) async -> ImportStep {
+    func route(picked result: Result<URL, any Error>, context: ModelContext) async -> ImportStep {
         if case let .success(url) = result, Self.isSpreadsheet(url) {
             return .spreadsheet(url)
         }

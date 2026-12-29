@@ -1,10 +1,6 @@
 import SwiftData
 import SwiftUI
 
-extension EnvironmentValues {
-    @Entry var profileDirectory: ProfileDirectory = .shared
-}
-
 /// Hands the active profile's store to everything below it, and rebuilds that
 /// whole tree when the active profile changes: every `@Query`, `@State` and
 /// view model is made again against the new store, so nothing on screen can

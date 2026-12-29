@@ -195,22 +195,3 @@ nonisolated extension UsageAnalytics {
         return 10 * magnitude
     }
 }
-
-nonisolated extension Array {
-    /// The first index whose element satisfies `predicate`, in an array where
-    /// every element that does comes after every one that doesn't; `count`
-    /// when none does.
-    func partitioningIndex(where predicate: (Element) -> Bool) -> Int {
-        var low = 0
-        var high = count
-        while low < high {
-            let middle = (low + high) / 2
-            if predicate(self[middle]) {
-                high = middle
-            } else {
-                low = middle + 1
-            }
-        }
-        return low
-    }
-}

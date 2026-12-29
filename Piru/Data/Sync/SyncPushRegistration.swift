@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// The push token this device's relay mailbox wakes it through (relay protocol v1, `PUT /v1/push`).
 ///
@@ -114,21 +115,19 @@ nonisolated enum SyncWake {
     }
 
     /// Resumes one continuation with the first value given; later values are dropped.
-    private final class FirstAnswer<T: Sendable>: @unchecked Sendable {
-        private let lock = NSLock()
-        private var continuation: CheckedContinuation<T, Never>?
+    private final class FirstAnswer<T: Sendable>: Sendable {
+        private let continuation = Mutex<CheckedContinuation<T, Never>?>(nil)
 
         func waiting(_ continuation: CheckedContinuation<T, Never>) {
-            lock.withLock { self.continuation = continuation }
+            self.continuation.withLock { $0 = continuation }
         }
 
         func give(_ value: T) {
-            let continuation = lock.withLock {
-                let waiting = self.continuation
-                self.continuation = nil
-                return waiting
+            let waiting = continuation.withLock { held in
+                defer { held = nil }
+                return held
             }
-            continuation?.resume(returning: value)
+            waiting?.resume(returning: value)
         }
     }
 }

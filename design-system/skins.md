@@ -220,7 +220,7 @@ through). Buttons: `SoftButtonStyle` (glow brightens on press),
 Textures come from `SkinTextures`: a 96pt grain tile and a 1×3 scanline tile
 rendered once per appearance and painted by tiling, one fill per frame.
 
-## Type: `Piru/Views/Components/SkinType.swift`
+## Type: `Piru/Extensions/Font+Skin.swift`
 
 Two roles. **Display** (`largeTitle` … `headline`, and UIKit navigation titles
 via the appearance proxy) takes `Skin.typeface.display`; **label** (chips,

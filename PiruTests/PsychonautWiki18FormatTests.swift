@@ -34,7 +34,7 @@ struct PsychonautWiki18FormatTests {
             "DARK_VIOLET", "HELIOTROPE", "BYZANTIUM", "MAGENTA", "DARK_MAGENTA", "FUCHSIA", "DEEP_PINK",
             "GRAYISH_MAGENTA", "HOT_PINK", "JAZZBERRY_JAM", "MAROON",
         ]
-        #expect(Set(PsyLogColorMap.nameToHex.keys).isSubset(of: psychonautWikiColors))
+        #expect(Set(PsyLogColorMap.palette.keys).isSubset(of: psychonautWikiColors))
 
         let note = try JSONEncoder().encode(PsyLogTimedNote(time: 1_735_732_800_000, note: "Peak"))
         let noteJSON = try #require(try JSONSerialization.jsonObject(with: note) as? [String: Any])

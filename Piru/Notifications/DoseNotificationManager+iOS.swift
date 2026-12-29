@@ -7,6 +7,9 @@ extension DoseNotificationManager {
     /// back without the app being opened. Listed in `BGTaskSchedulerPermittedIdentifiers`.
     static let reminderResyncTaskIdentifier = "com.piru.app.med-reminder-resync"
 
+    /// The latest resync submission, which the next one waits for.
+    private static var resyncSubmission: Task<Void, Never>?
+
     /// Registers the resync's launch handler; called once at launch, before
     /// the app finishes launching.
     static func registerReminderResync() {
@@ -24,7 +27,16 @@ extension DoseNotificationManager {
     static func requestReminderResync(after date: Date) {
         let request = BGAppRefreshTaskRequest(identifier: reminderResyncTaskIdentifier)
         request.earliestBeginDate = date
-        try? BGTaskScheduler.shared.submit(request)
+        // Submission blocks, so it runs off the main actor, after the one before it: the last
+        // request submitted is the one iOS keeps. The hold, taken here, keeps a request made
+        // as the app leaves the foreground from being suspended before it reaches iOS.
+        let previous = resyncSubmission
+        let hold = BackgroundActivity.hold("Request reminder resync")
+        resyncSubmission = Task(name: "Request reminder resync") { @concurrent in
+            defer { hold.end() }
+            await previous?.value
+            try? await BGTaskScheduler.shared.submitTaskRequest(request)
+        }
     }
 
     private static func handleReminderResync(_ task: BGAppRefreshTask) {

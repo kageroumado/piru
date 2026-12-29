@@ -7,7 +7,7 @@ index 5c62f21..4945ca4 100644
 @@ -147,6 +147,10 @@ final class AppLockStore {
      /// The Keychain-held key for each journal. Two keys, so a face added with
      /// the device passcode and the decoy passcode never opens the real journal.
-     nonisolated static func keychainBiometrics(_ lens: JournalLens) -> (any BiometricUnlocking)? {
+     nonisolated static func keychainBiometrics(_ lens: JournalLens) -> any BiometricUnlocking? {
 +        #if os(Android)
 +            // The Android Keystore holds the key a fingerprint or face opens.
 +            AndroidBiometricUnlock(alias: lens == .real ? "piru.applock.biometric.v1" : "piru.applock.biometric.v1.\(lens.rawValue)")

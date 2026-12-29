@@ -642,7 +642,9 @@ struct EntryListView: View {
                 content()
             }
             .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 0)
+            #if !os(Android)
+                .environment(\.defaultMinListRowHeight, 0)
+            #endif
             #if canImport(UIKit)
                 .listSectionSpacing(.custom(2))
             #endif

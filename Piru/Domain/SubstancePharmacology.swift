@@ -150,7 +150,7 @@ struct MechanismOfAction: Codable {
         self.summaryLanguage = summaryLanguage
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         summary = try container.decode(String.self, forKey: .summary)
         description = try container.decode(String.self, forKey: .description)

@@ -1,14 +1,17 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 import PackageDescription
 
 /// The app's Swift settings, mirrored from Piru.xcodeproj so a shared file means the same
-/// thing here as in the app: MainActor default isolation, approachable concurrency, and
-/// member-import visibility.
+/// thing here as in the app: MainActor default isolation and every feature of the next
+/// language mode.
 let appSwiftSettings: [SwiftSetting] = [
     .defaultIsolation(MainActor.self),
-    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("ImmutableWeakCaptures"),
     .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
     .enableUpcomingFeature("MemberImportVisibility"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
 ]
 
 /// Platforms without Apple's frameworks, where the stand-ins below take their place.
@@ -16,7 +19,7 @@ let portable: [Platform] = [.android, .linux]
 
 let package = Package(
     name: "PiruCore",
-    platforms: [.iOS(.v26), .macOS(.v26)],
+    platforms: [.iOS(.v27), .macOS(.v27)],
     products: [
         .library(name: "Piru", targets: ["Piru"]),
     ],

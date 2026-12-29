@@ -29,7 +29,7 @@ final class JournalArrival {
 
     // MARK: A file
 
-    func open(_ result: Result<URL, Error>, in context: ModelContext) async {
+    func open(_ result: Result<URL, any Error>, in context: ModelContext) async {
         if case let .success(url) = result, Self.isSpreadsheet(url) {
             SpreadsheetImportModel.pendingFile = url
             dosesBeforeSpreadsheet = Self.doseCount(in: context)

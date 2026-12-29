@@ -4,7 +4,7 @@ import SwiftUI
 /// it opens, and the brand color it is shown in.
 enum DiscordInvite {
     static let url = URL(string: "https://discord.gg/hbpMZhPSdx")!
-    static let blurple = Color(hex: "5865F2")
+    static let blurple = Oklch(l: 0.5774, c: 0.2091, h: 273.85).displayP3.color
 }
 
 /// Where Piru lives outside the app: the source repository and its two

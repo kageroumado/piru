@@ -1,9 +1,9 @@
 SkinType: Android takes the macOS branch, with the skin faces loaded by family from the module's resources and iOS's default text-style sizes in place of AppKit's font queries.
 
-diff --git a/Piru/Views/Components/SkinType.swift b/Piru/Views/Components/SkinType.swift
+diff --git a/Piru/Extensions/Font+Skin.swift b/Piru/Extensions/Font+Skin.swift
 index 8c9ee338..3ad7454b 100644
---- a/Piru/Views/Components/SkinType.swift
-+++ b/Piru/Views/Components/SkinType.swift
+--- a/Piru/Extensions/Font+Skin.swift
++++ b/Piru/Extensions/Font+Skin.swift
 @@ -340,7 +340,12 @@ extension Font {
          }
  

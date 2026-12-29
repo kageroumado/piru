@@ -164,7 +164,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         self.queue = queue
         self.geometry = geometry
 
-        func pipeline(_ vertex: String, _ fragment: String, blends: Bool) -> (any MTLRenderPipelineState)? {
+        func pipeline(_ vertex: String, _ fragment: String, blends: Bool) -> any MTLRenderPipelineState? {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = library.makeFunction(name: vertex)
             descriptor.fragmentFunction = library.makeFunction(name: fragment)
@@ -179,7 +179,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
             color?.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             return try? device.makeRenderPipelineState(descriptor: descriptor)
         }
-        func depth(writes: Bool) -> (any MTLDepthStencilState)? {
+        func depth(writes: Bool) -> any MTLDepthStencilState? {
             let descriptor = MTLDepthStencilDescriptor()
             descriptor.depthCompareFunction = .less
             descriptor.isDepthWriteEnabled = writes
@@ -344,7 +344,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
 
     /// A still picture on a clear background, `pixels` on a side.
     func picture(_ scene: MascotScene, at moment: MascotMoment, camera: MascotCamera, pixels: Int) async -> CGImage? {
-        func texture(_ format: MTLPixelFormat, samples: Int, _ mode: MTLStorageMode) -> (any MTLTexture)? {
+        func texture(_ format: MTLPixelFormat, samples: Int, _ mode: MTLStorageMode) -> any MTLTexture? {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: pixels, height: pixels, mipmapped: false)
             descriptor.usage = samples > 1 ? .renderTarget : [.renderTarget, .shaderRead]
             descriptor.storageMode = mode

@@ -512,13 +512,13 @@ extension View {
             override func didMove(toParent parent: UIViewController?) {
                 super.didMove(toParent: parent)
                 apply()
-                DispatchQueue.main.async { [weak self] in self?.apply() }
+                Task { [weak self] in self?.apply() }
             }
 
             override func viewDidAppear(_ animated: Bool) {
                 super.viewDidAppear(animated)
                 apply()
-                DispatchQueue.main.async { [weak self] in self?.apply() }
+                Task { [weak self] in self?.apply() }
             }
 
             override func viewDidLayoutSubviews() {

@@ -267,7 +267,7 @@
     /// the highest reading, so a step's peak is seen even while main is busy.
     final nonisolated class FootprintSampler: Sendable {
         private let peak = OSAllocatedUnfairLock(initialState: UInt64(0))
-        private let timer: DispatchSourceTimer
+        private let timer: any DispatchSourceTimer
 
         init() {
             timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))

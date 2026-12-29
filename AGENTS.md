@@ -62,7 +62,7 @@ pipeline/check-weak-imports.py /path/to/Piru.xcarchive          # or a .app; exi
 pipeline/check-weak-imports.py --list Piru.app                  # every weak import, demangled
 ```
 
-- **`Date <=` / `>=` resolve to `Shared/DateComparison.swift`**, which shadows Foundation's back-deployed operators in every target that compiles it. Keep it in each new target that compares dates (the watch app takes it through its `Shared` membership exceptions).
+- **`Date <=` / `>=` resolve to `Shared/Extensions/Date+Comparison.swift`**, which shadows Foundation's back-deployed operators in every target that compiles it. Keep it in each new target that compares dates (the watch app takes it through its `Shared` membership exceptions).
 - A new hazard the interfaces miss goes in the script's `DENYLIST` (mangled substring → reason).
 
 **An edit under `Piru/` or `Shared/` can break the Android build.** `android/patches/` is applied to those files by path, and every context line has to match the source exactly, so a reworded comment or a moved file is enough to stop a patch applying. After changing Swift, run the check; it names the first patch that fails. Fix that patch's context (or its path, and `android/exclude.txt`) in the same commit. The patch workflow is in `android/AGENTS.md`.
@@ -173,12 +173,12 @@ Piru/
 ├── ImportExport/    # DataExportImport (+ SpreadsheetImport), SessionStateExport, TripReport, DoseWikiReportDraft
 ├── Integrations/    # HealthKitVitals, HealthKitBodyMass, LiveActivityManager, WatchDoseReceiver, OnboardingTips
 ├── Debug/           # DemoData, ScreenshotTour, RouteTour, ScanFixtures, DebugClock, Perf/
-├── Utilities/       # Generic helpers: PlatformCompat, DecimalInput, TagExtractor, StableHasher, InflectedString, etc.
+├── Utilities/       # Generic helpers: PlatformCompat, DecimalInput, TagExtractor, StableHasher, etc.
 ├── Navigation/      # AppNavigator + route enums + deep link codec — single source of truth for tab/sheet/path state
 Shared/              # Code shared across all targets (widget + Live Activity):
 │   ├── Models/         # the 15 SwiftData @Model (DoseEntry, Session, DailyDoseItem, …)
 │   ├── Engines/        # PKModel, PDModel, EffectEngine, TimelineCurveModel, SessionClustering
-│   ├── Formatting/     # DoseFormatting, ColorHex, ConfidenceTier
+│   ├── Formatting/     # DoseReadout, P3Color, ConfidenceTier
 │   └── (root)          # value types: RouteOfAdministration, ByVolumeDosing, SessionVitals, TimelineGraphView, PiruActivityAttributes, DosePhaseGlyph, CheckInOffsets
 PiruLiveActivityExtension/  # Lock Screen Live Activity widget
 PiruWidget/          # Home Screen widgets (Today's Summary, Recent Dose)
@@ -198,7 +198,7 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Data/Services/SubstanceColorStore.swift` | The only writer of `SubstanceColor` rows: minting a default on first meeting, the picker's result, Reset All, the launch refresh/mint passes, and the legacy-row resolution behind the class-colors update notice |
 | `Views/Launch/LaunchSheetModifier.swift` | The one presenter for self-raised launch sheets (update notices, then the Discord invite) — at most one per launch. New "what's new"/migration pages are an `UpdateNotice` case, never another `.sheet` on the root |
 | `Shared/RouteOfAdministration.swift` | 10 routes enum (shared with widget) |
-| `Shared/Formatting/DoseFormatting.swift` | `Double.doseFormatted` extension (shared with widget) |
+| `Shared/Extensions/Double+DoseFormatting.swift` | `Double.doseFormatted` extension (shared with widget) |
 | `Shared/DosePhaseGlyph.swift` | **The** phase glyph table (come-up ↗, peak ☀, offset ↘, afterglow, ended, sleep) + the plain word for a phase. Never hardcode a phase symbol — the Live Activity countdown, the timeline milestones and the substance share card all read from here |
 | `Piru/Views/Journal/TimelineMilestone.swift` | Curve milestone marks on the vertical timeline (model, lane geometry, the two marks) + `CurveMilestonePolicy`, which decides whether the *horizontal* graph may annotate — it lives in the app, not `Shared/`, because that graph also compiles into the widget targets, which have no substance catalog and draw no milestones |
 | `Data/SubstanceDB/SubstanceStore.swift` | `@Observable @MainActor` singleton — identity (name/alias/uid indexes), caches, connection lifecycle, source-priority prefs. Delegates resolution to `SubstanceReadModel` via its `reader` property |
@@ -274,8 +274,22 @@ struct DoseEntryTests {
   1. **Each section → its own `View` `struct` with narrow inputs** — only the fields it reads (value types by `let`, shared mutable state by `@Binding`, its own `@Environment`, actions as closures). **Not** a `private var section: some View` and **not** a `@ViewBuilder` helper — those share the parent's invalidation boundary and buy nothing.
   2. **More than ~6 `@State` is a smell.** Async-loaded data belongs in an `@Observable @MainActor` model filled in `.task`; a multi-field edit draft belongs in **one** `@Observable` draft model. Keep only genuine UI toggles as `@State`.
   3. Reference example: the giant-view decomposition of `SubstanceDetailView`/`SessionDetailView`/`EntryDetailView`/`QuickLogDock`/`ToleranceToolView` (each 1200–1600 lines → a thin coordinator + narrow-input subviews + an `@Observable` model). Follow the `swiftui-specialist` skill (`structure.md`, `dataflow.md`) when doing this.
-- **iOS 26+ / macOS 26+** minimum deployment targets (Liquid Glass UI throughout)
-- **Swift 6** strict concurrency (`default-isolation=MainActor`)
+- **iOS 27+ / macOS 27+ / watchOS 27+** minimum deployment targets, set once at the project level. An API from the 27.0 SDK needs no `#available`; only a newer one does (the iPhone Duo's 27.1 APIs).
+- **Swift 6 language mode, the same for every target and the Android packages**, set once at the project level: `MainActor` default isolation plus every feature of the next language mode (`ExistentialAny`, `InternalImportsByDefault`, `MemberImportVisibility`, `InferIsolatedConformances`, `NonisolatedNonsendingByDefault`, `ImmutableWeakCaptures`). A target never overrides them; the one exception is the Android app package, which leaves off the two its `Package.swift` names (Skip's bridge code and Foundation types need them off). When a newer compiler adds an upcoming feature, it is turned on here and in `android/*/Package.swift` in one commit. Code needs no `#if compiler(…)` guard: CI builds with the Xcode in the table above.
+  - A type that conforms to a `Sendable` system protocol (`Shape`, `AppIntent`, `TimelineProvider`) is `nonisolated`, or isolates the requirement it needs (`@MainActor func perform()`).
+  - `any P?` means `(any P)?` (SE-0521): write it without the parentheses. A class-and-protocol composition takes one `any` before the whole of it: `any ReferenceWritableKeyPath<Model, Value> & Sendable`.
+- **Extensions of types we don't own live in `Piru/Extensions/` or `Shared/Extensions/`**, one file per extended type (`String+Extensions.swift`, or `Type+Topic.swift` for a large group). Look there before writing a helper: a second `nilIfBlank` or `isASCIIDigit` is a duplicate. Feature files extend only Piru's own types. Two kinds stay beside their feature: a `View` method that is the entry point to a modifier declared in the same file, and the design system's tokens (`Font`, `Text`, `EdgeInsets`, `ShapeStyle` in `DesignSystem/` and the skin files).
+- **Use the current API, never the older one beside it.** New code uses these, and code you touch moves to them:
+  - async/await over completion handlers and continuations (HealthKit descriptors, `CLLocationUpdate.liveUpdates()`, `UNUserNotificationCenter`), and `Task`/`Task.sleep(for:)` over GCD and `Timer`. A continuation is only for an API with no async form.
+  - Typed `NotificationCenter` messages (`addObserver(of:for:)`). The center drops an observer when its token is released, so store every token.
+  - KVO through `changes(of:)` (`NSObject+KeyValueChanges.swift`), which turns it into an `AsyncStream`.
+  - `Mutex`/`Atomic` (Synchronization) over `NSLock` and `@unchecked Sendable`.
+  - Observation over Combine.
+  - `FormatStyle` (`.formatted(...)`) over `DateFormatter`, `NumberFormatter` and `String(format:)` for anything a person reads. `String(format: "%.1f")` ignores the locale's decimal separator.
+  - `Regex` over `NSRegularExpression`.
+  - `URL.documentsDirectory`/`appending(path:)` over `FileManager.urls(for:)` and `appendingPathComponent`.
+  - `onGeometryChange` over a `GeometryReader` that only reads a size.
+  - `clipShape(.rect(cornerRadius:))` over `cornerRadius`.
 - **No `Text + Text` concatenation.** The SwiftUI `+` operator on `Text` is deprecated in iOS 26 and trips a build warning (`'+' was deprecated in iOS 26.0: Use string interpolation on Text`). Build the value in one shot instead: a single `Text("… \(value) …")`, or — when several **independently localized** pieces must join (e.g. an `accessibilityValue`) — compose a plain `String` from `String(localized:)` pieces and pass that (`"\(status), \(position)"` assigned to a `let`, so it resolves to the `StringProtocol` overload rather than minting a `"%@, %@"` catalog key). Keep the build warning-clean; don't leave these to accumulate.
 - Colors: accent from `Assets.xcassets` (soft pink light / hot pink dark), substances get a class color from `SubstanceColorGenerator`, or one the user picks in the Oklch picker. Substance colors are `P3Color` end to end (store, Live Activity, watch, widgets, caches) — never a hex string
 - **Define colors in Oklab/Oklch, never hex.** Hex is confusing and encodes nothing perceptual; Oklab is the best perceptual representation — lightness, chroma, and hue mean what a human sees, and equal numeric distance ≈ equal perceived difference, so you don't have to guess how a color reads or how far apart two colors are (measure Oklab dE with `design-system/color/colorimetry.py`; distinct UI colors want ≥ ~0.08–0.10). Since Apple panels are Display P3, convert Oklch → P3 components at the catalog boundary (`generate_colorsets.py` emits display-p3 only); sRGB is not a gamut we target or notate. Legacy hex still in the design-system sources is historical — new colors get Oklch seeds or P3 components, not hex.

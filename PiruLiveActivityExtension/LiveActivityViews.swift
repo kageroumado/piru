@@ -220,7 +220,7 @@ struct SessionRingsView: View {
 
 /// A pie slice from 12 o'clock clockwise through `fraction` of a turn,
 /// reaching past the frame's corners so it never clips a ring's stroke.
-private struct SessionWedge: Shape {
+private nonisolated struct SessionWedge: Shape {
     let fraction: Double
 
     func path(in rect: CGRect) -> Path {
@@ -678,36 +678,23 @@ struct CompactIslandSlot<Narrow: View, Wide: View>: View {
     @ViewBuilder let wide: Wide
 
     var body: some View {
-        // `isDynamicIslandLimitedInWidth` exists only in the iOS 27 SDK; CI's
-        // older Xcode compiles this without it.
-        #if compiler(>=6.4)
-            if #available(iOS 27.0, *) {
-                IslandWidthSwitch(narrow: narrow, wide: wide)
-            } else {
-                wide
-            }
-        #else
-            wide
-        #endif
+        IslandWidthSwitch(narrow: narrow, wide: wide)
     }
 }
 
-#if compiler(>=6.4)
-    @available(iOS 27.0, *)
-    private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
-        @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
-        let narrow: Narrow
-        let wide: Wide
+private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
+    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
+    let narrow: Narrow
+    let wide: Wide
 
-        var body: some View {
-            if isLimitedInWidth {
-                narrow
-            } else {
-                wide
-            }
+    var body: some View {
+        if isLimitedInWidth {
+            narrow
+        } else {
+            wide
         }
     }
-#endif
+}
 
 struct CompactTrailingView: View {
     let context: ActivityViewContext<PiruActivityAttributes>

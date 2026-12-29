@@ -263,11 +263,11 @@ extension EffectDomain {
 
     var color: Color {
         switch self {
-        case .emotional: Color(hex: "FF5A9E")
-        case .cognitive: Color(hex: "4B8DFF")
-        case .sensory: Color(hex: "E8940C")
-        case .physical: Color(hex: "2FB56B")
-        case .social: Color(hex: "A970FF")
+        case .emotional: Oklch(l: 0.7043, c: 0.2079, h: 358.49).displayP3.color
+        case .cognitive: Oklch(l: 0.6574, c: 0.1825, h: 260.53).displayP3.color
+        case .sensory: Oklch(l: 0.7352, c: 0.1579, h: 69.20).displayP3.color
+        case .physical: Oklch(l: 0.6850, c: 0.1569, h: 153.92).displayP3.color
+        case .social: Oklch(l: 0.6699, c: 0.2053, h: 299.17).displayP3.color
         }
     }
 }

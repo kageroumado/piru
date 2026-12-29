@@ -66,6 +66,7 @@
 \baccessibilityHint\(	androidAccessibilityHint(
 \baccessibilityInputLabels\(	androidAccessibilityInputLabels(
 \bmonospacedDigit\(	androidMonospacedDigit(
+\ballowsTightening\(	androidAllowsTightening(
 \bkerning\(	androidKerning(
 \blistRowInsets\(	androidListRowInsets(
 \bimageScale\(	androidImageScale(

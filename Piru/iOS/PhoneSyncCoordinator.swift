@@ -231,7 +231,7 @@ extension PhoneSyncCoordinator: WCSessionDelegate {
     nonisolated func session(
         _: WCSession,
         activationDidCompleteWith activationState: WCSessionActivationState,
-        error _: Error?,
+        error _: any Error?,
     ) {
         guard activationState == .activated else { return }
         Task { @MainActor in self.pushManifest() }

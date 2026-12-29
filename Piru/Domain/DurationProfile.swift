@@ -17,7 +17,7 @@ struct DurationRange: Codable, Hashable {
         self.max = Self.clamped(max)
     }
 
-    nonisolated init(from decoder: Decoder) throws {
+    nonisolated init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(min: c.decode(Double.self, forKey: .min), max: c.decode(Double.self, forKey: .max))
     }

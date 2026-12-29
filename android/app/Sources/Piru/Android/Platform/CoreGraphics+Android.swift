@@ -113,10 +113,6 @@ private nonisolated let crcTable: [UInt32] = (0 ..< 256).map { n in
 }
 
 private nonisolated extension Data {
-    mutating func appendBigEndian(_ value: UInt32) {
-        append(contentsOf: [UInt8(value >> 24), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)])
-    }
-
     mutating func appendChunk(_ type: String, _ body: Data) {
         appendBigEndian(UInt32(body.count))
         let typed = Data(type.utf8) + body

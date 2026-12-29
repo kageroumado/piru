@@ -112,7 +112,9 @@ struct DoseSnapshot {
         static let backgroundTaskIdentifier = "com.piru.app.live-activity-refresh"
 
         private var currentActivity: Activity<PiruActivityAttributes>?
-        private var updateTimer: Timer?
+        @ObservationIgnored private var updateTimer: Task<Void, Never>?
+        /// The latest background-refresh submission, which the next one waits for.
+        @ObservationIgnored private var refreshSubmission: Task<Void, Never>?
         /// Ends sent to ActivityKit and not yet confirmed. The background
         /// refresh awaits them before completing its task, or iOS can suspend
         /// the process with the activity still on the Lock Screen.
@@ -398,10 +400,19 @@ struct DoseSnapshot {
         func scheduleBackgroundRefresh() {
             let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
             request.earliestBeginDate = Date(timeIntervalSinceNow: max(2 * 60, nextChangeInterval()))
-            do {
-                try BGTaskScheduler.shared.submit(request)
-            } catch {
-                Logger.liveActivity.error("Failed to schedule background refresh: \(error.localizedDescription, privacy: .public)")
+            // Submission blocks, so it runs off the main actor, after the one before it: the last
+            // request submitted is the one iOS keeps. The hold, taken here, keeps a request made
+            // as the app leaves the foreground from being suspended before it reaches iOS.
+            let previous = refreshSubmission
+            let hold = BackgroundActivity.hold("Schedule Live Activity refresh")
+            refreshSubmission = Task(name: "Schedule Live Activity refresh") { @concurrent in
+                defer { hold.end() }
+                await previous?.value
+                do {
+                    try await BGTaskScheduler.shared.submitTaskRequest(request)
+                } catch {
+                    Logger.liveActivity.error("Failed to schedule background refresh: \(error.localizedDescription, privacy: .public)")
+                }
             }
         }
 
@@ -579,11 +590,11 @@ struct DoseSnapshot {
         /// for the moments that matter. Clamped so a boundary seconds away doesn't
         /// spin and a distant one still refreshes periodically.
         private func startUpdateTimer() {
-            updateTimer?.invalidate()
+            updateTimer?.cancel()
             let delay = min(max(nextChangeInterval(), Self.minimumTick), Self.maximumTick)
-            updateTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-                // Timer fires on the main run loop, so we're already on the main actor.
-                MainActor.assumeIsolated { self?.periodicUpdate() }
+            updateTimer = Task(name: "Next Live Activity update") { [weak self] in
+                guard await (try? Task.sleep(for: .seconds(delay))) != nil else { return }
+                self?.periodicUpdate()
             }
         }
 
@@ -617,7 +628,7 @@ struct DoseSnapshot {
         private static let maximumTick: TimeInterval = 15 * 60
 
         private func stopUpdateTimer() {
-            updateTimer?.invalidate()
+            updateTimer?.cancel()
             updateTimer = nil
         }
 

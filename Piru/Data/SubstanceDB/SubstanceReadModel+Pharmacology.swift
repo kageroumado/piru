@@ -276,7 +276,7 @@ extension SubstanceReadModel {
                       LEFT JOIN citations c ON c.id = b.citation_id
                      WHERE 1=1
                 """
-                var args: [DatabaseValueConvertible?] = []
+                var args: [any DatabaseValueConvertible?] = []
                 if let target {
                     sql += " AND b.target = ?"
                     args.append(target)
