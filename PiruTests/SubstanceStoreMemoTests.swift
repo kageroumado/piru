@@ -88,4 +88,37 @@ struct SubstanceStoreMemoTests {
         #expect(!representatives.isEmpty)
         #expect(store.classRepresentativeNames() == representatives)
     }
+
+    private func sameParameters(_ lhs: PharmacologyParameters?, _ rhs: PharmacologyParameters?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        return lhs.molarMassGramsPerMole == rhs.molarMassGramsPerMole && lhs.vdLPerKg == rhs.vdLPerKg
+            && lhs.bioavailabilityFraction == rhs.bioavailabilityFraction && lhs.doseScale == rhs.doseScale
+            && lhs.halfLifeMinutes == rhs.halfLifeMinutes && lhs.tmaxMinutes == rhs.tmaxMinutes
+            && lhs.referenceDoseMg == rhs.referenceDoseMg
+            && lhs.suppressesSerotoninSynthesis == rhs.suppressesSerotoninSynthesis
+            && lhs.intrinsicEfficacy == rhs.intrinsicEfficacy && lhs.categoryClasses == rhs.categoryClasses
+            && lhs.fractionUnbound == rhs.fractionUnbound && lhs.targets == rhs.targets
+            && lhs.metabolites == rhs.metabolites && lhs.diazepamPerMg == rhs.diazepamPerMg
+            && lhs.opioidMMEPerMg == rhs.opioidMMEPerMg && lhs.representsClasses == rhs.representsClasses
+            && lhs.saturableElimination == rhs.saturableElimination
+    }
+
+    @Test
+    func `Held batch parameters match a fresh batch read, one new name at a time`() async {
+        let store = SubstanceStore.shared
+        await store.ensureAllLoaded()
+        let names = ["MDMA", "Kratom", "Alcohol", "Diazepam", "Caffeine", "Not A Substance", "Oxycodone", "mdma"]
+        var held: [String: PharmacologyParameters] = [:]
+        for count in 1 ... names.count {
+            held = await store.pharmacologyParametersBatchOffMain(forNames: Array(names.prefix(count)))
+        }
+        store.memo.dropSourceRanked()
+        let fresh = await store.pharmacologyParametersBatchOffMain(forNames: names)
+        #expect(Set(held.keys) == Set(names))
+        #expect(Set(fresh.keys) == Set(names))
+        for name in names {
+            #expect(sameParameters(held[name], fresh[name]), "\(name)")
+        }
+        #expect(held["MDMA"]?.targets.isEmpty == false)
+    }
 }

@@ -21,6 +21,14 @@ final class SubstanceStoreMemo {
     /// priority through the `metabolism` rows.
     var clearanceEnzymes: [String: Set<MetabolicModulation.Enzyme>] = [:]
 
+    /// Logged name → its parameters as the off-main batch resolves them
+    /// (``SubstanceStore/pharmacologyParametersBatchOffMain(forNames:)``). Ranked by source priority.
+    var pharmacologyBatch: [String: PharmacologyParameters] = [:]
+
+    /// Moves with every ``dropSourceRanked()``, so an off-main read that began before it holds
+    /// nothing it read.
+    private(set) var sourceRankedGeneration = 0
+
     /// The search keys over the batch projection (``SubstanceStore/searchIndex()``), and the build of
     /// them in flight. Dropped with the projection.
     var searchIndex: SubstanceSearchIndex?
@@ -40,6 +48,8 @@ final class SubstanceStoreMemo {
     /// Drops every value ranked by source priority.
     func dropSourceRanked() {
         clearanceEnzymes.removeAll(keepingCapacity: true)
+        pharmacologyBatch.removeAll(keepingCapacity: true)
+        sourceRankedGeneration &+= 1
         dropBatchDerived()
     }
 

@@ -254,7 +254,20 @@ extension SubstanceStore {
     /// GRDB reads per substance in a tight loop that competes with interactive rendering. Here the only
     /// main-actor work is snapshotting the immutable post-init ``nameIndex`` subset; the SQL and assembly
     /// run off it against the read-only batch connection (the one the launch prewarm uses).
-    func pharmacologyParametersBatchOffMain(forNames names: [String]) async -> [String: PharmacologyParameters] {
+    ///
+    /// A name resolved once is held in ``SubstanceStoreMemo/pharmacologyBatch`` until the source order
+    /// moves, so a recompute that meets one new name reads only that name.
+    func pharmacologyParametersBatchOffMain(forNames requested: [String]) async -> [String: PharmacologyParameters] {
+        var result: [String: PharmacologyParameters] = [:]
+        var names: [String] = []
+        for name in requested where result[name] == nil {
+            if let held = memo.pharmacologyBatch[name] {
+                result[name] = held
+            } else if !names.contains(name) {
+                names.append(name)
+            }
+        }
+        guard !names.isEmpty else { return result }
         let ids = Dictionary(
             names.compactMap { name -> (String, Int64)? in
                 // Preparations resolve their id from the active compound (Kratom→Mitragynine), so
@@ -278,12 +291,19 @@ extension SubstanceStore {
         // One read of the whole `class_representatives` table per recompute, snapshotted here rather
         // than re-queried per substance: it is a handful of rows and every resolve consults it.
         let representatives = classRepresentativeClasses()
-        return await offMain {
+        let generation = memo.sourceRankedGeneration
+        let resolved = await offMain {
             Self.resolvePharmacologyParametersBatch(
                 names: names, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
                 representatives: representatives,
             )
         }
+        // Resolved under a source order that has since moved: returned, never held.
+        if memo.sourceRankedGeneration == generation {
+            memo.pharmacologyBatch.merge(resolved) { _, fresh in fresh }
+        }
+        result.merge(resolved) { _, fresh in fresh }
+        return result
     }
 
     /// Resolve params for each unique name once, on the given connection. `nonisolated static` — runs
