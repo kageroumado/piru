@@ -87,10 +87,13 @@ struct EntryListView: View {
     @State private var timelineModel = UnifiedTimelineModel()
     /// Advanced by ``TimelineClockTick`` so the strip's "now" follows the clock.
     @State private var clockTick = 0
-    /// Set once the first built strip has been scrolled to Now, so later
-    /// rebuilds leave the reader where they scrolled.
     /// A derive the background refused to run, owed at the next activation.
     @State private var derivesWhenActive = false
+    /// The surroundings the derive last ran under (``DeriveTrigger``); `nil`
+    /// until the first appearance records them.
+    @State private var derivedTrigger: DeriveTrigger?
+    /// Set once the first built strip has been scrolled to Now, so later
+    /// rebuilds leave the reader where they scrolled.
     @State private var hasOpenedAtNow = false
     /// When the strip opened at Now. The pinned header can still settle
     /// (the filter bar, My Meds) in the moment after, and the strip
@@ -460,17 +463,21 @@ struct EntryListView: View {
             else { return }
             proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
         }
-        .onChange(of: colorSignature) {
-            Task {
-                await rebuildAll(animated: true)
-                model.handOver(in: modelContext)
+        // One driver for what the derive reads besides the log: a newer change
+        // cancels a rebuild still running for an older one, so the last to
+        // finish is always the newest. The first appearance only records them;
+        // the log's task above owns the first derive.
+        .task(id: deriveTrigger) {
+            let trigger = deriveTrigger
+            guard let previous = derivedTrigger else {
+                derivedTrigger = trigger
+                return
             }
-        }
-        .onChange(of: CustomSubstanceStore.shared.revision) {
-            Task {
-                await rebuildAll(animated: false)
-                model.handOver(in: modelContext)
-            }
+            guard previous != trigger else { return }
+            await rebuildAll(animated: previous.colors != trigger.colors)
+            guard !Task.isCancelled else { return }
+            derivedTrigger = trigger
+            model.handOver(in: modelContext)
         }
         .onChange(of: scenePhase) {
             guard scenePhase == .active, derivesWhenActive else { return }
@@ -479,12 +486,6 @@ struct EntryListView: View {
                 let revision = DoseLogService.shared.shownRevision
                 guard await rebuildAll(animated: false) else { return }
                 model.markDerived(logRevision: revision)
-                model.handOver(in: modelContext)
-            }
-        }
-        .onChange(of: resolutionSignature) {
-            Task(name: "Journal derive under new surroundings") {
-                await rebuildAll(animated: false)
                 model.handOver(in: modelContext)
             }
         }
@@ -664,6 +665,22 @@ struct EntryListView: View {
 
     private var timelineRebuildKey: String {
         "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(resolutionSignature)"
+    }
+
+    /// What the derive reads besides the log; a change re-derives. A recolor
+    /// slides the change in, the rest repaint in place.
+    private struct DeriveTrigger: Equatable {
+        let colors: Int
+        let customSubstances: Int
+        let resolution: String
+    }
+
+    private var deriveTrigger: DeriveTrigger {
+        DeriveTrigger(
+            colors: colorSignature,
+            customSubstances: CustomSubstanceStore.shared.revision,
+            resolution: resolutionSignature,
+        )
     }
 
     /// What every title, curve label and dose intensity was resolved under

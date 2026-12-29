@@ -44,13 +44,17 @@ struct NotificationSettingsView: View {
         .themedPage()
         .navigationTitle("Notifications")
         .inlineNavigationTitle()
-        .task { await refresh() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await refresh() } }
+        // Reads again on appear, on every return to the foreground and on a
+        // type switched on or off; a newer read cancels an older one.
+        .task(id: RefreshTrigger(isActive: scenePhase == .active, typeEnabled: prefs.typeEnabled)) {
+            guard scenePhase == .active else { return }
+            await refresh()
         }
-        .onChange(of: prefs.typeEnabled) {
-            Task { await refreshNextFireDates() }
-        }
+    }
+
+    private struct RefreshTrigger: Equatable {
+        let isActive: Bool
+        let typeEnabled: [NotificationType: Bool]
     }
 
     // MARK: - Sections
@@ -219,6 +223,7 @@ struct NotificationSettingsView: View {
 
     private func refresh() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard !Task.isCancelled else { return }
         authStatus = settings.authorizationStatus
         await refreshNextFireDates()
     }
@@ -238,6 +243,7 @@ struct NotificationSettingsView: View {
             guard let fireDate else { continue }
             next[type] = min(next[type] ?? .distantFuture, fireDate)
         }
+        guard !Task.isCancelled else { return }
         nextFireDates = next
     }
 
