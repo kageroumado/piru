@@ -83,6 +83,7 @@ final class JournalModel {
         let derived: [PersistentIdentifier: EntryDerived]
         let rows: [PersistentIdentifier: CachedRow]
         let fingerprints: [PersistentIdentifier: Int]
+        let fingerprintsReadAt: Int?
         let colorSignature: Int?
         let substances: [UsageSubstanceRef]
         let categories: [SubstanceCategory]
@@ -120,6 +121,13 @@ final class JournalModel {
     /// in its process reads.
     @ObservationIgnored var readSurroundings: () -> Surroundings = { .current }
 
+    /// The doses the journal's commits after a log revision touched, `nil` when
+    /// they are not known (``DoseLogService/dosesTouched(since:)``). A test
+    /// hands its own.
+    @ObservationIgnored var readTouchedDoses: (Int) -> Set<PersistentIdentifier>? = {
+        DoseLogService.shared.dosesTouched(since: $0)
+    }
+
     /// The last finished derive and the store it read. A Journal made after it
     /// (the Search tab's, or every Journal once a chosen skin re-creates the
     /// app's root) starts from this instead of resolving the whole log again.
@@ -132,7 +140,8 @@ final class JournalModel {
         guard let builtLogRevision else { return }
         Self.handoverContext = context
         Self.handover = Resolved(
-            derived: derived, rows: rows, fingerprints: fingerprints, colorSignature: lastColorSignature,
+            derived: derived, rows: rows, fingerprints: fingerprints, fingerprintsReadAt: fingerprintsReadAt,
+            colorSignature: lastColorSignature,
             substances: substances, categories: categories, tags: tags, routes: routes, logRevision: builtLogRevision,
             customRevision: lastCustomRevision, surroundings: resolvedUnder,
         )
@@ -154,6 +163,7 @@ final class JournalModel {
         derived = resolved.derived
         rows = resolved.rows
         fingerprints = resolved.fingerprints
+        fingerprintsReadAt = resolved.fingerprintsReadAt
         lastColorSignature = resolved.colorSignature
         lastCustomRevision = customRevision
         resolvedUnder = surroundings
@@ -262,6 +272,10 @@ final class JournalModel {
     /// decide what to re-resolve — so a new dose against five years of history
     /// resolves *one* entry, not the whole table. See ``rebuildDerived``.
     private var fingerprints: [PersistentIdentifier: Int] = [:]
+    /// The log revision every one of ``fingerprints`` was read at, `nil` when
+    /// the last finished derive was given none. A derive at a later revision
+    /// hashes only the doses the commits since then touched.
+    private var fingerprintsReadAt: Int?
     /// Signature of the color assignments the `derived` states were resolved
     /// under. Under another signature each dose's tint is checked against the
     /// one it resolved to, and the doses whose tint moved are resolved again.
@@ -409,6 +423,7 @@ final class JournalModel {
         guard !seededDerived.isEmpty else { return false }
         derived = seededDerived
         fingerprints = seededFingerprints
+        fingerprintsReadAt = nil
         lastColorSignature = colorSignature
         lastCustomRevision = CustomSubstanceStore.shared.revision
         resolvedUnder = surroundings
@@ -450,13 +465,18 @@ final class JournalModel {
     /// it resolved to carries the tint it was resolved with. A custom-substance
     /// edit resolves the whole set again, and so does a derive under other
     /// ``Surroundings`` than ``resolvedUnder``.
-    /// - Parameter onPrefixReady: Invoked once the newest-first prefix (the
-    ///   visible Day window) has been resolved and published, so the caller can
-    ///   regroup and paint the cards before the tail finishes. Not called when a
-    ///   newer derive has already superseded this one.
+    /// - Parameters:
+    ///   - logRevision: `DoseLogService.shownRevision` when `entries` were read.
+    ///     Given, a dose the commits since the last derive did not touch keeps its
+    ///     fingerprint unread; `nil` fingerprints every dose.
+    ///   - onPrefixReady: Invoked once the newest-first prefix (the visible Day
+    ///     window) has been resolved and published, so the caller can regroup and
+    ///     paint the cards before the tail finishes. Not called when a newer
+    ///     derive has already superseded this one.
     func rebuildDerived(
         entries: [DoseEntry],
         colors: [SubstanceColor],
+        logRevision: Int? = nil,
         onPrefixReady: () -> Void = {},
     ) async {
         deriveGeneration += 1
@@ -514,13 +534,23 @@ final class JournalModel {
         var newFingerprints: [PersistentIdentifier: Int] = [:]
         newFingerprints.reserveCapacity(entries.count)
         var resolvedCount = 0
+        // The doses moved since the fingerprints were read; the rest keep theirs.
+        let touched: Set<PersistentIdentifier>? = if logRevision != nil, let fingerprintsReadAt {
+            readTouchedDoses(fingerprintsReadAt)
+        } else {
+            nil
+        }
 
         /// Resolve one newest-first slice into the working map, reusing the cached
         /// `EntryDerived` for entries byte-identical to the last derive.
         func resolve(_ slice: ArraySlice<DoseEntry>) {
             for entry in slice {
                 let id = entry.persistentModelID
-                let fp = Self.fingerprint(entry)
+                let fp = if let touched, !touched.contains(id), let known = fingerprints[id] {
+                    known
+                } else {
+                    Self.fingerprint(entry)
+                }
                 newFingerprints[id] = fp
                 if !invalidateAll, fingerprints[id] == fp, let known = newDerived[id],
                    !colorsChanged || keepsTint(known, of: entry) {
@@ -638,6 +668,7 @@ final class JournalModel {
         // moved no dose's tint still re-keys the launch cache, which is read
         // back under the colors' signature.
         if !invalidateAll, resolvedCount == 0, removed.isEmpty {
+            fingerprintsReadAt = logRevision
             if colorsChanged {
                 lastColorSignature = colorSignature
                 saveLaunchCache()
@@ -648,6 +679,7 @@ final class JournalModel {
         resolvedUnder = surroundingsHeld ? surroundings : nil
         derived = newDerived
         fingerprints = newFingerprints
+        fingerprintsReadAt = logRevision
         lastColorSignature = colorSignature
         lastCustomRevision = customRevision
         // Bump the revision when the *tail* (resolved after the phase-1 regroup)

@@ -203,7 +203,7 @@ struct UnifiedTimelineView: View {
             regroup()
             return
         }
-        await journal.rebuildDerived(entries: entries, colors: substanceColors)
+        await journal.rebuildDerived(entries: entries, colors: substanceColors, logRevision: revision)
         guard !Task.isCancelled else { return }
         journal.markDerived(logRevision: revision)
         journal.handOver(in: modelContext)

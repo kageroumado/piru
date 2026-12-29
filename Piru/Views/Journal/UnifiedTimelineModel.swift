@@ -100,7 +100,9 @@ final class UnifiedTimelineModel {
         // chunks: one pass over a multi-year log is too long to hold the main
         // actor for.
         guard let resolved = await TimelineStripBuilder.resolve(
-            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved, shouldStop: logMoved,
+            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved,
+            logRevision: logRevision, readTouchedDoses: { DoseLogService.shared.dosesTouched(since: $0) },
+            shouldStop: logMoved,
         ), !logMoved() else { return }
         lastResolved = resolved
 

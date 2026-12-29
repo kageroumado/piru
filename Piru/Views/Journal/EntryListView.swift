@@ -196,7 +196,8 @@ struct EntryListView: View {
 
     private func derive(animated: Bool) async {
         model.refreshColorMap(substanceColors)
-        await model.rebuildDerived(entries: entries, colors: substanceColors) {
+        let revision = DoseLogService.shared.shownRevision
+        await model.rebuildDerived(entries: entries, colors: substanceColors, logRevision: revision) {
             applyRegroup(animated: animated)
         }
         applyRegroup(animated: animated)

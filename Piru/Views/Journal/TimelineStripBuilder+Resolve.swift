@@ -44,11 +44,16 @@ extension TimelineStripBuilder {
     ///   ended and its share in the body had run out, and both stay so at
     ///   every later clock.
     ///
-    /// A dose's session is looked up afresh by every resolve.
+    /// A dose no commit since ``logRevision`` touched holds its fields
+    /// without them being read again. A dose's session is looked up afresh
+    /// by every resolve.
     fileprivate struct Memory {
         var inputs: Inputs?
         /// The clock the results were resolved at.
         var now = Date.distantFuture
+        /// `DoseLogService.shownRevision` when the doses were read, `nil` when
+        /// the resolve was given none.
+        var logRevision: Int?
         /// By the name each dose was logged under.
         var names: [String: NameInputs] = [:]
         var sources: [PersistentIdentifier: Source] = [:]
@@ -113,6 +118,12 @@ extension TimelineStripBuilder {
     /// (``Memory``), and is resolved from its model otherwise. The answer is
     /// the one a resolve without `previous` gives at `now`.
     ///
+    /// `logRevision` is `DoseLogService.shownRevision` as `entries` were read,
+    /// and `readTouchedDoses` names the doses the commits after a revision
+    /// touched (``DoseLogService/dosesTouched(since:)``): a settled dose
+    /// `previous` kept that none of them touched is kept without its fields
+    /// being read.
+    ///
     /// `shouldStop` runs after every yield, before the next chunk reads a
     /// model: a commit during the yield (a wipe, a restore) can delete the
     /// doses still to be read, and the task is cancelled only once SwiftUI
@@ -123,11 +134,14 @@ extension TimelineStripBuilder {
         colorMap: [String: Color],
         sessions: [PersistentIdentifier: Session],
         reusing previous: Resolved? = nil,
+        logRevision: Int? = nil,
+        readTouchedDoses: (Int) -> Set<PersistentIdentifier>? = { _ in nil },
         now: Date = DebugClock.now,
         shouldStop: () -> Bool = { Task.isCancelled },
     ) async -> Resolved? {
         var resolver = Resolver(
             tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions, now: now, reusing: previous,
+            logRevision: logRevision, readTouchedDoses: readTouchedDoses,
         )
         var index = 0
         while index < entries.count {
@@ -154,6 +168,9 @@ extension TimelineStripBuilder {
         /// The last resolve's results, when its ``Inputs`` still stand and the
         /// clock has not run back; `nil` resolves every dose from its model.
         private let previous: Resolved?
+        /// The doses moved since `previous` read them; `nil` when not known,
+        /// and every dose's fields are read.
+        private let touched: Set<PersistentIdentifier>?
         var resolved = Resolved()
         /// Per logged name: its substance, its ``NameInputs``, and whether
         /// those are the ones `previous` was resolved with.
@@ -166,6 +183,8 @@ extension TimelineStripBuilder {
             sessionsByID: [PersistentIdentifier: Session],
             now: Date = DebugClock.now,
             reusing previous: Resolved? = nil,
+            logRevision: Int? = nil,
+            readTouchedDoses: (Int) -> Set<PersistentIdentifier>? = { _ in nil },
         ) {
             let calendar = Calendar.current
             let boundaryHour = Calendar.sessionDayBoundaryHour
@@ -188,11 +207,18 @@ extension TimelineStripBuilder {
             self.boundaryHour = boundaryHour
             if let previous, previous.memory.inputs == inputs, previous.memory.now <= now {
                 self.previous = previous
+                touched = if logRevision != nil, let readAt = previous.memory.logRevision {
+                    readTouchedDoses(readAt)
+                } else {
+                    nil
+                }
             } else {
                 self.previous = nil
+                touched = nil
             }
             resolved.memory.inputs = inputs
             resolved.memory.now = now
+            resolved.memory.logRevision = logRevision
         }
 
         mutating func resolve(_ entries: ArraySlice<DoseEntry>) {
@@ -200,6 +226,7 @@ extension TimelineStripBuilder {
             // context is what marks it.
             for entry in entries where !entry.isDeleted && entry.modelContext != nil {
                 let id = entry.persistentModelID
+                if keepUntouched(entry, id: id) { continue }
                 var kept: (item: TimelineDayLayout.CardItem, day: Date)?
                 if let previous, previous.memory.settled.contains(id),
                    let item = previous.items[id], let day = previous.days[id], Self.holds(entry, fieldsOf: item) {
@@ -252,6 +279,31 @@ extension TimelineStripBuilder {
                     resolved.protecting.insert(id)
                 }
             }
+        }
+
+        /// Carries over a settled dose no commit has touched since `previous`
+        /// read it, reading none of its fields but its session. `false` leaves
+        /// the dose to be resolved.
+        private mutating func keepUntouched(_ entry: DoseEntry, id: PersistentIdentifier) -> Bool {
+            guard let touched, !touched.contains(id), let previous, previous.memory.settled.contains(id),
+                  let item = previous.items[id], let day = previous.days[id],
+                  let source = previous.memory.sources[id], named(item.substance).stand else { return false }
+            resolved.memory.sources[id] = source
+            if let state = previous.states[id] {
+                resolved.states[id] = state
+            }
+            resolved.items[id] = item
+            resolved.days[id] = day
+            resolved.memory.settled.insert(id)
+            resolved.keptCount += 1
+            if let session = TimelineStripBuilder.session(of: entry, in: sessionsByID) {
+                resolved.sessionIDs[id] = session.id
+                resolved.sessions[session.id] = session
+            }
+            if !source.isBackgroundMed {
+                resolved.protecting.insert(id)
+            }
+            return true
         }
 
         private mutating func named(_ name: String) -> (substance: Substance?, inputs: NameInputs, stand: Bool) {
