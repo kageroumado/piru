@@ -255,9 +255,9 @@ struct ReportsView: View {
         private func exportJournalSummaryAction() async {
             model.isExporting = true
             defer { model.isExporting = false }
-            let url = await model.exportJournalSummary(
+            guard let url = await model.exportJournalSummary(
                 entries: allEntries, dailyItems: dailyItems, colors: substanceColors,
-            )
+            ) else { return }
             ShareSheetPresenter.present([url])
         }
     #endif

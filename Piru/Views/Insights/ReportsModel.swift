@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 
@@ -255,10 +256,10 @@ final class ReportsModel {
     #if canImport(UIKit)
         /// The Journal Summary PDF for the scope: the entries in range that pass the
         /// substance filter, the daily meds, and the interactions among them, written
-        /// to a temporary file whose URL is returned.
+        /// to a temporary file whose URL is returned, or `nil` when the write fails.
         func exportJournalSummary(
             entries: [DoseEntry], dailyItems: [DailyDoseItem], colors: [SubstanceColor],
-        ) async -> URL {
+        ) async -> URL? {
             let range = reportDateRange
             let filteredEntries = entries.filter {
                 $0.timestamp >= range.start && $0.timestamp <= range.end
@@ -355,12 +356,18 @@ final class ReportsModel {
             let filename = "Piru Report \(formatter.string(from: .now)).pdf"
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
 
-            await Task.detached {
-                let pdfData = PDFReportGenerator.generate(from: data)
-                try? pdfData.write(to: url)
-            }.value
+            do {
+                try await Self.writePDF(data, to: url)
+                return url
+            } catch {
+                Logger.app.error("Journal Summary PDF write failed: \(error.localizedDescription, privacy: .public)")
+                return nil
+            }
+        }
 
-            return url
+        @concurrent
+        private nonisolated static func writePDF(_ data: PDFReportGenerator.ReportData, to url: URL) async throws {
+            try PDFReportGenerator.generate(from: data).write(to: url)
         }
     #endif
 
