@@ -4,9 +4,10 @@ import Foundation
 // compiles `DefaultsKey.swift` without this file: it has no App Group and one journal.
 
 nonisolated extension DefaultsSuite {
-    /// The App Group's defaults. `UserDefaults` is thread-safe (its documentation says so)
-    /// but not marked `Sendable`.
-    nonisolated(unsafe) static let appGroupStore = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
+    /// The App Group's defaults, the one instance the app and its extensions share.
+    static var appGroupStore: UserDefaults {
+        ProfileRegistry.groupDefaults
+    }
 }
 
 nonisolated extension DefaultsKey {

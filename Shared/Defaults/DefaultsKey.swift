@@ -8,7 +8,9 @@ import SwiftUI
 /// and `Piru/Defaults/AppDefaults.swift` when only the app does.
 ///
 /// ```swift
-/// UserDefaults.standard[.appLaunchCount] += 1
+/// Defaults[.appLaunchCount] += 1               // the key's own suite
+/// defaults[.timelineZoom]                       // a store the caller was handed
+/// defaults[.searchHistory.perProfile]           // the open profile's copy
 /// @AppStorage(.timelineZoom) private var zoom
 /// ```
 nonisolated struct DefaultsKey<Value: DefaultsValue>: Sendable {
@@ -73,6 +75,24 @@ nonisolated extension UserDefaults {
     /// Removes the stored value, so the key reads its default again.
     func remove(_ key: DefaultsKey<some DefaultsValue>) {
         removeObject(forKey: key.name)
+    }
+}
+
+/// Reads and writes a key in its own suite, for a caller with no store of its own to pass:
+/// `Defaults[.appLaunchCount] += 1`. A caller handed a store (a test's, an injected one)
+/// uses `store[.key]`.
+nonisolated enum Defaults {
+    static subscript<Value>(key: DefaultsKey<Value>) -> Value {
+        get { key.store[key] }
+        set { key.store[key] = newValue }
+    }
+
+    static func contains(_ key: DefaultsKey<some DefaultsValue>) -> Bool {
+        key.store.contains(key)
+    }
+
+    static func remove(_ key: DefaultsKey<some DefaultsValue>) {
+        key.store.remove(key)
     }
 }
 
