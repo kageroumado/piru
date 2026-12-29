@@ -16,7 +16,6 @@ import Synchronization
 /// until the app mints the owner's own id (``migrateLegacyOwner(in:newID:)``).
 nonisolated enum ProfileRegistry {
     static let fileName = "profiles.json"
-    static let activeProfileKey = "activeProfileID"
 
     /// Bumped when the file changes shape, so an older build reading a newer
     /// file falls back to the owner instead of half-decoding it. 2: the owner
@@ -263,8 +262,8 @@ nonisolated enum ProfileRegistry {
     static func activeProfileID(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> UUID {
         let shown = load(from: directory, defaults: defaults)
         let stored = PrivacySettings.lens(defaults: defaults) == .decoy
-            ? DeviceOnlyDefaults.beside(defaults).string(forKey: activeProfileKey)
-            : defaults.string(forKey: activeProfileKey)
+            ? DeviceOnlyDefaults.beside(defaults)[.deviceOnlyActiveProfileID]
+            : defaults[.activeProfileID]
         if let stored, let id = UUID(uuidString: stored),
            shown.contains(where: { $0.id == canonical(id, in: directory) }) {
             return canonical(id, in: directory)
@@ -278,22 +277,24 @@ nonisolated enum ProfileRegistry {
     /// the user's own journal keeps the one it was left on.
     static func setActiveProfileID(_ id: UUID, defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
         if profile(id: id, in: directory)?.lens == .decoy {
-            DeviceOnlyDefaults.beside(defaults).set(id.uuidString, forKey: activeProfileKey)
+            var device = DeviceOnlyDefaults.beside(defaults)
+            device[.deviceOnlyActiveProfileID] = id.uuidString
         } else if isOwner(id, in: directory) {
-            defaults.removeObject(forKey: activeProfileKey)
+            defaults.remove(.activeProfileID)
         } else {
-            defaults.set(id.uuidString, forKey: activeProfileKey)
+            defaults[.activeProfileID] = id.uuidString
         }
     }
 
     /// Drops a decoy profile recorded as active in the defaults, where a
     /// build that kept it there wrote it.
     static func moveDeviceOnlyActiveProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
-        guard let stored = defaults.string(forKey: activeProfileKey), let id = UUID(uuidString: stored),
+        guard let stored = defaults[.activeProfileID], let id = UUID(uuidString: stored),
               profile(id: id, in: directory)?.lens == .decoy
         else { return }
-        DeviceOnlyDefaults.beside(defaults).set(stored, forKey: activeProfileKey)
-        defaults.removeObject(forKey: activeProfileKey)
+        var device = DeviceOnlyDefaults.beside(defaults)
+        device[.deviceOnlyActiveProfileID] = stored
+        defaults.remove(.activeProfileID)
     }
 
     static func activeProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> PiruProfile {
@@ -424,13 +425,11 @@ nonisolated enum ProfileScope {
 /// button, counted in the App Group's defaults. The app tells its screens about them when it
 /// comes back, since a commit in another process moves none of its own counters.
 nonisolated enum OutsideDoseWrites {
-    private static let key = "outsideDoseWrites"
-
     static func count(in defaults: UserDefaults?) -> Int {
-        defaults?.integer(forKey: key) ?? 0
+        defaults?[.outsideDoseWrites] ?? 0
     }
 
     static func record(in defaults: UserDefaults?) {
-        defaults?.set(count(in: defaults) + 1, forKey: key)
+        defaults?[.outsideDoseWrites] = count(in: defaults) + 1
     }
 }

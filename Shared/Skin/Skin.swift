@@ -1611,14 +1611,14 @@ nonisolated enum SkinProducts {
 /// suite so the widget and Live Activity can honour it.
 nonisolated enum SkinDefaults {
     static let suite = AppIdentity.appGroup
-    static let skinKey = "skin"
-    static let colorSchemeKey = "skinColorScheme"
-    static let decorationsKey = "skinDecorations"
+    static let skinKey = DefaultsKey<Skin?>.skin.name
+    static let colorSchemeKey = DefaultsKey<SkinColorScheme>.skinColorScheme.name
+    static let decorationsKey = DefaultsKey<Bool>.skinDecorations.name
     /// The product IDs the App Store says this person owns, mirrored here by
     /// `SkinShop` so targets without StoreKit can tell a usable skin.
-    static let ownedProductsKey = "skinOwnedProducts"
+    static let ownedProductsKey = DefaultsKey<[String]>.skinOwnedProducts.name
     /// The Kaleidoscope's own settings, as JSON. See `KaleidoscopeSettings`.
-    static let kaleidoscopeKey = "skinKaleidoscope"
+    static let kaleidoscopeKey = DefaultsKey<Data?>.skinKaleidoscope.name
     static let skinDefault: Skin = .piru
     static let colorSchemeDefault: SkinColorScheme = .system
     static let decorationsDefault = true
@@ -1627,7 +1627,7 @@ nonisolated enum SkinDefaults {
     /// back to the default when the stored value names a skin this build lacks
     /// or one this person does not own. The stored choice itself is left alone,
     /// so a skin comes back the moment its purchase is restored.
-    static func storedSkin(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Skin {
+    static func storedSkin(in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> Skin {
         guard let skin = storedChoice(in: defaults), !Skin.shelved.contains(skin), usable(skin, in: defaults) else {
             return skinDefault
         }
@@ -1635,17 +1635,17 @@ nonisolated enum SkinDefaults {
     }
 
     /// The skin stored as chosen, whether or not this person may wear it now.
-    static func storedChoice(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Skin? {
-        defaults?.string(forKey: skinKey).flatMap(Skin.init(rawValue:))
+    static func storedChoice(in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> Skin? {
+        defaults?[.skin]
     }
 
-    static func ownedProducts(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Set<String> {
-        Set(defaults?.stringArray(forKey: ownedProductsKey) ?? [])
+    static func ownedProducts(in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> Set<String> {
+        Set(defaults?[.skinOwnedProducts] ?? [])
     }
 
     /// Whether this person may wear `skin`: it is free, or they own it, or they
     /// own everything.
-    static func usable(_ skin: Skin, in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Bool {
+    static func usable(_ skin: Skin, in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> Bool {
         usable(skin, owned: ownedProducts(in: defaults))
     }
 

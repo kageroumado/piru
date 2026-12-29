@@ -178,10 +178,7 @@ struct TodayMedsProvider: TimelineProvider {
 
         // The personal display-name override the app mirrors into the app group
         // (same source TodaySummaryWidget reads).
-        let displayNames = (
-            UserDefaults(suiteName: WidgetStoreAccess.appGroupID)?
-                .dictionary(forKey: "piru.substanceDisplayNames.v1") as? [String: String],
-        ) ?? [:]
+        let displayNames = Defaults[.substanceDisplayNames]
 
         var dates: [Date] = [now]
         for slot in slots(on: now, items: items, entries: todayEntries, displayNames: displayNames) {

@@ -87,7 +87,7 @@ nonisolated enum MedSchedule {
     /// its widgets and off-main scans: JSON of `[lowercased med name: [name,
     /// lead]]`, keyed by the product's name and its label. A JSON string
     /// because Android's `UserDefaults` stores no dictionaries.
-    static let productMedMapKey = "piru.productMeds.v1"
+    static let productMedMapKey = DefaultsKey<String?>.productMeds.name
 
     /// The product-med map as the mirror stores it.
     static func encodeProductMeds(_ map: [String: ProductMed]) -> String? {
@@ -97,8 +97,8 @@ nonisolated enum MedSchedule {
 
     /// The mirrored product meds, keyed by lowercased name. Read once per
     /// scan or timeline, never per entry.
-    static func productMeds(in defaults: UserDefaults? = UserDefaults(suiteName: AppIdentity.appGroup)) -> [String: ProductMed] {
-        guard let json = defaults?.string(forKey: productMedMapKey),
+    static func productMeds(in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> [String: ProductMed] {
+        guard let json = defaults?[.productMeds],
               let raw = try? JSONDecoder().decode([String: [String]].self, from: Data(json.utf8))
         else { return [:] }
         return raw.compactMapValues { pair in

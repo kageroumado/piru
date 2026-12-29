@@ -102,10 +102,7 @@ struct TodaySummaryProvider: TimelineProvider {
 
         // The personal display-name override (THC → "joint") the app mirrors
         // into the app group.
-        let displayNames = (
-            UserDefaults(suiteName: WidgetStoreAccess.appGroupID)?
-                .dictionary(forKey: "piru.substanceDisplayNames.v1") as? [String: String],
-        ) ?? [:]
+        let displayNames = Defaults[.substanceDisplayNames]
 
         // These rows are per-*substance* totals. A group that mixes forms — a
         // Concerta 36 mg and a Ritalin 10 mg — sums to "Methylphenidate 46 mg", the

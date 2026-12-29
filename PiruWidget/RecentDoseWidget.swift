@@ -79,10 +79,7 @@ struct RecentDoseProvider: TimelineProvider {
         let colors = (try? context.fetch(colorDescriptor)) ?? []
         let tint = colors.first { $0.substance.lowercased() == entry.substance.lowercased() }?.tint ?? .neutral
 
-        let displayNames = (
-            UserDefaults(suiteName: WidgetStoreAccess.appGroupID)?
-                .dictionary(forKey: "piru.substanceDisplayNames.v1") as? [String: String],
-        ) ?? [:]
+        let displayNames = Defaults[.substanceDisplayNames]
         // Titles this dose the way the app would, minus the catalog — a
         // widget can't reach it. In precedence order:
         //

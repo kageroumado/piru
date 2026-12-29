@@ -350,11 +350,7 @@ struct LockScreenView: View {
 
     @Environment(\.activityFamily) private var activityFamily
 
-    /// Default must match the app (true). The Live Activity and the in-app graph
-    /// share this key/store; a divergent default made the LA draw an un-stacked
-    /// curve (single bell) while the app showed the stacked redose curve.
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     private var state: PiruActivityAttributes.ContentState {
         context.state
@@ -604,8 +600,7 @@ struct ExpandedTrailingView: View {
 struct ExpandedBottomView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     var body: some View {
         TimelineGraphView(
