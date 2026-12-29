@@ -486,4 +486,35 @@ struct DecoyDeviceBackupTests {
         // Another process's change is read on the next read.
         #expect(store.object(forKey: "b") == nil)
     }
+
+    @Test
+    func `The integrity check remembers the decoy's store on this device alone, and forgets it with the decoy`() async throws {
+        let fixture = try DecoyFixture()
+        let directory = fixture.lens.directory
+        try await fixture.vault.setPasscode("111111")
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        let decoy = try #require(directory.decoyProfile)
+        _ = try #require(directory.decoyContainer())
+        let store = directory.storeURL(for: decoy)
+        let deviceOnly = DeviceOnlyDefaults.beside(fixture.lens.defaults)
+        StoreHealth.forgetCheck(ofStore: store.lastPathComponent, checkedFiles: deviceOnly)
+        #expect(StoreHealth.isReadable(at: store, checkedFiles: deviceOnly))
+        // The check passed, and only the device-only file says so.
+        #expect(deviceOnly[.storeHealthCheckedFiles][store.lastPathComponent] != nil)
+
+        let decoyID = decoy.id.uuidString.lowercased()
+        let named = { (text: String) in text.lowercased().contains(decoyID) || text.contains(store.deletingLastPathComponent().path) }
+        #expect(!named(defaultsText(fixture.lens.defaults)))
+        #expect(!named(defaultsText(.standard)))
+        for (path, data) in try backedUp(fixture.lens.folder) {
+            #expect(!named(String(bytes: data, encoding: .utf8) ?? ""), "\(path)")
+        }
+        let scope = DataExportImport.SettingsScope(standard: .standard, appGroup: fixture.lens.defaults, sources: nil)
+        let exported = try JSONEncoder().encode(DataExportImport.exportSettings(from: scope))
+        #expect(!named(String(bytes: exported, encoding: .utf8) ?? ""))
+
+        try directory.removeDecoyJournal()
+        #expect(deviceOnly[.storeHealthCheckedFiles][store.lastPathComponent] == nil)
+    }
 }

@@ -63,8 +63,9 @@ enum AppLaunch {
         // Automatic lightweight migration fills the SAME UUID into every
         // pre-existing row when it adds a synced id (the default expression is
         // evaluated once) — uniquify before any UI reads. Idempotent; gated so
-        // the fetches run once per build and store change.
-        LaunchPassGate.run("duplicateEntryIDs", container: container) {
+        // the fetches run once per build and arrival: a new row the app writes
+        // gets its own id.
+        LaunchPassGate.run("duplicateEntryIDs", after: .arrivals, container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
 
@@ -145,13 +146,13 @@ enum AppLaunch {
     private static func run(_ pass: OpenPass, container: ModelContainer) async {
         switch pass {
         case .duplicateEntryIDs:
-            LaunchPassGate.run("duplicateEntryIDs", container: container) {
+            LaunchPassGate.run("duplicateEntryIDs", after: .arrivals, container: container) {
                 StoreRecovery.backfillDuplicateEntryIDs(container: container)
             }
         case .substanceColorRefresh:
             SubstanceColorStore.refreshDefaults(in: container.mainContext)
         case .substanceColorMint:
-            await LaunchPassGate.runAsync("substanceColorMint", container: container) {
+            await LaunchPassGate.runAsync("substanceColorMint", after: .doseLog, container: container) {
                 await SubstanceColorStore.mintMissingRows(
                     container: container, defaults: SubstanceColorStore.backgroundDefaults,
                 )
@@ -215,7 +216,7 @@ enum AppLaunch {
         SubstanceColorStore.installCatalogTints()
         SubstanceColorStore.refreshDefaults(in: container.mainContext)
         Task(name: "Mint substance color rows") {
-            await LaunchPassGate.runAsync("substanceColorMint", container: container) {
+            await LaunchPassGate.runAsync("substanceColorMint", after: .doseLog, container: container) {
                 await SubstanceColorStore.mintMissingRows(
                     container: container, defaults: SubstanceColorStore.backgroundDefaults,
                 )
@@ -279,10 +280,10 @@ enum AppLaunch {
         // experience: without one, the other person's session never shows.
         SessionAudience.giveMarkedSessionsExperiences(in: container.mainContext)
         // Give every pre-notes summary its place on the session
-        // timeline (additive; idempotent). Gated: its walk over every
-        // session with a summary only finds new work after a restore
-        // or an import, both of which bump the store generation.
-        LaunchPassGate.run("sessionNoteSummaries", container: container) {
+        // timeline (additive; idempotent). Gated: the app writes a
+        // summary with its note, so the walk over every session with a
+        // summary only finds work in rows that arrived from elsewhere.
+        LaunchPassGate.run("sessionNoteSummaries", after: .arrivals, container: container) {
             SessionNoteService.migrateLegacySummaries(in: container.mainContext)
         }
     }
@@ -292,19 +293,32 @@ enum AppLaunch {
         // (substanceUID + displayNameSnapshot). Backup-first, additive,
         // never-drop, guarded once (see PSIDBackfillMigration). Runs
         // post-launch, off the critical path; the batch cache was awaited
-        // warm above.
-        PSIDBackfillMigration.runIfNeeded(container: container)
+        // warm above. Gated on what resolves a name: the stragglers left
+        // are names no resolver knows until the catalog or the custom
+        // substances change, and a fetch of them finds nothing new.
+        let context = container.mainContext
+        let pendingDoses = PSIDBackfillMigration.gateInput(in: context)
+        if pendingDoses[0] != 0 {
+            LaunchPassGate.run("psidDoseBackfill", after: .identity(pending: pendingDoses), container: container) {
+                PSIDBackfillMigration.runIfNeeded(container: container)
+            }
+        }
         // Same identity onto the curated rows (recents, favorites,
         // daily meds), so they key on substance identity instead of a
         // name — additive, never-drop, guarded once. See D.2.3.
-        CuratedIdentityBackfillMigration.runIfNeeded(container: container)
+        let pendingCurated = CuratedIdentityBackfillMigration.gateInput(in: context)
+        if pendingCurated.dropLast().contains(where: { $0 != 0 }) {
+            LaunchPassGate.run("psidCuratedBackfill", after: .identity(pending: pendingCurated), container: container) {
+                CuratedIdentityBackfillMigration.runIfNeeded(container: container)
+            }
+        }
         // One-time: reclassify rows typed as an ester name ("Estradiol
         // Valerate") onto the base substance + ester facet, so they title,
         // feed the Injection Levels tool, and dedup like a picker-logged
         // ester. Snapshot-first for dose history — see EsterIdentityBackfillMigration.
         // Gated on the store token: its scan of every `saltForm == nil`
         // row only finds new work after a dose write or an app update.
-        LaunchPassGate.run("esterIdentityBackfill", container: container) {
+        LaunchPassGate.run("esterIdentityBackfill", after: .doseLog, container: container) {
             EsterIdentityBackfillMigration.runIfNeeded(container: container)
         }
     }
@@ -314,8 +328,9 @@ enum AppLaunch {
         // identity (two scanned boxes, an alias and its canonical
         // name) into one, before the recompute below replays the
         // survivors. `create` enforces the identity at the write,
-        // so this only finds work in a store older than that.
-        LaunchPassGate.run("inventoryIdentityMerge", container: container) {
+        // so this only finds work in rows that arrived from elsewhere
+        // or a rename onto a name already stocked.
+        LaunchPassGate.run("inventoryIdentityMerge", after: .arrivals, container: container) {
             for id in InventoryService.mergeDuplicateItems(in: container.mainContext) {
                 DoseNotificationManager.cancelInventoryLowStock(itemID: id)
             }
@@ -324,7 +339,7 @@ enum AppLaunch {
         // numbers on first paint. Stock edits recompute their own item
         // as they save, so only a dose-log change can leave a stale
         // quantity behind; the gate skips the replay otherwise.
-        LaunchPassGate.run("inventoryRecompute", container: container) {
+        LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
             InventoryService.recomputeAll(in: container.mainContext)
         }
     }
@@ -400,7 +415,7 @@ enum AppLaunch {
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
         if !linked {
-            LaunchPassGate.run("inventoryRecompute", container: container) {
+            LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
                 InventoryService.recomputeAll(in: container.mainContext)
             }
         }

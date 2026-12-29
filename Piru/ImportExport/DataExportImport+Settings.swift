@@ -357,9 +357,15 @@ extension DataExportImport {
     /// import reads app preferences from; empty for any other file and for one
     /// without the table.
     nonisolated static func sourcePreferences(in data: Data) -> [SubstanceStore.SourcePreference] {
-        guard case .piruNative = try? classify(data) else { return [] }
-        let table = (try? JSONDecoder().decode(PiruFile.self, from: data))?.settings?.sourcePreferences ?? []
-        return table.map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
+        guard case .piruNative = try? classify(data),
+              let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
+        return sourcePreferences(of: file)
+    }
+
+    /// The source priority a Piru file carries.
+    nonisolated static func sourcePreferences(of file: PiruFile) -> [SubstanceStore.SourcePreference] {
+        (file.settings?.sourcePreferences ?? [])
+            .map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
     }
 
     /// Whether importing `table` could leave `sources` different. A merge takes

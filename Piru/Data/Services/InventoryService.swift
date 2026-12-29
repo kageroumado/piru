@@ -599,6 +599,18 @@ enum InventoryMath {
         return own + (earliest == .distantPast ? foreign : foreign.filter { $0.timestamp >= earliest })
     }
 
+    /// When the latest dose that drew `item` down was taken. Read over the last month first,
+    /// then the last year, then everything: a dose's owner is decided by that dose alone, so
+    /// the newest in a window that holds any is the newest of all.
+    static func lastConsumption(for item: InventoryItem, in ctx: ModelContext, now: Date = .now) -> Date? {
+        for earliest in [now.addingTimeInterval(-recentDays * 86400), now.addingTimeInterval(-365 * 86400), .distantPast] {
+            if let last = consumption(for: item, in: ctx, since: earliest).map(\.timestamp).max() { return last }
+        }
+        return nil
+    }
+
+    private static let recentDays = 31.0
+
     /// Stock = replay(manual events ∪ converted doses), floored at 0 on the way
     /// down. Restocks/initial add; adjustments and consumption floor at 0 so an
     /// overdraw is forgiven (30 − log 50 → 0; a later +100 → 100).

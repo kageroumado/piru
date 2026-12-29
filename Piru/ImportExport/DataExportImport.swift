@@ -388,6 +388,7 @@ enum DataExportImport {
     static func commitImport(context: ModelContext) throws {
         try context.save()
         DoseLogService.shared.changed()
+        LaunchPassGate.recordArrivals()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -480,11 +481,16 @@ enum DataExportImport {
     /// Every custom substance a Piru file carries, in each of its profiles'
     /// journals, or an older Piru PsychonautWiki-format export does; empty for
     /// any other file.
+    /// The custom substances a Piru file holds, in every profile's journal.
+    nonisolated static func customSubstances(of file: PiruFile) -> [PiruCustomSubstanceData] {
+        file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+    }
+
     nonisolated static func customSubstances(in data: Data) -> [PiruCustomSubstanceData] {
         switch try? classify(data) {
         case .piruNative:
             guard let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
-            return file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+            return customSubstances(of: file)
         case .psyLog:
             return (try? JSONDecoder().decode(PsyLogFile.self, from: data))?.piruCustomSubstances ?? []
         default:

@@ -105,11 +105,17 @@ nonisolated enum SyncPayloadBudget {
     /// Room kept for the fields around the list: ids, the sequence, the requested keys' framing.
     static let margin = 4 * 1024
 
-    /// The encoded size of one list element, with the comma that follows it.
-    static func size(of item: some Encodable) -> Int {
+    /// The encoded size of one list element, with the comma that follows it. `encoder` is
+    /// ``makeEncoder()``'s, made once for a whole list.
+    static func size(of item: some Encodable, encoder: JSONEncoder = makeEncoder()) -> Int {
+        ((try? encoder.encode(item))?.count ?? 0) + 1
+    }
+
+    /// The encoder a message's list is sized with.
+    static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return ((try? encoder.encode(item))?.count ?? 0) + 1
+        return encoder
     }
 
     /// `items` in order, cut into runs of at most `count` whose encoded sizes add up to at most
@@ -118,8 +124,9 @@ nonisolated enum SyncPayloadBudget {
         var pieces: [[Item]] = []
         var piece: [Item] = []
         var used = 0
+        let encoder = makeEncoder()
         for item in items {
-            let size = size(of: item)
+            let size = size(of: item, encoder: encoder)
             if !piece.isEmpty, used + size > budget || piece.count >= count {
                 pieces.append(piece)
                 piece = []

@@ -384,6 +384,8 @@ private let excludedSettingKeys: [String: String] = [
     "contextualTip.visitedTolerance": "first-moment UI tip flag; local to this install",
     "contextualTip.dismissed.*": "first-moment UI tip flags; local to this install",
     "launchPass.*.token": "launch-pass bookkeeping: the store state a pass last ran against",
+    "journalArrivals": "launch-pass bookkeeping: rows that reached this device's store from elsewhere",
+    "storeHealth.checkedFiles": "device-only: names the journal stores, including the decoy",
     "notificationTypeEnabled_*": "mirror of NotificationPreferences, which is exported",
     "notificationTimeSensitive_*": "mirror of NotificationPreferences, which is exported",
     "togetherQuestionDeclined": "prompt bookkeeping: the session and person pairs the together question was answered No about",

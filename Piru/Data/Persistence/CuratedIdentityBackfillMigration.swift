@@ -33,6 +33,15 @@ enum CuratedIdentityBackfillMigration {
         run(context: container.mainContext)
     }
 
+    /// How many rows of each kind still lack an identity, and whether the kill
+    /// switch is set: what ``LaunchPassGate/Source/identity(pending:)`` weighs.
+    static func gateInput(in context: ModelContext, defaults: UserDefaults = .standard) -> [Int] {
+        let chips = try? context.fetchCount(FetchDescriptor<QuickLogDose>(predicate: #Predicate { $0.substanceUID == nil }))
+        let favorites = try? context.fetchCount(FetchDescriptor<FavoriteSubstance>(predicate: #Predicate { $0.substanceUID == nil }))
+        let meds = try? context.fetchCount(FetchDescriptor<DailyDoseItem>(predicate: #Predicate { $0.substanceUID == nil }))
+        return [chips ?? -1, favorites ?? -1, meds ?? -1, defaults[.psidCuratedBackfillDisabled] ? 1 : 0]
+    }
+
     static func run(context: ModelContext) {
         let resolved = backfillQuickLogDoses(context)
             + backfillFavorites(context)

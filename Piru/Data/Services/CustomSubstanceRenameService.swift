@@ -246,6 +246,8 @@ enum CustomSubstanceRenameService {
 
         if outcome.inventoryItemsRenamed > 0 {
             InventoryService.recompute(forSubstances: [newTrimmed], in: context, notify: false)
+            // The new name may already be stocked: the launch's identity merge folds the two.
+            LaunchPassGate.recordArrivals()
         }
         if outcome.unitPresetsRenamed > 0 {
             CustomUnitStore.shared.reloadIfBound(to: context)
