@@ -119,6 +119,10 @@ struct DoseSnapshot {
         /// refresh awaits them before completing its task, or iOS can suspend
         /// the process with the activity still on the Lock Screen.
         @ObservationIgnored private var pendingEnds: [Task<Void, Never>] = []
+        /// The last ActivityKit call sent (``send(_:to:)``). Each call starts
+        /// once the one before it has landed, so the card never shows an older
+        /// update after a newer one.
+        @ObservationIgnored private var lastCall: Task<Void, Never>?
 
         /// Whether a Live Activity is started *automatically* when a session begins.
         /// This gates only auto-start; the user can always start one manually from a
@@ -304,8 +308,7 @@ struct DoseSnapshot {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
             currentActivity = nil
             for activity in Activity<PiruActivityAttributes>.activities {
-                nonisolated(unsafe) let ending = activity
-                pendingEnds.append(Task { await ending.end(nil, dismissalPolicy: .immediate) })
+                pendingEnds.append(send(.end(nil), to: activity))
             }
         }
 
@@ -419,27 +422,47 @@ struct DoseSnapshot {
         // MARK: - Activity Updates
 
         /// Push a state update to the current live activity.
-        /// `nonisolated(unsafe)` is required because ActivityKit's `Activity<>` is not declared `Sendable` in this SDK.
         private func pushUpdate(_ content: ActivityContent<PiruActivityAttributes.ContentState>) {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            Task { await activity.update(content) }
+            send(.update(content), to: currentActivity)
         }
 
         /// Awaitable counterpart of ``pushUpdate(_:)`` for callers that must not
         /// return until the update has landed (the BGTask refresh path).
         private func pushUpdateAwaiting(_ content: ActivityContent<PiruActivityAttributes.ContentState>) async {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            await activity.update(content)
+            await send(.update(content), to: currentActivity).value
         }
 
         /// Push a final state and end the live activity.
-        /// `nonisolated(unsafe)` is required because ActivityKit's `Activity<>` is not declared `Sendable` in this SDK.
         private func pushEnd(_ content: ActivityContent<PiruActivityAttributes.ContentState>) {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            pendingEnds.append(Task { await activity.end(content, dismissalPolicy: .immediate) })
+            pendingEnds.append(send(.end(content), to: currentActivity))
+        }
+
+        /// A call ``send(_:to:)`` makes on an activity.
+        private enum ActivityCall {
+            case update(ActivityContent<PiruActivityAttributes.ContentState>)
+            /// Ends the activity at once, showing the content given (or its last).
+            case end(ActivityContent<PiruActivityAttributes.ContentState>?)
+        }
+
+        /// Makes `call` on `activity` once every call sent before it has landed.
+        @discardableResult
+        private func send(_ call: ActivityCall, to activity: Activity<PiruActivityAttributes>) -> Task<Void, Never> {
+            // ActivityKit does not declare `Activity` Sendable. This one reference
+            // goes to this one task, the only code that touches it off the main actor.
+            nonisolated(unsafe) let activity = activity
+            let previous = lastCall
+            let task = Task(name: "Live Activity call") {
+                await previous?.value
+                switch call {
+                case let .update(content): await activity.update(content)
+                case let .end(content): await activity.end(content, dismissalPolicy: .immediate)
+                }
+            }
+            lastCall = task
+            return task
         }
 
         /// Returns once every end sent so far has landed.
@@ -564,8 +587,7 @@ struct DoseSnapshot {
                     break
                 }
                 if isHeld { releaseCurrentActivity() }
-                nonisolated(unsafe) let ending = activity
-                pendingEnds.append(Task { await ending.end(nil, dismissalPolicy: .immediate) })
+                pendingEnds.append(send(.end(nil), to: activity))
             }
             return replaces
         }
