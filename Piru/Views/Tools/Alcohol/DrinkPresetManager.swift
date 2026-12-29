@@ -89,14 +89,14 @@ struct DrinkPresetManagerView: View {
         for (index, preset) in ordered.enumerated() {
             preset.sortOrder = Double(index)
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("move drink presets")
     }
 
     private func delete(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(presets[index])
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("delete drink presets")
     }
 }
 
@@ -306,7 +306,7 @@ struct DrinkPresetForm: View {
                 substanceName: lower, sortOrder: maxOrder + 1,
             ))
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("drink preset")
         dismiss()
     }
 }

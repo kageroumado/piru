@@ -30,7 +30,7 @@ enum RoutineOccurrenceService {
         let plan = plan(from: context, today: today, products: CustomSubstanceStore.shared.productMeds)
         guard !plan.isEmpty else { return }
         apply(plan, in: context, today: today)
-        try? context.save()
+        context.saveOrLog("routine occurrences")
     }
 
     /// Whether ``reconcile(in:now:)`` would write anything, decided on
@@ -552,7 +552,7 @@ enum RoutineOccurrenceService {
             changed = true
         }
         if changed {
-            try? context.save()
+            context.saveOrLog("skip routine today")
             DoseLogService.shared.changed()
         }
     }
@@ -572,7 +572,7 @@ enum RoutineOccurrenceService {
             changed = true
         }
         if changed {
-            try? context.save()
+            context.saveOrLog("undo routine skip")
             DoseLogService.shared.changed()
         }
     }

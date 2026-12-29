@@ -324,7 +324,7 @@ enum AlwaysTogether {
                 if session.audiencePeople.contains(person) { marked[person, default: []].append(session.id) }
             }
         }
-        guard !marked.isEmpty, (try? context.save()) != nil else { return }
+        guard !marked.isEmpty, context.saveOrLog("always together marks") else { return }
         for (person, sessions) in marked {
             store.recordMarked(sessions, for: person)
         }
@@ -346,7 +346,7 @@ enum AlwaysTogether {
             for session in sessions where session.audiencePeople.contains(person) {
                 SessionAudience.takeOut(person, from: session, directory: directory)
             }
-            guard (try? ProfileScope.$pinned.withValue(owner) { try context.save() }) != nil else { return }
+            guard ProfileScope.$pinned.withValue(owner, operation: { context.saveOrLog("always together stop") }) else { return }
             SharedExperienceStore.shared.invalidate()
             DoseLogService.shared.changed(in: owner)
         }

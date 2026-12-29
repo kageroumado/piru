@@ -194,7 +194,7 @@ final class MedicationSetup {
         context.insert(item)
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         SubstanceColorStore.ensureRow(for: item.substance, existing: colors, in: context)
-        try? context.save()
+        context.saveOrLog("onboarding meds")
         WidgetCenter.shared.reloadAllTimelines()
         DoseNotificationManager.syncMedReminders(in: context)
     }

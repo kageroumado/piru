@@ -175,7 +175,7 @@ enum DiaryPages {
     static func write(_ key: String, in context: ModelContext, now: Date = .now, _ change: (DiaryPage) -> Void) -> DiaryPage? {
         if let page = page(for: key, in: context) {
             change(page)
-            try? context.save()
+            context.saveOrLog("diary page")
             return page
         }
         guard Diary.canWrite(key, now: now) else { return nil }
@@ -183,7 +183,7 @@ enum DiaryPages {
         change(page)
         guard page.isWritten else { return nil }
         context.insert(page)
-        try? context.save()
+        context.saveOrLog("diary page")
         return page
     }
 }
@@ -194,27 +194,27 @@ enum Appointments {
     static func add(daysFromNow days: Int = 14, in context: ModelContext) {
         let date = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
         context.insert(Appointment(date: date))
-        try? context.save()
+        context.saveOrLog("diary question")
     }
 
     static func delete(_ appointment: Appointment, in context: ModelContext) {
         context.delete(appointment)
-        try? context.save()
+        context.saveOrLog("delete diary question")
     }
 
     static func save(in context: ModelContext) {
-        try? context.save()
+        context.saveOrLog("diary")
     }
 
     static func appendQuestion(_ question: String, to appointment: Appointment, in context: ModelContext) {
         appointment.questions.append(question)
-        try? context.save()
+        context.saveOrLog("diary question")
     }
 
     static func removeQuestions(at offsets: IndexSet, from appointment: Appointment, in context: ModelContext) {
         for index in offsets.sorted(by: >) where appointment.questions.indices.contains(index) {
             appointment.questions.remove(at: index)
         }
-        try? context.save()
+        context.saveOrLog("remove diary questions")
     }
 }
