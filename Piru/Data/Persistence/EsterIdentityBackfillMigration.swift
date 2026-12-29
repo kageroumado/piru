@@ -52,37 +52,26 @@ enum EsterIdentityBackfillMigration {
         // lazily inside the loop, right before the first mutation, so a store with
         // no ester-named doses is never snapshotted.
         for entry in fetch(context, #Predicate<DoseEntry> { $0.saltForm == nil }) {
-            guard let rewrite = esterRewrite(for: entry.substance) else { continue }
+            guard let rewrite = esterIdentity(for: entry.substance) else { continue }
             if snapshotsStore, !snapshotted {
                 context.saveOrLog("flush before ester backfill") // flush pending writes into the files first
                 StoreRecovery.snapshotStore(reason: "preester")
                 defaults[.esterIdentityBackfillSnapshotTaken] = true
                 snapshotted = true
             }
-            entry.saltForm = rewrite.ester
-            entry.substanceUID = rewrite.uid
-            entry.substance = rewrite.base
-            // Snapshot the canonical parent (no ester) — the same anchor a freshly
-            // logged ester dose stores; the ester fold is an in-app render concern.
-            entry.displayNameSnapshot = DoseTitle.snapshot(canonicalName: rewrite.base, isomer: nil, releaseForm: nil) ?? rewrite.base
+            apply(rewrite, to: entry)
             resolved += 1
         }
 
         // Derived rows: recents, favorites, daily meds. Rebuildable, so no snapshot.
-        for row in fetch(context, #Predicate<QuickLogDose> { $0.saltForm == nil }) {
-            if let r = esterRewrite(for: row.substance) {
-                row.saltForm = r.ester; row.substanceUID = r.uid; row.substance = r.base; resolved += 1
-            }
+        for row in fetch(context, #Predicate<QuickLogDose> { $0.saltForm == nil }) where stampIdentity(on: row) {
+            resolved += 1
         }
-        for row in fetch(context, #Predicate<FavoriteSubstance> { $0.saltForm == nil }) {
-            if let r = esterRewrite(for: row.substance) {
-                row.saltForm = r.ester; row.substanceUID = r.uid; row.substance = r.base; resolved += 1
-            }
+        for row in fetch(context, #Predicate<FavoriteSubstance> { $0.saltForm == nil }) where stampIdentity(on: row) {
+            resolved += 1
         }
-        for row in fetch(context, #Predicate<DailyDoseItem> { $0.saltForm == nil }) {
-            if let r = esterRewrite(for: row.substance) {
-                row.saltForm = r.ester; row.substanceUID = r.uid; row.substance = r.base; resolved += 1
-            }
+        for row in fetch(context, #Predicate<DailyDoseItem> { $0.saltForm == nil }) where stampIdentity(on: row) {
+            resolved += 1
         }
 
         guard resolved > 0 else { return }
@@ -97,17 +86,68 @@ enum EsterIdentityBackfillMigration {
         }
     }
 
+    /// What every in-app write of a dose applies before it saves: an ester typed
+    /// into the name moves onto the base substance and its ester facet, as this
+    /// backfill moves an older row. Because the app's own writes keep it, the
+    /// backfill waits for rows that arrive from elsewhere
+    /// (``LaunchPassGate/Source/arrivals``). Returns whether the row changed.
+    @discardableResult
+    static func stampIdentity(on entry: DoseEntry) -> Bool {
+        guard entry.saltForm == nil, let rewrite = esterIdentity(for: entry.substance) else { return false }
+        apply(rewrite, to: entry)
+        return true
+    }
+
+    /// The same stamp on a scheduled med.
+    @discardableResult
+    static func stampIdentity(on item: DailyDoseItem) -> Bool {
+        guard item.saltForm == nil, let rewrite = esterIdentity(for: item.substance) else { return false }
+        item.saltForm = rewrite.ester
+        item.substanceUID = rewrite.uid
+        item.substance = rewrite.base
+        return true
+    }
+
+    /// The same stamp on a quick-log chip.
+    @discardableResult
+    static func stampIdentity(on chip: QuickLogDose) -> Bool {
+        guard chip.saltForm == nil, let rewrite = esterIdentity(for: chip.substance) else { return false }
+        chip.saltForm = rewrite.ester
+        chip.substanceUID = rewrite.uid
+        chip.substance = rewrite.base
+        return true
+    }
+
+    /// The same stamp on a favorite.
+    @discardableResult
+    static func stampIdentity(on favorite: FavoriteSubstance) -> Bool {
+        guard favorite.saltForm == nil, let rewrite = esterIdentity(for: favorite.substance) else { return false }
+        favorite.saltForm = rewrite.ester
+        favorite.substanceUID = rewrite.uid
+        favorite.substance = rewrite.base
+        return true
+    }
+
     /// Resolve an ester-named string to `(canonical parent, FAMILY uid, ester label)`,
     /// or `nil` when the name doesn't name a known ester. Exact resolution only — the
     /// name must resolve through the ester alias index, so a plain "Estradiol" or a
     /// typo returns `nil` and stays untouched.
-    private static func esterRewrite(for substance: String) -> (base: String, uid: String, ester: String)? {
+    static func esterIdentity(for substance: String) -> (base: String, uid: String, ester: String)? {
         let store = SubstanceStore.shared
         guard let ester = store.saltForm(forNameOrAlias: substance),
               let uid = store.substanceUID(forNameOrAlias: substance),
               let base = store.esters(forParentUID: uid).first(where: { $0.label == ester })?.parent
         else { return nil }
         return (base, uid, ester)
+    }
+
+    private static func apply(_ rewrite: (base: String, uid: String, ester: String), to entry: DoseEntry) {
+        entry.saltForm = rewrite.ester
+        entry.substanceUID = rewrite.uid
+        entry.substance = rewrite.base
+        // Snapshot the canonical parent (no ester) — the same anchor a freshly
+        // logged ester dose stores; the ester fold is an in-app render concern.
+        entry.displayNameSnapshot = DoseTitle.snapshot(canonicalName: rewrite.base, isomer: nil, releaseForm: nil) ?? rewrite.base
     }
 
     private static func fetch<Model: PersistentModel>(_ context: ModelContext, _ predicate: Predicate<Model>) -> [Model] {

@@ -192,8 +192,7 @@ final class MedicationSetup {
         let allowed = reminding ? await DoseNotificationManager.requestAuthorization() : false
         let item = makeItem(amount: amount, remind: allowed, sortOrder: (try? context.fetchCount(FetchDescriptor<DailyDoseItem>())) ?? 0)
         context.insert(item)
-        let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        SubstanceColorStore.ensureRow(for: item.substance, existing: colors, in: context)
+        NamedRowWrite.prepare(item, in: context)
         context.saveOrLog("onboarding meds")
         WidgetCenter.shared.reloadAllTimelines()
         DoseNotificationManager.syncMedReminders(in: context)

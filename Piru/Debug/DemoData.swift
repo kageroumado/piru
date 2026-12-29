@@ -190,6 +190,9 @@ import SwiftData
             // The wipe and the seed are a commit to the dose log like any
             // other: what keys on its revision reads the seeded journal.
             DoseLogService.shared.changed()
+            // The seed took none of the app's write paths, so the next
+            // launch's arrival passes (color mint, ester identity) go over it.
+            LaunchPassGate.recordArrivals()
         }
 
         /// A seeded substance's color row, as logging it would have minted.

@@ -122,11 +122,14 @@ final class SessionEditingService {
         guard draft.canCommit, entry.isEditableHere else { return false }
         let previousTimestamp = entry.timestamp
         let previousMeal = entry.meal
+        let previousSubstance = entry.substance
 
         write(draft, to: entry, substance: substance)
+        NamedRowWrite.prepare(entry, in: context)
         resync(
             entry,
             previousTimestamp: previousTimestamp,
+            previousSubstance: previousSubstance,
             mealChanged: previousMeal != entry.meal,
             substance: substance,
             in: context,
@@ -193,9 +196,12 @@ final class SessionEditingService {
     }
 
     /// Carry a changed `entry` to everything that reads it outside SwiftData.
+    /// `previousSubstance` is the name it had, when the edit's ester stamp
+    /// (``NamedRowWrite``) moved it.
     private func resync(
         _ entry: DoseEntry,
         previousTimestamp: Date,
+        previousSubstance: String? = nil,
         mealChanged: Bool = false,
         substance: Substance?,
         in context: ModelContext,
@@ -210,7 +216,7 @@ final class SessionEditingService {
         // snapshot of the dose.
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         ActiveSessionManager.shared.updateDose(
-            previousSubstanceName: entry.substance,
+            previousSubstanceName: previousSubstance ?? entry.substance,
             previousTimestamp: previousTimestamp,
             entry: entry,
             substance: substance,
@@ -232,7 +238,7 @@ final class SessionEditingService {
         // Inventory replays doses by time, routines match them to a day's slots
         // and the widgets print the latest dose's time, so a moved dose owes
         // the same off-screen pass as an edited or deleted one.
-        DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [entry.substance], in: context)
+        DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [entry.substance, previousSubstance ?? entry.substance], in: context)
     }
 
     /// Keep a retimed dose's session one coherent span. While the new time is

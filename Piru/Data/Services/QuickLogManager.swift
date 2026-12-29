@@ -119,7 +119,7 @@ enum QuickLogManager {
     /// (alcohol) rides along so the chip becomes a re-loggable drink, not a bare
     /// gram amount; `nil` for ordinary mass doses.
     struct LoggedDose {
-        let substance: String
+        var substance: String
         let route: RouteOfAdministration
         let amount: Double
         let unit: String
@@ -198,6 +198,14 @@ enum QuickLogManager {
         all: inout [QuickLogDose],
         context: ModelContext,
     ) {
+        // An ester typed into the name keys on the ester facet, as the logged
+        // dose does (``EsterIdentityBackfillMigration/stampIdentity(on:)``).
+        var dose = dose
+        if dose.saltForm == nil, let ester = EsterIdentityBackfillMigration.esterIdentity(for: dose.substance) {
+            dose.substance = ester.base
+            dose.substanceUID = ester.uid
+            dose.saltForm = ester.ester
+        }
         // Group by substance *identity* (family + form facets), not name, so a
         // Concerta dose floats its own chip rather than merging into Ritalin's.
         let identity = QuickLogDose.identityKey(

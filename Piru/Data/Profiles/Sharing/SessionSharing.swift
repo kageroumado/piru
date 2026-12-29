@@ -282,6 +282,8 @@ enum ShareReceiver {
             try ProfileScope.$pinned.withValue(person.id) {
                 try store(opened.share.side, in: container.mainContext)
             }
+            // Doses written by another device's app: the launch's arrival passes take them.
+            LaunchPassGate.recordArrivals(in: person.id)
         }
         DoseLogService.shared.changed(in: person.id)
         let linked = try link(opened.share.side, directory: directory)

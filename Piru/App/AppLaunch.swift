@@ -104,7 +104,7 @@ enum AppLaunch {
         case duplicateEntryIDs
         /// Bring the stored default substance colors in line with the catalog.
         case substanceColorRefresh
-        /// Mint color rows for substances logged where there was no catalog.
+        /// Mint color rows for substances that arrived without one.
         case substanceColorMint
         /// Backfill sessions, break up overlong ones, place legacy summaries.
         case sessions
@@ -152,11 +152,7 @@ enum AppLaunch {
         case .substanceColorRefresh:
             SubstanceColorStore.refreshDefaults(in: container.mainContext)
         case .substanceColorMint:
-            await LaunchPassGate.runAsync("substanceColorMint", after: .doseLog, container: container) {
-                await SubstanceColorStore.mintMissingRows(
-                    container: container, defaults: SubstanceColorStore.backgroundDefaults,
-                )
-            }
+            await mintSubstanceColors(container: container)
         case .sessions:
             runSessionPasses(container: container)
         case .identityBackfills:
@@ -211,16 +207,12 @@ enum AppLaunch {
         // and the off-main adherence scans read.
         _ = CustomSubstanceStore.shared.productMeds
         // Publish every substance's class color, bring the stored default rows
-        // in line with it, and mint rows for substances logged where there was
-        // no catalog (watch, widget intent).
+        // in line with it, and mint rows for substances that arrived without
+        // one (sync, imports, the widget's Take button).
         SubstanceColorStore.installCatalogTints()
         SubstanceColorStore.refreshDefaults(in: container.mainContext)
         Task(name: "Mint substance color rows") {
-            await LaunchPassGate.runAsync("substanceColorMint", after: .doseLog, container: container) {
-                await SubstanceColorStore.mintMissingRows(
-                    container: container, defaults: SubstanceColorStore.backgroundDefaults,
-                )
-            }
+            await mintSubstanceColors(container: container)
         }
         // First-run nudge sequencing: bump the launch counter and record whether a dose
         // has ever been logged, so the tips ladder (log a dose → where settings live) and
@@ -312,14 +304,27 @@ enum AppLaunch {
                 CuratedIdentityBackfillMigration.runIfNeeded(container: container)
             }
         }
-        // One-time: reclassify rows typed as an ester name ("Estradiol
-        // Valerate") onto the base substance + ester facet, so they title,
-        // feed the Injection Levels tool, and dedup like a picker-logged
-        // ester. Snapshot-first for dose history — see EsterIdentityBackfillMigration.
-        // Gated on the store token: its scan of every `saltForm == nil`
-        // row only finds new work after a dose write or an app update.
-        LaunchPassGate.run("esterIdentityBackfill", after: .doseLog, container: container) {
-            EsterIdentityBackfillMigration.runIfNeeded(container: container)
+        backfillEsterIdentity(container: container)
+    }
+
+    /// Mints a color row for every logged, stocked or scheduled substance
+    /// without one. The app's own writes mint as they write (``NamedRowWrite``),
+    /// so the scan only finds work in rows that arrived from elsewhere.
+    static func mintSubstanceColors(container: ModelContainer, defaults: UserDefaults = .standard) async {
+        await LaunchPassGate.runAsync("substanceColorMint", after: .arrivals, container: container, defaults: defaults) {
+            await SubstanceColorStore.mintMissingRows(container: container, defaults: SubstanceColorStore.backgroundDefaults)
+        }
+    }
+
+    /// Reclassifies rows typed as an ester name ("Estradiol Valerate") onto the
+    /// base substance and its ester facet, so they title, feed the Injection
+    /// Levels tool, and dedup like a picker-logged ester. Snapshot-first for dose
+    /// history (``EsterIdentityBackfillMigration``). The app's own writes stamp
+    /// the identity as they write (``NamedRowWrite``), so the scan of every
+    /// `saltForm == nil` row only finds work in rows that arrived from elsewhere.
+    static func backfillEsterIdentity(container: ModelContainer, defaults: UserDefaults = .standard) {
+        LaunchPassGate.run("esterIdentityBackfill", after: .arrivals, container: container, defaults: defaults) {
+            EsterIdentityBackfillMigration.runIfNeeded(container: container, defaults: defaults)
         }
     }
 

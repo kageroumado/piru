@@ -135,8 +135,9 @@ enum SubstanceColorStore {
     }
 
     /// Mints a default row for every logged, stocked or scheduled substance
-    /// that lacks one: doses arriving from the watch and the widget's Take-Med
-    /// intent are written with no catalog at hand.
+    /// that lacks one. The app's own writes mint as they write
+    /// (``NamedRowWrite``); rows that arrive from elsewhere (sync, the widget's
+    /// Take-Med intent, which has no catalog at hand) are minted here.
     @DatabaseActor
     static func mintMissingRows(container: ModelContainer, defaults: @Sendable (String) -> P3Color) {
         let context = ModelContext(container)

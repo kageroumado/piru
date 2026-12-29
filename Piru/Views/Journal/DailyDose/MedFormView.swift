@@ -1039,6 +1039,8 @@ struct MedFormView: View {
             )
         }
 
+        NamedRowWrite.prepare(target, in: modelContext)
+
         // Reschedule from the saved state — times, remind, quiet grouping,
         // and Ask Again cadence all feed the pending-notification set.
         DoseNotificationManager.syncMedReminders(in: modelContext)
