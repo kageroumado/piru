@@ -11,16 +11,12 @@ import os
 /// ``sameAccountSinceKey`` holds when it joined, so Your Devices and onboarding can say it
 /// is waiting for another device.
 extension SyncCoordinator {
-    /// The id of the statement this device admitted itself with, until a welcome answers it.
-    nonisolated static let sameAccountAdmissionKey = "sync.sameAccount.admission"
     /// When this device admitted itself, in seconds since 1970, until a welcome answers it or
     /// its first catch-up ends.
-    nonisolated static let sameAccountSinceKey = "sync.sameAccount.since"
-    /// Whether the journal's devices were sent this device's admission.
-    private nonisolated static let sameAccountAnnouncedKey = "sync.sameAccount.announced"
+    nonisolated static let sameAccountSinceKey = DefaultsKey<Double>.syncSameAccountSince.name
 
     nonisolated static var sameAccountAdmission: String? {
-        UserDefaults.standard.string(forKey: sameAccountAdmissionKey)
+        Defaults[.syncSameAccountAdmission]
     }
 
     /// Whether this build joins and founds through the account: the relay carries sync, and no
@@ -31,9 +27,9 @@ extension SyncCoordinator {
 
     /// A welcome arrived, a code join installed another welcome, or sync stopped here.
     nonisolated static func clearSameAccountWait() {
-        for key in [sameAccountAdmissionKey, sameAccountSinceKey, sameAccountAnnouncedKey] {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
+        Defaults.remove(.syncSameAccountAdmission)
+        Defaults.remove(.syncSameAccountSince)
+        Defaults.remove(.syncSameAccountAnnounced)
     }
 
     func clearSameAccountWait() {
@@ -48,8 +44,8 @@ extension SyncCoordinator {
     }
 
     nonisolated static func endSameAccountWait(awaitingCatchUp: Bool, defaults: UserDefaults = .standard) {
-        guard !awaitingCatchUp, defaults.object(forKey: sameAccountSinceKey) != nil else { return }
-        defaults.removeObject(forKey: sameAccountSinceKey)
+        guard !awaitingCatchUp, defaults.contains(.syncSameAccountSince) else { return }
+        defaults.remove(.syncSameAccountSince)
     }
 
     /// Before the engine starts: when sync is on and this device holds no record for the journal
@@ -142,9 +138,9 @@ extension SyncCoordinator {
             if let approved, approved.journal == usable.account.journal {
                 recordMerge(journal: approved.journal, with: approved.devices, ids: approved.deviceIDs)
             }
-            UserDefaults.standard.set(admission, forKey: Self.sameAccountAdmissionKey)
-            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.sameAccountSinceKey)
-            UserDefaults.standard.set(false, forKey: Self.sameAccountAnnouncedKey)
+            Defaults[.syncSameAccountAdmission] = admission
+            Defaults[.syncSameAccountSince] = Date().timeIntervalSince1970
+            Defaults[.syncSameAccountAnnounced] = false
             log.notice("Joined the account's journal with its admission key")
         } catch {
             log.error("Account's journal not joined: \(String(describing: error), privacy: .public)")
@@ -206,7 +202,7 @@ extension SyncCoordinator {
     /// the admission key's courier: they cannot open what this device seals until they know its
     /// keys. Sent once; a later pass tries again after a failure.
     func announceSameAccountJoin(_ running: Running) async {
-        guard Self.sameAccountAdmission != nil, !UserDefaults.standard.bool(forKey: Self.sameAccountAnnouncedKey),
+        guard Self.sameAccountAdmission != nil, !Defaults[.syncSameAccountAnnounced],
               let base = Self.relayURL
         else { return }
         let journal = running.engine.replica.journal
@@ -230,7 +226,7 @@ extension SyncCoordinator {
             log.error("Admission not sent: \(String(describing: error), privacy: .public)")
             return
         }
-        UserDefaults.standard.set(true, forKey: Self.sameAccountAnnouncedKey)
+        Defaults[.syncSameAccountAnnounced] = true
     }
 
     /// Removes this device's own earlier ids that are still active in its journal: a reinstall

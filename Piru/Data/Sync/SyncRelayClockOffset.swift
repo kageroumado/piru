@@ -17,7 +17,7 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
     let maxMagnitude: Int64
     private let lock = NSLock()
     private var stored: Int64
-    private let defaultsKey: String?
+    private let defaultsKey: DefaultsKey<Int>?
 
     /// An offset kept in memory only, starting at `seconds`.
     init(seconds: Int64 = 0, maxMagnitude: Int64 = SyncRelayClockOffset.piruMagnitude) {
@@ -26,14 +26,13 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
         self.maxMagnitude = maxMagnitude
     }
 
-    private init(defaultsKey: String, maxMagnitude: Int64) {
+    private init(defaultsKey: DefaultsKey<Int>, maxMagnitude: Int64) {
         self.defaultsKey = defaultsKey
         self.maxMagnitude = maxMagnitude
-        let kept = Int64(UserDefaults.standard.integer(forKey: defaultsKey))
+        let kept = Int64(Defaults[defaultsKey])
         stored = min(max(kept, -maxMagnitude), maxMagnitude)
     }
 
-    private static let defaultsKey = "sync.relay.clockOffset"
     private static let keptLock = NSLock()
     private nonisolated(unsafe) static var kept: [RelayHost: SyncRelayClockOffset] = [:]
 
@@ -44,7 +43,7 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
         keptLock.withLock {
             if let offset = kept[host] { return offset }
             let offset = host == .piru
-                ? SyncRelayClockOffset(defaultsKey: defaultsKey, maxMagnitude: piruMagnitude)
+                ? SyncRelayClockOffset(defaultsKey: .syncRelayClockOffset, maxMagnitude: piruMagnitude)
                 : SyncRelayClockOffset(maxMagnitude: ownMagnitude)
             kept[host] = offset
             return offset
@@ -56,7 +55,7 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
         keptLock.withLock {
             kept[host] = nil
             if host == .piru {
-                UserDefaults.standard.removeObject(forKey: defaultsKey)
+                Defaults.remove(.syncRelayClockOffset)
             }
         }
     }
@@ -75,7 +74,7 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
         lock.withLock {
             stored = offset
             if let defaultsKey {
-                UserDefaults.standard.set(Int(offset), forKey: defaultsKey)
+                Defaults[defaultsKey] = Int(offset)
             }
         }
         return offset

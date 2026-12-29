@@ -59,8 +59,6 @@ nonisolated enum ShareDuration: Hashable, CaseIterable, Identifiable, Sendable {
 final class ShareLimitStore {
     static let shared = ShareLimitStore()
 
-    nonisolated static let defaultsKey = "shareLimits"
-
     /// One person's place in one session's audience, and when it ends.
     nonisolated struct SessionLimit: Codable, Hashable, Sendable {
         let session: UUID
@@ -79,7 +77,7 @@ final class ShareLimitStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        limits = defaults.data(forKey: Self.defaultsKey)
+        limits = defaults[.shareLimits]
             .flatMap { try? JSONDecoder().decode(Limits.self, from: $0) } ?? Limits()
     }
 
@@ -129,7 +127,7 @@ final class ShareLimitStore {
     }
 
     private func save() {
-        defaults.set(try? JSONEncoder().encode(limits), forKey: Self.defaultsKey)
+        defaults[.shareLimits] = try? JSONEncoder().encode(limits)
     }
 }
 

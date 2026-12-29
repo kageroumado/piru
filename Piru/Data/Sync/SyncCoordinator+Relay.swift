@@ -33,23 +33,20 @@ extension SyncCoordinator {
         return relayShips ? SyncServerChoice.inUse?.url : nil
     }
 
-    private nonisolated static let relayJournalKey = "sync.relay.journal"
-    private nonisolated static let relayOwnerKey = "sync.relay.owner"
-
     /// The journal and owner this device syncs through the relay, made on first use.
     nonisolated static func relayJournal() -> (journal: UUID, owner: UUID) {
-        func stored(_ key: String) -> UUID {
-            if let text = UserDefaults.standard.string(forKey: key), let id = UUID(uuidString: text) { return id }
+        func stored(_ key: DefaultsKey<String?>) -> UUID {
+            if let text = Defaults[key], let id = UUID(uuidString: text) { return id }
             let id = UUID()
-            UserDefaults.standard.set(id.uuidString, forKey: key)
+            Defaults[key] = id.uuidString
             return id
         }
-        return (stored(relayJournalKey), stored(relayOwnerKey))
+        return (stored(.syncRelayJournal), stored(.syncRelayOwner))
     }
 
     /// The journal this device syncs through the relay, or `nil` before it named one. Makes nothing.
     nonisolated static func namedRelayJournal() -> UUID? {
-        UserDefaults.standard.string(forKey: relayJournalKey).flatMap(UUID.init(uuidString:))
+        Defaults[.syncRelayJournal].flatMap(UUID.init(uuidString:))
     }
 
     /// The relay link with this device as the only member.
@@ -188,8 +185,8 @@ extension SyncCoordinator {
     /// Clears the relay journal and owner ids this device keeps in its defaults: the next
     /// journal it founds takes new ones.
     nonisolated static func clearRelayDefaults() {
-        UserDefaults.standard.removeObject(forKey: relayJournalKey)
-        UserDefaults.standard.removeObject(forKey: relayOwnerKey)
+        Defaults.remove(.syncRelayJournal)
+        Defaults.remove(.syncRelayOwner)
     }
 
     /// A transport for this device's saved identity while sync is not running, or `nil` when no

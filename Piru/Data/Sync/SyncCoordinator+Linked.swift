@@ -874,7 +874,7 @@ extension SyncCoordinator {
             // Sync could not start: the switch this call turned on goes back off, so it does
             // not start by itself later with no share made.
             if !wasOn {
-                UserDefaults.standard.set(false, forKey: Self.enabledKey)
+                Defaults[.syncEnabled] = false
                 await turnedOff()
             }
             throw LinkingError.notRunning

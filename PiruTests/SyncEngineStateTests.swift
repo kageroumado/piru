@@ -608,14 +608,14 @@ struct SyncSameAccountWaitTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(1_800_000_000.0, forKey: SyncCoordinator.sameAccountSinceKey)
-        defaults.set("admission", forKey: SyncCoordinator.sameAccountAdmissionKey)
+        defaults.set("admission", forKey: "sync.sameAccount.admission")
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: true, defaults: defaults)
         #expect(defaults.double(forKey: SyncCoordinator.sameAccountSinceKey) > 0)
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: false, defaults: defaults)
         #expect(defaults.object(forKey: SyncCoordinator.sameAccountSinceKey) == nil)
-        #expect(defaults.string(forKey: SyncCoordinator.sameAccountAdmissionKey) == "admission")
+        #expect(defaults.string(forKey: "sync.sameAccount.admission") == "admission")
     }
 }
 

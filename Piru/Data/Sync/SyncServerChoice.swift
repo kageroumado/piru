@@ -7,15 +7,15 @@ import Foundation
 /// with: Piru's, or one the person runs.
 ///
 /// It is kept in three places with different jobs:
-/// - **The setting** (``DeviceOnlyDefaults``, ``settingKey``): what the Server screen shows and
-///   what a journal founded next uses. A device backup never carries it.
+/// - **The setting** (``DeviceOnlyDefaults``, ``ChoiceKey/syncServer``): what the Server
+///   screen shows and what a journal founded next uses. A device backup never carries it.
 /// - **The journal's server** (``SyncMembershipStore/server``): written when sync first runs on
 ///   a journal, and the address that journal's requests go to from then on. It outranks the
 ///   setting, so a setting lost or damaged while a journal exists changes nothing.
-/// - **A mark that a server was chosen** (`UserDefaults`, ``ownMarkKey``), which a device backup
-///   does carry. With the mark and no address the answer is ``Kept/lost``, and sync waits for the
-///   address: a device restored from a backup, or one whose settings file was lost, never moves
-///   to Piru's relay by itself.
+/// - **A mark that a server was chosen** (`UserDefaults`, ``DefaultsKey/syncServerOwn``), which
+///   a device backup does carry. With the mark and no address the answer is ``Kept/lost``, and
+///   sync waits for the address: a device restored from a backup, or one whose settings file was
+///   lost, never moves to Piru's relay by itself.
 nonisolated enum SyncServerChoice: Hashable, Sendable {
     case piru
     case own(RelayHost)
@@ -86,9 +86,6 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
 
     // MARK: What this device keeps
 
-    static let settingKey = "sync.server"
-    static let ownMarkKey = "sync.server.own"
-
     /// What this device knows of its server.
     enum Kept: Equatable {
         case choice(SyncServerChoice)
@@ -115,11 +112,11 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
     static func setting(settings: DeviceOnlyDefaults = .shared, defaults: UserDefaults = .standard) -> Kept {
         // Before the first unlock the settings file reads as empty: that is "not known", never Piru's.
         guard settings.isReadable else { return .lost }
-        if let name = settings.string(forKey: settingKey) {
+        if let name = settings[.syncServer] {
             guard let host = RelayHost(canonicalizing: name), host.name == name else { return .lost }
             return .choice(Self(host))
         }
-        return defaults.bool(forKey: ownMarkKey) ? .lost : .choice(.piru)
+        return defaults[.syncServerOwn] ? .lost : .choice(.piru)
     }
 
     /// The server requests go to, or `nil` while its address is lost.
@@ -132,11 +129,12 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
     static func save(_ choice: Self, settings: DeviceOnlyDefaults = .shared, defaults: UserDefaults = .standard) {
         switch choice {
         case .piru:
-            settings.removeObject(forKey: settingKey)
-            defaults.removeObject(forKey: ownMarkKey)
+            settings.remove(.syncServer)
+            defaults.remove(.syncServerOwn)
         case let .own(host):
-            defaults.set(true, forKey: ownMarkKey)
-            settings.set(host.name, forKey: settingKey)
+            defaults[.syncServerOwn] = true
+            var settings = settings
+            settings[.syncServer] = host.name
         }
     }
 
@@ -150,7 +148,7 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
         if members.server == nil {
             try? members.record(server: choice)
         } else if setting(settings: settings, defaults: defaults) != .choice(choice)
-            || defaults.bool(forKey: ownMarkKey) != choice.isOwn {
+            || defaults[.syncServerOwn] != choice.isOwn {
             save(choice, settings: settings, defaults: defaults)
         }
         return choice

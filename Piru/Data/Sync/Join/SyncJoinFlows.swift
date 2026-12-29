@@ -193,8 +193,8 @@ final class SyncDevicesModel {
         isBusy = true
         actionFailed = false
         defer { isBusy = false }
-        UserDefaults.standard.set(devices.count > 1, forKey: SyncCoordinator.offWithDevicesKey)
-        UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
+        Defaults[.syncOffWithOtherDevices] = devices.count > 1
+        Defaults[.syncEnabled] = false
         await SyncCoordinator.shared.applySwitch()
         await load()
         await SyncPeopleModel.shared.load()
@@ -951,7 +951,7 @@ struct SyncJoinSetup {
             } else {
                 await SyncCoordinator.shared.discardMergeCopy()
             }
-            UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
+            Defaults[.syncEnabled] = true
             SyncCoordinator.clearRemoval()
             SyncCoordinator.clearSameAccountWait()
             await SyncCoordinator.shared.restart()
