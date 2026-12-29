@@ -2,8 +2,8 @@
 """palette-L1.json (+ chrome tokens) -> palette-generator-input.json
 
 `palette-L1.json` stores tokens as P3 *components*, which is what the contrast
-verification works in. `generate_colorsets.py` wants `oklch` or `p3_hex` per
-appearance. This converts between them; nothing here touches sRGB or hex.
+verification works in. `generate_colorsets.py` wants `oklch` per appearance.
+This converts between them; nothing here touches sRGB.
 
 Oklch, never hex: hex round-trips through 8 bits, and two route tints that
 passed contrast in floating point failed after quantization (4.4988 and 4.5046

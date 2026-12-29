@@ -9,8 +9,18 @@
    "success": 148,
    "info": 245
   },
-  "card_light_srgb": "#f5f5f5",
-  "card_dark_srgb": "#111111",
+  "card_oklch": {
+   "light": [
+    0.97015,
+    0.0,
+    0.0
+   ],
+   "dark": [
+    0.17764,
+    0.0,
+    0.0
+   ]
+  },
   "worst_pairwise_dE": 0.176,
   "worst_pair": "caution/success light",
   "ladder_note": "`warning` was dropped. At the chroma the gamut allows in light mode it could not be told apart from `caution` (dE 0.064) without pushing caution to an olive 109deg. The audit also found system .orange already carried three unrelated meanings, so the tier was not cleanly held anyway. Remap: 'dangerous interaction' -> danger; 'informational' -> info; 'tap to edit' -> not a status at all, use the app accent as a control tint.",
@@ -21,8 +31,7 @@
    "icon_in_pill": "use text, never accent - an accent icon on an accent fill recreates the self-tint failure"
   },
   "neutral": "achromatic states use text/secondary; not a chromatic token",
-  "chroma_note": "*_srgb are independently gated in sRGB, not derived from the P3 values",
-  "note": "*_srgb_preview are display equivalents for preview only; ship the *_p3 components"
+  "chroma_note": "*_srgb are independently gated in sRGB, not derived from the P3 values"
  },
  "tokens": {
   "semantic/danger": {
@@ -38,10 +47,6 @@
      0.0071,
      0.0005
     ],
-    "text_srgb_preview": "#E20000",
-    "accent_srgb_preview": "#FF0000",
-    "accent_srgb_gated": "#FB0004",
-    "text_srgb_gated": "#D60104",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -68,10 +73,6 @@
      0.0071,
      0.0005
     ],
-    "text_srgb_preview": "#FF4839",
-    "accent_srgb_preview": "#FF0000",
-    "accent_srgb_gated": "#FB0004",
-    "text_srgb_gated": "#FD5B4B",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -100,10 +101,6 @@
      0.5255,
      -0.0001
     ],
-    "text_srgb_preview": "#886700",
-    "accent_srgb_preview": "#AE8400",
-    "accent_srgb_gated": "#A98600",
-    "text_srgb_gated": "#7D6200",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -130,10 +127,6 @@
      0.7993,
      -0.0001
     ],
-    "text_srgb_preview": "#FFC900",
-    "accent_srgb_preview": "#FFC900",
-    "accent_srgb_gated": "#FCC800",
-    "text_srgb_gated": "#FCC800",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -162,10 +155,6 @@
      0.6475,
      0.1583
     ],
-    "text_srgb_preview": "#008000",
-    "accent_srgb_preview": "#00A800",
-    "accent_srgb_gated": "#00A240",
-    "text_srgb_gated": "#007D30",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -192,10 +181,6 @@
      0.9978,
      0.2647
     ],
-    "text_srgb_preview": "#00FF00",
-    "accent_srgb_preview": "#00FF00",
-    "accent_srgb_gated": "#00FA67",
-    "text_srgb_gated": "#00FA67",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -224,10 +209,6 @@
      0.5595,
      0.9733
     ],
-    "text_srgb_preview": "#006DC2",
-    "accent_srgb_preview": "#0091FF",
-    "accent_srgb_gated": "#0091E4",
-    "text_srgb_gated": "#006CAC",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {
@@ -254,10 +235,6 @@
      0.5595,
      0.9733
     ],
-    "text_srgb_preview": "#009FFF",
-    "accent_srgb_preview": "#0091FF",
-    "accent_srgb_gated": "#009EF7",
-    "text_srgb_gated": "#16A4FE",
     "text_out_of_srgb": true,
     "accent_out_of_srgb": true,
     "chroma": {

@@ -32,8 +32,7 @@ python3 make_preview.py && open palette-preview.html   # render the palette (P3,
 
 To change a semantic color:
 
-1. Edit `palette-L1.json` (ship the `*_p3` components; the hexes are sRGB display-equivalents for
-   reading only — all eight are *outside* sRGB).
+1. Edit `palette-L1.json` (the `*_p3` components are what ships; all eight are *outside* sRGB).
 2. Regenerate the catalog:
    ```bash
    python3 generate_colorsets.py palette-generator-input.json --out ../../Shared/Assets.xcassets
