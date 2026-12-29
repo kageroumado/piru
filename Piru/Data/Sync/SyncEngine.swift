@@ -209,7 +209,7 @@ final nonisolated class SyncEngine {
                 return []
             case .batch, .reconcile(.state, _):
                 let id = try state.enqueue(envelope, now: now, verified: true)
-                return try processInboxItems(now: now, replyingTo: id)
+                return try processInboxItems(now: now, replyingTo: (id, opened))
             }
         }
     }
@@ -336,19 +336,22 @@ final nonisolated class SyncEngine {
         }
     }
 
-    private func processInboxItems(now: Int64, replyingTo: Int64?) throws -> [SyncReply] {
+    /// `replyingTo` is the envelope just received, already opened under the same membership:
+    /// it is merged without opening it again.
+    private func processInboxItems(now: Int64, replyingTo: (id: Int64, opened: SyncOpened)?) throws -> [SyncReply] {
         try state.pruneInbox(now: now)
         var replies: [SyncReply] = []
         for item in try state.inbox() {
-            let answers = try process(item, now: now)
-            if item.id == replyingTo { replies = answers }
+            let reply = item.id == replyingTo?.id
+            let answers = try process(item, opened: reply ? replyingTo?.opened : nil, now: now)
+            if reply { replies = answers }
         }
         return replies
     }
 
     /// Merges one inbox envelope, and answers what to send back to its sender.
-    private func process(_ item: SyncStateStore.InboxItem, now: Int64) throws -> [SyncReply] {
-        switch codec.open(item.envelope, membership: membership) {
+    private func process(_ item: SyncStateStore.InboxItem, opened: SyncOpened?, now: Int64) throws -> [SyncReply] {
+        switch opened ?? codec.open(item.envelope, membership: membership) {
         case .deferred:
             return []
         case .refused, .reconcile(.summary, _), .reconcile(.prints, _):
