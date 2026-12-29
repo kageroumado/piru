@@ -16197,6 +16197,8 @@ def fill(project_root: Path) -> None:
         "Stop Alarm",
         "Alarm ID",
         "Stops the ringing medication alarm.",
+        # TakeMedIntent's failure.
+        "The journal could not be opened.",
     }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
