@@ -60,7 +60,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-fuse-ui.git",
       "state" : {
-        "revision" : "4c5e437f61c2cc8292380af27f4b5d4c29997c2b",
+        "revision" : "71e2b00080a6a9efb60848751710f1e97d9316d3",
         "version" : "1.21.1"
       }
     },
