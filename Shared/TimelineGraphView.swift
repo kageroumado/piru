@@ -252,42 +252,26 @@ struct TimelineGraphView: View, Equatable {
         }
     }
 
-    /// Resolve the model: cache hit → adopt; miss → compute on a background
-    /// executor, cache it, then publish. Runs from `.task(id:)`, so it re-fires
-    /// only when the inputs actually change.
+    /// Resolve the model: a cache hit, the compute another path (the journal's
+    /// batch prewarm, or this card's superseded predecessor) already started for
+    /// this key, or a new compute off the main actor. Runs from `.task(id:)`, so
+    /// it re-fires only when the inputs actually change.
     private func loadModel() async {
         let key = derivedKey
         // Already displaying the model for this exact key (re-appear / scroll /
         // a live `.now` tick) — nothing to recompute or re-assign.
         if loadedKey == key, derivedBox != nil { return }
-        if let cached = TimelineModelCache.shared.cached(key) {
-            derivedBox = cached
-            loadedKey = key
-            return
-        }
-        // Another path (the journal's batch prewarm, or this card's superseded
-        // predecessor) is already computing this key — adopt its result rather
-        // than computing the same model twice.
-        if !TimelineModelCache.shared.claim(key) {
-            guard let model = await TimelineModelCache.shared.computed(key),
-                  !Task.isCancelled else { return }
-            derivedBox = model
-            loadedKey = key
-            return
-        }
         let subs = substances
         let mks = markers
         let sr = stackRedoses
         let db = dayBounded
         let ct = currentTime
-        let model = await Task.detached(priority: .userInitiated) {
+        let model = await TimelineModelCache.shared.model(for: key, priority: .userInitiated) {
             TimelineCurveModel.computeDerived(substances: subs, markers: mks, stackRedoses: sr, dayBounded: db, currentTime: ct)
-        }.value
-        // Caching under the key is always safe, even for a superseded task.
-        TimelineModelCache.shared.insert(model, for: key)
-        // Inputs changed mid-compute: `.task(id:)` canceled this task, but the
-        // detached child doesn't throw, so we'd otherwise publish a stale model
-        // *after* the replacement task already finished (e.g. on a cache hit).
+        }
+        // Inputs changed mid-compute: `.task(id:)` cancelled this task, and the
+        // compute runs on to fill the cache; publishing its model would land a
+        // stale one after the replacement task already finished.
         guard !Task.isCancelled else { return }
         derivedBox = model
         loadedKey = key

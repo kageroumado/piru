@@ -195,7 +195,8 @@ struct PiruApp: App {
                         }
                     #endif
                     await ProtectedData.shared.waitUntilAvailable()
-                    guard let container = profiles.openedActiveContainer else { return }
+                    guard ProtectedData.shared.isAvailable,
+                          let container = profiles.openedActiveContainer else { return }
                     WidgetCenter.shared.reloadAllTimelines()
                     await AppLaunch.finishLaunching(container: container, hooks: Self.launchHooks)
                 }

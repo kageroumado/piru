@@ -86,12 +86,16 @@ struct PatternsView: View {
         }
         let substances = SummaryStatsResolver.substances(of: resolved, tintMap: substanceColors.tintMap)
         let doses = resolved.doses
-        report = await Task.detached(name: "Patterns report") {
+        let computed = await offMain {
             SummaryStats.report(
                 substances: substances, doses: doses, start: start, end: now,
                 journalStart: journalStart, calendar: .current,
             )
-        }.value
+        }
+        // A new token (another range, a new dose) cancels this task, and its
+        // report must not land over the newer one.
+        guard !Task.isCancelled else { return }
+        report = computed
         loaded = true
     }
 

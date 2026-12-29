@@ -114,18 +114,10 @@ final class UsageAnalyticsModel {
         let leftOutIndices = Set(SubstanceCategory.allCases.enumerated().compactMap {
             leftOut.contains($0.element) ? $0.offset : nil
         })
-        let computed = await Task.detached(priority: .userInitiated) {
-            (
-                result: UsageAnalytics.compute(
-                    entries: payload.entries, substances: payload.substances, range: range,
-                    calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
-                ),
-                insights: UsageAnalytics.insights(
-                    sections, journal: payload, range: range,
-                    calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
-                ),
-            )
-        }.value
+        let computed = await Self.aggregate(
+            payload, sections: sections, range: range, calendar: calendar,
+            now: now, journalStart: journalStart, leftOut: leftOutIndices,
+        )
         // The key is committed only once the result is actually published: a
         // pass cancelled mid-flight (the user flicked through ranges) must not
         // leave its key behind, or coming back to that range would short-circuit
@@ -135,6 +127,30 @@ final class UsageAnalyticsModel {
         insights = computed.insights
         result = computed.result
         isLoading = false
+    }
+
+    /// Stage 2: the aggregation and the shown sections' statistics, off the
+    /// main actor.
+    @concurrent
+    private nonisolated static func aggregate(
+        _ journal: UsageJournalSnapshot,
+        sections: Set<UsageSectionID>,
+        range: UsageTimeRange,
+        calendar: Calendar,
+        now: Date,
+        journalStart: Date?,
+        leftOut: Set<Int>,
+    ) async -> (result: UsageAnalyticsResult, insights: UsageInsights) {
+        (
+            result: UsageAnalytics.compute(
+                entries: journal.entries, substances: journal.substances, range: range,
+                calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOut,
+            ),
+            insights: UsageAnalytics.insights(
+                sections, journal: journal, range: range,
+                calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOut,
+            ),
+        )
     }
 
     // MARK: - Stage 1: SwiftData → Sendable snapshots

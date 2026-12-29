@@ -88,13 +88,7 @@ struct SessionShareSheet: View {
         // thumbnail opens QuickLook instantly — the ~@3x PNG encode is the lag,
         // not QuickLook itself.
         if let rendered {
-            imageFileURL = await Task.detached(priority: .userInitiated) {
-                guard let data = rendered.pngData() else { return nil }
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("piru-session-image.png")
-                try? data.write(to: url)
-                return url
-            }.value
+            imageFileURL = await Self.writePNG(rendered)
         }
         if let export = SessionStateExport.build(from: entries, colors: colors, notes: session?.orderedNotes ?? []) {
             #if canImport(UIKit)
@@ -110,6 +104,20 @@ struct SessionShareSheet: View {
             if !report.isEmpty { tripReport = report.markdown() }
         }
         preparing = false
+    }
+
+    /// The image as a PNG in the temporary directory, or `nil` when it could not
+    /// be encoded or written.
+    @concurrent
+    private nonisolated static func writePNG(_ image: PlatformImage) async -> URL? {
+        guard let data = image.pngData() else { return nil }
+        let url = FileManager.default.temporaryDirectory.appending(path: "piru-session-image.png")
+        do {
+            try data.write(to: url)
+            return url
+        } catch {
+            return nil
+        }
     }
 
     // MARK: Cards
