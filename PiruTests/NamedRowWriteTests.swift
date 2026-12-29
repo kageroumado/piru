@@ -132,7 +132,10 @@ struct NamedRowWriteTests {
         )
         let rows = try colors(in: context)
         #expect(rows.map(\.substance).sorted() == ["Caffeine", "Magnesium"])
-        #expect(rows.allSatisfy(\.usesDefault))
+        // Hoisted out of `#expect`: with the key path SwiftFormat prefers, the macro expansion can't
+        // prove the `rethrows` call non-throwing.
+        let allDefault = rows.allSatisfy(\.usesDefault)
+        #expect(allDefault)
     }
 
     // MARK: - The launch gate

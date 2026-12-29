@@ -149,7 +149,9 @@ enum InteractionChecker {
         InteractionRuleBook.invalidate()
     }
 
-    private typealias EffectTrack = InteractionRelevanceGate.EffectTrack
+    // Not private: Android lifts the private structs below to internal, and their members can't name a
+    // private alias.
+    typealias EffectTrack = InteractionRelevanceGate.EffectTrack
 
     /// The active entries a check runs against, with what every pairing reads from them built once:
     /// a batch checks each of its doses against the same set.
