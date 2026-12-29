@@ -36,6 +36,9 @@ enum WatchDoseReceiver {
         /// slots, or none.
         case slotSkipped
         case staleJournal
+        /// The journal would not save the dose: nothing is added to the recents, and
+        /// the next manifest shows the watch the dose is not there.
+        case saveFailed
     }
 
     /// Log a watch payload once. Deduped on `payload.id`.
@@ -57,7 +60,7 @@ enum WatchDoseReceiver {
         // phone quick-log passes them. Fetched before insert so the new dose isn't in it.
         let recents = recentEntries(in: context)
         let entry = makeEntry(from: payload)
-        DoseLogService.shared.log(entry, in: context, recentEntries: recents)
+        guard DoseLogService.shared.log(entry, in: context, recentEntries: recents) else { return .saveFailed }
 
         // Fold the dose into the curated recents so a watch-logged drink becomes a
         // phone chip too — parity with the phone quick-log commit. The chip's amount is
