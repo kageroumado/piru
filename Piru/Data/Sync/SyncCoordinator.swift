@@ -1,7 +1,6 @@
 import Foundation
 import os
 import SwiftData
-import WidgetKit
 
 /// Runs the owner's journal's sync while it is on, off the main actor. ``AppLaunch`` starts it
 /// after the launch passes and after a profile switch, resumes it on every return to the
@@ -78,13 +77,12 @@ final class SyncCoordinator {
     /// For each person this device is steward of, the links, followed and membership records'
     /// digests it last followed from: nothing new to follow while all three are unchanged.
     var followedFrom: [UUID: Data] = [:]
-    private var watchers: [Task<Void, Never>] = []
-    /// The pass a local change asked for, 2 s after the last ask (``requestPass()``).
-    private var requestedPass: Task<Void, Never>?
+    /// The watches for local changes, and the pass they ask for (``requestPass()``).
+    private let changeWatch = SyncLocalChangeWatch()
     /// Whether this device may have changed a synced record since the last capture: the next
     /// pass reads every synced table for what moved only while this holds. Set at every start
-    /// and return to the foreground, by each save of a synced model (``savesOutside()``), by the
-    /// dose log, and, on Android, by each poll.
+    /// and return to the foreground, by each save of a synced model (``SyncLocalChangeWatch``), by
+    /// the dose log, and, on Android, by each poll.
     private var localChangesPending = true
     /// ``OutsideDoseWrites`` as of the last capture: a widget's commit moves no counter of the
     /// app's own until it comes back.
@@ -94,11 +92,6 @@ final class SyncCoordinator {
     /// Keeps the long-polls on the mailboxes paired people write to (``listenToPeopleUntilStopped()``).
     var peopleListener: Task<Void, Never>?
     let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
-
-    /// How many times `announce(_:)` has moved `DoseLogService.revision` for a merge from
-    /// elsewhere. `watch()` weighs it against the revision (``SyncLocalChangeGate``), so a remote
-    /// merge is not bounced back into a pass 2 s later.
-    @MainActor private static var announcedChanges = 0
 
     /// Seconds between passes while the app is open on a transport without long-poll/push.
     private static let folderPollSeconds = 30
@@ -278,7 +271,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
         }
         // A launch in the background for a push built the engine without the watchers.
-        if watchers.isEmpty { watch() }
+        if !changeWatch.isWatching { watch() }
         listen()
         await wantPush()
         await pass()
@@ -295,7 +288,7 @@ final class SyncCoordinator {
             )
         } else {
             localChangesPending = true
-            if watchers.isEmpty { watch() }
+            if !changeWatch.isWatching { watch() }
             listen()
             await wantPush()
             await pass()
@@ -392,7 +385,7 @@ final class SyncCoordinator {
         let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         // Stage the fresh journal on disk before telling other devices this one is leaving:
         // a disk failure stops the reset before any peer signs this device's removal.
-        let staged = try Self.stageFreshState(beside: stateDirectory)
+        let staged = try SyncStateFolder.stageFresh(beside: stateDirectory)
         var stagedKept = false
         defer {
             if !stagedKept {
@@ -423,7 +416,7 @@ final class SyncCoordinator {
             await MainActor.run { _ = try? SyncLinkedMirror.endMirror(link) }
         }
         do {
-            try Self.installStagedState(staged, replacing: stateDirectory)
+            try SyncStateFolder.install(staged, replacing: stateDirectory)
             stagedKept = true
             // The fresh state holds no ledger from before a replacement, so none is owed a reset.
             if Self.pendingReplacement == .replace {
@@ -446,47 +439,6 @@ final class SyncCoordinator {
             await resume()
         }
         return true
-    }
-
-    /// Creates a fresh sync-state folder beside `stateDirectory` holding a new journal id, before
-    /// any departure leaves the device.
-    nonisolated static func stageFreshState(beside stateDirectory: URL) throws -> URL {
-        let parent = stateDirectory.deletingLastPathComponent()
-        let staged = parent.appending(path: ".sync-reset-\(UUID().uuidString)")
-        do {
-            try SyncMembershipStore(stateDirectory: staged).startFresh()
-            return staged
-        } catch {
-            try? FileManager.default.removeItem(at: staged)
-            throw error
-        }
-    }
-
-    /// Swaps `staged` into `stateDirectory`, moving any existing directory aside first so a
-    /// mid-swap failure restores the previous directory instead of leaving half-deleted state.
-    nonisolated static func installStagedState(_ staged: URL, replacing stateDirectory: URL) throws {
-        let fm = FileManager.default
-        let backup = stateDirectory.deletingLastPathComponent().appending(path: ".sync-old-\(UUID().uuidString)")
-        let hadExisting = fm.fileExists(atPath: stateDirectory.path)
-        if hadExisting {
-            try fm.moveItem(at: stateDirectory, to: backup)
-        }
-        do {
-            try fm.moveItem(at: staged, to: stateDirectory)
-        } catch {
-            if hadExisting {
-                do {
-                    try fm.moveItem(at: backup, to: stateDirectory)
-                } catch let restore {
-                    Logger(subsystem: "glass.kagerou.piru", category: "sync")
-                        .error("Sync state not put back after a failed reset: \(String(describing: restore), privacy: .public)")
-                }
-            }
-            throw error
-        }
-        if hadExisting {
-            try? fm.removeItem(at: backup)
-        }
     }
 
     /// Marks this device as removed and turns sync off when a reset fails after a departure went
@@ -530,7 +482,7 @@ final class SyncCoordinator {
 
     func stop() {
         generation += 1
-        stopWatching()
+        changeWatch.stop()
         stopListening()
         running = nil
     }
@@ -580,7 +532,8 @@ final class SyncCoordinator {
     ///   setting `awaitingCatchUp = true`) so the device catches up cleanly with its existing peers
     ///   without forking or creating a duplicate device.
     ///
-    /// Answers `false` when a journal's reset did not run (``resetStates(of:in:device:)``). The
+    /// Answers `false` when a journal's reset did not run
+    /// (``SyncStateFolder/resetStates(of:in:device:)``). The
     /// replacement then stays pending, which keeps every pass from running, and the next start
     /// carries it out. Never clear it over a reset that did not run: an engine started on a
     /// ledger the replacement never reset would merge the journal that was replaced into the
@@ -602,62 +555,13 @@ final class SyncCoordinator {
                 ([members.joinedJournal, try? Self.linkedJournal()].compactMap(\.self))
                     + members.linkedJournals.map(\.journal),
             )
-            let outcome = Self.resetStates(of: journals, in: stateDirectory) { try SyncIdentity.load().device }
+            let outcome = SyncStateFolder.resetStates(of: journals, in: stateDirectory) { try SyncIdentity.load().device }
             replacementStuck = outcome == .failed
             guard outcome == .done else { return false }
         }
         replacementStuck = false
         Defaults.remove(.syncPendingReplacement)
         return true
-    }
-
-    /// Resets the saved sync state of each of `journals` that has one, for a journal that was
-    /// replaced. Anything but ``ResetOutcome/done`` leaves the replacement to the next start:
-    /// `waits` when a suspended database refused a reset or the Keychain is locked, which pass on
-    /// their own, and `failed` when the identity could not be read or a saved state would not
-    /// take the reset. `device` is read only when there is a state to reset, and a reset that
-    /// ran is run again by the next call, to the same end.
-    ///
-    /// A file that is no database counts as reset. No engine can start on it, and a replacement
-    /// that waited for it would keep sync stopped for good.
-    nonisolated static func resetStates(
-        of journals: Set<UUID>, in stateDirectory: URL, device: () throws -> SyncDeviceID,
-    ) -> ResetOutcome {
-        let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
-        let saved = journals
-            .map { (journal: $0, url: stateDirectory.appending(path: $0.uuidString).appending(path: "state.sqlite")) }
-            .filter { FileManager.default.fileExists(atPath: $0.url.path) }
-        guard !saved.isEmpty else { return .done }
-        do {
-            let device = try device()
-            for state in saved {
-                do {
-                    try SyncStateStore(url: state.url).resetLedgerForReplace(journal: state.journal, device: device)
-                } catch where SyncStateStore.isNoDatabase(error) {
-                    log.error("A saved sync state is no database: the journal's replacement leaves it as it is")
-                }
-            }
-            return .done
-        } catch where DatabaseSuspension.refused(error) {
-            log.notice("The journal's replacement waits: its sync state is suspended")
-            return .waits
-        } catch SecretStorageError.deviceLocked {
-            log.notice("The journal's replacement waits: this device's identity is locked")
-            return .waits
-        } catch {
-            log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
-            return .failed
-        }
-    }
-
-    /// How the resets a journal's replacement owes ended.
-    nonisolated enum ResetOutcome {
-        /// Every saved state was reset.
-        case done
-        /// A reset is held back by something that passes: a suspension, a locked Keychain.
-        case waits
-        /// A reset failed, and the next start would meet the same failure.
-        case failed
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {
@@ -700,7 +604,7 @@ final class SyncCoordinator {
     func passBeforeBackground() async {
         stopListening()
         await passes.waitUntilIdle()
-        // A save just before the move may not have reached ``savesOutside()`` yet.
+        // A save just before the move may not have reached ``SyncLocalChangeWatch`` yet.
         localChangesPending = true
         await pass()
     }
@@ -790,38 +694,8 @@ final class SyncCoordinator {
             let arrived = try await running.transport.incoming()
             guard token == generation else { return }
             await heardFrom(Set(arrived.compactMap(\.sender)), running: running)
-            var taken: [String] = []
-            var pendingReplies: [(itemID: String, replies: [SyncReply])] = []
-            var departures: [(departure: SyncDeviceDeparture, sender: SyncDeviceID)] = []
-            for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
-                taken.append(item.id)
-                // Opened under the membership the pass started with: a record merged since may
-                // have retired its sender. A retired reader device's own record, which this
-                // journal follows, is still taken, and so is this journal's record, which it can
-                // only forward; nothing else it sends.
-                let relay = running.transport as? SyncRelayTransport
-                if let sender = item.sender, let relay, !relay.accepts(sender, envelope: item.envelope) { continue }
-                let control = SyncControlEnvelope.peek(item.envelope)
-                if let sender = item.sender, relay?.accepts(sender) == false {
-                    let followed = followedAnchors(running)
-                    guard case let .membership(record) = control,
-                          record.journal == engine.replica.journal || followed.contains(record.anchor)
-                    else { continue }
-                }
-                // A departure waits for this read's batches: what its device sent before it left
-                // is merged first.
-                if case let .depart(departure) = control {
-                    if let sender = item.sender {
-                        departures.append((departure, sender))
-                    }
-                    continue
-                }
-                if await takeLinked(control, from: item.sender, running: running) || take(control, running: running) {
-                    passes.again = true
-                    guard token == generation else { return }
-                    refreshMembership(&running)
-                }
-            }
+            guard let control = await takeControlEnvelopes(arrived, running: &running, token: token) else { return }
+            var taken = control.taken
             // Retry any envelopes deferred in the inbox now that control merges updated membership.
             try engine.processInbox(now: Self.now)
             for entry in running.linked.values {
@@ -832,58 +706,19 @@ final class SyncCoordinator {
             guard token == generation else { return }
             // What the envelopes merged is announced once they are all read: each announce
             // refreshes the screens, the caches and the stock on the main actor.
-            var receivedLinked: [ObjectIdentifier: SyncEngine] = [:]
-            for item in arrived where !SyncControlEnvelope.isControl(item.envelope) {
-                if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
-                    taken.append(item.id)
-                    continue
-                }
-                // An envelope for a journal this device stopped mirroring is read and dropped.
-                guard let target = Self.engine(for: item.envelope, own: engine, linked: running.linked) else {
-                    taken.append(item.id)
-                    continue
-                }
-                do {
-                    let itemReplies = try target.receive(item.envelope, now: Self.now)
-                    if itemReplies.isEmpty {
-                        taken.append(item.id)
-                    } else {
-                        pendingReplies.append((itemID: item.id, replies: itemReplies))
-                    }
-                } catch {
-                    log.error("An envelope waits for the next pass: \(String(describing: error), privacy: .public)")
-                }
-                if target !== engine {
-                    receivedLinked[ObjectIdentifier(target)] = target
-                }
-            }
+            let received = receiveEngineEnvelopes(arrived, running: running)
+            taken += received.taken
             await announce(engine)
-            for target in receivedLinked.values {
+            for target in received.linked.values {
                 await announceLinked(target)
             }
             guard token == generation else { return }
-            for (departure, sender) in departures where takeDeparture(departure, from: sender, running: running) {
+            for (departure, sender) in control.departures where takeDeparture(departure, from: sender, running: running) {
                 passes.again = true
                 refreshMembership(&running)
             }
-            // Send reconciliation replies before acknowledging their triggering relay items, and
-            // isolate send errors per item so one full/failing peer never drops other replies or
-            // aborts the outboxes below.
-            for pending in pendingReplies {
-                guard token == generation else { return }
-                var allSent = true
-                for reply in pending.replies {
-                    do {
-                        try await running.transport.send(reply.envelope, to: [reply.to])
-                    } catch {
-                        allSent = false
-                        log.error("Sync reply not sent: \(String(describing: error), privacy: .public)")
-                    }
-                }
-                if allSent {
-                    taken.append(pending.itemID)
-                }
-            }
+            guard let replied = await sendReplies(received.replies, running: running, token: token) else { return }
+            taken += replied
             try await running.transport.acknowledge(taken)
             if let removal = SyncMembershipGossip.removal(
                 of: running.identity, journal: engine.replica.journal, members: running.members,
@@ -902,6 +737,112 @@ final class SyncCoordinator {
             await announce(engine)
             log.error("Sync pass stopped: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    /// The control envelopes among `arrived`, taken before the outbox goes, so a removal or a stop
+    /// that waits in the inbox retires its devices before anything is sealed to them. What a
+    /// control merges is put in force in `running` at once (``refreshMembership(_:)``). Answers
+    /// the items taken and the departures, which wait for this read's batches, or `nil` once the
+    /// pass was overtaken.
+    private func takeControlEnvelopes(
+        _ arrived: [SyncIncoming], running: inout Running, token: Int,
+    ) async -> (taken: [String], departures: [(departure: SyncDeviceDeparture, sender: SyncDeviceID)])? {
+        let engine = running.engine
+        var taken: [String] = []
+        var departures: [(departure: SyncDeviceDeparture, sender: SyncDeviceID)] = []
+        for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
+            taken.append(item.id)
+            // Opened under the membership the pass started with: a record merged since may
+            // have retired its sender. A retired reader device's own record, which this
+            // journal follows, is still taken, and so is this journal's record, which it can
+            // only forward; nothing else it sends.
+            let relay = running.transport as? SyncRelayTransport
+            if let sender = item.sender, let relay, !relay.accepts(sender, envelope: item.envelope) { continue }
+            let control = SyncControlEnvelope.peek(item.envelope)
+            if let sender = item.sender, relay?.accepts(sender) == false {
+                let followed = followedAnchors(running)
+                guard case let .membership(record) = control,
+                      record.journal == engine.replica.journal || followed.contains(record.anchor)
+                else { continue }
+            }
+            // A departure waits for this read's batches: what its device sent before it left
+            // is merged first.
+            if case let .depart(departure) = control {
+                if let sender = item.sender {
+                    departures.append((departure, sender))
+                }
+                continue
+            }
+            if await takeLinked(control, from: item.sender, running: running) || take(control, running: running) {
+                passes.again = true
+                guard token == generation else { return nil }
+                refreshMembership(&running)
+            }
+        }
+        return (taken: taken, departures: departures)
+    }
+
+    /// Hands each engine envelope among `arrived` to the engine of the journal it names. Answers
+    /// the items done with, the reconciliation replies owed for the others, and the linked
+    /// engines that took any.
+    private func receiveEngineEnvelopes(
+        _ arrived: [SyncIncoming], running: Running,
+    ) -> (taken: [String], replies: [(itemID: String, replies: [SyncReply])], linked: [ObjectIdentifier: SyncEngine]) {
+        let engine = running.engine
+        var taken: [String] = []
+        var pendingReplies: [(itemID: String, replies: [SyncReply])] = []
+        var receivedLinked: [ObjectIdentifier: SyncEngine] = [:]
+        for item in arrived where !SyncControlEnvelope.isControl(item.envelope) {
+            if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
+                taken.append(item.id)
+                continue
+            }
+            // An envelope for a journal this device stopped mirroring is read and dropped.
+            guard let target = Self.engine(for: item.envelope, own: engine, linked: running.linked) else {
+                taken.append(item.id)
+                continue
+            }
+            do {
+                let itemReplies = try target.receive(item.envelope, now: Self.now)
+                if itemReplies.isEmpty {
+                    taken.append(item.id)
+                } else {
+                    pendingReplies.append((itemID: item.id, replies: itemReplies))
+                }
+            } catch {
+                log.error("An envelope waits for the next pass: \(String(describing: error), privacy: .public)")
+            }
+            if target !== engine {
+                receivedLinked[ObjectIdentifier(target)] = target
+            }
+        }
+        return (taken: taken, replies: pendingReplies, linked: receivedLinked)
+    }
+
+    /// Sends reconciliation replies before their triggering relay items are acknowledged, with
+    /// send errors kept per item, so one full or failing peer never drops other replies or
+    /// aborts the outboxes after. Answers the items whose replies all went, or `nil` once the
+    /// pass was overtaken.
+    private func sendReplies(
+        _ pendingReplies: [(itemID: String, replies: [SyncReply])], running: Running, token: Int,
+    ) async -> [String]? {
+        var taken: [String] = []
+        for pending in pendingReplies {
+            guard token == generation else { return nil }
+            var allSent = true
+            for reply in pending.replies {
+                do {
+                    try await running.transport.send(reply.envelope, to: [reply.to])
+                } catch {
+                    allSent = false
+                    log.error("Sync reply not sent: \(String(describing: error), privacy: .public)")
+                }
+            }
+            if allSent {
+                taken.append(pending.itemID)
+            }
+        }
+        return taken
     }
 
     // MARK: Membership
@@ -995,204 +936,30 @@ final class SyncCoordinator {
         lastPassMergedChanges = true
         let container = lastStart?.container
         await MainActor.run {
-            let currentSessionID = container.flatMap { ActiveSessionManager.shared.liveSession(in: $0.mainContext)?.id }
-            if !changes.deleted.isEmpty {
-                AppNavigator.shared.closeJournalRecords(naming: changes.deleted, currentSessionID: currentSessionID)
-            }
-            DoseLogEntries.shared.invalidate()
-            SharedExperienceStore.shared.invalidate()
-            Self.announcedChanges += 1
-            DoseLogService.shared.changed()
-            LaunchPassGate.recordArrivals(in: ProfileDirectory.shared.owner.id)
-            if let container {
-                Self.refreshColorsAndStock(for: changes, in: container.mainContext)
-                Self.refreshOwnersStores(for: changes.types, container: container)
-                // The rest moves what is on screen and what the device does for the owner: the
-                // stores the screens read, the live session, the reminders. While a linked
-                // profile shows, those are bound to its mirror, and the owner's are brought up to
-                // date by the passes that run when the owner's journal opens again.
-                if !ProfileDirectory.shared.showsLinkedProfile {
-                    Self.refreshOwnerSurfaces(for: changes.types, container: container)
-                }
-            }
-            WidgetCenter.shared.reloadAllTimelines()
+            SyncMergeAnnouncement.announce(changes, container: container)
         }
     }
 
-    /// Mints the color rows and replays the stock a merge's doses and items call for. Doses and
-    /// items it only created name every substance they reach, so those alone are minted and
-    /// replayed, as the app's own log does; an update or a deletion leaves no earlier name to
-    /// follow, and a color row merged or removed may uncover any name, so either takes the
-    /// pass over the whole journal.
-    @MainActor
-    private static func refreshColorsAndStock(for changes: SyncStoreChanges, in context: ModelContext) {
-        let doseType = DoseEntry.syncType
-        let itemType = InventoryItem.syncType
-        guard changes.types.contains(doseType) || changes.types.contains(itemType)
-            || changes.types.contains(SubstanceColor.syncType) else { return }
-        let createdDoses = changes.rewritten.contains(doseType) ? nil : created(DoseEntry.self, changes, in: context)
-        if changes.types.contains(SubstanceColor.syncType) || createdDoses == nil && changes.types.contains(doseType) {
-            SubstanceColorStore.mintMissingRows(in: context)
-        } else if let createdDoses, !createdDoses.isEmpty {
-            mintColorRows(for: createdDoses.map(\.substance), in: context)
-        }
-        guard changes.types.contains(doseType) || changes.types.contains(itemType) else { return }
-        let createdItems = changes.rewritten.contains(itemType) ? nil : created(InventoryItem.self, changes, in: context)
-        guard let createdDoses, let createdItems else {
-            InventoryService.recomputeAll(in: context)
-            return
-        }
-        let names = createdDoses.flatMap { [$0.substance] + [$0.combinationName].compactMap(\.self) }
-            + createdItems.map(\.substance)
-        InventoryService.recompute(forSubstances: Set(names), in: context)
-    }
-
-    /// Merges larger than this take the whole-journal passes: one fetch by id is no cheaper.
-    private nonisolated static let createdFetchLimit = 500
-
-    /// The records of `Model` that `changes` created, or `nil` when there are too many to
-    /// fetch by id or the fetch fails.
-    @MainActor
-    private static func created<Model: SyncRecord>(
-        _: Model.Type, _ changes: SyncStoreChanges, in context: ModelContext,
-    ) -> [Model]? {
-        let ids = changes.created[Model.syncType] ?? []
-        guard !ids.isEmpty else { return [] }
-        guard ids.count <= createdFetchLimit else { return nil }
-        return try? Model.fetchForSync(Array(ids), in: context)
-    }
-
-    /// Inserts a default color row for each of `names` that has none, as
-    /// ``SubstanceColorStore/mintMissingRows(in:)`` does for every name in the journal.
-    @MainActor
-    private static func mintColorRows(for names: [String], in context: ModelContext) {
-        let rows = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        var known = Set(rows.map { $0.substance.lowercased() })
-        for name in names {
-            let trimmed = name.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty, known.insert(trimmed.lowercased()).inserted else { continue }
-            context.insert(SubstanceColor(substance: trimmed, tint: SubstanceColorStore.backgroundDefaults(trimmed), usesDefault: true))
-        }
-    }
-
-    /// Brings the stores that hold the owner's definitions and settings whichever profile
-    /// shows (``StoreBinding/ownersWhileLinked(_:directory:)``) in step with a merge into the
-    /// owner's journal, which `container` holds.
-    @MainActor
-    private static func refreshOwnersStores(for types: Set<String>, container: ModelContainer) {
-        if types.contains(CustomSubstanceRecord.syncType) {
-            CustomSubstanceStore.shared.configure(container: container)
-        }
-        if types.contains(CustomUnitPreset.syncType) {
-            CustomUnitStore.shared.configure(container: container)
-        }
-        if types.contains(NotificationPreferences.syncType) {
-            NotificationPreferencesStore.shared.configure(container: container)
-        }
-    }
-
-    /// Brings the stores, the live session and the reminders in step with a merge into the
-    /// owner's journal, which `container` holds and the screen shows.
-    @MainActor
-    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
-        if types.contains(UserProfileRecord.syncType) {
-            UserProfileStore.bindStore(container)
-        }
-        if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
-            ActiveSessionManager.shared.recoverSession(container: container)
-        }
-        if types.contains(DailyDoseItem.syncType) || types.contains(DoseRoutine.syncType)
-            || types.contains(RoutineOccurrence.syncType) || types.contains(NotificationPreferences.syncType)
-            || types.contains(DoseEntry.syncType) {
-            Task(name: "Sync med reminders after remote merge") {
-                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
-            }
-        }
-        if types.contains(Session.syncType) || types.contains(DoseEntry.syncType) {
-            if let live = ActiveSessionManager.shared.liveSession(in: container.mainContext) {
-                CheckInScheduler.dosesLogged(in: [live])
-            }
-        }
-    }
-
-    /// Watches for local changes across all 16 synced models (`DoseLogService.changeStream()`
-    /// and, on Apple platforms, ``savesOutside(_:)``), debounced 2 s, plus a poll loop (30 s on
-    /// folder transport; 5 min safety net on relay long-poll). On Android an edit to a model the
-    /// dose log does not cover goes out with the next dose change, poll or return to the front.
+    /// Watches for local changes across all 16 synced models (``SyncLocalChangeWatch``),
+    /// debounced 2 s, plus a poll loop (30 s on folder transport; 5 min safety net on relay
+    /// long-poll).
     private func watch() {
-        stopWatching()
         let isRelay = running?.transport is SyncRelayTransport
         let pollInterval = isRelay ? Self.relayPollSeconds : Self.folderPollSeconds
-        watchers = [
-            Task(name: "Sync after dose changes") { @MainActor in
-                var gate = SyncLocalChangeGate(revision: DoseLogService.shared.revision, announced: Self.announcedChanges)
-                for await _ in DoseLogService.shared.changeStream() {
-                    guard gate.takeLocalChange(revision: DoseLogService.shared.revision, announced: Self.announcedChanges)
-                    else { continue }
-                    await SyncCoordinator.shared.requestPass()
-                }
-            },
-            Task(name: "Sync poll") {
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(pollInterval))
-                    #if !canImport(Darwin)
-                        // No save reaches sync here but the dose log's: the poll reads for the rest.
-                        SyncCoordinator.shared.localChangesPending = true
-                    #endif
-                    await SyncCoordinator.shared.pass()
-                }
-            },
-        ]
-        #if canImport(Darwin)
-            watchers.append(Self.savesOutside())
-        #endif
+        changeWatch.start(pollSeconds: pollInterval) {
+            #if !canImport(Darwin)
+                // No save reaches sync here but the dose log's: the poll reads for the rest.
+                SyncCoordinator.shared.localChangesPending = true
+            #endif
+            await SyncCoordinator.shared.pass()
+        }
     }
-
-    #if canImport(Darwin)
-        /// A pass 2 s after the last save of a synced model by any context but an engine's own:
-        /// the owner's journal's, or one mirroring a journal shared with the owner, whose saves
-        /// are what a pass wrote (``isEngineContext(_:)``).
-        private static func savesOutside() -> Task<Void, Never> {
-            Task(name: "Sync after SwiftData saves") { @DatabaseActor in
-                for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
-                    if let saved = note.object as? ModelContext, SyncCoordinator.shared.isEngineContext(ObjectIdentifier(saved)) {
-                        continue
-                    }
-                    guard touchesSyncedModel(note.userInfo) else { continue }
-                    SyncCoordinator.shared.requestPass()
-                }
-            }
-        }
-
-        /// The entity names of the models sync leaves out.
-        private static let unsyncedEntityNames = Set(SyncStore.excludedRecordTypes.map { String(describing: $0) })
-
-        /// Whether a save wrote any model sync carries: `false` only when every record it names
-        /// is of a model sync leaves out (``SyncStore/excludedRecordTypes``).
-        private static func touchesSyncedModel(_ userInfo: [AnyHashable: Any]?) -> Bool {
-            let keys: [ModelContext.NotificationKey] = [.insertedIdentifiers, .updatedIdentifiers, .deletedIdentifiers]
-            var named = false
-            for key in keys {
-                guard let value = userInfo?[key.rawValue] else { continue }
-                guard let ids = value as? [PersistentIdentifier] else { return true }
-                if ids.contains(where: { !unsyncedEntityNames.contains($0.entityName) }) { return true }
-                named = named || !ids.isEmpty
-            }
-            return !named
-        }
-    #endif
 
     /// Asks for a pass 2 s after the last local change: a save and the dose log's change for it
     /// arrive together and make one pass. A pass under way is never cancelled by a later ask.
     func requestPass() {
         localChangesPending = true
-        requestedPass?.cancel()
-        requestedPass = Task(name: "Debounced sync after a local change") {
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            requestedPass = nil
-            await pass()
-        }
+        changeWatch.debounce { await self.pass() }
     }
 
     /// Whether `context` is the context of the running owner's engine or of a linked one.
@@ -1200,14 +967,5 @@ final class SyncCoordinator {
         guard let running else { return false }
         return ObjectIdentifier(running.engine.context) == context
             || running.linked.values.contains { ObjectIdentifier($0.engine.context) == context }
-    }
-
-    private func stopWatching() {
-        for watcher in watchers {
-            watcher.cancel()
-        }
-        watchers = []
-        requestedPass?.cancel()
-        requestedPass = nil
     }
 }

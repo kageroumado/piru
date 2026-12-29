@@ -706,7 +706,7 @@ struct SyncReplacementResetTests {
         _ = try saveState(of: synced)
         _ = try saveState(of: linked)
 
-        #expect(SyncCoordinator.resetStates(of: [synced, linked, neverSaved], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [synced, linked, neverSaved], in: directory) { device } == .done)
 
         let reset = try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) }
         for replica in reset {
@@ -715,10 +715,10 @@ struct SyncReplacementResetTests {
         }
         #expect(!FileManager.default.fileExists(atPath: stateFile(neverSaved).path))
         // A start that carries the same replacement out again changes nothing.
-        #expect(SyncCoordinator.resetStates(of: [synced, linked], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [synced, linked], in: directory) { device } == .done)
         #expect(try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) } == reset)
         // Nothing to reset: the Keychain is never asked, locked or not.
-        #expect(SyncCoordinator.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked } == .done)
+        #expect(SyncStateFolder.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked } == .done)
     }
 
     @Test
@@ -727,8 +727,8 @@ struct SyncReplacementResetTests {
         let journal = UUID()
         let saved = try saveState(of: journal)
 
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked } == .waits)
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) } == .failed)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked } == .waits)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) } == .failed)
 
         #expect(try SyncStateStore(url: stateFile(journal)).load(journal: journal, device: device) == saved)
     }
@@ -742,7 +742,7 @@ struct SyncReplacementResetTests {
             try db.execute(sql: "UPDATE sync_header SET header = ?", arguments: [Data("{".utf8)])
         }
 
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { device } == .failed)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { device } == .failed)
     }
 
     /// A linked journal's file that is no database must not stop the owner's sync for good: no
@@ -756,7 +756,7 @@ struct SyncReplacementResetTests {
         try bytes.write(to: stateFile(damaged))
         _ = try saveState(of: synced)
 
-        #expect(SyncCoordinator.resetStates(of: [damaged, synced], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [damaged, synced], in: directory) { device } == .done)
 
         #expect(try Data(contentsOf: stateFile(damaged)) == bytes)
         let reset = try SyncStateStore(url: stateFile(synced)).load(journal: synced, device: device)
