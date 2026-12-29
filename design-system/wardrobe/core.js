@@ -1,7 +1,6 @@
 (function(){
 "use strict";
-window.addEventListener("error", e=>{ document.body.dataset.err = (document.body.dataset.err||"") + " | " + e.message + " @" + e.lineno; });
-const T = THREE;
+const T = Geom;
 /* a color from Oklch (L 0..1, C, h in degrees), in encoded sRGB with each channel rounded to 8 bits */
 const ok = (L, C, h) => { const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
   const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0.1055613458*a-0.0638541728*b)**3, s=(L-0.0894841775*a-1.2914855480*b)**3;
@@ -151,9 +150,6 @@ function heartPath(sc){ const s=new T.Shape(); const X=x=>x*sc, Y=y=>(y-0.015)*s
   s.bezierCurveTo(X(0),Y(0.12),X(0.02),Y(0.15),X(0.06),Y(0.15)); s.bezierCurveTo(X(0.1),Y(0.15),X(0.16),Y(0.12),X(0.16),Y(0.05));
   s.bezierCurveTo(X(0.16),Y(-0.02),X(0.03),Y(-0.09),X(0),Y(-0.12)); return s; }
 const HEART = (()=>{ const g = new T.ExtrudeGeometry(heartPath(1),{depth:0.035,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:3,curveSegments:24}); g.center(); return g; })();
-const SHADOW_TEX = (()=>{ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
-  const gr=x.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,"rgba(70,25,50,0.38)"); gr.addColorStop(1,"rgba(70,25,50,0)");
-  x.fillStyle=gr; x.fillRect(0,0,128,128); return new T.CanvasTexture(c); })();
 /* place something on the pill's front (cylinder part): x across, y up, off = how far it stands off the surface */
 function onFront(m, x, y, off){ const z=Math.sqrt(Math.max(0,R*R-x*x)); m.position.set(x*(1+off/R), y, z+off); m.rotation.y=Math.asin(x/R); return m; }
 /* hats live in "dome space": origin at the centre of the top dome, so a tilt keeps them hugging the dome */

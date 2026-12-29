@@ -5,6 +5,7 @@ together. The rules a piece keeps are in the root `AGENTS.md` under "Piru's ward
 
 | File | What it holds |
 |---|---|
+| `geom.mjs` | The geometry underneath: vectors and matrices, nodes, curves, and the mesh builders (sphere, torus, lathe, extrude, tube…) |
 | `core.js` | The toolkit: shapes (`sweepGeo`, `sheetGeo`, `turned`), bending (`rig`, `flex`), motion (`move`, `WAVES`, `REACTS`), and the pill |
 | `pieces.js` | Every piece, one `def(…)` each |
 | `view.js` | Seats, looks, dressing the pill, the outline |
@@ -12,8 +13,9 @@ together. The rules a piece keeps are in the root `AGENTS.md` under "Piru's ward
 | `export.mjs` | Writes `Piru/Resources/Wardrobe/wardrobe.json` and `wardrobe.bin` |
 
 ```bash
-node design-system/wardrobe/export.mjs            # fetches three.js r149, or pass its path
-node design-system/wardrobe/export.mjs --check    # runs every piece through every mood and a reaction, two minutes
+node design-system/wardrobe/export.mjs                     # needs only Node: no packages, no network
+node design-system/wardrobe/export.mjs --check             # runs every piece through every mood and a reaction, two minutes
+node design-system/wardrobe/export.mjs --check cap,bowtie  # only these pieces
 pipeline/xc.py test -only WardrobeTests
 pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
 ```
@@ -37,6 +39,9 @@ pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
 6. Export, run the tests, and look at it: front, side, back, on white, in the dark, and asleep.
 
 `pages` is how many Diary pages a piece takes. Pieces not in `FREE` (`view.js`) are on Piru Club's part of the track.
+
+`geom.mjs` keeps every operation in its order: a reordered sum moves a float32 by one ulp, and `wardrobe.bin`
+changes though nothing looks different. A new mesh builder goes there, and pieces use only what it has.
 
 The nodes `move` names, the materials and the parts must be the same in every color of a piece: the export
 stores the shape once per style and only the paint per color.

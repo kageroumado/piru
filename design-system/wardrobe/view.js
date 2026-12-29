@@ -71,7 +71,7 @@ function frame(v){ const box=v.box; const top=Math.max(1.05,box.max.y)+0.38, bot
   } else { dist=Math.max(dist, Math.max(-xmin,xmax)/(tanV*asp), 5.8); v.camera.position.set(0, cy+0.05, dist); v.camera.lookAt(0, cy, 0); } }
 const keyOf = () => S.worn.slice().sort().map(id=>id+JSON.stringify(S.opt[id]||"")).join("|")+S.time+S.backdrop+S.skin;
 function scrap(root){ root.traverse(o=>{ if(o.isMesh||o.isSprite){ if(o.geometry && o.geometry!==HEART) o.geometry.dispose(); if(o.material){ if(o.material.map && o.material.map!==SHADOW_TEX) o.material.map.dispose(); o.material.dispose(); } } }); }
-const zed = () => { const c=new T.CurvePath(); const q=[[-0.05,0.06],[0.05,0.06],[-0.05,-0.06],[0.05,-0.06]].map(p=>V(p[0],p[1],0)); const pts=[]; for(let i=0;i<3;i++) for(let k=0;k<6;k++) pts.push(q[i].clone().lerp(q[i+1],k/6)); pts.push(q[3]); return new T.CatmullRomCurve3(pts,false,"centripetal"); };
+const zed = () => { const q=[[-0.05,0.06],[0.05,0.06],[-0.05,-0.06],[0.05,-0.06]].map(p=>V(p[0],p[1],0)); const pts=[]; for(let i=0;i<3;i++) for(let k=0;k<6;k++) pts.push(q[i].clone().lerp(q[i+1],k/6)); pts.push(q[3]); return new T.CatmullRomCurve3(pts,false,"centripetal"); };
 /* the two things that say how Piru is: Zzz when sleepy, a cup of tea when resting */
 function buildProps(night){ const same=(...a)=>({calm:a,glad:a,sleepy:a,resting:a}); const F=TAU*0.35;
   const zzz=new T.Group(), zm=mat(night?ok(0.9149, 0.0372, 306.4):ok(0.5887, 0.0874, 306.37),{roughness:0.6}); [0.75,0.85,1.15].forEach((k,i)=>{ const n=node(zzz); add(n,sweepGeo(zed(),{n:40,m:8,rx:()=>0.014}),zm,null,null,k); const o=i/3*TAU; move(zzz,n,"px",same(0,0.35,F,o,"saw")); move(zzz,n,"py",same(0,0.7,F,o,"saw")); move(zzz,n,"vis",same(0,1,F,o,"arch")); move(zzz,n,"rz",same(0,0.15,1.3,i)); });

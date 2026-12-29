@@ -1,39 +1,31 @@
 // Builds Piru's wardrobe and writes it out for the app.
 //
-//   node design-system/wardrobe/export.mjs [path/to/three.min.js]
-//   node design-system/wardrobe/export.mjs --check [three.min.js [piece,piece]]   only look for clipping in motion
+//   node design-system/wardrobe/export.mjs
+//   node design-system/wardrobe/export.mjs --check [piece,piece]   only look for clipping in motion
 //
-// Reads core.js (shapes, bending, motion), pieces.js (every piece), view.js (seats, looks,
-// dressing) and fit.js (which pieces cross) from this folder, and writes
+// Reads geom.mjs (vectors, nodes, curves, meshes), core.js (shapes, bending, motion), pieces.js
+// (every piece), view.js (seats, looks, dressing) and fit.js (which pieces cross) from this folder,
+// and writes
 //   Piru/Resources/Wardrobe/wardrobe.json   the catalog: pieces, colors, nodes, motion, pairs
 //   Piru/Resources/Wardrobe/wardrobe.bin    the meshes
-// The models are three.js geometry, so three r149 is needed; without a path it is fetched
-// from jsDelivr. Nothing here ships in the app but the two files it writes.
+// WARDROBE_OUT=<folder> writes them somewhere else. Nothing here ships in the app but the two files.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import * as Geom from './geom.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = process.env.WARDROBE_OUT ?? path.resolve(here, '../../Piru/Resources/Wardrobe');
 const given = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const three = given[0]
-  ? fs.readFileSync(given[0], 'utf8')
-  : await (await fetch('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js')).text();
 
-const context2d = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true });
-const sandbox = {
-  console, performance, Map, WeakMap, Math, Float32Array, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array,
-  addEventListener() {}, document: { body: { dataset: {} }, createElement: () => ({ getContext: () => context2d }) },
-};
-sandbox.window = sandbox.self = sandbox.globalThis = sandbox;
+const sandbox = { console, Map, WeakMap, Math, Float32Array, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Geom };
 vm.createContext(sandbox);
-vm.runInContext(three, sandbox);
 const source = ['core.js', 'pieces.js', 'view.js', 'fit.js'].map((f) => fs.readFileSync(path.join(here, f), 'utf8')).join('\n');
 const opening = '(function(){\n"use strict";';
 if (!source.startsWith(opening)) throw new Error('core.js no longer opens the wardrobe scope');
 if (process.argv.includes('--check')) {
-  const found = vm.runInContext(source + `\n;return reviewMotion(${JSON.stringify(given[1]?.split(',') ?? null)}); })()`, sandbox, { filename: 'wardrobe.js' });
+  const found = vm.runInContext(source + `\n;return reviewMotion(${JSON.stringify(given[0]?.split(',') ?? null)}); })()`, sandbox, { filename: 'wardrobe.js' });
   for (const f of found) console.log(`${f.id.padEnd(20)} ${f.what.padEnd(34)} ${String(f.size).padStart(6)}  worst: ${f.when}`);
   console.log(found.length ? `${found.length} places where motion makes a piece clip` : 'No piece clips into itself or the pill in any mood or reaction.');
   process.exit(found.length ? 1 : 0);

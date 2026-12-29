@@ -3,7 +3,7 @@
 /* Two pieces clash when they share a seat, are listed in CLASH, or their surfaces cross outside the pill
    in any of six moments of the animation: at rest, two in the middle of a reaction, the far end of a sway, asleep, resting. */
 const Fit = (()=>{
-  const rc=new T.Raycaster(); const built={}; const memo=new Map();
+  const built={}; const memo=new Map();
   const POSES=[[0.6,{calm:1},99],[1.25,{glad:1},0.45],[2.4,{calm:1},99],[4.1,{sleepy:1},99],[3.3,{resting:1},99],[5.2,{glad:1},0.2]];
   /* a piece with styles is tested in every style: it fits only if all of them do */
   function get(id){ if(built[id]) return built[id]; const ds=P[id].styles.map(s=>dress([id],{skin:"classic",backdrop:"mauve",opt:{[id]:{s:s[0]}}})); const ms=[]; ds.forEach(d=>{ d.pill.updateMatrixWorld(true); d.parts[id].traverse(o=>{ if(o.isMesh && o.visible && !o.userData.confetti){ o.material.side=T.DoubleSide; ms.push(o); } }); });
@@ -35,7 +35,7 @@ const Fit = (()=>{
     else if(CLASH.some(c=>(c[0]===a&&c[1]===b)||(c[0]===b&&c[1]===a))) r={kind:"listed"};
     else { const A=get(a), B=get(b); for(let i=0;i<POSES.length && !r;i++){ pose(A,i); pose(B,i); if(!A.box.intersectsBox(B.box)) continue; const x=cross(A,B,i), y=x.n?x:cross(B,A,i); if(x.n+y.n>0){ const q=x.at||y.at; r={kind:"cross", n:x.n||y.n, pose:i, at:[+q.x.toFixed(2),+q.y.toFixed(2),+q.z.toFixed(2)]}; } } }
     memo.set(key,r); return r; }
-  return {why, get, pose, rc, POSES, crossSnaps}; })();
+  return {why, get, pose, POSES, crossSnaps}; })();
 
 /* ---------- a piece against itself and the pill, through every mood and a whole reaction ---------- */
 /* Parts that touch at rest are joined on purpose, and stay joined near where they touched. What counts is what the
