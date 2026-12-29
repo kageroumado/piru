@@ -36,15 +36,15 @@ struct DepotLevelsSection: View {
     @Query(sort: \LabMeasurement.date) private var labs: [LabMeasurement]
     @State private var model = InjectionLevelsModel()
 
-    @AppStorage(InjectionLevelsModel.StorageKey.personalMultiplier) private var storedMultiplier = 1.0
-    @AppStorage(InjectionLevelsModel.StorageKey.autoCalibrate) private var storedAutoCalibrate = true
-    @AppStorage(InjectionLevelsModel.StorageKey.fitRates) private var storedFitRates = true
+    @AppStorage(.injectionLevelsPersonalMultiplier) private var storedMultiplier
+    @AppStorage(.injectionLevelsAutoCalibrate) private var storedAutoCalibrate
+    @AppStorage(.injectionLevelsFitRates) private var storedFitRates
     /// Vial strength for mL-logged injections (`0` = unset), the tool's per-analyte key.
     @AppStorage private var storedConcentration: Double
 
     init(analyte: Analyte) {
         self.analyte = analyte
-        _storedConcentration = AppStorage(wrappedValue: 0, InjectionLevelsModel.StorageKey.volumeConcentration(analyte))
+        _storedConcentration = AppStorage(.injectionLevelsVolumeConcentration(analyte.key))
     }
 
     var body: some View {

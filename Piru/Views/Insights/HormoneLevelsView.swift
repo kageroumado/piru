@@ -21,11 +21,11 @@ struct HormoneLevelsView: View {
     /// Nil until the first sync, so neither the empty card nor the picker flashes.
     @State private var loggedAnalytes: [Analyte]?
 
-    @AppStorage(InjectionLevelsModel.StorageKey.personalMultiplier) private var storedMultiplier = 1.0
-    @AppStorage(InjectionLevelsModel.StorageKey.autoCalibrate) private var storedAutoCalibrate = true
-    @AppStorage(InjectionLevelsModel.StorageKey.fitRates) private var storedFitRates = true
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.estradiol)) private var storedEstradiolConcentration = 0.0
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.testosterone)) private var storedTestosteroneConcentration = 0.0
+    @AppStorage(.injectionLevelsPersonalMultiplier) private var storedMultiplier
+    @AppStorage(.injectionLevelsAutoCalibrate) private var storedAutoCalibrate
+    @AppStorage(.injectionLevelsFitRates) private var storedFitRates
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.estradiol.key)) private var storedEstradiolConcentration
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.testosterone.key)) private var storedTestosteroneConcentration
 
     var body: some View {
         ScrollView {

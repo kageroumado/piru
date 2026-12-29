@@ -10,7 +10,7 @@ struct AdherenceDatePickerCard: View {
     @Bindable var model: AdherenceModel
 
     @State private var showMonthPicker = false
-    @AppStorage(AdherenceCalculator.splitsDayKey) private var splitsDay = true
+    @AppStorage(.adherenceSplitsDay) private var splitsDay
 
     private static let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
 

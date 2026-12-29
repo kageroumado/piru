@@ -7,8 +7,7 @@ import SwiftUI
 struct EffectInsightsView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var model = EffectInsightsModel()
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     var body: some View {
         ScrollView {

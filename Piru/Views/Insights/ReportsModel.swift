@@ -368,7 +368,7 @@ final class ReportsModel {
         sessions: [Session], colors: [SubstanceColor], scheme: ColorScheme,
     ) async -> [PlatformImage] {
         var images: [PlatformImage] = []
-        let stackRedoses = ProfileRegistry.groupDefaults.object(forKey: "stackRedoses") as? Bool ?? true
+        let stackRedoses = Defaults[.stackRedoses]
         for session in scopedSessions(from: sessions) {
             let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
             guard !entries.isEmpty else { continue }

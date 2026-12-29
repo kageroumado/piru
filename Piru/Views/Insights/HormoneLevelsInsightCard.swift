@@ -14,11 +14,11 @@ struct HormoneLevelsInsightCard: View {
     /// it, so writing it redraws nothing.
     @State private var computed: (inputs: Inputs, date: Date)?
 
-    @AppStorage(InjectionLevelsModel.StorageKey.personalMultiplier) private var storedMultiplier = 1.0
-    @AppStorage(InjectionLevelsModel.StorageKey.autoCalibrate) private var storedAutoCalibrate = true
-    @AppStorage(InjectionLevelsModel.StorageKey.fitRates) private var storedFitRates = true
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.estradiol)) private var storedEstradiolConcentration = 0.0
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.testosterone)) private var storedTestosteroneConcentration = 0.0
+    @AppStorage(.injectionLevelsPersonalMultiplier) private var storedMultiplier
+    @AppStorage(.injectionLevelsAutoCalibrate) private var storedAutoCalibrate
+    @AppStorage(.injectionLevelsFitRates) private var storedFitRates
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.estradiol.key)) private var storedEstradiolConcentration
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.testosterone.key)) private var storedTestosteroneConcentration
 
     private static let tint = Color.pink
 

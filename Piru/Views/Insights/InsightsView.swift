@@ -176,7 +176,7 @@ struct InsightsView: View {
     /// Settings ▸ Journal ▸ Hide Meds & Other Classes, which the Usage card
     /// follows as the Usage screen does. On the view, as in the Journal, so
     /// Android observes it.
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(.journalHidesMeds) private var hidesMeds
 
     private var leftOutOfUsage: Set<SubstanceCategory> {
         JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds)

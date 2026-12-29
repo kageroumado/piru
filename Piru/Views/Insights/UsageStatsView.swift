@@ -22,10 +22,10 @@ struct UsageStatsView: View {
     /// Settings ▸ Journal ▸ Hide Meds & Other Classes: the med classes the
     /// Journal hides, Usage leaves out of its counts. On the view, as in the
     /// Journal, so Android observes it.
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(.journalHidesMeds) private var hidesMeds
     /// Whether Apple Health is switched on for sessions: Heart rate after a
     /// dose reads Health only then.
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore) private var showsVitals = false
+    @AppStorage(.showSessionVitals) private var showsVitals
 
     @State private var model = UsageAnalyticsModel()
     @State private var heart = UsageHeartModel()

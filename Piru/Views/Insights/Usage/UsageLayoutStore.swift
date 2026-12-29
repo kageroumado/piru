@@ -18,11 +18,11 @@ final class UsageLayoutStore {
         didSet {
             guard layout != oldValue else { return }
             if layout == .default {
-                defaults.removeObject(forKey: Self.orderKey)
-                defaults.removeObject(forKey: Self.hiddenKey)
+                defaults.remove(.usageSectionOrder)
+                defaults.remove(.usageSectionsHidden)
             } else {
-                defaults.set(layout.order.map(\.rawValue), forKey: Self.orderKey)
-                defaults.set(layout.hidden.map(\.rawValue).sorted(), forKey: Self.hiddenKey)
+                defaults[.usageSectionOrder] = layout.order.map(\.rawValue)
+                defaults[.usageSectionsHidden] = layout.hidden.map(\.rawValue).sorted()
             }
         }
     }
@@ -33,8 +33,8 @@ final class UsageLayoutStore {
     }
 
     private static func load(from defaults: UserDefaults) -> UsageLayout {
-        guard let order = defaults.stringArray(forKey: orderKey) else { return .default }
-        return UsageLayout(order: order, hidden: defaults.stringArray(forKey: hiddenKey) ?? [])
+        guard let order = defaults[.usageSectionOrder] else { return .default }
+        return UsageLayout(order: order, hidden: defaults[.usageSectionsHidden])
     }
 
     /// Re-reads the layout after an import rewrote it.

@@ -116,7 +116,7 @@ final class EffectInsightsModel {
         let resolvedBed = habitualBedClockHour ?? profileStore.effectiveBedtimeClockHour
         let canPersonalize = EffectInsightsEntitlement.isUnlocked(.personalCalibration)
         let defaultHealthOn = HealthKitVitals.shared.isOn(
-            overlay: HealthKitVitals.settingsStore?.bool(forKey: HealthKitVitals.overlayKey) ?? false,
+            overlay: Defaults[.showSessionVitals],
         )
         let canUseHealthKit = canPersonalize
             && ((useHealthKitCalibration ?? defaultHealthOn) || healthKitObservations != nil)
