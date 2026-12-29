@@ -181,17 +181,22 @@ nonisolated extension SyncLedger {
 
     /// The XOR of each bucket's record fingerprints.
     func bucketPrints(types: Set<String>) -> [UInt64] {
-        var buckets = [UInt64](repeating: 0, count: SyncReconcile.bucketCount)
-        for (key, print) in fingerprints(types: types) {
-            buckets[SyncReconcile.bucket(of: key)] ^= print
-        }
-        return buckets
+        SyncReconcile.bucketPrints(of: fingerprints(types: types))
     }
 }
 
 // MARK: - The exchange
 
 nonisolated extension SyncReconcile {
+    /// The XOR of each bucket's fingerprints among `prints`.
+    static func bucketPrints(of prints: [SyncRecordKey: UInt64]) -> [UInt64] {
+        var buckets = [UInt64](repeating: 0, count: bucketCount)
+        for (key, print) in prints {
+            buckets[bucket(of: key)] ^= print
+        }
+        return buckets
+    }
+
     /// Step 1, from the device starting a reconciliation with `peer`.
     static func summary(of replica: SyncReplica, to peer: SyncDeviceID?, types: Set<String>) -> Message {
         .summary(Summary(
@@ -214,20 +219,22 @@ nonisolated extension SyncReconcile {
                 buckets: replica.ledger.bucketPrints(types: common).map(SyncFingerprint.init), recipient: summary.device,
             ))
         }
-        let mine = replica.ledger.bucketPrints(types: common)
+        let fingerprints = replica.ledger.fingerprints(types: common)
+        let mine = bucketPrints(of: fingerprints)
         let differing = (0 ..< bucketCount).filter { mine[$0] != summary.buckets[$0].rawValue }
         let wanted = Set(differing)
         var byBucket: [Int: [RecordPrint]] = [:]
-        for (key, print) in replica.ledger.fingerprints(types: common) where wanted.contains(bucket(of: key)) {
+        for (key, print) in fingerprints where wanted.contains(bucket(of: key)) {
             byBucket[bucket(of: key), default: []].append(RecordPrint(record: key, fingerprint: SyncFingerprint(print)))
         }
         // Whole buckets, lowest first, as many as one message holds; at least one.
         var buckets: [Int] = []
         var records: [RecordPrint] = []
         var used = 0
+        let encoder = SyncPayloadBudget.makeEncoder()
         for bucket in differing {
             let prints = byBucket[bucket] ?? []
-            let size = prints.reduce(4) { $0 + SyncPayloadBudget.size(of: $1) }
+            let size = prints.reduce(4) { $0 + SyncPayloadBudget.size(of: $1, encoder: encoder) }
             if !buckets.isEmpty, used + size > SyncPayloadBudget.bytes - SyncPayloadBudget.margin { break }
             buckets.append(bucket)
             records += prints
@@ -266,8 +273,9 @@ nonisolated extension SyncReconcile {
         let changes = keys.flatMap { replica.ledger.stateChanges(of: $0, storeValues: observed[$0] ?? nil) }
         let budget = SyncPayloadBudget.bytes - SyncPayloadBudget.margin
         var pieces = SyncPayloadBudget.pieces(changes, budget: budget, count: recordsPerMessage)
-        let requestedSize = requested.reduce(0) { $0 + SyncPayloadBudget.size(of: $1) }
-        let lastSize = pieces.last?.reduce(0) { $0 + SyncPayloadBudget.size(of: $1) } ?? 0
+        let encoder = SyncPayloadBudget.makeEncoder()
+        let requestedSize = requested.reduce(0) { $0 + SyncPayloadBudget.size(of: $1, encoder: encoder) }
+        let lastSize = pieces.last?.reduce(0) { $0 + SyncPayloadBudget.size(of: $1, encoder: encoder) } ?? 0
         if pieces.isEmpty || (!requested.isEmpty && lastSize + requestedSize > budget) { pieces.append([]) }
         return pieces.enumerated().map { index, piece in
             let last = index == pieces.count - 1
