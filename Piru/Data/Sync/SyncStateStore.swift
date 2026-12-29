@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import Synchronization
 
 /// One device's sync state for one journal, on disk: the replica's header, its ledger a record per
 /// row, the sealed batches waiting for the relay to take them, the envelopes received and not yet
@@ -15,7 +16,7 @@ import GRDB
 /// saves the merged ledger together with the store changes it calls for; then the store saves;
 /// then ``commit(_:outbox:removingInbox:clearingApplying:)`` clears the marker. A launch that finds
 /// the marker writes those store changes again, which is idempotent, and never needs the envelope.
-final nonisolated class SyncStateStore: @unchecked Sendable {
+final nonisolated class SyncStateStore: Sendable {
     struct InboxItem: Hashable, Sendable {
         let id: Int64
         let received: Int64
@@ -56,7 +57,12 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
     #if DEBUG
         /// Runs before each of those writes. A test makes one fail by throwing, as a crash or a
         /// full disk would.
-        var fault: ((Step) throws -> Void)?
+        var fault: (@Sendable (Step) throws -> Void)? {
+            get { faultHook.withLock { $0 } }
+            set { faultHook.withLock { $0 = newValue } }
+        }
+
+        private let faultHook = Mutex<(@Sendable (Step) throws -> Void)?>(nil)
     #endif
 
     private let queue: DatabaseQueue
