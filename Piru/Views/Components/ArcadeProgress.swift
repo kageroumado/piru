@@ -394,15 +394,13 @@ final class ArcadeProfile {
     }
 
     private let defaults: UserDefaults
-    /// Both stay on the device (`excludedSettingKeys` in the export tests says
-    /// why); the best score is what a backup carries.
-    nonisolated static let key = "arcadeProfile"
-    nonisolated static let checkpointKey = "arcadeCheckpoint"
 
+    /// The profile and the checkpoint both stay on the device (`excludedSettingKeys` in the
+    /// export tests says why); the best score is what a backup carries.
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        saved = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved()
-        hasCheckpoint = defaults.data(forKey: Self.checkpointKey) != nil
+        saved = defaults[.arcadeProfile].flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved()
+        hasCheckpoint = defaults[.arcadeCheckpoint] != nil
     }
 
     var coins: Int { saved.coins }
@@ -494,13 +492,9 @@ final class ArcadeProfile {
 
     /// A run closed mid-way, to pick back up.
     var checkpoint: ArcadeGame.Checkpoint? {
-        get { defaults.data(forKey: Self.checkpointKey).flatMap { try? JSONDecoder().decode(ArcadeGame.Checkpoint.self, from: $0) } }
+        get { defaults[.arcadeCheckpoint].flatMap { try? JSONDecoder().decode(ArcadeGame.Checkpoint.self, from: $0) } }
         set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Self.checkpointKey)
-            } else {
-                defaults.removeObject(forKey: Self.checkpointKey)
-            }
+            defaults[.arcadeCheckpoint] = newValue.flatMap { try? JSONEncoder().encode($0) }
             hasCheckpoint = newValue != nil
         }
     }
@@ -508,7 +502,7 @@ final class ArcadeProfile {
     private(set) var hasCheckpoint = false
 
     private func persist() {
-        if let data = try? JSONEncoder().encode(saved) { defaults.set(data, forKey: Self.key) }
+        if let data = try? JSONEncoder().encode(saved) { defaults[.arcadeProfile] = data }
     }
 }
 

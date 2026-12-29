@@ -187,10 +187,10 @@ struct DiaryTests {
         let suite = "DiaryTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(Date.now.addingTimeInterval(-60), forKey: FocusTimer.endKey)
+        defaults.set(Date.now.addingTimeInterval(-60), forKey: "focusEndsAt")
         #expect(FocusTimer(defaults: defaults).endsAt == nil)
-        defaults.set(Date.now.addingTimeInterval(600), forKey: FocusTimer.endKey)
-        defaults.set(15, forKey: FocusTimer.lengthKey)
+        defaults.set(Date.now.addingTimeInterval(600), forKey: "focusEndsAt")
+        defaults.set(15, forKey: "focusMinutes")
         let timer = FocusTimer(defaults: defaults)
         #expect(timer.endsAt != nil)
         #expect(abs(timer.progress(at: .now) - 1.0 / 3) < 0.01)
@@ -232,7 +232,7 @@ struct DiaryTests {
 
     @Test
     func `Piru in the Journal toolbar defaults to off`() {
-        #expect(!DiaryToolbarItem.defaultShown)
+        #expect(!DefaultsKey<Bool>.piruInJournal.defaultValue)
     }
 
     @Test

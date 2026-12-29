@@ -82,7 +82,7 @@ final class ArcadeCabinet {
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
-        best = defaults.integer(forKey: Self.bestKey)
+        best = defaults[.arcadeBestScore]
     }
 
     /// Coins, the hangar, the difficulty and the bests. Read on first use,
@@ -371,7 +371,7 @@ final class ArcadeCabinet {
             outcome.coins = profile.bank(score: game.score, wave: game.wave, difficulty: profile.difficulty, keepBest: !assisted)
             if !assisted, game.score > best {
                 best = game.score
-                defaults.set(best, forKey: Self.bestKey)
+                defaults[.arcadeBestScore] = best
             }
         }
         self.outcome = outcome
