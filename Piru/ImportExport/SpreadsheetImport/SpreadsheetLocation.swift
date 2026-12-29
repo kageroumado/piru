@@ -159,7 +159,7 @@ nonisolated enum SpreadsheetCoordinateSwap {
 
 /// Reads route cells: Piru's own route names and the words people use for
 /// them in English, Dutch, Spanish, German and French.
-enum SpreadsheetRouteParser {
+nonisolated enum SpreadsheetRouteParser {
     static func route(from text: String) -> RouteOfAdministration? {
         let key = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !key.isEmpty else { return nil }
