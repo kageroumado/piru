@@ -35,7 +35,8 @@ check-in→체크인 · comedown→다운 · adherence→복약 이행 · regime
 reconstitution→재구성 · vial→바이알 · agonist→작용제 · antagonist→길항제 ·
 receptor→수용체 · potency→효력 · binding affinity→결합 친화도 ·
 CNS depressant→중추신경 억제제 · SSRI/MAOI/CYP→그대로 표기 ·
-Settings→설정 · Not medical advice→의학적 조언이 아님.
+Settings→설정 · Not medical advice→의학적 조언이 아님 ·
+Live Activity→실시간 현황 (Apple's Korean name, as in iOS Settings).
 """
 
 KO = {
@@ -578,7 +579,7 @@ KO = {
     "Auditory": "청각",
     "Aurora": "오로라",
     "Auto-recovered Data": "자동 복구된 데이터",
-    "Automatic Live Activity": "자동 라이브 액티비티",
+    "Automatic Live Activity": "자동 실시간 현황",
     "Availability": "사용 가능 여부",
     "Avatar": "아바타",
     "Average %@ MME/day over the range": "기간 평균 %@ MME/일",
@@ -792,7 +793,7 @@ KO = {
     "Common": "보통",
     "Common %@–%@ %@": "보통 %@–%@ %@",
     "common doses": "보통 용량",
-    # 위젯·워치·라이브 액티비티 (small catalogs, completed in one pass)
+    # 위젯·워치·실시간 현황 (small catalogs, completed in one pass)
     "%@ min": "%@분",
     "%@ mL": "%@ mL",
     "Concentration": "농도",
@@ -2193,7 +2194,7 @@ KO = {
     "Start a dose log for ${substance}": "${substance}의 복용 기록 시작",
     "Start Dose Log": "복용 기록 시작",
     "Start from your log": "내 기록에서 시작",
-    "Start Live Activity": "라이브 액티비티 시작",
+    "Start Live Activity": "실시간 현황 시작",
     "Start time": "시작 시각",
     "Starting amount": "시작 양",
     "Starting from": "시작 기준",
@@ -2216,7 +2217,7 @@ KO = {
     "Stock of": "재고",
     "Stomach": "위",
     "Stomach: %@": "위: %@",
-    "Stop Live Activity": "라이브 액티비티 중지",
+    "Stop Live Activity": "실시간 현황 중지",
     "Storage, exports, and recovery snapshots": "저장, 내보내기, 복구 스냅숏",
     "Strength dots": "강도 점",
     "Strong": "강함",
@@ -4388,7 +4389,7 @@ KO = {
     "Add a blood test to calibrate the curve to your results and narrow the estimate range.": "혈액 검사 결과를 추가하면 곡선을 내 수치에 맞춰 보정하고 추정 범위를 좁힐 수 있습니다.",
     "Add a note to your session about what you notice right now.": "지금 느끼는 점을 세션 메모로 남기세요.",
     "Add a question": "질문 추가",
-    "Add phase timings to enable a Live Activity timeline like library substances.": "단계별 시간을 추가하면 라이브러리 물질처럼 라이브 액티비티 타임라인을 사용할 수 있습니다.",
+    "Add phase timings to enable a Live Activity timeline like library substances.": "단계별 시간을 추가하면 라이브러리 물질처럼 실시간 현황 타임라인을 사용할 수 있습니다.",
     "Add tag…": "태그 추가…",
     "Addiction Medicine": "의존 치료제",
     "Adding someone turns on Journal Sync so you can receive what they share.": "사람을 추가하면 저널 동기화가 켜져 상대방이 공유한 내용을 받을 수 있습니다.",
@@ -4587,7 +4588,7 @@ KO = {
     "Hidden entries stay recorded and still appear in Search, exports, and other Insights. Insights ▸ Usage never counts supplements, Quiet Med doses, or meds hidden here. Activity still charts them under their own class, and Quiet Med doses under Supplement.": "숨긴 기록도 그대로 저장되며 검색, 내보내기, 나머지 인사이트에 계속 표시됩니다. 인사이트 ▸ 사용은 보충제, 조용한 약 복용량, 여기서 숨긴 약을 집계하지 않습니다. 활동 차트에는 각자의 계열로 표시되며, 조용한 약의 복용량은 보충제 아래에 표시됩니다.",
     "Hide Details shows only times in notifications, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
     "Hide Details shows only times in notifications, omitting substance names and doses. On this version of Android, hiding Piru in recent apps also blocks screenshots while Lock Piru is on.": "세부 정보 가리기를 켜면 알림에 물질 이름과 복용량을 빼고 시각만 표시합니다. 이 버전의 Android에서는 Piru 잠금이 켜진 동안 최근 앱에서 Piru를 숨기면 스크린샷도 함께 차단됩니다.",
-    "Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림, 위젯, 라이브 액티비티에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
+    "Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림, 위젯, 실시간 현황에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
     "High cumulative benzodiazepine doses impair memory and coordination. Stay somewhere safe.": "누적 벤조디아제핀 복용량이 많으면 기억과 협응이 저하됩니다. 안전한 곳에 머무르세요.",
     "High total: %@%@ %@ today": "누적량 높음: 오늘 %3$@ %1$@ %2$@",
     "Hours when each substance is logged": "물질별 기록 시간대",
@@ -4860,7 +4861,7 @@ KO = {
     "Someone already uses that name.": "이미 다른 사람이 사용 중인 이름입니다.",
     "Split At": "분리 기준",
     "Star Nest shader, used by the Kaleidoscope skin. Copyright © Pablo Roman Andrioli.": "만화경 테마에 사용되는 Star Nest 셰이더. Copyright © Pablo Roman Andrioli.",
-    "Starts a Lock Screen Live Activity when a session begins. You can also start one from any session.": "세션이 시작되면 잠금 화면 라이브 액티비티를 시작합니다. 어느 세션에서나 직접 시작할 수도 있습니다.",
+    "Starts a Lock Screen Live Activity when a session begins. You can also start one from any session.": "세션이 시작되면 잠금 화면 실시간 현황을 시작합니다. 어느 세션에서나 직접 시작할 수도 있습니다.",
     "Stomach & Digestion": "위장 및 소화",
     "Stored in the app on this device and in any device or iCloud backup enabled in your settings. Anyone who can unlock the device can read it.": "이 기기의 앱과 설정에서 활성화한 기기 또는 iCloud 백업에 저장됩니다. 기기 잠금을 해제할 수 있는 사람은 읽을 수 있습니다.",
     "Strong tolerance that drops after a break or a change of setting, making a return to a previous dose dangerous.": "휴지기나 환경 변화 뒤에 급격히 떨어지는 강한 내성으로, 이전 복용량으로 돌아가는 것이 위험합니다.",
