@@ -98,7 +98,7 @@ enum MedAlarmManager {
     }
 
     /// What a set of alarm titles leaves out.
-    nonisolated struct TitlePrivacy: OptionSet, Codable, Sendable {
+    nonisolated struct TitlePrivacy: OptionSet, Sendable {
         let rawValue: Int
         static let hidesNames = TitlePrivacy(rawValue: 1 << 0)
         static let hidesDetails = TitlePrivacy(rawValue: 1 << 1)
@@ -107,17 +107,11 @@ enum MedAlarmManager {
     /// What is kept on the device about one tracked alarm. It names no
     /// substance: UserDefaults is outside the journal's seal, so the slot is
     /// kept as its med's identifier and clock minutes.
-    nonisolated struct TrackedSlot: Equatable, Codable, Sendable {
+    nonisolated struct TrackedSlot: Equatable, Sendable {
         let medSyncID: UUID
         let occurrenceSlot: Int?
         /// The privacy its title was written under.
         let titlePrivacy: TitlePrivacy
-
-        private enum CodingKeys: String, CodingKey {
-            case medSyncID = "med"
-            case occurrenceSlot = "slot"
-            case titlePrivacy = "privacy"
-        }
     }
 
     /// The alarms a resync leaves as they are. One that is ringing or snoozed
@@ -474,17 +468,27 @@ enum MedAlarmManager {
     #endif
 }
 
-/// The alarms a profile tracks, stored as JSON: alarm id → its ``MedAlarmManager/TrackedSlot``.
-/// An empty set removes the key.
+/// The alarms a profile tracks, stored as a property list: alarm id → `med` (the med's sync id),
+/// `privacy` (its title privacy) and `slot` (its occurrence slot, when it has one). TestFlight
+/// builds wrote this form, so it stays. An empty set removes the key.
 nonisolated struct TrackedSlots: DefaultsValue {
     var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
 
     static func read(from defaults: UserDefaults, name: String) -> Self? {
-        guard let data = defaults.data(forKey: name),
-              let stored = try? JSONDecoder().decode([String: MedAlarmManager.TrackedSlot].self, from: data)
-        else { return nil }
-        let slots = stored.compactMap { id, slot in UUID(uuidString: id).map { ($0, slot) } }
-        return Self(slots: Dictionary(slots) { first, _ in first })
+        guard let raw = defaults.dictionary(forKey: name) as? [String: [String: Any]] else { return nil }
+        var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
+        for (id, fields) in raw {
+            guard let alarm = UUID(uuidString: id),
+                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
+                  let privacy = fields["privacy"] as? Int
+            else { continue }
+            slots[alarm] = MedAlarmManager.TrackedSlot(
+                medSyncID: med,
+                occurrenceSlot: fields["slot"] as? Int,
+                titlePrivacy: MedAlarmManager.TitlePrivacy(rawValue: privacy),
+            )
+        }
+        return Self(slots: slots)
     }
 
     func write(to defaults: UserDefaults, name: String) {
@@ -492,9 +496,12 @@ nonisolated struct TrackedSlots: DefaultsValue {
             defaults.removeObject(forKey: name)
             return
         }
-        let stored = Dictionary(uniqueKeysWithValues: slots.map { ($0.key.uuidString, $0.value) })
-        if let data = try? JSONEncoder().encode(stored) {
-            defaults.set(data, forKey: name)
+        var raw: [String: [String: Any]] = [:]
+        for (id, slot) in slots {
+            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
+            fields["slot"] = slot.occurrenceSlot
+            raw[id.uuidString] = fields
         }
+        defaults.set(raw, forKey: name)
     }
 }
