@@ -408,49 +408,10 @@ final class SubstanceStore {
     /// succeeded, before its index is published.
     private func buildIndexes() {
         if let identity = SubstanceIdentityIndex(db: substancesDB) {
-            installNonisolatedCatalogs()
+            BundledCatalogInstaller.install(db: substancesDB)
             self.identity = identity
         }
         products = ProductIndexes(db: substancesDB)
-    }
-
-    /// Hands every table read from `nonisolated` code its rows from this store's database.
-    private func installNonisolatedCatalogs() {
-        // Which spelling to display per region. Installed here because `displayTitle` reads it from
-        // `nonisolated` code with no store reference — see `RegionalSubstanceName`.
-        RegionalSubstanceName.load(SubstanceReadModel.regionalNames(db: substancesDB))
-        // Curated regional flagship brands shown first in Medical mode — see `LocalBrandName`.
-        LocalBrandName.load(SubstanceReadModel.localBrands(db: substancesDB))
-        // Each substance's name in the app language, for the same reason — see `LocalizedSubstanceName`.
-        LocalizedSubstanceName.load(SubstanceReadModel.localizedNames(db: substancesDB))
-        // Which substances take a by-volume dose input. Installed here for the same reason:
-        // `Substance.byVolumeDosing` is a computed property with no store reference.
-        ByVolumeCatalog.load(SubstanceReadModel.byVolumeCapabilities(db: substancesDB))
-        // The tolerance replay reads these from `nonisolated` off-main code with no store
-        // reference, so they are installed once here — see `ToleranceModulation`.
-        ToleranceModulation.load(SubstanceReadModel.toleranceModulationEdges(db: substancesDB))
-        // Three more tables whose readers are `nonisolated` types with no store reference, installed
-        // for the same reason and on the same connection.
-        CompetingTransporter.load(SubstanceReadModel.attenuationBands(db: substancesDB))
-        ActiveIngredient.load(SubstanceReadModel.activeIngredients(db: substancesDB))
-        SubstanceModelDatabase.loadCalibrated(
-            SubstanceReadModel.flaggedNames(
-                PharmacologyParameters.Flag.modelCalibrated, db: substancesDB,
-            ),
-        )
-        // The mechanistic engine's override layer + PD-inheritance relation, and the mechanism
-        // category floor, all relocated from Swift literals into the bundled DB. Installed here
-        // for the same reason as the calibrated set: they are read from `nonisolated` code with
-        // no store reference (the effect builder, the elimination gate, the off-main Pharma seed).
-        SubstanceModelDatabase.loadOverrides(SubstanceReadModel.modelOverrides(db: substancesDB))
-        SubstanceModelDatabase.loadModelAliases(SubstanceReadModel.modelAliases(db: substancesDB))
-        SubstanceModelDatabase.loadCYPRoles(SubstanceReadModel.modelCYPRoles(db: substancesDB))
-        let floor = SubstanceReadModel.categoryFloor(db: substancesDB)
-        MechanismOfActionDatabase.loadCategoryFloor(prose: floor.prose, bindings: floor.bindings)
-        let commonMeds = SubstanceReadModel.loadCommonMedicationsByCountry(db: substancesDB)
-        if !commonMeds.isEmpty {
-            CountryCommonMedicationsCatalog.load(commonMeds)
-        }
     }
 
     /// Distinguishes marketed enantiomer product names (`Dexedrine`, `Zenzedi`,
