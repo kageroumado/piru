@@ -1698,24 +1698,58 @@ enum InteractionChecker {
     /// after `time` passes too: its effects run alongside the backdated dose's,
     /// and the effect-overlap gate decides whether that matters.
     static func activeEntries(from entries: [DoseEntry], at time: Date = .now) -> [DoseEntry] {
-        entries.filter { entry in
-            if entry.route.isLocalOnly { return false }
-            // The batch projection carries the durations and half-life this
-            // filter reads — several callers pass the whole dose log, so the
-            // full `resolveFull` here would be ~21 SQL per uncached substance.
-            guard let substance = SubstanceLibrary.lookup(entry.substance) else {
-                // Unknown substance — assume active for 24h as safety fallback
-                return entry.timestamp.addingTimeInterval(86_400) > time
+        // Substance name → its catalog row and the longest an entry of it can stay active, looked
+        // up once per name. Most of a long window is older than that and is dropped on its
+        // timestamp alone, before its route is read.
+        var windows: [String: ActiveWindow] = [:]
+        return entries.filter { entry in
+            let window: ActiveWindow
+            if let held = windows[entry.substance] {
+                window = held
+            } else {
+                // The batch projection carries the durations and half-life this
+                // filter reads — several callers pass the whole dose log, so the
+                // full `resolveFull` here would be ~21 SQL per uncached substance.
+                window = ActiveWindow(SubstanceLibrary.lookup(entry.substance))
+                windows[entry.substance] = window
             }
-            if let duration = substance.duration(for: entry.route) {
-                return entry.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60) > time
+            if entry.timestamp.addingTimeInterval(window.longestSeconds) <= time { return false }
+            if entry.route.isLocalOnly { return false }
+            return entry.timestamp.addingTimeInterval(window.seconds(for: entry.route)) > time
+        }
+    }
+
+    /// How long an entry of one substance counts as active, by route.
+    private struct ActiveWindow {
+        let substance: Substance?
+        /// The longest of ``seconds(for:)`` over every route.
+        let longestSeconds: TimeInterval
+
+        init(_ substance: Substance?) {
+            self.substance = substance
+            guard let substance else {
+                longestSeconds = Self.fallbackSeconds
+                return
+            }
+            let durations = substance.routes.compactMap { $0.duration.map { $0.estimatedTotalMinutes * 60 } }
+            let unlisted = substance.halfLifeMinutes.map { $0 * 5 * 60 } ?? Self.fallbackSeconds
+            longestSeconds = durations.reduce(unlisted) { Swift.max($0, $1) }
+        }
+
+        func seconds(for route: RouteOfAdministration) -> TimeInterval {
+            // Unknown substance — assume active for 24h as safety fallback
+            guard let substance else { return Self.fallbackSeconds }
+            if let duration = substance.duration(for: route) {
+                return duration.estimatedTotalMinutes * 60
             }
             if let halfLife = substance.halfLifeMinutes {
                 // 5 half-lives ≈ 97% eliminated
-                return entry.timestamp.addingTimeInterval(halfLife * 5 * 60) > time
+                return halfLife * 5 * 60
             }
             // No duration or half-life data — assume active for 24h
-            return entry.timestamp.addingTimeInterval(86_400) > time
+            return Self.fallbackSeconds
         }
+
+        private static let fallbackSeconds: TimeInterval = 86_400
     }
 }
