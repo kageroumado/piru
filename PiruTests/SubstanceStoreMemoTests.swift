@@ -54,6 +54,29 @@ struct SubstanceStoreMemoTests {
     }
 
     @Test
+    func `Held clearance enzymes match the ones read from the metabolism rows`() {
+        let store = SubstanceStore.shared
+        var withEnzymes = 0
+        for name in store.allNames.prefix(400) + ["MDMA", "Lisdexamfetamine", "Codeine"] {
+            let held = MetabolicModulation.clearanceEnzymes(forSubstanceName: name, store: store)
+            let read = MetabolicModulation.clearanceEnzymes(
+                of: name,
+                metabolism: store.metabolism(forSubstanceName: name),
+                isProdrug: SubstanceReadModel.hasFlag(
+                    PharmacologyParameters.Flag.prodrug,
+                    substanceID: store.substanceID(forNameOrAlias: name) ?? -1,
+                    db: store.substancesDB,
+                ),
+                metaboliteMetabolism: { store.metabolism(forSubstanceName: $0) },
+            )
+            #expect(held == read, "\(name)")
+            #expect(MetabolicModulation.clearanceEnzymes(forSubstanceName: name.uppercased(), store: store) == read)
+            if !read.isEmpty { withEnzymes += 1 }
+        }
+        #expect(withEnzymes > 0)
+    }
+
+    @Test
     func `A held dose.wiki slug and representative list match a second read`() {
         let store = SubstanceStore.shared
         for name in store.allNames.prefix(300) {

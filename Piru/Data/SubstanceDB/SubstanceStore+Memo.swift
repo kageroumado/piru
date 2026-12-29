@@ -2,8 +2,10 @@ import Foundation
 
 /// Values ``SubstanceStore`` reads from the bundled database, or derives from it, that hold still
 /// until one of their inputs changes. The bundled file is read-only for the life of the process, so a
-/// fact of the file alone is read once and never dropped. A value that reads a setting keeps the
-/// setting's value beside it and is rebuilt when that differs.
+/// fact of the file alone is read once and never dropped. A value ranked by source priority is dropped
+/// by ``dropSourceRanked()``, which the store calls whenever it reloads its source order (a reorder, a
+/// toggle, a restore, a language switch). A value that reads a setting keeps the setting's value
+/// beside it and is rebuilt when that differs.
 final class SubstanceStoreMemo {
     /// `substance_flags` flag → the substance ids carrying it. A fact of the file.
     var flaggedIDs: [String: Set<Int64>] = [:]
@@ -14,6 +16,11 @@ final class SubstanceStoreMemo {
     /// Substance id → its dose.wiki slug, `.some(nil)` for a substance with none. A fact of the file.
     var dosewikiSlugs: [Int64: String?] = [:]
 
+    /// Lowercased substance name → the enzymes whose modulation changes its exposure
+    /// (``MetabolicModulation/clearanceEnzymes(forSubstanceName:metabolism:store:)``). Ranked by source
+    /// priority through the `metabolism` rows.
+    var clearanceEnzymes: [String: Set<MetabolicModulation.Enzyme>] = [:]
+
     /// The last ``SubstanceStore/dataSignature`` and every setting it was built from.
     var dataSignature: (inputs: DataSignatureInputs, value: String)?
 
@@ -23,6 +30,11 @@ final class SubstanceStoreMemo {
         let language: ContentLanguage
         let englishNames: Bool
         let brands: Bool
+    }
+
+    /// Drops every value ranked by source priority.
+    func dropSourceRanked() {
+        clearanceEnzymes.removeAll(keepingCapacity: true)
     }
 }
 

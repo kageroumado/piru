@@ -679,6 +679,7 @@ final class SubstanceStore {
         zeroOrderKineticsCache = nil
         pkInteractionsByID.removeAll(keepingCapacity: true)
         pharmacologyParamsByName.removeAll(keepingCapacity: true)
+        memo.dropSourceRanked()
         InteractionChecker.invalidateClassCache()
     }
 

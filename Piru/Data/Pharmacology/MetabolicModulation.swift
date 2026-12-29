@@ -127,19 +127,25 @@ nonisolated enum MetabolicModulation {
     }
 
     /// ``clearanceEnzymes(of:metabolism:isProdrug:metaboliteMetabolism:)`` read from the store.
-    /// Pass `metabolism` when the caller already fetched the substance's rows.
+    /// Pass `metabolism` when the caller already fetched the substance's rows. Read from the store, the
+    /// answer is held in its memo until the source order changes, since the `metabolism` rows are
+    /// ranked by it.
     @MainActor
     static func clearanceEnzymes(
         forSubstanceName name: String,
         metabolism: [SubstanceStore.MetabolismHit]? = nil,
         store: SubstanceStore = .shared,
     ) -> Set<Enzyme> {
-        clearanceEnzymes(
+        let key = name.lowercased()
+        if metabolism == nil, let held = store.memo.clearanceEnzymes[key] { return held }
+        let enzymes = clearanceEnzymes(
             of: name,
             metabolism: metabolism ?? store.metabolism(forSubstanceName: name),
             isProdrug: store.hasFlag(PharmacologyParameters.Flag.prodrug, forSubstanceName: name),
             metaboliteMetabolism: { store.metabolism(forSubstanceName: $0) },
         )
+        if metabolism == nil { store.memo.clearanceEnzymes[key] = enzymes }
+        return enzymes
     }
 
     // MARK: - Direction & strength
@@ -340,6 +346,8 @@ nonisolated enum MetabolicModulation {
         let catalog = store.enzymeModulators()
         var seen: Set<String> = []
         var results: [Effect] = []
+        let lowered = substances.map { $0.lowercased() }
+        let matcherKeys = substances.map { PharmacologyNameKey.canonical($0, aliases: PharmacologyNameKey.sharedAliases) }
 
         // Layer 1: curated modulators (richer copy, wins on overlap).
         for substrate in substances {
@@ -347,9 +355,8 @@ nonisolated enum MetabolicModulation {
             guard !enzymes.isEmpty else { continue }
             let substrateLower = substrate.lowercased()
             for m in catalog where m.origin == .substance && enzymes.contains(m.enzyme) {
-                let modPresent = substances.contains { other in
-                    other.lowercased() != substrateLower
-                        && m.matchers.contains(PharmacologyNameKey.canonical(other, aliases: PharmacologyNameKey.sharedAliases))
+                let modPresent = substances.indices.contains { other in
+                    lowered[other] != substrateLower && m.matchers.contains(matcherKeys[other])
                 }
                 if modPresent {
                     results.append(makeEffect(m, substrate: substrate))
@@ -365,11 +372,18 @@ nonisolated enum MetabolicModulation {
             substances.map { ($0.lowercased(), $0) },
             uniquingKeysWith: { first, _ in first },
         )
+        // Each selected name → the catalog name it resolves to, lowercased.
+        let canonicalByLower = Dictionary(
+            substanceLower.map { lower in
+                (lower, SubstanceLibrary.lookup(canonicalForDisplay[lower] ?? lower)?.name.lowercased() ?? lower)
+            },
+            uniquingKeysWith: { first, _ in first },
+        )
         for substance in substances {
-            let key = SubstanceLibrary.lookup(substance)?.name.lowercased() ?? substance.lowercased()
+            let key = canonicalByLower[substance.lowercased()] ?? substance.lowercased()
             guard let victims = tagIndex[key] else { continue }
             for otherLower in substanceLower where otherLower != key {
-                let otherCanonical = SubstanceLibrary.lookup(canonicalForDisplay[otherLower] ?? otherLower)?.name.lowercased() ?? otherLower
+                let otherCanonical = canonicalByLower[otherLower] ?? otherLower
                 guard let hit = victims[otherCanonical] else { continue }
                 let dedup = "\(key)|\(otherCanonical)"
                 guard !seen.contains(dedup) else { continue }
