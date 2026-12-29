@@ -1053,7 +1053,7 @@ struct OwnLinkedSharersTrait: SuiteTrait, TestTrait, TestScoping {
             return
         }
         defer { defaults.removePersistentDomain(forName: suite) }
-        try await SyncLinkedSharers.$storage.withValue(SyncLinkedSharers.Storage(defaults)) {
+        try await SyncLinkedSharers.$storage.withValue(SendableDefaults(defaults)) {
             try await function()
         }
     }

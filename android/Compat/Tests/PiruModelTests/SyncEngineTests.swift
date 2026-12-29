@@ -1,5 +1,6 @@
 import Foundation
 import PortableData
+import Synchronization
 import Testing
 
 /// The engine on PortableData, the store the Android app syncs through: saved state, a crash
@@ -36,8 +37,29 @@ struct SyncEngineTests {
         }
     }
 
-    private enum Crash: Error {
+    private nonisolated enum Crash: Error {
         case now
+    }
+
+    /// A fault that throws the second time a commit comes: a crash between a merge's two commits.
+    private nonisolated static func crashOnSecondCommit() -> @Sendable (SyncStateStore.Step) throws -> Void {
+        let commits = CommitCount()
+        return { step in
+            guard step == .commit else { return }
+            if commits.next() == 2 { throw Crash.now }
+        }
+    }
+
+    private final nonisolated class CommitCount: Sendable {
+        private let value = Mutex(0)
+
+        /// One more, answering the count.
+        func next() -> Int {
+            value.withLock { value in
+                value += 1
+                return value
+            }
+        }
     }
 
     private final class Phone {
@@ -120,12 +142,7 @@ struct SyncEngineTests {
         try a.engine.captureLocalChanges(now: now)
         let envelope = try #require(a.engine.outbox().first?.envelope)
 
-        var commits = 0
-        b.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        b.state.fault = Self.crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: now + 1) }
         #expect(try b.doses().count == 1)
 
