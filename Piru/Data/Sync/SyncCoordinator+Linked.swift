@@ -333,10 +333,10 @@ extension SyncCoordinator {
         do {
             if try await rotator.rotateIfOwed(own: own) {
                 log.notice("Pairing key rotated after a device left")
-                passAgain = true
+                passes.again = true
             }
             if try rotator.revertForged() {
-                passAgain = true
+                passes.again = true
             }
         } catch {
             log.error("Pairing key not rotated: \(String(describing: error), privacy: .public)")
@@ -417,7 +417,7 @@ extension SyncCoordinator {
             } catch {
                 log.error("Linked devices not followed: \(String(describing: error), privacy: .public)")
             }
-            passAgain = true
+            passes.again = true
         }
         let others = own.active.map(\.device).filter { $0 != running.identity.device }.sorted()
         let anchors = Set(resolved.people.values.compactMap(\.follows))
@@ -531,7 +531,7 @@ extension SyncCoordinator {
             do {
                 try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
                 try running.members.removeLinked(link.journal, stateDirectory: stateDirectory)
-                passAgain = true
+                passes.again = true
             } catch {
                 log.error("Linked journal not ended: \(String(describing: error), privacy: .public)")
             }
@@ -599,7 +599,7 @@ extension SyncCoordinator {
                             sendCardsAgain(to: [peer.person], members: running.members)
                         }
                     }
-                    passAgain = true
+                    passes.again = true
                 }
                 try await inviteIfOwed(peer, running: running, relay: relay)
             } catch {
@@ -680,7 +680,7 @@ extension SyncCoordinator {
             } catch {
                 log.error("Invite not answered: \(String(describing: error), privacy: .public)")
             }
-            passAgain = true
+            passes.again = true
             return true
         case let .accept(accept):
             let journal = running.engine.replica.journal
@@ -706,7 +706,7 @@ extension SyncCoordinator {
             } catch {
                 log.error("Linked devices not admitted: \(String(describing: error), privacy: .public)")
             }
-            passAgain = true
+            passes.again = true
             return true
         case let .card(card):
             return await takeCard(card, from: peer, members: running.members)

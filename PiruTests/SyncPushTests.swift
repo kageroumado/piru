@@ -102,12 +102,11 @@ struct SyncPushTests {
 
     // MARK: Waking
 
-    /// Passes with the coordinator's rule: one asked for while another runs makes the running one
-    /// go round again. A pass lasts until ``open`` is set, so a test decides when it ends.
+    /// Rounds of a pass run through ``SyncPasses``, and a push as the coordinator makes it. A
+    /// round lasts until ``open`` is set, so a test decides when it ends.
     @DatabaseActor
-    private final class Passes {
-        var inFlight = false
-        var again = false
+    private final class Rounds {
+        let passes = SyncPasses()
         var asked = 0
         var started = 0
         var running = 0
@@ -120,22 +119,23 @@ struct SyncPushTests {
 
         func pass() async {
             asked += 1
-            guard !inFlight else {
-                again = true
-                return
+            await passes.run { await self.round() }
+        }
+
+        /// A push: one pass, then wait until none runs.
+        func push() async {
+            await pass()
+            await passes.waitUntilIdle()
+        }
+
+        private func round() async {
+            started += 1
+            running += 1
+            mostAtOnce = max(mostAtOnce, running)
+            while !open {
+                try? await Task.sleep(for: .milliseconds(1))
             }
-            inFlight = true
-            defer { inFlight = false }
-            repeat {
-                again = false
-                started += 1
-                running += 1
-                mostAtOnce = max(mostAtOnce, running)
-                while !open {
-                    try? await Task.sleep(for: .milliseconds(1))
-                }
-                running -= 1
-            } while again
+            running -= 1
         }
     }
 
@@ -152,30 +152,48 @@ struct SyncPushTests {
 
     @Test @DatabaseActor
     func `A push runs one pass and waits for it`() async {
-        let passes = Passes()
-        await SyncWake.passAndWait(pass: { await passes.pass() }, inFlight: { passes.inFlight }, poll: .milliseconds(5))
-        #expect(passes.started == 1)
-        #expect(!passes.inFlight)
+        let rounds = Rounds()
+        await rounds.push()
+        #expect(rounds.started == 1)
+        #expect(!rounds.passes.isRunning)
     }
 
     @Test @DatabaseActor
     func `A push during a pass joins it, and pushes never run passes side by side`() async {
-        let passes = Passes(open: false)
-        let running = Task { @DatabaseActor in await passes.pass() }
-        let began = await eventually { passes.inFlight }
+        let rounds = Rounds(open: false)
+        let running = Task { @DatabaseActor in await rounds.pass() }
+        let began = await eventually { rounds.running == 1 }
         #expect(began)
 
-        async let first: Void = SyncWake.passAndWait(pass: { await passes.pass() }, inFlight: { passes.inFlight }, poll: .milliseconds(5))
-        async let second: Void = SyncWake.passAndWait(pass: { await passes.pass() }, inFlight: { passes.inFlight }, poll: .milliseconds(5))
-        let joined = await eventually { passes.asked == 3 }
+        async let first: Void = rounds.push()
+        async let second: Void = rounds.push()
+        let joined = await eventually { rounds.asked == 3 }
         #expect(joined, "both pushes asked while the first pass ran")
-        passes.open = true
+        rounds.open = true
         _ = await (first, second)
         await running.value
 
-        #expect(passes.mostAtOnce == 1)
-        #expect(passes.started == 2, "the running pass went round once more for both pushes")
-        #expect(!passes.inFlight)
+        #expect(rounds.mostAtOnce == 1)
+        #expect(rounds.started == 2, "the running pass went round once more for both pushes")
+        #expect(!rounds.passes.isRunning)
+    }
+
+    @Test @DatabaseActor
+    func `Cancelling the caller that started a pass cancels the pass`() async {
+        let passes = SyncPasses()
+        let (entered, enter) = AsyncStream<Void>.makeStream()
+        let starter = Task { @DatabaseActor in
+            await passes.run {
+                enter.yield()
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+        for await _ in entered {
+            break
+        }
+        starter.cancel()
+        await starter.value
+        #expect(!passes.isRunning)
     }
 
     @Test

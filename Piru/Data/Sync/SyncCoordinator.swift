@@ -52,8 +52,8 @@ final class SyncCoordinator {
     /// overtaken (a profile switch, a stop) and goes no further.
     private(set) var generation = 0
     var lastStart: StartRequest?
-    private(set) var passInFlight = false
-    var passAgain = false
+    /// The passes, one at a time; a round asked for during one is ``SyncPasses/again``.
+    let passes = SyncPasses()
     /// Whether the most recent pass merged any remote store changes (used by background push wake
     /// to distinguish `.newData` from `.noData`).
     private(set) var lastPassMergedChanges = false
@@ -177,9 +177,7 @@ final class SyncCoordinator {
             Defaults[.syncEnabled] = false
         }
         stop()
-        while passInFlight {
-            try? await Task.sleep(for: .milliseconds(25))
-        }
+        await passes.waitUntilIdle()
     }
 
     /// Completes Delete Everything for the owner's real journal: deletes the relay mailbox, ends
@@ -666,19 +664,14 @@ final class SyncCoordinator {
     // MARK: Passes
 
     /// One pass: capture local edits, send what waits, take what arrived and answer it. A pass
-    /// asked for while one runs makes that one go round again.
+    /// asked for while one runs makes that one go round again (``SyncPasses``).
     func pass() async {
         guard running != nil, Self.isEnabled else { return }
-        guard !passInFlight else {
-            passAgain = true
-            return
+        await passes.run {
+            await self.runPass()
+        } while: {
+            self.running != nil
         }
-        passInFlight = true
-        defer { passInFlight = false }
-        repeat {
-            passAgain = false
-            await runPass()
-        } while passAgain && running != nil
     }
 
     /// A pass that reads the paired people's mailboxes whatever ``linkedPass(_:)``'s once-a-minute
@@ -696,9 +689,7 @@ final class SyncCoordinator {
     /// background backup waits for.
     func passBeforeBackground() async {
         stopListening()
-        while passInFlight {
-            try? await Task.sleep(for: .milliseconds(50))
-        }
+        await passes.waitUntilIdle()
         await pass()
     }
 
@@ -804,7 +795,7 @@ final class SyncCoordinator {
                     continue
                 }
                 if await takeLinked(control, from: item.sender, running: running) || take(control, running: running) {
-                    passAgain = true
+                    passes.again = true
                     guard token == generation else { return }
                     refreshMembership(&running)
                 }
@@ -845,7 +836,7 @@ final class SyncCoordinator {
                 guard token == generation else { return }
             }
             for (departure, sender) in departures where takeDeparture(departure, from: sender, running: running) {
-                passAgain = true
+                passes.again = true
                 refreshMembership(&running)
             }
             // Send reconciliation replies before acknowledging their triggering relay items, and
@@ -870,7 +861,7 @@ final class SyncCoordinator {
             if let removal = SyncMembershipGossip.removal(
                 of: running.identity, journal: engine.replica.journal, members: running.members,
             ) {
-                passAgain = false
+                passes.again = false
                 // Its own task: this pass may run in the listener, which leaving cancels, and the
                 // mailbox deletion must not be cancelled with it.
                 Task(name: "Leave the journal that removed this device") { await self.removed(removal) }

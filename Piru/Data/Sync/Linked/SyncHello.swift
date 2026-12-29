@@ -441,7 +441,7 @@ extension SyncCoordinator {
         guard !people.isEmpty else { return false }
         do {
             try members.forgetCardsSent(to: people)
-            passAgain = true
+            passes.again = true
             return true
         } catch {
             log.error("Sent cards not recorded: \(String(describing: error), privacy: .public)")
