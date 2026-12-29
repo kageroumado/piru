@@ -233,6 +233,9 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
 /// milligram base both are exact, and so is every alias unit (a drink is 14 000
 /// mg, a tab its strength). Defined as a dimension of its own because `UnitMass`
 /// is final on the open-source Foundation the Android build compiles against.
+///
+/// `@unchecked Sendable` restates what `NSDimension` declares, as Swift requires
+/// of a subclass; the class stores nothing of its own.
 final nonisolated class UnitDoseMass: Dimension, @unchecked Sendable {
     static let micrograms = UnitDoseMass(symbol: "µg", converter: UnitConverterLinear(coefficient: 0.001))
     static let milligrams = UnitDoseMass(symbol: "mg", converter: UnitConverterLinear(coefficient: 1))
