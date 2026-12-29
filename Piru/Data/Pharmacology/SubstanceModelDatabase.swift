@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// Builds the mechanistic effect engine's per-substance ``SubstanceModelParams`` from **hard data**
 /// (the bundled pharmacology DB) plus a curated override layer (`data/curated/model-overrides.json`).
@@ -88,7 +88,7 @@ nonisolated enum SubstanceModelDatabase {
         var cypRolesBySubstance: [String: [EffectCYPRole]] = [:]
     }
 
-    private static let tables = OSAllocatedUnfairLock<Tables>(initialState: Tables())
+    private static let tables = Mutex<Tables>(Tables())
 
     private static func stereoCode(_ isomer: String?) -> String? {
         guard let code = isomer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), !code.isEmpty else {
@@ -581,7 +581,7 @@ nonisolated enum SubstanceModelDatabase {
         params.wDAT > 0 || params.wNET > 0 || params.mu > 0 || params.releaser
     }
 
-    private static let calibrated = OSAllocatedUnfairLock<Set<String>>(initialState: [])
+    private static let calibrated = Mutex<Set<String>>([])
 
     static func loadCalibrated(_ names: Set<String>) {
         calibrated.withLock { $0 = names }

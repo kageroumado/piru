@@ -2,6 +2,7 @@ import Foundation
 import GRDB
 import Observation
 import os
+import Synchronization
 
 /// The multi-source substance store. Replaces ``SubstanceLibrary``.
 ///
@@ -1880,10 +1881,10 @@ private final nonisolated class BrandProductIndex: Sendable {
         case read([String: [SubstanceStore.BrandProduct]])
     }
 
-    private let lock: OSAllocatedUnfairLock<State>
+    private let lock: Mutex<State>
 
     init(db: DatabaseQueue, formTitles: Set<String>) {
-        lock = OSAllocatedUnfairLock(initialState: .unread(db, formTitles: formTitles))
+        lock = Mutex(.unread(db, formTitles: formTitles))
     }
 
     /// Branded products (`aliases` kind='brand', plus marketed enantiomer brands

@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// Preparations whose pharmacology belongs to a molecule the library carries
 /// separately.
@@ -30,7 +30,7 @@ nonisolated enum ActiveIngredient {
     /// Held in a lock-guarded static rather than queried per call because ``pharmacologyName(for:)``
     /// sits in front of every pharmacology read, and installed once by ``SubstanceStore`` at index
     /// build. Before the load lands, every substance speaks for itself.
-    private static let map = OSAllocatedUnfairLock<[String: String]>(initialState: [:])
+    private static let map = Mutex<[String: String]>([:])
 
     /// Install the mapping read from `substances.active_ingredient_substance_id`. Called once per
     /// store init.
