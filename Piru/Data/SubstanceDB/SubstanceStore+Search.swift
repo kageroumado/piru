@@ -117,7 +117,7 @@ extension SubstanceStore {
 
     /// Strips punctuation and whitespace from an already-normalized key without
     /// allocating when every character is already alphanumeric.
-    private nonisolated static func compactNormalized(_ key: String) -> String {
+    nonisolated static func compactNormalized(_ key: String) -> String {
         guard key.contains(where: { !$0.isLetter && !$0.isNumber }) else { return key }
         return String(key.filter { $0.isLetter || $0.isNumber })
     }
@@ -129,8 +129,26 @@ extension SubstanceStore {
     /// bridges `"strength cherry"`, while `"2cb"` still matches `"bk-2c-b"` and
     /// `"acodmt"` still matches `"4-aco-dmt"`.
     nonisolated static func compactWordContains(_ compactQ: String, in key: String, rawQuery: String) -> Bool {
+        compactWordContains(
+            compactQ, in: key, rawQuery: rawQuery, keyHasIntraWordPunctuation: hasIntraWordPunctuation(key),
+        )
+    }
+
+    /// Whether `key` holds punctuation inside a word ("4-aco-dmt"), which
+    /// ``compactWordContains(_:in:rawQuery:)`` has to step over.
+    nonisolated static func hasIntraWordPunctuation(_ key: String) -> Bool {
+        key.contains { !$0.isLetter && !$0.isNumber && !$0.isWhitespace }
+    }
+
+    /// ``compactWordContains(_:in:rawQuery:)`` with the key's
+    /// ``hasIntraWordPunctuation(_:)`` already known.
+    nonisolated static func compactWordContains(
+        _ compactQ: String,
+        in key: String,
+        rawQuery: String,
+        keyHasIntraWordPunctuation hasIntraWordPunctuation: Bool,
+    ) -> Bool {
         guard compactQ.count >= 3 else { return false }
-        let hasIntraWordPunctuation = key.contains { !$0.isLetter && !$0.isNumber && !$0.isWhitespace }
         // Fast path: when neither the query nor the key carries intra-word punctuation,
         // plain `key.contains(rawQuery)` already covers every within-word match.
         guard hasIntraWordPunctuation || rawQuery != compactQ else { return false }
@@ -182,7 +200,7 @@ extension SubstanceStore {
 
     /// ASCII digits in order, so fuzzy matching never substitutes one numbered
     /// isomer or position for another (`2C-G-5` vs `2C-G-3`).
-    private nonisolated static func digitSequence(_ text: String) -> String {
+    nonisolated static func digitSequence(_ text: String) -> String {
         String(text.unicodeScalars.filter { $0.value >= 0x30 && $0.value <= 0x39 })
     }
 
@@ -207,35 +225,84 @@ extension SubstanceStore {
         return longestLetters < 6
     }
 
-    /// True when `aliasKey` is a hyphen-bounded chemical affix of the substance's
-    /// own canonical name (e.g. `"nbome"` on `"2c-p-nbome"`) and also appears as
-    /// a hyphen-bounded affix in at least 4 sibling canonical names. Such
-    /// class-level affixes must not hijack exact-alias matching or title one
-    /// member with the bare class name.
-    nonisolated static func isSharedChemicalAffix(
-        _ aliasKey: String,
-        forSubstanceID id: Int64,
-        nameIndex: [String: Int64],
-        idToSubstance: [Int64: Substance],
+    /// True when `key` is a hyphen-bounded chemical affix (`"nbome"` on `"2c-p-nbome"`) that at least
+    /// four names of other substances also carry: a class-level affix that must not hijack
+    /// exact-alias matching or title one member with the bare class name. The catalog's part of the
+    /// count is held on the alias (``SubstanceSearchIndex/AliasKey``); a personal name the catalog
+    /// lacks counts too.
+    private nonisolated static func isSharedChemicalAffix(
+        _ alias: SubstanceSearchIndex.AliasKey,
+        personalNames: [String: Int64],
     ) -> Bool {
-        guard !aliasKey.isEmpty, let substance = idToSubstance[id] else { return false }
-        let ownName = searchKey(substance.name)
-        guard isHyphenBoundedAffix(aliasKey, in: ownName) else { return false }
-        var siblingCount = 0
-        for (nameKey, otherID) in nameIndex where otherID != id {
-            if isHyphenBoundedAffix(aliasKey, in: nameKey) {
-                siblingCount += 1
-                if siblingCount >= 4 { return true }
+        guard alias.isOwnNameAffix else { return false }
+        var siblings = alias.catalogAffixSiblings
+        if siblings >= SubstanceSearchIndex.sharedAffixSiblings { return true }
+        for (nameKey, otherID) in personalNames where otherID != alias.id {
+            if isHyphenBoundedAffix(alias.key, in: nameKey) {
+                siblings += 1
+                if siblings >= SubstanceSearchIndex.sharedAffixSiblings { return true }
             }
         }
         return false
     }
 
-    private nonisolated static func isHyphenBoundedAffix(_ token: String, in name: String) -> Bool {
+    nonisolated static func isHyphenBoundedAffix(_ token: String, in name: String) -> Bool {
         guard name != token, name.count > token.count else { return false }
         return name.hasPrefix("\(token)-")
             || name.hasSuffix("-\(token)")
             || name.contains("-\(token)-")
+    }
+
+    /// The catalog's search keys, built once from the store's indexes and held until the batch
+    /// cache it reads names from is rebuilt (see ``SubstanceStoreMemo``).
+    func searchIndex() -> SubstanceSearchIndex {
+        if let held = memo.searchIndex { return held }
+        let index = SubstanceSearchIndex(
+            nameIndex: nameIndex, aliasIndex: aliasIndex, aliasDisplayIndex: aliasDisplayIndex,
+            idToSubstance: batchByIDIndex(), exactMatchOnlyAliases: aliasSearchMetadata().exactMatchOnlyKeys,
+        )
+        memo.searchIndex = index
+        return index
+    }
+
+    /// ``searchIndex()`` built off the main actor the first time, ~30k keys. A caller that arrives
+    /// while it builds awaits the same build.
+    func searchIndexOffMain() async -> SubstanceSearchIndex {
+        if let held = memo.searchIndex { return held }
+        if let building = memo.searchIndexBuild { return await building.value }
+        let names = nameIndex
+        let aliases = aliasIndex
+        let aliasDisplay = aliasDisplayIndex
+        let byID = batchByIDIndex()
+        let exactOnly = aliasSearchMetadata().exactMatchOnlyKeys
+        let build = Task(name: "Build substance search index") {
+            await Self.buildSearchIndex(
+                nameIndex: names, aliasIndex: aliases, aliasDisplayIndex: aliasDisplay,
+                idToSubstance: byID, exactMatchOnlyAliases: exactOnly,
+            )
+        }
+        memo.searchIndexBuild = build
+        let index = await build.value
+        // A rebuild of the batch cache while this ran dropped the build; its result stays unheld.
+        if memo.searchIndexBuild == build {
+            memo.searchIndex = index
+            memo.searchIndexBuild = nil
+        }
+        return index
+    }
+
+    @concurrent
+    private nonisolated static func buildSearchIndex(
+        nameIndex: [String: Int64],
+        aliasIndex: [String: Int64],
+        aliasDisplayIndex: [String: String],
+        idToSubstance: [Int64: Substance],
+        exactMatchOnlyAliases: Set<String>,
+    ) async -> SubstanceSearchIndex {
+        SubstanceSearchIndex(
+            nameIndex: nameIndex, aliasIndex: aliasIndex, aliasDisplayIndex: aliasDisplayIndex,
+            idToSubstance: idToSubstance, exactMatchOnlyAliases: exactMatchOnlyAliases,
+        )
     }
 
     /// Ranked search: exact name → alias → prefix → contains → fuzzy, keeping
@@ -251,21 +318,13 @@ extension SubstanceStore {
         personal: PersonalSearchKeys = .empty,
         medicalOnly: Bool = false,
     ) -> [SubstanceMatch] {
-        Self.rankedSearch(
-            query, nameIndex: nameIndex, aliasIndex: aliasIndex,
-            aliasDisplayIndex: aliasDisplayIndex,
-            idToSubstance: batchByIDIndex(), limit: limit, personal: personal,
-            exactMatchOnlyAliases: aliasSearchMetadata().exactMatchOnlyKeys,
-            medicalOnly: medicalOnly,
-        )
+        Self.rankedSearch(query, index: searchIndex(), limit: limit, personal: personal, medicalOnly: medicalOnly)
     }
 
-    /// Off-main ranked search: snapshot the (Sendable) indexes on the main actor,
-    /// then rank + resolve off it. The keystroke handler awaits this instead of
-    /// calling `searchMatches` directly, so neither the index scan / fuzzy pass
-    /// nor result resolution stalls the keyboard, and a superseded keystroke's
-    /// search stops with its task. The snapshots are copy-on-write dictionaries,
-    /// so handing them over is cheap.
+    /// Off-main ranked search over the held ``searchIndex()``. The keystroke
+    /// handler awaits this instead of calling `searchMatches` directly, so
+    /// neither the index scan / fuzzy pass nor result resolution stalls the
+    /// keyboard, and a superseded keystroke's search stops with its task.
     func searchMatchesAsync(
         _ query: String,
         limit: Int = 50,
@@ -273,22 +332,36 @@ extension SubstanceStore {
         medicalOnly: Bool = false,
     ) async -> [SubstanceMatch] {
         await ensureAllLoaded()
-        let names = nameIndex
-        let aliases = aliasIndex
-        let aliasDisplay = aliasDisplayIndex
-        let byID = batchByIDIndex()
-        let exactOnly = aliasSearchMetadata().exactMatchOnlyKeys
+        let index = await searchIndexOffMain()
         return await offMain {
-            Self.rankedSearch(
-                query, nameIndex: names, aliasIndex: aliases,
-                aliasDisplayIndex: aliasDisplay, idToSubstance: byID, limit: limit,
-                personal: personal, exactMatchOnlyAliases: exactOnly,
-                medicalOnly: medicalOnly,
-            )
+            Self.rankedSearch(query, index: index, limit: limit, personal: personal, medicalOnly: medicalOnly)
         }
     }
 
-    /// Pure ranking over the index snapshots — runnable on any thread. Tiers run
+    /// ``rankedSearch(_:index:limit:personal:medicalOnly:)`` over indexes given as dictionaries, for
+    /// a caller that holds no ``SubstanceSearchIndex``.
+    nonisolated static func rankedSearch(
+        _ query: String,
+        nameIndex: [String: Int64],
+        aliasIndex: [String: Int64],
+        aliasDisplayIndex: [String: String],
+        idToSubstance: [Int64: Substance],
+        limit: Int,
+        personal: PersonalSearchKeys = .empty,
+        exactMatchOnlyAliases: Set<String> = [],
+        medicalOnly: Bool = false,
+    ) -> [SubstanceMatch] {
+        rankedSearch(
+            query,
+            index: SubstanceSearchIndex(
+                nameIndex: nameIndex, aliasIndex: aliasIndex, aliasDisplayIndex: aliasDisplayIndex,
+                idToSubstance: idToSubstance, exactMatchOnlyAliases: exactMatchOnlyAliases,
+            ),
+            limit: limit, personal: personal, medicalOnly: medicalOnly,
+        )
+    }
+
+    /// Pure ranking over a search index — runnable on any thread. Tiers run
     /// exact → prefix → contains → fuzzy, and each tier is sorted by a total order
     /// (shorter key first, then lexicographic) because the indexes are
     /// dictionaries, whose iteration order changes from launch to launch.
@@ -301,25 +374,27 @@ extension SubstanceStore {
     /// matches: a newer keystroke has replaced it.
     nonisolated static func rankedSearch(
         _ query: String,
-        nameIndex catalogNames: [String: Int64],
-        aliasIndex: [String: Int64],
-        aliasDisplayIndex: [String: String],
-        idToSubstance catalogSubstances: [Int64: Substance],
+        index: SubstanceSearchIndex,
         limit: Int,
         personal: PersonalSearchKeys = .empty,
-        exactMatchOnlyAliases: Set<String> = [],
         medicalOnly: Bool = false,
     ) -> [SubstanceMatch] {
         let q = searchKey(query)
         guard !q.isEmpty else { return [] }
         let compactQ = compactNormalized(q)
+        let compactQLength = compactQ.count
         let kanaAlternatives = KanaQuery.alternatives(for: q)
-        let nameIndex = personal.names.isEmpty
-            ? catalogNames
-            : catalogNames.merging(personal.names) { catalog, _ in catalog }
+        // Personal names the catalog does not already spell, which rank beside the catalog's.
+        let personalNames = personal.names.filter { index.nameIndex[$0.key] == nil }
+        let names = personalNames.isEmpty
+            ? index.names
+            : index.names + personalNames.map { SubstanceSearchIndex.Key($0.key, id: $0.value) }
+        func nameID(_ key: String) -> Int64? {
+            index.nameIndex[key] ?? personalNames[key]
+        }
         let idToSubstance = personal.substances.isEmpty
-            ? catalogSubstances
-            : catalogSubstances.merging(personal.substances) { catalog, _ in catalog }
+            ? index.idToSubstance
+            : index.idToSubstance.merging(personal.substances) { catalog, _ in catalog }
         let personalIDs = Set(personal.names.values)
         func isAllowed(_ id: Int64) -> Bool {
             guard medicalOnly else { return true }
@@ -327,16 +402,22 @@ extension SubstanceStore {
             return idToSubstance[id]?.isVisibleInMedicalSearch == true
         }
         let hangulStem = HangulQuery.stem(of: q)
-        func startsWithQuery(_ key: String) -> Bool {
-            if key.hasPrefix(q) || kanaAlternatives.contains(where: key.hasPrefix) { return true }
-            if compactQ.count >= 2, compactNormalized(key).hasPrefix(compactQ) { return true }
+        func startsWithQuery(_ entry: SubstanceSearchIndex.Key) -> Bool {
+            if entry.key.hasPrefix(q) || kanaAlternatives.contains(where: entry.key.hasPrefix) { return true }
+            if compactQLength >= 2, entry.compact.hasPrefix(compactQ) { return true }
             guard let hangulStem else { return false }
-            return HangulQuery.jamo(of: key)?.starts(with: hangulStem) ?? false
+            return HangulQuery.jamo(of: entry.key)?.starts(with: hangulStem) ?? false
         }
 
-        func containsQuery(_ key: String) -> Bool {
-            if key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) }) { return true }
-            return compactWordContains(compactQ, in: key, rawQuery: q)
+        func containsQuery(_ entry: SubstanceSearchIndex.Key) -> Bool {
+            if entry.key.contains(q) || kanaAlternatives.contains(where: { entry.key.contains($0) }) { return true }
+            return compactWordContains(
+                compactQ, in: entry.key, rawQuery: q, keyHasIntraWordPunctuation: entry.hasIntraWordPunctuation,
+            )
+        }
+
+        func isSharedAffix(_ alias: SubstanceSearchIndex.AliasKey) -> Bool {
+            isSharedChemicalAffix(alias, personalNames: personalNames)
         }
 
         var exactIDs: [Int64] = []
@@ -346,7 +427,7 @@ extension SubstanceStore {
         // id → the normalized alias the query named. Only exact and prefix hits
         // register: a *contains* match ("in" hitting "Ritalin") is no evidence the
         // user meant that alias, and titling a row from it would put words in
-        // their mouth. Fuzzy never registers — it only scans `nameIndex`.
+        // their mouth. Fuzzy never registers — it only scans the names.
         var aliasHits: [Int64: String] = [:]
         // The ids whose alias the query spelled out (the exact tier).
         var spelledOutAliasIDs = Set<Int64>()
@@ -361,20 +442,19 @@ extension SubstanceStore {
             if (key.count, key) < (existing.count, existing) { aliasHits[id] = key }
         }
 
-        func byKey(_ lhs: (key: String, id: Int64), _ rhs: (key: String, id: Int64)) -> Bool {
-            (lhs.key.count, lhs.key) < (rhs.key.count, rhs.key)
+        func byKey(_ lhs: SubstanceSearchIndex.Key, _ rhs: SubstanceSearchIndex.Key) -> Bool {
+            (lhs.length, lhs.key) < (rhs.length, rhs.key)
         }
 
         for key in [q] + kanaAlternatives {
-            if let id = nameIndex[key], isAllowed(id) {
+            if let id = nameID(key), isAllowed(id) {
                 exactIDs.append(id); seen.insert(id)
                 break
             }
         }
         if !compactQ.isEmpty {
-            let compactNameExact = nameIndex
-                .filter { !seen.contains($0.value) && isAllowed($0.value) && compactNormalized($0.key) == compactQ }
-                .map { (key: $0.key, id: $0.value) }
+            let compactNameExact = names
+                .filter { !seen.contains($0.id) && isAllowed($0.id) && $0.compact == compactQ }
                 .sorted(by: byKey)
             for hit in compactNameExact where seen.insert(hit.id).inserted {
                 exactIDs.append(hit.id)
@@ -382,25 +462,25 @@ extension SubstanceStore {
         }
         if exactIDs.isEmpty {
             for key in [q] + kanaAlternatives {
-                if let id = aliasIndex[key], isAllowed(id),
-                   !isPharmacopeiaStandardAlias(key),
-                   !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) {
-                    exactIDs.append(id); seen.insert(id); noteAlias(key, id)
-                    spelledOutAliasIDs.insert(id)
+                if let alias = index.alias(key), isAllowed(alias.id),
+                   !alias.isPharmacopeiaStandard,
+                   !isSharedAffix(alias) {
+                    exactIDs.append(alias.id); seen.insert(alias.id); noteAlias(key, alias.id)
+                    spelledOutAliasIDs.insert(alias.id)
                     break
                 }
             }
         }
         if exactIDs.isEmpty, !compactQ.isEmpty {
-            let compactAliasExact = aliasIndex
+            let compactAliasExact = index.aliases
                 .filter {
-                    !seen.contains($0.value)
-                        && isAllowed($0.value)
-                        && !isPharmacopeiaStandardAlias($0.key)
-                        && compactNormalized($0.key) == compactQ
-                        && !isSharedChemicalAffix($0.key, forSubstanceID: $0.value, nameIndex: nameIndex, idToSubstance: idToSubstance)
+                    !seen.contains($0.id)
+                        && isAllowed($0.id)
+                        && !$0.isPharmacopeiaStandard
+                        && $0.entry.compact == compactQ
+                        && !isSharedAffix($0)
                 }
-                .map { (key: $0.key, id: $0.value) }
+                .map(\.entry)
                 .sorted(by: byKey)
             for hit in compactAliasExact where seen.insert(hit.id).inserted {
                 exactIDs.append(hit.id)
@@ -409,10 +489,10 @@ extension SubstanceStore {
             }
         }
         if Task.isCancelled { return [] }
-        var namePrefix: [(key: String, id: Int64)] = []
-        var nameContains: [(key: String, id: Int64)] = []
-        for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
-            if startsWithQuery(key) { namePrefix.append((key, id)) } else if containsQuery(key) { nameContains.append((key, id)) }
+        var namePrefix: [SubstanceSearchIndex.Key] = []
+        var nameContains: [SubstanceSearchIndex.Key] = []
+        for entry in names where !seen.contains(entry.id) && isAllowed(entry.id) {
+            if startsWithQuery(entry) { namePrefix.append(entry) } else if containsQuery(entry) { nameContains.append(entry) }
         }
         for hit in namePrefix.sorted(by: byKey) where seen.insert(hit.id).inserted {
             prefixIDs.append(hit.id)
@@ -425,18 +505,22 @@ extension SubstanceStore {
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins. Short ambiguous aliases
         // flagged `exact_match_only` match only in the exact tier above.
-        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && !isPharmacopeiaStandardAlias(key) && startsWithQuery(key) {
-            guard !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) else {
-                continue
-            }
-            noteAlias(key, id)
+        for alias in index.aliases
+            where !seen.contains(alias.id) && isAllowed(alias.id) && !alias.isExactMatchOnly
+            && !alias.isPharmacopeiaStandard && startsWithQuery(alias.entry) {
+            guard !isSharedAffix(alias) else { continue }
+            noteAlias(alias.key, alias.id)
         }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && !isPharmacopeiaStandardAlias($0.key) && containsQuery($0.key) }
-            .map { (key: $0.key, id: $0.value) }
+        let aliasContains = index.aliases
+            .filter {
+                !seen.contains($0.id) && isAllowed($0.id) && !$0.isExactMatchOnly
+                    && !$0.isPharmacopeiaStandard && containsQuery($0.entry)
+            }
+            .map(\.entry)
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
         }
@@ -448,7 +532,7 @@ extension SubstanceStore {
         if Task.isCancelled { return [] }
         if ranked.count < limit, q.count >= 4, !isChemicalCodeQuery(q) {
             let needed = limit - ranked.count
-            ranked.append(contentsOf: fuzzyMatch(q, nameIndex: nameIndex, excluding: seen, isAllowed: isAllowed, limit: needed))
+            ranked.append(contentsOf: fuzzyMatch(q, names: names, excluding: seen, isAllowed: isAllowed, limit: needed))
         }
         return ranked.prefix(limit).compactMap { id in
             guard let substance = idToSubstance[id] else { return nil }
@@ -456,14 +540,14 @@ extension SubstanceStore {
             // than re-deriving it: `alias_normalized` is the pipeline's
             // normalization (Greek-cap folding and all), which Swift's
             // `lowercased()` does not reproduce.
-            let alias = aliasHits[id].flatMap { aliasDisplayIndex[$0] }
+            let alias = aliasHits[id].flatMap { index.aliasDisplayIndex[$0] }
             return SubstanceMatch(substance: substance, matchedAlias: alias, aliasSpelledOut: spelledOutAliasIDs.contains(id))
         }
     }
 
     private nonisolated static func fuzzyMatch(
         _ query: String,
-        nameIndex: [String: Int64],
+        names: [SubstanceSearchIndex.Key],
         excluding seen: Set<Int64>,
         isAllowed: (Int64) -> Bool,
         limit: Int,
@@ -471,19 +555,19 @@ extension SubstanceStore {
         let maxDist = max(1, Int(Double(query.count) * 0.3))
         let queryChars = Array(query)
         let queryDigits = digitSequence(query)
-        var matches: [(id: Int64, distance: Int, key: String)] = []
-        for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
-            guard !isChemicalCodeQuery(key), digitSequence(key) == queryDigits else { continue }
+        var matches: [(id: Int64, distance: Int, length: Int, key: String)] = []
+        for entry in names where !seen.contains(entry.id) && isAllowed(entry.id) {
+            guard !entry.isChemicalCode, entry.digits == queryDigits else { continue }
             // Distance is at least the length difference — skip most of the
             // catalog without touching the DP table (or allocating for it).
-            guard abs(key.count - queryChars.count) <= maxDist else { continue }
-            if let d = levenshtein(queryChars, Array(key), cap: maxDist) {
-                matches.append((id, d, key))
+            guard abs(entry.length - queryChars.count) <= maxDist else { continue }
+            if let d = levenshtein(queryChars, Array(entry.key), cap: maxDist) {
+                matches.append((entry.id, d, entry.length, entry.key))
             }
         }
         // Ties on distance break by (length, key) so the cut at `limit` is stable.
         return matches
-            .sorted { ($0.distance, $0.key.count, $0.key) < ($1.distance, $1.key.count, $1.key) }
+            .sorted { ($0.distance, $0.length, $0.key) < ($1.distance, $1.length, $1.key) }
             .prefix(limit).map(\.id)
     }
 

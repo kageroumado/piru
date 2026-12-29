@@ -542,8 +542,7 @@ final class SubstanceStore {
                 // check alone would publish a batch resolved with stale order.
                 guard let self, self.allCache == nil, self.enabledSourceOrder == prewarmOrder else { return }
                 self.allCache = resolved
-                self.batchByName = nil
-                self.batchByID = nil
+                self.dropBatchIndexes()
             }
         }
     }
@@ -668,8 +667,7 @@ final class SubstanceStore {
         }
         resolvedCache.removeAll(keepingCapacity: true)
         allCache = nil
-        batchByName = nil
-        batchByID = nil
+        dropBatchIndexes()
         substancesByCategoryCache.removeAll(keepingCapacity: true)
         nonEmptyCategoriesCache = nil
         categorySummaryCache = nil
@@ -1332,8 +1330,7 @@ final class SubstanceStore {
         }
         let resolved = SubstanceReadModel.loadAllSubstancesBatch(db: substancesDB, order: order)
         allCache = resolved
-        batchByName = nil
-        batchByID = nil
+        dropBatchIndexes()
         // Intentionally NOT writing to resolvedCache: the batch path omits
         // mechanism / subjective effects / tolerance (loaded by lookup() on
         // demand for the detail view). Poisoning the per-substance cache
@@ -1368,8 +1365,14 @@ final class SubstanceStore {
         let resolved = await Self.loadBatch(db: db, order: order)
         guard allCache == nil, enabledSourceOrder == order else { return }
         allCache = resolved
+        dropBatchIndexes()
+    }
+
+    /// Drops every index derived from the batch cache, for a cache that was replaced.
+    private func dropBatchIndexes() {
         batchByName = nil
         batchByID = nil
+        memo.dropBatchDerived()
     }
 
     /// The name/alias-keyed view over the batch cache, built lazily on first

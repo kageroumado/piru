@@ -21,6 +21,11 @@ final class SubstanceStoreMemo {
     /// priority through the `metabolism` rows.
     var clearanceEnzymes: [String: Set<MetabolicModulation.Enzyme>] = [:]
 
+    /// The search keys over the batch projection (``SubstanceStore/searchIndex()``), and the build of
+    /// them in flight. Dropped with the projection.
+    var searchIndex: SubstanceSearchIndex?
+    var searchIndexBuild: Task<SubstanceSearchIndex, Never>?
+
     /// The last ``SubstanceStore/dataSignature`` and every setting it was built from.
     var dataSignature: (inputs: DataSignatureInputs, value: String)?
 
@@ -35,6 +40,14 @@ final class SubstanceStoreMemo {
     /// Drops every value ranked by source priority.
     func dropSourceRanked() {
         clearanceEnzymes.removeAll(keepingCapacity: true)
+        dropBatchDerived()
+    }
+
+    /// Drops every value built from the batch projection, which the store calls whenever it replaces
+    /// the projection.
+    func dropBatchDerived() {
+        searchIndex = nil
+        searchIndexBuild = nil
     }
 }
 
