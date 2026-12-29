@@ -671,7 +671,7 @@ struct DeepLinkTests {
         #expect(nav.path(for: .tools) == [.library])
 
         let defaults = makeIsolatedDefaults()
-        defaults.set(["journal", "library", "tools"], forKey: TabLayoutStore.layoutKey)
+        defaults[.tabLayout] = ["journal", "library", "tools"]
         let own = AppNavigator(selectedTab: .journal, storage: makeIsolatedDefaults(), layout: TabLayoutStore(defaults: defaults))
         own.apply(DeepLinkOutcome(tab: .library))
         #expect(own.selectedTab == .library)

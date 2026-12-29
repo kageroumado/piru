@@ -74,10 +74,6 @@ nonisolated struct TabLayout: Equatable {
 final class TabLayoutStore {
     static let shared = TabLayoutStore()
 
-    nonisolated static let layoutKey = "tabLayout"
-    /// The names the user gave tabs, JSON by storage key; backed up with the layout.
-    nonisolated static let namesKey = "tabNames"
-
     @ObservationIgnored
     private let defaults: UserDefaults
 

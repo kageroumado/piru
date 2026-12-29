@@ -132,16 +132,16 @@ nonisolated enum CrashedTabRecovery {
     static func run(defaults: UserDefaults = .standard) {
         let previousLaunchDied = defaults.bool(forKey: unsettledKey)
         defaults.set(true, forKey: unsettledKey)
-        guard let key = defaults.string(forKey: AppNavigator.selectedTabKey),
+        guard let key = defaults[.selectedTab],
               case .pinned? = TabID(storageKey: key),
               previousLaunchDied || AndroidDiagnostics.hasUnseenProblem else { return }
-        let layout = defaults.stringArray(forKey: TabLayoutStore.layoutKey)
+        let layout = defaults[.tabLayout]
             .map { TabLayout(storageKeys: $0).normalized() } ?? .default
         let stock = layout.visible.first { tab in
             if case .stock = tab { true } else { false }
         }
         guard let stock else { return }
-        defaults.set(stock.storageKey, forKey: AppNavigator.selectedTabKey)
+        defaults[.selectedTab] = stock.storageKey
     }
 
     static func launchSettled(defaults: UserDefaults = .standard) {
