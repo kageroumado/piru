@@ -970,9 +970,12 @@ final class SyncCoordinator {
     /// forgets it once every one of them holds it (``SyncOutboxDelivery``).
     private func sendOutbox(_ running: Running, token: Int) async throws {
         let engine = running.engine
+        let outbox = try engine.outbox()
+        // The audiences read the membership and the shares: none are needed with nothing to send.
+        guard !outbox.isEmpty else { return }
         do {
             try await SyncOutboxDelivery.send(
-                engine.outbox(), to: Self.audiences(of: engine, stateDirectory: lastStart?.stateDirectory),
+                outbox, to: Self.audiences(of: engine, stateDirectory: lastStart?.stateDirectory),
                 over: running.transport,
                 acknowledge: { try engine.acknowledge(sequence: $0) },
                 isCurrent: { token == generation },
