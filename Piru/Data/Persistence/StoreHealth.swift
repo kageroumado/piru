@@ -135,11 +135,11 @@ enum StoreHealth {
         do {
             return try queue.read { db -> Verdict<Value> in
                 let files = FileSignature(of: url)
-                if checked.withLock({ $0[url.path] }) != files {
+                if !passedCheck(files, at: url) {
                     let result = try String.fetchOne(db, sql: "PRAGMA quick_check")
                     guard result == "ok" else { return .corrupt("quick_check: \(result ?? "nil")") }
                     if FileSignature(of: url) == files {
-                        checked.withLock { $0[url.path] = files }
+                        recordPassedCheck(files, at: url)
                     }
                 }
                 return try .healthy(inspect(db))
@@ -155,12 +155,29 @@ enum StoreHealth {
 private extension StoreHealth {
     /// The store's files as they were when `quick_check` last passed on them, by store path.
     /// A probe of files still the same skips the check: launch probes the store up to three
-    /// times before opening it, and each check reads every page of the journal.
+    /// times before opening it, and each check reads every page of the journal. Kept in
+    /// memory for this process and in ``DefaultsKey/storeHealthCheckedFiles`` for the next
+    /// launch, which finds the files as the last one left them when it wrote nothing.
     nonisolated static let checked = Mutex<[String: FileSignature]>([:])
 
-    /// The size and modification time of a store and its write-ahead log.
+    nonisolated static func passedCheck(_ files: FileSignature, at url: URL) -> Bool {
+        if checked.withLock({ $0[url.path] }) == files { return true }
+        guard Defaults[.storeHealthCheckedFiles][url.path] == files.stamp else { return false }
+        checked.withLock { $0[url.path] = files }
+        return true
+    }
+
+    nonisolated static func recordPassedCheck(_ files: FileSignature, at url: URL) {
+        checked.withLock { $0[url.path] = files }
+        Defaults[.storeHealthCheckedFiles][url.path] = files.stamp
+    }
+
+    /// The identity, size and modification time of a store and its write-ahead log. The
+    /// file number tells a file copied into the store's place, which keeps the original's
+    /// modification time, from the one that was checked.
     nonisolated struct FileSignature: Equatable, Sendable {
         struct File: Equatable, Sendable {
+            let number: Int?
             let size: Int?
             let modified: Date?
         }
@@ -170,8 +187,20 @@ private extension StoreHealth {
         init(of url: URL) {
             files = ["", "-wal"].map { suffix in
                 let attributes = (try? FileManager.default.attributesOfItem(atPath: url.path + suffix)) ?? [:]
-                return File(size: (attributes[.size] as? NSNumber)?.intValue, modified: attributes[.modificationDate] as? Date)
+                return File(
+                    number: (attributes[.systemFileNumber] as? NSNumber)?.intValue,
+                    size: (attributes[.size] as? NSNumber)?.intValue,
+                    modified: attributes[.modificationDate] as? Date,
+                )
             }
+        }
+
+        /// The signature as one string, for the copy kept across launches.
+        var stamp: String {
+            files.map { file in
+                let modified = file.modified.map { "\($0.timeIntervalSinceReferenceDate)" } ?? "-"
+                return "\(file.number.map(String.init) ?? "-"):\(file.size.map(String.init) ?? "-"):\(modified)"
+            }.joined(separator: "|")
         }
     }
 }
