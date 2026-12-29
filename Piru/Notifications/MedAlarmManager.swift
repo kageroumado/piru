@@ -423,6 +423,24 @@ enum MedAlarmManager {
 
     // MARK: - Tracked ID storage
 
+    /// What a plan's run does with the alarms it scheduled, once its awaits return.
+    enum PlanOutcome: Equatable {
+        /// Keep them, and track them under the profile.
+        case record
+        /// Cancel them. With `forgetTracked`, also forget what the profile tracked: a
+        /// reset moved the generation. A profile removed meanwhile has nothing recorded
+        /// under its id, which nothing would ever clear.
+        case cancel(forgetTracked: Bool)
+    }
+
+    static func planOutcome(
+        profileID: UUID, generation: Int, currentGeneration: Int, directory: URL = ProfileRegistry.containerURL,
+    ) -> PlanOutcome {
+        if currentGeneration != generation { return .cancel(forgetTracked: true) }
+        if ProfileRegistry.profile(id: profileID, in: directory) == nil { return .cancel(forgetTracked: false) }
+        return .record
+    }
+
     static func trackedIDs(for profileID: UUID, defaults: UserDefaults = .standard) -> Set<UUID> {
         Set(defaults[.medAlarmScheduledIDs.forProfile(profileID)].compactMap(UUID.init(uuidString:)))
     }

@@ -55,10 +55,18 @@ nonisolated struct ExportedSetting: Sendable {
         perProfile ? ProfileScope.key(key) : key
     }
 
-    /// The device-only file that keeps ``storedKey`` in place of `defaults`, for a key kept
-    /// per profile while a profile of the decoy journal is open.
-    func deviceOnlyStore(beside defaults: UserDefaults) -> DeviceOnlyDefaults? {
-        perProfile ? ProfileScope.deviceOnlyStore(for: ProfileScope.currentID, beside: defaults) : nil
+    /// The device-only file that keeps the open journal's copy in place of `defaults`, and
+    /// its name there, for a key kept per profile while a profile the user's own journal does
+    /// not list is open (``ProfileScope/deviceOnlyStore(for:beside:)``).
+    func deviceOnlyPlace(beside defaults: UserDefaults) -> (store: DeviceOnlyDefaults, name: String)? {
+        let id = ProfileScope.currentID
+        guard perProfile, !ProfileRegistry.isOwner(id),
+              let store = ProfileScope.deviceOnlyStore(for: id, beside: defaults) else { return nil }
+        let suite: DefaultsSuite = switch domain {
+        case .standard: .standard
+        case .appGroup: .appGroup
+        }
+        return (store, ProfileScope.deviceOnlyName(storedKey, in: suite))
     }
 }
 
@@ -401,12 +409,12 @@ extension DataExportImport {
             let defaults = scope.defaults(setting.domain)
             let fileValues = setting.domain == .standard ? settings.standard : settings.appGroup
             guard let entry = fileValues[setting.key] else { continue }
-            if let place = setting.deviceOnlyStore(beside: defaults) {
-                if mode == .merge, place.object(forKey: setting.storedKey) != nil { continue }
+            if let place = setting.deviceOnlyPlace(beside: defaults) {
+                if mode == .merge, place.store.object(forKey: place.name) != nil { continue }
                 if let value = entry, value.matches(setting.kind) {
-                    place.setPropertyList(value.object, forKey: setting.storedKey)
+                    place.store.setPropertyList(value.object, forKey: place.name)
                 } else if entry == nil, mode == .replace {
-                    place.setPropertyList(nil, forKey: setting.storedKey)
+                    place.store.setPropertyList(nil, forKey: place.name)
                 }
                 continue
             }
@@ -429,8 +437,8 @@ extension DataExportImport {
     }
 
     private static func read(_ setting: ExportedSetting, from defaults: UserDefaults) -> PiruSettingValue? {
-        if let place = setting.deviceOnlyStore(beside: defaults) {
-            return PiruSettingValue(propertyList: place.object(forKey: setting.storedKey), as: setting.kind)
+        if let place = setting.deviceOnlyPlace(beside: defaults) {
+            return PiruSettingValue(propertyList: place.store.object(forKey: place.name), as: setting.kind)
         }
         guard defaults.object(forKey: setting.storedKey) != nil else { return nil }
         switch setting.kind {

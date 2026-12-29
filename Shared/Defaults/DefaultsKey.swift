@@ -20,14 +20,16 @@ nonisolated struct DefaultsKey<Value: DefaultsValue>: Sendable {
     let defaultValue: Value
     let suite: DefaultsSuite
     /// The store that keeps the value in place of the defaults it is read and written
-    /// through, or `nil` to keep it in them. A key kept for a profile of the decoy journal
-    /// answers its device-only file (`perProfile`), so no key named for that profile reaches
-    /// a suite device backups carry.
-    let relocation: (@Sendable (UserDefaults) -> (any DefaultsObjectStore)?)?
+    /// through, and the name it is kept under there, or `nil` to keep it in them. A key kept
+    /// per profile answers a device-only file for any profile the user's own journal does not
+    /// list (`perProfile`), so no key named for a decoy reaches a suite device backups carry.
+    let relocation: Relocation?
+
+    typealias Relocation = @Sendable (UserDefaults) -> (store: any DefaultsObjectStore, name: String)?
 
     init(
         _ name: String, default defaultValue: Value, in suite: DefaultsSuite = .standard,
-        relocation: (@Sendable (UserDefaults) -> (any DefaultsObjectStore)?)? = nil,
+        relocation: Relocation? = nil,
     ) {
         self.name = name
         self.defaultValue = defaultValue
@@ -75,13 +77,13 @@ nonisolated extension UserDefaults {
     subscript<Value>(key: DefaultsKey<Value>) -> Value {
         get {
             if let place = key.relocation?(self) {
-                return Value(propertyList: place.object(forKey: key.name)) ?? key.defaultValue
+                return Value(propertyList: place.store.object(forKey: place.name)) ?? key.defaultValue
             }
             return Value.read(from: self, name: key.name) ?? key.defaultValue
         }
         set {
             if let place = key.relocation?(self) {
-                place.setPropertyList(newValue.propertyList, forKey: key.name)
+                place.store.setPropertyList(newValue.propertyList, forKey: place.name)
             } else {
                 newValue.write(to: self, name: key.name)
             }
@@ -90,14 +92,14 @@ nonisolated extension UserDefaults {
 
     /// Whether anything is stored under the key, so a stored default reads as set.
     func contains(_ key: DefaultsKey<some DefaultsValue>) -> Bool {
-        if let place = key.relocation?(self) { return place.object(forKey: key.name) != nil }
+        if let place = key.relocation?(self) { return place.store.object(forKey: place.name) != nil }
         return object(forKey: key.name) != nil
     }
 
     /// Removes the stored value, so the key reads its default again.
     func remove(_ key: DefaultsKey<some DefaultsValue>) {
         if let place = key.relocation?(self) {
-            place.setPropertyList(nil, forKey: key.name)
+            place.store.setPropertyList(nil, forKey: place.name)
         } else {
             removeObject(forKey: key.name)
         }

@@ -80,13 +80,21 @@
                 )
             }
 
+            func outcome() -> PlanOutcome {
+                planOutcome(profileID: profileID, generation: generation, currentGeneration: JournalResetGeneration.current())
+            }
+            func abandon(_ outcome: PlanOutcome) {
+                for id in scheduled.keys {
+                    try? manager.cancel(id: id)
+                    scheduledAs[id] = nil
+                }
+                if outcome == .cancel(forgetTracked: true) { saveTracked([:], for: profileID) }
+            }
+
             for planned in plan.alarms where !held.contains(planned.id) && !unchanged.contains(planned.id) {
-                guard JournalResetGeneration.current() == generation else {
-                    for id in scheduled.keys {
-                        try? manager.cancel(id: id)
-                        scheduledAs[id] = nil
-                    }
-                    saveTracked([:], for: profileID)
+                let next = outcome()
+                guard next == .record else {
+                    abandon(next)
                     return
                 }
 
@@ -130,12 +138,9 @@
                 }
             }
 
-            if JournalResetGeneration.current() != generation {
-                for id in scheduled.keys {
-                    try? manager.cancel(id: id)
-                    scheduledAs[id] = nil
-                }
-                saveTracked([:], for: profileID)
+            let last = outcome()
+            guard last == .record else {
+                abandon(last)
                 return
             }
             saveTracked(scheduled, for: profileID)

@@ -98,8 +98,9 @@ nonisolated struct PiruPerson: Codable, Hashable, Identifiable, Sendable {
 /// in the device-only folder (``ProfileRegistry/deviceOnlyFolderName``), so a
 /// device backup says nothing of a decoy.
 nonisolated enum PeopleRegistry {
-    /// Never renamed, nor the device-only copy's shape changed: `ProfileRegistry.isDecoyPerson`
-    /// reads each person's `profile.id` from it to keep their keys on this device.
+    /// Never renamed, nor its shape changed: `ProfileRegistry.listsOwnPerson` reads each
+    /// person's `profile.id` and `profile.role` from it, and keeps the keys of anyone it does
+    /// not find on this device alone.
     static let fileName = "people.json"
     static let formatVersion = 1
 

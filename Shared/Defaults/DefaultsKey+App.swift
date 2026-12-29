@@ -17,15 +17,19 @@ nonisolated extension DefaultsKey {
         forProfile(ProfileScope.currentID)
     }
 
-    /// The same key kept for the profile `id`. A profile of the decoy journal keeps it in the
-    /// device-only file beside the defaults it is read through, under the same name
+    /// The same key kept for the profile `id`. Any profile but one the user's own journal
+    /// lists keeps it in the device-only file beside the defaults it is read through
     /// (``ProfileScope/deviceOnlyStore(for:beside:)``). `@AppStorage` reads only defaults, so
     /// it never takes a per-profile key.
     func forProfile(_ id: UUID) -> Self {
-        let relocation: (@Sendable (UserDefaults) -> (any DefaultsObjectStore)?)? = ProfileRegistry.isOwner(id)
-            ? nil
-            : { ProfileScope.deviceOnlyStore(for: id, beside: $0) }
-        return Self(ProfileScope.key(name, for: id), default: defaultValue, in: suite, relocation: relocation)
+        let isOwner = ProfileRegistry.isOwner(id)
+        let scoped = ProfileScope.key(name, for: id, isOwner: isOwner)
+        guard !isOwner else { return Self(scoped, default: defaultValue, in: suite) }
+        let stored = ProfileScope.deviceOnlyName(scoped, in: suite)
+        return Self(scoped, default: defaultValue, in: suite) { defaults in
+            guard let store = ProfileScope.deviceOnlyStore(for: id, beside: defaults) else { return nil }
+            return (store: store, name: stored)
+        }
     }
 }
 

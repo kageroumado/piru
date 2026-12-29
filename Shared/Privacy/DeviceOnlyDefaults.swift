@@ -98,7 +98,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let path = file.standardizedFileURL.path
         return profileStores.withLock { stores in
             if let store = stores[path] { return store }
-            let store = DeviceOnlyDefaults(file: URL(fileURLWithPath: path), writes: true)
+            let store = DeviceOnlyDefaults(file: URL(fileURLWithPath: path), writes: true, holdsCollections: true)
             stores[path] = store
             return store
         }
@@ -261,10 +261,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 
     // MARK: - Storage
 
-    /// A value the file keeps. Never hand the settings file (``shared``, or a pairing's) one
-    /// of the last three: a build that knows only the first five sets aside a file holding
-    /// another, and every shipped build reads the settings file. ``profileValues(in:)``'s
-    /// file holds them.
+    /// A value the file keeps. Only ``profileValues(in:)``'s file takes the last three
+    /// (``holdsCollections``): a build that knows only the first five sets aside a file
+    /// holding another, and every shipped build reads the settings file.
     private enum Value: Codable, Sendable {
         case bool(Bool)
         case integer(Int)
@@ -316,6 +315,14 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             }
         }
 
+        /// One of the kinds only ``profileValues(in:)``'s file holds.
+        var isCollection: Bool {
+            switch self {
+            case .data, .array, .dictionary: true
+            case .bool, .integer, .double, .string, .date: false
+            }
+        }
+
         var object: Any {
             switch self {
             case let .bool(value): value
@@ -359,15 +366,24 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// file that does not decode aside. An extension's only reads.
     private let writes: Bool
 
+    /// Whether the file may hold data, arrays and dictionaries: only
+    /// ``profileValues(in:)``'s does (see ``Value``).
+    private let holdsCollections: Bool
+
     /// A store over `file`, reading a choice it lacks from `legacy`, or from
     /// `standardLegacy` for one kept in the standard defaults. With `writes`
     /// it moves those choices here at its first read or write, and sets aside
-    /// a file that does not decode.
-    init(file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false) {
+    /// a file that does not decode. With `holdsCollections` it keeps data,
+    /// arrays and dictionaries too.
+    init(
+        file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false,
+        holdsCollections: Bool = false,
+    ) {
         self.file = file
         self.legacy = legacy.map(SendableDefaults.init)
         self.standardLegacy = standardLegacy.map(SendableDefaults.init)
         self.writes = writes
+        self.holdsCollections = holdsCollections
         movePending = Mutex(writes && (legacy != nil || standardLegacy != nil))
     }
 
@@ -399,7 +415,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         guard writes else { return }
         // Set aside, never deleted, and a fresh file begins.
         let aside = file.deletingLastPathComponent()
-            .appendingPathComponent("\(Self.fileName).damaged-\(Int(Date().timeIntervalSince1970))")
+            .appendingPathComponent("\(file.lastPathComponent).damaged-\(Int(Date().timeIntervalSince1970))")
         do {
             try fm.moveItem(at: file, to: aside)
             try write(state.values)
@@ -572,17 +588,17 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 }
 
 nonisolated extension DeviceOnlyDefaults: DefaultsObjectStore {
-    /// Keep a property list, or remove the value for `nil`. Only ``profileValues(in:)``'s
-    /// store is handed data, arrays or dictionaries (see ``Value``). `false` when the value
-    /// is not a property list, or the file can't be read or written yet.
+    /// Keep a property list, or remove the value for `nil`. `false` when the value is not a
+    /// property list, is data, an array or a dictionary and this is not
+    /// ``profileValues(in:)``'s store (see ``Value``), or the file can't be read or written yet.
     @discardableResult
     func setPropertyList(_ value: Any?, forKey key: String) -> Bool {
         guard let value else {
             removeObject(forKey: key)
             return stored(forKey: key) == nil
         }
-        guard let entry = Value(propertyList: value) else {
-            Logger.privacy.error("A device-only value was not a property list, and was not saved")
+        guard let entry = Value(propertyList: value), holdsCollections || !entry.isCollection else {
+            Logger.privacy.error("A device-only value this file can't hold was not saved")
             return false
         }
         moveInIfPending()

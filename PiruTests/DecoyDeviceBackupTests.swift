@@ -565,13 +565,21 @@ struct DecoyDeviceBackupTests {
         return !(scoped + alarms).contains(false)
     }
 
-    /// The names the per-profile keys are stored under for `id`.
+    /// The names the per-profile keys are stored under for `id`: the first two in the App
+    /// Group's suite, the rest in the standard defaults.
     private func perProfileNames(for id: UUID) -> [String] {
         [
             "piru.searchHistory.v1", "doseLogStoreGeneration", "launchPass.timelineStrip.token", "journalArrivals",
             "morningCheckInReminderHandled", "didRepairOverlongSessionsV2", "friendCheckInSessions",
             "medAlarmScheduledIDs", "medAlarmScheduledSlots",
         ].map { ProfileScope.key($0, for: id) }
+    }
+
+    /// ``perProfileNames(for:)`` as the device-only file names them.
+    private func deviceOnlyNames(for id: UUID) -> [String] {
+        perProfileNames(for: id).enumerated().map { index, name in
+            ProfileScope.deviceOnlyName(name, in: index < 2 ? .appGroup : .standard)
+        }
     }
 
     /// Whether `text` names `id`, in either case.
@@ -608,7 +616,7 @@ struct DecoyDeviceBackupTests {
         }
         // This device keeps them, and they read back through the same keys.
         let kept = DeviceOnlyDefaults.profileValues(in: fixture.lens.folder)
-        for name in perProfileNames(for: decoy.id) {
+        for name in deviceOnlyNames(for: decoy.id) {
             #expect(kept.object(forKey: name) != nil, "\(name)")
         }
         #expect(DeviceBackupExclusion.isExcluded(ProfileRegistry.deviceOnlyFolder(in: fixture.lens.folder)))
@@ -626,13 +634,13 @@ struct DecoyDeviceBackupTests {
             for name in keyNames.dropFirst(2) {
                 #expect(standard.object(forKey: name) != nil, "\(name)")
             }
-            #expect(keyNames.allSatisfy { kept.object(forKey: $0) == nil })
+            #expect(deviceOnlyNames(for: profile.id).allSatisfy { kept.object(forKey: $0) == nil })
         }
 
         // Removing the decoy forgets them; Alice's stay.
         await journal.opening(.real)
         try directory.removeDecoyJournal()
-        #expect(perProfileNames(for: decoy.id).allSatisfy { kept.object(forKey: $0) == nil })
+        #expect(deviceOnlyNames(for: decoy.id).allSatisfy { kept.object(forKey: $0) == nil })
         #expect(readsBack(for: alice.id, searched: "alice-searched", group: group, standard: standard))
     }
 
@@ -679,8 +687,9 @@ struct DecoyDeviceBackupTests {
         #expect(group.data(forKey: ProfileScope.key("piru.searchHistory.v1", for: alice.id)) == searched)
         // Each reads back as the type it was written as.
         let kept = DeviceOnlyDefaults.profileValues(in: fixture.lens.folder)
-        #expect(kept.object(forKey: ProfileScope.key("piru.searchHistory.v1", for: decoy.id)) as? Data == searched)
-        #expect(kept.object(forKey: ProfileScope.key("piru.searchHistory.v1", for: friend.id)) as? Data == searched)
+        let history = { (id: UUID) in ProfileScope.deviceOnlyName(ProfileScope.key("piru.searchHistory.v1", for: id), in: .appGroup) }
+        #expect(kept.object(forKey: history(decoy.id)) as? Data == searched)
+        #expect(kept.object(forKey: history(friend.id)) as? Data == searched)
         #expect(group[DefaultsKey<Data?>.searchHistory.forProfile(friend.id)] == searched)
         #expect(group[DefaultsKey<Int>.doseLogStoreGeneration.forProfile(decoy.id)] == 4)
         #expect(group[DefaultsKey<String?>.launchPassToken("timelineStrip").forProfile(decoy.id)] == "token")
@@ -688,5 +697,101 @@ struct DecoyDeviceBackupTests {
         #expect(group[DefaultsKey<Bool>.morningCheckInReminderHandled.forProfile(decoy.id)])
         #expect(MedAlarmManager.trackedIDs(for: decoy.id, defaults: group) == [Self.alarm])
         #expect(MedAlarmManager.trackedSlots(for: decoy.id, defaults: group) == [Self.alarm: Self.slot])
+    }
+
+    @Test
+    func `Before the first unlock nothing a profile writes reaches the defaults`() throws {
+        let fm = FileManager.default
+        let folder = fm.backedUpTemporaryDirectory.appendingPathComponent("locked-\(UUID().uuidString)")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let owner = PiruProfile.defaultOwner(name: "Me", id: UUID())
+        let alice = PiruProfile.new(name: "Alice", avatar: owner.avatar, color: owner.color)
+        let decoy = PiruProfile.new(name: "Me", avatar: owner.avatar, color: owner.color, role: .decoy)
+        try ProfileRegistry.save([owner, alice, decoy], to: folder)
+        let deviceOnly = ProfileRegistry.deviceOnlyFolder(in: folder)
+        let values = deviceOnly.appendingPathComponent(DeviceOnlyDefaults.profileValuesFileName)
+        try Data("{}".utf8).write(to: values)
+        // Files iOS refuses to open, as before the first unlock.
+        let locked = [
+            folder.appendingPathComponent(ProfileRegistry.fileName),
+            deviceOnly.appendingPathComponent(ProfileRegistry.fileName),
+            values,
+        ]
+        func lock(_ permissions: Int) throws {
+            for url in locked {
+                try fm.setAttributes([.posixPermissions: permissions], ofItemAtPath: url.path)
+            }
+        }
+        try lock(0o000)
+        defer {
+            try? lock(0o644)
+            try? fm.removeItem(at: folder)
+        }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.locked.\(UUID().uuidString)"))
+        DeviceOnlyDefaults.pair(defaults, in: folder)
+        let searched = try JSONEncoder().encode(["decoy-searched-ketamine"])
+
+        // The registry can't say who is whose: every write drops, the user's own profiles' too.
+        for id in [decoy.id, alice.id] {
+            defaults[DefaultsKey<Data?>.searchHistory.forProfile(id)] = searched
+            defaults[DefaultsKey<Int>.journalArrivals.forProfile(id)] = 1
+        }
+        #expect(!names(decoy.id, in: defaultsText(defaults)))
+        #expect(!names(alice.id, in: defaultsText(defaults)))
+        #expect(!defaults.dictionaryRepresentation().values.contains { ($0 as? Data) == searched })
+
+        // The unlock: nothing was kept, and the decoy's next write lands on this device.
+        try lock(0o644)
+        #expect(defaults[DefaultsKey<Data?>.searchHistory.forProfile(decoy.id)] == nil)
+        defaults[DefaultsKey<Data?>.searchHistory.forProfile(decoy.id)] = searched
+        let name = ProfileScope.deviceOnlyName(ProfileScope.key("piru.searchHistory.v1", for: decoy.id), in: .appGroup)
+        #expect(DeviceOnlyDefaults.profileValues(in: folder).object(forKey: name) as? Data == searched)
+        #expect(!names(decoy.id, in: defaultsText(defaults)))
+        defaults[DefaultsKey<Int>.journalArrivals.forProfile(alice.id)] = 1
+        #expect(defaults.integer(forKey: ProfileScope.key("journalArrivals", for: alice.id)) == 1)
+    }
+
+    @Test
+    func `When this device and the defaults both hold a decoy's key, the defaults' copy wins and leaves`() throws {
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("move-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.move.\(UUID().uuidString)"))
+        let decoy = UUID()
+        let store = DeviceOnlyDefaults.profileValues(in: folder)
+        let name = ProfileScope.key("journalArrivals", for: decoy)
+        #expect(store.setPropertyList(1, forKey: name))
+        // Written after the last move: before the first unlock, or by a build that kept it here.
+        defaults.set(5, forKey: name)
+
+        ProfileScope.moveKeys(of: [decoy], from: [(defaults, .standard)], into: store)
+        #expect(store.object(forKey: name) as? Int == 5)
+        #expect(defaults.object(forKey: name) == nil)
+    }
+
+    @Test
+    func `A settings export and import while the decoy shows keep its search history on this device`() async throws {
+        let fixture = try DecoyFixture()
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        await journal.opening(.decoy)
+        let decoy = try #require(fixture.lens.directory.decoyProfile)
+        let group = fixture.lens.defaults
+        let standard = try #require(UserDefaults(suiteName: "piru.tests.decoy-export.\(UUID().uuidString)"))
+        let searched = try JSONEncoder().encode(["decoy-searched-ketamine"])
+        let imported = try JSONEncoder().encode(["imported-search"])
+        group[DefaultsKey<Data?>.searchHistory.forProfile(decoy.id)] = searched
+        let scope = DataExportImport.SettingsScope(standard: standard, appGroup: group, sources: nil)
+
+        ProfileScope.$pinned.withValue(decoy.id) {
+            var settings = DataExportImport.exportSettings(from: scope)
+            #expect(settings.appGroup["piru.searchHistory.v1"] == .some(.data(searched)))
+            settings.appGroup["piru.searchHistory.v1"] = .some(.data(imported))
+            DataExportImport.applySettings(settings, mode: .replace, to: scope)
+            #expect(group[.searchHistory.perProfile] == imported)
+        }
+        for suite in [group, standard] {
+            #expect(!names(decoy.id, in: defaultsText(suite)))
+            #expect(!suite.dictionaryRepresentation().values.contains { ($0 as? Data) == imported })
+        }
     }
 }

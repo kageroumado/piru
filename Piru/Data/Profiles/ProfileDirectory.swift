@@ -215,7 +215,8 @@ final class ProfileDirectory {
         let decoys = ProfileRegistry.loadAll(from: directory).filter(\.isDecoy).map(\.id)
             + PeopleRegistry.load(from: directory).filter(\.profile.isDecoy).map(\.id)
         ProfileScope.moveKeys(
-            of: decoys, from: [defaults, .standard], into: DeviceOnlyDefaults.beside(defaults).profileValues,
+            of: decoys, from: [(defaults, .appGroup), (.standard, .standard)],
+            into: DeviceOnlyDefaults.beside(defaults).profileValues,
         )
     }
 

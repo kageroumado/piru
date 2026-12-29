@@ -8,6 +8,10 @@ struct SearchHistoryPerProfileTests {
     @Test
     func `What one journal searched for is not in another's list`() throws {
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.search-history.\(UUID().uuidString)"))
+        // A journal no registry lists keeps its list on this device: in this folder's file.
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("search-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        DeviceOnlyDefaults.pair(defaults, in: folder)
         let decoy = UUID()
         var open: UUID?
         let store = SearchHistoryStore.forTesting(defaults: defaults) {

@@ -176,20 +176,20 @@ nonisolated enum ProfileRegistry {
         loadAll(from: directory).contains(where: \.isDecoy)
     }
 
-    // MARK: - The decoy journal's people
+    // MARK: - The user's own people
 
-    /// Where `PeopleRegistry` keeps the people of the decoy journal: the
-    /// device-only folder's copy of its `people.json`, every person in which
-    /// is the decoy's.
-    private static func deviceOnlyPeopleURL(in directory: URL) -> URL {
-        deviceOnlyFolder(in: directory).appendingPathComponent("people.json")
+    /// `PeopleRegistry`'s `people.json`, which lists the people the user's own
+    /// journal paired with.
+    private static func sharedPeopleURL(in directory: URL) -> URL {
+        directory.appendingPathComponent("people.json")
     }
 
-    /// The part of `PeopleRegistry`'s file read here: each person's profile id.
+    /// The part of `PeopleRegistry`'s file read here: each person's profile id and role.
     private struct PeopleIDs: Decodable {
         struct Person: Decodable {
             struct Profile: Decodable {
                 let id: UUID
+                let role: String?
             }
 
             let profile: Profile
@@ -206,16 +206,24 @@ nonisolated enum ProfileRegistry {
 
     private static let peopleCache = Mutex<CachedPeople?>(nil)
 
-    /// Whether `id` is a person the decoy journal has paired with. Re-read
-    /// only when the file's modification date moves.
-    static func isDecoyPerson(_ id: UUID, in directory: URL = containerURL) -> Bool {
-        let url = deviceOnlyPeopleURL(in: directory)
+    /// Whether `people.json` in `directory` lists `id` as a person of the
+    /// user's own journal. `false` when the file can't be read. Re-read only
+    /// when its modification date moves, and a missing file is remembered as
+    /// listing no one, so asking costs a `stat`.
+    static func listsOwnPerson(_ id: UUID, in directory: URL = containerURL) -> Bool {
+        let url = sharedPeopleURL(in: directory)
         let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
         if let hit = peopleCache.withLock({ $0 }), hit.path == url.path, hit.modified == modified {
             return hit.ids.contains(id)
         }
-        guard let data = try? Data(contentsOf: url) else { return false }
-        let ids = Set(((try? JSONDecoder().decode(PeopleIDs.self, from: data))?.people ?? []).map(\.profile.id))
+        let ids: Set<UUID>
+        if modified == nil, !FileManager.default.fileExists(atPath: url.path) {
+            ids = []
+        } else {
+            guard let data = try? Data(contentsOf: url) else { return false }
+            let people = (try? JSONDecoder().decode(PeopleIDs.self, from: data))?.people ?? []
+            ids = Set(people.filter { $0.profile.role == nil }.map(\.profile.id))
+        }
         peopleCache.withLock { $0 = CachedPeople(path: url.path, modified: modified, ids: ids) }
         return ids.contains(id)
     }
@@ -426,23 +434,43 @@ nonisolated enum ProfileScope {
     }
 
     static func key(_ base: String, for id: UUID) -> String {
-        ProfileRegistry.isOwner(id) ? base : "\(base).\(id.uuidString.lowercased())"
+        key(base, for: id, isOwner: ProfileRegistry.isOwner(id))
+    }
+
+    /// ``key(_:for:)`` for a caller that already knows whether `id` is the owner's.
+    static func key(_ base: String, for id: UUID, isOwner: Bool) -> String {
+        isOwner ? base : "\(base).\(id.uuidString.lowercased())"
     }
 
     /// Where the keys kept for `id` and read and written through `defaults`
-    /// live instead of in them: the device-only file beside them
-    /// (``DeviceOnlyDefaults/profileValues(in:)``) for a profile or a person
-    /// of the decoy journal, so no key named for it reaches a suite that
-    /// device backups carry. `nil` for every other profile, whose keys stay in
-    /// `defaults`. The profile, or the person the decoy paired with, is looked
-    /// up in the registry of the container those defaults pair with.
+    /// live instead of in them: `nil`, keeping them in `defaults`, only for a
+    /// profile or person the user's own journal lists in a readable
+    /// `profiles.json` or `people.json` of the container those defaults pair
+    /// with. Every other id (the decoy journal's profiles and people, an id no
+    /// file lists, a profile just removed) keeps them in the device-only file
+    /// beside them (``DeviceOnlyDefaults/profileValues(in:)``), so no key named
+    /// for a decoy ever reaches a suite that device backups carry.
+    ///
+    /// Before the device is first unlocked neither file can be read, so every
+    /// profile but the owner on its unscoped keys goes to the device-only
+    /// file, which can't be read either and refuses the write: a launch-pass
+    /// token, an arrivals count, a store generation or a tracked-alarm list
+    /// written then is lost, and the pass it records runs again. Losing one is
+    /// a rerun; a guess that kept it in the defaults could name the decoy in
+    /// a device backup.
     static func deviceOnlyStore(for id: UUID, beside defaults: UserDefaults) -> DeviceOnlyDefaults? {
         let container = DeviceOnlyDefaults.beside(defaults).container
-        // Read on every access to such a key: a decoy is never on the legacy owner id, so the
-        // registry is read once, without resolving it.
-        let isDecoy = ProfileRegistry.loadAll(from: container).contains { $0.id == id && $0.isDecoy }
-            || ProfileRegistry.isDecoyPerson(id, in: container)
-        return isDecoy ? DeviceOnlyDefaults.profileValues(in: container) : nil
+        let listed = ProfileRegistry.loadAll(from: container).contains { $0.id == id && !$0.isDecoy }
+            || ProfileRegistry.listsOwnPerson(id, in: container)
+        return listed ? nil : DeviceOnlyDefaults.profileValues(in: container)
+    }
+
+    /// The name a key stored as `name` in `suite` has in the device-only file.
+    /// The App Group's carry a prefix, so its keys and the standard defaults'
+    /// never share an entry; where the two suites are one store (Android),
+    /// neither does.
+    static func deviceOnlyName(_ name: String, in suite: DefaultsSuite) -> String {
+        suite == .appGroup && DefaultsSuite.appGroup.store !== UserDefaults.standard ? "appGroup:\(name)" : name
     }
 
     /// Remove every key kept for `id` from `defaults` and from the device-only
@@ -457,16 +485,23 @@ nonisolated enum ProfileScope {
     }
 
     /// Move the keys kept for each of `ids` (the decoy journal's profiles and
-    /// people) out of `suites` into `store`, where a build that kept them in
-    /// the defaults wrote them. A key leaves a suite only once `store` holds
-    /// it; one `store` already holds stays as `store` has it.
-    static func moveKeys(of ids: some Sequence<UUID>, from suites: [UserDefaults], into store: DeviceOnlyDefaults) {
+    /// people) out of `suites`, each with the suite it is, into `store`, where
+    /// a build that kept them in the defaults wrote them. The defaults' copy
+    /// wins over one `store` already holds: it was written after the last move
+    /// (by a downgraded build, or before the first unlock). A key leaves a
+    /// suite only once `store` holds it.
+    static func moveKeys(
+        of ids: some Sequence<UUID>, from suites: [(defaults: UserDefaults, suite: DefaultsSuite)],
+        into store: DeviceOnlyDefaults,
+    ) {
         let suffixes = ids.map { ".\($0.uuidString.lowercased())" }
         guard !suffixes.isEmpty else { return }
-        for suite in suites {
-            for (key, value) in suite.dictionaryRepresentation() where suffixes.contains(where: { key.hasSuffix($0) }) {
-                if store.object(forKey: key) != nil || store.setPropertyList(value, forKey: key) {
-                    suite.removeObject(forKey: key)
+        var seen: [ObjectIdentifier] = []
+        for (defaults, suite) in suites where !seen.contains(ObjectIdentifier(defaults)) {
+            seen.append(ObjectIdentifier(defaults))
+            for (key, value) in defaults.dictionaryRepresentation() where suffixes.contains(where: { key.hasSuffix($0) }) {
+                if store.setPropertyList(value, forKey: deviceOnlyName(key, in: suite)) {
+                    defaults.removeObject(forKey: key)
                 }
             }
         }
