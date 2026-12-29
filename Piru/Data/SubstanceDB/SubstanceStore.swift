@@ -1718,9 +1718,9 @@ final class SubstanceStore {
         if foodEffectsCache == nil { foodEffectsCache = SubstanceReadModel.foodEffects(db: substancesDB) }
         let table = foodEffectsCache ?? .empty
         let nameKey = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let productKey = product?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let productKey = product.map(EffectSubstanceCatalog.profileKey)
         return productKey.flatMap { table.byProduct[$0] }
-            ?? table.byProduct[nameKey]
+            ?? table.byProduct[EffectSubstanceCatalog.profileKey(nameKey)]
             ?? table.bySubstance[nameKey]
             ?? table.generic
     }

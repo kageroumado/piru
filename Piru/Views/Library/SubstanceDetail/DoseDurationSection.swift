@@ -93,41 +93,13 @@ struct DoseDurationSection: View {
     /// per route rather than one per body pass.
     let model: SubstanceDetailModel
 
-    /// The branded formulation whose duration envelope redraws the curve, or `nil`
-    /// for the substance's own default curve. Card-local: it answers "how long does
-    /// Concerta run?" in the moment and resets to the default next visit — or to
-    /// the brand the page was opened on (a search for "Concerta").
-    @State private var selectedBrandProduct: String?
+    @Binding var selectedProduct: SubstanceStore.BrandProduct?
 
-    init(
-        routes: RouteResolution,
-        routeSelection: Binding<RouteOfAdministration>,
-        saltSelection: Binding<String?>,
-        isomerSelection: Binding<String?>,
-        provenance: SubstanceStore.SubstanceProvenance?,
-        model: SubstanceDetailModel,
-        initialBrand: String? = nil,
-    ) {
-        self.routes = routes
-        _routeSelection = routeSelection
-        _saltSelection = saltSelection
-        _isomerSelection = isomerSelection
-        self.provenance = provenance
-        self.model = model
-        _selectedBrandProduct = State(
-            initialValue: Self.preselectedBrand(initialBrand, substanceUID: routes.substance.substanceUID),
+    private var timelineSelection: Binding<String?> {
+        Binding(
+            get: { selectedFormulationProfile?.name ?? selectedProduct?.name },
+            set: { selectedProduct = SubstanceLibrary.catalogBrand($0, substanceUID: substance.substanceUID) },
         )
-    }
-
-    /// The Branded formulations row to open on for `brand`: the catalog's own
-    /// spelling, matched case-insensitively so a hand-typed deep link still
-    /// lands. `nil` (the default curve) for a brand with no authored duration,
-    /// which has no row to select.
-    static func preselectedBrand(_ brand: String?, substanceUID: String?) -> String? {
-        guard let brand, let substanceUID else { return nil }
-        return SubstanceLibrary.allBrandProducts(forUID: substanceUID)
-            .first { $0.name.caseInsensitiveCompare(brand) == .orderedSame }
-            .flatMap { SubstanceLibrary.productDuration(for: $0.name) != nil ? $0.name : nil }
     }
 
     private var substance: Substance {
@@ -148,8 +120,7 @@ struct DoseDurationSection: View {
     }
 
     private var selectedFormulationProfile: FormulationTimelineProfile? {
-        guard let selectedBrandProduct else { return nil }
-        return model.detailInsights.formulations.first { $0.name == selectedBrandProduct }
+        selectedProduct?.timeline(in: model.detailInsights.formulations)
     }
 
     private var scopedFoodShift: FoodShiftInsight? {
@@ -167,8 +138,11 @@ struct DoseDurationSection: View {
                 // A selected brand's envelope redraws the curve; the dose ladder below
                 // is untouched — doses are the substance's own, never branded here.
                 let options = brandedDurations
-                let effectiveDuration = selectedBrandProduct
-                    .flatMap { name in options.first { $0.name == name }?.duration } ?? baseDuration
+                let effectiveDuration = if let selectedProduct {
+                    selectedProduct.duration(fallback: baseDuration)
+                } else {
+                    baseDuration
+                }
                 Section {
                     if routes.presentableRoutes.count > 1 {
                         RouteChips(
@@ -224,7 +198,7 @@ struct DoseDurationSection: View {
                             // Without it the two disagreed for ~a third of the library.
                             curveCategory: substance.category,
                             routeLabel: String(localized: route.route.localizedName),
-                            selectedBrandName: selectedBrandProduct,
+                            selectedBrandName: selectedProduct?.name,
                             measuredCourse: selectedFormulationProfile?.measuredCourse ?? [],
                             foodShift: scopedFoodShift,
                         )
@@ -237,7 +211,7 @@ struct DoseDurationSection: View {
                         // reads as "…and here is what you do with this".
                         // A full section gap above it: the action is set apart from
                         // the reference lines it follows, not stacked onto them.
-                        RecordEntryButton(substanceName: substance.name)
+                        RecordEntryButton(substanceName: substance.name, product: selectedProduct)
                             .padding(.top, Spacing.xxxl)
                     }
                     .listRowSeparator(.hidden)
@@ -246,7 +220,7 @@ struct DoseDurationSection: View {
                 if !options.isEmpty || !model.detailInsights.formulations.isEmpty {
                     BrandedFormulationsSection(
                         options: options,
-                        selection: $selectedBrandProduct,
+                        selection: timelineSelection,
                         accent: substance.category.color,
                         profiles: model.detailInsights.formulations,
                         foodEffects: model.detailInsights.foodEffects,
@@ -255,10 +229,7 @@ struct DoseDurationSection: View {
             }
         }
         .onChange(of: isomerSelection) {
-            guard let selected = selectedBrandProduct else { return }
-            if !brandedDurations.contains(where: { $0.name == selected }) {
-                selectedBrandProduct = nil
-            }
+            if selectedProduct?.isomer != routes.selectedIsomer { selectedProduct = nil }
         }
     }
 
@@ -397,11 +368,21 @@ struct RouteChips: View {
 /// Opens an entry form for the selected substance.
 struct RecordEntryButton: View {
     let substanceName: String
+    var product: SubstanceStore.BrandProduct?
+
+    static func route(for substanceName: String, product: SubstanceStore.BrandProduct?) -> SheetRoute {
+        .quickLog(
+            routine: nil,
+            prefillSubstance: substanceName,
+            prefillDose: product.map { DosePrefill(productName: $0.name) },
+        )
+    }
+
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
         Button {
-            navigator.present(.quickLog(routine: nil, prefillSubstance: substanceName))
+            navigator.present(Self.route(for: substanceName, product: product))
         } label: {
             Text("Record an Entry")
                 .font(.piru(.subheadline, weight: .semibold))
@@ -411,5 +392,17 @@ struct RecordEntryButton: View {
         .skinButtonStyle(.prominent)
         .tint(Theme.accent)
         .accessibilityIdentifier("substanceDetail.recordEntry")
+    }
+}
+
+extension SubstanceStore.BrandProduct {
+    func timeline(in profiles: [FormulationTimelineProfile]) -> FormulationTimelineProfile? {
+        let key = EffectSubstanceCatalog.profileKey(name)
+        return profiles.first { $0.normalizedName == key }
+    }
+
+    @MainActor
+    func duration(fallback: DurationProfile?) -> DurationProfile? {
+        SubstanceLibrary.productDuration(for: name) ?? (isExtendedRelease ? nil : fallback)
     }
 }

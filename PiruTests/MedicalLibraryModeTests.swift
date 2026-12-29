@@ -15,7 +15,7 @@ struct MedicalLibraryModeTests {
     func `UserProfileStore persists libraryMode across launches and defaults to full`() throws {
         let container = try makeInMemoryContainer()
         let store = UserProfileStore()
-        store.configure(container: container, legacyPrefsDBURL: nil)
+        store.configure(container: container)
         #expect(store.libraryMode == .full)
         #expect(store.libraryMode.rawValue == "standard")
 
@@ -24,7 +24,7 @@ struct MedicalLibraryModeTests {
 
         // Fresh store against the same container reads back the persisted choice.
         let reloaded = UserProfileStore()
-        reloaded.configure(container: container, legacyPrefsDBURL: nil)
+        reloaded.configure(container: container)
         #expect(reloaded.libraryMode == .medical)
 
         // Reset shared lock state so parallel tests stay unaffected.

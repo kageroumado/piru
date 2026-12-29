@@ -62,14 +62,8 @@ enum StoreBinding {
 // MARK: - Conformances
 
 extension UserProfileStore: StoreBound {
-    /// The legacy disclosure-tier file belongs to the owner, so only the
-    /// owner's store migrates it.
     static func bindStore(_ container: ModelContainer) {
-        if ProfileScope.isOwner {
-            shared.configure(container: container)
-        } else {
-            shared.configure(container: container, legacyPrefsDBURL: nil)
-        }
+        shared.configure(container: container)
     }
 }
 

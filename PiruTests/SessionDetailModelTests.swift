@@ -579,7 +579,7 @@ struct SessionDetailModelTests {
     func `Night-shift and custom sleep schedules flow from UserProfileStore into SessionDetailModel and invalidate cache`() async throws {
         let container = try makeContainer()
         let profileStore = UserProfileStore()
-        profileStore.configure(container: container, legacyPrefsDBURL: nil)
+        profileStore.configure(container: container)
 
         let pharma = await pharmacologyMap(for: ["Amphetamine"])
         let cal = Calendar.current
@@ -633,7 +633,7 @@ struct SessionDetailModelTests {
     func `Custom wake/bed schedule flows from UserProfileStore into EffectInsightsModel and invalidates token`() async throws {
         let container = try makeContainer()
         let profileStore = UserProfileStore()
-        profileStore.configure(container: container, legacyPrefsDBURL: nil)
+        profileStore.configure(container: container)
 
         let cal = Calendar.current
         let now = Date(timeIntervalSince1970: 1_706_500_000)

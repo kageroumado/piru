@@ -449,147 +449,6 @@ struct StoreRecoveryTests {
     }
 }
 
-// MARK: - Legacy (pre-`id`, pre-`saltForm`) on-disk shape
-
-/// A test-only namespace holding a `@Model` copy of `DoseEntry` in the shape
-/// shipped *before* the stable-`id` and `saltForm` additions — the exact columns
-/// a long-lived store on a user's device still has at launch: no `id`, no
-/// `saltForm`.
-///
-/// The nested class is named `DoseEntry` (not `_LegacyDoseEntry`) on purpose:
-/// SwiftData derives the persisted **entity name from the simple class name**,
-/// ignoring the enclosing type. So `_LegacyDoseEntry.DoseEntry` registers as the
-/// entity `"DoseEntry"` — the *same* entity the live ``Piru/DoseEntry`` maps to —
-/// and automatic lightweight migration sees the reopened store as the same
-/// entity with `id`/`saltForm` *added*, rather than two unrelated entities (which
-/// would drop the legacy rows). A distinct simple name would silently lose the
-/// data the test means to preserve. No `@Attribute(originalName:)` is needed:
-/// every surviving column name already matches the live model.
-///
-/// The `session` relationship is omitted: the live `Session` declares its
-/// inverse on `\DoseEntry.session`, so seeding this legacy entity *together*
-/// with the live `Session` in one schema would pull the live (id-bearing)
-/// `DoseEntry` into the graph and collide on the "DoseEntry" entity name. The
-/// legacy seed schema therefore excludes `Session`; the live model's optional
-/// `session` is simply absent on disk and added by the lightweight migration.
-enum _LegacyDoseEntry {
-    @Model
-    final class DoseEntry {
-        var substance: String
-        var amount: Double
-        var unit: String
-        var route: RouteOfAdministration
-        var timestamp: Date
-        var notes: String?
-        var tagsRaw: String?
-        var isBackgroundMed: Bool = false
-        var locationName: String?
-        var latitude: Double?
-        var longitude: Double?
-
-        init(
-            substance: String,
-            amount: Double,
-            unit: String = "mg",
-            route: RouteOfAdministration = .oral,
-            timestamp: Date = .now,
-        ) {
-            self.substance = substance
-            self.amount = amount
-            self.unit = unit
-            self.route = route
-            self.timestamp = timestamp
-        }
-    }
-}
-
-// MARK: - Plan-less migration of a legacy (pre-`id`/`saltForm`) store
-
-/// The store opens via **automatic lightweight migration** with no explicit
-/// `SchemaMigrationPlan`. These tests seed an OLD-shape store via the test-local
-/// ``_LegacyDoseEntry`` (no `id`, no `saltForm`), reopen that SAME url with the
-/// current ``PiruSchema/models`` schema, and assert the upgrade preserves
-/// every row + field, the post-open backfill uniquifies the shared `id` a
-/// lightweight migration fills in, and `saltForm` lands `nil`.
-///
-/// `@MainActor` is required, not stylistic: ``StoreRecovery/backfillDuplicateEntryIDs(container:)``
-/// is `@MainActor` and mutates the model on the main context.
-///
-/// Disabled: seeding the legacy shape needs ``_LegacyDoseEntry/DoseEntry``, a second class
-/// registering the **same `"DoseEntry"` entity name** as the live model, which corrupts CoreData's
-/// *process-global* entity registry and crashes unrelated SwiftData fetches in parallel tests
-/// (`InventoryItem could not be located`). Remove this suite together with
-/// ``StoreRecovery/backfillDuplicateEntryIDs(container:)`` once no pre-`id` install remains.
-@Suite("Legacy-store lightweight migration", .disabled("Legacy pre-id migration path slated for removal (pre-v2.2-b21); its conflicting _LegacyDoseEntry entity corrupts the shared SwiftData model cache under the parallel runner."))
-@MainActor
-struct LegacyStoreMigrationTests {
-    private func tmpStoreURL() -> URL {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-legacytest-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
-    }
-
-    /// Seed a store at `url` in the legacy pre-`id`/pre-`saltForm` shape: a schema
-    /// whose "DoseEntry" entity is the pre-`id` ``_LegacyDoseEntry/DoseEntry``,
-    /// alongside the siblings unchanged since then. `Session` is excluded (its
-    /// inverse references the live `DoseEntry`, which would collide on the entity
-    /// name with the legacy copy).
-    private func seedLegacyStore(at url: URL, entries n: Int) throws {
-        let legacySchema = Schema([
-            _LegacyDoseEntry.DoseEntry.self,
-            SubstanceColor.self,
-            DailyDoseItem.self,
-            FavoriteSubstance.self,
-            QuickLogDose.self,
-            DoseRoutine.self,
-        ])
-        let container = try ModelContainer(
-            for: legacySchema,
-            configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
-        )
-        let ctx = ModelContext(container)
-        for i in 0 ..< n {
-            ctx.insert(_LegacyDoseEntry.DoseEntry(
-                substance: "Caffeine",
-                amount: Double(50 + i),
-                timestamp: Date(timeIntervalSince1970: 1_700_000_000 + Double(i) * 60),
-            ))
-        }
-        try ctx.save()
-    }
-
-    @Test
-    func `Legacy store upgrades via lightweight migration with rows + fields preserved, ids uniquified, saltForm nil`() throws {
-        let url = tmpStoreURL()
-        try seedLegacyStore(at: url, entries: 5)
-
-        // Reopen the SAME url under the current schema with no plan — automatic
-        // lightweight migration adds `id` (one shared UUID) and `saltForm` (nil).
-        let container = try ModelContainer(
-            for: Schema(PiruSchema.models),
-            configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
-        )
-        let ctx = container.mainContext
-
-        var entries = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp)]))
-        // Every row survived, fields intact.
-        #expect(entries.count == 5)
-        #expect(entries.map(\.amount) == [50, 51, 52, 53, 54])
-        #expect(entries.allSatisfy { $0.substance == "Caffeine" })
-        // The new optional column defaults to nil for every pre-existing row.
-        #expect(entries.allSatisfy { $0.saltForm == nil })
-
-        // The post-open backfill uniquifies the shared id the lightweight `id`
-        // migration filled into every row.
-        StoreRecovery.backfillDuplicateEntryIDs(container: container)
-        entries = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp)]))
-        #expect(Set(entries.map(\.id)).count == 5)
-        // Still nil after the backfill (it touches only id).
-        #expect(entries.allSatisfy { $0.saltForm == nil })
-    }
-}
-
 // MARK: - Plan-less reopen of a current (saltForm-bearing) store (de-risking)
 
 /// De-risk the plan-less primary path: a store written under the **current**
@@ -643,12 +502,12 @@ struct CurrentStorePlanlessReopenTests {
 // MARK: - Post-open backfill (the lightweight `id` migration outcome)
 
 /// ``StoreRecovery/backfillDuplicateEntryIDs(container:)`` is the sole guarantor
-/// of per-row `id` uniqueness now that there's no migration plan: a lightweight
-/// migration that adds `id` fills the SAME UUID into every pre-existing row, and
+/// of per-row id uniqueness now that there's no migration plan: a lightweight
+/// migration that adds an id fills the SAME UUID into every pre-existing row, and
 /// the backfill uniquifies them.
-@Suite("DoseEntry id backfill")
+@Suite("Record id backfill")
 @MainActor
-struct DoseEntryBackfillTests {
+struct RecordIDBackfillTests {
     @Test
     func `Backfill uniquifies all-duplicate ids without touching other fields`() throws {
         // Simulate the automatic-lightweight outcome: every pre-existing row
@@ -660,31 +519,28 @@ struct DoseEntryBackfillTests {
         let ctx = container.mainContext
         let sharedID = try #require(UUID(uuidString: "AAAAAAAA-BBBB-CCCC-DDDD-000000000002"))
         for i in 0 ..< 4 {
-            let entry = DoseEntry(
-                substance: "Sub\(i)",
-                amount: Double(10 + i),
-                timestamp: Date(timeIntervalSince1970: 1_700_000_000 + Double(i) * 60),
-            )
-            entry.id = sharedID
-            ctx.insert(entry)
+            ctx.insert(LabMeasurement(
+                id: sharedID,
+                date: Date(timeIntervalSince1970: 1_700_000_000 + Double(i) * 60),
+                value: Double(10 + i),
+            ))
         }
         try ctx.save()
 
         StoreRecovery.backfillDuplicateEntryIDs(container: container)
 
-        let entries = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp)]))
-        #expect(entries.count == 4)
-        #expect(Set(entries.map(\.id)).count == 4)
+        let rows = try ctx.fetch(FetchDescriptor<LabMeasurement>(sortBy: [SortDescriptor(\.date)]))
+        #expect(rows.count == 4)
+        #expect(Set(rows.map(\.id)).count == 4)
         // The first occurrence keeps the original id (stable references survive).
-        #expect(entries.contains { $0.id == sharedID })
+        #expect(rows.contains { $0.id == sharedID })
         // No other field was touched.
-        #expect(entries.map(\.substance) == ["Sub0", "Sub1", "Sub2", "Sub3"])
-        #expect(entries.map(\.amount) == [10, 11, 12, 13])
+        #expect(rows.map(\.value) == [10, 11, 12, 13])
 
         // Idempotent: a second run changes nothing.
-        let idsAfterFirstRun = entries.map(\.id)
+        let idsAfterFirstRun = rows.map(\.id)
         StoreRecovery.backfillDuplicateEntryIDs(container: container)
-        let again = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp)]))
+        let again = try ctx.fetch(FetchDescriptor<LabMeasurement>(sortBy: [SortDescriptor(\.date)]))
         #expect(again.map(\.id) == idsAfterFirstRun)
     }
 
@@ -695,14 +551,14 @@ struct DoseEntryBackfillTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
         )
         let ctx = container.mainContext
-        ctx.insert(DoseEntry(substance: "Caffeine", amount: 100))
-        ctx.insert(DoseEntry(substance: "Melatonin", amount: 3))
+        ctx.insert(LabMeasurement(value: 100))
+        ctx.insert(LabMeasurement(value: 3))
         try ctx.save()
-        let before = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.amount)])).map(\.id)
+        let before = try ctx.fetch(FetchDescriptor<LabMeasurement>(sortBy: [SortDescriptor(\.value)])).map(\.id)
 
         StoreRecovery.backfillDuplicateEntryIDs(container: container)
 
-        let after = try ctx.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.amount)])).map(\.id)
+        let after = try ctx.fetch(FetchDescriptor<LabMeasurement>(sortBy: [SortDescriptor(\.value)])).map(\.id)
         #expect(after == before)
     }
 }

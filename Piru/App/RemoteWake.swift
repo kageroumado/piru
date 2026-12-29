@@ -34,7 +34,7 @@ enum RemoteWake {
     /// new changes, or `nil` when none could run in time (the journal locked, unopened, or limit
     /// passed).
     static func woken() async -> Bool? {
-        guard SyncCoordinator.isConfigured, !AppIdentity.isLegacy,
+        guard SyncCoordinator.isConfigured,
               let container = ProfileDirectory.shared.openedActiveContainer
         else { return nil }
         return await SyncWake.within(limit) {

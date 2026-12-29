@@ -89,10 +89,10 @@ struct ProfileRegistryTests {
     func `One profile's sweep never matches another's requests`() {
         let alice = UUID()
         let ownerPrefixes = ProfileScope.$pinned.withValue(ProfileRegistry.ownerID()) {
-            NotificationType.allCases.flatMap(\.identifierPrefixes)
+            NotificationType.allCases.map(\.identifierPrefix)
         }
         let alicePrefixes = ProfileScope.$pinned.withValue(alice) {
-            NotificationType.allCases.flatMap(\.identifierPrefixes)
+            NotificationType.allCases.map(\.identifierPrefix)
         }
         let aliceIDs = ProfileScope.$pinned.withValue(alice) {
             NotificationType.allCases.map { $0.identifier(anchor: "x", ordinal: "1") }

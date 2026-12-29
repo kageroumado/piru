@@ -35,7 +35,8 @@ check-in→체크인 · comedown→다운 · adherence→복약 이행 · regime
 reconstitution→재구성 · vial→바이알 · agonist→작용제 · antagonist→길항제 ·
 receptor→수용체 · potency→효력 · binding affinity→결합 친화도 ·
 CNS depressant→중추신경 억제제 · SSRI/MAOI/CYP→그대로 표기 ·
-Settings→설정 · Not medical advice→의학적 조언이 아님.
+Settings→설정 · Not medical advice→의학적 조언이 아님 ·
+Live Activity→실시간 현황 (Apple's Korean name, as in iOS Settings).
 """
 
 KO = {
@@ -578,7 +579,7 @@ KO = {
     "Auditory": "청각",
     "Aurora": "오로라",
     "Auto-recovered Data": "자동 복구된 데이터",
-    "Automatic Live Activity": "자동 라이브 액티비티",
+    "Automatic Live Activity": "자동 실시간 현황",
     "Availability": "사용 가능 여부",
     "Avatar": "아바타",
     "Average %@ MME/day over the range": "기간 평균 %@ MME/일",
@@ -792,7 +793,7 @@ KO = {
     "Common": "보통",
     "Common %@–%@ %@": "보통 %@–%@ %@",
     "common doses": "보통 용량",
-    # 위젯·워치·라이브 액티비티 (small catalogs, completed in one pass)
+    # 위젯·워치·실시간 현황 (small catalogs, completed in one pass)
     "%@ min": "%@분",
     "%@ mL": "%@ mL",
     "Concentration": "농도",
@@ -1701,7 +1702,6 @@ KO = {
     "Open %@'s Journal": "%@의 저널 열기",
     "Open a GitHub Issue": "GitHub 이슈 열기",
     "Open chemistry database.": "공개 화학 데이터베이스.",
-    "Open in TestFlight": "TestFlight에서 열기",
     "Open Injection Levels": "주사 수치 열기",
     "Open knowledge base.": "공개 지식 베이스.",
     "Open Session": "세션 열기",
@@ -1807,7 +1807,6 @@ KO = {
     "Piru Backup": "Piru 백업",
     "Piru Closed Unexpectedly": "Piru가 예기치 않게 종료되었습니다",
     "Piru Couldn't Set Up Its Substance Library": "Piru가 물질 라이브러리를 설정하지 못했습니다",
-    "Piru has moved": "Piru가 새 위치로 이동했습니다",
     "Piru Session": "Piru 세션",
     "Piru's source code.": "Piru 소스 코드.",
     "PK Columns": "PK 열",
@@ -2195,7 +2194,7 @@ KO = {
     "Start a dose log for ${substance}": "${substance}의 복용 기록 시작",
     "Start Dose Log": "복용 기록 시작",
     "Start from your log": "내 기록에서 시작",
-    "Start Live Activity": "라이브 액티비티 시작",
+    "Start Live Activity": "실시간 현황 시작",
     "Start time": "시작 시각",
     "Starting amount": "시작 양",
     "Starting from": "시작 기준",
@@ -2218,7 +2217,7 @@ KO = {
     "Stock of": "재고",
     "Stomach": "위",
     "Stomach: %@": "위: %@",
-    "Stop Live Activity": "라이브 액티비티 중지",
+    "Stop Live Activity": "실시간 현황 중지",
     "Storage, exports, and recovery snapshots": "저장, 내보내기, 복구 스냅숏",
     "Strength dots": "강도 점",
     "Strong": "강함",
@@ -2492,7 +2491,6 @@ KO = {
     "Your data was imported.": "데이터를 가져왔습니다.",
     "Your History": "내 기록",
     "Your journal": "내 저널",
-    "Your journal has moved": "저널이 새 위치로 옮겨졌습니다",
     "Your name": "이름",
     "Your Name": "이름",
     "Your Notes": "내 메모",
@@ -2823,7 +2821,6 @@ KO = {
     "The highest concentration reached in the blood after a dose.": "복용 후 혈중에서 도달하는 최고 농도.",
     "The latitude column has values past 90°, which only a longitude can have.": "위도 열에 90°를 넘는 값이 있습니다. 경도만 가질 수 있는 값입니다.",
     "The modeled level from now, fading over the time shown.": "지금부터의 모델 수치로, 표시된 시간에 걸쳐 줄어듭니다.",
-    "The new Piru app already has your journal. Open it there to keep logging.": "새 Piru 앱에 이미 저널이 있습니다. 그쪽에서 열어 계속 기록하세요.",
     "The quick time options in the “Now” menu when recording an entry.": "기록할 때 “지금” 메뉴에 나오는 빠른 시각 옵션입니다.",
     "The skin unlocks as soon as the purchase is approved.": "구매가 승인되면 테마가 바로 열립니다.",
     "The SubFxOnEx effects vocabulary. Copyright © Di-lemma.": "SubFxOnEx 효과 용어. Copyright © Di-lemma.",
@@ -2888,7 +2885,6 @@ KO = {
     "Encrypted exports turn your passphrase into a key with 600,000 rounds of PBKDF2. Piru keeps no copy of the passphrase and cannot recover it. Plain exports are unencrypted.": "암호화된 내보내기는 암호 문구를 PBKDF2 600,000회로 키로 바꿉니다. Piru는 암호 문구의 사본을 보관하지 않으며 복구할 수 없습니다. 일반 내보내기는 암호화되지 않습니다.",
     "Entries from the backup will be added to your current data. Duplicates are skipped. Automatic backups will be turned on.": "백업의 기록이 현재 데이터에 더해집니다. 중복은 건너뜁니다. 자동 백업이 켜집니다.",
     "Every substance now gets a color from its class (stimulants share one family, psychedelics another) so a timeline reads at a glance. You can still give any substance a color of your own.": "이제 모든 물질이 계열에서 색을 받습니다(각성제는 한 색군, 환각제는 또 다른 색군). 그래서 타임라인이 한눈에 읽힙니다. 물질마다 직접 색을 지정할 수도 있습니다.",
-    "Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app.": "예전 Piru 앱의 모든 것이 여기 있습니다. 저널, 약, 설정까지. 한번 확인한 뒤에는 예전 앱을 지워도 됩니다.",
     "Feeling bad is a listed effect of this class. It still deserves attention, because Piru can't tell whether a symptom is harmless.": "기분이 나빠지는 것은 이 계열에서 보고된 효과입니다. 그래도 주의를 기울일 만합니다. Piru는 그 증상이 무해한지 알 수 없기 때문입니다.",
     "Feeling hot and cold is commonly reported. A high temperature that rest and cooling don't bring down is an emergency.": "덥고 추운 느낌이 흔히 보고됩니다. 쉬고 식혀도 내려가지 않는 고열은 응급 상황입니다.",
     "Feeling less sedated does not establish that memory or coordination are unimpaired. Tolerance to sedation builds faster than tolerance to impairment.": "덜 진정됐다고 기억이나 협응이 온전한 것은 아닙니다. 진정에 대한 내성은 기능 저하에 대한 내성보다 빨리 생깁니다.",
@@ -4393,7 +4389,7 @@ KO = {
     "Add a blood test to calibrate the curve to your results and narrow the estimate range.": "혈액 검사 결과를 추가하면 곡선을 내 수치에 맞춰 보정하고 추정 범위를 좁힐 수 있습니다.",
     "Add a note to your session about what you notice right now.": "지금 느끼는 점을 세션 메모로 남기세요.",
     "Add a question": "질문 추가",
-    "Add phase timings to enable a Live Activity timeline like library substances.": "단계별 시간을 추가하면 라이브러리 물질처럼 라이브 액티비티 타임라인을 사용할 수 있습니다.",
+    "Add phase timings to enable a Live Activity timeline like library substances.": "단계별 시간을 추가하면 라이브러리 물질처럼 실시간 현황 타임라인을 사용할 수 있습니다.",
     "Add tag…": "태그 추가…",
     "Addiction Medicine": "의존 치료제",
     "Adding someone turns on Journal Sync so you can receive what they share.": "사람을 추가하면 저널 동기화가 켜져 상대방이 공유한 내용을 받을 수 있습니다.",
@@ -4592,7 +4588,7 @@ KO = {
     "Hidden entries stay recorded and still appear in Search, exports, and other Insights. Insights ▸ Usage never counts supplements, Quiet Med doses, or meds hidden here. Activity still charts them under their own class, and Quiet Med doses under Supplement.": "숨긴 기록도 그대로 저장되며 검색, 내보내기, 나머지 인사이트에 계속 표시됩니다. 인사이트 ▸ 사용은 보충제, 조용한 약 복용량, 여기서 숨긴 약을 집계하지 않습니다. 활동 차트에는 각자의 계열로 표시되며, 조용한 약의 복용량은 보충제 아래에 표시됩니다.",
     "Hide Details shows only times in notifications, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
     "Hide Details shows only times in notifications, omitting substance names and doses. On this version of Android, hiding Piru in recent apps also blocks screenshots while Lock Piru is on.": "세부 정보 가리기를 켜면 알림에 물질 이름과 복용량을 빼고 시각만 표시합니다. 이 버전의 Android에서는 Piru 잠금이 켜진 동안 최근 앱에서 Piru를 숨기면 스크린샷도 함께 차단됩니다.",
-    "Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림, 위젯, 라이브 액티비티에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
+    "Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.": "세부 정보 가리기를 켜면 알림, 위젯, 실시간 현황에 물질 이름과 복용량을 빼고 시각만 표시합니다.",
     "High cumulative benzodiazepine doses impair memory and coordination. Stay somewhere safe.": "누적 벤조디아제핀 복용량이 많으면 기억과 협응이 저하됩니다. 안전한 곳에 머무르세요.",
     "High total: %@%@ %@ today": "누적량 높음: 오늘 %3$@ %1$@ %2$@",
     "Hours when each substance is logged": "물질별 기록 시간대",
@@ -4767,7 +4763,6 @@ KO = {
     "Piru couldn't open your journal this time, so it's running with temporary storage. **Nothing has been deleted.** Your doses and sessions are safe on this device and a future update will restore them automatically.\n\nSending diagnostic logs helps fix this faster. They describe the storage issue only, never your dose data.": "이번에 저널을 열지 못해 임시 저장소로 실행 중입니다. **삭제된 것은 없습니다.** 복용량과 세션은 이 기기에 안전하게 남아 있으며 향후 업데이트에서 자동으로 복구됩니다.\n\n진단 로그를 보내 주시면 문제를 더 빨리 해결하는 데 도움이 됩니다. 로그에는 저장소 문제만 포함되며 복용 데이터는 결코 포함되지 않습니다.",
     "Piru couldn't read the backup on this device. It remains unchanged, and no new backup will replace it until it can be opened.": "이 기기의 백업을 읽지 못했습니다. 기존 백업은 변경되지 않으며, 열 수 있을 때까지 새 백업으로 대체되지 않습니다.",
     "Piru couldn't start syncing on this device. Unlock it and try again.": "이 기기에서 동기화를 시작하지 못했습니다. 잠금을 해제한 뒤 다시 시도하세요.",
-    "Piru has moved to a new app. Install it on this device, and your journal, medications, and settings transfer automatically the first time you open it. Nothing here is deleted.": "Piru가 새 앱으로 이전했습니다. 이 기기에 새 앱을 설치하고 처음 열면 저널, 약, 설정이 자동으로 옮겨집니다. 기존 데이터는 삭제되지 않습니다.",
     "Piru is a personal record and a general reference, provided as is and without warranty of any kind. It is not medical advice or a medical device, and is not for diagnosis, treatment, dosing decisions, or emergencies.": "Piru는 개인 기록이자 일반 참고 자료이며, 있는 그대로 제공되고 어떤 보증도 하지 않습니다. 의학적 조언이나 의료기기가 아니며 진단, 치료, 복용 결정 또는 응급 상황을 위한 도구가 아닙니다.",
     "Places overlapping curves into one lane per substance.": "겹치는 곡선을 물질당 하나의 레인으로 배치합니다.",
     "Plain names, with pharmacology sections collapsed until you open them.": "일반 이름만 표시하며, 약리 섹션은 직접 펼치기 전까지 접혀 있습니다.",
@@ -4866,7 +4861,7 @@ KO = {
     "Someone already uses that name.": "이미 다른 사람이 사용 중인 이름입니다.",
     "Split At": "분리 기준",
     "Star Nest shader, used by the Kaleidoscope skin. Copyright © Pablo Roman Andrioli.": "만화경 테마에 사용되는 Star Nest 셰이더. Copyright © Pablo Roman Andrioli.",
-    "Starts a Lock Screen Live Activity when a session begins. You can also start one from any session.": "세션이 시작되면 잠금 화면 라이브 액티비티를 시작합니다. 어느 세션에서나 직접 시작할 수도 있습니다.",
+    "Starts a Lock Screen Live Activity when a session begins. You can also start one from any session.": "세션이 시작되면 잠금 화면 실시간 현황을 시작합니다. 어느 세션에서나 직접 시작할 수도 있습니다.",
     "Stomach & Digestion": "위장 및 소화",
     "Stored in the app on this device and in any device or iCloud backup enabled in your settings. Anyone who can unlock the device can read it.": "이 기기의 앱과 설정에서 활성화한 기기 또는 iCloud 백업에 저장됩니다. 기기 잠금을 해제할 수 있는 사람은 읽을 수 있습니다.",
     "Strong tolerance that drops after a break or a change of setting, making a return to a previous dose dangerous.": "휴지기나 환경 변화 뒤에 급격히 떨어지는 강한 내성으로, 이전 복용량으로 돌아가는 것이 위험합니다.",

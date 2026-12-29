@@ -30,6 +30,18 @@ nonisolated enum LocalizedSubstanceName {
         table.withLock { $0 = names }
     }
 
+    /// Match a complete translated generic name across languages. A brand query
+    /// stays specific to its product even when the molecule has many brands.
+    @MainActor
+    static func canonicalName(matching text: String) -> String? {
+        let store = SubstanceStore.shared
+        let key = SubstanceStore.searchKey(text)
+        guard let id = store.aliasIndex[key], let canonical = store.batchByIDIndex()[id]?.name else { return nil }
+        return table.withLock { names in
+            names[canonical.lowercased()]?.values.contains { $0.lowercased() == key } == true ? canonical : nil
+        }
+    }
+
     /// The app's language as a `localized_names.lang` tag, or `nil` in English.
     static var appLanguage: String? {
         language(for: ContentLanguage.current)

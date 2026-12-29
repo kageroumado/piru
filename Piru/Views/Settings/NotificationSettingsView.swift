@@ -230,7 +230,7 @@ struct NotificationSettingsView: View {
         var next: [NotificationType: Date] = [:]
         for request in pending {
             guard let type = NotificationType.allCases.first(where: { candidate in
-                candidate.identifierPrefixes.contains { request.identifier.hasPrefix($0) }
+                request.identifier.hasPrefix(candidate.identifierPrefix)
             }) else { continue }
             let fireDate: Date? = switch request.trigger {
             case let calendar as UNCalendarNotificationTrigger: calendar.nextTriggerDate()

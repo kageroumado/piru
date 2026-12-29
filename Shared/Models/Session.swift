@@ -45,9 +45,8 @@ final class Session {
     /// `SessionService.assignSession`'s candidate fetch, so week-spanning merged
     /// sessions stay visible to in-span placement without fetching every session.
     /// It only ever *bounds the fetch* — placement re-derives the true span from
-    /// the doses — so a stale value can over-fetch but never misplace, and `nil`
-    /// (a row predating the field) is always fetched and self-heals via
-    /// `SessionService.ensureSessionsPopulated`. Keep in sync via
+    /// the doses — so a stale value can over-fetch but never misplace, and a
+    /// `nil` is always fetched. Keep in sync via
     /// ``refreshDoseBounds()`` on every mutation class that can change the latest
     /// dose: dose insert, dose delete, timestamp edit, and merge / split /
     /// move / reassign.

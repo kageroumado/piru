@@ -54,8 +54,8 @@ enum SessionNotificationScheduler {
 
     // MARK: - Notification Category IDs
 
-    // Internal + nonisolated: `NotificationType.identifierPrefixes` derives
-    // its cancel-by-prefix sets from these so the two can't drift.
+    // Internal + nonisolated: `DoseNotificationManager.registerCategories()`
+    // registers these.
     nonisolated static let hydrationCategoryID = "hydration"
     nonisolated static let sleepCategoryID = "sleepReminder"
     nonisolated static let cumulativeCategoryID = "cumulativeDose"
@@ -257,19 +257,13 @@ enum SessionNotificationScheduler {
         )
     }
 
-    /// Cancel a dose's wellness reminders — by its stable id (the current
-    /// grammar) and by its timestamp (the pre-grammar epoch keys, so pending
-    /// items scheduled before the update still cancel on retime/delete).
-    static func cancelWellnessNotifications(entryID: UUID, doseTimestamp: Date) {
+    /// Cancel a dose's wellness reminders, by its stable id.
+    static func cancelWellnessNotifications(entryID: UUID) {
         let anchor = entryID.uuidString
-        let ts = Int(doseTimestamp.timeIntervalSince1970)
         let ids = [
             NotificationType.hydration.identifier(anchor: anchor, ordinal: "1"),
             NotificationType.hydration.identifier(anchor: anchor, ordinal: "2"),
             NotificationType.sleep.identifier(anchor: anchor),
-            "\(hydrationCategoryID)_\(ts)",
-            "\(hydrationCategoryID)2_\(ts)",
-            "\(sleepCategoryID)_\(ts)",
         ]
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
@@ -345,13 +339,10 @@ enum SessionNotificationScheduler {
         }
     }
 
-    /// Cancel a dose's phase notifications — by its stable id (current
-    /// grammar) and by its timestamp (pre-grammar epoch keys).
-    static func cancelPhaseNotifications(entryID: UUID, doseTimestamp: Date) {
+    /// Cancel a dose's phase notifications, by its stable id.
+    static func cancelPhaseNotifications(entryID: UUID) {
         let anchor = entryID.uuidString
-        let ts = Int(doseTimestamp.timeIntervalSince1970)
         let ids = Phase.allCases.map { NotificationType.phase.identifier(anchor: anchor, ordinal: $0.rawValue) }
-            + Phase.allCases.map { "\(phaseCategoryID)_\($0.rawValue)_\(ts)" }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
 

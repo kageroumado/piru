@@ -13,7 +13,6 @@ struct DecoyDataStorageTests {
         let behind: Set<UUID> = [owner, alice]
         // Kept: everything of the profiles behind the decoy.
         #expect(AllDataDeletion.isKept("piru.notif.routine.Concerta", behind))
-        #expect(AllDataDeletion.isKept("routineReminder_Concerta", behind))
         #expect(AllDataDeletion.isKept("piru.notif.\(alice.uuidString.lowercased()).routine.Vitamin D", behind))
         // Removed: the decoy's own.
         #expect(!AllDataDeletion.isKept("piru.notif.\(decoy.uuidString.lowercased()).routine.Magnesium", behind))

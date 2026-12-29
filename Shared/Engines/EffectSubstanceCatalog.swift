@@ -735,6 +735,28 @@ nonisolated enum EffectSubstanceCatalog {
         return map
     }()
 
+    /// Package spellings share the local brand's available strengths.
+    static func localProductKey(_ name: String) -> String {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch key {
+        case "コンサータ錠": return "コンサータ"
+        case "ビバンセカプセル": return "ビバンセ"
+        case "콘서타oros서방정": return "콘서타"
+        case "메디키넷리타드", "메디키넷리타드캡슐": return "메디키넷"
+        default: return key
+        }
+    }
+
+    /// The authored kinetic profile shared by equivalent products across markets.
+    static func profileKey(_ name: String) -> String {
+        let key = localProductKey(name)
+        switch key {
+        case "コンサータ", "콘서타": return "concerta"
+        case "ビバンセ": return "vyvanse"
+        default: return key
+        }
+    }
+
     /// Resolve any substance, isomer tag, or brand/XR product name into its canonical v3.2 spec
     /// and optional product release schedule. Substance identity takes precedence over a mismatched
     /// `explicitProduct` (e.g., `resolve(name: "caffeine", product: "Concerta")` yields caffeine
@@ -744,9 +766,9 @@ nonisolated enum EffectSubstanceCatalog {
         product explicitProduct: String? = nil,
         isomer: String? = nil,
     ) -> Resolved? {
-        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let key = profileKey(name)
         let keyProduct = productReleases[key]
-        let expKey = explicitProduct?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let expKey = explicitProduct.map(profileKey)
         let expProduct = expKey.flatMap { productReleases[$0] }
 
         var canonical: String = if let mapped = aliases[key] {

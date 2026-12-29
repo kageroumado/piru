@@ -1,16 +1,19 @@
 {
-  "_comment": "Curated per-product tablet/capsule strengths — the strengths a branded fixed-dose medication actually ships in, so a logged brand ('Concerta') can be logged as a *pill* (tap 36 mg → '1 tablet · 36 mg') instead of typing raw milligrams. DISPLAY/ENTRY CONVENIENCE ONLY: a chip selects the dose `amount` (strength × count) and nothing else — it drives no pharmacology, no PSID identity, no dose ladder, and no curve, exactly like the alcohol by-volume logger picks grams. Consumed by sqlite.py build_product_strengths() → the `product_strengths` table, read by SubstanceStore.productStrengths(forProduct:). Every `product` must already exist as a brand alias of its `parent` (the same coverage gate release-families/brands.json use); a miss is reported by the build, not failed, since available aliases vary by build. Scope is deliberately the ADHD/adjacent stimulant + non-stimulant formulations the med-manager audience takes daily (Specs/adhd-audience-fit); extend as other branded fixed-strength products earn it. Strengths are FDA prescribing information (DailyMed), ascending, in milligrams; `form` is 'tablet' or 'capsule' (the count noun). Liquid/patch/ODT products are intentionally omitted until their unit is modeled.",
+  "_comment": "Curated per-product tablet/capsule strengths — the strengths a branded fixed-dose medication actually ships in, so a logged brand ('Concerta') can be logged as a *pill* (tap 36 mg → '1 tablet · 36 mg') instead of typing raw milligrams. DISPLAY/ENTRY CONVENIENCE ONLY: a chip selects the dose `amount` (strength × count) and nothing else — it drives no pharmacology, no PSID identity, no dose ladder, and no curve, exactly like the alcohol by-volume logger picks grams. Consumed by sqlite.py build_product_strengths() → the `product_strengths` table, read by SubstanceStore.productStrengths(forProduct:). Every `product` must already exist as a brand alias of its `parent` (the same coverage gate release-families/brands.json use); a miss is reported by the build, not failed, since available aliases vary by build. Scope is deliberately the ADHD/adjacent stimulant + non-stimulant formulations the med-manager audience takes daily (Specs/adhd-audience-fit); extend as other branded fixed-strength products earn it. Strengths follow national product labels, ascending, in milligrams; `form` is 'tablet' or 'capsule' (the count noun). Liquid/patch/ODT products are intentionally omitted until their unit is modeled.",
   "products": [
     { "parent": "Methylphenidate", "product": "Ritalin", "form": "tablet", "strengths_mg": [5, 10, 20] },
     { "parent": "Methylphenidate", "product": "Ritalin LA", "form": "capsule", "strengths_mg": [10, 20, 30, 40] },
     { "parent": "Methylphenidate", "product": "Ritalin SR", "form": "tablet", "strengths_mg": [20] },
     { "parent": "Methylphenidate", "product": "Concerta", "form": "tablet", "strengths_mg": [18, 27, 36, 54] },
+    { "parent": "Methylphenidate", "product": "콘서타", "form": "tablet", "strengths_mg": [18, 27, 36, 54], "source": "https://nodrugzone.mfds.go.kr/fileView.do?uniqueKey=cb00d1a0008a85e71a41b8741facbffe669cfed3f19a8b885d9d605e71b710cc#page=4" },
+    { "parent": "Methylphenidate", "product": "コンサータ", "form": "tablet", "strengths_mg": [18, 27, 36], "source": "https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1179009G1022_1" },
     { "parent": "Methylphenidate", "product": "Metadate CD", "form": "capsule", "strengths_mg": [10, 20, 30, 40, 50, 60] },
     { "parent": "Methylphenidate", "product": "Aptensio XR", "form": "capsule", "strengths_mg": [10, 15, 20, 30, 40, 50, 60] },
     { "parent": "Methylphenidate", "product": "Adhansia XR", "form": "capsule", "strengths_mg": [25, 35, 45, 55, 70, 85] },
     { "parent": "Methylphenidate", "product": "Jornay PM", "form": "capsule", "strengths_mg": [20, 40, 60, 80, 100] },
     { "parent": "Methylphenidate", "product": "Medikinet", "form": "tablet", "strengths_mg": [5, 10, 20] },
     { "parent": "Methylphenidate", "product": "Medikinet XL", "form": "capsule", "strengths_mg": [5, 10, 20, 30, 40, 50, 60] },
+    { "parent": "Methylphenidate", "product": "메디키넷", "form": "capsule", "strengths_mg": [5, 10, 20, 30, 40], "source": "https://nodrugzone.mfds.go.kr/fileView.do?uniqueKey=cb00d1a0008a85e71a41b8741facbffe669cfed3f19a8b885d9d605e71b710cc#page=4" },
     { "parent": "Methylphenidate", "product": "Equasym XL", "form": "capsule", "strengths_mg": [10, 20, 30] },
     { "parent": "Methylphenidate", "product": "Biphentin", "form": "capsule", "strengths_mg": [10, 15, 20, 30, 40, 50, 60, 80] },
     { "parent": "Methylphenidate", "product": "Foquest", "form": "capsule", "strengths_mg": [25, 35, 45, 55, 70, 85, 100] },
@@ -29,6 +32,7 @@
     { "parent": "Amphetamine", "product": "Evekeo", "form": "tablet", "strengths_mg": [5, 10] },
 
     { "parent": "Lisdexamfetamine", "product": "Vyvanse", "form": "capsule", "strengths_mg": [10, 20, 30, 40, 50, 60, 70] },
+    { "parent": "Lisdexamfetamine", "product": "ビバンセ", "form": "capsule", "strengths_mg": [20, 30], "source": "https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1179059M1024_2" },
 
     { "parent": "Methamphetamine", "product": "Desoxyn", "form": "tablet", "strengths_mg": [5] },
 

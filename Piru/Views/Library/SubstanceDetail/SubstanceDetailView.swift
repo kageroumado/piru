@@ -65,14 +65,12 @@ struct SubstanceDetailView: View {
     /// reads as slightly eager rather than wrong.
     private static let titleHandoffOffset: CGFloat = 44
 
-    /// The product the page opened on (a search for "Concerta"), preselected in
-    /// the Branded formulations picker. Ignored when the substance has no such
-    /// branded duration.
-    private let initialBrand: String?
+    /// One product selection drives the duration plot and both recording actions.
+    @State private var selectedProduct: SubstanceStore.BrandProduct?
 
     init(substance: Substance, brand: String? = nil) {
         _baseSubstance = State(initialValue: substance)
-        initialBrand = brand
+        _selectedProduct = State(initialValue: SubstanceLibrary.catalogBrand(brand, substanceUID: substance.substanceUID))
         let name = substance.name
         _historyEntries = Query(
             filter: #Predicate<DoseEntry> { entry in
@@ -142,6 +140,7 @@ struct SubstanceDetailView: View {
         Binding(
             get: { routes.activeSubstanceRoute?.route ?? substance.defaultRoute },
             set: { newRoute in
+                if newRoute != routes.activeSubstanceRoute?.route { selectedProduct = nil }
                 selectedRoute = newRoute
                 // Reset the salt to the new route's default unless it carries
                 // the same form (salt is a sub-dimension of route).
@@ -225,7 +224,7 @@ struct SubstanceDetailView: View {
                 routeSelection: routeSelection,
                 saltSelection: saltSelection,
                 isomerSelection: isomerSelection,
-                initialBrand: initialBrand,
+                selectedProduct: $selectedProduct,
                 historyEntries: historyEntries,
                 inventoryItems: inventoryItems,
                 selectedSaltForm: selectedSaltForm,
@@ -347,7 +346,7 @@ struct SubstanceDetailView: View {
                 // back up. Two bar buttons is the ceiling, so it lives here
                 // rather than becoming a third.
                 Button {
-                    navigator.present(.quickLog(routine: nil, prefillSubstance: substance.name))
+                    navigator.present(RecordEntryButton.route(for: substance.name, product: selectedProduct))
                 } label: {
                     Label("Record an Entry", systemImage: "plus.circle")
                 }

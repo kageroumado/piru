@@ -612,19 +612,6 @@ T = {
     ),
     "Use Class Colors": ("使用类别颜色", "使用類別顏色"),
     "Keep My Colors": ("保留我的颜色", "保留我的顏色"),
-    # The move to the new app identity: the legacy build's notice and the
-    # successor's confirmation (LegacyHandoff).
-    "Piru has moved": ("Piru 搬家了", "Piru 搬家了"),
-    "Your journal has moved": ("你的日记已经搬走了", "你的日記已經搬走了"),
-    "The new Piru app already has your journal. Open it there to keep logging.": (
-        "新的 Piru App 已经有你的日记了。去那里继续记录吧。",
-        "新的 Piru App 已經有你的日記了。去那裡繼續記錄吧。",
-    ),
-    "Open in TestFlight": ("在 TestFlight 中打开", "在 TestFlight 中開啟"),
-    "Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app.": (
-        "旧版 Piru App 里的一切都在这里：你的日记、用药和设置。确认无误后，就可以删除旧 App 了。",
-        "舊版 Piru App 裡的一切都在這裡：你的日記、用藥和設定。確認無誤後，就可以刪除舊 App 了。",
-    ),
     # The check-in schedule section on the session screen, the sociability
     # scale, and the per-class reassurance.
     "Sociability": ("社交欲", "社交慾"),
@@ -9911,10 +9898,6 @@ T = {
         "Piru 无法在此设备上启动同步。请解锁后重试。",
         "Piru 無法在此裝置上啟動同步。請解鎖後再試一次。",
     ),
-    "Piru has moved to a new app. Install it on this device, and your journal, medications, and settings transfer automatically the first time you open it. Nothing here is deleted.": (
-        "Piru 已迁移至新 App。安装到本设备后，首次打开时你的日记、用药和设置会自动迁移过去。这里的数据不会被删除。",
-        "Piru 已移轉至新 App。安裝到本裝置後，首次開啟時你的日記、用藥和設定會自動移轉過去。這裡的資料不會被刪除。",
-    ),
     "Piru is a personal record and a general reference, provided as is and without warranty of any kind. It is not medical advice or a medical device, and is not for diagnosis, treatment, dosing decisions, or emergencies.": (
         "Piru 是个人记录与通用参考工具，按原样提供，不附带任何形式的保证。它不是医疗建议，也不是医疗器械，不用于诊断、治疗、剂量决策或紧急情况。",
         "Piru 是個人紀錄與通用參考工具，依原樣提供，不附帶任何形式的保證。它不是醫療建議，也不是醫療器材，不用於診斷、治療、劑量決策或緊急情況。",
@@ -14191,14 +14174,6 @@ def fill(project_root: Path) -> None:
         "How many substances a session needs before it splits into lanes.",
         "Adds a per-dose grapefruit toggle for substances whose breakdown grapefruit slows (CYP3A4), so the entry records it.",
         "Shows acetaldehyde buildup on alcohol entries. The ALDH2 variant slows its clearance, causing flushing.",
-        # LegacyHandoff notices
-        "Piru has moved",
-        "Piru now lives in a new app. Install it on this device and the first time you open it, your journal, meds and settings come across on their own. Nothing here is deleted.",
-        "Your journal has moved",
-        "The new Piru app already has your journal. Open it there to keep logging.",
-        "Open in TestFlight",
-        "Your journal came with you",
-        "Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app.",
         "This half-life is out of range: projections take 1 minute to 10 years.",
         "This interval is out of range: projections take 1 minute to 1 year.",
         "This schedule takes more than %@ doses to settle, so it can't be projected.",
