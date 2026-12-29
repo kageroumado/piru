@@ -1293,8 +1293,9 @@ struct TimelineStripBuilder {
             values.reserveCapacity(grid.count)
             phases.reserveCapacity(grid.count)
             var sliceMax = 0.0
+            let stack = EffectStack(states: relevant, weights: weights, ends: relevantEnds)
             for sample in grid {
-                let v = Self.effectValue(at: sample.t, states: relevant, weights: weights, ends: relevantEnds)
+                let v = stack.value(at: sample.t)
                 values.append(v)
                 phases.append(Self.drawnPhase(at: sample.t, states: relevant, ends: relevantEnds))
                 sliceMax = max(sliceMax, v)
@@ -1314,7 +1315,7 @@ struct TimelineStripBuilder {
             let points = Self.trimmed(zip(grid, zip(values, phases)).map {
                 TimelineDayLayout.CurvePoint(y: $0.y, v: min($1.0, 1), phase: $1.1)
             })
-            let below = Self.effectValue(at: slice.bottomTime.addingTimeInterval(-60), states: relevant, weights: weights, ends: relevantEnds)
+            let below = stack.value(at: slice.bottomTime.addingTimeInterval(-60))
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points, isUnscaled: isUnscaled,
                 label: relevant[0].displayLabel(),
@@ -1532,18 +1533,41 @@ struct TimelineStripBuilder {
     /// (unknown/level) series take the upper envelope so overlapping unmeasured
     /// doses remain at neutral height.
     nonisolated static func effectValue(at t: Date, states: [ActiveSubstanceState], weights: [Double], ends: [Double]) -> Double {
-        if let curve = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights) {
-            return curve.value(at: t)
+        EffectStack(states: states, weights: weights, ends: ends).value(at: t)
+    }
+
+    /// ``effectValue(at:states:weights:ends:)`` for one stack sampled many
+    /// times: the zero-order course and each dose's fitted curve are resolved
+    /// once, in `init`.
+    nonisolated struct EffectStack {
+        private let display: ZeroOrderDisplayCurve?
+        private let timestamps: [Date]
+        private let curves: [TimelineCurveModel.IntensityCurve]
+        private let weights: [Double]
+        private let ends: [Double]
+        private let shapeOnly: Bool
+
+        init(states: [ActiveSubstanceState], weights: [Double], ends: [Double]) {
+            display = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights)
+            let count = display == nil ? min(states.count, weights.count, ends.count) : 0
+            timestamps = states.prefix(count).map(\.doseTimestamp)
+            curves = states.prefix(count).map(TimelineCurveModel.IntensityCurve.init(for:))
+            self.weights = Array(weights.prefix(count))
+            self.ends = Array(ends.prefix(count))
+            shapeOnly = !states.isEmpty && states.allSatisfy(\.isShapeOnly)
         }
-        let shapeOnly = !states.isEmpty && states.allSatisfy(\.isShapeOnly)
-        var total = 0.0
-        for i in states.indices where i < weights.count && i < ends.count {
-            let minutes = t.timeIntervalSince(states[i].doseTimestamp) / 60
-            guard minutes >= 0, minutes <= ends[i] else { continue }
-            let value = weights[i] * TimelineCurveModel.intensity(at: minutes, for: states[i])
-            total = shapeOnly ? max(total, value) : total + value
+
+        func value(at t: Date) -> Double {
+            if let display { return display.value(at: t) }
+            var total = 0.0
+            for i in curves.indices {
+                let minutes = t.timeIntervalSince(timestamps[i]) / 60
+                guard minutes >= 0, minutes <= ends[i] else { continue }
+                let value = weights[i] * curves[i].value(at: minutes)
+                total = shapeOnly ? max(total, value) : total + value
+            }
+            return total
         }
-        return total
     }
 
     /// The stroke phase at `t`: ``TimelineCurvePhase/phase(at:states:)``, and
@@ -1639,12 +1663,13 @@ struct TimelineStripBuilder {
             let peerWeights = peers.map { weights[$0] }
             let peerEnds = peers.map { ends[$0] }
             var tallest = 0.0
+            let stack = EffectStack(states: peerStates, weights: peerWeights, ends: peerEnds)
             for peer in peerStates {
                 let crest = (peer.comeupEndMinutes + peer.peakEndMinutes) / 2
                 for minutes in [peer.comeupEndMinutes, crest, peer.peakEndMinutes] {
                     let t = peer.doseTimestamp.addingTimeInterval(minutes * 60)
                     guard t >= start, t <= end else { continue }
-                    tallest = max(tallest, effectValue(at: t, states: peerStates, weights: peerWeights, ends: peerEnds))
+                    tallest = max(tallest, stack.value(at: t))
                 }
             }
             return max(1, tallest)

@@ -265,7 +265,7 @@ struct TimelineGraphRenderer {
                 let course = stackedCourse(gi)
                 let (gStart, gEnd) = stackedGroupRange(group, course: course)
                 guard global >= gStart, global <= gEnd else { continue }
-                let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group, course: course) * yNorm * stackedAmplitudeFactor(gi)))
+                let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group, course: course, curves: stackedCurves(gi)) * yNorm * stackedAmplitudeFactor(gi)))
                 guard v > 0.01 else { continue }
                 let leading = leadingDose(of: group, atMinute: global) ?? first
                 raw.append(RawSample(
@@ -945,7 +945,7 @@ struct TimelineGraphRenderer {
                     isActive: elapsed >= 0 && elapsed <= substance.totalMinutes,
                 )
 
-                let fillPath = intensityFillPath(
+                let (fillPath, strokePath) = intensityPaths(
                     for: substance,
                     substanceOffset: substanceOffset,
                     visibleStart: vStart,
@@ -964,17 +964,6 @@ struct TimelineGraphRenderer {
                     context.fill(fillPath, with: .color(color.opacity(fillAlpha)))
                 }
 
-                let strokePath = intensityStrokePath(
-                    for: substance,
-                    substanceOffset: substanceOffset,
-                    visibleStart: vStart,
-                    visibleSpan: vSpan,
-                    graphWidth: graphWidth,
-                    graphHeight: graphHeight,
-                    graphInset: graphInset,
-                    graphTop: graphTop,
-                    scale: scale,
-                )
                 context.stroke(
                     strokePath,
                     with: .color(color.opacity(emph.strokeOpacity)),
@@ -1258,21 +1247,23 @@ struct TimelineGraphRenderer {
             if stackRedoses {
                 let groups = TimelineCurveModel.stackedGroups(of: lane.doses)
                 let courses = groups.map(TimelineCurveModel.zeroOrderCourse(for:))
+                let curves = groups.map { $0.map(TimelineCurveModel.IntensityCurve.init(for:)) }
                 // Per-lane peak across the summed envelopes so this substance's
                 // tallest moment fills the lane, independent of the others.
                 var peak = 1e-6
-                for (group, course) in zip(groups, courses) {
+                for index in groups.indices {
+                    let (group, course) = (groups[index], courses[index])
                     let (gs, ge) = stackedGroupRange(group, course: course)
                     guard ge > gs else { continue }
                     let steps = 40
                     for j in 0 ... steps {
                         let t = gs + Double(j) / Double(steps) * (ge - gs)
-                        peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group, course: course))
+                        peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group, course: course, curves: curves[index]))
                     }
                 }
                 let norm = 1.0 / peak
-                for (group, course) in zip(groups, courses) {
-                    drawStackedLaneGroup(group, course: course, context: context, color: color, norm: norm, baseline: baseline, amplitude: amplitude, visibleStart: visibleStart, visibleSpan: visibleSpan, graphWidth: graphWidth, graphInset: graphInset)
+                for index in groups.indices {
+                    drawStackedLaneGroup(groups[index], course: courses[index], curves: curves[index], context: context, color: color, norm: norm, baseline: baseline, amplitude: amplitude, visibleStart: visibleStart, visibleSpan: visibleSpan, graphWidth: graphWidth, graphInset: graphInset)
                 }
             } else {
                 // Per-lane peak so this substance's tallest moment fills the lane,
@@ -1281,10 +1272,11 @@ struct TimelineGraphRenderer {
                 for dose in lane.doses {
                     let hs = heightScale(for: dose)
                     let end = TimelineCurveModel.curveExtent(for: dose)
+                    let curve = TimelineCurveModel.IntensityCurve(for: dose)
                     let steps = 40
                     for j in 0 ... steps {
                         let t = Double(j) / Double(steps) * end
-                        peak = max(peak, TimelineCurveModel.intensity(at: t, for: dose) * hs)
+                        peak = max(peak, curve.value(at: t) * hs)
                     }
                 }
                 let norm = 1.0 / peak
@@ -1292,7 +1284,7 @@ struct TimelineGraphRenderer {
                 for dose in lane.doses {
                     let offset = dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
                     let scale = heightScale(for: dose) * norm
-                    let fill = intensityFillPath(
+                    let (fill, stroke) = intensityPaths(
                         for: dose,
                         substanceOffset: offset,
                         visibleStart: visibleStart,
@@ -1304,17 +1296,6 @@ struct TimelineGraphRenderer {
                         scale: scale,
                     )
                     context.fill(fill, with: .color(color.opacity(dose.isShapeOnly ? 0.10 : 0.16)))
-                    let stroke = intensityStrokePath(
-                        for: dose,
-                        substanceOffset: offset,
-                        visibleStart: visibleStart,
-                        visibleSpan: visibleSpan,
-                        graphWidth: graphWidth,
-                        graphHeight: amplitude,
-                        graphInset: graphInset,
-                        graphTop: laneGraphTop,
-                        scale: scale,
-                    )
                     context.stroke(
                         stroke,
                         with: .color(color.opacity(0.9)),
@@ -1416,6 +1397,7 @@ struct TimelineGraphRenderer {
     private func drawStackedLaneGroup(
         _ group: [ActiveSubstanceState],
         course: PKModel.ZeroOrderCourse?,
+        curves: [TimelineCurveModel.IntensityCurve],
         context: GraphicsContext,
         color: Color,
         norm: Double,
@@ -1435,7 +1417,7 @@ struct TimelineGraphRenderer {
         vs.reserveCapacity(steps + 1)
         for i in 0 ... steps {
             let t = gStart + Double(i) / Double(steps) * gSpan
-            vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course) * norm)
+            vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course, curves: curves) * norm)
         }
 
         var pts: [CGPoint] = []
@@ -1554,7 +1536,8 @@ struct TimelineGraphRenderer {
 
     // MARK: - Path Builders
 
-    private func intensityStrokePath(
+    /// A dose's curve sampled once, as the area under it and its outline.
+    private func intensityPaths(
         for substance: ActiveSubstanceState,
         substanceOffset: Double,
         visibleStart: Double,
@@ -1564,55 +1547,31 @@ struct TimelineGraphRenderer {
         graphInset: CGFloat,
         graphTop: CGFloat,
         scale: Double = 1.0,
-    ) -> Path {
-        Path { path in
-            let steps = compact ? 48 : 140
-            let drawEnd = TimelineCurveModel.curveExtent(for: substance)
-            var pts: [CGPoint] = []
-            pts.reserveCapacity(steps + 1)
-            for i in 0 ... steps {
-                let t = Double(i) / Double(steps) * drawEnd
-                let x = graphInset + CGFloat((substanceOffset + t - visibleStart) / visibleSpan) * graphWidth
-                let y = graphTop + graphHeight - CGFloat(TimelineCurveModel.intensity(at: t, for: substance) * scale) * graphHeight * 0.93
-                pts.append(CGPoint(x: x, y: y))
-            }
-            addSmoothCurve(pts, to: &path, startNew: true)
+    ) -> (fill: Path, stroke: Path) {
+        let steps = compact ? 48 : 140
+        let baseline = graphTop + graphHeight
+        let drawEnd = TimelineCurveModel.curveExtent(for: substance)
+        let curve = TimelineCurveModel.IntensityCurve(for: substance)
+        var pts: [CGPoint] = []
+        pts.reserveCapacity(steps + 1)
+        for i in 0 ... steps {
+            let t = Double(i) / Double(steps) * drawEnd
+            let x = graphInset + CGFloat((substanceOffset + t - visibleStart) / visibleSpan) * graphWidth
+            let y = graphTop + graphHeight - CGFloat(curve.value(at: t) * scale) * graphHeight * 0.93
+            pts.append(CGPoint(x: x, y: y))
         }
-    }
-
-    private func intensityFillPath(
-        for substance: ActiveSubstanceState,
-        substanceOffset: Double,
-        visibleStart: Double,
-        visibleSpan: Double,
-        graphWidth: CGFloat,
-        graphHeight: CGFloat,
-        graphInset: CGFloat,
-        graphTop: CGFloat,
-        scale: Double = 1.0,
-    ) -> Path {
-        Path { path in
-            let steps = compact ? 48 : 140
-            let baseline = graphTop + graphHeight
-            let drawEnd = TimelineCurveModel.curveExtent(for: substance)
-
+        let fill = Path { path in
             let startX = graphInset + CGFloat((substanceOffset - visibleStart) / visibleSpan) * graphWidth
             path.move(to: CGPoint(x: startX, y: baseline))
-
-            var pts: [CGPoint] = []
-            pts.reserveCapacity(steps + 1)
-            for i in 0 ... steps {
-                let t = Double(i) / Double(steps) * drawEnd
-                let x = graphInset + CGFloat((substanceOffset + t - visibleStart) / visibleSpan) * graphWidth
-                let y = graphTop + graphHeight - CGFloat(TimelineCurveModel.intensity(at: t, for: substance) * scale) * graphHeight * 0.93
-                pts.append(CGPoint(x: x, y: y))
-            }
             addSmoothCurve(pts, to: &path, startNew: false)
-
             let endX = graphInset + CGFloat((substanceOffset + drawEnd - visibleStart) / visibleSpan) * graphWidth
             path.addLine(to: CGPoint(x: endX, y: baseline))
             path.closeSubpath()
         }
+        let stroke = Path { path in
+            addSmoothCurve(pts, to: &path, startNew: true)
+        }
+        return (fill, stroke)
     }
 
     /// Append a smooth curve through `pts` using a **monotone** cubic Hermite
@@ -1684,11 +1643,11 @@ struct TimelineGraphRenderer {
     }
 
     /// A group's combined intensity at `global` minutes after `earliestDose`
-    /// (``TimelineCurveModel/stackedIntensity(atGlobalMinutes:group:course:earliestDose:)``).
-    /// `course` is its zero-order clearance course, resolved once per group:
-    /// ``stackedCourse(_:)`` for a derived group, else by the caller per draw.
-    private func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?) -> Double {
-        TimelineCurveModel.stackedIntensity(atGlobalMinutes: global, group: group, course: course, earliestDose: derived.earliestDose)
+    /// (``TimelineCurveModel/stackedIntensity(atGlobalMinutes:group:course:curves:earliestDose:)``).
+    /// `course` and `curves` are resolved once per group: ``stackedCourse(_:)``
+    /// and ``stackedCurves(_:)`` for a derived group, else by the caller per draw.
+    private func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?, curves: [TimelineCurveModel.IntensityCurve]?) -> Double {
+        TimelineCurveModel.stackedIntensity(atGlobalMinutes: global, group: group, course: course, curves: curves, earliestDose: derived.earliestDose)
     }
 
     private func stackedGroupRange(_ group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?) -> (start: Double, end: Double) {
@@ -1698,6 +1657,11 @@ struct TimelineGraphRenderer {
     /// Stacked group `index`'s zero-order clearance course, from the derived model.
     private func stackedCourse(_ index: Int) -> PKModel.ZeroOrderCourse? {
         derived.stackedCourses.indices.contains(index) ? derived.stackedCourses[index] : nil
+    }
+
+    /// Stacked group `index`'s fitted dose curves, from the derived model.
+    private func stackedCurves(_ index: Int) -> [TimelineCurveModel.IntensityCurve]? {
+        derived.stackedCurves.indices.contains(index) ? derived.stackedCurves[index] : nil
     }
 
     /// What ``drawStackedCurves(context:visibleStart:visibleSpan:graphWidth:graphHeight:graphInset:graphTop:)``
@@ -1726,6 +1690,7 @@ struct TimelineGraphRenderer {
             guard let first = group.first else { continue }
             let color = first.tint.color
             let course = stackedCourse(index)
+            let doseCurves = stackedCurves(index)
             let (gStart, gEnd) = stackedGroupRange(group, course: course)
             let gSpan = gEnd - gStart
             guard gSpan > 0 else { continue }
@@ -1741,7 +1706,7 @@ struct TimelineGraphRenderer {
             vs.reserveCapacity(steps + 1)
             for i in 0 ... steps {
                 let t = gStart + Double(i) / Double(steps) * gSpan
-                vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course) * yNorm)
+                vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course, curves: doseCurves) * yNorm)
             }
             // Compress this group's amplitude (its peak) the same way the
             // non-stacked path does, scaling the whole sampled envelope by a
