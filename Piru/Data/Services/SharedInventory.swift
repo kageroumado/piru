@@ -173,8 +173,15 @@ final class SharedInventory {
     }
 
     private static func canonicalPath(_ url: URL) -> String {
-        url.resolvingSymlinksInPath().standardizedFileURL.path
+        if let path = canonicalPaths[url] { return path }
+        let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+        canonicalPaths[url] = path
+        return path
     }
+
+    /// Each store URL's resolved path, by the URL: resolving reads the file system, and every
+    /// recompute asks for every item's store. A store's folder never moves while the app runs.
+    private static var canonicalPaths: [URL: String] = [:]
 
     // MARK: - Writing
 
