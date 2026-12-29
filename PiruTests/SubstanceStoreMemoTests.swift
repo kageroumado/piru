@@ -32,4 +32,37 @@ struct SubstanceStoreMemoTests {
         Defaults[.substanceNamesInEnglish] = false
         #expect(store.dataSignature == generics)
     }
+
+    @Test
+    func `A held flag answers as the per-substance read does`() {
+        let store = SubstanceStore.shared
+        let flags = [
+            PharmacologyParameters.Flag.prodrug,
+            PharmacologyParameters.Flag.missoldAsMDMA,
+            PharmacologyParameters.Flag.suppressesSerotoninSynthesis,
+        ]
+        var flagged = 0
+        for flag in flags {
+            for name in store.allNames {
+                guard let id = store.substanceID(forNameOrAlias: name) else { continue }
+                let read = SubstanceReadModel.hasFlag(flag, substanceID: id, db: store.substancesDB)
+                #expect(store.hasFlag(flag, forSubstanceName: name) == read, "\(flag) on \(name)")
+                if read { flagged += 1 }
+            }
+        }
+        #expect(flagged > 0)
+    }
+
+    @Test
+    func `A held dose.wiki slug and representative list match a second read`() {
+        let store = SubstanceStore.shared
+        for name in store.allNames.prefix(300) {
+            let first = store.dosewikiSlug(forNameOrAlias: name)
+            #expect(store.dosewikiSlug(forNameOrAlias: name) == first)
+            #expect(first?.isEmpty != true)
+        }
+        let representatives = store.classRepresentativeNames()
+        #expect(!representatives.isEmpty)
+        #expect(store.classRepresentativeNames() == representatives)
+    }
 }

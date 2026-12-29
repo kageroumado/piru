@@ -1,9 +1,19 @@
 import Foundation
 
 /// Values ``SubstanceStore`` reads from the bundled database, or derives from it, that hold still
-/// until one of their inputs changes. A value that reads a setting keeps the setting's value beside
-/// it and is rebuilt when that differs.
+/// until one of their inputs changes. The bundled file is read-only for the life of the process, so a
+/// fact of the file alone is read once and never dropped. A value that reads a setting keeps the
+/// setting's value beside it and is rebuilt when that differs.
 final class SubstanceStoreMemo {
+    /// `substance_flags` flag → the substance ids carrying it. A fact of the file.
+    var flaggedIDs: [String: Set<Int64>] = [:]
+
+    /// The canonical names of the `class_representatives` rows. A fact of the file.
+    var classRepresentativeNames: [String]?
+
+    /// Substance id → its dose.wiki slug, `.some(nil)` for a substance with none. A fact of the file.
+    var dosewikiSlugs: [Int64: String?] = [:]
+
     /// The last ``SubstanceStore/dataSignature`` and every setting it was built from.
     var dataSignature: (inputs: DataSignatureInputs, value: String)?
 

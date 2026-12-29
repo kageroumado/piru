@@ -1283,10 +1283,17 @@ final class SubstanceStore {
     /// caller that needs only the slug skips the ~21-query full resolve.
     func dosewikiSlug(forNameOrAlias name: String) -> String? {
         guard let id = substanceID(forNameOrAlias: name) else { return nil }
-        let slug = try? substancesDB.read { db in
-            try String.fetchOne(db, sql: "SELECT dosewiki_slug FROM substances WHERE id = ?", arguments: [id])
+        if let held = memo.dosewikiSlugs[id] { return held }
+        let read: String?
+        do {
+            read = try substancesDB.read { db in
+                try String.fetchOne(db, sql: "SELECT dosewiki_slug FROM substances WHERE id = ?", arguments: [id])
+            }
+        } catch {
+            return nil
         }
-        guard let slug, !slug.isEmpty else { return nil }
+        let slug = read.flatMap { $0.isEmpty ? nil : $0 }
+        memo.dosewikiSlugs[id] = .some(slug)
         return slug
     }
 
@@ -1544,13 +1551,12 @@ final class SubstanceStore {
     /// ``Substance`` alongside `tags` — nothing renders one.
     func hasFlag(_ flag: String, forSubstanceName name: String) -> Bool {
         guard let id = substanceID(forNameOrAlias: name) else { return false }
-        return SubstanceReadModel.hasFlag(flag, substanceID: id, db: substancesDB)
-    }
-
-    /// The lowercased canonical names carrying one `substance_flags` flag — the whole-table read for a
-    /// gate that asks "which substances are in this set" rather than "does this one qualify".
-    func namesWithFlag(_ flag: String) -> Set<String> {
-        SubstanceReadModel.flaggedNames(flag, db: substancesDB)
+        if let held = memo.flaggedIDs[flag] { return held.contains(id) }
+        guard let ids = SubstanceReadModel.flaggedIDs(flag, db: substancesDB) else {
+            return SubstanceReadModel.hasFlag(flag, substanceID: id, db: substancesDB)
+        }
+        memo.flaggedIDs[flag] = ids
+        return ids.contains(id)
     }
 
     /// Every opioid carrying an MME row, in curated converter order (morphine, the reference
@@ -1777,14 +1783,17 @@ final class SubstanceStore {
     /// their pharmacology must be resolved alongside the logged substances so the missing-PK fallback
     /// has each representative's PK template in hand.
     func classRepresentativeNames() -> [String] {
+        if let held = memo.classRepresentativeNames { return held }
         let ids = Set(classRepresentativeClasses().keys)
         guard !ids.isEmpty else { return [] }
-        return (try? substancesDB.read { db in
+        guard let names = try? substancesDB.read({ db in
             try String.fetchAll(
                 db,
                 sql: "SELECT canonical_name FROM substances WHERE id IN (\(ids.map(String.init).joined(separator: ",")))",
             )
-        }) ?? []
+        }) else { return [] }
+        memo.classRepresentativeNames = names
+        return names
     }
 
     /// Categories that have at least one browsable substance after resolution.
