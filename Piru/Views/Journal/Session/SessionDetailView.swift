@@ -27,8 +27,8 @@ struct SessionDetailView: View {
         session.startDate
     }
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     @State private var showRename = false
     @State private var titleDraft = ""
@@ -39,12 +39,10 @@ struct SessionDetailView: View {
     /// Persisted so a user who prefers the enlarged graph keeps it across every
     /// session and app launch. Mirrored by the "Expand Session Graph" toggle in
     /// Journal settings.
-    @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
-    private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
+    @AppStorage(.sessionGraphEnlarged) private var timelineEnlarged
     /// Session menu ▸ Show Everyone on Graph: the other people in a shared
     /// session draw on this graph beside the owner, each under their name.
-    @AppStorage(SessionGraphDefaults.everyoneKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
-    private var graphShowsEveryone = SessionGraphDefaults.everyoneDefault
+    @AppStorage(.sessionGraphEveryone) private var graphShowsEveryone
     /// The people switched off on the graph while it shows everyone.
     @State private var hiddenLanes: Set<SharedTimelineMix.Lane> = []
     /// Presents the consolidated "Share Session" sheet (image / PDF / Markdown).
@@ -58,11 +56,10 @@ struct SessionDetailView: View {
     /// Opt-in: overlay Apple Health heart rate / blood pressure on the session.
     /// Stored in the app-group suite so it's consistent app-wide. Drives the vitals
     /// task and the discovery-banner gate.
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
     /// One-time discovery: whether the vitals overlay has already been offered
     /// (turned on or dismissed). Gates the discovery banner.
-    @AppStorage("didOfferSessionVitals") private var didOfferSessionVitals = false
+    @AppStorage(.didOfferSessionVitals) private var didOfferSessionVitals
 
     private var colorSignature: Int {
         var hasher = Hasher()

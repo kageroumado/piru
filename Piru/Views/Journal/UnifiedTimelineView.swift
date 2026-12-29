@@ -46,16 +46,16 @@ struct UnifiedTimelineView: View {
     @State private var viewportHeight = TimelineViewportHeight()
     @State private var compoundExpansion = TimelineCompoundExpansion()
     @GestureState private var pinchScale: CGFloat = 1
-    @AppStorage("timelineZoom", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var zoom = 1.0
-    @AppStorage("timelineCompression", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var compressGaps = true
-    @AppStorage("timelinePKCurves", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var pkCurves = false
-    @AppStorage("timelineCurveScale", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var curveScale = TimelineCurveScale.doseStrength
-    @AppStorage("timelineShowsAxis", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var showsAxis = true
-    @AppStorage("timelineBubbleStyle", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var bubbleStyle = TimelineBubbleStyle.full
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore) private var showsVitals = false
-    @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.timelineZoom) private var zoom
+    @AppStorage(.timelineCompression) private var compressGaps
+    @AppStorage(.timelinePKCurves) private var pkCurves
+    @AppStorage(.timelineCurveScale) private var curveScale
+    @AppStorage(.timelineShowsAxis) private var showsAxis
+    @AppStorage(.timelineBubbleStyle) private var bubbleStyle
+    @AppStorage(.showSessionVitals) private var showsVitals
+    @AppStorage(.journalHidesSupplements) private var hidesSupplements
+    @AppStorage(.journalHidesMeds) private var hidesMeds
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     var body: some View {
         ScrollViewReader { proxy in

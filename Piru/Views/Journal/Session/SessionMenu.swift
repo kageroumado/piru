@@ -27,11 +27,9 @@ struct SessionMenu: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.sessionEditingService) private var editing
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
-    private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(SessionGraphDefaults.everyoneKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
-    private var graphShowsEveryone = SessionGraphDefaults.everyoneDefault
+    @AppStorage(.sessionGraphEnlarged) private var timelineEnlarged
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionGraphEveryone) private var graphShowsEveryone
 
     var body: some View {
         // In a linked profile the sharer's session is read only (``JournalEditor``), and the Live

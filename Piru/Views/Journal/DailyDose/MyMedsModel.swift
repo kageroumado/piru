@@ -230,7 +230,7 @@ final class MyMedsInfoModel {
     private(set) var restock: MyMedsInfoLine?
     private var dismissedDayKeys: Set<String> = []
 
-    private let defaults = UserDefaults(suiteName: AppIdentity.appGroup)
+    private let defaults = DefaultsKey<[String]>.myMedsMissedNoticeDismissedDays.store
 
     /// The (dose-log revision, schedule) the projections were built from. The
     /// card's `.task(id:)` also fires on re-appearance with the id unchanged,
@@ -270,9 +270,7 @@ final class MyMedsInfoModel {
             projections.append(MyMedsInfo.SupplyProjection(name: name, daysLeft: runOut.daysLeft, itemID: stock.id))
         }
         restock = MyMedsInfo.restock(from: projections)
-        if let defaults {
-            dismissedDayKeys = Set(defaults.stringArray(forKey: MissedNoticeDismissals.defaultsKey) ?? [])
-        }
+        dismissedDayKeys = Set(defaults[.myMedsMissedNoticeDismissedDays])
     }
 
     func isDismissed(_ dayKey: String) -> Bool {
@@ -281,9 +279,7 @@ final class MyMedsInfoModel {
 
     func dismiss(_ dayKey: String) {
         dismissedDayKeys.insert(dayKey)
-        if let defaults {
-            MissedNoticeDismissals.dismiss(dayKey, in: defaults)
-        }
+        MissedNoticeDismissals.dismiss(dayKey, in: defaults)
     }
 }
 

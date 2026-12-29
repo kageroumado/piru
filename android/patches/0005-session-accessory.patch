@@ -5,7 +5,7 @@ index c284821b..434c1e92 100644
 --- a/Piru/Views/ContentView.swift
 +++ b/Piru/Views/ContentView.swift
 @@ -143,7 +143,7 @@ private struct OnboardingGateModifier: ViewModifier {
-     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+     @AppStorage(.hasCompletedOnboarding) private var hasCompletedOnboarding
  
      func body(content: Content) -> some View {
 -        #if os(iOS)

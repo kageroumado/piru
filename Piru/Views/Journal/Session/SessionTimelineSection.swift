@@ -28,9 +28,9 @@ struct SessionTimelineSection: View {
     var drawsOthers = false
     var hiddenLanes: Binding<Set<SharedTimelineMix.Lane>> = .constant([])
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.stackedLanesEnabled) private var laneModeEnabled
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
 
     var body: some View {
         Section {

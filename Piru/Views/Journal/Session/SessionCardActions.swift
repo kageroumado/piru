@@ -91,7 +91,7 @@ private struct SessionCardActionsModifier: ViewModifier {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.profileDirectory) private var directory
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     private var renameIsPresented: Binding<Bool> {
         Binding(

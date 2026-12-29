@@ -30,24 +30,24 @@ struct EntryListView: View {
     /// searching the Library instead when a query finds no journal entries.
     var onSwitchToLibrary: (() -> Void)?
 
-    @AppStorage("journalGrouping", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var chosenGrouping: JournalGrouping = .timeline
+    @AppStorage(.journalGrouping) private var chosenGrouping: JournalGrouping
 
     /// The grouping on screen. Search always lists entries by day: a search asks
     /// when something was taken, and the answer is a row with a date on it.
     private var grouping: JournalGrouping {
         isSearchSurface ? .byDay : chosenGrouping
     }
-    @AppStorage("journalGroupKey", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var groupKey: JournalGroupKey = .substance
+    @AppStorage(.journalGroupKey) private var groupKey: JournalGroupKey
 
     /// Settings ▸ Journal's Day Starts At hour (`Calendar.journalDay`). Observed
     /// on the view itself, never through `TimelinePreferences`: on Android a
     /// wrapper nested in a DynamicProperty is read but not observed, so a change
     /// made in Settings would not re-group the Journal until relaunch.
-    @AppStorage(Calendar.dayBoundaryHourKey, store: UserDefaults(suiteName: AppIdentity.appGroup)) private var dayBoundaryHour = 4
+    @AppStorage(.dayBoundaryHour) private var dayBoundaryHour
     /// Settings ▸ Journal ▸ Hidden Classes. On the view for the same reason.
-    @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.journalHidesSupplements) private var hidesSupplements
+    @AppStorage(.journalHidesMeds) private var hidesMeds
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     /// The classes kept out of the list. Search still finds them: a search
     /// asks when something was taken, hidden or not.
@@ -68,9 +68,7 @@ struct EntryListView: View {
     /// Runs once per process, ahead of the first `@AppStorage` read above — a
     /// raw value the enum no longer has would otherwise silently read as Days.
     private static let persistedGroupingMigrated: Void = {
-        if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
-            JournalGroupingMigration.migrate(in: defaults)
-        }
+        _ = JournalGroupingMigration.migrate(in: DefaultsKey<JournalGrouping>.journalGrouping.store)
     }()
 
     init(searchText: Binding<String>, isSearchSurface: Bool = false, onSwitchToLibrary: (() -> Void)? = nil) {
@@ -646,7 +644,7 @@ struct EntryListView: View {
                 .environment(\.defaultMinListRowHeight, 0)
             #endif
             #if canImport(UIKit)
-                .listSectionSpacing(.custom(2))
+            .listSectionSpacing(.custom(2))
             #endif
         } else {
             ScrollView {

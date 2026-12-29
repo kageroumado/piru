@@ -27,8 +27,7 @@ struct SessionNoteEditor: View {
     @State private var form = CheckInForm.unresolved
     @State private var formAccessibilityEpoch = 0
     @FocusState private var textFocused: Bool
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     init(session: Session, note: SessionNote? = nil, kind: SessionNote.Kind = .observation, vitals: SessionVitals? = nil) {
         self.session = session

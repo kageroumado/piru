@@ -14,7 +14,7 @@ struct ContentView: View {
     /// `LocalizedSubstanceName`), so flipping the preference rebuilds the tab
     /// tree to redraw them. Navigation state lives in `AppNavigator` and the
     /// sheet stack is presented above this view, so nothing the user was on is lost.
-    @AppStorage(LocalizedSubstanceName.englishNamesKey) private var englishSubstanceNames = false
+    @AppStorage(.substanceNamesInEnglish) private var englishSubstanceNames
     /// Settings ▸ Language rebuilds the tab tree the same way, so every string
     /// computed in a body is read again in the new language; the locale reaches
     /// the sheets above it through the environment.
@@ -403,7 +403,7 @@ private struct RootSheetAccessibilityModifier: ViewModifier {
 /// Presents onboarding until the user completes it. Owns the `@AppStorage` flag
 /// so its toggling never re-runs the root body.
 private struct OnboardingGateModifier: ViewModifier {
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage(.hasCompletedOnboarding) private var hasCompletedOnboarding
 
     func body(content: Content) -> some View {
         #if os(iOS)
@@ -1092,7 +1092,7 @@ private struct LogTipAnchor: ViewModifier {
 /// timeline, the substance names, and elapsed/remaining times. Collapses to just
 /// the names when the tab bar minimizes (`.inline`).
 struct SessionAccessoryInfo: View {
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     let states: [ActiveSubstanceState]
     let currentTime: Date

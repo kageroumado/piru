@@ -4,7 +4,7 @@ import SwiftUI
 /// opening their journal on a tap. It goes once that journal is opened or the notice is dismissed,
 /// and the next person waiting, if any, takes its place.
 struct ShareArrivedBanner: View {
-    @AppStorage(SyncArrivedShares.key) private var stored = ""
+    @AppStorage(.syncArrivedShares) private var stored
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
 
