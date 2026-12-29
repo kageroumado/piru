@@ -958,10 +958,12 @@ final class JournalModel {
                 // dose is stored as Amphetamine with isomer D, and a UK
                 // Paracetamol dose as Acetaminophen.
                 let name = SubstanceNameQuery(query)
+                let canonical = LocalizedSubstanceName.canonicalName(matching: query)
+                let productKey = EffectSubstanceCatalog.profileKey(query)
                 result = result.filter {
-                    name.matches($0.substance) ||
+                    $0.substance == canonical || name.matches($0.substance) ||
                         (derived[$0.persistentModelID].map { name.matches($0.title) } ?? false) ||
-                        ($0.productName.map(name.matches) ?? false) ||
+                        ($0.productName.map { name.matches($0) || EffectSubstanceCatalog.profileKey($0) == productKey } ?? false) ||
                         ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
                         $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
                 }

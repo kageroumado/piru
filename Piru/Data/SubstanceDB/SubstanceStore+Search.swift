@@ -54,9 +54,7 @@ struct SubstanceMatch: Identifiable {
     /// ("Concerta"), in the catalog's spelling — what opening this hit's detail
     /// page preselects. `nil` for any other alias (a synonym, a language name).
     var matchedBrand: String? {
-        guard let matchedAlias, let uid = substance.substanceUID else { return nil }
-        return SubstanceLibrary.allBrandProducts(forUID: uid)
-            .first { $0.name.caseInsensitiveCompare(matchedAlias) == .orderedSame }?.name
+        SubstanceLibrary.catalogBrand(matchedAlias, substanceUID: substance.substanceUID)?.name
     }
 }
 

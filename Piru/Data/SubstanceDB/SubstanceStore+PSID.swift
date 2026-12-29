@@ -27,7 +27,7 @@ extension SubstanceStore {
     /// the pipeline's simple key, which deliberately keeps "Ritalin LA" distinct
     /// from "Ritalin"). Display/entry only — see ``ProductStrengths``.
     func productStrengths(forProduct name: String) -> ProductStrengths? {
-        productStrengthIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+        productStrengthIndex[EffectSubstanceCatalog.localProductKey(name)]
     }
 
     /// Cited route-specific time-to-peak (`pk_routes.tmax_min`) in minutes,
@@ -66,14 +66,14 @@ extension SubstanceStore {
     /// XR, even though all are "XR"). Lets an ER brand draw a real curve instead of
     /// the parent's IR curve — see `product_durations`.
     func productDuration(forProduct name: String) -> DurationProfile? {
-        productDurationIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+        productDurationIndex[EffectSubstanceCatalog.profileKey(name)]
     }
 
     /// How a named product releases its dose ("Concerta" → a 22% overcoat plus a 78%
     /// osmotic core), or `nil` when no release profile is authored for it. Keyed like
     /// ``productDuration(forProduct:)`` — see `product_release`.
     func productRelease(forProduct name: String) -> ProductRelease? {
-        productReleaseIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+        productReleaseIndex[EffectSubstanceCatalog.profileKey(name)]
     }
 
     /// The measured time course of effect for a named product ("Concerta" → rising to
@@ -81,7 +81,7 @@ extension SubstanceStore {
     /// study's course is authored for it. Keyed like ``productDuration(forProduct:)``
     /// — see `product_effect_course`.
     func productEffectCourse(forProduct name: String) -> [EffectCourse.Point]? {
-        productEffectCourseIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+        productEffectCourseIndex[EffectSubstanceCatalog.profileKey(name)]
     }
 
     /// Every authored effect course (`product_effect_course`), its points in order,

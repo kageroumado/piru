@@ -254,6 +254,14 @@ enum SubstanceLibrary {
         SubstanceStore.shared.brandProducts(forUID: uid, isomer: isomer)
     }
 
+    /// Accept only products belonging to this substance, including products with
+    /// package strengths and no authored timeline.
+    static func catalogBrand(_ brand: String?, substanceUID: String?) -> SubstanceStore.BrandProduct? {
+        guard let brand, let substanceUID else { return nil }
+        return allBrandProducts(forUID: substanceUID)
+            .first { $0.name.caseInsensitiveCompare(brand) == .orderedSame }
+    }
+
     /// Every branded product across all isomers of a PSID FAMILY `uid`.
     /// See ``SubstanceStore/allBrandProducts(forUID:)``.
     static func allBrandProducts(forUID uid: String) -> [SubstanceStore.BrandProduct] {

@@ -28,6 +28,27 @@ struct PSIDBackfillMigrationTests {
     private let unresolvable = "ZZTestSubstanceNotInLibrary"
 
     @Test
+    func `Backfill retains explicit choices and resolves only products in the same family`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        let label = DoseEntry(substance: "コンサータ", amount: 18)
+        let split = DoseEntry(substance: "Methylphenidate", amount: 10, productName: "메디키넷")
+        let manual = DoseEntry(substance: "Methylphenidate", amount: 18, releaseForm: "IR", productName: "콘서타")
+        let mismatch = DoseEntry(substance: "Caffeine", amount: 80, productName: "콘서타")
+        for entry in [label, split, manual, mismatch] { context.insert(entry) }
+        try context.save()
+        PSIDBackfillMigration.run(context: context, defaults: makeDefaults(), snapshotsStore: false)
+        #expect(label.productName == "コンサータ")
+        #expect(label.releaseForm == "XR")
+        #expect(label.productRelease != nil)
+        #expect(split.releaseForm == "XR")
+        #expect(!split.hasModeledRelease)
+        #expect(manual.releaseForm == "IR")
+        #expect(manual.productRelease == nil)
+        #expect(mismatch.releaseForm == nil)
+    }
+
+    @Test
     func `Form-bearing and bare names resolve to the right FAMILY; unresolvable stays name-only`() throws {
         let context = try makeContext()
         let defaults = makeDefaults()

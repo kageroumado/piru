@@ -96692,6 +96692,17 @@
       "source_slug": "piru-curated"
     },
     {
+      "substance": "Lisdexamfetamine",
+      "alias": "ビバンセカプセル",
+      "country_codes": "JP",
+      "locale": "ja",
+      "rx_otc_status": "controlled_rx",
+      "release_form": null,
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
       "substance": "Lisinopril",
       "alias": "Acemin",
       "country_codes": "AT",
@@ -106729,8 +106740,74 @@
       "country_codes": "JP",
       "locale": "ja",
       "rx_otc_status": "controlled_rx",
-      "release_form": null,
+      "release_form": "XR",
       "brand_rank": 0,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "コンサータ錠",
+      "country_codes": "JP",
+      "locale": "ja",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "콘서타",
+      "country_codes": "KR",
+      "locale": "ko",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "콘서타OROS서방정",
+      "country_codes": "KR",
+      "locale": "ko",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "메디키넷",
+      "country_codes": "KR",
+      "locale": "ko",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "메디키넷리타드",
+      "country_codes": "KR",
+      "locale": "ko",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
+      "exact_match_only": 0,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methylphenidate",
+      "alias": "메디키넷리타드캡슐",
+      "country_codes": "KR",
+      "locale": "ko",
+      "rx_otc_status": "controlled_rx",
+      "release_form": "XR",
+      "brand_rank": null,
       "exact_match_only": 0,
       "source_slug": "piru-curated"
     },

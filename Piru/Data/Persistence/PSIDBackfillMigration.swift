@@ -39,14 +39,9 @@ import SwiftData
 /// — the *snapshot* is the one thing worth a flag (repeating it every launch
 /// while stragglers persist would be wasteful); resolution itself needs none.
 ///
-/// **Form facets:** a form-bearing string resolves to its form too,
-/// via ``SubstanceLibrary/isomer(for:)`` / ``SubstanceLibrary/releaseForm(for:)`` —
-/// "Focalin" → `isomer = "D"`, "Concerta" → `releaseForm = "XR"`, "Focalin XR" →
-/// both — titled from the build's composed form title ("Dexmethylphenidate XR") via
-/// ``SubstanceLibrary/formTitle(for:)``. A plain string still resolves to the FAMILY
-/// uid with both facets nil. Release is **identity/label only**: no source carries a
-/// distinct extended-release dose or duration, so recovering it names the form
-/// logged without implying a different ladder or curve.
+/// Preserve explicit form choices. A missing facet comes from an exact product
+/// in the same family, then from the original name. A product can also identify
+/// a distinct release curve, so keep its spelling alongside the family.
 ///
 /// Because the candidate gate is `substanceUID == nil`, a row that already has a uid
 /// keeps its canonical title and gains no facets. A further facet therefore needs its
@@ -107,18 +102,19 @@ enum PSIDBackfillMigration {
             }
 
             entry.substanceUID = uid
-            // Recover the form facets the logged string named — isomer ("Focalin" →
-            // D) and release form ("Concerta" → XR; "Focalin XR" → both) — from the
-            // facet-annotated alias table, so a legacy enantiomer/brand log keeps
-            // its identity + title instead of collapsing to the plain parent.
-            entry.isomer = SubstanceLibrary.isomer(for: entry.substance)
-            entry.releaseForm = SubstanceLibrary.releaseForm(for: entry.substance)
-            // The build composes every form's title ("Dexmethylphenidate XR"), so we
-            // snapshot it rather than re-assembling facets here. Falls back to the
-            // **canonical** name — never the region-resolved display title
-            // (Acetaminophen vs Paracetamol) — because the snapshot must be a
-            // locale-stable anchor; the render layer regionalizes/localizes it.
-            entry.displayNameSnapshot = SubstanceLibrary.formTitle(for: entry.substance) ?? match.name
+            let brand = SubstanceLibrary.catalogBrand(entry.productName ?? entry.substance, substanceUID: uid)
+            if entry.productName == nil { entry.productName = brand?.name }
+            if entry.isomer == nil {
+                entry.isomer = brand?.isomer ?? SubstanceLibrary.isomer(for: entry.substance)
+            }
+            if entry.releaseForm == nil {
+                entry.releaseForm = brand?.releaseForm ?? SubstanceLibrary.releaseForm(for: entry.substance)
+            }
+            if entry.displayNameSnapshot == nil {
+                entry.displayNameSnapshot = SubstanceLibrary.formTitle(
+                    for: entry.substance, isomer: entry.isomer, release: entry.releaseForm,
+                ) ?? match.name
+            }
             resolved += 1
         }
 

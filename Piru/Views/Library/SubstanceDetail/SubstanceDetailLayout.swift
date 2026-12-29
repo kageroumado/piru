@@ -24,7 +24,7 @@ struct SubstanceDetailLayout: View {
     let saltSelection: Binding<String?>
     let isomerSelection: Binding<String?>
     /// The product the page opened on, preselected in Branded formulations.
-    let initialBrand: String?
+    @Binding var selectedProduct: SubstanceStore.BrandProduct?
     let historyEntries: [DoseEntry]
     let inventoryItems: [InventoryItem]
     let selectedSaltForm: String?
@@ -88,7 +88,7 @@ struct SubstanceDetailLayout: View {
                     isomerSelection: isomerSelection,
                     provenance: model.provenance,
                     model: model,
-                    initialBrand: initialBrand,
+                    selectedProduct: $selectedProduct,
                 )
             } else if let nw = model.nervewingData, nw.hasFallbackDoseOrDuration {
                 NervewingFallbackDoseSection(

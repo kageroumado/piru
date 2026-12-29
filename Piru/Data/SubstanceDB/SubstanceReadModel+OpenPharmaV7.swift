@@ -503,25 +503,17 @@ extension SubstanceReadModel {
             let hasStrengthsTable = try db.tableExists("product_strengths")
             let countrySelect = hasCountries ? "a.country_codes AS country_codes" : "NULL AS country_codes"
             let rxSelect = hasRxOTC ? "a.rx_otc_status AS rx_otc_status" : "NULL AS rx_otc_status"
-            let strengthsSelect = hasStrengthsTable
-                ? "(ps.product_normalized IS NOT NULL) AS has_strengths"
-                : "0 AS has_strengths"
-            let strengthsJoin = hasStrengthsTable
-                ? """
-                  LEFT JOIN (SELECT DISTINCT product_normalized FROM product_strengths) ps
-                    ON ps.product_normalized = a.alias_normalized
-                """
-                : ""
+            let durations = try Set(String.fetchAll(db, sql: "SELECT product_normalized FROM product_durations"))
+            let strengths = try hasStrengthsTable
+                ? Set(String.fetchAll(db, sql: "SELECT product_normalized FROM product_strengths"))
+                : []
 
             let rows = try Row.fetchAll(db, sql: """
                 SELECT s.substance_uid AS uid, s.canonical_name AS canonical, a.alias, a.kind,
                        a.isomer AS iso, a.release_form AS rel, a.brand_rank AS rank,
-                       (pd.product_normalized IS NOT NULL) AS has_curve,
-                       \(strengthsSelect), \(countrySelect), \(rxSelect)
+                       \(countrySelect), \(rxSelect)
                   FROM aliases a
                   JOIN substances s ON s.id = a.substance_id
-                  LEFT JOIN product_durations pd ON pd.product_normalized = a.alias_normalized
-                  \(strengthsJoin)
                  WHERE (a.kind = 'brand' OR (a.kind = 'distinct_substance' AND a.isomer IS NOT NULL))
                    AND s.substance_uid IS NOT NULL
             """)
@@ -547,8 +539,8 @@ extension SubstanceReadModel {
                     isomer: iso,
                     releaseForm: (rel?.isEmpty == true) ? nil : rel,
                     brandRank: (row["rank"] as Int64?).map(Int.init),
-                    hasCurve: (row["has_curve"] as Int64? ?? 0) != 0,
-                    hasStrengths: (row["has_strengths"] as Int64? ?? 0) != 0,
+                    hasCurve: durations.contains(EffectSubstanceCatalog.profileKey(alias)),
+                    hasStrengths: strengths.contains(EffectSubstanceCatalog.localProductKey(alias)),
                     countryCodes: parseCountryCodes(row["country_codes"] as String?),
                     rxOTCStatus: (rx?.isEmpty == true) ? nil : rx,
                 ))
