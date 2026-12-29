@@ -31,23 +31,78 @@ enum HormoneLevelsLog {
         }
     }
 
+    /// One IM/SC dose of a hormone family, as the grouping reads it: the log is
+    /// walked once for these, and every analyte then groups the few doses it finds.
+    struct InjectedDose {
+        /// The PSID family of the dose's substance.
+        let uid: String
+        /// The ester the dose names: its `saltForm`, or for a dose logged before
+        /// esters moved there the one its substance string names ("Estradiol Enanthate").
+        let label: String?
+        let quantity: DoseQuantity?
+        let date: Date
+    }
+
+    /// The PSID families of every analyte's modelable esters: the substances whose
+    /// IM/SC doses the curves read.
+    private static var injectableFamilyUIDs: Set<String> {
+        let store = SubstanceStore.shared
+        return Set(Analyte.allCases.flatMap { store.estersForAnalyte($0.key).compactMap(\.parentUID) })
+    }
+
     /// Whether the log holds any injectable hormone dose at all — a cheap gate for
     /// whether to show the Hormone Levels card, without building every curve. True for
     /// any IM/SC dose in an analyte family that ships ester data (even an mL-only dose
     /// still awaiting a vial strength). Requires ``SubstanceStore`` loaded.
     static func hasInjectableHormone(in entries: [DoseEntry]) -> Bool {
         let store = SubstanceStore.shared
-        for analyte in Analyte.allCases {
-            guard store.analytesWithEsterData().contains(analyte.key) else { continue }
-            let familyUIDs = Set(store.estersForAnalyte(analyte.key).compactMap(\.parentUID))
-            guard !familyUIDs.isEmpty else { continue }
-            for entry in entries {
-                guard entry.route == .intramuscular || entry.route == .subcutaneous else { continue }
-                let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance)
-                if let uid, familyUIDs.contains(uid) { return true }
-            }
+        let familyUIDs = injectableFamilyUIDs
+        guard !familyUIDs.isEmpty else { return false }
+        for entry in entries {
+            guard let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance),
+                  familyUIDs.contains(uid) else { continue }
+            let route = entry.route
+            if route == .intramuscular || route == .subcutaneous { return true }
         }
         return false
+    }
+
+    /// Every IM/SC dose of a hormone family in `entries`, in their order.
+    ///
+    /// The family is tested before the route: it is a stored string and a set
+    /// lookup that turn away nearly every dose of a journal, where the route is
+    /// decoded on each read.
+    static func injectedDoses(in entries: [DoseEntry]) -> [InjectedDose] {
+        let store = SubstanceStore.shared
+        let familyUIDs = injectableFamilyUIDs
+        guard !familyUIDs.isEmpty else { return [] }
+        var doses: [InjectedDose] = []
+        for entry in entries {
+            guard let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance),
+                  familyUIDs.contains(uid) else { continue }
+            let route = entry.route
+            guard route == .intramuscular || route == .subcutaneous else { continue }
+            doses.append(InjectedDose(
+                uid: uid,
+                label: entry.saltForm ?? store.saltForm(forNameOrAlias: entry.substance),
+                quantity: entry.quantity,
+                date: entry.timestamp,
+            ))
+        }
+        return doses
+    }
+
+    /// The grouping of each analyte that ships ester data, from one walk of `entries`.
+    /// `volumeConcentrationMgPerML` answers the vial strength set for an analyte.
+    static func groupedByAnalyte(
+        from entries: [DoseEntry],
+        volumeConcentrationMgPerML: (Analyte) -> Double?,
+    ) -> [(analyte: Analyte, grouped: Grouped)] {
+        let withEsterData = SubstanceStore.shared.analytesWithEsterData()
+        let doses = injectedDoses(in: entries)
+        return Analyte.allCases.filter { withEsterData.contains($0.key) }.map { analyte in
+            (analyte, grouped(doses: doses, analyte: analyte, volumeConcentrationMgPerML: volumeConcentrationMgPerML(analyte)))
+        }
     }
 
     /// Bucket the log's qualifying IM/SC doses for `analyte` by their own ester. A dose
@@ -58,48 +113,53 @@ enum HormoneLevelsLog {
         analyte: Analyte,
         volumeConcentrationMgPerML: Double?,
     ) -> Grouped {
+        grouped(doses: injectedDoses(in: entries), analyte: analyte, volumeConcentrationMgPerML: volumeConcentrationMgPerML)
+    }
+
+    /// ``grouped(from:analyte:volumeConcentrationMgPerML:)`` over doses already read
+    /// off the log (``injectedDoses(in:)``).
+    static func grouped(
+        doses: [InjectedDose],
+        analyte: Analyte,
+        volumeConcentrationMgPerML: Double?,
+    ) -> Grouped {
         let store = SubstanceStore.shared
         let modelable = store.estersForAnalyte(analyte.key) // modelable only, ester-id-ordered
         let familyUIDs = Set(modelable.compactMap(\.parentUID))
         var result = Grouped()
         guard !familyUIDs.isEmpty else { return result }
 
-        let defaultEsterID = dominantEsterID(from: entries, analyte: analyte)
+        let defaultEsterID = dominantEsterID(among: doses, esters: modelable)
             ?? modelable.first?.esterID
 
         var buckets: [String: [(date: Date, doseMg: Double)]] = [:]
         var markers: [(ester: EsterPKRecord, date: Date)] = []
 
-        for entry in entries {
-            guard entry.route == .intramuscular || entry.route == .subcutaneous else { continue }
-            let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance)
-            guard let uid, familyUIDs.contains(uid) else { continue }
-
-            // Resolve this dose's ester from its own `saltForm` (a legacy dose names it
-            // in the substance string), falling back to the analyte default.
-            let label = entry.saltForm ?? store.saltForm(forNameOrAlias: entry.substance)
-            let record: EsterPKRecord? = if let label,
-                                            let match = store.esters(forParentUID: uid).first(where: { $0.label == label }) {
+        for dose in doses where familyUIDs.contains(dose.uid) {
+            // Resolve this dose's ester from the one it names, falling back to the
+            // analyte default.
+            let record: EsterPKRecord? = if let label = dose.label,
+                                            let match = store.esters(forParentUID: dose.uid).first(where: { $0.label == label }) {
                 match
             } else {
                 defaultEsterID.flatMap { store.esterPK(forEsterID: $0) }
             }
 
-            let mass = doseMassMg(entry, volumeConcentrationMgPerML: volumeConcentrationMgPerML)
+            let mass = doseMassMg(dose.quantity, volumeConcentrationMgPerML: volumeConcentrationMgPerML)
             if mass.isVolumeUnit { result.volumeLoggedCount += 1 }
             guard let record else { continue }
             if record.isModelable {
                 guard let mg = mass.mg else { continue }
-                buckets[record.esterID, default: []].append((entry.timestamp, mg))
+                buckets[record.esterID, default: []].append((dose.date, mg))
             } else {
-                markers.append((ester: record, date: entry.timestamp))
+                markers.append((ester: record, date: dose.date))
             }
         }
 
         result.esterGroups = buckets
             .sorted { $0.key < $1.key }
-            .compactMap { id, doses in
-                store.esterPK(forEsterID: id).map { (ester: $0, injections: doses.sorted { $0.date < $1.date }) }
+            .compactMap { id, injections in
+                store.esterPK(forEsterID: id).map { (ester: $0, injections: injections.sorted { $0.date < $1.date }) }
             }
         result.catalogOnlyMarkers = markers.sorted { $0.date < $1.date }
         return result
@@ -128,15 +188,16 @@ enum HormoneLevelsLog {
         guard !familyUIDs.isEmpty else { return LogInjections() }
         var log = LogInjections()
         for entry in entries {
-            guard entry.route == .intramuscular || entry.route == .subcutaneous else { continue }
-            let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance)
-            guard let uid, familyUIDs.contains(uid) else { continue }
+            guard let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance),
+                  familyUIDs.contains(uid) else { continue }
+            let route = entry.route
+            guard route == .intramuscular || route == .subcutaneous else { continue }
             // A dose logged by volume × concentration keeps its mass in `amount`;
             // its concentration is the best default for the mL-only doses.
             if entry.volumeML != nil, let concentration = entry.abv, concentration > 0 {
                 log.latestLoggedConcentration = concentration
             }
-            let mass = doseMassMg(entry, volumeConcentrationMgPerML: volumeConcentrationMgPerML)
+            let mass = doseMassMg(entry.quantity, volumeConcentrationMgPerML: volumeConcentrationMgPerML)
             if mass.isVolumeUnit { log.volumeLoggedCount += 1 }
             guard let mg = mass.mg else { continue }
             log.injections.append((entry.timestamp, mg))
@@ -148,11 +209,11 @@ enum HormoneLevelsLog {
     /// was logged in a volume unit. A dose in µg/mg/g converts to mg; a dose
     /// in mL joins at `volumeConcentrationMgPerML` (its `mg` is `nil` until a vial
     /// strength is known, but it is still counted as volume-logged). Anything else
-    /// (a non-mass, non-volume unit) contributes nothing.
+    /// (a non-mass, non-volume unit, or a dose of unknown amount) contributes nothing.
     static func doseMassMg(
-        _ entry: DoseEntry, volumeConcentrationMgPerML: Double?,
+        _ quantity: DoseQuantity?, volumeConcentrationMgPerML: Double?,
     ) -> (mg: Double?, isVolumeUnit: Bool) {
-        switch entry.quantity {
+        switch quantity {
         case let .mass(mass)?:
             let mg = mass.value(in: .milligrams)
             return (mg > 0 ? mg : nil, false)
@@ -169,19 +230,16 @@ enum HormoneLevelsLog {
     /// their qualifying doses' `saltForm` — the log-first default ester. `nil` when
     /// no logged dose names a modelable ester (→ fall back to the first ester).
     static func dominantEsterID(from entries: [DoseEntry], analyte: Analyte) -> String? {
-        let store = SubstanceStore.shared
-        let esters = store.estersForAnalyte(analyte.key) // modelable only
-        let familyUIDs = Set(esters.compactMap(\.parentUID))
-        guard !familyUIDs.isEmpty else { return nil }
+        dominantEsterID(among: injectedDoses(in: entries), esters: SubstanceStore.shared.estersForAnalyte(analyte.key))
+    }
+
+    /// The ester of `esters` that the most `doses` name. A dose of another family
+    /// names none of them.
+    private static func dominantEsterID(among doses: [InjectedDose], esters: [EsterPKRecord]) -> String? {
         var counts: [String: Int] = [:] // esterID → times logged
-        for entry in entries {
-            guard entry.route == .intramuscular || entry.route == .subcutaneous else { continue }
-            let uid = entry.substanceUID ?? store.substanceUID(forNameOrAlias: entry.substance)
-            // A dose logged before esters moved onto `saltForm` names its ester in
-            // the substance string ("Estradiol Enanthate").
-            let label = entry.saltForm ?? store.saltForm(forNameOrAlias: entry.substance)
-            guard let uid, familyUIDs.contains(uid), let label else { continue }
-            guard let esterID = esters.first(where: { $0.label == label && $0.parentUID == uid })?.esterID else { continue }
+        for dose in doses {
+            guard let label = dose.label,
+                  let esterID = esters.first(where: { $0.label == label && $0.parentUID == dose.uid })?.esterID else { continue }
             counts[esterID, default: 0] += 1
         }
         // Most-logged wins; ties break on esterID for a stable default.

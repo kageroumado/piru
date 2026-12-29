@@ -33,6 +33,12 @@ struct NotificationSettingsView: View {
 
                 alertsSection
 
+                #if os(iOS)
+                    if MedAlarmManager.isSupported {
+                        MedAlarmSoundSection()
+                    }
+                #endif
+
                 quietHoursSection
             }
             .listRowBackground(CardBackground())

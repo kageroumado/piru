@@ -116,17 +116,21 @@ private struct SubstanceSearchResultsList: View {
                             SubstanceRowView(
                                 substance: substance,
                                 matchedAlias: match.matchedAlias,
+                                aliasSpelledOut: match.aliasSpelledOut,
                                 isPersonalized: CustomSubstanceStore.shared.isPersonalized(substance.name),
                             )
                         }
                         .swipeActions(edge: .trailing) {
-                            let isFav = favoriteNames.contains(substance.name.lowercased())
-                            Button {
-                                FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
-                            } label: {
-                                Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                            // A linked profile's favorites are the sharer's, which this device never changes.
+                            if FavoriteService.changes(in: modelContext) {
+                                let isFav = favoriteNames.contains(substance.name.lowercased())
+                                Button {
+                                    FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
+                                } label: {
+                                    Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                                }
+                                .tint(.yellow)
                             }
-                            .tint(.yellow)
                         }
                         .listRowBackground(CardBackground())
                     }
@@ -222,11 +226,19 @@ private struct SubstanceSearchResultsList: View {
 /// The Search surface's empty-query content: up to 10 most recently logged
 /// substances, de-duplicated and resolved to their library entries.
 ///
-/// Owns the `DoseEntry` query so dose changes invalidate only this section; keep
-/// it off ``SubstanceLibraryView`` so the whole tab does not re-render on every
-/// dose mutation.
+/// Reads the dose log itself, so a commit re-evaluates this section alone:
+/// read from ``SubstanceLibraryView``, it would re-render the whole tab on
+/// every dose mutation.
 private struct RecentSubstancesSection: View {
-    @Query(sort: \DoseEntry.timestamp, order: .reverse) private var recentEntries: [DoseEntry]
+    @Environment(\.modelContext) private var modelContext
+
+    /// Every dose, newest first, current for the dose log's revision
+    /// (``DoseLogEntries``); reading it subscribes this view to the revision.
+    /// Never an unbounded `@Query` here: that re-fetches and re-sorts the
+    /// whole log on the main actor when Search opens and after every save.
+    private var recentEntries: [DoseEntry] {
+        DoseLogEntries.shared.entries(in: modelContext)
+    }
 
     /// Resolved once per dose-history change instead of per body. The rows
     /// show name and category, so this is the batch-projection ``SubstanceLibrary/lookup(_:)``
@@ -465,13 +477,16 @@ struct SubstanceCategoryListView: View {
                     )
                 }
                 .swipeActions(edge: .trailing) {
-                    let isFav = favoriteNames.contains(substance.name.lowercased())
-                    Button {
-                        FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
-                    } label: {
-                        Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                    // A linked profile's favorites are the sharer's, which this device never changes.
+                    if FavoriteService.changes(in: modelContext) {
+                        let isFav = favoriteNames.contains(substance.name.lowercased())
+                        Button {
+                            FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
+                        } label: {
+                            Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                        }
+                        .tint(.yellow)
                     }
-                    .tint(.yellow)
                 }
             }
             .listRowBackground(CardBackground())
@@ -519,9 +534,12 @@ struct SubstanceRowView: View {
     /// homogeneous medical category list.
     var contextMedicalCategory: String?
 
-    /// The alias a search query named ("Concerta"), which then titles the row —
-    /// the shared ``SubstanceMatch`` title and secondary-line rule.
+    /// The alias a search query named ("Concerta"), titling the row or riding
+    /// beneath it by the shared ``SubstanceMatch`` title and secondary-line rule.
     var matchedAlias: String?
+    /// Whether the query spelled ``matchedAlias`` out, which lets a synonym
+    /// title the row (``SubstanceMatch/titleAlias``).
+    var aliasSpelledOut = true
 
     /// Whether the user has renamed this substance (resolved by the parent
     /// list, which holds the `CustomSubstanceStore`). Injected as a plain value
@@ -561,7 +579,7 @@ struct SubstanceRowView: View {
                 .fill(dotColor.gradient)
                 .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-            let match = SubstanceMatch(substance: substance, matchedAlias: matchedAlias)
+            let match = SubstanceMatch(substance: substance, matchedAlias: matchedAlias, aliasSpelledOut: aliasSpelledOut)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(match.displayName)
                     .font(.body.weight(.medium))

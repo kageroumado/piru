@@ -23,14 +23,17 @@ struct RelativeAmountDial: View {
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
 
-            Slider(value: position, in: Self.range, step: 1)
-                .tint(Theme.accent)
-                .accessibilityLabel("How much")
-                .accessibilityValue(Text(amount.label))
-                .accessibilityHint("Adjusts between a little and a lot")
+            // Keep the native Slider's finite numeric AXValue intact so
+            // assistive tech and slider automation never receive NaN; convey
+            // the qualitative stop label via hint and the discrete stop buttons.
+            Slider(value: position, in: Self.range, step: 1) {
+                Text("How much")
+            }
+            .tint(Theme.accent)
+            .accessibilityHint(Text(amount.label))
+            .accessibilityIdentifier("levelDial.slider")
 
             stepStops
-                .accessibilityHidden(true)
 
             anchorLabels
                 .accessibilityHidden(true)
@@ -66,6 +69,9 @@ struct RelativeAmountDial: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(step.label))
+        .accessibilityIdentifier("levelDial.stop.\(step.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// Leading, resting-center, and trailing labels — each tappable to jump
@@ -90,5 +96,6 @@ struct RelativeAmountDial: View {
                 .foregroundStyle(isSelected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.secondaryLabel))
         }
         .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 }

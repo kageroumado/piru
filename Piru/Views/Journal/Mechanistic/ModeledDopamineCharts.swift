@@ -175,6 +175,9 @@ private struct ModeledChartSection<Chart: View>: View {
                     .foregroundStyle(.primary)
             }
             .textCase(nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(label))
+            .accessibilityAddTraits(.isHeader)
         }
     }
 }
@@ -253,6 +256,7 @@ struct ModeledLevelChart: View {
                 drawFill(&context, frame, first: first, last: last)
             }
             context.stroke(line(level, frame, first: first, last: last), with: .color(tint), style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
+            drawBaselineLabel(&context, frame)
             drawDoses(&context, frame)
             drawNow(&context, frame)
             if let selected = selectedDose.wrappedValue, doseMarks.contains(selected) {
@@ -337,11 +341,38 @@ struct ModeledLevelChart: View {
         base.move(to: CGPoint(x: frame.rect.minX, y: y))
         base.addLine(to: CGPoint(x: frame.rect.maxX, y: y))
         context.stroke(base, with: .color(.secondary.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+    }
+
+    /// Drawn after the curves on a subtle backdrop plate so neither the line
+    /// nor the dashed rule slices through "baseline" or "full". When the
+    /// baseline sits near the top (e.g. `full` at 1.0 on Dopamine stores),
+    /// placing it above the dashed line keeps it completely clear of the curve.
+    private func drawBaselineLabel(_ context: inout GraphicsContext, _ frame: Frame) {
+        let y = frame.y(baseline)
         var label = context.resolve(Text(baselineLabel).font(.system(size: 8, weight: .medium)))
         label.shading = .color(.secondary)
-        // Inside the plot on the side away from the chart edge, so it never clips.
-        let above = y > frame.rect.midY
-        context.draw(label, at: CGPoint(x: frame.rect.maxX - 2, y: above ? y - 7 : y + 7), anchor: .trailing)
+        let size = label.measure(in: frame.rect.size)
+        let padX: CGFloat = 3
+        let padY: CGFloat = 1
+        let halfH = size.height / 2 + padY
+        let fitsAbove = y - halfH - 2 >= 1
+        let cy: CGFloat = if y > frame.rect.midY || fitsAbove {
+            max(halfH + 1, y - halfH - 2)
+        } else {
+            min(frame.rect.maxY - halfH - 1, y + halfH + 3)
+        }
+        let rightX = frame.rect.maxX - 2
+        let plateRect = CGRect(
+            x: rightX - size.width - padX * 2,
+            y: cy - halfH,
+            width: size.width + padX * 2,
+            height: size.height + padY * 2,
+        )
+        context.fill(
+            Path(roundedRect: plateRect, cornerRadius: 3),
+            with: .color(Color.platformSystemBackground.opacity(0.85)),
+        )
+        context.draw(label, at: CGPoint(x: rightX - padX, y: cy), anchor: .trailing)
     }
 
     private func drawDoses(_ context: inout GraphicsContext, _ frame: Frame) {

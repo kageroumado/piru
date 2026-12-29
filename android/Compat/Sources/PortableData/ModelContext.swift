@@ -280,16 +280,29 @@ public final class ModelContext: @unchecked Sendable {
     /// Deletes `model` and applies its relationships' delete rules: `.cascade` deletes what
     /// it holds, `.nullify` clears the children's pointer to it, and it leaves the inverse
     /// arrays it was in.
+    ///
+    /// The deleted mark keeps the cascades from recursing. A deleted owner encodes as no
+    /// reference, so each child about to be nullified records its baseline before the mark:
+    /// a baseline taken after it would already read `nil`, and the save would find nothing
+    /// changed and leave the deleted owner's key in the child's row.
     private func remove(_ model: any PersistentModel) {
         guard !model.isDeleted else { return }
+        guard let id = model._$backing.identifier, let entry = registry[id], entry.model === model else {
+            model._$backing.isDeleted = true
+            return
+        }
+        let description = EntityDescription.of(type(of: model))
+        for inverse in description.inverses where inverse.deleteRule == .nullify {
+            for child in children(of: model, through: inverse) {
+                noteMutation(of: child)
+            }
+        }
         model._$backing.isDeleted = true
-        guard let id = model._$backing.identifier, let entry = registry[id], entry.model === model else { return }
         unregister(id)
         touched.remove(id)
         if inserted.remove(id) == nil {
             deleted[id] = entry
         }
-        let description = EntityDescription.of(type(of: model))
         for inverse in description.inverses {
             for child in children(of: model, through: inverse) {
                 switch inverse.deleteRule {

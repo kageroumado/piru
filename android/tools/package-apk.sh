@@ -1,8 +1,9 @@
 #!/bin/zsh
 # Packages the Android Swift that build-app.sh compiled into an APK (PIRU_CONFIG=release for
-# the release APK, debug otherwise), and installs it on the running emulator when one is
-# attached. Prints the APK path. PIRU_UNSIGNED=1 leaves a release APK unsigned, for a build
-# host without the release key; sign it with sign-apk.sh where the key is.
+# the release APK, debug otherwise) and prints its path. PIRU_INSTALL=1 also installs it on the
+# attached emulator or phone; it is off by default because an install stops the running app,
+# ending whatever it was doing there. PIRU_UNSIGNED=1 leaves a release APK unsigned, for a
+# build host without the release key; sign it with sign-apk.sh where the key is.
 set -e
 TOOLS="${0:A:h}"
 . "$TOOLS/env.sh"
@@ -35,6 +36,7 @@ else
     APK="$OUT/app-$CONFIG.apk"
 fi
 echo "$APK"
-if adb get-state > /dev/null 2>&1; then
+if [[ -n "${PIRU_INSTALL:-}" ]]; then
+    adb get-state > /dev/null 2>&1 || { piru_error "PIRU_INSTALL is set and no device is attached"; exit 1; }
     adb install -r "$APK" > /dev/null && echo "installed on $(adb get-serialno)"
 fi

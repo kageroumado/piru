@@ -209,10 +209,31 @@ struct TimelineGraphRenderer {
     struct ScrubSample: Identifiable {
         let id: Int
         let name: String
+        /// Dose disambiguator (e.g. `"120 mg"` vs `"? mg"`) populated only when
+        /// multiple samples at the same scrubbed instant share ``name``.
+        let detail: String?
         let color: Color
         let value: Double
         let shareOfPeak: Double
         let phase: LocalizedStringResource?
+    }
+
+    /// Compact dose text used to disambiguate duplicate same-substance scrub rows.
+    private func scrubDoseDetail(for group: [ActiveSubstanceState]) -> String? {
+        guard let first = group.first else { return nil }
+        if group.count == 1 {
+            if first.isShapeOnly { return "? \(first.unit)" }
+            return "\(first.amount.doseFormatted) \(first.unit)"
+        }
+        if group.allSatisfy(\.isShapeOnly) {
+            return "? \(first.unit)"
+        }
+        let unit = first.unit
+        if group.allSatisfy({ !$0.isShapeOnly && $0.unit == unit }) {
+            let sum = group.reduce(0.0) { $0 + $1.amount }
+            return "\(sum.doseFormatted) \(unit)"
+        }
+        return first.isShapeOnly ? "? \(unit)" : "\(first.amount.doseFormatted) \(unit)"
     }
 
     /// Localized phase label for a dose `elapsed` minutes in: the phase the
@@ -227,18 +248,34 @@ struct TimelineGraphRenderer {
     /// readout matches whatever the canvas drew.
     func scrubSamples(atMinute global: Double) -> [ScrubSample] {
         let yNorm = yNormalization
-        var out: [ScrubSample] = []
+        struct RawSample {
+            let id: Int
+            let name: String
+            let doseDetail: String?
+            let timestamp: Date
+            let color: Color
+            let value: Double
+            let shareOfPeak: Double
+            let phase: LocalizedStringResource?
+        }
+        var raw: [RawSample] = []
         if stackRedoses {
             for (gi, group) in stackedGroups.enumerated() {
                 guard let first = group.first else { continue }
-                let (gStart, gEnd) = stackedGroupRange(group)
+                let course = stackedCourse(gi)
+                let (gStart, gEnd) = stackedGroupRange(group, course: course)
                 guard global >= gStart, global <= gEnd else { continue }
-                let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group) * yNorm * stackedAmplitudeFactor(gi)))
+                let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group, course: course) * yNorm * stackedAmplitudeFactor(gi)))
                 guard v > 0.01 else { continue }
                 let leading = leadingDose(of: group, atMinute: global) ?? first
-                out.append(ScrubSample(
-                    id: gi, name: first.substanceName, color: first.tint.color,
-                    value: v, shareOfPeak: shareOfPeak(v, curve: gi),
+                raw.append(RawSample(
+                    id: gi,
+                    name: first.substanceName,
+                    doseDetail: scrubDoseDetail(for: group),
+                    timestamp: first.doseTimestamp,
+                    color: first.tint.color,
+                    value: v,
+                    shareOfPeak: shareOfPeak(v, curve: gi),
                     phase: scrubPhaseName(elapsed: global - minutesFromStart(of: leading), for: leading),
                 ))
             }
@@ -249,14 +286,52 @@ struct TimelineGraphRenderer {
                 guard local >= 0, local <= TimelineCurveModel.curveExtent(for: s) else { continue }
                 let v = min(1, max(0, TimelineCurveModel.intensity(at: local, for: s) * drawnAmplitude(for: s)))
                 guard v > 0.01 else { continue }
-                out.append(ScrubSample(
-                    id: i, name: s.substanceName, color: s.tint.color,
-                    value: v, shareOfPeak: shareOfPeak(v, curve: i),
+                raw.append(RawSample(
+                    id: i,
+                    name: s.substanceName,
+                    doseDetail: scrubDoseDetail(for: [s]),
+                    timestamp: s.doseTimestamp,
+                    color: s.tint.color,
+                    value: v,
+                    shareOfPeak: shareOfPeak(v, curve: i),
                     phase: scrubPhaseName(elapsed: local, for: s),
                 ))
             }
         }
-        return out.sorted { $0.value > $1.value }
+        var nameCounts: [String: Int] = [:]
+        var nameDetailCounts: [String: Int] = [:]
+        for item in raw {
+            let nameKey = item.name.lowercased()
+            nameCounts[nameKey, default: 0] += 1
+            if let detail = item.doseDetail {
+                nameDetailCounts["\(nameKey)|\(detail)", default: 0] += 1
+            }
+        }
+        return raw
+            .sorted { $0.value > $1.value }
+            .map { item in
+                let nameKey = item.name.lowercased()
+                let resolvedDetail: String?
+                if (nameCounts[nameKey] ?? 0) > 1 {
+                    if let detail = item.doseDetail, (nameDetailCounts["\(nameKey)|\(detail)"] ?? 0) > 1 {
+                        let clock = AppDateText.string(from: item.timestamp, template: "j:mm")
+                        resolvedDetail = "\(detail) · \(clock)"
+                    } else {
+                        resolvedDetail = item.doseDetail
+                    }
+                } else {
+                    resolvedDetail = nil
+                }
+                return ScrubSample(
+                    id: item.id,
+                    name: item.name,
+                    detail: resolvedDetail,
+                    color: item.color,
+                    value: item.value,
+                    shareOfPeak: item.shareOfPeak,
+                    phase: item.phase,
+                )
+            }
     }
 
     /// Minutes between the first dose drawn and this one.
@@ -1023,6 +1098,11 @@ struct TimelineGraphRenderer {
                 // labels land below the vitals lane, not inside it.
                 graphHeight: graphHeight + belowCurvesTotal,
             )
+            let noteAvoidanceFrames = noteGlyphFrames(
+                geom: geom,
+                visibleStart: vStart,
+                visibleSpan: vSpan,
+            ).map { $0.insetBy(dx: -4, dy: -3) }
             drawRelativeTimeLabels(
                 context: context,
                 size: size,
@@ -1032,7 +1112,7 @@ struct TimelineGraphRenderer {
                 graphTop: graphTop,
                 dataSpan: viewport.totalSpan,
                 avoiding: markerSlots.map(\.x),
-                milestoneFrames: milestoneStacks,
+                milestoneFrames: milestoneStacks + noteAvoidanceFrames,
             )
         }
     }
@@ -1177,21 +1257,22 @@ struct TimelineGraphRenderer {
             // overlapping per-dose humps; otherwise each dose draws on its own.
             if stackRedoses {
                 let groups = TimelineCurveModel.stackedGroups(of: lane.doses)
+                let courses = groups.map(TimelineCurveModel.zeroOrderCourse(for:))
                 // Per-lane peak across the summed envelopes so this substance's
                 // tallest moment fills the lane, independent of the others.
                 var peak = 1e-6
-                for group in groups {
-                    let (gs, ge) = stackedGroupRange(group)
+                for (group, course) in zip(groups, courses) {
+                    let (gs, ge) = stackedGroupRange(group, course: course)
                     guard ge > gs else { continue }
                     let steps = 40
                     for j in 0 ... steps {
                         let t = gs + Double(j) / Double(steps) * (ge - gs)
-                        peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group))
+                        peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group, course: course))
                     }
                 }
                 let norm = 1.0 / peak
-                for group in groups {
-                    drawStackedLaneGroup(group, context: context, color: color, norm: norm, baseline: baseline, amplitude: amplitude, visibleStart: visibleStart, visibleSpan: visibleSpan, graphWidth: graphWidth, graphInset: graphInset)
+                for (group, course) in zip(groups, courses) {
+                    drawStackedLaneGroup(group, course: course, context: context, color: color, norm: norm, baseline: baseline, amplitude: amplitude, visibleStart: visibleStart, visibleSpan: visibleSpan, graphWidth: graphWidth, graphInset: graphInset)
                 }
             } else {
                 // Per-lane peak so this substance's tallest moment fills the lane,
@@ -1334,6 +1415,7 @@ struct TimelineGraphRenderer {
     /// hump rather than a spiky sawtooth.
     private func drawStackedLaneGroup(
         _ group: [ActiveSubstanceState],
+        course: PKModel.ZeroOrderCourse?,
         context: GraphicsContext,
         color: Color,
         norm: Double,
@@ -1344,7 +1426,7 @@ struct TimelineGraphRenderer {
         graphWidth: CGFloat,
         graphInset: CGFloat,
     ) {
-        let (gStart, gEnd) = stackedGroupRange(group)
+        let (gStart, gEnd) = stackedGroupRange(group, course: course)
         let gSpan = gEnd - gStart
         guard gSpan > 0 else { return }
         let steps = compact ? 48 : 140
@@ -1353,7 +1435,7 @@ struct TimelineGraphRenderer {
         vs.reserveCapacity(steps + 1)
         for i in 0 ... steps {
             let t = gStart + Double(i) / Double(steps) * gSpan
-            vs.append(stackedIntensity(atGlobalMinutes: t, group: group) * norm)
+            vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course) * norm)
         }
 
         var pts: [CGPoint] = []
@@ -1601,24 +1683,21 @@ struct TimelineGraphRenderer {
         derived.stackedGroups
     }
 
-    /// Combined intensity of a group at a given global time (minutes since
-    /// earliestDose) — the **upper envelope** (max) of the per-dose curves, each
-    /// weighted by its `doseIntensity`.
-    ///
-    /// Never make this a numeric sum: the curve is a coarse subjective
-    /// approximation (a flat-topped plateau), so two overlapping doses would add
-    /// to 2× in the overlap and drop back on the flanks, a stepped shape that
-    /// reads as arithmetic rather than one sustained effect. The envelope merges overlapping redoses into a single clean plateau (as smooth
-    /// as one dose, just longer), a bigger redose still rises higher where it
-    /// dominates, and well-separated doses keep their distinct humps. The caller
-    /// normalizes by the combined peak (`peakCurveValue`); the effect-site
-    /// low-pass then rounds the hand-off where one dose overtakes another.
-    private func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState]) -> Double {
-        TimelineCurveModel.stackedIntensity(atGlobalMinutes: global, group: group, earliestDose: derived.earliestDose)
+    /// A group's combined intensity at `global` minutes after `earliestDose`
+    /// (``TimelineCurveModel/stackedIntensity(atGlobalMinutes:group:course:earliestDose:)``).
+    /// `course` is its zero-order clearance course, resolved once per group:
+    /// ``stackedCourse(_:)`` for a derived group, else by the caller per draw.
+    private func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?) -> Double {
+        TimelineCurveModel.stackedIntensity(atGlobalMinutes: global, group: group, course: course, earliestDose: derived.earliestDose)
     }
 
-    private func stackedGroupRange(_ group: [ActiveSubstanceState]) -> (start: Double, end: Double) {
-        TimelineCurveModel.stackedGroupRange(group, earliestDose: derived.earliestDose)
+    private func stackedGroupRange(_ group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?) -> (start: Double, end: Double) {
+        TimelineCurveModel.stackedGroupRange(group, course: course, earliestDose: derived.earliestDose)
+    }
+
+    /// Stacked group `index`'s zero-order clearance course, from the derived model.
+    private func stackedCourse(_ index: Int) -> PKModel.ZeroOrderCourse? {
+        derived.stackedCourses.indices.contains(index) ? derived.stackedCourses[index] : nil
     }
 
     /// What ``drawStackedCurves(context:visibleStart:visibleSpan:graphWidth:graphHeight:graphInset:graphTop:)``
@@ -1646,7 +1725,8 @@ struct TimelineGraphRenderer {
         for (index, group) in stackedGroups.enumerated() {
             guard let first = group.first else { continue }
             let color = first.tint.color
-            let (gStart, gEnd) = stackedGroupRange(group)
+            let course = stackedCourse(index)
+            let (gStart, gEnd) = stackedGroupRange(group, course: course)
             let gSpan = gEnd - gStart
             guard gSpan > 0 else { continue }
             let activeEnd = group.map { $0.doseTimestamp.timeIntervalSince(earliestDose) / 60 + $0.totalMinutes }.max() ?? gEnd
@@ -1661,7 +1741,7 @@ struct TimelineGraphRenderer {
             vs.reserveCapacity(steps + 1)
             for i in 0 ... steps {
                 let t = gStart + Double(i) / Double(steps) * gSpan
-                vs.append(stackedIntensity(atGlobalMinutes: t, group: group) * yNorm)
+                vs.append(stackedIntensity(atGlobalMinutes: t, group: group, course: course) * yNorm)
             }
             // Compress this group's amplitude (its peak) the same way the
             // non-stacked path does, scaling the whole sampled envelope by a

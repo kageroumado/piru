@@ -42,36 +42,38 @@ struct ModeledChartWindow: Equatable {
         start ... end
     }
 
-    /// The x-axis label format: hours across a day or two, dates beyond.
-    var axisFormat: Date.FormatStyle {
-        Self.axisFormat(for: span)
+    /// The x-axis label format for `visible` seconds of the span on screen: hours across a day or two,
+    /// dates beyond.
+    func axisFormat(visible: TimeInterval) -> Date.FormatStyle {
+        Self.axisFormat(for: span, visible: visible)
     }
 
-    /// The x-axis ticks: whole hours across a day or two, `nil` (the chart's own
-    /// date ticks) beyond.
-    var axisTicks: [Date]? {
-        Self.hourTicks(in: span)
+    /// The x-axis ticks for `visible` seconds of the span on screen: whole hours across a day or two,
+    /// `nil` (the chart's own date ticks) beyond.
+    func axisTicks(visible: TimeInterval) -> [Date]? {
+        Self.hourTicks(in: span, visible: visible)
     }
 
-    /// Hours across a day or two, dates beyond; a span that holds no whole hour
-    /// takes its labels from the chart's own ticks, so they carry minutes.
-    static func axisFormat(for span: ClosedRange<Date>) -> Date.FormatStyle {
-        if hourTicks(in: span) == nil, span.upperBound.timeIntervalSince(span.lowerBound) < hourAxisLimit {
+    /// Hours across a day or two on screen, dates beyond; a span that holds no whole hour takes its
+    /// labels from the chart's own ticks, so they carry minutes. `visible` is how much of the span a
+    /// zoomed chart shows at once, the whole span when `nil`.
+    static func axisFormat(for span: ClosedRange<Date>, visible: TimeInterval? = nil) -> Date.FormatStyle {
+        let shown = min(visible ?? Self.length(of: span), Self.length(of: span))
+        if hourTicks(in: span, visible: shown) == nil, shown < hourAxisLimit {
             return .dateTime.hour().minute()
         }
-        return span.upperBound.timeIntervalSince(span.lowerBound) < hourAxisLimit
-            ? .dateTime.hour()
-            : .dateTime.month(.abbreviated).day()
+        return shown < hourAxisLimit ? .dateTime.hour() : .dateTime.month(.abbreviated).day()
     }
 
-    /// Whole hours inside `span`, at most five, at a stride of 1, 2, 3, 4, 6 or 12 hours, so each
-    /// label names a different hour; `nil` for a span of two days or more, or one holding no whole hour.
-    static func hourTicks(in span: ClosedRange<Date>, calendar: Calendar = .current) -> [Date]? {
-        let length = span.upperBound.timeIntervalSince(span.lowerBound)
-        guard length > 0, length < hourAxisLimit,
+    /// Whole hours across `span`, at a stride of 1, 2, 3, 4, 6 or 12 hours chosen so at most five fall
+    /// in the `visible` seconds on screen (the whole span when `nil`), so each label names a different
+    /// hour; `nil` when two days or more are on screen, or the span holds no whole hour.
+    static func hourTicks(in span: ClosedRange<Date>, visible: TimeInterval? = nil, calendar: Calendar = .current) -> [Date]? {
+        let shown = min(visible ?? Self.length(of: span), Self.length(of: span))
+        guard shown > 0, shown < hourAxisLimit,
               let firstHour = calendar.dateInterval(of: .hour, for: span.lowerBound)?.end
         else { return nil }
-        let hours = length / 3_600
+        let hours = shown / 3_600
         let stride = [1, 2, 3, 4, 6, 12].first { hours / Double($0) <= 5 } ?? 12
         var ticks: [Date] = []
         var tick = firstHour
@@ -84,6 +86,10 @@ struct ModeledChartWindow: Equatable {
             tick = tick.addingTimeInterval(Double(stride) * 3_600)
         }
         return ticks.isEmpty ? nil : ticks
+    }
+
+    private static func length(of span: ClosedRange<Date>) -> TimeInterval {
+        span.upperBound.timeIntervalSince(span.lowerBound)
     }
 
     /// Receptor Load's sample spacing: about 300 samples across a week or less, so a session of a

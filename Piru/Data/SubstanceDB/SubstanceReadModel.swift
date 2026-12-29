@@ -1165,8 +1165,7 @@ struct SubstanceReadModel {
             return try queue.read { db in
                 let allRows = try Row.fetchAll(
                     db,
-                    sql:
-                    """
+                    sql: """
                     SELECT id, canonical_name, display_name, display_class, regulatory_status,
                            duration_implausible, popularity, is_stub, substance_uid,
                            -- Chemical identity travels with the shell. Without it a screen served
@@ -1178,8 +1177,7 @@ struct SubstanceReadModel {
                 )
                 let ids: [Int64] = allRows.map { $0["id"] }
                 let names: [Int64: String] = Dictionary(
-                    uniqueKeysWithValues:
-                    allRows.map { ($0["id"], $0["canonical_name"] as String) },
+                    uniqueKeysWithValues: allRows.map { ($0["id"], $0["canonical_name"] as String) },
                 )
                 // Display-name overrides — browse rows show this as the title when set.
                 var displayNameByID: [Int64: String] = [:]

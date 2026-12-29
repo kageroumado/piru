@@ -118,19 +118,45 @@ struct MechanisticChartView: View {
             .accessibilityValue(accessibilitySummary)
     }
 
-    /// "Now Good; peaked Euphoric 45 min after the first dose" (or percentage for Body) — the whole
-    /// curve's shape in one sentence, since VoiceOver can't scrub the Canvas.
+    /// "Now Good; peaked Euphoric 45 min after the first dose" for live sessions,
+    /// or peak-only ("Peaked Elevated (47%) about 3.5h after the first dose") for
+    /// ended past sessions where "Now" no longer applies.
     private var accessibilitySummary: Text {
+        Self.accessibilitySummaryText(
+            lens: lens,
+            nowValue: nowValue,
+            nowHours: nowHours,
+            span: span,
+            contentStart: contentStart,
+            peak: peakPoint,
+        )
+    }
+
+    static func accessibilitySummaryText(
+        lens: EffectLens,
+        nowValue: Double,
+        nowHours: Double,
+        span: Double,
+        contentStart: Double,
+        peak: (value: Double, hour: Double)?,
+    ) -> Text {
+        let isEnded = nowHours >= span - 0.05
         let now = Text(lens.readout(nowValue))
-        guard let peak = peakPoint else { return now }
+        guard let peak else { return now }
         let offset = DosePK.shortDuration(minutes: max(0, peak.hour - contentStart) * 60)
         if lens == .body {
-            let nowPct = Int(nowValue.rounded())
             let peakPct = Int(peak.value.rounded())
+            if isEnded {
+                return Text("Peaked \(Text(lens.readout(peak.value))) (\(peakPct)%) about \(offset) after the first dose")
+            }
+            let nowPct = Int(nowValue.rounded())
             if peak.hour > min(nowHours, span) + 0.05 {
                 return Text("Now \(now) (\(nowPct)%); expected to peak \(Text(lens.readout(peak.value))) (\(peakPct)%) about \(offset) after the first dose")
             }
             return Text("Now \(now) (\(nowPct)%); peaked \(Text(lens.readout(peak.value))) (\(peakPct)%) about \(offset) after the first dose")
+        }
+        if isEnded {
+            return Text("Peaked \(Text(lens.readout(peak.value))) about \(offset) after the first dose")
         }
         if peak.hour > min(nowHours, span) + 0.05 {
             return Text("Now \(now); expected to peak \(Text(lens.readout(peak.value))) about \(offset) after the first dose")
@@ -417,15 +443,33 @@ struct MechanisticChartView: View {
         text.shading = .color(color)
         let size = text.measure(in: geo.rect.size)
         let gap: CGFloat = 7
+        let padX: CGFloat = 4
+        let padY: CGFloat = 1.5
+        let plateW = size.width + padX * 2
+        let plateH = size.height + padY * 2
         // Right of the line by default; flip left if the label would spill past
         // the content margin.
-        let toRight = dot.x + gap + size.width <= geo.rect.maxX - 2
+        let toRight = dot.x + gap + plateW <= geo.rect.maxX - 2
         let anchor: UnitPoint = toRight ? .leading : .trailing
         let tx = toRight ? dot.x + gap : dot.x - gap
-        // Above the dot, clamped so a dot near the top/bottom keeps the word in-frame.
+        // Prefer the side vertically opposite the local curve slope so rising
+        // strokes do not cross through the readout, and back the text with a
+        // subtle halo plate so gridlines and curve strokes stay legible.
+        let probeHour = toRight
+            ? min(span, nowHours + max(0.25, geo.winW * 0.06))
+            : max(0, nowHours - max(0.25, geo.winW * 0.06))
+        let probeY = geo.y(result.value(of: lens, atHour: probeHour))
+        let placeBelow = probeY < dot.y - 3 && dot.y + plateH / 2 + 8 <= geo.rect.maxY
+        let rawY = placeBelow ? dot.y + plateH / 2 + 7 : dot.y - plateH / 2 - 7
         let ty = min(
-            max(dot.y - size.height / 2 - 6, geo.rect.minY + size.height / 2),
-            geo.rect.maxY - size.height / 2,
+            max(rawY, geo.rect.minY + plateH / 2),
+            geo.rect.maxY - plateH / 2,
+        )
+        let plateX = toRight ? tx - padX : tx - size.width - padX
+        let plateRect = CGRect(x: plateX, y: ty - plateH / 2, width: plateW, height: plateH)
+        context.fill(
+            Path(roundedRect: plateRect, cornerRadius: 4),
+            with: .color(Color.platformSystemBackground.opacity(0.86)),
         )
         context.draw(text, at: CGPoint(x: tx, y: ty), anchor: anchor)
     }

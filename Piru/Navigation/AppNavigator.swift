@@ -23,10 +23,16 @@ final class AppNavigator {
         didSet {
             guard selectedTab != oldValue else { return }
             storage.set(selectedTab.storageKey, forKey: Self.selectedTabKey)
+            markScreen()
         }
     }
 
-    private(set) var paths: [TabID: [PushRoute]]
+    private(set) var paths: [TabID: [PushRoute]] {
+        didSet {
+            leaveLists(changedFrom: oldValue)
+            markScreen()
+        }
+    }
 
     /// How many times each tab has reopened the record already beside its list. The
     /// path does not change then, so a split tab watches this to show the record again.
@@ -46,14 +52,80 @@ final class AppNavigator {
     /// Modal stack — top of the stack is what's currently presented. Multiple
     /// entries mean nested modals (e.g. form → color picker), though SwiftUI
     /// renders only ~3 deep gracefully (``maxSheetDepth``).
-    private(set) var sheetStack: [SheetRoute]
+    private(set) var sheetStack: [SheetRoute] {
+        didSet { markScreen() }
+    }
 
     /// Push paths for sheets that host their own `NavigationStack`
     /// (`SheetRoute.supportsPushNavigation`), keyed by depth in `sheetStack`.
     /// While such a sheet is on top, `push`/`pop` target its path — the tab
     /// stacks are behind the sheet, so pushing there would navigate a screen
     /// the user can't see while the sheet itself stays put.
-    private(set) var sheetPaths: [Int: [PushRoute]] = [:]
+    private(set) var sheetPaths: [Int: [PushRoute]] = [:] {
+        didSet { markScreen() }
+    }
+
+    // MARK: - Points of Interest
+
+    @ObservationIgnored
+    private var markedScreen: String?
+
+    /// The tabs whose list is alone on screen while a record stays open in their path.
+    @ObservationIgnored
+    private var tabsReadingList: Set<TabID> = []
+
+    /// The screen in front, as a recording names it: `journal > entry`, `sheet quickLog`.
+    var frontScreen: String {
+        if let sheet = sheetStack.last {
+            let pushed = sheetPaths[sheetStack.count - 1]?.last.map { " > \(Signposts.caseName($0))" } ?? ""
+            return "sheet \(Signposts.caseName(sheet))\(pushed)"
+        }
+        let path = paths[selectedTab] ?? []
+        let shown = tabsReadingList.contains(selectedTab) ? SplitPath(path).list : path
+        let pushed = shown.last.map { " > \(Signposts.caseName($0))" } ?? ""
+        return "\(selectedTab.storageKey)\(pushed)"
+    }
+
+    /// Tells the marks which pane a tab narrowed to one pane shows. Going back to the list
+    /// leaves the record in the tab's path, so the path alone still names the record.
+    func markPane(readingList: Bool, in tab: TabID) {
+        if readingList { tabsReadingList.insert(tab) } else { tabsReadingList.remove(tab) }
+        markScreen()
+    }
+
+    /// A record opened from a list is in front from the moment the path holds it: the split
+    /// view turns to its detail pane only after it has built the record's screen, and that
+    /// work belongs to the record.
+    private func leaveLists(changedFrom old: [TabID: [PushRoute]]) {
+        for tab in tabsReadingList {
+            let split = SplitPath(paths[tab] ?? [])
+            if split.record != nil, split.detail != SplitPath(old[tab] ?? []).detail {
+                tabsReadingList.remove(tab)
+            }
+        }
+    }
+
+    /// Leaves a `screen` event in Instruments each time another screen comes to the front,
+    /// so a recording of the app in use divides by screen.
+    func markScreen() {
+        guard Signposts.isRecording else { return }
+        let screen = frontScreen
+        guard screen != markedScreen else { return }
+        Signposts.event("screen", screen)
+        markedScreen = screen
+    }
+
+    /// Marks the screen again as the app comes forward, and `background` as it leaves: a
+    /// recording that attached to the running app has seen no navigation, and time in the
+    /// background belongs to no screen.
+    func markForeground(_ inFront: Bool) {
+        markedScreen = nil
+        if inFront {
+            markScreen()
+        } else {
+            Signposts.event("screen", "background")
+        }
+    }
 
     // MARK: - Persistence
 

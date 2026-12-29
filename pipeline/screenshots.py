@@ -36,8 +36,9 @@ Usage::
 app can write nowhere this script can read, so the tour POSTs each request to a
 loopback server here instead, and the window is captured with ``rocuronium
 screenshot --pid``. The tour runs on its own store (``screenshots.store``), so
-the persona reseed never touches the journal the installed Mac app reads.
-Output goes to ``Store/shots-macos/``::
+the persona reseed never touches the journal the installed Mac app reads. The
+app's output goes to ``<locale>/.tour/app.log``, whose last lines a failed pass
+prints. Output goes to ``Store/shots-macos/``::
 
     pipeline/screenshots.py --platform macos --skins none --locales en
 
@@ -489,6 +490,11 @@ def capture_pass_macos(
     threading.Thread(target=server.serve_forever, daemon=True).start()
     host = f"http://127.0.0.1:{server.server_address[1]}"
     binary = app / "Contents/MacOS/Piru"
+    # The app's own lines (every "ScreenshotTour:" step) go to a file the run names when it
+    # fails. NSUnbufferedIO keeps print() from holding them in a buffer the app never flushes.
+    log_path = leaf / ".tour" / "app.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log = log_path.open("w")
     process = subprocess.Popen(
         [
             str(binary),
@@ -498,20 +504,40 @@ def capture_pass_macos(
             "-piruScreenshotWindow",
             MAC_WINDOW,
         ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        env={**os.environ, "NSUnbufferedIO": "YES"},
     )
     state["pid"] = process.pid
     try:
         while not done.wait(0.2):
             if process.poll() is not None:
-                sys.exit(f"✗ Piru exited before the tour finished ({label})")
+                sys.exit(
+                    f"✗ Piru exited before the tour finished ({label})\n{app_log_tail(log_path)}"
+                )
             if time.monotonic() - state["last"] > timeout:
-                sys.exit(f"✗ no capture request for {timeout:.0f}s ({label}) — the tour is wedged")
+                sys.exit(
+                    f"✗ no capture request for {timeout:.0f}s ({label}) — the tour is wedged\n"
+                    + app_log_tail(log_path)
+                )
     finally:
         process.terminate()
         server.shutdown()
+        log.close()
     return {"files": files, "report": state["report"]}
+
+
+def app_log_tail(path: Path, lines: int = 15) -> str:
+    """The tour's last steps from the app's log, or why there are none."""
+    text = path.read_text(errors="replace") if path.exists() else ""
+    steps = [line for line in text.splitlines() if line.startswith("ScreenshotTour:")]
+    if not steps:
+        return (
+            f"  the tour never started: no ScreenshotTour line in {path}, so the launch passes"
+            " (AppLaunch.finishLaunching) never reached it"
+        )
+    tail = "\n".join(f"    {line}" for line in text.splitlines()[-lines:])
+    return f"  last lines of {path}:\n{tail}"
 
 
 # MARK: - Main

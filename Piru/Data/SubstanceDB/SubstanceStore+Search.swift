@@ -14,20 +14,38 @@ struct SubstanceMatch: Identifiable {
     /// matched loosely (contains/fuzzy — too weak a signal that the user meant
     /// *that* alias), or when the alias has no display form on record.
     let matchedAlias: String?
+    /// Whether the query spelled ``matchedAlias`` out in full ("coffein"), as
+    /// opposed to only beginning it ("coff").
+    var aliasSpelledOut = true
 
     var id: String {
         substance.name.lowercased()
     }
 
+    /// The alias that titles this hit: one the user spelled out, or a brand or
+    /// form the query began ("rital" → "Ritalin"). A plain synonym the query
+    /// only began ("coff" → "Coffein") is no word of theirs, so it gives way to
+    /// the catalog title and rides in the line beneath. Also the product name a
+    /// staged dose records.
+    var titleAlias: String? {
+        guard let matchedAlias else { return nil }
+        if aliasSpelledOut || matchedBrand != nil { return matchedAlias }
+        let namesAForm = SubstanceLibrary.releaseForm(for: matchedAlias) != nil
+            || SubstanceLibrary.isomer(for: matchedAlias) != nil
+            || SubstanceLibrary.saltForm(for: matchedAlias) != nil
+        return namesAForm ? matchedAlias : nil
+    }
+
     /// What to title this hit: the user's word when they named one, else the
     /// catalog's.
     var displayName: String {
-        matchedAlias ?? substance.displayTitle
+        titleAlias ?? substance.displayTitle
     }
 
     /// The line under ``displayName`` — the shared row rule
     /// (``Substance/secondaryLine(under:matchedAlias:language:)``), so a brand
-    /// row reads "Concerta" over "Methylphenidate".
+    /// row reads "Concerta" over "Methylphenidate", and "coff" reads "Coffein"
+    /// under "Caffeine".
     func secondaryLine(language: ContentLanguage = .current) -> String? {
         substance.secondaryLine(under: displayName, matchedAlias: matchedAlias, language: language)
     }
@@ -59,6 +77,28 @@ nonisolated struct PersonalSearchKeys: Sendable {
     static let empty = PersonalSearchKeys()
 }
 
+/// A typed query matched against the names a list already holds (logged doses,
+/// the substances of a filter), by the rule catalog search uses for a name: a
+/// case-insensitive substring, or the query with its punctuation dropped
+/// against one word of the name, so "2cb" finds "2C-B" and "4acodmt" finds
+/// "4-AcO-DMT".
+nonisolated struct SubstanceNameQuery: Sendable {
+    private let typed: String
+    private let key: String
+    private let compact: String
+
+    init(_ text: String) {
+        typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        key = SubstanceStore.searchKey(text)
+        compact = SubstanceStore.compactSearchKey(text)
+    }
+
+    func matches(_ name: String) -> Bool {
+        name.localizedCaseInsensitiveContains(typed)
+            || SubstanceStore.compactWordContains(compact, in: SubstanceStore.searchKey(name), rawQuery: key)
+    }
+}
+
 extension SubstanceStore {
     // MARK: - Search
 
@@ -82,6 +122,64 @@ extension SubstanceStore {
     private nonisolated static func compactNormalized(_ key: String) -> String {
         guard key.contains(where: { !$0.isLetter && !$0.isNumber }) else { return key }
         return String(key.filter { $0.isLetter || $0.isNumber })
+    }
+
+    /// True when `compactQ` matches a token-aligned prefix inside a single
+    /// whitespace-separated word of `key` after stripping intra-word punctuation
+    /// (hyphens, slashes). Never crosses spaces and never starts mid-word, so
+    /// `"lsd"` never bridges `"methizol sd"` (`methizo[l sd]`) and `"thc"` never
+    /// bridges `"strength cherry"`, while `"2cb"` still matches `"bk-2c-b"` and
+    /// `"acodmt"` still matches `"4-aco-dmt"`.
+    nonisolated static func compactWordContains(_ compactQ: String, in key: String, rawQuery: String) -> Bool {
+        guard compactQ.count >= 3 else { return false }
+        let hasIntraWordPunctuation = key.contains { !$0.isLetter && !$0.isNumber && !$0.isWhitespace }
+        // Fast path: when neither the query nor the key carries intra-word punctuation,
+        // plain `key.contains(rawQuery)` already covers every within-word match.
+        guard hasIntraWordPunctuation || rawQuery != compactQ else { return false }
+
+        for word in key.split(whereSeparator: \.isWhitespace) {
+            var atTokenStart = true
+            var index = word.startIndex
+            while index < word.endIndex {
+                let ch = word[index]
+                let isAlnum = ch.isLetter || ch.isNumber
+                if isAlnum {
+                    if atTokenStart {
+                        var qIdx = compactQ.startIndex
+                        var wIdx = index
+                        while qIdx < compactQ.endIndex, wIdx < word.endIndex {
+                            let wCh = word[wIdx]
+                            if wCh.isLetter || wCh.isNumber {
+                                if wCh != compactQ[qIdx] { break }
+                                qIdx = compactQ.index(after: qIdx)
+                            }
+                            wIdx = word.index(after: wIdx)
+                        }
+                        if qIdx == compactQ.endIndex { return true }
+                        atTokenStart = false
+                    }
+                } else {
+                    atTokenStart = true
+                }
+                index = word.index(after: index)
+            }
+        }
+        return false
+    }
+
+    /// Pharmacopeia chromatography reference standards (`"CAFFEINE IMPURITY A"`,
+    /// `"CANDESARTAN CILEXETIL RELATED COMPOUND G"`) identify a different analyte
+    /// as a calibration impurity of the named drug and must not appear as user-facing
+    /// search suggestions.
+    nonisolated static func isPharmacopeiaStandardAlias(_ normalizedKey: String) -> Bool {
+        if normalizedKey.contains("related compound") { return true }
+        if normalizedKey == "impurity"
+            || normalizedKey.hasPrefix("impurity ")
+            || normalizedKey.hasSuffix(" impurity")
+            || normalizedKey.contains(" impurity ") {
+            return true
+        }
+        return false
     }
 
     /// ASCII digits in order, so fuzzy matching never substitutes one numbered
@@ -239,7 +337,7 @@ extension SubstanceStore {
         func containsQuery(_ key: String) -> Bool {
             if key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) }) { return true }
             if let looseKana, KanaQuery.looseKey(for: key)?.contains(looseKana) == true { return true }
-            return compactQ.count >= 3 && compactNormalized(key).contains(compactQ)
+            return compactWordContains(compactQ, in: key, rawQuery: q)
         }
 
         var exactIDs: [Int64] = []
@@ -251,6 +349,8 @@ extension SubstanceStore {
         // user meant that alias, and titling a row from it would put words in
         // their mouth. Fuzzy never registers — it only scans `nameIndex`.
         var aliasHits: [Int64: String] = [:]
+        // The ids whose alias the query spelled out (the exact tier).
+        var spelledOutAliasIDs = Set<Int64>()
 
         /// Keep the shortest match per id, ties broken lexicographically.
         /// `aliasIndex` is a dictionary, so its iteration order is unspecified —
@@ -284,8 +384,10 @@ extension SubstanceStore {
         if exactIDs.isEmpty {
             for key in [q] + kanaAlternatives {
                 if let id = aliasIndex[key], isAllowed(id),
+                   !isPharmacopeiaStandardAlias(key),
                    !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) {
                     exactIDs.append(id); seen.insert(id); noteAlias(key, id)
+                    spelledOutAliasIDs.insert(id)
                     break
                 }
             }
@@ -295,6 +397,7 @@ extension SubstanceStore {
                 .filter {
                     !seen.contains($0.value)
                         && isAllowed($0.value)
+                        && !isPharmacopeiaStandardAlias($0.key)
                         && compactNormalized($0.key) == compactQ
                         && !isSharedChemicalAffix($0.key, forSubstanceID: $0.value, nameIndex: nameIndex, idToSubstance: idToSubstance)
                 }
@@ -303,6 +406,7 @@ extension SubstanceStore {
             for hit in compactAliasExact where seen.insert(hit.id).inserted {
                 exactIDs.append(hit.id)
                 noteAlias(hit.key, hit.id)
+                spelledOutAliasIDs.insert(hit.id)
             }
         }
         var namePrefix: [(key: String, id: Int64)] = []
@@ -320,7 +424,7 @@ extension SubstanceStore {
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins. Short ambiguous aliases
         // flagged `exact_match_only` match only in the exact tier above.
-        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
+        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && !isPharmacopeiaStandardAlias(key) && startsWithQuery(key) {
             guard !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) else {
                 continue
             }
@@ -330,7 +434,7 @@ extension SubstanceStore {
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
+        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && !isPharmacopeiaStandardAlias($0.key) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
@@ -351,7 +455,7 @@ extension SubstanceStore {
             // normalization (Greek-cap folding and all), which Swift's
             // `lowercased()` does not reproduce.
             let alias = aliasHits[id].flatMap { aliasDisplayIndex[$0] }
-            return SubstanceMatch(substance: substance, matchedAlias: alias)
+            return SubstanceMatch(substance: substance, matchedAlias: alias, aliasSpelledOut: spelledOutAliasIDs.contains(id))
         }
     }
 

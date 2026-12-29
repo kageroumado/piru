@@ -5,8 +5,8 @@ import SwiftUI
 struct YourDevicesView: View {
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
-    @State private var model = SyncDevicesModel.shared
-    @State private var people = SyncPeopleModel.shared
+    private let model = SyncDevicesModel.shared
+    private let people = SyncPeopleModel.shared
     @State private var waitedFor: Double = 0
     @State private var turningOff = false
 
@@ -38,13 +38,17 @@ struct YourDevicesView: View {
                     SyncDevicesSection(model: model)
                 }
                 if model.unreadable {
-                    SyncUnreadableSection(model: model)
+                    SyncUnreadableSection(model: model, reason: "This device can't read its device list, so nothing is syncing.")
+                } else if model.restoreStuck {
+                    SyncUnreadableSection(model: model, reason: "This device can't read its sync data, so nothing is syncing.")
                 }
                 if isOn, model.joiningPaused {
                     SyncJoiningPausedSection(model: model)
+                } else if isOn, model.joiningMoved {
+                    SyncJoiningMovedSection()
                 }
                 if model.accountMerge == nil {
-                    SyncConnectSection(isOn: isOn)
+                    SyncConnectSection()
                 }
             }
         }
@@ -178,16 +182,18 @@ struct SyncDeviceRow: View {
     }
 }
 
-/// This device cannot read its list of devices, so nothing is exchanged: what that means, and
-/// the way out, which starts a journal of this device's own from what is on it.
+/// This device cannot read its list of devices, or the sync state a restored journal has to
+/// reset, so nothing is exchanged: what that means, and the way out, which starts a journal of
+/// this device's own from what is on it.
 private struct SyncUnreadableSection: View {
     let model: SyncDevicesModel
+    let reason: LocalizedStringKey
     @State private var asking = false
 
     var body: some View {
         Section {
             Label {
-                Text("This device can't read its device list, so nothing is syncing.")
+                Text(reason)
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
@@ -236,10 +242,24 @@ private struct SyncJoiningPausedSection: View {
     }
 }
 
-/// Connect with a Code, and while nothing is sent, the add screen for someone who came here to
-/// show their journal to another person.
+/// The account's devices join another journal: another device of the account kept its journal
+/// separate or started its own. Connect with a Code still adds a device to this one.
+private struct SyncJoiningMovedSection: View {
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("New devices join another journal")
+                Text("Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.")
+                    .captionSecondary()
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// Connect with a Code, and the add screen for someone who came here to show their journal to
+/// another person.
 private struct SyncConnectSection: View {
-    let isOn: Bool
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
@@ -265,16 +285,14 @@ private struct SyncConnectSection: View {
             }
         }
         .listRowBackground(CardBackground())
-        if !isOn {
-            Section {
-                Button {
-                    navigator.present(.pairing())
-                } label: {
-                    Label("Share with Someone Else", systemImage: "person.2")
-                }
+        Section {
+            Button {
+                navigator.present(.pairing())
+            } label: {
+                Label("Share with Someone Else", systemImage: "person.2")
             }
-            .listRowBackground(CardBackground())
         }
+        .listRowBackground(CardBackground())
     }
 }
 
@@ -294,7 +312,7 @@ extension SyncMembershipRecord.Member {
 
 /// The Your Devices row of Devices & Backup, valued with how many devices hold the journal.
 struct YourDevicesLink: View {
-    @State private var model = SyncDevicesModel.shared
+    private let model = SyncDevicesModel.shared
 
     var body: some View {
         NavigationLink {

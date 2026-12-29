@@ -16,6 +16,10 @@ struct TimelineDoseBubble: View {
     /// The session this bubble stands for when it draws no envelope (a
     /// one-dose session); the bubble then marks who else was in it.
     var sharedSessionID: UUID?
+    /// `false` for visual-only seam continuations in the non-owning half of a
+    /// split day slice so no duplicate `Menu` (`PopUpButton`) or swipe control
+    /// enters the accessibility tree.
+    var rendersInteractive = true
     let onTap: () -> Void
     @Environment(\.selectedRecord) private var selectedRecord
     @Environment(\.colorScheme) private var colorScheme
@@ -87,9 +91,13 @@ struct TimelineDoseBubble: View {
 
     var body: some View {
         // An offscreen render draws a `Menu`, a UIKit control on iOS, as a
-        // yellow placeholder; the picture needs only the bubble.
-        if rendersFlat {
+        // yellow placeholder; the picture needs only the bubble. A split-slice
+        // visual continuation likewise renders the surface alone so no second
+        // interactive control enters the accessibility tree.
+        if rendersFlat || !rendersInteractive {
             bubbleLabel
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         } else {
             interactiveBubble
         }
@@ -111,6 +119,7 @@ struct TimelineDoseBubble: View {
             }
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("timeline.dose.\(item.id.uuidString.lowercased())")
         .menuStyle(.button)
         .buttonStyle(.plain)
         .timelineDoseSwipe(item, bubbleWidth: Self.width(for: style))
@@ -271,7 +280,7 @@ struct TimelineDoseBubble: View {
             // Only a dose still inside its window gets the minute clock; every
             // historical bubble would otherwise schedule its own timer and a
             // subgraph that evaluates to nothing.
-            TimelineView(.periodic(from: .now, by: 60)) { context in
+            TimelineView(.periodic(from: DoseElapsedLabel.minuteEpoch, by: 60)) { context in
                 let now = DebugClock.override ?? context.date
                 let end = state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60)
                 if now >= state.doseTimestamp, now < end {
@@ -282,42 +291,54 @@ struct TimelineDoseBubble: View {
     }
 }
 
-/// How long ago the dose was taken ("12m ago", "3h ago"), in the top-right
-/// corner of a full bubble. Shown for the first ``window`` after the dose:
-/// past that, the strip's own time axis says when it was, and a day-old bubble
+/// How long ago a dose was taken ("12m ago", "3h ago") or how long until a
+/// future-dated dose ("in 2h 55m"), in the top-right corner of a full bubble.
+/// Shown for future doses and for the first ``window`` after the dose: past
+/// that, the strip's own time axis says when it was, and a day-old bubble
 /// carrying "yesterday" would only repeat the day header.
 ///
-/// The minute clock lives here, in the leaf, so a tick redraws this one label
-/// and never the bubble or the strip around it.
-private struct DoseElapsedLabel: View {
+/// The minute clock lives here, in the leaf, aligned to the wall-clock minute
+/// boundary so both halves of a split day slice always agree on the same text.
+struct DoseElapsedLabel: View {
     let timestamp: Date
 
-    private static let window: TimeInterval = 12 * 3600
+    private static let window: TimeInterval = 12 * 3_600
+
+    /// Start of the current wall-clock minute, so every live bubble ticks on
+    /// the exact same schedule rather than per-mount sub-second offsets.
+    static var minuteEpoch: Date {
+        let seconds = floor(Date.now.timeIntervalSinceReferenceDate / 60) * 60
+        return Date(timeIntervalSinceReferenceDate: seconds)
+    }
 
     /// Whether a bubble gets the label at all, decided on each bubble render,
     /// so a historical bubble never schedules a timer.
     static func applies(to timestamp: Date, now: Date) -> Bool {
-        let elapsed = now.timeIntervalSince(timestamp)
-        return elapsed >= 0 && elapsed < window
+        now.timeIntervalSince(timestamp) < window
     }
 
-    /// "Just now", "12m ago", "3h ago". Built from the app's own strings, which
-    /// Android's Foundation can show; it has no `RelativeDateTimeFormatter`.
+    /// "in 3h", "Just now", "12m ago", "3h ago". Built from the app's own
+    /// strings, which Android's Foundation can show; it has no
+    /// `RelativeDateTimeFormatter`.
     static func label(elapsed: TimeInterval) -> String {
-        let minutes = Int(elapsed / 60)
+        if elapsed <= -60 {
+            let wait = (-elapsed / 60).rounded(.up) * 60
+            return String(localized: "in \(wait.durationHM)")
+        }
+        let minutes = Int(max(0, elapsed) / 60)
         if minutes < 1 { return String(localized: "Just now") }
         if minutes < 60 { return String(localized: "\(minutes)m ago") }
         return String(localized: "\(minutes / 60)h ago")
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
+        TimelineView(.periodic(from: Self.minuteEpoch, by: 60)) { context in
             let now = DebugClock.override ?? context.date
             let elapsed = now.timeIntervalSince(timestamp)
-            if elapsed >= 0, elapsed < Self.window {
+            if elapsed < Self.window {
                 Text(verbatim: Self.label(elapsed: elapsed))
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(Theme.secondaryLabel)
+                    .foregroundStyle(elapsed <= -60 ? Theme.accent : Theme.secondaryLabel)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -350,6 +371,7 @@ struct TimelineCompoundBubble: View {
     let item: TimelineDayLayout.CardItem
     let style: TimelineBubbleStyle
     let isExpanded: Bool
+    var rendersInteractive = true
     let onToggle: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -379,8 +401,10 @@ struct TimelineCompoundBubble: View {
 
     var body: some View {
         let label = compoundLabel
-        if rendersFlat {
+        if rendersFlat || !rendersInteractive {
             label
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         } else {
             Button(action: onToggle) {
                 label
@@ -390,6 +414,7 @@ struct TimelineCompoundBubble: View {
             .accessibilityLabel(Text("\(item.displayName), \(CompoundEntryGrouping.ingredientCountLabel(ingredientCount))"))
             .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
             .accessibilityHint(isExpanded ? Text("Collapses ingredients") : Text("Expands ingredients"))
+            .accessibilityIdentifier("timeline.compound.\(item.id.uuidString.lowercased())")
         }
     }
 

@@ -355,8 +355,8 @@ struct InteractionResult: Equatable {
         if let explicitMechanism { return explicitMechanism }
         if ruleKey.hasPrefix("enzyme:") { return .enzymeMetabolic }
         let key = ruleKey.lowercased()
-        if key.contains("opioid") && (key.contains("benzo") || key.contains("barbiturate")
-            || key.contains("alcohol") || key.contains("ghb") || key.contains("gabapentinoid")) {
+        if key.contains("opioid"), key.contains("benzo") || key.contains("barbiturate")
+            || key.contains("alcohol") || key.contains("ghb") || key.contains("gabapentinoid") {
             return .respiratoryDepression
         }
         if key.contains("maoi") || key.contains("serotonergic") || key.contains("ssri")
@@ -366,7 +366,7 @@ struct InteractionResult: Equatable {
         if key.contains("qtprolonging") || key.contains("pd_qt") {
             return .cardiovascular
         }
-        if key.contains("stimulant") && (key.contains("stimulant") || key.contains("beta")) {
+        if key.contains("stimulant"), key.contains("stimulant") || key.contains("beta") {
             return .cardiovascular
         }
         if key.contains("antihistamine") || key.contains("orexin")
@@ -1212,7 +1212,7 @@ enum InteractionChecker {
         let customStore = CustomSubstanceStore.shared
         if let custom = customStore.first(whereName: substanceName)
             ?? customStore.first(whereDisplayName: substanceName),
-            !custom.interactionClasses.isEmpty {
+           !custom.interactionClasses.isEmpty {
             let resolved = appendingQTProlonging(to: custom.interactionClasses, substanceName: custom.name, store: store)
             drugClassCache.withLock { $0[lower] = resolved }
             return resolved

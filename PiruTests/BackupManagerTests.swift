@@ -129,17 +129,19 @@ struct BackupManagerRoundTripTests {
         let context = ModelContext(container)
         context.insert(DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral))
         try context.save()
-        let syncWasOn = SyncCoordinator.isEnabled
-        UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
-        defer { UserDefaults.standard.set(syncWasOn, forKey: SyncCoordinator.enabledKey) }
+        // This test's own switch: the standard defaults are every suite's in the process.
+        let syncSwitch = try #require(UserDefaults(suiteName: "piru.tests.backup-sync-switch.\(UUID().uuidString)"))
+        syncSwitch.set(true, forKey: SyncCoordinator.enabledKey)
         // The replace is one that turns sync off, or the check below proves nothing.
-        try #require(BackupManager.replaceReachesOtherDevices())
+        try #require(BackupManager.replaceReachesOtherDevices(syncSwitch: syncSwitch))
 
         let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
         await #expect(throws: (any Error).self) {
-            try await BackupManager.shared.restore(plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true)
+            try await BackupManager.shared.restore(
+                plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true, syncSwitch: syncSwitch,
+            )
         }
-        #expect(SyncCoordinator.isEnabled)
+        #expect(SyncCoordinator.isEnabled(in: syncSwitch))
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).count == 1)
     }
 }

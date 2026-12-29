@@ -81,17 +81,34 @@ struct StagedDoseLevelBlock: View {
 
 // MARK: - Chips
 
-/// One scrolling line of ``StagedDoseValueChip``s.
+/// One scrolling line of ``StagedDoseValueChip``s. Bleeds into the enclosing
+/// staged card's horizontal margin with trailing breathing room and a gentle
+/// edge fade so wide strength rows (e.g. Ozempic's pen doses + Custom) scroll
+/// cleanly instead of clipping mid-label on compact widths.
 struct StagedDoseChipRow<Chips: View>: View {
     @ViewBuilder let chips: Chips
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.md) { chips }
-                // The selected chip's border straddles its edge; the inset keeps
-                // the scroll view's clip off its top and bottom.
-                .padding(Spacing.xxs)
+                // The selected chip's border straddles its edge; vertical
+                // inset keeps the scroll clip off its top and bottom, while
+                // horizontal padding aligns resting chips with card content
+                // and leaves breathing room past the last chip.
+                .padding(.vertical, Spacing.xxs)
+                .padding(.leading, Spacing.xxl)
+                .padding(.trailing, Spacing.xxxl)
         }
+        .mask {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Spacing.md)
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: Spacing.xxl)
+            }
+        }
+        .padding(.horizontal, -Spacing.xxl)
     }
 }
 

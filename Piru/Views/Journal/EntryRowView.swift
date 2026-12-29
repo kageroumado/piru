@@ -404,11 +404,15 @@ struct EntryRowView: View {
         HStack(spacing: 0) {
             Text(display.core.timestamp.formatted(date: .omitted, time: .shortened))
             if let endTime = display.core.endTime, endTime > display.core.timestamp {
-                Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
+                Text(verbatim: "  ·  ")
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
                 Text(TrayTime.overCompact(duration: endTime.timeIntervalSince(display.core.timestamp)))
             }
             if showRelativeTime {
-                Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
+                Text(verbatim: "  ·  ")
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
                 Text(relativeTime(at: now))
             }
         }

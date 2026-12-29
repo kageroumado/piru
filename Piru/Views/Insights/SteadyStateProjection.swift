@@ -2,13 +2,6 @@ import Charts
 import SwiftData
 import SwiftUI
 
-// Steady-state projection from the log's own inferred cadence: the shared
-// ``SteadyStateProjectionCard`` plus the ``SteadyStateProjectionBuilder`` that
-// mines each regularly-dosed substance's median dose and interval and feeds
-// ``SteadyStateModel``. Rendered inside ``InYourBodyView``'s steady-state
-// section. Only substances with a regular cadence yield a projection —
-// steady state is meaningless for one-off or bursty use.
-
 // MARK: - Card
 
 struct SteadyStateProjectionCard: View {
@@ -44,17 +37,21 @@ struct SteadyStateProjectionCard: View {
         }
     }
 
-    /// The accumulation curve to plateau, in days.
+    /// Use whole-hour ticks until the curve spans four full days.
     private var chart: some View {
-        Chart {
+        let useHours = result.totalMinutes < 4 * 1_440
+        let scale = useHours ? 60.0 : 1_440.0
+        let span = result.totalMinutes / scale
+        let ticks = Array(stride(from: 0.0, through: span, by: max(1, ceil(span / 4))))
+        return Chart {
             ForEach(Array(result.curve.enumerated()), id: \.offset) { _, point in
                 AreaMark(
-                    x: .value("Day", point.minutes / 1_440),
+                    x: .value("Time", point.minutes / scale),
                     y: .value("Body content", point.amount),
                 )
                 .foregroundStyle(projection.color.opacity(Theme.Opacity.tintActive))
                 LineMark(
-                    x: .value("Day", point.minutes / 1_440),
+                    x: .value("Time", point.minutes / scale),
                     y: .value("Body content", point.amount),
                 )
                 .foregroundStyle(projection.color)
@@ -75,7 +72,7 @@ struct SteadyStateProjectionCard: View {
                             .foregroundStyle(Theme.accent)
                     }
             } else if accumulates, projection.isOngoing {
-                RuleMark(x: .value("Now", projection.elapsedMinutes / 1_440))
+                RuleMark(x: .value("Now", projection.elapsedMinutes / scale))
                     .foregroundStyle(Theme.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                     .annotation(position: .top, alignment: .center, spacing: Spacing.xxs) {
@@ -94,12 +91,16 @@ struct SteadyStateProjectionCard: View {
             }
         }
         .chartXAxis {
-            AxisMarks { value in
+            AxisMarks(values: ticks) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                     .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
                 AxisValueLabel {
-                    if let day = value.as(Double.self) {
-                        Text("\(Int(day))d").font(.caption2)
+                    if let tick = value.as(Double.self) {
+                        if useHours {
+                            Text("\(Int(tick))h").font(.caption2)
+                        } else {
+                            Text("\(Int(tick))d").font(.caption2)
+                        }
                     }
                 }
             }
@@ -186,16 +187,16 @@ struct SteadyStateProjection: Identifiable {
     let displayName: String
     let color: Color
     let unit: String
-    /// Median logged dose (in `unit`) and median gap between doses (hours).
+    /// Median logged dose (in `unit`) and scheduled or inferred hours between doses.
     let medianDose: Double
     let intervalHours: Double
     let result: SteadyStateModel.Result
-    /// The group's earliest dose in the builder's lookback window.
+    /// The first logged dose in the current run of the schedule.
     let firstDose: Date
     /// Minutes from ``firstDose`` to the moment the projection was built.
     let elapsedMinutes: Double
     /// Whether the schedule is still being kept: the last dose is no more than two
-    /// median intervals old.
+    /// dosing intervals old.
     let isOngoing: Bool
     /// The modeled amount in the body when the projection was built, in `unit`: the
     /// In Your Body card's figure for this substance (``ActiveSubstance/totalRemaining``).
@@ -228,15 +229,17 @@ enum SteadyStateProjectionBuilder {
     /// Minimum doses before a cadence is trustworthy, and the interval CV above
     /// which a schedule is too irregular to project.
     private static let minimumDoses = 5
-    private static let maximumIntervalCV = 0.8
+    private static let maximumIntervalCV = 0.25
+    private static let minimumSpan: TimeInterval = 3 * 86_400
     /// A cadence outside human dosing rhythm (hours) is noise, not a schedule.
     /// Runs up to 16 days (384 h) to cover weekly (168 h) and biweekly (336 h)
     /// GLP-1 and depot regimens with realistic day-of-week jitter.
     private static let intervalBounds = 3.0 ... 384.0
-    /// A schedule whose last dose is older than this many median intervals has stopped.
+    /// A schedule whose last dose is older than this many dosing intervals has stopped.
     private static let ongoingIntervals = 2.0
 
     private struct Group {
+        let representative: DoseEntry
         var name: String
         var route: RouteOfAdministration
         var unit: String
@@ -251,7 +254,7 @@ enum SteadyStateProjectionBuilder {
     /// is read from it.
     @MainActor
     static func compute(
-        entries: [DoseEntry], colorMap: [String: Color], active: [ActiveSubstance]? = nil, now: Date = .now,
+        entries: [DoseEntry], colorMap: [String: Color], active: [ActiveSubstance]? = nil, dailyItems: [DailyDoseItem] = [], now: Date = .now,
     ) -> [SteadyStateProjection] {
         let cutoff = now.addingTimeInterval(-lookbackDays * 86_400)
         let active = active ?? ActiveSubstanceCalculator.compute(from: entries, colorMap: colorMap, now: now)
@@ -274,22 +277,28 @@ enum SteadyStateProjectionBuilder {
             let name = substance?.name ?? entry.substance
             let key = name.lowercased()
             if var group = groups[key] {
-                guard let amount = dose.value(inUnitOf: group.unitOf) else { continue }
+                guard entry.route == group.route, let amount = dose.value(inUnitOf: group.unitOf) else { continue }
                 group.amounts.append(amount)
                 group.timestamps.append(entry.timestamp)
                 groups[key] = group
             } else {
                 groups[key] = Group(
-                    name: name, route: entry.route, unit: entry.unit, unitOf: dose,
+                    representative: entry, name: name, route: entry.route, unit: entry.unit, unitOf: dose,
                     amounts: [entry.amount], timestamps: [entry.timestamp],
                 )
             }
         }
 
         var out: [SteadyStateProjection] = []
-        for (_, group) in groups {
+        for group in groups.values {
+            let entry = group.representative
+            let uid = entry.substanceUID ?? SubstanceStore.shared.substanceUID(forNameOrAlias: entry.substance)
+            guard DepotLevels.analyte(forSubstanceUID: uid) == nil else { continue }
+            let matches = dailyItems.filter { AdherenceCalculator.entryMatches(entry: entry, item: $0) }
+            let scheduled = matches.first { !$0.isAsNeeded && $0.startDate <= now }
+            guard matches.isEmpty || scheduled != nil else { continue }
             guard let projection = build(
-                group, colorMap: colorMap, substance: lookup(group.name), active: active, now: now,
+                group, scheduled: scheduled, colorMap: colorMap, substance: lookup(group.name), active: active, now: now,
             ) else { continue }
             out.append(projection)
         }
@@ -299,30 +308,51 @@ enum SteadyStateProjectionBuilder {
 
     @MainActor
     private static func build(
-        _ group: Group, colorMap: [String: Color], substance: Substance?, active: [ActiveSubstance], now: Date,
+        _ group: Group, scheduled: DailyDoseItem?, colorMap: [String: Color], substance: Substance?, active: [ActiveSubstance], now: Date,
     ) -> SteadyStateProjection? {
-        guard group.timestamps.count >= minimumDoses else { return nil }
         let sorted = group.timestamps.sorted()
-        let intervals = zip(sorted, sorted.dropFirst()).map { $1.timeIntervalSince($0) / 3_600 }
-        guard let medianInterval = median(intervals), intervalBounds.contains(medianInterval),
-              let cv = coefficientOfVariation(intervals), cv < maximumIntervalCV,
-              let medianDose = median(group.amounts), medianDose > 0
-        else { return nil }
+        guard let lastDose = sorted.last else { return nil }
+        let firstDose: Date
+        let medianDose: Double
+        let intervalHours: Double
+        if let scheduled {
+            guard let hours = scheduledHours(scheduled, now: now) else { return nil }
+            intervalHours = hours
+            // A gap longer than the ongoing window starts a fresh run of the schedule.
+            let start = Calendar.current.startOfDay(for: scheduled.startDate)
+            guard lastDose >= start else { return nil }
+            var first = lastDose
+            for date in sorted.dropLast().reversed() {
+                guard date >= start, first.timeIntervalSince(date) <= ongoingIntervals * hours * 3_600 else { break }
+                first = date
+            }
+            firstDose = first
+            let amounts = zip(group.timestamps, group.amounts).compactMap { $0 >= first ? $1 : nil }
+            guard let dose = median(amounts), dose > 0 else { return nil }
+            medianDose = dose
+        } else {
+            guard sorted.count >= minimumDoses, let first = sorted.first, lastDose.timeIntervalSince(first) >= minimumSpan,
+                  let dose = median(group.amounts), dose > 0 else { return nil }
+            firstDose = first
+            medianDose = dose
+            let intervals = zip(sorted, sorted.dropFirst()).map { $1.timeIntervalSince($0) / 3_600 }
+            guard let hours = median(intervals), intervalBounds.contains(hours),
+                  let cv = coefficientOfVariation(intervals), cv < maximumIntervalCV else { return nil }
+            intervalHours = hours
+        }
 
         guard let params = PKResolver.params(substance: substance, route: group.route),
               let result = SteadyStateModel.compute(
                   dose: medianDose, halfLifeMinutes: params.halfLifeMinutes,
-                  intervalMinutes: medianInterval * 60, ke: params.ke, ka: params.ka,
+                  intervalMinutes: intervalHours * 60, ke: params.ke, ka: params.ka,
               )
         else { return nil }
 
-        // The Modeled as Active card's own figure, with each dose's product, meal and
+        // The Estimated Active card's own figure, with each dose's product, meal and
         // formulation, so the two print one number.
         let currentAmount = active
             .first { $0.name == group.name && $0.unitOf.family == group.unitOf.family }
             .flatMap { $0.unitOf.with(value: $0.totalRemaining).value(inUnitOf: group.unitOf) } ?? 0
-        let firstDose = sorted[0]
-        let lastDose = sorted[sorted.count - 1]
 
         return SteadyStateProjection(
             id: group.name.lowercased(),
@@ -330,13 +360,30 @@ enum SteadyStateProjectionBuilder {
             color: SubstancePalette.color(for: group.name, colorMap: colorMap),
             unit: group.unit,
             medianDose: medianDose,
-            intervalHours: medianInterval,
+            intervalHours: intervalHours,
             result: result,
             firstDose: firstDose,
             elapsedMinutes: now.timeIntervalSince(firstDose) / 60,
-            isOngoing: now.timeIntervalSince(lastDose) <= ongoingIntervals * medianInterval * 3_600,
+            isOngoing: now.timeIntervalSince(lastDose) <= ongoingIntervals * intervalHours * 3_600,
             currentAmount: currentAmount,
         )
+    }
+
+    /// The fixed-interval model uses the mean spacing of a repeating calendar schedule.
+    private static func scheduledHours(_ item: DailyDoseItem, now: Date) -> Double? {
+        if let hours = item.intervalHours, hours > 0 { return Double(hours) }
+        let slots = Double(max(1, item.reminderTimesMinutes.count))
+        switch item.frequency {
+        case .daily: return 24 / slots
+        case .specificDays:
+            let days = Set(item.frequencyDays).count
+            guard days > 0 else { return nil }
+            return 7 * 24 / (Double(days) * slots)
+        case .monthly:
+            guard let days = Calendar.current.range(of: .day, in: .month, for: now)?.count else { return nil }
+            return Double(days * 24) / slots
+        default: return item.effectiveIntervalSeconds.map { $0 / 3_600 / slots }
+        }
     }
 
     private static func median(_ values: [Double]) -> Double? {

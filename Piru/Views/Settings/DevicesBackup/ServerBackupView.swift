@@ -178,6 +178,7 @@ private struct ServerAddressSection: View {
                 Text("Address")
             }
             .accessibilityLabel(Text("Address"))
+            .accessibilityIdentifier("serverBackup.address")
             .neverAutocapitalize()
             .autocorrectionDisabled()
             #if os(iOS)
@@ -185,12 +186,16 @@ private struct ServerAddressSection: View {
                 .textContentType(.URL)
             #endif
             TextField("Username", text: $setup.user)
+                .accessibilityLabel(Text("Username"))
+                .accessibilityIdentifier("serverBackup.username")
                 .neverAutocapitalize()
                 .autocorrectionDisabled()
             #if os(iOS)
                 .textContentType(.username)
             #endif
             SecureField("Password", text: $setup.password)
+                .accessibilityLabel(Text("Password"))
+                .accessibilityIdentifier("serverBackup.password")
             #if os(iOS)
                 .textContentType(.password)
             #endif

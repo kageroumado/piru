@@ -101,12 +101,12 @@ nonisolated enum SyncSameAccount {
     static var storage: any SecretStorage {
         #if os(Android)
             // Android's stand-in Keychain keeps items on the device; Block Store is not wired up.
-            return NoSecretStorage()
+            NoSecretStorage()
         #else
             switch SyncServerChoice.inUse {
-            case .piru: return SynchronizableKeychainStorage(service: service, account: "journal")
-            case let .own(host): return SynchronizableKeychainStorage(service: service, account: host.name)
-            case nil: return NoSecretStorage()
+            case .piru: SynchronizableKeychainStorage(service: service, account: "journal")
+            case let .own(host): SynchronizableKeychainStorage(service: service, account: host.name)
+            case nil: NoSecretStorage()
             }
         #endif
     }
@@ -175,6 +175,13 @@ nonisolated enum SyncSameAccount {
         return usable.others(than: devices).count
     }
 
+    /// Whether the account's devices join another journal than `journal`: the account's item
+    /// names another journal whose key still admits. A Keychain that cannot be read answers no.
+    static func joinsAnotherJournal(than journal: UUID, in storage: any SecretStorage = storage) -> Bool {
+        guard let usable = try? usable(in: storage) else { return false }
+        return usable.account.journal != journal
+    }
+
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and
     /// after turning automatic joining back on. Writes over an item for the same journal, an
     /// unusable one, or none; when `replacingOtherJournal` is false, an item naming another
@@ -240,28 +247,54 @@ nonisolated enum SyncSameAccount {
     /// removed device still signed into the account finds no key that admits, until someone
     /// turns automatic joining on again (``resumeJoining(journal:in:by:now:storage:)``).
     ///
-    /// An Android device that joined by code has no iCloud Keychain and so never held the key:
-    /// after its removal joining goes on, with a fresh key, when it was on before. The platform
-    /// is the device's own word, so a device the key itself admitted pauses joining whatever
-    /// platform it named. The fresh key is signed only where `storage` can carry its private
-    /// half to the account: removed from an Android device, joining pauses until an Apple
-    /// device turns it on again.
+    /// Every removal pauses, whatever platform the device named. Never keep joining on for a
+    /// device by its platform: the platform is the device's own word, and a modified client
+    /// signed into the account that named itself Android would read the fresh key the moment
+    /// it was left. Turning joining back on is the owner's word that the device is signed out.
     static func remove(
         _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
     ) throws {
-        let before = try members.record(for: journal)
         let record = try members.remove(device, journal: journal, by: identity, now: now)
         refresh(record, in: storage)
-        guard !(storage is NoSecretStorage), let before, admission(of: device, in: before) == nil,
-              let resolved = try? before.resolve(),
-              !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == platformOutsideTheAccount
-        else { return }
-        try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
     }
 
-    /// The platform name (``SyncDeviceInfo/platform``) of devices that cannot hold the account's item.
-    static let platformOutsideTheAccount = "Android"
+    /// Removes those of `devices` that are still active in the journal on `identity`'s
+    /// signature: this device's own earlier ids (``SyncIdentity/formerDevices(in:)``), which a
+    /// reinstall or a reset left behind as a device that never acknowledges a batch. Automatic
+    /// joining stays as it was: a removal retires the journal's admission keys, so when one was
+    /// current a rekey names a fresh one and leaves it for the account's devices. While a key
+    /// is current and `storage` cannot carry a fresh one (no account Keychain, or another
+    /// journal's key holds the account's item), nothing is removed, since joining would pause.
+    /// Answers the ids removed. Throws ``ReadError/locked`` before signing anything while the
+    /// Keychain is locked.
+    @discardableResult
+    static func removeFormer(
+        _ devices: [SyncDeviceID], journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity,
+        now: Int64, storage: any SecretStorage = storage,
+    ) throws -> [SyncDeviceID] {
+        guard let before = try members.record(for: journal) else { return [] }
+        let resolved = try before.resolve()
+        let former = devices.filter { $0 != identity.device && resolved.isActive($0) }
+        guard !former.isEmpty, resolved.isActive(identity.device) else { return [] }
+        let joining = !resolved.admissionKeys.isEmpty
+        if joining {
+            guard !(storage is NoSecretStorage) else { return [] }
+            if let existing = try usable(in: storage), existing.account.journal != journal { return [] }
+        }
+        var at = now
+        var record = before
+        for device in former {
+            record = try members.remove(device, journal: journal, by: identity, now: at, owingNotice: false)
+            at += 1
+        }
+        if joining {
+            try resumeJoining(journal: journal, in: members, by: identity, now: at, storage: storage)
+        } else {
+            refresh(record, in: storage)
+        }
+        return former
+    }
 
     /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
     /// leaves it, with the record, for the account's other devices. Checks Keychain availability

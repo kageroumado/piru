@@ -267,6 +267,36 @@ struct ToleranceScheduledProjectionTests {
     }
 
     @Test
+    func `Today's slot is claimed by a dose of today's journal day, on the clock it was logged by`() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Paris"))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 12, hour: 12)))
+        let item = DailyDoseItem(
+            substance: "Stim", amount: 20, unit: "mg", startDate: now.addingTimeInterval(-30 * 86_400), reminderTimesMinutes: [9 * 60],
+        )
+        func instant(day: Int, hour: Int, zone: String) throws -> Date {
+            var zoned = Calendar(identifier: .gregorian)
+            zoned.timeZone = try #require(TimeZone(identifier: zone))
+            return try #require(zoned.date(from: DateComponents(year: 2026, month: 10, day: day, hour: hour)))
+        }
+        func taken(day: Int, hour: Int, zone: String = "Europe/Paris") throws -> Set<Int> {
+            let entry = try DoseEntry(substance: "Stim", amount: 20, timestamp: instant(day: day, hour: hour, zone: zone), timeZoneIdentifier: zone)
+            let meds = ToleranceStore.scheduledMeds(from: [item], entries: [entry], now: now, calendar: calendar, boundaryHour: 4)
+            return try #require(meds.first).takenTodaySlots
+        }
+
+        #expect(try taken(day: 12, hour: 8) == [9 * 60])
+        #expect(try taken(day: 12, hour: 13).isEmpty, "a dose dated after now")
+        #expect(try taken(day: 12, hour: 2).isEmpty, "before the day starts at 4 AM")
+        #expect(try taken(day: 11, hour: 9).isEmpty, "yesterday")
+        #expect(try taken(day: 9, hour: 9).isEmpty, "days ago")
+        // 05:00 on the 12th in Kiritimati is 17:00 on the 11th in Paris: before today starts here, on today's date there.
+        #expect(try taken(day: 12, hour: 5, zone: "Pacific/Kiritimati") == [9 * 60])
+        // 23:00 on the 11th in Pago Pago is noon on the 12th in Paris: inside today here, on yesterday's date there.
+        #expect(try taken(day: 11, hour: 23, zone: "Pacific/Pago_Pago").isEmpty)
+    }
+
+    @Test
     func `Two identical items do not cancel out of the schedule signature`() {
         let a = Self.med(frequency: .daily)
         let b = Self.med(frequency: .everyOtherDay)

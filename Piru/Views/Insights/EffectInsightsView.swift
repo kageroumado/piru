@@ -6,35 +6,30 @@ import SwiftUI
 /// replay, nightly Sleep Horizon drift, and optional check-in calibration.
 struct EffectInsightsView: View {
     @Environment(\.modelContext) private var modelContext
-    private var allEntries: [DoseEntry] {
-        DoseLogEntries.shared.entries(in: modelContext)
-    }
-    @Query(filter: #Predicate<SessionNote> { $0.mood != nil || $0.energy != nil })
-    private var checkInNotes: [SessionNote]
-
     @State private var model = EffectInsightsModel()
-    @State private var selectedLens: EffectLens = .mood
-    @State private var selectedDate: Date?
     @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
     private var showSessionVitals = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                if allEntries.isEmpty {
+                if model.emptyLog {
                     emptyView(
                         "No Logged Entries",
                         "Log CNS substances to see 7-day rolling Mood, Focus, Body, and Sleep Horizon estimates.",
                     )
                 } else if !model.loaded {
-                    ProgressView().padding(.top, 60)
+                    EffectInsightsProgress(counts: model.dailyCounts)
+                    EffectInsightsFooter(personalization: nil)
                 } else if let snapshot = model.snapshot {
-                    EffectInsightsChartCard(
-                        snapshot: snapshot,
-                        selectedLens: $selectedLens,
-                        selectedDate: $selectedDate,
+                    ForEach(EffectLens.mechanisticBase) { lens in
+                        EffectInsightsChartCard(snapshot: snapshot, lens: lens)
+                    }
+                    EffectInsightsDailyCard(
+                        days: snapshot.days,
+                        moodBaseline: snapshot.moodBaseline,
+                        focusBaseline: snapshot.focusBaseline,
                     )
-                    EffectInsightsDailyCard(days: snapshot.days)
                     EffectInsightsFooter(personalization: snapshot.personalization)
                 } else {
                     emptyView(
@@ -50,8 +45,7 @@ struct EffectInsightsView: View {
         .task(id: refreshToken) {
             guard EffectInsightsEntitlement.isUnlocked(.multiDayEffects) else { return }
             await model.load(
-                entries: allEntries,
-                notes: checkInNotes,
+                context: modelContext,
                 useHealthKitCalibration: HealthKitVitals.shared.isOn(overlay: showSessionVitals),
             )
         }
@@ -59,8 +53,8 @@ struct EffectInsightsView: View {
 
     private var refreshToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
-        hasher.combine(checkInNotes.count)
+        hasher.combine(DoseLogService.shared.shownRevision)
+        hasher.combine(Calendar.current.startOfDay(for: .now))
         hasher.combine(UserProfileStore.shared.weightKg)
         hasher.combine(UserProfileStore.shared.effectiveWakeMinutes)
         hasher.combine(UserProfileStore.shared.effectiveBedtimeMinutes)
@@ -74,35 +68,61 @@ struct EffectInsightsView: View {
     }
 }
 
+private struct EffectInsightsProgress: View {
+    let counts: [EffectInsightsModel.DailyCount]?
+
+    var body: some View {
+        UsageSectionCard(title: Text("Last 7 Days"), subtitle: "Logged entries") {
+            if let counts {
+                ForEach(counts, id: \.date) { day in
+                    HStack {
+                        Text(day.date, format: .dateTime.weekday(.abbreviated).day())
+                        Spacer()
+                        Text(day.count, format: .number).monospacedDigit()
+                    }
+                    .font(.subheadline)
+                }
+            }
+            ProgressView("Modeling effects…")
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
 // MARK: - 7-day 3-axis chart card
 
 private struct EffectInsightsChartCard: View {
     let snapshot: EffectInsightsModel.Snapshot
-    @Binding var selectedLens: EffectLens
-    @Binding var selectedDate: Date?
+    let lens: EffectLens
+    @State private var selectedDate: Date?
 
     var body: some View {
-        UsageSectionCard(title: Text("Last 7 Days"), subtitle: "Rolling tolerance and carryover") {
+        UsageSectionCard(title: Text(lens.label)) {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Picker("Axis", selection: $selectedLens) {
-                    ForEach(EffectLens.mechanisticBase) { lens in
-                        Text(lens.label).tag(lens)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: selectedLens) { selectedDate = nil }
-
                 EffectInsightsAxisChart(
                     points: snapshot.points,
-                    lens: selectedLens,
+                    lens: lens,
+                    baselineValue: baseline(for: lens),
                     domain: snapshot.windowStart ... snapshot.windowEnd,
                     selectedDate: $selectedDate,
                 )
 
                 if let selectedDate, let nearest = nearestPoint(to: selectedDate) {
-                    EffectInsightsScrubBar(point: nearest, lens: selectedLens)
+                    EffectInsightsScrubBar(
+                        point: nearest,
+                        lens: lens,
+                        baselineValue: baseline(for: lens),
+                    )
                 }
             }
+        }
+    }
+
+    private func baseline(for lens: EffectLens) -> Double {
+        switch lens {
+        case .mood: snapshot.moodBaseline
+        case .focus: snapshot.focusBaseline
+        case .body, .timeline: 0
         }
     }
 
@@ -116,8 +136,13 @@ private struct EffectInsightsChartCard: View {
 private struct EffectInsightsAxisChart: View {
     let points: [EffectInsightsModel.ChartPoint]
     let lens: EffectLens
+    let baselineValue: Double
     let domain: ClosedRange<Date>
     @Binding var selectedDate: Date?
+
+    /// One label column for the three stacked charts, so their days line up
+    /// whatever each chart's longest axis word is ("Comedown", "100%").
+    @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth: CGFloat = 70
 
     private func yValue(of pt: EffectInsightsModel.ChartPoint) -> Double {
         switch lens {
@@ -132,18 +157,56 @@ private struct EffectInsightsAxisChart: View {
         if lens == .body { return 0 ... 100 }
         let vals = points.map(yValue)
         let anchor = lens.referenceScale
-        let hi = max(anchor.hi, vals.max() ?? anchor.hi) * 1.06
-        let minVal = vals.min() ?? 0
-        let lo = minVal < -0.04 ? min(anchor.lo, minVal) * 1.08 : (minVal < -0.005 ? min(-0.08, minVal * 2.0) : 0.0)
+        let hi = max(anchor.hi + baselineValue, vals.max() ?? (anchor.hi + baselineValue)) * 1.06
+        let minVal = vals.min() ?? baselineValue
+        let minDelta = minVal - baselineValue
+        let lo: Double = if minDelta < -0.04 {
+            min(baselineValue + anchor.lo, minVal) * 1.08
+        } else if minDelta < -0.005 {
+            min(baselineValue - 0.08, minVal - 0.04)
+        } else {
+            min(0.0, baselineValue)
+        }
         return lo ... hi
     }
 
+    /// Reference Y-axis tick values for Mood and Focus so the baseline and
+    /// peak states read on an anchored scale like Body's 0–100% axis.
+    private var signedAxisAnchors: [(value: Double, label: LocalizedStringKey)] {
+        let domain = yDomain
+        let candidates: [(Double, LocalizedStringKey)] = switch lens {
+        case .mood:
+            [
+                (baselineValue - 0.22, "Comedown"),
+                (baselineValue, "Baseline"),
+                (baselineValue + 0.55, "Good"),
+                (baselineValue + 1.05, "Euphoric"),
+            ]
+        case .focus:
+            [
+                (baselineValue - 0.30, "Foggy"),
+                (baselineValue, "Baseline"),
+                (baselineValue + 1.00, "Clear"),
+                (baselineValue + 2.00, "Driven"),
+            ]
+        case .body, .timeline:
+            []
+        }
+        return candidates.filter { domain.contains($0.0) }
+    }
+
     var body: some View {
+        let anchors = signedAxisAnchors
         Chart {
             if lens.isSigned {
-                RuleMark(y: .value("Baseline", 0))
-                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
+                RuleMark(y: .value("Baseline", baselineValue))
+                    .foregroundStyle(Theme.secondaryLabel.opacity(0.45))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                        Text("baseline")
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundStyle(Theme.secondaryLabel.opacity(0.75))
+                    }
             }
             ForEach(points) { pt in
                 LineMark(
@@ -172,13 +235,24 @@ private struct EffectInsightsAxisChart: View {
                     AxisValueLabel {
                         if let pct = val.as(Double.self) {
                             Text("\(Int(pct))%").font(.caption2).monospacedDigit()
+                                .frame(width: axisLabelWidth, alignment: .trailing)
                         }
                     }
                 }
             } else {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                AxisMarks(position: .leading, values: anchors.map(\.value)) { val in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                         .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
+                    AxisValueLabel {
+                        if let numeric = val.as(Double.self),
+                           let match = anchors.min(by: { abs($0.value - numeric) < abs($1.value - numeric) }) {
+                            Text(match.label)
+                                .font(.caption2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(width: axisLabelWidth, alignment: .trailing)
+                        }
+                    }
                 }
             }
         }
@@ -200,11 +274,12 @@ private struct EffectInsightsAxisChart: View {
 private struct EffectInsightsScrubBar: View {
     let point: EffectInsightsModel.ChartPoint
     let lens: EffectLens
+    let baselineValue: Double
 
     private var value: Double {
         switch lens {
-        case .mood: point.mood
-        case .focus: point.focus
+        case .mood: point.mood - baselineValue
+        case .focus: point.focus - baselineValue
         case .body: point.body
         case .timeline: 0
         }
@@ -241,12 +316,18 @@ private struct EffectInsightsScrubBar: View {
 
 private struct EffectInsightsDailyCard: View {
     let days: [EffectInsightsModel.DayRow]
+    let moodBaseline: Double
+    let focusBaseline: Double
 
     var body: some View {
-        UsageSectionCard(title: Text("Daily Summary"), subtitle: "Peak states and Sleep Horizon shift") {
+        UsageSectionCard(title: Text("Daily Summary"), subtitle: "Estimated sleep onset vs. usual bedtime (hours)") {
             VStack(spacing: Spacing.md) {
                 ForEach(days) { row in
-                    EffectInsightsDayRowView(row: row)
+                    EffectInsightsDayRowView(
+                        row: row,
+                        moodBaseline: moodBaseline,
+                        focusBaseline: focusBaseline,
+                    )
                     if row.id != days.last?.id {
                         Divider()
                     }
@@ -258,6 +339,26 @@ private struct EffectInsightsDailyCard: View {
 
 private struct EffectInsightsDayRowView: View {
     let row: EffectInsightsModel.DayRow
+    let moodBaseline: Double
+    let focusBaseline: Double
+
+    /// Relative-to-baseline peak for Mood; neutral on sober baseline-only days.
+    private var moodDelta: Double {
+        row.summary.moodMax - moodBaseline
+    }
+
+    /// Relative-to-baseline peak for Focus; neutral on sober baseline-only days.
+    private var focusDelta: Double {
+        row.summary.focusMax - focusBaseline
+    }
+
+    private var isMoodBaseline: Bool {
+        moodDelta > -0.15 && moodDelta < 0.06
+    }
+
+    private var isFocusBaseline: Bool {
+        focusDelta > -0.15 && focusDelta < 0.15
+    }
 
     var body: some View {
         let s = row.summary
@@ -265,24 +366,35 @@ private struct EffectInsightsDayRowView: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(row.date, format: .dateTime.weekday(.abbreviated).day())
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
                 if s.sDAT > 1.05 {
                     Text("Tolerance \(s.sDAT.formatted(.number.precision(.fractionLength(2))))×")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(Theme.secondaryLabel)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
-            .frame(width: 82, alignment: .leading)
+            .frame(minWidth: 96, alignment: .leading)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.sm) {
-                    Text(EffectLens.mood.readout(s.moodMax))
-                        .foregroundStyle(EffectLens.mood.color(for: s.moodMax))
-                    Text("·")
+                if !s.hasActiveEffect {
+                    Text("Baseline")
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(Theme.secondaryLabel)
-                    Text(EffectLens.focus.readout(s.focusMax))
-                        .foregroundStyle(EffectLens.focus.color(for: s.focusMax))
+                } else {
+                    HStack(spacing: Spacing.sm) {
+                        Text(EffectLens.mood.readout(moodDelta))
+                            .foregroundStyle(isMoodBaseline ? Theme.secondaryLabel : EffectLens.mood.color(for: moodDelta))
+                        Text("·")
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .accessibilityHidden(true)
+                        Text(EffectLens.focus.readout(focusDelta))
+                            .foregroundStyle(isFocusBaseline ? Theme.secondaryLabel : EffectLens.focus.color(for: focusDelta))
+                    }
+                    .font(.caption.weight(.semibold))
                 }
-                .font(.caption.weight(.semibold))
 
                 Text("Body \(Text(EffectLens.body.readout(s.bodyMax))) (\(Int(s.bodyMax.rounded()))%)")
                     .font(.caption2.monospacedDigit())
@@ -303,22 +415,18 @@ private struct EffectInsightsDayRowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     private func sleepBadge(delay: Double, censored: Bool) -> some View {
-        if censored {
-            Text("06:00+")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.cautionAccent)
-        } else if delay >= 0.25 {
-            let formatted = DosePK.shortDuration(minutes: delay * 60)
-            Text("+\(formatted)")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(delay >= 3.0 ? Color.cautionAccent : Color.primary)
-        } else {
-            Text("On time")
-                .font(.caption)
-                .foregroundStyle(Theme.secondaryLabel)
+        let hours = (delay * 10).rounded(censored ? .down : .toNearestOrAwayFromZero) / 10
+        let formatted = (hours == 0 ? 0 : hours).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
+        return Group {
+            if censored {
+                Text("≥\(formatted) h")
+            } else {
+                Text("\(formatted) h")
+            }
         }
+        .font(.caption.weight(.semibold).monospacedDigit())
+        .foregroundStyle(censored || delay >= 3 ? Color.cautionAccent : Color.primary)
     }
 }
 
@@ -359,7 +467,7 @@ private struct EffectInsightsFooter: View {
         case (false, false, true):
             Text("Calibrated from Apple Health sleep")
         default:
-            Text("Calibrated from \(post.observationsUsed) check-ins")
+            Text("Calibrated from \(post.displayCheckInCount) check-ins")
         }
     }
 }

@@ -1,6 +1,17 @@
 import SwiftData
 import SwiftUI
 
+#if canImport(UIKit)
+    import UIKit
+#endif
+
+/// Reload trigger pairing search history with the active catalog mode so
+/// switching Standard ↔ Medical immediately filters Recently Searched.
+private struct SearchedReloadKey: Equatable {
+    let names: [String]
+    let mode: LibraryMode
+}
+
 /// The Search tab's at-rest browse screen (Apple-Music-style): recent searches,
 /// recently-taken substances, a Help shortcut, and a grid of class cards. Shown
 /// when the search field isn't focused; tapping the field swaps in the focused
@@ -12,6 +23,7 @@ import SwiftUI
 struct SearchLandingView: View {
     @State private var activity = SearchActivityModel()
     @State private var history = SearchHistoryStore.shared
+    @State private var profileStore = UserProfileStore.shared
     @Query(SearchActivityModel.recentDoses(limit: Self.doseLimit)) private var recentEntries: [DoseEntry]
 
     private static let doseLimit = 3
@@ -28,8 +40,10 @@ struct SearchLandingView: View {
             .padding(.bottom, 28)
         }
         .themedPage()
-        .task(id: history.recent) { await activity.loadSearched(history.recent) }
-        .task(id: DoseLogService.shared.revision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
+        .task(id: SearchedReloadKey(names: history.recent, mode: profileStore.libraryMode)) {
+            await activity.loadSearched(history.recent, mode: profileStore.libraryMode)
+        }
+        .task(id: DoseLogService.shared.shownRevision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
     }
 }
 
@@ -39,6 +53,7 @@ struct SearchLandingView: View {
 struct SearchActivityList: View {
     @State private var activity = SearchActivityModel()
     @State private var history = SearchHistoryStore.shared
+    @State private var profileStore = UserProfileStore.shared
     @Query(SearchActivityModel.recentDoses(limit: Self.doseLimit)) private var recentEntries: [DoseEntry]
 
     private static let doseLimit = 8
@@ -53,8 +68,10 @@ struct SearchActivityList: View {
             .padding(.bottom, 28)
         }
         .themedPage()
-        .task(id: history.recent) { await activity.loadSearched(history.recent) }
-        .task(id: DoseLogService.shared.revision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
+        .task(id: SearchedReloadKey(names: history.recent, mode: profileStore.libraryMode)) {
+            await activity.loadSearched(history.recent, mode: profileStore.libraryMode)
+        }
+        .task(id: DoseLogService.shared.shownRevision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
     }
 }
 
@@ -84,15 +101,23 @@ final class SearchActivityModel {
         return descriptor
     }
 
-    func loadSearched(_ names: [String]) async {
+    func loadSearched(_ names: [String], mode: LibraryMode? = nil) async {
         guard !names.isEmpty else {
             searched = []
             return
         }
         await SubstanceStore.shared.ensureAllLoaded()
+        let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
+        let customs = CustomSubstanceStore.shared
         // Warm batch cache, not the heavy ~21-query resolve — the row only
         // renders name/category/subtitle/isStub, all on the projection.
-        searched = names.compactMap { SubstanceLibrary.lookup($0) }
+        searched = names.compactMap { name in
+            guard let substance = SubstanceLibrary.lookup(name) else { return nil }
+            guard !medicalOnly || substance.isVisibleInMedicalSearch || customs.first(whereName: substance.name) != nil else {
+                return nil
+            }
+            return substance
+        }
     }
 
     func loadTaken(from entries: [DoseEntry], limit: Int) async {
@@ -367,3 +392,97 @@ private struct FoldBackLabel: View {
         .accessibilityLabel(Text("Collapse"))
     }
 }
+
+#if canImport(UIKit)
+    /// Applies explicit accessibility metadata to the Search tab's UIKit
+    /// `UISearchTextField`, whether hosted in the navigation bar drawer or the
+    /// iOS 26 search tab bar, so VoiceOver and automated UI tools can target it
+    /// reliably by label or identifier.
+    struct SearchBarAccessibilityConfigurator: UIViewRepresentable {
+        let label: String
+        let identifier: String
+
+        func makeUIView(context _: Context) -> ConfigView {
+            ConfigView(label: label, identifier: identifier)
+        }
+
+        func updateUIView(_ uiView: ConfigView, context _: Context) {
+            uiView.label = label
+            uiView.identifier = identifier
+            uiView.apply()
+        }
+
+        final class ConfigView: UIView {
+            var label: String
+            var identifier: String
+
+            init(label: String, identifier: String) {
+                self.label = label
+                self.identifier = identifier
+                super.init(frame: .zero)
+                isUserInteractionEnabled = false
+            }
+
+            @available(*, unavailable)
+            required init?(coder _: NSCoder) {
+                nil
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                apply()
+                DispatchQueue.main.async { [weak self] in self?.apply() }
+            }
+
+            override func layoutSubviews() {
+                super.layoutSubviews()
+                apply()
+            }
+
+            func apply() {
+                guard let searchBar = locateSearchBar() else { return }
+                let field = searchBar.searchTextField
+                if field.accessibilityIdentifier != identifier {
+                    field.accessibilityIdentifier = identifier
+                }
+                if field.accessibilityLabel != label {
+                    field.accessibilityLabel = label
+                }
+            }
+
+            private func locateSearchBar() -> UISearchBar? {
+                var responder: UIResponder? = next
+                var controller: UIViewController?
+                while let current = responder {
+                    if let vc = current as? UIViewController {
+                        if let bar = vc.navigationItem.searchController?.searchBar {
+                            return bar
+                        }
+                        if controller == nil { controller = vc }
+                    }
+                    responder = current.next
+                }
+                if let navBar = controller?.navigationController?.navigationBar,
+                   let found = findSearchBar(in: navBar) {
+                    return found
+                }
+                if let tabBar = controller?.tabBarController?.tabBar,
+                   let found = findSearchBar(in: tabBar) {
+                    return found
+                }
+                if let root = window {
+                    return findSearchBar(in: root)
+                }
+                return nil
+            }
+
+            private func findSearchBar(in view: UIView) -> UISearchBar? {
+                if let bar = view as? UISearchBar { return bar }
+                for subview in view.subviews {
+                    if let found = findSearchBar(in: subview) { return found }
+                }
+                return nil
+            }
+        }
+    }
+#endif

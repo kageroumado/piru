@@ -59,6 +59,9 @@ struct SleepHorizonCard: View {
                     .foregroundStyle(.primary)
             }
             .textCase(nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Sleep Horizon"))
+            .accessibilityAddTraits(.isHeader)
         }
     }
 

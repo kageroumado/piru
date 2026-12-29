@@ -21,6 +21,7 @@ extension DueNowSlot {
     static func derive(
         items: [DailyDoseItem], todayEntries: [DoseEntry],
         historyEntries: [DoseEntry]? = nil,
+        skippedSlotKeys: Set<String>? = nil,
         now: Date = .now,
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
@@ -29,6 +30,18 @@ extension DueNowSlot {
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
         let history = historyEntries ?? todayEntries
+        let skippedKeys = skippedSlotKeys ?? resolveSkippedSlotKeys(items: items, on: today)
+
+        func isSkipped(_ item: DailyDoseItem, slotMinutes: Int?) -> Bool {
+            guard !skippedKeys.isEmpty else { return false }
+            let key = RoutineOccurrenceService.slotKey(
+                substance: item.substance,
+                substanceUID: item.substanceUID,
+                route: item.route,
+                slotMinutes: slotMinutes,
+            )
+            return skippedKeys.contains(key)
+        }
 
         var slots: [DueNowSlot] = []
         for item in items where !item.isAsNeeded {
@@ -55,6 +68,7 @@ extension DueNowSlot {
                     let leadMinutes = min(dueSoonLeadMinutes, max(15, hours * 60 / 4))
                     guard nextDue <= now.addingTimeInterval(TimeInterval(leadMinutes * 60)) else { continue }
                     let clock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    guard !isSkipped(item, slotMinutes: clock) else { continue }
                     slots.append(DueNowSlot(
                         id: "\(item.identityKey)|interval|\(Int(nextDue.timeIntervalSince1970))",
                         item: DailyMedSnapshot(item),
@@ -74,6 +88,7 @@ extension DueNowSlot {
                         .filter { AdherenceCalculator.entryMatches(entry: $0, item: item) }
                         .map { (minutes: $0.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: $0.medSlotMinutes) }
                     let open = MedSchedule.openSlots(times: fixedTimes, doses: doses, boundaryHour: boundaryHour)
+                        .filter { !isSkipped(item, slotMinutes: $0) }
                     guard let slot = open.first else { continue }
                     guard Calendar.journalMinutes(ofSlot: slot, boundaryHour: boundaryHour) <= nowMinutes + dueSoonLeadMinutes else { continue }
                     slots.append(DueNowSlot(id: "\(item.identityKey)|\(slot)", item: DailyMedSnapshot(item), slotMinutes: slot))
@@ -95,6 +110,7 @@ extension DueNowSlot {
                     ) else { continue }
                     guard nextDue <= now.addingTimeInterval(TimeInterval(dueSoonLeadMinutes * 60)) else { continue }
                     let clock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    guard !isSkipped(item, slotMinutes: clock) else { continue }
                     slots.append(DueNowSlot(
                         id: "\(item.identityKey)|interval|\(Int(nextDue.timeIntervalSince1970))",
                         item: DailyMedSnapshot(item),
@@ -127,9 +143,12 @@ extension DueNowSlot {
                 guard AdherenceCalculator.isDue(item, on: today, calendar: calendar) else { continue }
             }
 
-            let status = openSlots(of: item, todayEntries: todayEntries, calendar: calendar, boundaryHour: boundaryHour)
+            let status = openSlots(
+                of: item, todayEntries: todayEntries, skippedSlotKeys: skippedKeys,
+                calendar: calendar, boundaryHour: boundaryHour,
+            )
             if let cutoff = item.cutoffMinutes {
-                guard !status.hasDose else { continue }
+                guard !status.hasDose, !isSkipped(item, slotMinutes: nil) else { continue }
                 let phase = MedSchedule.windowPhase(
                     windowStartMinutes: item.windowStartMinutes,
                     cutoffMinutes: cutoff,
@@ -148,11 +167,11 @@ extension DueNowSlot {
                 continue
             }
             if status.times.isEmpty {
-                guard !status.hasDose else { continue }
+                guard !status.hasDose, !isSkipped(item, slotMinutes: nil) else { continue }
                 slots.append(DueNowSlot(id: "\(item.identityKey)|any", item: DailyMedSnapshot(item), slotMinutes: nil))
                 continue
             }
-            // The earliest uncovered slot, and only if its window has opened.
+            // The earliest uncovered, unskipped slot, and only if its window has opened.
             guard let slot = status.open.first else { continue }
             guard Calendar.journalMinutes(ofSlot: slot, boundaryHour: boundaryHour) <= nowMinutes + dueSoonLeadMinutes else { continue }
             slots.append(DueNowSlot(id: "\(item.identityKey)|\(slot)", item: DailyMedSnapshot(item), slotMinutes: slot))
@@ -163,15 +182,16 @@ extension DueNowSlot {
         return slots.sorted { (order($0), $0.item.sortOrder) < (order($1), $1.item.sortOrder) }
     }
 
-    /// `item`'s set times and still-open slots in journal-day order, plus
-    /// whether any of `todayEntries` matched `item`. Uses each dose's own
-    /// logged clock and explicit ``DoseEntry/medSlotMinutes`` via
-    /// ``MedSchedule/openSlots(times:doses:boundaryHour:)``. Shared by
-    /// ``derive(items:todayEntries:now:calendar:boundaryHour:)`` and the dock
-    /// label's next-med lookup.
+    /// `item`'s set times and still-open (unlogged and unskipped) slots in
+    /// journal-day order, plus whether any of `todayEntries` matched `item`.
+    /// Uses each dose's own logged clock and explicit ``DoseEntry/medSlotMinutes``
+    /// via ``MedSchedule/openSlots(times:doses:boundaryHour:)``. Shared by
+    /// ``derive(items:todayEntries:historyEntries:skippedSlotKeys:now:calendar:boundaryHour:)``
+    /// and the dock label's next-med lookup.
     static func openSlots(
         of item: DailyDoseItem,
         todayEntries: [DoseEntry],
+        skippedSlotKeys: Set<String>? = nil,
         calendar: Calendar = .current,
         boundaryHour: Int,
     ) -> (hasDose: Bool, open: [Int], times: [Int]) {
@@ -182,7 +202,35 @@ extension DueNowSlot {
             Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
                 < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
         }
-        let open = MedSchedule.openSlots(times: times, doses: doses, boundaryHour: boundaryHour)
+        let skipped = skippedSlotKeys ?? resolveSkippedSlotKeys(
+            items: [item],
+            on: calendar.journalDay(for: .now, boundaryHour: boundaryHour),
+        )
+        let open = MedSchedule.openSlots(times: times, doses: doses, boundaryHour: boundaryHour).filter { slot in
+            guard !skipped.isEmpty else { return true }
+            let key = RoutineOccurrenceService.slotKey(
+                substance: item.substance,
+                substanceUID: item.substanceUID,
+                route: item.route,
+                slotMinutes: slot,
+            )
+            return !skipped.contains(key)
+        }
         return (!doses.isEmpty, open, times)
+    }
+
+    /// Reads today's skipped occurrence slot keys from the persistent context
+    /// backing `items`, so callers without an explicit `RoutineOccurrence` query
+    /// (such as the bottom accessory bar) stay in sync with Skip Today.
+    private static func resolveSkippedSlotKeys(items: [DailyDoseItem], on today: Date) -> Set<String> {
+        guard let context = items.first(where: { !$0.isDeleted && $0.modelContext != nil })?.modelContext else {
+            return []
+        }
+        let skippedRaw = RoutineOccurrence.State.skipped.rawValue
+        let predicate = #Predicate<RoutineOccurrence> {
+            $0.dueDay == today && $0.stateRaw == skippedRaw
+        }
+        let rows = (try? context.fetch(FetchDescriptor(predicate: predicate))) ?? []
+        return Set(rows.map(RoutineOccurrenceService.slotKey(for:)))
     }
 }

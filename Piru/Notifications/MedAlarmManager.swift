@@ -18,8 +18,8 @@ nonisolated enum MedAlarmAuthorizationStatus: Equatable, Sendable {
     case authorized
 }
 
-/// Platform-independent AlarmKit planning, deterministic alarm identity, and action
-/// execution for opt-in medication alarms (`DailyDoseItem.useAlarm`).
+/// Platform-independent AlarmKit planning and deterministic alarm identity for
+/// opt-in medication alarms (`DailyDoseItem.useAlarm`).
 ///
 /// The iOS 26.1+ `AlarmKit` driver lives in `MedAlarmManager+iOS.swift` (excluded on
 /// macOS and Android); non-iOS platforms use the no-op stubs at the bottom of this file.
@@ -29,8 +29,16 @@ enum MedAlarmManager {
     /// removed, edited, or paused meds cancel cleanly.
     nonisolated static let scheduledIDsKey = "medAlarmScheduledIDs"
 
+    /// Local-only UserDefaults key holding, per profile, the med and slot each
+    /// tracked alarm rings for: what a resync reads to tell whether a snoozed
+    /// alarm is still owed.
+    nonisolated static let scheduledSlotsKey = "medAlarmScheduledSlots"
+
     /// Conservative ceiling under iOS's per-app AlarmKit limit.
     nonisolated static let maxScheduledAlarms = 24
+
+    /// How long Snooze holds a ringing alarm before it rings again.
+    nonisolated static let snoozeSeconds: TimeInterval = 10 * 60
 
     private nonisolated static let idDomain = "glass.kagerou.piru.medAlarm.v1\n"
 
@@ -47,7 +55,9 @@ enum MedAlarmManager {
         let profileID: UUID
         let medSyncID: UUID
         let slotMinutes: Int
-        let skipTarget: String
+        /// The slot minutes of the occurrence this alarm rings for; `nil` for a
+        /// daily window, whose one occurrence has no clock time.
+        let occurrenceSlot: Int?
         let title: String
         let trigger: Trigger
 
@@ -75,6 +85,60 @@ enum MedAlarmManager {
         /// Earliest time a background resync can restore a repeating alarm that
         /// one-shots temporarily stood in for (e.g. today's slot was taken early).
         var resyncAfter: Date?
+        /// The meds that ring alarms at all, with what names their occurrences.
+        var alarmMeds: [UUID: MedIdentity] = [:]
+        /// Today's slots already logged or skipped.
+        var satisfiedSlots: Set<String> = []
+        /// How much the alarm titles show (``TitlePrivacy``).
+        var titlePrivacy: TitlePrivacy = []
+    }
+
+    /// The part of a med that names its occurrence slots.
+    nonisolated struct MedIdentity: Equatable, Sendable {
+        let substance: String
+        let substanceUID: String?
+        let route: RouteOfAdministration
+
+        func slotKey(slotMinutes: Int?) -> String {
+            RoutineOccurrenceService.slotKey(
+                substance: substance, substanceUID: substanceUID, route: route, slotMinutes: slotMinutes,
+            )
+        }
+    }
+
+    /// What a set of alarm titles leaves out.
+    nonisolated struct TitlePrivacy: OptionSet, Sendable {
+        let rawValue: Int
+        static let hidesNames = TitlePrivacy(rawValue: 1 << 0)
+        static let hidesDetails = TitlePrivacy(rawValue: 1 << 1)
+    }
+
+    /// What is kept on the device about one tracked alarm. It names no
+    /// substance: UserDefaults is outside the journal's seal, so the slot is
+    /// kept as its med's identifier and clock minutes.
+    nonisolated struct TrackedSlot: Equatable, Sendable {
+        let medSyncID: UUID
+        let occurrenceSlot: Int?
+        /// The privacy its title was written under.
+        let titlePrivacy: TitlePrivacy
+    }
+
+    /// The alarms a resync leaves as they are. One that is ringing or snoozed
+    /// keeps its countdown while its slot is still open and its med still rings
+    /// alarms; re-registering it would drop the snooze and silence the ring.
+    /// One whose title was written under other privacy settings is replaced
+    /// instead, so a name hidden since then leaves the Lock Screen at once.
+    nonisolated static func heldAlarms(
+        active: Set<UUID>,
+        slots: [UUID: TrackedSlot],
+        plan: AlarmPlan,
+    ) -> Set<UUID> {
+        active.filter { id in
+            guard let slot = slots[id], slot.titlePrivacy == plan.titlePrivacy,
+                  let med = plan.alarmMeds[slot.medSyncID]
+            else { return false }
+            return !plan.satisfiedSlots.contains(med.slotKey(slotMinutes: slot.occurrenceSlot))
+        }
     }
 
     /// Stable UUID v5 derived from profile, med syncID, slot minutes, and schedule discriminator.
@@ -119,6 +183,15 @@ enum MedAlarmManager {
 
         var planned: [PlannedAlarm] = []
         var resyncAfter: Date?
+        let alarmMeds = Dictionary(
+            eligible.map {
+                ($0.syncID, MedIdentity(substance: $0.substance, substanceUID: $0.substanceUID, route: $0.route))
+            },
+            uniquingKeysWith: { first, _ in first },
+        )
+        var titlePrivacy: TitlePrivacy = []
+        if hidesNames { titlePrivacy.insert(.hidesNames) }
+        if hidesDetails { titlePrivacy.insert(.hidesDetails) }
 
         for item in eligible {
             let name = if let productName = item.productName {
@@ -212,7 +285,7 @@ enum MedAlarmManager {
                         profileID: profileID,
                         medSyncID: item.syncID,
                         slotMinutes: clock,
-                        skipTarget: "slot|\(slotKey)",
+                        occurrenceSlot: occSlot,
                         title: title,
                         trigger: .fixed(fireDate),
                     ))
@@ -245,7 +318,6 @@ enum MedAlarmManager {
                     slotMinutes: triggerSlot.occurrenceSlot,
                 )
                 let satisfied = satisfiedSlots.contains(slotKey)
-                let skipTarget = "slot|\(slotKey)"
                 let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today, boundaryHour: boundaryHour)
 
                 // Weekly recurrence for specific weekdays when journal day matches calendar day
@@ -268,7 +340,7 @@ enum MedAlarmManager {
                         profileID: profileID,
                         medSyncID: item.syncID,
                         slotMinutes: timeMinutes,
-                        skipTarget: skipTarget,
+                        occurrenceSlot: triggerSlot.occurrenceSlot,
                         title: title,
                         trigger: .weekly(hour: timeMinutes / 60, minute: timeMinutes % 60, weekdays: specificWeekdays),
                     ))
@@ -301,7 +373,7 @@ enum MedAlarmManager {
                             profileID: profileID,
                             medSyncID: item.syncID,
                             slotMinutes: timeMinutes,
-                            skipTarget: skipTarget,
+                            occurrenceSlot: triggerSlot.occurrenceSlot,
                             title: title,
                             trigger: .fixed(firing.fireDate),
                         ))
@@ -317,7 +389,7 @@ enum MedAlarmManager {
                         profileID: profileID,
                         medSyncID: item.syncID,
                         slotMinutes: timeMinutes,
-                        skipTarget: skipTarget,
+                        occurrenceSlot: triggerSlot.occurrenceSlot,
                         title: title,
                         trigger: .weekly(
                             hour: timeMinutes / 60,
@@ -334,7 +406,13 @@ enum MedAlarmManager {
                 .sorted { $0.nextFireDate(after: now, calendar: calendar) < $1.nextFireDate(after: now, calendar: calendar) }
                 .prefix(maxScheduledAlarms),
         )
-        return AlarmPlan(alarms: capped, resyncAfter: resyncAfter)
+        return AlarmPlan(
+            alarms: capped,
+            resyncAfter: resyncAfter,
+            alarmMeds: alarmMeds,
+            satisfiedSlots: satisfiedSlots,
+            titlePrivacy: titlePrivacy,
+        )
     }
 
     static func alarmTitle(
@@ -369,6 +447,39 @@ enum MedAlarmManager {
         }
     }
 
+    static func trackedSlots(for profileID: UUID, defaults: UserDefaults = .standard) -> [UUID: TrackedSlot] {
+        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
+        let raw = defaults.dictionary(forKey: key) as? [String: [String: Any]] ?? [:]
+        var slots: [UUID: TrackedSlot] = [:]
+        for (id, fields) in raw {
+            guard let alarm = UUID(uuidString: id),
+                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
+                  let privacy = fields["privacy"] as? Int
+            else { continue }
+            slots[alarm] = TrackedSlot(
+                medSyncID: med,
+                occurrenceSlot: fields["slot"] as? Int,
+                titlePrivacy: TitlePrivacy(rawValue: privacy),
+            )
+        }
+        return slots
+    }
+
+    static func saveTrackedSlots(_ slots: [UUID: TrackedSlot], for profileID: UUID, defaults: UserDefaults = .standard) {
+        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
+        guard !slots.isEmpty else {
+            defaults.removeObject(forKey: key)
+            return
+        }
+        var raw: [String: [String: Any]] = [:]
+        for (id, slot) in slots {
+            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
+            fields["slot"] = slot.occurrenceSlot
+            raw[id.uuidString] = fields
+        }
+        defaults.set(raw, forKey: key)
+    }
+
     #if !os(iOS)
         static var isSupported: Bool {
             false
@@ -391,54 +502,4 @@ enum MedAlarmManager {
 
         static func cancelAll(keeping _: Set<UUID> = []) async {}
     #endif
-}
-
-// MARK: - Alarm action execution
-
-/// Shared dose-log and skip handlers invoked by AlarmKit `LiveActivityIntent`s
-/// and directly by unit tests.
-@MainActor
-enum MedAlarmActionHandler {
-    /// Logs one dose of the med matching `medSyncID` for `slotMinutes` if that slot
-    /// is still open today. Idempotent against double taps.
-    @discardableResult
-    static func logMed(
-        syncID medSyncID: UUID,
-        slotMinutes: Int,
-        in context: ModelContext,
-        now: Date = .now,
-    ) -> Bool {
-        let items = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
-        guard let item = items.first(where: { $0.syncID == medSyncID }) else { return false }
-
-        RoutineOccurrenceService.reconcile(in: context, now: now)
-        let occurrenceSlotMinutes: Int? = item.hasDailyWindow ? nil : slotMinutes
-        let slotKey = RoutineOccurrenceService.slotKey(
-            substance: item.substance,
-            substanceUID: item.substanceUID,
-            route: item.route,
-            slotMinutes: occurrenceSlotMinutes,
-        )
-        guard !RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: now).contains(slotKey) else {
-            return false
-        }
-
-        let entries = DoseEntry.medicationEntries(item, at: now, slotMinutes: occurrenceSlotMinutes)
-        guard !entries.isEmpty else { return false }
-        let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        let batch: [(entry: DoseEntry, substance: Substance?)] = entries.map { entry in
-            let matched = SubstanceLibrary.lookup(entry.substance).flatMap {
-                $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
-            }
-            return (entry, matched)
-        }
-        DoseLogService.shared.logBatch(batch, colors: colors, in: context, fromThisScreen: false)
-        DoseNotificationManager.syncMedReminders(in: context)
-        return true
-    }
-
-    /// Marks the alarm's slot skipped for today and reconciles pending reminders and alarms.
-    static func skipMedToday(target: String, container: ModelContainer) {
-        DoseNotificationManager.skipMedsToday(target: target, container: container)
-    }
 }

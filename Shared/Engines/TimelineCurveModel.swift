@@ -22,6 +22,10 @@ nonisolated enum TimelineCurveModel {
         let earliestDose: Date
         let maxDoseBySubstance: [String: Double]
         let stackedGroups: [[ActiveSubstanceState]]
+        /// Per ``stackedGroups`` entry, its ``zeroOrderCourse(for:)``, resolved
+        /// once so a curve sampled hundreds of times per draw never rebuilds
+        /// the clearance course per sample.
+        let stackedCourses: [PKModel.ZeroOrderCourse?]
         /// Per ``stackedGroups`` entry, what its sampled curve is scaled by
         /// (``stackedAmplitudeFactor(_:earliestDose:yNorm:)``): the drawn
         /// curve, the scrub dots and the milestones all read this one value.
@@ -89,21 +93,26 @@ nonisolated enum TimelineCurveModel {
             maxDose[key] = max(maxDose[key] ?? 0, s.amount)
         }
         let groups = stackRedoses ? Self.stackedGroups(of: substances) : []
+        let courses = groups.map(zeroOrderCourse(for:))
         let peak = Self.peakCurveValue(
             substances: substances,
             stackedGroups: groups,
+            stackedCourses: courses,
             earliestDose: earliest,
             maxDose: maxDose,
             stackRedoses: stackRedoses,
         )
         let yNorm = min(1.0 / peak, 20.0)
         let displayCap = displayCap(substances: substances, markers: markers, earliestDose: earliest, dayBounded: dayBounded)
-        let amplitudeFactors = groups.map { stackedAmplitudeFactor($0, earliestDose: earliest, yNorm: yNorm) }
+        let amplitudeFactors = zip(groups, courses).map { group, course in
+            stackedAmplitudeFactor(group, course: course, earliestDose: earliest, yNorm: yNorm)
+        }
         let drawnPeaks: [Double] = if stackRedoses {
-            zip(groups, amplitudeFactors).map { group, factor in
-                let range = stackedGroupRange(group, earliestDose: earliest)
+            zip(zip(groups, courses), amplitudeFactors).map { pair, factor in
+                let (group, course) = pair
+                let range = stackedGroupRange(group, course: course, earliestDose: earliest)
                 return sampledPeak(from: range.start, to: range.end) {
-                    stackedIntensity(atGlobalMinutes: $0, group: group, earliestDose: earliest) * yNorm * factor
+                    stackedIntensity(atGlobalMinutes: $0, group: group, course: course, earliestDose: earliest) * yNorm * factor
                 }
             }
         } else {
@@ -112,12 +121,13 @@ nonisolated enum TimelineCurveModel {
                 return sampledPeak(from: 0, to: curveExtent(for: substance)) { intensity(at: $0, for: substance) * amplitude }
             }
         }
-        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
-        let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
+        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, stackedCourses: courses, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
+        let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, stackedCourses: courses, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         return Derived(
             earliestDose: earliest,
             maxDoseBySubstance: maxDose,
             stackedGroups: groups,
+            stackedCourses: courses,
             stackedAmplitudeFactors: amplitudeFactors,
             drawnPeaks: drawnPeaks,
             peakCurveValue: peak,
@@ -163,6 +173,7 @@ nonisolated enum TimelineCurveModel {
         framing: Bool,
         substances: [ActiveSubstanceState],
         stackedGroups: [[ActiveSubstanceState]],
+        stackedCourses: [PKModel.ZeroOrderCourse?],
         earliestDose: Date,
         yNorm: Double,
         maxDose: [String: Double],
@@ -173,9 +184,9 @@ nonisolated enum TimelineCurveModel {
         var upper: Double = 1
 
         if stackRedoses {
-            for group in stackedGroups {
-                upper = max(upper, Self.stackedGroupRange(group, earliestDose: earliestDose).end)
-                curves.append { t in Self.stackedIntensity(atGlobalMinutes: t, group: group, earliestDose: earliestDose) * yNorm }
+            for (group, course) in zip(stackedGroups, stackedCourses) {
+                upper = max(upper, Self.stackedGroupRange(group, course: course, earliestDose: earliestDose).end)
+                curves.append { t in Self.stackedIntensity(atGlobalMinutes: t, group: group, course: course, earliestDose: earliestDose) * yNorm }
             }
         } else {
             for s in substances {
@@ -245,19 +256,20 @@ nonisolated enum TimelineCurveModel {
     nonisolated static func peakCurveValue(
         substances: [ActiveSubstanceState],
         stackedGroups: [[ActiveSubstanceState]],
+        stackedCourses: [PKModel.ZeroOrderCourse?],
         earliestDose: Date,
         maxDose: [String: Double],
         stackRedoses: Bool,
     ) -> Double {
         if stackRedoses {
             var maxV = 0.0
-            for group in stackedGroups {
-                let (s, e) = Self.stackedGroupRange(group, earliestDose: earliestDose)
+            for (group, course) in zip(stackedGroups, stackedCourses) {
+                let (s, e) = Self.stackedGroupRange(group, course: course, earliestDose: earliestDose)
                 guard e > s else { continue }
                 let steps = 48
                 for i in 0 ... steps {
                     let t = s + Double(i) / Double(steps) * (e - s)
-                    maxV = max(maxV, Self.stackedIntensity(atGlobalMinutes: t, group: group, earliestDose: earliestDose))
+                    maxV = max(maxV, Self.stackedIntensity(atGlobalMinutes: t, group: group, course: course, earliestDose: earliestDose))
                 }
             }
             return max(maxV, 0.0001)
@@ -995,7 +1007,16 @@ nonisolated enum TimelineCurveModel {
     /// overlapping unmeasured doses stay at neutral height instead of claiming
     /// additive intensity.
     nonisolated static func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], earliestDose: Date) -> Double {
-        if let course = zeroOrderCourse(for: group) {
+        stackedIntensity(atGlobalMinutes: global, group: group, course: zeroOrderCourse(for: group), earliestDose: earliestDose)
+    }
+
+    /// ``stackedIntensity(atGlobalMinutes:group:earliestDose:)`` with the
+    /// group's ``zeroOrderCourse(for:)`` resolved by the caller, once for
+    /// every sample it takes of the group.
+    nonisolated static func stackedIntensity(
+        atGlobalMinutes global: Double, group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?, earliestDose: Date,
+    ) -> Double {
+        if let course {
             let doseMg = course.doses.reduce(0) { $0 + $1.amountMg }
             let magnitude = group.reduce(0) { $0 + $1.doseMagnitude }
             let content = course.content(at: earliestDose.addingTimeInterval(global * 60)).circulatingMg
@@ -1056,19 +1077,35 @@ nonisolated enum TimelineCurveModel {
     /// compressed the way a lone curve's is (``compressedAmplitude(_:)``), so a
     /// light group lifts off the axis without changing shape.
     nonisolated static func stackedAmplitudeFactor(_ group: [ActiveSubstanceState], earliestDose: Date, yNorm: Double) -> Double {
-        let (start, end) = stackedGroupRange(group, earliestDose: earliestDose)
+        stackedAmplitudeFactor(group, course: zeroOrderCourse(for: group), earliestDose: earliestDose, yNorm: yNorm)
+    }
+
+    /// ``stackedAmplitudeFactor(_:earliestDose:yNorm:)`` with the group's
+    /// ``zeroOrderCourse(for:)`` resolved by the caller.
+    nonisolated static func stackedAmplitudeFactor(
+        _ group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?, earliestDose: Date, yNorm: Double,
+    ) -> Double {
+        let (start, end) = stackedGroupRange(group, course: course, earliestDose: earliestDose)
         let span = end - start
         guard span > 0 else { return 1 }
         var peak = 0.0
         for i in 0 ... stackedCurveSteps {
             let t = start + Double(i) / Double(stackedCurveSteps) * span
-            peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group, earliestDose: earliestDose) * yNorm)
+            peak = max(peak, stackedIntensity(atGlobalMinutes: t, group: group, course: course, earliestDose: earliestDose) * yNorm)
         }
         return peak > 0 ? compressedAmplitude(peak) / peak : 1
     }
 
     nonisolated static func stackedGroupRange(_ group: [ActiveSubstanceState], earliestDose: Date) -> (start: Double, end: Double) {
-        if let course = zeroOrderCourse(for: group), let first = course.doses.first,
+        stackedGroupRange(group, course: zeroOrderCourse(for: group), earliestDose: earliestDose)
+    }
+
+    /// ``stackedGroupRange(_:earliestDose:)`` with the group's
+    /// ``zeroOrderCourse(for:)`` resolved by the caller.
+    nonisolated static func stackedGroupRange(
+        _ group: [ActiveSubstanceState], course: PKModel.ZeroOrderCourse?, earliestDose: Date,
+    ) -> (start: Double, end: Double) {
+        if let course, let first = course.doses.first,
            let end = course.circulationEnd {
             return (first.timestamp.timeIntervalSince(earliestDose) / 60, end.timeIntervalSince(earliestDose) / 60)
         }

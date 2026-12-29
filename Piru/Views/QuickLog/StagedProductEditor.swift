@@ -194,6 +194,16 @@ private struct StagedProductEditor: View {
             guard product.isMeasuredCombination else { return }
             volume.show(quantity)
         }
+        #if os(iOS)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    volumeFocused = false
+                }
+            }
+        }
+        #endif
     }
 
     /// −/+ around "2 pills": a solid product is counted, never typed.

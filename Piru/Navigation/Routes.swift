@@ -451,6 +451,8 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
         prefillRoute: RouteOfAdministration? = nil,
     )
     case settings
+    /// Settings opened at its Timeline page, from the timeline's view menu.
+    case timelineSettings
     /// Settings ▸ Profiles on its own, from the avatar menu's Manage Profiles.
     case profiles
     case skins

@@ -181,7 +181,7 @@ struct InteractionRuleTests {
         let lethal = InteractionChecker.check("MDMA", against: [makeEntry(substance: "Phenelzine")])
             .first { $0.substanceB.lowercased() == "phenelzine" }
         #expect(blunting != nil && lethal != nil)
-        #expect(try #require(blunting?.severity) < lethal!.severity, "MDMA + SSRI must rank below MDMA + MAOI")
+        #expect(try #require(blunting?.severity) < #require(lethal?.severity), "MDMA + SSRI must rank below MDMA + MAOI")
         #expect(try #require(blunting?.prominence) < .blocking, "blunting must not stop the reader")
     }
 
@@ -196,7 +196,7 @@ struct InteractionRuleTests {
             let result = InteractionChecker.check("MDMA", against: [makeEntry(substance: adder, amount: 200)])
                 .first { $0.substanceB.lowercased() == adder.lowercased() }
             #expect(result != nil, "MDMA + \(adder) returned nothing")
-            #expect(try #require(result?.severity) > blocker!.severity, "MDMA + \(adder) must outrank MDMA + SSRI")
+            #expect(try #require(result?.severity) > #require(blocker?.severity), "MDMA + \(adder) must outrank MDMA + SSRI")
         }
     }
 

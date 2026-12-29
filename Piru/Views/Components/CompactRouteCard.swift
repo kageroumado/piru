@@ -2,13 +2,19 @@ import SwiftUI
 
 /// A half-width card that pushes a route: tinted icon, a title and a subtitle of
 /// at most two lines each, in a compact `themeCard`. The Tools and Insights tabs
-/// and In Your Body lay these out in a two-column grid.
+/// and In Your Body lay these out in a two-column grid, so the subtitle always
+/// takes two lines' height and a one-line subtitle leaves its card the size of
+/// its neighbors.
 struct CompactRouteCard: View {
     let icon: String
     let tint: Color
     let title: Text
     let subtitle: Text
     let route: PushRoute
+
+    /// One icon box for every card: symbols differ in height, and a card's
+    /// height must not follow its symbol's.
+    @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 26
 
     init(icon: String, tint: Color = Theme.accent, title: Text, subtitle: Text, route: PushRoute) {
         self.icon = icon
@@ -28,6 +34,7 @@ struct CompactRouteCard: View {
                 Image(systemName: icon)
                     .font(.piru(.title3))
                     .foregroundStyle(tint)
+                    .frame(height: iconHeight, alignment: .bottomLeading)
                     .accessibilityHidden(true)
                 title
                     .font(.subheadline.weight(.semibold))
@@ -37,11 +44,11 @@ struct CompactRouteCard: View {
                 subtitle
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryLabel)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .themeCard()
             .contentShape(Rectangle())
         }

@@ -6,13 +6,6 @@
     import os
     import SwiftUI
 
-    @available(iOS 26.0, *)
-    struct MedAlarmMetadata: AlarmMetadata {
-        var medSyncID: String
-        var slotMinutes: Int
-        var skipTarget: String
-    }
-
     extension MedAlarmManager {
         static var isSupported: Bool {
             if #available(iOS 26.1, *) { return true }
@@ -36,7 +29,8 @@
                 return mapAuthorization(state)
             } catch {
                 Logger.medAlarms.error("AlarmKit authorization failed: \(error.localizedDescription, privacy: .public)")
-                return authorizationStatus
+                let current = authorizationStatus
+                return current == .notDetermined ? .unsupported : current
             }
         }
 
@@ -46,69 +40,69 @@
 
             let manager = AlarmManager.shared
             let previousIDs = trackedIDs(for: profileID)
+            let previousSlots = trackedSlots(for: profileID)
 
-            guard !plan.alarms.isEmpty, mapAuthorization(manager.authorizationState) == .authorized else {
+            guard mapAuthorization(manager.authorizationState) == .authorized else {
                 for id in previousIDs {
                     try? manager.cancel(id: id)
                 }
-                saveTrackedIDs([], for: profileID)
+                saveTracked([:], for: profileID)
                 return
             }
 
-            // Cancel every previously scheduled alarm for this profile before re-registering
-            // so time, title, or privacy changes never collide with an existing AlarmKit entry.
-            for id in previousIDs {
+            // A ringing or snoozed alarm whose dose is still owed stays as the
+            // system holds it. Everything else is cancelled before re-registering,
+            // so a time, title or privacy change never collides with an old entry.
+            let active = Set(((try? manager.alarms) ?? []).filter { $0.state != .scheduled }.map(\.id))
+            let held = heldAlarms(active: active.intersection(previousIDs), slots: previousSlots, plan: plan)
+            for id in previousIDs.subtracting(held) {
                 try? manager.cancel(id: id)
             }
 
-            var scheduled: Set<UUID> = []
+            var scheduled = previousSlots.filter { held.contains($0.key) }
             let accent = Theme.accent
+            let sound: AlertConfiguration.AlertSound = MedAlarmSound.current().fileName.map { .named($0) } ?? .default
 
-            for planned in plan.alarms {
+            for planned in plan.alarms where !held.contains(planned.id) {
                 guard JournalResetGeneration.current() == generation else {
-                    for id in scheduled {
+                    for id in scheduled.keys {
                         try? manager.cancel(id: id)
                     }
-                    saveTrackedIDs([], for: profileID)
+                    saveTracked([:], for: profileID)
                     return
                 }
 
-                let logButton = AlarmButton(
-                    text: "Log",
-                    textColor: .white,
-                    systemImageName: "checkmark.circle.fill",
-                )
+                let title = LocalizedStringResource(stringLiteral: planned.title)
                 let alert = AlarmPresentation.Alert(
-                    title: LocalizedStringResource(stringLiteral: planned.title),
-                    secondaryButton: logButton,
-                    secondaryButtonBehavior: .custom,
-                )
-                let presentation = AlarmPresentation(alert: alert)
-                let metadata = MedAlarmMetadata(
-                    medSyncID: planned.medSyncID.uuidString,
-                    slotMinutes: planned.slotMinutes,
-                    skipTarget: planned.skipTarget,
+                    title: title,
+                    secondaryButton: AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz"),
+                    secondaryButtonBehavior: .countdown,
                 )
                 let attributes = AlarmAttributes(
-                    presentation: presentation,
-                    metadata: metadata,
+                    presentation: AlarmPresentation(
+                        alert: alert,
+                        countdown: AlarmPresentation.Countdown(title: title, pauseButton: nil),
+                    ),
+                    metadata: MedAlarmMetadata(),
                     tintColor: accent,
                 )
-                let configuration = AlarmManager.AlarmConfiguration.alarm(
+                // Snooze is the system's own: the alert's second button starts the
+                // post-alert countdown, and the alarm rings again when it runs out.
+                let configuration = AlarmManager.AlarmConfiguration(
+                    countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
                     schedule: alarmSchedule(for: planned.trigger),
                     attributes: attributes,
                     stopIntent: StopMedAlarmIntent(alarmID: planned.id.uuidString),
-                    secondaryIntent: LogMedAlarmIntent(
-                        alarmID: planned.id.uuidString,
-                        medSyncID: planned.medSyncID.uuidString,
-                        slotMinutes: planned.slotMinutes,
-                        profileID: planned.profileID.uuidString,
-                    ),
+                    sound: sound,
                 )
 
                 do {
                     _ = try await manager.schedule(id: planned.id, configuration: configuration)
-                    scheduled.insert(planned.id)
+                    scheduled[planned.id] = TrackedSlot(
+                        medSyncID: planned.medSyncID,
+                        occurrenceSlot: planned.occurrenceSlot,
+                        titlePrivacy: plan.titlePrivacy,
+                    )
                 } catch AlarmManager.AlarmError.maximumLimitReached {
                     Logger.medAlarms.warning("AlarmKit maximum alarm limit reached after scheduling \(scheduled.count) alarms")
                     break
@@ -118,13 +112,18 @@
             }
 
             if JournalResetGeneration.current() != generation {
-                for id in scheduled {
+                for id in scheduled.keys {
                     try? manager.cancel(id: id)
                 }
-                saveTrackedIDs([], for: profileID)
+                saveTracked([:], for: profileID)
                 return
             }
-            saveTrackedIDs(scheduled, for: profileID)
+            saveTracked(scheduled, for: profileID)
+        }
+
+        private static func saveTracked(_ slots: [UUID: TrackedSlot], for profileID: UUID) {
+            saveTrackedIDs(Set(slots.keys), for: profileID)
+            saveTrackedSlots(slots, for: profileID)
         }
 
         static func cancelAll(keeping keptProfiles: Set<UUID> = []) async {
@@ -141,7 +140,7 @@
                     for id in ids {
                         try? manager.cancel(id: id)
                     }
-                    saveTrackedIDs([], for: profileID)
+                    saveTracked([:], for: profileID)
                 }
             }
 

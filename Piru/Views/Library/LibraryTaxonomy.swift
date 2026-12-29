@@ -366,15 +366,35 @@ extension LibraryFamily {
 
     /// Concise badge text for compact substance-row chips in Medical mode,
     /// preserving uppercase clinical acronyms such as ADHD and CNS.
-    static func medicalCategoryChipLabel(_ raw: String) -> (text: String, preservesCase: Bool) {
-        switch raw {
-        case "ADHD & CNS Stimulant": ("ADHD & CNS", true)
-        case "Anticoagulant & Hematologic": ("Anticoagulant", false)
-        case "Anxiolytic & Sedative": ("Anxiety & sleep", false)
-        case "Opioid Analgesic": ("Opioid", false)
-        case "Addiction Medicine": ("Addiction med", false)
-        default: (raw, false)
+    static func medicalCategoryChipLabel(_ raw: String) -> (text: LocalizedStringResource, preservesCase: Bool) {
+        let text: LocalizedStringResource = switch raw {
+        case "Analgesic": "Analgesic"
+        case "Opioid Analgesic": "Opioid"
+        case "Muscle Relaxant": "Muscle Relaxant"
+        case "Antidepressant": "Antidepressant"
+        case "Anxiolytic & Sedative": "Anxiety & Sleep"
+        case "Antipsychotic": "Antipsychotic"
+        case "ADHD & CNS Stimulant": "ADHD & CNS"
+        case "Cardiovascular": "Cardiovascular"
+        case "Anticoagulant & Hematologic": "Anticoagulant"
+        case "Antimicrobial": "Antimicrobial"
+        case "Endocrine": "Endocrine"
+        case "Gastrointestinal": "Gastrointestinal"
+        case "Respiratory": "Respiratory"
+        case "Antihistamine": "Antihistamine"
+        case "Anticonvulsant": "Anticonvulsant"
+        case "Neurological": "Neurological"
+        case "Anesthetic": "Anesthetic"
+        case "Immunological": "Immunological"
+        case "Dermatological": "Dermatological"
+        case "Ophthalmic": "Ophthalmic"
+        case "Urological": "Urological"
+        case "Addiction Medicine": "Addiction med"
+        case "Supplement": "Supplement"
+        case "Other": "Other"
+        default: "\(raw)"
         }
+        return (text, raw == "ADHD & CNS Stimulant")
     }
 
     static func medicalCategoryColor(_ raw: String) -> Color {

@@ -145,7 +145,7 @@ digraph piru_pipeline {
     label="Shipped artifacts";
     style=dashed; color="#999999"; fontsize=11;
     node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#333333", fontcolor="#000000"];
-    o_db   [label="Piru/Data/\npiru-substances.sqlite\n(untracked, ~19 MB)"];
+    o_db   [label="Piru/Data/\npiru-substances.sqlite\n(untracked, fetched)"];
     o_man  [label="Piru/Data/manifest.json\n(TRACKED — holds the sha256)"];
     o_rep  [label="data/snapshots/\nbuild-report.md"];
     o_snap [label="data/snapshots/\nsubstances.json + .csv\ngaps.csv"];

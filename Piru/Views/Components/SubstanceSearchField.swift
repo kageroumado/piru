@@ -51,6 +51,7 @@ struct SubstanceSearchField: View {
         VStack(alignment: .leading, spacing: 0) {
             TextField("Substance name", text: $text)
                 .accessibilityLabel(Text("Substance name"))
+                .accessibilityIdentifier("substance.search.field")
                 .autocorrectionDisabled()
                 .focused($isFocused)
                 .disabled(locked)
@@ -101,7 +102,7 @@ struct SubstanceSearchField: View {
                                 text = keepsMatchedName ? match.displayName : substance.name
                                 showResults = false
                                 isFocused = false
-                                onSelect(substance, match.matchedAlias)
+                                onSelect(substance, match.titleAlias)
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: Spacing.xxs) {

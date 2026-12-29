@@ -37,6 +37,11 @@ struct DockSheetHost: View {
     @Binding var showEditSheet: Bool
     @Binding var showScanner: Bool
     let onCommit: () -> Void
+    /// Hosted here on compact iOS because the dock occupies the cover's sole
+    /// presentation slot — presenting Discard Entries on the cover itself
+    /// dismissed the dock before confirmation.
+    var confirmingDiscard: Binding<Bool> = .constant(false)
+    var onDiscard: () -> Void = {}
 
     @Environment(\.appNavigator) private var navigator
 
@@ -69,6 +74,9 @@ struct DockSheetHost: View {
             showEditSheet: $showEditSheet,
             showScanner: $showScanner,
         ))
+        .confirmationDialog(Text("Discard Entries"), isPresented: confirmingDiscard, titleVisibility: .hidden) {
+            Button("Discard Entries", role: .destructive, action: onDiscard)
+        }
         // Navigator sheets launched from quick log (Manage Routines, Edit
         // Routine…) present here, stacked on the dock — the dock occupies
         // the cover's only presentation slot, so they can't present there.
@@ -165,9 +173,6 @@ struct QuickLogCardList: View {
     @Query private var quickLogDoses: [QuickLogDose]
     @Query(sort: [SortDescriptor(\FavoriteSubstance.sortOrder), SortDescriptor(\FavoriteSubstance.createdAt, order: .reverse)]) private var favorites: [FavoriteSubstance]
 
-    /// Folds the Routines & Prescriptions section down to its header — for
-    /// people who don't use the feature. Persisted across launches.
-    @AppStorage("quickLogRoutinesCollapsed") private var routinesCollapsed = false
     /// The combination products, each listed as a card of its own.
     @State private var customSubstanceStore = CustomSubstanceStore.shared
 
@@ -208,9 +213,9 @@ struct QuickLogCardList: View {
     @ViewBuilder
     private func scrollContentInner(staged: [String: StagedChipCounts]) -> some View {
         // Meds are always surfaced (discoverability) — with none defined
-        // the section is just the Add a Med pill, and the whole thing is
-        // collapsible for people who don't use it. "What should I take
-        // now?" is answered on the pills themselves (a due pill wears the
+        // the row is just the Add a Med pill. They lead the sheet under no
+        // header and never fold: the pills say what they are. "What should I
+        // take now?" is answered on the pills themselves (a due pill wears the
         // slot time and a check circle), never as a second list of the same
         // meds above them.
         //
@@ -240,9 +245,14 @@ struct QuickLogCardList: View {
             #endif
         }
 
-        // One run of substance cards under no header: favorites first in their
+        // One run of substance cards under one header: favorites first in their
         // saved order, recents behind, the star telling them apart.
         if !content.cachedCards.isEmpty || !content.cachedFavoriteLibrarySubstances.isEmpty || !products.isEmpty {
+            Text("Recents")
+                .sectionHeader()
+                .foregroundStyle(Theme.secondaryLabel)
+                .padding(.top, Spacing.md)
+                .accessibilityAddTraits(.isHeader)
             // A combination product is one card of its own, whatever its
             // components' cards show: it is what the user takes.
             ForEach(products) { product in
@@ -271,37 +281,14 @@ struct QuickLogCardList: View {
 
     // MARK: - Daily routine
 
-    @ViewBuilder
     private func dailySection() -> some View {
-        // The collapse toggle is the whole header row — chevron included.
-        Button {
-            withAnimation(.snappy) { routinesCollapsed.toggle() }
-        } label: {
-            HStack(spacing: Spacing.sm) {
-                Text("My Meds")
-                    .sectionHeader()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .rotationEffect(.degrees(routinesCollapsed ? 0 : 90))
-                Spacer()
+        FlowLayout(spacing: Spacing.md) {
+            ForEach(content.cachedDailyGroups) { group in
+                routinePill(group)
             }
-            .foregroundStyle(Theme.secondaryLabel)
-            .padding(.top, Spacing.md)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("My Meds")
-        .accessibilityValue(routinesCollapsed ? Text("Collapsed") : Text("Expanded"))
-
-        if !routinesCollapsed {
-            FlowLayout(spacing: Spacing.md) {
-                ForEach(content.cachedDailyGroups) { group in
-                    routinePill(group)
-                }
-                // My Meds is the owner's to manage, in their own journal.
-                if !directory.showsLinkedProfile {
-                    manageMedsPill
-                }
+            // My Meds is the owner's to manage, in their own journal.
+            if !directory.showsLinkedProfile {
+                manageMedsPill
             }
         }
     }
@@ -346,17 +333,30 @@ struct QuickLogCardList: View {
     /// Builds the extracted ``SubstanceCardView`` for a recent/favorite card,
     /// wiring the list-owned actions (favorite toggle + curated-list edits)
     /// while the card itself owns its layout and ephemeral expansion state.
+    @ViewBuilder
     private func cardView(_ card: SubstanceCard, isFavorite: Bool, staged: [String: StagedChipCounts]) -> some View {
+        // The quick-log list of a linked profile is the sharer's: nothing to remove.
+        if directory.showsLinkedProfile {
+            substanceCard(card, isFavorite: isFavorite, staged: staged)
+        } else {
+            TraySwipeRow(onDelete: { withAnimation(.snappy) { removeCard(card) } }) {
+                substanceCard(card, isFavorite: isFavorite, staged: staged)
+            }
+        }
+    }
+
+    private func substanceCard(_ card: SubstanceCard, isFavorite: Bool, staged: [String: StagedChipCounts]) -> some View {
         SubstanceCardView(
             card: card,
             isFavorite: isFavorite,
             badge: content.cachedMostRecent[card.id],
             stagedCounts: staged[card.id] ?? .empty,
             tray: tray,
-            onToggleFavorite: { withAnimation(.snappy) { toggleFavorite(card) } },
+            onToggleFavorite: FavoriteService.changes(in: modelContext)
+                ? { withAnimation(.snappy) { toggleFavorite(card) } }
+                : nil,
             onMoveChip: { group, chip, toFront in moveChip(group: group, chip: chip, toFront: toFront) },
             onRemoveChip: { group, chip in removeChip(group: group, chip: chip) },
-            onRemoveCard: { withAnimation(.snappy) { removeCard(card) } },
         )
         // Skip rebuilding this card (its chip buttons + context menus) when its
         // content and staged slice are unchanged — the staging-cascade fix.

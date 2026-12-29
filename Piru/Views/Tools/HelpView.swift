@@ -33,7 +33,7 @@ struct HelpView: View {
     /// Recompute token: the dose-log revision plus the color assignments.
     private var refreshToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         return hasher.finalize()
     }

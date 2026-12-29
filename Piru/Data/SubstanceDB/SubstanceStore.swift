@@ -95,16 +95,19 @@ final class SubstanceStore {
 
     /// Identity of the data every resolution reads: the substance database
     /// file in use (path, size, modification date), the enabled source order,
-    /// and the language titles and text resolve in. A launch cache of resolved
-    /// values keys on this, so a database update, a source reorder or a
-    /// language switch misses instead of serving stale rows.
+    /// the language titles and text resolve in, and whether a title is its
+    /// local brand (``LibraryMode/medical``). Anything that keeps resolved
+    /// values keys on this, so a database update, a source reorder, a
+    /// language switch or a Library Mode switch misses instead of serving
+    /// stale rows.
     var dataSignature: String {
         let url = Self.resolveSubstancesDBURL()
         let attributes = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
         let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSinceReferenceDate ?? 0
         let names = LocalizedSubstanceName.usesEnglishNames ? "en-names" : "local-names"
-        return "\(url.lastPathComponent)|\(size)|\(modified)|\(enabledSourceOrder.joined(separator: ","))|\(ContentLanguage.current.rawValue)|\(names)"
+        let brands = LocalBrandName.isActive ? "brands" : "generics"
+        return "\(url.lastPathComponent)|\(size)|\(modified)|\(enabledSourceOrder.joined(separator: ","))|\(ContentLanguage.current.rawValue)|\(names)|\(brands)"
     }
 
     /// Cached resolved substances keyed by canonical name (case-insensitive).
@@ -327,7 +330,17 @@ final class SubstanceStore {
     /// PSID FAMILY (`substance_uid`) → its branded products, flagships first. Feeds
     /// the QuickLog brand picker, whose selection sets `productName` (the key every
     /// downstream brand surface — curve, tablet chips, title — already reads).
-    private(set) var brandProductsByUID: [String: [BrandProduct]] = [:]
+    ///
+    /// Read from the database once, on first use. A store that prewarms starts
+    /// that read off the main actor in `init`, and a reader that arrives while
+    /// it runs waits for it.
+    var brandProductsByUID: [String: [BrandProduct]] {
+        brandProductIndex?.value() ?? [:]
+    }
+
+    /// Holds ``brandProductsByUID`` and the read that fills it.
+    @ObservationIgnored private var brandProductIndex: BrandProductIndex?
+
     /// PSID FAMILY (`substances.substance_uid`) → member row ids. One-to-many:
     /// fold-family siblings (racemate + enantiomers, IR + XR) share a uid, so a
     /// FAMILY can map to several substance rows. Built once at init alongside
@@ -429,9 +442,10 @@ final class SubstanceStore {
     ///   - userPrefsDBURL: Writable SQLite file for source priorities, profile
     ///     and overrides. Created (schema + bundled-default seed) if missing.
     ///   - prewarmsAllCache: Whether to fire the detached background task that
-    ///     prefills `allCache`. Defaults to `true` (production behavior); tests
-    ///     pass `false` so short-lived instances don't pay a ~600 ms batch
-    ///     resolve they never read.
+    ///     prefills `allCache`, and the one that loads the brand products.
+    ///     Defaults to `true` (production behavior); tests pass `false` so
+    ///     short-lived instances don't pay a ~600 ms batch resolve they never
+    ///     read, and read their brand products on first use.
     /// Whether `init` fired the off-main batch prefill — the production
     /// configuration. Gates the cold-`all` tripwire below: a store built
     /// without the prewarm (tests) reaches the cold arm by design.
@@ -496,6 +510,23 @@ final class SubstanceStore {
         DatabaseSuspension.adoptCurrentState()
         reloadSourceOrder()
         buildIndexes()
+        // A store that prewarms loads the brand products off the main actor
+        // (below) through a connection of their own: on the foreground one a
+        // main-actor read would wait behind the load, and on the batch one the
+        // load would wait behind the prewarm.
+        var brandDB = substancesDB
+        if prewarmsAllCache {
+            var brandConfig = bundleConfig
+            brandConfig.label = "piru-substances-brands"
+            #if DEBUG && !os(Android)
+                PerfProbe.install(on: &brandConfig)
+            #endif
+            if let dedicated = try? DatabaseQueue(path: Self.immutableSQLiteURI(for: openedSubstancesURL), configuration: brandConfig) {
+                brandDB = dedicated
+            }
+        }
+        let brandProducts = BrandProductIndex(db: brandDB, formTitles: Set(formTitleIndex.values.map { $0.lowercased() }))
+        brandProductIndex = brandProducts
         Logger.substanceStore.info("SubstanceStore opened: \(self.allNames.count) substances, \(self.enabledSourceOrder.count) enabled sources")
         // Eager-prefill the `all` cache *off the main thread*: a synchronous
         // resolve of the whole catalog on the main actor costs ~660 ms,
@@ -505,6 +536,14 @@ final class SubstanceStore {
         // background task; we only hop back to main to publish the finished
         // array into the cache.
         if prewarmsAllCache {
+            // Brand products are read from a search hit, a substance page, the
+            // inventory form and the staged dose editor, all past the launch,
+            // so their load runs beside it at utility priority. A reader that
+            // arrives before the load ends waits on its lock, which on Apple
+            // platforms lends the load that reader's priority.
+            Task(name: "Load brand products", priority: .utility) { @concurrent in
+                _ = brandProducts.value()
+            }
             // Read on the dedicated batch connection so this ~500 ms resolve
             // never blocks a foreground per-field read on `substancesDB`.
             let prewarmDB = substancesBatchDB
@@ -1168,17 +1207,6 @@ final class SubstanceStore {
             self.pkRouteTmaxIndex = try substancesDB.read { db in try SubstanceStore.loadPKRouteTmax(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: pk_routes tmax unavailable (\(error.localizedDescription, privacy: .public))")
-        }
-
-        // Branded products (`aliases` kind='brand', plus marketed enantiomer brands
-        // stored as `distinct_substance` with `isomer IS NOT NULL`) grouped by FAMILY
-        // uid for the QuickLog brand picker, tagged with isomer, curve/strengths, and
-        // optional Schema v7 regulatory metadata.
-        do {
-            let formTitles = Set(formTitleIndex.values.map { $0.lowercased() })
-            self.brandProductsByUID = try SubstanceReadModel.loadBrandProducts(db: substancesDB, formTitles: formTitles)
-        } catch {
-            Logger.substanceStore.warning("buildIndexes: brand aliases unavailable (\(error.localizedDescription, privacy: .public)) — brand pill disabled")
         }
     }
 
@@ -1847,5 +1875,46 @@ final class SubstanceStore {
             resolvedCache[cacheKey] = resolved
         }
         return resolved
+    }
+}
+
+/// The brand products by PSID family, and the one read that fills them.
+/// The first caller of ``value()`` runs the read under the lock; a caller
+/// that arrives meanwhile waits there and gets the same index. The connection
+/// is released once the index is read.
+private final nonisolated class BrandProductIndex: Sendable {
+    private enum State: Sendable {
+        /// The connection to read through, and the lowercased form titles
+        /// that tell a marketed enantiomer brand from a chemical name.
+        case unread(DatabaseQueue, formTitles: Set<String>)
+        case read([String: [SubstanceStore.BrandProduct]])
+    }
+
+    private let lock: OSAllocatedUnfairLock<State>
+
+    init(db: DatabaseQueue, formTitles: Set<String>) {
+        lock = OSAllocatedUnfairLock(initialState: .unread(db, formTitles: formTitles))
+    }
+
+    /// Branded products (`aliases` kind='brand', plus marketed enantiomer brands
+    /// stored as `distinct_substance` with `isomer IS NOT NULL`) grouped by FAMILY
+    /// uid for the QuickLog brand picker, tagged with isomer, curve/strengths, and
+    /// optional Schema v7 regulatory metadata. Empty when the read fails.
+    func value() -> [String: [SubstanceStore.BrandProduct]] {
+        lock.withLock { state -> [String: [SubstanceStore.BrandProduct]] in
+            switch state {
+            case let .read(index):
+                return index
+            case let .unread(db, formTitles):
+                var index: [String: [SubstanceStore.BrandProduct]] = [:]
+                do {
+                    index = try SubstanceReadModel.loadBrandProducts(db: db, formTitles: formTitles)
+                } catch {
+                    Logger.substanceStore.warning("brand aliases unavailable (\(error.localizedDescription, privacy: .public)) — brand pill disabled")
+                }
+                state = .read(index)
+                return index
+            }
+        }
     }
 }

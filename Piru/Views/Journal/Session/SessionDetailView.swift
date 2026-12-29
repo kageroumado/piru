@@ -93,13 +93,19 @@ struct SessionDetailView: View {
         max(0, DebugClock.now.timeIntervalSince(session.startDate) / 3_600)
     }
 
+    /// What restarts the simulation task: the session, the journal's commits (every dose edit
+    /// here and every dose or check-in before it), the custom substances the doses resolve
+    /// through, and the profile values the model takes. A pass that starts again with the inputs
+    /// the model last built from returns at once.
     private static func mechanisticTaskKey(
-        signature: Int,
+        session: Session,
         profile: UserProfileStore,
         readsHealth: Bool,
     ) -> Int {
         var hasher = Hasher()
-        hasher.combine(signature)
+        hasher.combine(session.persistentModelID)
+        hasher.combine(DoseLogService.shared.shownRevision)
+        hasher.combine(CustomSubstanceStore.shared.revision)
         hasher.combine(profile.weightKg)
         hasher.combine(profile.effectiveWakeMinutes)
         hasher.combine(profile.effectiveBedtimeMinutes)
@@ -201,10 +207,9 @@ struct SessionDetailView: View {
             ? day.markers
             : day.markers.filter { !TimelineVisibility.hides(substanceName: $0.substanceName, hidden: hiddenCurves) }
         let ongoing = hasOngoingDose(visibleStates)
-        let mechanisticSignature = SessionResolveModel.mechanisticSignature(doses: day.mechanisticDoses)
         let readsHealth = !directory.showsLinkedProfile && HealthKitVitals.shared.isOn(overlay: showSessionVitals)
         let mechanisticTaskKey = Self.mechanisticTaskKey(
-            signature: mechanisticSignature,
+            session: session,
             profile: UserProfileStore.shared,
             readsHealth: readsHealth,
         )
@@ -374,7 +379,7 @@ struct SessionDetailView: View {
                     doses: resolved.mechanisticDoses,
                     pharmacology: resolved.mechanisticPharmacology,
                     startDate: session.startDate,
-                    signature: mechanisticSignature,
+                    signature: SessionResolveModel.mechanisticSignature(doses: resolved.mechanisticDoses),
                     useHealthKitCalibration: readsHealth,
                 )
                 #if DEBUG

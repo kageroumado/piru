@@ -141,11 +141,13 @@ struct BodyLoadRowLabel: View {
             .font(.subheadline)
             .foregroundStyle(Theme.secondaryLabel)
         case let .cleared(hasActiveMetabolite):
-            Text(hasActiveMetabolite
-                ? "Below model threshold · active metabolite may persist"
-                : "Below model threshold")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
+            Text(
+                hasActiveMetabolite
+                    ? "Below model threshold · active metabolite may persist"
+                    : "Below model threshold",
+            )
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
         case .unmodeled:
             Text("No half-life data")
                 .font(.subheadline)
@@ -240,6 +242,7 @@ private struct SessionBodyLoadRows: View {
                     )
                     .padding(.vertical, Spacing.xxs)
                     .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("session.bodyLoad.cleared.\(row.displayName.lowercased())")
                 }
             } header: {
                 // The clock rides on the header: a modifier on the `Section`
@@ -310,6 +313,7 @@ private struct SessionBodyLoadRows: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("session.bodyLoad.\(row.active.name.lowercased())")
         .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
         .accessibilityHint(isOpen ? Text("Hides the elimination curve") : Text("Shows the elimination curve"))
         if isOpen {

@@ -587,7 +587,7 @@ nonisolated enum DeepLink {
         case .skins:
             components.host = "skins"
 
-        case .club, .sharePiru, .appIcons:
+        case .club, .sharePiru, .appIcons, .timelineSettings:
             return nil
 
         case .help:

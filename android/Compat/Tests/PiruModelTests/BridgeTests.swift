@@ -138,7 +138,7 @@ struct BridgeTests {
     }
 
     @Test
-    func `Nested and throwing passes leave bridge creation balanced`() throws {
+    func `Nested and throwing passes leave bridge creation balanced`() {
         let bridges = BridgeLog()
         ModelObservation.makeBridge = { CountingBridge(log: bridges) }
         defer { ModelObservation.makeBridge = nil }

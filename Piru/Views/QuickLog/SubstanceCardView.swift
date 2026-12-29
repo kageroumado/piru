@@ -3,8 +3,8 @@ import SwiftUI
 
 // MARK: - Substance Card
 
-/// One recent/favorite substance card: header (color dot, name, glanceable PK
-/// badge, favorite star) plus a chip row per route. Extracted from
+/// One recent/favorite substance card: header (name, glanceable PK badge,
+/// favorite star) plus a chip row per route. Extracted from
 /// `QuickLogView` so each card is a structural identity in the `LazyVStack`
 /// and — crucially — owns its **ephemeral expansion state** locally, so
 /// tapping a card's PK badge or "+N" chip-fold re-renders just this card
@@ -29,11 +29,10 @@ struct SubstanceCardView: View, Equatable {
     /// body.
     let stagedCounts: StagedChipCounts
     let tray: DoseTrayModel
-    let onToggleFavorite: () -> Void
+    /// `nil` hides the star: a linked profile's favorites are the sharer's.
+    let onToggleFavorite: (() -> Void)?
     let onMoveChip: (SubstanceGroup, DoseChip, Bool) -> Void
     let onRemoveChip: (SubstanceGroup, DoseChip) -> Void
-    /// Remove the whole substance from the quick-log list.
-    let onRemoveCard: () -> Void
 
     /// Compare only the rendered inputs — not the `tray` reference (a single
     /// shared instance) or the parent-supplied action closures (uncomparable, and
@@ -44,6 +43,7 @@ struct SubstanceCardView: View, Equatable {
     static func == (lhs: SubstanceCardView, rhs: SubstanceCardView) -> Bool {
         lhs.card == rhs.card
             && lhs.isFavorite == rhs.isFavorite
+            && (lhs.onToggleFavorite == nil) == (rhs.onToggleFavorite == nil)
             && lhs.badge == rhs.badge
             && lhs.stagedCounts == rhs.stagedCounts
     }
@@ -87,15 +87,13 @@ struct SubstanceCardView: View, Equatable {
         }
     }
 
-    /// The title row: color dot, title, the PK badge when `badgeInline`, then
-    /// the favorite star and the card's menu. Inline, the title keeps its
+    /// The title row: title, the PK badge when `badgeInline`, then the
+    /// favorite star. The whole card is removed by a swipe (``TraySwipeRow``
+    /// at the call site), never by a menu on the card. Inline, the title keeps its
     /// one-line width, so ``body``'s `ViewThatFits` falls back to the stacked
     /// layout rather than wrapping it.
     private func header(badgeInline: Bool, showsBadge: Bool) -> some View {
         HStack(spacing: Spacing.md) {
-            Circle()
-                .fill(color)
-                .frame(width: 10, height: 10)
             // A product/form card titles by what the user named ("Concerta",
             // "Methylphenidate XR"); a plain card keeps the regionalized,
             // relabel-aware display name.
@@ -111,35 +109,18 @@ struct SubstanceCardView: View, Equatable {
                 collapsedBadge(showsBadge: showsBadge)
             }
             Spacer()
-            Button(action: onToggleFavorite) {
-                Image(systemName: isFavorite ? "star.fill" : "star")
-                    .font(.body)
-                    .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
-                    .contentTransition(.symbolEffect(.replace))
-                    .padding(.horizontal, Spacing.xs)
-                    .minimumHitTarget()
-            }
-            .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-            .accessibilityInputLabels([Text("Favorite")])
-            // The card's own menu: a visible control that admits the card
-            // is editable, so removing a substance never means
-            // long-pressing each of its chips, and the per-chip actions
-            // become discoverable.
-            Menu {
-                Button(role: .destructive, action: onRemoveCard) {
-                    Label("Remove from Quick Log", systemImage: "trash")
+            if let onToggleFavorite {
+                Button(action: onToggleFavorite) {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .font(.body)
+                        .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
+                        .contentTransition(.symbolEffect(.replace))
+                        .padding(.horizontal, Spacing.xs)
+                        .minimumHitTarget()
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .padding(.horizontal, Spacing.xs)
-                    .minimumHitTarget()
+                .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                .accessibilityInputLabels([Text("Favorite")])
             }
-            .accessibilityLabel("More actions")
-            .accessibilityInputLabels([Text("More actions"), Text("More")])
-            // The quick-log list of a linked profile is the sharer's.
-            .ownRecordsOnly()
         }
     }
 

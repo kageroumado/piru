@@ -92,6 +92,8 @@ struct QuickLogView: View {
     @State private var showCustomForm = false
     @State private var showEditSheet = false
     @State private var showScanner = false
+    @State private var confirmingDiscard = false
+    @State private var isDismissing = false
 
     /// Staged-but-uncommitted doses. Tapping a chip stages it here; the dock
     /// (the screen's single bottom surface) is the commit surface for one dose
@@ -198,13 +200,20 @@ struct QuickLogView: View {
                     guard !Task.isCancelled else { return }
                     content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
                 }
-                // A logged dose (here or elsewhere) changes the history-derived
-                // caches — refresh them off the body, keyed on the dose-log
-                // revision (one observed Int; hashing `allEntries` here would
-                // subscribe this body to every field of every entry). The initial
-                // `.task` above owns the first rebuild, so skip until it has run.
-                .task(id: DoseLogService.shared.revision) {
+                // A logged dose or custom-substance rename changes both cards and
+                // history-derived caches — refresh off the body, keyed on the
+                // dose-log revision (one observed Int; hashing `allEntries` here
+                // would subscribe this body to every field of every entry).
+                .task(id: DoseLogService.shared.shownRevision) {
                     guard content.hasLoaded, !isCommitted else { return }
+                    content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
+                    content.rebuildEntryDerived(allEntries: allEntries, dailyDoseItems: dailyDoseItems)
+                }
+                // Renaming or relabeling a custom substance must update Previous
+                // Substances cards immediately so they agree with tray warnings.
+                .onChange(of: CustomSubstanceStore.shared.revision) {
+                    guard content.hasLoaded, !isCommitted else { return }
+                    content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
                     content.rebuildEntryDerived(allEntries: allEntries, dailyDoseItems: dailyDoseItems)
                 }
                 .onChange(of: substanceColors.count) {
@@ -310,9 +319,27 @@ struct QuickLogView: View {
                 .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        SheetCloseButton(discardTitle: tray.isEmpty ? nil : "Discard Entries") {
-                            navigator.dismiss()
-                        }
+                        #if os(iOS)
+                            // On compact iOS the dock occupies the cover's only
+                            // presentation slot: presenting a confirmation dialog
+                            // directly on the cover dismisses the dock sheet and
+                            // leaves it gone if discard is canceled. Host the
+                            // discard dialog on `DockSheetHost` instead.
+                            Button {
+                                if tray.isEmpty {
+                                    dismissQuickLog()
+                                } else {
+                                    confirmingDiscard = true
+                                }
+                            } label: {
+                                Image(systemName: "xmark")
+                            }
+                            .accessibilityLabel(Text("Close"))
+                        #else
+                            SheetCloseButton(discardTitle: tray.isEmpty ? nil : "Discard Entries") {
+                                dismissQuickLog()
+                            }
+                        #endif
                     }
                     // One standard Edit action, text-labeled per the HIG ("Edit"
                     // is the canonical hard-to-symbolize action) — one sheet for
@@ -334,7 +361,11 @@ struct QuickLogView: View {
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { newValue in
                     containerHeight = newValue
                 }
-                .sheet(isPresented: $dockPresented) {
+                .sheet(isPresented: $dockPresented, onDismiss: {
+                    if !isCommitted, !isDismissing {
+                        dockPresented = true
+                    }
+                }) {
                     DockSheetHost(
                         tray: tray,
                         content: content,
@@ -346,11 +377,18 @@ struct QuickLogView: View {
                         showEditSheet: $showEditSheet,
                         showScanner: $showScanner,
                         onCommit: commitTray,
+                        confirmingDiscard: $confirmingDiscard,
+                        onDiscard: dismissQuickLog,
                     )
                 }
             #endif
         }
     #endif
+
+    private func dismissQuickLog() {
+        isDismissing = true
+        navigator.dismiss()
+    }
 
     // MARK: - Daily routine
 

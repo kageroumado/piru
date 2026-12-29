@@ -105,6 +105,7 @@ struct InsightGroupView: View {
                     ) {
                         InsightGroupPreview(insight: insight)
                     }
+                    .accessibilityIdentifier("insights.group.\(insight.rawValue)")
                 }
             }
             .padding(.horizontal)
@@ -172,7 +173,7 @@ private struct InSystemPreview: View {
                 }
             }
         }
-        .task(id: DoseLogService.shared.revision) {
+        .task(id: DoseLogService.shared.shownRevision) {
             await SubstanceStore.shared.ensureAllLoaded()
             active = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: substanceColors.colorMap)
         }

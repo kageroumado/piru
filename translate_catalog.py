@@ -8,10 +8,20 @@ French in `localization/fr_translations.py`, Brazilian Portuguese in
 `localization/pt_br_translations.py`, Russian in `localization/ru_translations.py`,
 and Turkish in `localization/tr_translations.py`. Each table applies to the
 catalog keys it covers. See the corresponding style guides in `localization/`.
+
+    python3 translate_catalog.py            # fill, put keys in Xcode's order, check
+    python3 translate_catalog.py --extract  # also let Xcode add the strings its build extracts
+    python3 translate_catalog.py --check    # only the check; writes nothing
+
+A run fails when a translated string is shown by the code and its catalog has no entry
+for it (`forgotten_keys`): such a string would show in English.
 """
 
+import argparse
 import json
 import os
+import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -8644,6 +8654,7 @@ T = {
         "此剂量不会从追踪库存中扣除。",
         "此劑量不會從追蹤庫存中扣除。",
     ),
+    "Adds to the %@ you already track.": ("会并入你已在追踪的 %@。", "會併入你已在追蹤的 %@。"),
     "Select Month…": ("选择月份…", "選擇月份…"),
     "Collapses to week strip": ("收起为周视图", "收合為週檢視"),
     "Expands to full month calendar": ("展开为完整月历", "展開為完整月曆"),
@@ -8658,9 +8669,9 @@ T = {
     "%lld logged": ("已记录 %lld 次", "已記錄 %lld 次"),
     "Today · %@": ("今天 · %@", "今天 · %@"),
     "Yesterday · %@": ("昨天 · %@", "昨天 · %@"),
-    "Before your schedule started. Tap any row to log a dose for this day.": (
-        "早于计划开始日期。轻点任一行即可为这一天补录剂量。",
-        "早於排程開始日期。點一下任一列即可為這一天補錄劑量。",
+    "Before your schedule started. Tap a circle to log a dose for this day.": (
+        "早于计划开始日期。轻点圆圈即可为这一天补录剂量。",
+        "早於排程開始日期。點一下圓圈即可為這一天補錄劑量。",
     ),
     "No scheduled meds due on this day.": ("这一天没有计划用药。", "這一天沒有計畫用藥。"),
     "Open Entry": ("打开记录", "開啟記錄"),
@@ -8845,6 +8856,14 @@ T = {
     "Antibiotics & Antivirals": ("抗生素与抗病毒药", "抗生素與抗病毒藥"),
     "Anticoagulant": ("抗凝药", "抗凝血藥"),
     "Anticoagulants": ("抗凝药", "抗凝血藥"),
+    "ADHD & CNS": ("ADHD 与中枢神经", "ADHD 與中樞神經"),
+    "Addiction med": ("成瘾医学用药", "成癮醫學用藥"),
+    "Anesthetic": ("麻醉药", "麻醉藥"),
+    "Dermatological": ("皮肤药", "皮膚藥"),
+    "Muscle Relaxant": ("肌松药", "肌肉鬆弛劑"),
+    "Neurological": ("神经系统药", "神經系統藥"),
+    "Ophthalmic": ("眼科药", "眼科藥"),
+    "Urological": ("泌尿系统药", "泌尿系統藥"),
     "Anticoagulants, antiplatelets, and blood-clotting medicines.": (
         "抗凝药、抗血小板药与凝血相关药物。",
         "抗凝血藥、抗血小板藥與凝血相關藥物。",
@@ -10294,6 +10313,10 @@ T = {
         "本设备无法读取设备列表，因此当前没有同步。",
         "本裝置無法讀取裝置清單，因此目前沒有同步。",
     ),
+    "This device can't read its sync data, so nothing is syncing.": (
+        "本设备无法读取同步数据，因此当前没有同步。",
+        "本裝置無法讀取同步資料，因此目前沒有同步。",
+    ),
     "This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code.": (
         "本设备将与你的其他设备断开连接，现有记录保留在本设备上。如需重新连接，请在其他设备上选择同一台服务器并用代码连接。",
         "本裝置將與你的其他裝置中斷連線，現有記錄保留在本裝置上。如要重新連線，請在其他裝置上選擇同一台伺服器並用代碼連線。",
@@ -10848,12 +10871,12 @@ T = {
         "這些曲線僅為模型估算，無法測量你的真實情緒、專注度、軀體負荷、睡眠、受損程度或生理安全。個體代謝和藥物組合差異顯著。",
     ),
     "Now %@ (%lld%%); expected to peak %@ (%lld%%) about %@ after the first dose": (
-        "当前 %@（%lld%%）；预计在首剂后约 %@ 达到峰值 %@（%lld%%）",
-        "目前 %@（%lld%%）；預計在首劑後約 %@ 達到峰值 %@（%lld%%）",
+        "当前 %1$@（%2$lld%%）；预计在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）",
+        "目前 %1$@（%2$lld%%）；預計在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）",
     ),
     "Now %@ (%lld%%); peaked %@ (%lld%%) about %@ after the first dose": (
-        "当前 %@（%lld%%）；在首剂后约 %@ 达到峰值 %@（%lld%%）",
-        "目前 %@（%lld%%）；在首劑後約 %@ 達到峰值 %@（%lld%%）",
+        "当前 %1$@（%2$lld%%）；在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）",
+        "目前 %1$@（%2$lld%%）；在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）",
     ),
     "One modeled dose. Mood peaks around hour %lld, while body stimulation delays sleep by about %@.": (
         "单次建模剂量。情绪大约在第 %lld 小时达峰，而躯体刺激使入睡推迟约 %@。",
@@ -11484,6 +11507,18 @@ T = {
     ),
     "Skip Target": ("跳过目标", "略過目標"),
     "Stop Alarm": ("停止闹钟", "停止鬧鐘"),
+    "Snooze": ("稍后提醒", "稍後提醒"),
+    "Snoozed": ("稍后再响", "稍後再響"),
+    "Alarm Sound": ("闹钟铃声", "鬧鐘鈴聲"),
+    "For meds with Alarm turned on.": ("用于开启了闹钟的用药。", "用於開啟了鬧鐘的用藥。"),
+    "Chime": ("钟声", "鐘聲"),
+    "Marimba": ("马林巴琴", "馬林巴琴"),
+    "Glass": ("玻璃", "玻璃"),
+    "Sunrise": ("日出", "日出"),
+    "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.": (
+        "轻点铃声即可试听。“默认”是 iPhone 自带的闹钟铃声，只有闹钟响起时才会播放。",
+        "點一下鈴聲即可試聽。「預設」是 iPhone 內建的鬧鐘鈴聲，只有鬧鐘響起時才會播放。",
+    ),
     "Stops the ringing medication alarm.": ("停止正在响铃的用药闹钟。", "停止正在響鈴的用藥鬧鐘。"),
     "With active %@, total reaches heavy range (~%@)": (
         "加上体内残留的 %1$@，总量达到高剂量区间（~%2$@）",
@@ -11774,6 +11809,227 @@ T = {
         "模型覆盖 63 种中枢神经物质，涵盖兴奋剂、共情剂、阿片类、苯二氮䓬类、加巴喷丁类、GHB、解离剂、致幻剂、SSRI 以及心血管和助眠辅助药物；内置原研缓释曲线（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，并支持基于过往状态记录及 Apple 健康心率和睡眠数据的本机个体化校准。",
         "模型涵蓋 63 種中樞神經物質，涵蓋興奮劑、共情劑、阿片類、苯二氮平類、加巴噴丁類、GHB、解離劑、致幻劑、SSRI 以及心血管和助眠輔助藥物；內建原廠緩釋曲線（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，並支援基於過往狀態記錄及 Apple 健康心率和睡眠資料的本機個體化校準。",
     ),
+    # QA Waves 1-3
+    "%@ %lld": (
+        "%1$@ %2$lld",
+        "%1$@ %2$lld",
+    ),
+    "%@, %@ details": (
+        "%1$@，%2$@ 详情",
+        "%1$@，%2$@ 詳情",
+    ),
+    "%lld of %lld taken · %lld skipped": (
+        "已服 %1$lld/%2$lld · 已跳过 %3$lld",
+        "已服 %1$lld/%2$lld · 已略過 %3$lld",
+    ),
+    "%lld of %lld taken, %lld skipped": (
+        "已服 %1$lld/%2$lld，已跳过 %3$lld",
+        "已服 %1$lld/%2$lld，已略過 %3$lld",
+    ),
+    "1 med due": (
+        "1 项待服",
+        "1 項待服",
+    ),
+    "Add Entry": (
+        "添加记录",
+        "新增紀錄",
+    ),
+    "Add question": (
+        "添加问题",
+        "新增問題",
+    ),
+    "Alarms aren't available on this device. Piru will send a regular notification at %@ if not yet logged.": (
+        "此设备不支持闹钟功能。如果届时尚未记录，Piru 将在 %@ 发送常规通知。",
+        "此裝置不支援鬧鐘功能。如果屆時尚未紀錄，Piru 將在 %@ 傳送一般通知。",
+    ),
+    "Alarms aren't available on this device. Piru will send a regular notification instead.": (
+        "此设备不支持闹钟功能。Piru 将改为发送常规通知。",
+        "此裝置不支援鬧鐘功能。Piru 將改為傳送一般通知。",
+    ),
+    "Count × dose": (
+        "数量 × 单次剂量",
+        "數量 × 單次劑量",
+    ),
+    "Delete this appointment?": (
+        "删除这次就诊预约？",
+        "刪除這次就診預約？",
+    ),
+    "Diary note": (
+        "日记备注",
+        "日記備註",
+    ),
+    "Display as": (
+        "显示名称",
+        "顯示名稱",
+    ),
+    "e.g. mg, mL, µg": (
+        "例如 mg、mL、µg",
+        "例如 mg、mL、µg",
+    ),
+    "Last appointment with": (
+        "上次就诊对象",
+        "上次就診對象",
+    ),
+    "Lists under Supplements, hides from timeline graphs, and groups reminders by time of day.": (
+        "归入补剂列表、隐藏时间轴曲线，并按时段合并提醒。",
+        "歸入補充品列表、隱藏時間軸曲線，並按時段合併提醒。",
+    ),
+    "Measured by volume or weight: enter concentration per unit, then log how much you took.": (
+        "按体积或重量计量：先输入每单位浓度，记录时填写实际用量。",
+        "依體積或重量計量：先輸入每單位濃度，紀錄時填寫實際用量。",
+    ),
+    "Muted Warnings": (
+        "已静音提示",
+        "已靜音提示",
+    ),
+    "Optional dose tiers, in your chosen unit.": (
+        "可选剂量分级，使用你选择的单位。",
+        "可選劑量分級，使用你選擇的單位。",
+    ),
+    "Original name: %@": (
+        "原名：%@",
+        "原名：%@",
+    ),
+    "Peaked %@ (%lld%%) about %@ after the first dose": (
+        "首次服用后约 %3$@ 达到峰值：%1$@（%2$lld%%）",
+        "首次服用後約 %3$@ 達到峰值：%1$@（%2$lld%%）",
+    ),
+    "Peaked %@ about %@ after the first dose": (
+        "首次服用后约 %2$@ 达到峰值：%1$@",
+        "首次服用後約 %2$@ 達到峰值：%1$@",
+    ),
+    "Product name": (
+        "产品名称",
+        "產品名稱",
+    ),
+    "Product name (e.g. Oral solution)": (
+        "产品名称（如口服液）",
+        "產品名稱（如口服液）",
+    ),
+    "Reminds quietly at %@ only if not yet logged.": (
+        "如果届时尚未记录，将于 %@ 合并安静提醒。",
+        "如果屆時尚未紀錄，將於 %@ 合併安靜提醒。",
+    ),
+    "Reminds quietly without an alarm.": (
+        "安静提醒，不响铃。",
+        "安靜提醒，不響鈴。",
+    ),
+    "Restock %@": (
+        "补货 %@",
+        "補貨 %@",
+    ),
+    "Shares one grouped reminder per time of day with your other quiet meds.": (
+        "与其他安静用药按时段共享一条合并提醒。",
+        "與其他安靜用藥按時段共享一條合併提醒。",
+    ),
+    "Strength is per %@, and logging asks for the weight you took.": (
+        "浓度以每 %@ 计，记录时会询问服用重量。",
+        "濃度以每 %@ 計，紀錄時會詢問服用重量。",
+    ),
+    "Strength is per mL, and logging asks for the volume you took.": (
+        "浓度以每 mL 计，记录时会询问服用体积。",
+        "濃度以每 mL 計，紀錄時會詢問服用體積。",
+    ),
+    "This removes the appointment and its ^[%lld saved question](inflect: true).": (
+        "这将删除此次就诊预约及其 %lld 个已保存问题。",
+        "這將刪除此次就診預約及其 %lld 個已儲存問題。",
+    ),
+    "This removes the appointment from your Diary.": (
+        "这将从日记中删除此次就诊预约。",
+        "這將從日記中刪除此次就診預約。",
+    ),
+    "Unmutes warnings for %@ and %@": (
+        "取消静音 %1$@ 与 %2$@ 的警告",
+        "取消靜音 %1$@ 與 %2$@ 的警告",
+    ),
+    # QA Waves 1-3
+    "Your Invite": ("我的邀请", "我的邀請"),
+    "They scan your invite.": ("对方扫描你的邀请即可。", "對方掃描你的邀請即可。"),
+    "person.name": ("名字", "名字"),
+    "%@'s Meds": ("%@ 的用药", "%@ 的用藥"),
+    "%@ · Apple Health": ("%@ · Apple 健康", "%@ · Apple 健康"),
+    "New devices join another journal": ("新设备会加入另一本日记", "新裝置會加入另一本日記"),
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": (
+        "你 Apple 账户里的设备会自动加入你另一台设备上的日记。要把设备添加到这本日记，请使用“用代码连接”。",
+        "你 Apple 帳號裡的裝置會自動加入你另一台裝置上的日記。要把裝置加入這本日記，請使用「用代碼連線」。",
+    ),
+    "%@ typed the code.": ("已在 %@ 上输入代码。", "已在 %@ 上輸入代碼。"),
+    "Waiting for %@ to confirm…": ("正在等待 %@ 确认…", "正在等待 %@ 確認…"),
+    "Choose sessions to export": ("选择要导出的场次", "選擇要匯出的場次"),
+    "No sessions yet": ("还没有场次", "還沒有場次"),
+    "Nothing to rate yet": ("暂时没有可评分的内容", "暫時沒有可評分的內容"),
+    "Keep rating %@": ("继续评分：%@", "繼續評分：%@"),
+    "Rate 1 more day of %@": ("再评分 1 天：%@", "再評分 1 天：%@"),
+    "Rate %lld more days of %@": ("再评分 %lld 天：%@", "再評分 %lld 天：%@"),
+    'Medications and stimulants ask "Did it work?" in a session check-in.': (
+        "药物和兴奋剂会在场次回访中问“起效了吗？”",
+        "藥物和興奮劑會在場次回訪中問「起效了嗎？」",
+    ),
+    "A comparison needs %lld rated days on each side, by time, amount, weekday or caffeine.": (
+        "每组比较需要各有 %lld 个已评分的日子，按时间、剂量、星期几或咖啡因分组。",
+        "每組比較需要各有 %lld 個已評分的日子，按時間、劑量、星期幾或咖啡因分組。",
+    ),
+    'Answer "Did it work?" in a session check-in, once a day.': (
+        "每天一次，在场次回访中回答“起效了吗？”。",
+        "每天一次，在場次回訪中回答「起效了嗎？」。",
+    ),
+    "Rate Your Latest Session": ("为最近一个场次评分", "為最近一個場次評分"),
+    "Your own days, with no control group. A difference is not a cause.": (
+        "只用你自己的日子，没有对照组。差异不代表原因。",
+        "只用你自己的日子，沒有對照組。差異不代表原因。",
+    ),
+    "The Diary is one page a day: a few questions from 1 to 5 and a note. Fill in a few days to compare them here.": (
+        "手账每天一页：几个 1 到 5 分的问题和一条备注。填几天后就能在这里比较。",
+        "手帳每天一頁：幾個 1 到 5 分的問題和一則備註。填幾天後就能在這裡比較。",
+    ),
+    "Open Diary": ("打开手账", "打開手帳"),
+    "Coffee": ("咖啡", "咖啡"),
+    "Tea": ("茶", "茶"),
+    "Every substance, by class": ("按类别浏览所有物质", "按類別瀏覽所有物質"),
+    "Timeline Settings…": ("时间轴设置…", "時間軸設定…"),
+    "Display": ("显示", "顯示"),
+    "Hour Axis": ("小时轴", "小時軸"),
+    "Places doses along the hours. When off, they stack as a list.": (
+        "按小时排列剂量。关闭时，剂量会排成列表。",
+        "按小時排列劑量。關閉時，劑量會排成列表。",
+    ),
+    "One line per dose, without the route.": (
+        "每个剂量一行，不显示途径。",
+        "每個劑量一行，不顯示途徑。",
+    ),
+    "Shortens long stretches with no doses.": ("缩短没有剂量的长时段。", "縮短沒有劑量的長時段。"),
+    "How much room an hour takes.": ("每小时占用的空间。", "每小時佔用的空間。"),
+    "Small": ("小", "小"),
+    "Larger": ("更大", "更大"),
+    "Largest": ("最大", "最大"),
+    "Curves Show": ("曲线显示", "曲線顯示"),
+    "The shape beside each dose: how strongly it is felt, or how much is still in your body.": (
+        "每个剂量旁边的形状：感受有多强，或体内还剩多少。",
+        "每個劑量旁邊的形狀：感受有多強，或體內還剩多少。",
+    ),
+    "Effect": ("效应", "效應"),
+    "Amount in Body": ("体内含量", "體內含量"),
+    "Full Width Means": ("满宽代表", "滿寬代表"),
+    "A heavy dose of that substance, or the largest dose of it you logged in a period.": (
+        "该物质的大剂量，或你在一段时间内记录的最大剂量。",
+        "該物質的大劑量，或你在一段時間內記錄的最大劑量。",
+    ),
+    "Heavy Dose": ("大剂量", "大劑量"),
+    "Zoom, curves, hour axis, compact entries, and hidden substances": (
+        "缩放、曲线、小时轴、紧凑记录和隐藏的物质",
+        "縮放、曲線、小時軸、精簡記錄和隱藏的物質",
+    ),
+    "Day start hour, entry times, hidden classes, and adherence": (
+        "一天开始的时间、记录时间、隐藏的类别和依从性",
+        "一天開始的時間、記錄時間、隱藏的類別和依從性",
+    ),
+    "Logged entries": ("已记录的条目", "已記錄的條目"),
+    "Modeling effects…": ("正在建模效应…", "正在建模效應…"),
+    "Estimated sleep onset vs. usual bedtime (hours)": (
+        "预计入睡时间与平时就寝时间之差（小时）",
+        "預計入睡時間與平時就寢時間之差（小時）",
+    ),
+    "≥%@ h": ("≥%@ 小时", "≥%@ 小時"),
 }
 
 # Widget translations
@@ -11860,6 +12116,7 @@ WATCH_T = {
             "Black Tea",
             "Green Tea",
             "Matcha",
+            "Tablet",
             "By Mass",
             "By Volume",
             "Concentration",
@@ -11959,11 +12216,12 @@ def apply_translations(
 
     `insert_keys` is an explicit allow-list of brand-new keys to insert when
     absent: strings added from the CLI that Xcode hasn't extracted yet.
-    Keep it to the handful you actually added; Xcode folds them into its
-    collation order on the next open.
+    Keep it to the handful you actually added. They are appended;
+    `reorder_catalogs` moves them to where Xcode keeps them.
     """
     insert_keys = insert_keys or set()
-    data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    original = catalog_path.read_text(encoding="utf-8")
+    data = json.loads(original)
     strings = data.setdefault("strings", {})
 
     translated_count = 0
@@ -11994,7 +12252,7 @@ def apply_translations(
                 locs[lang] = {"variations": {"plural": plural_variations(value)}}
             else:
                 locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
-            # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
+            # Xcode keeps a key's languages sorted.
             entry["localizations"] = dict(sorted(locs.items()))
 
     # English-only keys still lacking a translation in T (informational).
@@ -12004,7 +12262,10 @@ def apply_translations(
         if key.strip() and "localizations" not in entry and key not in translations
     ]
 
-    catalog_path.write_text(serialize_catalog(data), encoding="utf-8", newline="\n")
+    # Written only when it changed, so a run that fills nothing leaves the file's date alone.
+    filled = serialize_catalog(data)
+    if filled != original:
+        catalog_path.write_text(filled, encoding="utf-8", newline="\n")
     return translated_count, added, missing
 
 
@@ -12037,29 +12298,34 @@ def japanese_names_swift(names: dict[str, str]) -> str:
     )
 
 
-def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
-    """Let Xcode re-collate every catalog key into its canonical order.
+def write_catalog_if_changed(path: Path, catalog: dict) -> None:
+    """Write `catalog` only when its content differs, so the key order on disk stands."""
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) == catalog:
+        return
+    path.write_text(serialize_catalog(catalog), encoding="utf-8", newline="\n")
 
-    `apply_translations` appends new `insert_keys` at the end of the catalog.
-    Xcode stores keys in an ICU-collated order Python can't reproduce, and
-    `xcstringstool sync` stales or drops live strings outside the build graph
-    (see AGENTS.md). An `xcodebuild -exportLocalizations` →
-    `-importLocalizations` round-trip rewrites every project `.xcstrings` in
-    the order the IDE itself writes. It is idempotent and non-destructive (no
-    keys dropped, stale marks and untranslated entries kept), so committing its
-    output stops the IDE from reordering the file on the next build.
+
+def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
+    """Let Xcode add the strings its build extracts to every catalog.
+
+    An `xcodebuild -exportLocalizations` → `-importLocalizations` round trip
+    builds every target, adds each key the build finds that a catalog lacks,
+    updates stale marks and comments, and writes every project `.xcstrings` in
+    the order the IDE itself writes. It drops no key and takes about eleven
+    minutes. A key it adds arrives untranslated, so the caller fills the
+    catalogs again afterwards.
 
     Returns True on success, False if xcodebuild isn't available or fails (in
-    which case the script's own serialization is left in place untouched).
+    which case the catalogs are left as the fill wrote them).
     """
     if not project_path.exists():
-        print(f"  (skipped canonicalize: {project_path} not found)")
+        print(f"  (skipped the Xcode round trip: {project_path} not found)")
         return False
 
-    # A contributor on Linux, or on a Mac without Xcode, still gets the Python
-    # serialization above; only the round-trip itself needs xcodebuild.
+    # A contributor on Linux, or on a Mac without Xcode, still gets the filled
+    # catalogs; only the round trip itself needs xcodebuild.
     if shutil.which("xcodebuild") is None:
-        print("  (skipped canonicalize: no xcodebuild — leaving the script's order)")
+        print("  (skipped the Xcode round trip: no xcodebuild)")
         return False
 
     # Both steps compile the project to read its strings. With DERIVED_DATA set, they reuse that
@@ -12090,17 +12356,17 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         try:
             result = subprocess.run(export, capture_output=True, text=True)
         except FileNotFoundError:
-            print("  (xcodebuild unavailable; leaving Python output in place)")
+            print("  (xcodebuild unavailable — catalogs left as filled)")
             return False
         if result.returncode != 0:
-            print("  (canonicalize failed at export — leaving Python output in place)")
+            print("  (the Xcode export failed — catalogs left as filled)")
             print(result.stderr.strip()[-500:])
             return False
 
         for lang in languages:
             xcloc = tmp_path / f"{lang}.xcloc"
             if not xcloc.exists():
-                print(f"  (canonicalize: no {xcloc.name} produced — skipping)")
+                print(f"  (the Xcode export produced no {xcloc.name} — skipping)")
                 continue
             imp = subprocess.run(
                 [
@@ -12116,10 +12382,90 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
                 text=True,
             )
             if imp.returncode != 0:
-                print(f"  (canonicalize failed at import of {lang})")
+                print(f"  (the Xcode import of {lang} failed)")
                 print(imp.stderr.strip()[-500:])
                 return False
 
+    return True
+
+
+def sync_writes_xcode_order() -> bool:
+    """Whether `xcstringstool sync` here writes keys in the order Xcode's editor does.
+
+    It does from Xcode 27.3 on macOS 27.3. Before either, sync has an order of
+    its own, and a catalog it wrote is reordered by the IDE's next build.
+    """
+    try:
+        version = subprocess.run(
+            ["xcrun", "xcodebuild", "-version"], capture_output=True, text=True
+        ).stdout
+    except FileNotFoundError:
+        return False
+    xcode = re.search(r"Xcode (\d+)\.(\d+)", version)
+    macos = re.match(r"(\d+)\.(\d+)", platform.mac_ver()[0])
+    if not xcode or not macos:
+        return False
+    return (int(xcode[1]), int(xcode[2])) >= (27, 3) and (int(macos[1]), int(macos[2])) >= (27, 3)
+
+
+#: A key no target uses. `xcstringstool sync` rewrites a catalog only when it has a string
+#: to add, so `reorder_catalogs` hands it this one and takes it out again.
+_PLACEHOLDER_KEY = "translate_catalog.py reorder placeholder"
+
+
+def reorder_catalogs(catalogs: list[Path]) -> bool:
+    """Rewrite each catalog with its keys in the order Xcode's editor writes them.
+
+    `apply_translations` appends new `insert_keys` at the end of a catalog, and
+    Xcode keeps keys in a collation order Python can't reproduce. Whenever
+    `xcstringstool sync` writes a catalog it writes every key in that order, so
+    each catalog is synced against one placeholder key, which is then removed.
+    The work happens on a copy and a catalog already in order is left untouched.
+
+    Call only where `sync_writes_xcode_order()` holds. Returns False, with the
+    catalogs as they were, if sync fails.
+    """
+    with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
+        for index, catalog in enumerate(catalogs):
+            folder = Path(tmp) / str(index)
+            folder.mkdir()
+            # sync names the table after the file, so the copy keeps the catalog's name.
+            copy = folder / catalog.name
+            original = catalog.read_text(encoding="utf-8")
+            copy.write_text(original, encoding="utf-8")
+            placeholder = folder / "placeholder.stringsdata"
+            placeholder.write_text(
+                json.dumps(
+                    {
+                        "source": "/dev/null",
+                        "tables": {catalog.stem: [{"comment": "", "key": _PLACEHOLDER_KEY}]},
+                        "version": 1,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Without the flag, sync marks stale every key the placeholder file lacks.
+            result = subprocess.run(
+                [
+                    "xcrun",
+                    "xcstringstool",
+                    "sync",
+                    str(copy),
+                    "--stringsdata",
+                    str(placeholder),
+                    "--skip-marking-strings-stale",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            data = json.loads(copy.read_text(encoding="utf-8"))
+            if result.returncode != 0 or data["strings"].pop(_PLACEHOLDER_KEY, None) is None:
+                print(f"  (xcstringstool sync failed on {catalog} — left in the script's order)")
+                print(result.stderr.strip()[-500:])
+                return False
+            ordered = serialize_catalog(data)
+            if ordered != original:
+                catalog.write_text(ordered, encoding="utf-8")
     return True
 
 
@@ -12197,10 +12543,279 @@ EXTRA_LANGUAGES = {
     "tr": TR,
 }
 
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console defaults to a legacy code page
-    project_root = Path(__file__).resolve().parent
+#: The app's catalog.
+APP_CATALOG = "Piru/Localizable.xcstrings"
 
+#: Each target's catalog, and the list in `fill` that inserts a new key into it.
+INSERT_LISTS = {
+    APP_CATALOG: "NEW_KEYS",
+    "PiruWidget/Localizable.xcstrings": "WIDGET_NEW_KEYS",
+    "PiruLiveActivityExtension/Localizable.xcstrings": "ACTIVITY_NEW_KEYS",
+    "PiruWatch Watch App/Localizable.xcstrings": "WATCH_T",
+}
+
+#: Keyed by text the database supplies at runtime, so no Swift literal names its keys.
+MECHANISM_CATALOG = "Piru/MechanismOfAction.xcstrings"
+
+#: Catalogs of database prose in Japanese only, each keyed by the complete English text.
+JA_PROSE_CATALOGS = {
+    "Piru/SubstanceOverview.xcstrings": JA_OVERVIEW,
+    "Piru/SubstanceSafety.xcstrings": JA_SAFETY,
+    "Piru/SubstanceReference.xcstrings": JA_REFERENCE,
+}
+
+#: Stands for one argument: `\(count)` in a Swift literal, `%lld` or `${count}` in a key.
+_ARGUMENT = "\x00"
+_FORMAT_SPECIFIER = re.compile(
+    r"%%|\$\{[^}]*\}"
+    r"|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|L|z|j|t)?[@dDiuUxXoOfeEgGcCsSpaAF]"
+)
+_SWIFT_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", '"': '"', "'": "'", "\\": "\\"}
+
+# What marks a literal as one Swift looks up in a catalog: a call that takes a localized
+# string (also through `condition ? "a" : "b"`), a localized type named on its line, or a
+# scope declared to return one.
+_LOCALIZING_CALL = re.compile(
+    r"(?:\b(?:Text|Label|Button|Toggle|Section|Picker|Link|Menu|LabeledContent|NavigationLink"
+    r"|TextField|SecureField|Gauge|ProgressView|ContentUnavailableView|LocalizedStringKey"
+    r"|LocalizedStringResource|NSLocalizedString|IntentDescription)\("
+    r"|\.(?:navigationTitle|accessibilityLabel|accessibilityHint|accessibilityValue"
+    r"|configurationDisplayName|description|help)\("
+    r"|@Parameter\(title:|\bDisplayRepresentation\(title:|\bTypeDisplayRepresentation\(name:"
+    r"|\blocalized:)\s*"
+    r"(?:[^()\"\n]*\?\s*(?:\"(?:[^\"\\\n]|\\.)*\"\s*:\s*)?)?$"
+)
+_LOCALIZED_TYPE = re.compile(r"\bLocalizedString(?:Resource|Key)\b")
+_LOCALIZED_SCOPE = re.compile(r"(?:->|:)\s*\[?\s*LocalizedString(?:Resource|Key)\b[\]?!\s]*$")
+_DECLARATION = re.compile(r"\b(?:func|var|let|init|subscript)\b|->")
+_CASE_PATTERN = re.compile(r"^\s*case\b[^:]*$")
+
+
+def key_shape(text: str) -> str:
+    """A catalog key, or a Swift literal, with each argument replaced by one marker.
+
+    `Text("\\(taken) of \\(due) doses")` is the key `%lld of %lld doses`; both have the
+    shape `<argument> of <argument> doses`.
+    """
+    return _FORMAT_SPECIFIER.sub(lambda match: "%" if match[0] == "%%" else _ARGUMENT, text)
+
+
+def swift_string_literals(source: str) -> list[tuple[str, int, bool]]:
+    """Every string literal in Swift source, as (text, offset, localizing).
+
+    `text` has escapes resolved and each interpolation replaced by the argument marker;
+    a literal inside an interpolation is listed too. `offset` is where the literal
+    opens. `localizing` says Swift looks the literal up in a catalog wherever it
+    appears. A literal that reaches a localized parameter of the project's own
+    (`Row(title: "Dose")`) carries no such mark, so `localizing` is False for it.
+    """
+    found: list[tuple[str, int, bool]] = []
+    scopes: list[bool] = []
+    length = len(source)
+
+    def skip_interpolation(i: int) -> int:
+        depth = 1
+        while i < length and depth:
+            character = source[i]
+            if character == '"':
+                i = read_literal(i)
+                continue
+            depth += (character == "(") - (character == ")")
+            i += 1
+        return i
+
+    def read_literal(i: int) -> int:
+        start = i
+        multiline = source.startswith('"""', i)
+        quote = '"""' if multiline else '"'
+        i += len(quote)
+        parts: list[str] = []
+        while True:
+            if i >= length:
+                return i
+            character = source[i]
+            if character == "\\" and i + 1 < length:
+                escaped = source[i + 1]
+                if escaped == "(":
+                    i = skip_interpolation(i + 2)
+                    parts.append(_ARGUMENT)
+                elif escaped == "u" and (
+                    scalar := re.match(r"\{([0-9A-Fa-f]{1,8})\}", source[i + 2 :])
+                ):
+                    parts.append(chr(int(scalar[1], 16)))
+                    i += 2 + scalar.end()
+                elif escaped == "\n" and multiline:
+                    i += 2
+                    while i < length and source[i] in " \t":
+                        i += 1
+                else:
+                    parts.append(_SWIFT_ESCAPES.get(escaped, escaped))
+                    i += 2
+                continue
+            if source.startswith(quote, i):
+                i += len(quote)
+                break
+            if character == "\n" and not multiline:
+                return i
+            parts.append(character)
+            i += 1
+        text = "".join(parts)
+        if multiline:
+            lines = text.split("\n")
+            text = "\n".join(line.removeprefix(lines[-1]) for line in lines[1:-1])
+        line = source[source.rfind("\n", 0, start) + 1 : start]
+        localizing = (
+            bool(_LOCALIZING_CALL.search(source[max(0, start - 200) : start]))
+            or bool(_LOCALIZED_TYPE.search(line))
+            or (bool(scopes) and scopes[-1] and not _CASE_PATTERN.match(line))
+        )
+        found.append((text, start, localizing))
+        return i
+
+    i = 0
+    while i < length:
+        character = source[i]
+        if source.startswith("//", i):
+            end = source.find("\n", i)
+            i = length if end == -1 else end
+        elif source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            i = length if end == -1 else end + 2
+        elif source.startswith('#"', i):
+            end = source.find('"#', i + 2)
+            if end != -1:
+                found.append((source[i + 2 : end], i, False))
+            i = i + 2 if end == -1 else end + 2
+        elif character == '"':
+            i = read_literal(i)
+        elif character == "{":
+            header = source[source.rfind("\n", 0, i) + 1 : i]
+            inherited = bool(scopes) and scopes[-1] and not _DECLARATION.search(header)
+            scopes.append(bool(_LOCALIZED_SCOPE.search(header)) or inherited)
+            i += 1
+        elif character == "}":
+            if scopes:
+                scopes.pop()
+            i += 1
+        else:
+            i += 1
+    return found
+
+
+def catalog_sources(root: Path) -> dict[str, list[Path]]:
+    """The Swift each target's `Localizable.xcstrings` takes its strings from.
+
+    Read from the project's folder membership: every folder the target compiles whole,
+    plus the files of another folder it takes one by one (the watch app's handful
+    from `Shared/`).
+    """
+    text = (root / "Piru.xcodeproj/project.xcproj").read_text(encoding="utf-8")
+    # The project file is JSON with a comma after the last item of each list and object.
+    project = json.loads(re.sub(r",(?=\s*[\]}])", "", text))
+    folders = [entry for entry in project["files"] if entry.get("kind") == "folder"]
+    sources: dict[str, list[Path]] = {}
+    for folder in folders:
+        catalog = f"{folder['path']}/Localizable.xcstrings"
+        if not (root / catalog).exists():
+            continue
+        target = folder["target-membership"][0]
+        swift: list[Path] = []
+        for other in folders:
+            if target in other.get("target-membership", []):
+                swift.append(root / other["path"])
+            for exception in other.get("membership-exceptions", []):
+                if exception["target"] == target:
+                    swift += [
+                        root / other["path"] / name for name in exception.get("inclusions", [])
+                    ]
+        sources[catalog] = swift
+    return sources
+
+
+def forgotten_keys(root: Path) -> list[tuple[str, str, str]]:
+    """Translated strings the code shows that their catalog has no entry for.
+
+    `apply_translations` fills only keys a catalog already holds, so a string that has
+    translations in the tables and no catalog entry is shown in English, with nothing
+    to say so. Each one is returned as (catalog, key, "file:line" of the literal).
+
+    In the app's catalog every literal counts: that catalog holds nearly every key the
+    tables translate, so a translated key it lacks that is written in the app's Swift is
+    a new string. The widget, Live Activity and watch catalogs hold only what their
+    target localizes, and their Swift is full of literals the app translates and they
+    never show (sample substances, engine labels), so there a literal counts only where
+    `swift_string_literals` marks it as localizing.
+
+    A key with fewer than three letters is skipped: `%@ %@` has the shape of any
+    literal made of two interpolations.
+    """
+    translated = set(T) | set(WT) | set(WATCH_T)
+    for table in EXTRA_LANGUAGES.values():
+        translated |= set(table)
+
+    forgotten: list[tuple[str, str, str]] = []
+    literals: dict[Path, list[tuple[str, int, bool]]] = {}
+    for catalog, sources in sorted(catalog_sources(root).items()):
+        strings = json.loads((root / catalog).read_text(encoding="utf-8"))["strings"]
+        held = {key_shape(key) for key in strings}
+        candidates = {
+            key_shape(key): key
+            for key in sorted(translated)
+            if key not in strings
+            and key_shape(key) not in held
+            and sum(character.isalpha() for character in key_shape(key)) >= 3
+        }
+        if not candidates:
+            continue
+        reported: set[str] = set()
+        files = [
+            file
+            for source in sources
+            for file in (sorted(source.rglob("*.swift")) if source.is_dir() else [source])
+        ]
+        for file in sorted(files):
+            if file not in literals:
+                literals[file] = swift_string_literals(file.read_text(encoding="utf-8"))
+            for text, offset, localizing in literals[file]:
+                if catalog != APP_CATALOG and not localizing:
+                    continue
+                # A literal with a `%` beside an interpolation has two readings.
+                for shape in (text, key_shape(text)):
+                    key = candidates.get(shape)
+                    if key is None or key in reported:
+                        continue
+                    reported.add(key)
+                    line = file.read_text(encoding="utf-8").count("\n", 0, offset) + 1
+                    forgotten.append((catalog, key, f"{file.relative_to(root)}:{line}"))
+    return forgotten
+
+
+def report_forgotten_keys(forgotten: list[tuple[str, str, str]]) -> None:
+    """Print what `forgotten_keys` found, and what to do about each catalog's keys."""
+    count = len(forgotten)
+    print(
+        f"✘ {count} translated string{'' if count == 1 else 's'} the code shows "
+        f"{'has' if count == 1 else 'have'} no catalog entry and would show in English:"
+    )
+    for catalog in sorted({row[0] for row in forgotten}):
+        print(f"  {catalog}")
+        for _, key, where in sorted(row for row in forgotten if row[0] == catalog):
+            print(f"    {key!r}  ({where})")
+        print(
+            f"    Add each key to {INSERT_LISTS[catalog]} in translate_catalog.py and run it again,"
+            " or run it with --extract."
+        )
+    print(
+        "  A literal the code never localizes is no forgotten string: delete its rows from the"
+        " translation tables."
+    )
+
+
+def fill(project_root: Path) -> None:
+    """Write every table's translations into the catalogs under `project_root`.
+
+    A catalog comes out with its keys where they were; a key this inserts is appended.
+    """
     # Brand-new strings added from the CLI that Xcode hasn't extracted into the
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
@@ -13866,6 +14481,7 @@ if __name__ == "__main__":
         }
     )
     NEW_KEYS.add("^[%lld result](inflect: true)")
+    NEW_KEYS.add("This device can't read its sync data, so nothing is syncing.")
     NEW_KEYS.add("Bar: participant range; dot: mean.")
     NEW_KEYS.update(
         {
@@ -13977,6 +14593,66 @@ if __name__ == "__main__":
     NEW_KEYS.update(
         {
             "Stock of",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Your Invite",
+            "They scan your invite.",
+            "person.name",
+            "%@'s Meds",
+            "%@ · Apple Health",
+            "New devices join another journal",
+            "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.",
+            "%@ typed the code.",
+            "Waiting for %@ to confirm…",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Choose sessions to export",
+            "No sessions yet",
+            "Nothing to rate yet",
+            "Keep rating %@",
+            "Rate 1 more day of %@",
+            "Rate %lld more days of %@",
+            'Medications and stimulants ask "Did it work?" in a session check-in.',
+            "A comparison needs %lld rated days on each side, by time, amount, weekday or caffeine.",
+            'Answer "Did it work?" in a session check-in, once a day.',
+            "Rate Your Latest Session",
+            "Your own days, with no control group. A difference is not a cause.",
+            "The Diary is one page a day: a few questions from 1 to 5 and a note. Fill in a few days to compare them here.",
+            "Open Diary",
+            "Coffee",
+            "Tea",
+            "Every substance, by class",
+            "Timeline Settings…",
+            "Display",
+            "Hour Axis",
+            "Places doses along the hours. When off, they stack as a list.",
+            "One line per dose, without the route.",
+            "Shortens long stretches with no doses.",
+            "How much room an hour takes.",
+            "Small",
+            "Larger",
+            "Largest",
+            "Curves Show",
+            "The shape beside each dose: how strongly it is felt, or how much is still in your body.",
+            "Effect",
+            "Amount in Body",
+            "Full Width Means",
+            "A heavy dose of that substance, or the largest dose of it you logged in a period.",
+            "Heavy Dose",
+            "Zoom, curves, hour axis, compact entries, and hidden substances",
+            "Day start hour, entry times, hidden classes, and adherence",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Logged entries",
+            "Modeling effects…",
+            "Estimated sleep onset vs. usual bedtime (hours)",
+            "≥%@ h",
         }
     )
     NEW_KEYS.update({"h", "modeled at %@"})
@@ -15015,6 +15691,7 @@ if __name__ == "__main__":
             "over %@",
             "Not from stock",
             "Keeps this dose out of your tracked inventory.",
+            "Adds to the %@ you already track.",
             "Select Month…",
             "Collapses to week strip",
             "Expands to full month calendar",
@@ -15029,7 +15706,7 @@ if __name__ == "__main__":
             "%lld logged",
             "Today · %@",
             "Yesterday · %@",
-            "Before your schedule started. Tap any row to log a dose for this day.",
+            "Before your schedule started. Tap a circle to log a dose for this day.",
             "No scheduled meds due on this day.",
             "Open Entry",
             "Options for this logged entry",
@@ -15426,6 +16103,14 @@ if __name__ == "__main__":
             "Marks today's medication reminder skipped.",
             "Skip Target",
             "Stop Alarm",
+            "Snooze",
+            "Alarm Sound",
+            "For meds with Alarm turned on.",
+            "Chime",
+            "Marimba",
+            "Glass",
+            "Sunrise",
+            "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.",
             "Stops the ringing medication alarm.",
             "With active %@, total reaches heavy range (~%@)",
             "est. %@ active · heavy ≥ %@",
@@ -15533,6 +16218,20 @@ if __name__ == "__main__":
             "Dismiss tip",
         }
     )
+    # The medical category chip on a library row.
+    NEW_KEYS.update(
+        {
+            "Anticoagulant",
+            "ADHD & CNS",
+            "Addiction med",
+            "Anesthetic",
+            "Dermatological",
+            "Muscle Relaxant",
+            "Neurological",
+            "Ophthalmic",
+            "Urological",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",
@@ -15563,6 +16262,10 @@ if __name__ == "__main__":
         "Next reminder",
         "%lld of %lld today",
         "%lld items",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
     }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
@@ -15581,11 +16284,15 @@ if __name__ == "__main__":
     print()
     print("--- Live Activity catalog ---")
     # The Live Activity target has its own catalog and, like the widget, reuses
-    # Shared strings. The export/import round-trip cross-fills only keys Xcode
-    # resolves elsewhere, so a string that lives only in this catalog is
-    # translated by this pass alone. Same empty insert set as the widget: the
-    # build extracts the keys and this pass fills them.
-    ACTIVITY_NEW_KEYS: set[str] = set()
+    # Shared strings. A string new to this target goes in this set, or arrives
+    # with a build's extraction (`--extract`), and this pass fills it.
+    ACTIVITY_NEW_KEYS: set[str] = {
+        "Snoozed",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
+    }
     n, added, missing = apply_translations(
         project_root / "PiruLiveActivityExtension/Localizable.xcstrings",
         {**T, **WT},
@@ -15633,70 +16340,27 @@ if __name__ == "__main__":
         },
         "version": "1.0",
     }
-    (project_root / "Piru/MechanismOfAction.xcstrings").write_text(
-        serialize_catalog(mechanism_catalog), encoding="utf-8", newline="\n"
-    )
+    write_catalog_if_changed(project_root / MECHANISM_CATALOG, mechanism_catalog)
     print(
         f"Japanese mechanism strings: {sum(1 for text in JA_MOA.values() if text)} of {len(JA_MOA)}"
     )
     print(f"Korean mechanism strings: {sum(1 for source in JA_MOA if source in KO_MOA)}")
 
-    print()
-    print("--- Substance overview catalog ---")
-    overview_catalog = {
-        "sourceLanguage": "en",
-        "strings": {
-            source: {
-                "extractionState": "manual",
-                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
-            }
-            for source, text in sorted(JA_OVERVIEW.items(), key=lambda pair: pair[0].casefold())
-            if text
-        },
-        "version": "1.0",
-    }
-    (project_root / "Piru/SubstanceOverview.xcstrings").write_text(
-        serialize_catalog(overview_catalog), encoding="utf-8", newline="\n"
-    )
-    print(f"Japanese overviews: {len(overview_catalog['strings'])} of {len(JA_OVERVIEW)}")
-
-    print()
-    print("--- Substance safety catalog ---")
-    safety_catalog = {
-        "sourceLanguage": "en",
-        "strings": {
-            source: {
-                "extractionState": "manual",
-                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
-            }
-            for source, text in sorted(JA_SAFETY.items(), key=lambda pair: pair[0].casefold())
-            if text
-        },
-        "version": "1.0",
-    }
-    (project_root / "Piru/SubstanceSafety.xcstrings").write_text(
-        serialize_catalog(safety_catalog), encoding="utf-8", newline="\n"
-    )
-    print(f"Japanese safety strings: {len(safety_catalog['strings'])} of {len(JA_SAFETY)}")
-
-    print()
-    print("--- Substance reference catalog ---")
-    reference_catalog = {
-        "sourceLanguage": "en",
-        "strings": {
-            source: {
-                "extractionState": "manual",
-                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
-            }
-            for source, text in sorted(JA_REFERENCE.items(), key=lambda pair: pair[0].casefold())
-            if text
-        },
-        "version": "1.0",
-    }
-    (project_root / "Piru/SubstanceReference.xcstrings").write_text(
-        serialize_catalog(reference_catalog), encoding="utf-8", newline="\n"
-    )
-    print(f"Japanese reference texts: {len(reference_catalog['strings'])} of {len(JA_REFERENCE)}")
+    for name, table in JA_PROSE_CATALOGS.items():
+        catalog = {
+            "sourceLanguage": "en",
+            "strings": {
+                source: {
+                    "extractionState": "manual",
+                    "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+                }
+                for source, text in sorted(table.items(), key=lambda pair: pair[0].casefold())
+                if text
+            },
+            "version": "1.0",
+        }
+        write_catalog_if_changed(project_root / name, catalog)
+        print(f"{name}: {len(catalog['strings'])} of {len(table)}")
 
     (project_root / "Piru/Data/Services/JapaneseSubstanceNames.swift").write_text(
         japanese_names_swift(JA_NAMES), encoding="utf-8", newline="\n"
@@ -15705,12 +16369,58 @@ if __name__ == "__main__":
         f"Japanese substance names: {sum(1 for t in JA_NAMES.values() if t.strip())} of {len(JA_NAMES)}"
     )
 
-    # Hand the catalogs back to Xcode to re-collate every key into its
-    # canonical order, which stops the IDE from churning the file on the next
-    # build. Runs last so the export captures the inserted keys. Skipped if
-    # xcodebuild is unavailable (the Python serialization above is still valid,
-    # only unsorted).
-    print()
-    print("--- Canonicalizing key order via Xcode (export/import round-trip) ---")
-    if canonicalize_catalogs(project_root / "Piru.xcodeproj"):
-        print("Done — catalogs rewritten in Xcode's canonical order.")
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console defaults to a legacy code page
+    parser = argparse.ArgumentParser(
+        description="Fill the string catalogs from the translation tables, put their keys in"
+        " Xcode's order, and fail on a translated string a catalog lacks."
+    )
+    parser.add_argument(
+        "--extract",
+        action="store_true",
+        help="build with Xcode first, so every string the code localizes is in its catalog"
+        " (about eleven minutes)",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; only fail on a translated string a catalog lacks",
+    )
+    arguments = parser.parse_args()
+    project_root = Path(__file__).resolve().parent
+
+    if not arguments.check:
+        fill(project_root)
+        print()
+        sync_orders = sync_writes_xcode_order()
+        # An Xcode whose sync has its own key order takes the round trip for the order.
+        if arguments.extract or (not sync_orders and shutil.which("xcodebuild")):
+            print("--- Extracting strings with Xcode (export/import round trip) ---")
+            if extract_with_xcode(project_root / "Piru.xcodeproj"):
+                # The build's new keys arrive untranslated.
+                fill(project_root)
+                print()
+        if sync_orders:
+            print("--- Putting keys in Xcode's order (xcstringstool sync) ---")
+            if reorder_catalogs(
+                [
+                    project_root / name
+                    for name in (*INSERT_LISTS, MECHANISM_CATALOG, *JA_PROSE_CATALOGS)
+                ]
+            ):
+                print("Done.")
+        elif not shutil.which("xcodebuild"):
+            print("(no Xcode here — new keys stay at the end of their catalog)")
+        print()
+
+    forgotten = forgotten_keys(project_root)
+    if forgotten:
+        report_forgotten_keys(forgotten)
+        return 1
+    print("✔ Every translated string the code shows has its catalog entry.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

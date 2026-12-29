@@ -13,8 +13,9 @@ struct SkinsSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
-    /// Tall enough for the carousel, its caption, its dots and its button.
-    private static let panel: PresentationDetent = .height(486)
+    /// Tall enough for the carousel, its caption, its dots, its button, and
+    /// two-line footer caption clear of the home indicator on 390pt phones.
+    private static let panel: PresentationDetent = .height(480)
 
     private static var opening: PresentationDetent {
         #if DEBUG
@@ -27,6 +28,7 @@ struct SkinsSheet: View {
         NavigationStack {
             SkinsView(isExpanded: detent == .large) { detent = .large }
         }
+        .accessibilityAddTraits(.isModal)
         .presentationDetents([Self.panel, .large], selection: $detent)
         .presentationBackgroundInteraction(.enabled(upThrough: Self.panel))
         .onAppear { SkinsPickerRecord.markSeen() }
@@ -153,12 +155,19 @@ struct SkinsView: View {
                 Group {
                     Section {
                         SkinWardrobe(focused: $focused, use: wear, cardWidth: Self.panelCardWidth)
-                            .padding(.bottom, Spacing.md)
                             .onScrollVisibilityChange(threshold: 0.3) { wardrobeVisible = $0 }
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
                     } footer: {
                         Text("Substance colors, timeline, and charts stay the same.")
+                            .padding(.horizontal, skins.current.decorations?.scene.veilsDepth == true ? Spacing.sm : 0)
+                            .padding(.vertical, skins.current.decorations?.scene.veilsDepth == true ? Spacing.xxs : 0)
+                            .background {
+                                if skins.current.decorations?.scene.veilsDepth == true {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(skins.current.background.opacity(0.82))
+                                }
+                            }
                     }
 
                     // Under the carousel and its button, so a change shows in
@@ -261,8 +270,16 @@ struct SkinsView: View {
                 }
                 .listRowBackground(CardBackground())
             }
+            .contentMargins(.top, 0, for: .scrollContent)
             .scrollContentBackground(.hidden)
-            .skinBackdrop()
+            // Keyed on `skins.current` so switching away from a photo scene like
+            // Gatsby discards its async Canvas texture on the same frame its
+            // StainedGlass veil lifts, preventing raw photo bleed behind text.
+            .background {
+                SkinBackdrop()
+                    .id(skins.current)
+                    .ignoresSafeArea()
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if isExpanded, !wardrobeVisible {
                     SkinActionBar(skin: focused, use: wear)
@@ -315,9 +332,9 @@ struct SkinsView: View {
         }
     }
 
-    /// Small enough that the carousel, its caption, its dots and its button
-    /// fit the panel.
-    private static let panelCardWidth: CGFloat = 124
+    /// Small enough that the carousel, its caption, its dots, its button, and
+    /// footer caption fit the panel at 390pt width without clipping.
+    private static let panelCardWidth: CGFloat = 118
     private static let layoutPickerWidth: CGFloat = 132
 
     /// Puts a skin from the grid in front and on the app. The carousel may be
@@ -377,6 +394,9 @@ private struct SkinGrid: View {
     private enum Metrics {
         static let spacing: CGFloat = 10
         static let rowSpacing: CGFloat = 14
+        /// Keeps the outer column's selection stroke clear of the inset-grouped
+        /// list section clip mask on all four sides.
+        static let edgeInset: CGFloat = 3
     }
 
     private var rows: [[Skin]] {
@@ -385,7 +405,7 @@ private struct SkinGrid: View {
     }
 
     var body: some View {
-        let tile = max(0, (width - Metrics.spacing * CGFloat(columns - 1)) / CGFloat(columns))
+        let tile = max(0, (width - Metrics.edgeInset * 2 - Metrics.spacing * CGFloat(columns - 1)) / CGFloat(columns))
         VStack(alignment: .leading, spacing: Metrics.rowSpacing) {
             if tile > 0 {
                 ForEach(rows, id: \.first) { row in
@@ -399,6 +419,7 @@ private struct SkinGrid: View {
                 }
             }
         }
+        .padding(Metrics.edgeInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     }
@@ -486,6 +507,7 @@ private struct SkinListRow: View {
         Button(action: action) {
             HStack(spacing: Spacing.xl) {
                 SkinPreviewCard(skin: skin, width: Metrics.thumbnail)
+                    .accessibilityHidden(true)
                 Text(skin.displayName)
                     .font(.piru(.body, weight: isFocused ? .semibold : .regular))
                     .lineLimit(1)
@@ -520,9 +542,9 @@ private struct SkinActionBar: View {
         VStack(spacing: Spacing.xs) {
             SkinCaption(skin: skin)
             SkinPrimaryAction(skin: skin, use: use)
-                .padding(.horizontal, Spacing.xxxl)
+                .padding(.horizontal, Spacing.xl)
         }
-        .padding(.top, Spacing.md)
+        .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity)
         .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
         .padding(.horizontal, Spacing.lg)

@@ -288,4 +288,68 @@ struct TrayInteractionCheckTests {
         let unknownCaffeine = stagedDose("Caffeine", amount: 0, unit: "mg", route: .oral, isUnknown: true)
         #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [unknownCaffeine], history: [activeCaffeine], at: now).isEmpty)
     }
+
+    // MARK: - Pair-named deduplicated tray warning rows
+
+    /// Regression (QA2-P2-02): staging multiple stimulants alongside an opioid
+    /// must not print duplicate identical "Stimulants mask overdose signs" rows;
+    /// shared summary lines fold into one row that names every interacting pair.
+    @Test
+    func `tray banner groups identical interaction summaries and names every interacting pair`() throws {
+        let staged = [
+            InteractionChecker.ProspectiveDose(substanceName: "Methylphenidate", amount: 15, unit: "mg", route: .oral),
+            InteractionChecker.ProspectiveDose(substanceName: "MDMA", amount: 120, unit: "mg", route: .oral),
+            InteractionChecker.ProspectiveDose(substanceName: "Oxycodone", amount: 10, unit: "mg", route: .oral),
+            InteractionChecker.ProspectiveDose(substanceName: "Alprazolam", amount: 0.6, unit: "mg", route: .oral),
+        ]
+        let rawWarnings = TrayInteractionCheck.warnings(stagedDoses: staged, history: [], at: .now)
+        let lines = TrayInteractionBannerModel.lines(from: rawWarnings, stagedCount: staged.count)
+
+        let maskingLines = lines.filter { $0.headline == "Stimulants mask overdose signs" }
+        #expect(maskingLines.count == 1)
+        let maskingDetail = try #require(maskingLines.first?.detail)
+        #expect(maskingDetail.contains("Methylphenidate") && maskingDetail.contains("Oxycodone"))
+        #expect(maskingDetail.contains("MDMA") && maskingDetail.contains("Oxycodone"))
+
+        let respiratoryLines = lines.filter { $0.headline == "Combined respiratory depression" }
+        #expect(respiratoryLines.count == 1)
+        let respiratoryDetail = try #require(respiratoryLines.first?.detail)
+        #expect(respiratoryDetail.contains("Alprazolam") && respiratoryDetail.contains("Oxycodone"))
+
+        // No duplicate headlines remain anywhere in the grouped banner.
+        #expect(Set(lines.map(\.headline)).count == lines.count)
+    }
+
+    @Test
+    func `tray banner names each staged substance when multiple staged drugs share an active interaction`() throws {
+        let activeOxycodone = entry("Oxycodone", amount: 10, hoursAgo: 0.5)
+        let counterpart = InteractionCounterpart(activeOxycodone)
+        let rawWarnings = [
+            InteractionResult(
+                severity: .unsafe,
+                substanceA: "Methylphenidate",
+                substanceB: "Oxycodone",
+                description: "Stimulants mask overdose signs. When they wear off, respiratory depression can emerge.",
+                counterpart: counterpart,
+            ),
+            InteractionResult(
+                severity: .unsafe,
+                substanceA: "MDMA",
+                substanceB: "Oxycodone",
+                description: "Stimulants mask overdose signs. When they wear off, respiratory depression can emerge.",
+                counterpart: counterpart,
+            ),
+        ]
+
+        let lines = TrayInteractionBannerModel.lines(from: rawWarnings, stagedCount: 2)
+        #expect(lines.count == 1)
+        let detail = try #require(lines.first?.detail)
+        #expect(detail.contains("Methylphenidate"))
+        #expect(detail.contains("MDMA"))
+        #expect(detail.contains(counterpart.trayLine))
+
+        // A lone staged substance against one active dose keeps the concise counterpart line.
+        let singleLines = TrayInteractionBannerModel.lines(from: [rawWarnings[0]], stagedCount: 1)
+        #expect(singleLines.first?.detail == counterpart.trayLine)
+    }
 }

@@ -260,26 +260,40 @@ final class InventoryListModel {
         switch sort {
         case .status:
             items.sorted {
-                $0.sortPriority != $1.sortPriority
-                    ? $0.sortPriority < $1.sortPriority
-                    : $0.lastActivity > $1.lastActivity
+                if $0.sortPriority != $1.sortPriority { return $0.sortPriority < $1.sortPriority }
+                return Self.ordersByActivity($0, $1)
             }
         case .name:
-            items.sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
+            items.sorted(by: Self.ordersByTitle)
         case .supply:
             // No baseline means no comparable level, so those rows collect at the
             // end rather than pretending to be full or empty.
             items.sorted {
                 let left = $0.fillFraction ?? .infinity
                 let right = $1.fillFraction ?? .infinity
-                return left == right
-                    ? $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending
-                    : left < right
+                return left == right ? Self.ordersByTitle($0, $1) : left < right
             }
         case .recent:
-            items.sorted { $0.lastActivity > $1.lastActivity }
+            items.sorted(by: Self.ordersByActivity)
         case .manual:
             items.sorted { $0.sortOrder < $1.sortOrder }
+        }
+    }
+
+    /// Newest activity first, then ``ordersByTitle(_:_:)``: a seed's untouched items share
+    /// their creation date, and the store returns them in no fixed order.
+    private static func ordersByActivity(_ lhs: InventoryItem, _ rhs: InventoryItem) -> Bool {
+        let left = lhs.lastActivity
+        let right = rhs.lastActivity
+        return left == right ? ordersByTitle(lhs, rhs) : left > right
+    }
+
+    /// By display title, then by id, so two items with the same title keep one order.
+    private static func ordersByTitle(_ lhs: InventoryItem, _ rhs: InventoryItem) -> Bool {
+        switch lhs.displayTitle.localizedCaseInsensitiveCompare(rhs.displayTitle) {
+        case .orderedAscending: true
+        case .orderedDescending: false
+        case .orderedSame: lhs.id.uuidString < rhs.id.uuidString
         }
     }
 

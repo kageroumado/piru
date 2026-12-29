@@ -127,6 +127,57 @@ struct TimelineScrubSampleTests {
         #expect(sample.phase == DosePhase.peak.name)
     }
 
+    @Test
+    func `Duplicate same-substance scrub rows disambiguate measured vs unknown doses`() throws {
+        let measured = ActiveSubstanceState(
+            substanceName: "MDMA",
+            tint: P3Color(red: 0.929, green: 0.439, blue: 0.660),
+            doseTimestamp: t0,
+            amount: 120,
+            unit: "mg",
+            route: "oral",
+            onsetEndMinutes: 30,
+            comeupEndMinutes: 60,
+            peakEndMinutes: 180,
+            offsetEndMinutes: 360,
+            afterglowEndMinutes: nil,
+            totalMinutes: 360,
+            doseIntensity: 0.8,
+            doseMagnitude: 0.8,
+            tachyphylaxis: 0,
+        )
+        let unknown = ActiveSubstanceState(
+            substanceName: "MDMA",
+            tint: P3Color(red: 0.929, green: 0.439, blue: 0.660),
+            doseTimestamp: t0.addingTimeInterval(600),
+            amount: 0,
+            unit: "mg",
+            route: "oral",
+            onsetEndMinutes: 30,
+            comeupEndMinutes: 60,
+            peakEndMinutes: 180,
+            offsetEndMinutes: 360,
+            afterglowEndMinutes: nil,
+            totalMinutes: 360,
+            doseIntensity: 0.6,
+            doseMagnitude: 0.6,
+            doseIsUnscaled: true,
+            tachyphylaxis: 0,
+        )
+        let unique = dose("Caffeine", magnitude: 0.5)
+        let substances = [measured, unknown, unique]
+        let derived = TimelineCurveModel.computeDerived(
+            substances: substances, markers: [], stackRedoses: true, dayBounded: false, currentTime: t0,
+        )
+        let renderer = makeRenderer(substances: substances, derived: derived, stackRedoses: true)
+
+        let samples = renderer.scrubSamples(atMinute: 120)
+        let mdmaDetails = Set(samples.filter { $0.name == "MDMA" }.compactMap(\.detail))
+        #expect(mdmaDetails == Set(["120 mg", "? mg"]))
+        let caffeine = try #require(samples.first { $0.name == "Caffeine" })
+        #expect(caffeine.detail == nil)
+    }
+
     private func makeRenderer(
         substances: [ActiveSubstanceState],
         derived: TimelineCurveModel.Derived,

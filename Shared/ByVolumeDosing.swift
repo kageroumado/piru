@@ -308,6 +308,13 @@ extension ByVolumeDosing {
         !drinkPresets.isEmpty
     }
 
+    /// Whether a dose measured by mass stops being a drink. Caffeine typed in
+    /// milligrams is a tablet or a powder, so it carries no cup; alcohol's grams
+    /// and an ester's milligrams still describe the same glass or draw.
+    var massDoseIsNoDrink: Bool {
+        isMassPerVolume && hasDrinkPresets
+    }
+
     /// True for a user-entered vial/solution concentration with no curated drink
     /// presets (injectable estradiol esters, generic solutions).
     var isVialConcentration: Bool {

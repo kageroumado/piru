@@ -40,7 +40,7 @@ struct InventoryStockSection: View {
 
     private func readoutKey(for item: InventoryItem?) -> ReadoutKey {
         ReadoutKey(
-            revision: DoseLogService.shared.revision,
+            revision: DoseLogService.shared.shownRevision,
             itemIDs: inventoryItems.map(\.id),
             item: item?.id,
             substance: item?.substance,
@@ -179,9 +179,12 @@ struct InventoryStockSection: View {
     /// True when any matching dose can't be converted into the item's unit, so
     /// the card can show a calm "not counted" hint.
     private func hasUnitMismatch(_ item: InventoryItem, doses: [DoseEntry]) -> Bool {
+        guard !doses.isEmpty else { return false }
         let aliases = InventoryMath.unitAliases(for: item.substance)
+        // The product the item tracks is the same for each dose: resolved once.
+        let product = InventoryMath.trackedCombination(for: item)
         return doses.contains {
-            let snap = InventoryMath.snapshot(for: $0, trackedItem: item)
+            let snap = InventoryMath.snapshot(for: $0, trackedItem: item, combination: product)
             return InventoryMath.deduction(for: snap, unit: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) == nil
         }
     }

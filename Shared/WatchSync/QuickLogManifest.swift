@@ -252,6 +252,25 @@ nonisolated extension QuickLogManifestItem {
     }
 }
 
+nonisolated extension QuickLogManifestItem {
+    /// This tile as a dose that is no drink: a caffeine tablet logged from the
+    /// drink list. It keeps the tile's amount, rounded to a whole step so the
+    /// Crown counts in round numbers, and carries no volume or strength for
+    /// the phone to recompute the amount from.
+    var withoutDrink: QuickLogManifestItem {
+        var plain = self
+        plain.isByVolume = false
+        plain.volumeML = nil
+        plain.abv = nil
+        plain.drinkName = nil
+        plain.emoji = nil
+        if step > 0 {
+            plain.amount = max(step, (amount / step).rounded() * step)
+        }
+        return plain
+    }
+}
+
 nonisolated extension ManifestMedSlot {
     /// The dose the watch sends when this slot is taken: the med's one dose as the phone
     /// saved it, plus the slot's id and the tick's number (``WatchMedChange``).

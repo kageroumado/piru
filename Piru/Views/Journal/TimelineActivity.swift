@@ -55,9 +55,11 @@ enum TimelineActivity {
         var result: [DateInterval] = []
         for group in Dictionary(grouping: spans, by: \.key).values {
             for run in TimelineTimeMap.merged(group.map(\.interval)) {
-                result.append(run.duration > baselineMinutes * 60
-                    ? DateInterval(start: run.start, duration: baselineMinutes * 60)
-                    : run)
+                result.append(
+                    run.duration > baselineMinutes * 60
+                        ? DateInterval(start: run.start, duration: baselineMinutes * 60)
+                        : run,
+                )
             }
         }
         return result

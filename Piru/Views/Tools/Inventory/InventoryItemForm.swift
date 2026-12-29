@@ -52,7 +52,7 @@ final class InventoryAmountDraft {
     }
 
     static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops", "pumps", "pens"]
-    static let countUnitOptions = ["tabs", "caps"]
+    static let countUnitOptions = ["tabs", "caps", "pens"]
 
     var mode: Mode = .amount
     var amount: Double = 0
@@ -167,6 +167,74 @@ final class InventoryAmountDraft {
         }
     }
 
+    /// Switch the form's unit while keeping amounts sensible: converts across
+    /// compatible families (mg ↔ g, or mass ↔ count when strength is set) and
+    /// resets unconvertible mass amounts (e.g. 480 mg) to a clean count default
+    /// instead of carrying 480 over to tabs/caps/pens.
+    func switchUnit(to newUnit: String, substanceName: String, saltForm: String?) {
+        let oldUnit = unit
+        guard DoseQuantity.unitKey(oldUnit) != DoseQuantity.unitKey(newUnit) else {
+            unit = newUnit
+            return
+        }
+        unit = newUnit
+        let aliases = InventoryMath.unitAliases(for: substanceName)
+        let strength = strengthMG > 0 ? strengthMG : nil
+        let strengthUnit: String? = if strength != nil {
+            InventoryMath.supportsStrength(oldUnit)
+                ? oldUnit
+                : (InventoryMath.supportsStrength(newUnit) ? newUnit : nil)
+        } else {
+            nil
+        }
+
+        if amount > 0 {
+            if let converted = InventoryMath.convert(
+                amount,
+                from: oldUnit,
+                to: newUnit,
+                unitStrengthMG: strength,
+                strengthUnit: strengthUnit,
+                aliases: aliases,
+            ) {
+                amount = InventoryMath.isWholeCountUnit(newUnit) ? max(1, converted.rounded()) : converted
+            } else if InventoryMath.isWholeCountUnit(newUnit) {
+                amount = Self.defaultCount(for: newUnit)
+            } else if let strong = InventoryMath.representativeStrongDose(
+                substance: substanceName, saltForm: saltForm, unit: newUnit,
+            ) {
+                amount = Self.roundToTwoSignificantFigures(strong * 10)
+            } else {
+                amount = 0
+            }
+        }
+
+        if packSize > 0 {
+            if let converted = InventoryMath.convert(
+                packSize,
+                from: oldUnit,
+                to: newUnit,
+                unitStrengthMG: strength,
+                strengthUnit: strengthUnit,
+                aliases: aliases,
+            ) {
+                packSize = InventoryMath.isWholeCountUnit(newUnit) ? max(1, converted.rounded()) : converted
+            } else if InventoryMath.isWholeCountUnit(newUnit) {
+                packSize = Self.defaultCount(for: newUnit)
+            } else {
+                packSize = 0
+            }
+        }
+    }
+
+    static func defaultCount(for unit: String) -> Double {
+        switch DoseQuantity.unitKey(unit) {
+        case "pens": 1
+        case "tabs", "caps": 30
+        default: 10
+        }
+    }
+
     private static func lastBuy(of item: InventoryItem) -> Double {
         if let lastBuy = InventoryMath.lastRefill(of: item) { return lastBuy }
         if let strong = InventoryMath.representativeStrongDose(
@@ -250,9 +318,10 @@ struct InventoryItemForm: View {
         return prefillSubstance.flatMap { SubstanceLibrary.lookup($0) }
     }
 
-    /// "Restock · Adderall · 20 mg" / "Track · Caffeine" / "Track Substance".
+    /// Concise bar title; on Restock, the item's full title + strength sit in
+    /// the subtitle so strength (e.g. `10 mg`) never truncates at 390pt.
     private var navTitle: String {
-        if let existingItem { return String(localized: "Restock · \(existingItem.displayTitle)") }
+        if existingItem != nil { return String(localized: "Restock") }
         if substanceFixed { return String(localized: "Track · \(titleName)") }
         return String(localized: "Track Substance")
     }
@@ -287,6 +356,16 @@ struct InventoryItemForm: View {
                     saltForm: itemSalt,
                     focusesOnOpen: prefill != nil,
                 )
+                if existingItem == nil {
+                    let choice = formSubstance == nil ? InventoryFormChoice.any : formChoice
+                    InventoryMergeNotice(
+                        draft: draft,
+                        substanceName: substanceName.trimmingCharacters(in: .whitespaces),
+                        saltForm: prefillSalt,
+                        isomer: choice.isomer,
+                        productName: choice.productName,
+                    )
+                }
                 baselineSection
                 noteSection
             }
@@ -298,6 +377,22 @@ struct InventoryItemForm: View {
             .navigationTitle(navTitle)
             .inlineNavigationTitle()
             .toolbar {
+                if let existingItem {
+                    ToolbarItem(placement: .principal) {
+                        VStack(spacing: 1) {
+                            Text("Restock")
+                                .font(.headline)
+                                .lineLimit(1)
+                            Text(verbatim: existingItem.displayTitle)
+                                .font(.caption)
+                                .foregroundStyle(Theme.secondaryLabel)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(Text("Restock \(existingItem.displayTitle)"))
+                    }
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button { navigator.dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Cancel")
@@ -367,6 +462,7 @@ struct InventoryItemForm: View {
         Section {
             TextField("Add note…", text: $note, axis: .vertical)
                 .accessibilityLabel(Text("Note"))
+                .accessibilityIdentifier("inventory.form.note")
                 .lineLimit(1 ... 4)
         } header: {
             Text("Note")
@@ -412,6 +508,48 @@ struct InventoryItemForm: View {
         }
         WidgetCenter.shared.reloadAllTimelines()
         navigator.dismiss()
+    }
+}
+
+// MARK: - Merge notice
+
+/// Says, before the save, that this stock joins an item already tracked: the
+/// add form restocks a matching item where it finds one, and a second item
+/// that never appears reads as a lost entry. Its own view so the items query
+/// and the draft's figures stay out of the form's body.
+private struct InventoryMergeNotice: View {
+    let draft: InventoryAmountDraft
+    let substanceName: String
+    let saltForm: String?
+    let isomer: String?
+    let productName: String?
+
+    @Query private var items: [InventoryItem]
+
+    var body: some View {
+        let stated = draft.stated
+        if !substanceName.isEmpty, let existing = InventoryService.mergeTarget(
+            substance: substanceName,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            unit: stated.unit,
+            unitStrengthMG: stated.unitStrengthMG,
+            among: items,
+        ) {
+            let stock = "\(existing.currentQuantity.inventoryFormatted) \(existing.unit.unitDisplay(for: existing.currentQuantity))"
+            Section {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Image(systemName: "info.circle")
+                        .accessibilityHidden(true)
+                    Text("Adds to the \(stock) you already track.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .captionSecondary()
+                .accessibilityIdentifier("inventory.form.mergeNotice")
+            }
+            .listRowBackground(Color.clear)
+        }
     }
 }
 
@@ -465,7 +603,7 @@ private struct InventoryAmountSection: View {
                 Text("Amount").tag(InventoryAmountDraft.Mode.amount)
                 Text("Packs").tag(InventoryAmountDraft.Mode.packs)
                 if allowsPieces {
-                    Text("Count × strength").tag(InventoryAmountDraft.Mode.pieces)
+                    Text("Count × dose").tag(InventoryAmountDraft.Mode.pieces)
                 }
             }
             .pickerStyle(.segmented)
@@ -499,8 +637,11 @@ private struct InventoryAmountSection: View {
             label: header,
             stepBasis: stepBasis(in: draft.unit),
             unitChoices: isRestock ? nil : unitChoices,
-            onUnitChange: isRestock ? nil : { draft.unit = $0 },
+            onUnitChange: isRestock ? nil : {
+                draft.switchUnit(to: $0, substanceName: substanceName, saltForm: saltForm)
+            },
             focusOnAppear: focusesOnOpen && draft.amount == 0,
+            accessibilityIDPrefix: "inventory.form.amount",
         )
         if !isRestock, InventoryMath.supportsStrength(draft.unit) {
             InventoryStepperRow(
@@ -509,6 +650,7 @@ private struct InventoryAmountSection: View {
                 label: "Strength",
                 stepBasis: stepBasis(in: "mg"),
                 showsLabel: true,
+                accessibilityIDPrefix: "inventory.form.strength",
             )
         }
     }
@@ -521,6 +663,7 @@ private struct InventoryAmountSection: View {
             label: "Packs",
             fixedStep: 1,
             showsLabel: true,
+            accessibilityIDPrefix: "inventory.form.packs",
         )
         InventoryStepperRow(
             value: $draft.packSize,
@@ -528,8 +671,11 @@ private struct InventoryAmountSection: View {
             label: "Per pack",
             stepBasis: stepBasis(in: draft.unit),
             unitChoices: isRestock ? nil : unitChoices,
-            onUnitChange: isRestock ? nil : { draft.unit = $0 },
+            onUnitChange: isRestock ? nil : {
+                draft.switchUnit(to: $0, substanceName: substanceName, saltForm: saltForm)
+            },
             showsLabel: true,
+            accessibilityIDPrefix: "inventory.form.perPack",
         )
         if !isRestock, InventoryMath.supportsStrength(draft.unit) {
             InventoryStepperRow(
@@ -538,6 +684,7 @@ private struct InventoryAmountSection: View {
                 label: "Strength",
                 stepBasis: stepBasis(in: "mg"),
                 showsLabel: true,
+                accessibilityIDPrefix: "inventory.form.strength",
             )
         }
         HStack {
@@ -562,6 +709,8 @@ private struct InventoryAmountSection: View {
             unitChoices: InventoryAmountDraft.countUnitOptions,
             onUnitChange: { draft.countUnit = $0 },
             focusOnAppear: focusesOnOpen && draft.count == 0,
+            showsLabel: true,
+            accessibilityIDPrefix: "inventory.form.count",
         )
         InventoryStepperRow(
             value: $draft.strengthMG,
@@ -569,6 +718,8 @@ private struct InventoryAmountSection: View {
             label: "Strength",
             stepBasis: stepBasis(in: "mg"),
             focusOnAppear: focusesOnOpen && draft.count > 0 && draft.strengthMG == 0,
+            showsLabel: true,
+            accessibilityIDPrefix: "inventory.form.strength",
         )
     }
 

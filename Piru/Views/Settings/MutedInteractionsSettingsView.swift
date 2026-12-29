@@ -37,8 +37,8 @@ struct MutedInteractionsSettingsView: View {
             }
         }
         .themedPage()
-        .navigationTitle("Muted Interaction Warnings")
-        .inlineNavigationTitle()
+        .navigationTitle("Muted Warnings")
+        .largeNavigationTitle()
         .toolbar {
             if !mutedStore.isEmpty {
                 ToolbarItem(placement: .primaryAction) {

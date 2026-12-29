@@ -46,6 +46,13 @@ final class ReportsModel {
     private(set) var substancesInScope: [String] = []
     private(set) var entryCountInScope = 0
     private(set) var sessionSummaries: [SessionSummary] = []
+    /// Whether ``recompute(sessions:entries:)`` has run, so an empty list
+    /// before the first pass is never shown as "no sessions".
+    private(set) var hasComputed = false
+    /// Whether Latest has been given its starting selection, the newest
+    /// session, on its first pass. Set once, so clearing the selection by
+    /// hand sticks.
+    private var didSeedSelection = false
 
     struct SessionSummary: Identifiable, Equatable {
         let id: UUID
@@ -60,7 +67,12 @@ final class ReportsModel {
 
     func recompute(sessions: [Session], entries: [DoseEntry]) {
         rebuildSessionSummaries(sessions)
+        if mode == .latest, !didSeedSelection, let newest = sessionSummaries.first {
+            didSeedSelection = true
+            if selectedSessions.isEmpty { selectedSessions = [newest.id] }
+        }
         rebuildScope(sessions: sessions, entries: entries)
+        hasComputed = true
     }
 
     private func rebuildSessionSummaries(_ sessions: [Session]) {
@@ -204,15 +216,23 @@ final class ReportsModel {
     }
 
     /// The sessions belonging to the active scope (`.latest` selection or
-    /// `.byDate` range).
+    /// `.byDate` range). A session deleted while Reports holds it (from
+    /// another screen, or by sync) is left out before any of it is read.
     func scopedSessions(from sessions: [Session]) -> [Session] {
+        let live = sessions.filter { !$0.isGone }
         switch mode {
         case .latest:
-            return sessions.filter { selectedSessions.contains($0.id) }
+            return live.filter { selectedSessions.contains($0.id) }
         case .byDate:
             let bounds = byDateBounds
-            return sessions.filter { session in
-                session.orderedDoses.contains { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+            // Never `orderedDoses` here: whether a live dose falls in the range
+            // needs no order, and its sort reads every timestamp several times.
+            return live.filter { session in
+                (session.doses ?? []).contains { dose in
+                    guard !dose.isGone else { return false }
+                    let timestamp = dose.timestamp
+                    return timestamp >= bounds.start && timestamp <= bounds.end
+                }
             }
         }
     }
@@ -348,7 +368,7 @@ final class ReportsModel {
         sessions: [Session], colors: [SubstanceColor], scheme: ColorScheme,
     ) async -> [PlatformImage] {
         var images: [PlatformImage] = []
-        let stackRedoses = UserDefaults(suiteName: AppIdentity.appGroup)?.bool(forKey: "stackRedoses") ?? true
+        let stackRedoses = ProfileRegistry.groupDefaults.object(forKey: "stackRedoses") as? Bool ?? true
         for session in scopedSessions(from: sessions) {
             let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
             guard !entries.isEmpty else { continue }
@@ -388,12 +408,24 @@ final class ReportsModel {
         #endif
     }
 
+    /// The scoped sessions as one Markdown document, each session built in its
+    /// own turn of the main actor: between two of them the tapped card draws
+    /// its spinner and the screen answers touches. The scope, the substance
+    /// filter and the clock are read before the first suspension, so the
+    /// document is the one the tap asked for whatever changes while it builds.
     func exportMarkdown(sessions: [Session], colors: [SubstanceColor]) async -> String {
+        let scoped = scopedSessions(from: sessions)
+        let filter = substanceFilter
+        let now = Date.now
         var parts: [String] = []
-        for session in scopedSessions(from: sessions) {
-            let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
+        for session in scoped {
+            await Task.yield()
+            // A commit during the yield (a wipe, a restore, a sync pass) can
+            // delete a session still to be read.
+            guard !session.isGone else { continue }
+            let entries = session.orderedDoses.filter { filter.isEmpty || filter.contains($0.substance) }
             guard !entries.isEmpty else { continue }
-            if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes) {
+            if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes, now: now) {
                 parts.append(export.markdown())
             }
         }
@@ -404,6 +436,43 @@ final class ReportsModel {
     /// a trip report exists for.
     func sessionsWithNotes(in sessions: [Session]) -> [Session] {
         scopedSessions(from: sessions).filter { TripReport.hasNotes($0) }
+    }
+
+    /// One answer of ``sessionsWithNotesCount(in:)`` with everything it was
+    /// counted from: the scope, the sessions themselves, and the dose log's
+    /// revision, which every write to a dose, a session or a session note moves.
+    private struct NotesCount {
+        let mode: ExportMode
+        let selectedSessions: Set<UUID>
+        let start: Date
+        let end: Date
+        let revision: Int
+        let sessions: [Session]
+        let count: Int
+    }
+
+    /// The last count. Not observed: the Reports body fills it, and a fill
+    /// must leave that body valid.
+    @ObservationIgnored private var notesCount: NotesCount?
+
+    /// How many sessions in scope have a trip report: the count of
+    /// ``sessionsWithNotes(in:)``, taken once per change of the scope, the
+    /// sessions or the dose log. The Reports body asks on every pass, and a
+    /// count reads the doses and notes of every session.
+    func sessionsWithNotesCount(in sessions: [Session]) -> Int {
+        let bounds = byDateBounds
+        let revision = DoseLogService.shared.shownRevision
+        if let last = notesCount, last.mode == mode, last.selectedSessions == selectedSessions,
+           last.start == bounds.start, last.end == bounds.end, last.revision == revision,
+           last.sessions.elementsEqual(sessions, by: { $0 === $1 }) {
+            return last.count
+        }
+        let count = sessionsWithNotes(in: sessions).count
+        notesCount = NotesCount(
+            mode: mode, selectedSessions: selectedSessions, start: bounds.start, end: bounds.end,
+            revision: revision, sessions: sessions, count: count,
+        )
+        return count
     }
 
     /// One trip report per scoped session with notes, oldest first, joined

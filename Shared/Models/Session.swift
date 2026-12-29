@@ -121,18 +121,18 @@ final class Session {
     }
 
     /// The session's live doses in ascending time order (the relationship array
-    /// is unordered). A dose deleted in the context stays in the relationship
-    /// until the deletion is processed, and reading any of its properties traps,
-    /// so it is left out before the sort reads its timestamp.
+    /// is unordered). A deleted dose is left out (`isGone`): one deleted in the
+    /// context stays in the relationship until the deletion is processed, and a
+    /// deleted session keeps returning the doses deleted with it, whose `route`
+    /// traps on read.
     var orderedDoses: [DoseEntry] {
-        (doses ?? []).filter { !$0.isDeleted }.sorted { $0.timestamp < $1.timestamp }
+        (doses ?? []).filter { !$0.isGone }.sorted { $0.timestamp < $1.timestamp }
     }
 
     /// The session's notes in ascending time order (the relationship array is
-    /// unordered). A note deleted in the context is left out for the reason a
-    /// deleted dose is.
+    /// unordered). A deleted note is left out for the reason a deleted dose is.
     var orderedNotes: [SessionNote] {
-        (notes ?? []).filter { !$0.isDeleted }.sorted { $0.timestamp < $1.timestamp }
+        (notes ?? []).filter { !$0.isGone }.sorted { $0.timestamp < $1.timestamp }
     }
 
     /// `true` when every dose is a background medication, so the session should
@@ -145,11 +145,11 @@ final class Session {
     /// Recompute ``startDate`` and ``lastDoseDate`` from the current doses in
     /// one pass. Call after any membership or timestamp change. Leaves both
     /// untouched if the session is (transiently) empty so a soon-to-be-deleted
-    /// session doesn't jump to `distantPast`. Skips doses already marked
-    /// deleted — the relationship still contains them until the context
-    /// processes the deletion, and the delete sites refresh before that.
+    /// session doesn't jump to `distantPast`. Skips deleted doses: the
+    /// relationship still contains them until the context processes the
+    /// deletion, and the delete sites refresh before that.
     func refreshDoseBounds() {
-        let live = (doses ?? []).filter { !$0.isDeleted }
+        let live = (doses ?? []).filter { !$0.isGone }
         guard let first = live.first else { return }
         var earliest = first.timestamp
         var latest = max(first.timestamp, first.endTime ?? first.timestamp)

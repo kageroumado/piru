@@ -43,7 +43,8 @@ struct JournalActiveFilterBar: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, Spacing.xxl)
-            .padding(.vertical, Spacing.xs)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.md)
         }
         .scrollIndicators(.hidden)
     }

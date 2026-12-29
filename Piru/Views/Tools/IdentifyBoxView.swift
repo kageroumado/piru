@@ -303,10 +303,12 @@ private struct IdentifyExternalLinksCard: View {
             GlanceCardHeader(icon: "questionmark.circle", title: Text("Not in the library")) {
                 EmptyView()
             }
-            Text(result.searchToken.map { String(localized: "No match in Piru's database. Look up “\($0)” elsewhere:") }
-                ?? String(localized: "No match in Piru's database, and no medication name could be read clearly enough to search."))
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
+            Text(
+                result.searchToken.map { String(localized: "No match in Piru's database. Look up “\($0)” elsewhere:") }
+                    ?? String(localized: "No match in Piru's database, and no medication name could be read clearly enough to search."),
+            )
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
             ForEach(links, id: \.url) { link in
                 Link(destination: link.url) {
                     HStack {

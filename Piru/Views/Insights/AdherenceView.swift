@@ -191,7 +191,7 @@ struct AdherenceView: View {
         for slot in slots {
             guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { continue }
             let stamp = explicitTimestamp
-                ?? AdherenceModel.defaultTimestamp(for: slot.slotMinutes, on: day, calendar: model.calendar)
+                ?? AdherenceModel.defaultTimestamp(for: slot, on: day, calendar: model.calendar)
             for entry in DoseEntry.medicationEntries(item, at: stamp, slotMinutes: slot.slotMinutes) {
                 let matched = SubstanceLibrary.lookup(entry.substance).flatMap {
                     $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
@@ -206,6 +206,9 @@ struct AdherenceView: View {
         }
 
         DoseLogService.shared.logBatch(batch, colors: Array(substanceColors), in: modelContext)
+        if slots.contains(where: { $0.hasDailyWindow || $0.isShiftingInterval }) {
+            DoseNotificationManager.syncMedReminders(in: modelContext)
+        }
         PlatformHaptics.success()
 
         let createdIDs = batch.map(\.entry.id)

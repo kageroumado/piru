@@ -13,9 +13,17 @@ final class UnifiedTimelineModel {
     /// builds never set it, so they are redone on next appearance.
     private var builtKey: String?
     /// The display options the finished `days` were laid out under. A change
-    /// moves Now on the strip (body-load curves hold the live edge open a day
-    /// ahead, effect curves a few hours), so the screens re-open at Now on it.
+    /// moves Now on the strip (body-load curves hold the live edge open up to
+    /// half a day ahead, effect curves a few hours), so the screens re-open at
+    /// Now on it.
     private(set) var builtPreferences: String?
+    /// The last log's per-dose resolution: the next resolve keeps from it the
+    /// doses nothing has moved for (``TimelineStripBuilder/Memory``).
+    @ObservationIgnored private var lastResolved: TimelineStripBuilder.Resolved?
+    /// The last strip built to its end, with the builder that laid it out
+    /// and the options it was built under: the next build keeps the slices
+    /// ``TimelineStripBuilder/layouts(keptFrom:layouts:)`` finds unmoved.
+    @ObservationIgnored private var lastBuild: (builder: TimelineStripBuilder, layouts: [Date: TimelineDayLayout], preferences: String)?
 
     /// Whether a build has run to the end. With `days` empty, it tells a log
     /// whose every entry is hidden from one still being laid out.
@@ -68,15 +76,19 @@ final class UnifiedTimelineModel {
             Task.isCancelled || DoseLogService.shared.shownRevision != logRevision
         }
         let now = DebugClock.now
-        let cacheKey = TimelineStripCache.key(
-            storeGeneration: DoseLogService.storeGeneration,
-            entryCount: entries.count,
-            newestTimestamp: entries.map(\.timestamp).max(),
-            preferences: preferences,
-            now: now,
-        )
+        let entryCount = entries.count
+        let newestTimestamp = entries.map(\.timestamp).max()
         await SubstanceStore.shared.ensureAllLoaded()
         guard !logMoved() else { return }
+        // Read with the store loaded, as the resolve below reads it.
+        let cacheKey = TimelineStripCache.key(
+            storeGeneration: DoseLogService.storeGeneration,
+            entryCount: entryCount,
+            newestTimestamp: newestTimestamp,
+            preferences: preferences,
+            inputs: .current,
+            now: now,
+        )
         let entries = JournalVisibility.visible(entries, hiding: hiddenCategories)
         let sessions = Self.sessionsByID(of: entries)
 
@@ -88,22 +100,26 @@ final class UnifiedTimelineModel {
         // chunks: one pass over a multi-year log is too long to hold the main
         // actor for.
         guard let resolved = await TimelineStripBuilder.resolve(
-            entries, colors: colors, colorMap: colorMap, sessions: sessions, shouldStop: logMoved,
+            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved, shouldStop: logMoved,
         ), !logMoved() else { return }
+        lastResolved = resolved
 
-        guard var builder = TimelineStripBuilder(
+        // The builder's two steps and the first slices are each a stretch of
+        // the main actor of their own: on a multi-year log the curve tables,
+        // then the slices with their time map, each take tens of
+        // milliseconds, and run together they hold a frame for all of it.
+        await Task.yield()
+        guard !logMoved() else { return }
+        guard let curves = TimelineStripBuilder.curves(
             entries: entries,
             colors: colors,
             colorMap: colorMap,
-            zoom: options.zoom,
-            compressGaps: options.compressGaps,
             style: TimelineDayLayout.Style(
                 showsAxis: options.showsAxis,
                 bubbleStyle: options.bubbleStyle,
                 pkMode: options.pkCurves,
             ),
             curveScale: options.curveScale,
-            heartRate: heartRate,
             sessions: sessions,
             resolved: resolved,
             hiddenCurveSubstances: hiddenCurveSubstances,
@@ -112,6 +128,21 @@ final class UnifiedTimelineModel {
             builtKey = key
             return
         }
+        await Task.yield()
+        guard !logMoved() else { return }
+        guard var builder = TimelineStripBuilder(
+            curves: curves,
+            colorMap: colorMap,
+            zoom: options.zoom,
+            compressGaps: options.compressGaps,
+            heartRate: heartRate,
+        ) else {
+            days = []
+            builtKey = key
+            return
+        }
+        await Task.yield()
+        guard !logMoved() else { return }
 
         // Progressive build: publish the most recent slices as soon as they
         // are ready (the visible top of the strip), then keep appending in
@@ -120,13 +151,27 @@ final class UnifiedTimelineModel {
         // fresh ones until they are replaced, so the list never shrinks to
         // the finished prefix and throws a scrolled-down reader back up.
         let previous = days
+        // A commit or a clock tick moves the newest slices and leaves the
+        // years below them as they were: those keep the last build's layouts.
+        var kept: [TimelineDayLayout?] = []
+        if let lastBuild, lastBuild.preferences == preferences {
+            kept = builder.layouts(keptFrom: lastBuild.builder, layouts: lastBuild.layouts)
+            await Task.yield()
+            guard !logMoved() else { return }
+        }
         var built: [TimelineDayLayout] = []
         built.reserveCapacity(builder.sliceCount)
+        var laidOut = 0
         for index in 0 ..< builder.sliceCount {
+            if index < kept.count, let layout = kept[index] {
+                built.append(layout)
+                continue
+            }
             built.append(builder.layout(sliceAt: index))
+            laidOut += 1
             // Small chunks: each slice is a few ms of layout on the main actor,
             // and a 30-slice chunk between yields is a 250 ms stall at launch.
-            if index == 9 || (index > 9 && (index - 9).isMultiple(of: 6)) {
+            if laidOut == 10 || (laidOut > 10 && (laidOut - 10).isMultiple(of: 6)) {
                 let frontier = built[built.count - 1].date
                 days = built + previous.filter { $0.date < frontier }
                 await Task.yield()
@@ -136,6 +181,7 @@ final class UnifiedTimelineModel {
         days = built
         builtKey = key
         builtPreferences = preferences
+        lastBuild = (builder, Dictionary(built.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first }), preferences)
         if cacheable, hiddenCategories.isEmpty, hiddenCurveSubstances.isEmpty {
             TimelineStripCache.save(built, key: cacheKey, now: now)
         }
@@ -162,6 +208,7 @@ final class UnifiedTimelineModel {
             entryCount: identity.entryCount,
             newestTimestamp: identity.newestTimestamp,
             preferences: preferences,
+            inputs: .current,
             now: now,
         )
         guard let cached = await TimelineStripCache.load(matching: cacheKey, now: now), !Task.isCancelled else { return false }

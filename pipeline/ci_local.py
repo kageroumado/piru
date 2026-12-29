@@ -1,41 +1,29 @@
 #!/usr/bin/env python3
 """Run CI's Python job locally, by reading the workflow rather than restating it.
 
-Why parse `.github/workflows/ci.yml` instead of listing the checks here: a second
-copy of the list is a copy that drifts. `structural_dupes.py --gate` was added to
-CI and sat there broken for six commits because nothing local ran it; the SMILES
-invariants passed on CI for a while by silently skipping. Both are the same bug —
-a check that exists in one place and not the other. Reading the workflow means a
-gate added to CI is a gate that runs before the next push, with no second edit.
+A second copy of the step list would drift from the workflow, and a check that
+runs in one place and not the other fails the push after it lands. Reading the
+workflow means a step added to CI runs before the next push with no second edit.
 
-Usage:
-    python3 pipeline/ci_local.py           # every check except the slow one
-    python3 pipeline/ci_local.py --all     # including identifier integrity (~200s)
-    python3 pipeline/ci_local.py --only identifier_integrity
+    python3 pipeline/ci_local.py
 
-Requires three things on the `python3` the hook runs as. PyYAML is this script's
-own import; ruff and rdkit are what the mirrored steps shell out to, and divergence
-2 below means nothing installs them for you:
+The job is Ruff plus `pipeline/run_tests.py`, the code tests. The data and
+citation gates are not CI's: `pipeline/check_data.py` runs them, and
+`pipeline/publish-db.sh` runs that before a database ships.
 
-    python3 -m pip install --user --break-system-packages pyyaml rdkit==2026.3.4
-    brew install ruff
+The `python3` the hook runs as needs PyYAML (this script's import), Ruff and
+RDKit (what the mirrored steps run), at the versions the workflow pins:
 
-Without rdkit, `structural_dupes --gate` and the dose.wiki ingest gates fail on an
-import rather than on anything they measure.
+    python3 -m pip install --user --break-system-packages pyyaml ruff==0.17.8 rdkit==2026.9.3
 
-Wired as a pre-push hook in .pre-commit-config.yaml. Exits non-zero if any check
-fails, which is what blocks the push.
+Wired as a pre-push hook in .pre-commit-config.yaml; a failing step blocks the push.
 
-TWO DELIBERATE DIVERGENCES FROM THE WORKFLOW TEXT, both to make the local run see
-what CI sees rather than to run something weaker:
+Two divergences from the workflow text, both so the local run sees what CI sees:
 
-1. **ruff is scoped to git-tracked files.** CI runs `ruff format --check .` over a
-   fresh checkout, so it only ever sees tracked files. Locally that `.` also walks
-   git-ignored folders, which hold unformatted files and lint errors. Run verbatim, this hook would
-   fail on every push forever over files CI cannot see.
-2. **Environment setup steps are skipped** — `pip install`, `apt-get`, `brew`. Your
-   machine is not a fresh runner and we are not going to install packages behind
-   your back.
+1. **Ruff is scoped to git-tracked files.** CI's `.` is a fresh checkout; locally
+   it also walks git-ignored folders that hold unformatted files.
+2. **Setup steps are skipped** (`pip install`, `apt-get`, `brew`): this machine is
+   not a fresh runner, and nothing is installed behind your back.
 """
 
 from __future__ import annotations
@@ -52,7 +40,7 @@ except ModuleNotFoundError:  # PyYAML is this script's only third-party import.
     sys.exit(
         "ci-local: PyYAML is missing, so the workflow cannot be read and the pre-push\n"
         "gate is not running. Install the local dependency set once:\n\n"
-        "    python3 -m pip install --user --break-system-packages pyyaml rdkit==2026.3.4\n\n"
+        "    python3 -m pip install --user --break-system-packages pyyaml ruff==0.17.8 rdkit==2026.9.3\n\n"
         "Per point 2 above, this script will not install them for you."
     )
 
@@ -65,12 +53,6 @@ JOB = "python"
 
 # Steps that provision a fresh runner. Matched on the command's first word.
 _SETUP_PREFIXES = ("pip", "sudo", "brew", "python -m pip", "python3 -m pip")
-
-# Costs ~200s because it shells out to obabel once per row, against ~6.5s for
-# every other check combined. Path-gated in the pre-push config instead of being
-# run on every push: it reads only the bundled SQLite and its own checker, so a
-# push touching neither cannot newly fail it.
-SLOW = "test_identifier_integrity"
 
 
 def workflow_steps() -> list[tuple[str, str]]:
@@ -113,9 +95,6 @@ def run(name: str, command: str) -> tuple[bool, float, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--all", action="store_true", help=f"also run the slow {SLOW} check (~200s)"
-    )
     parser.add_argument("--only", help="run just the steps whose command contains this string")
     args = parser.parse_args()
 
@@ -129,8 +108,6 @@ def main() -> int:
         if not steps:
             print(f"ci-local: no step matches {args.only!r}", file=sys.stderr)
             return 1
-    elif not args.all:
-        steps = [s for s in steps if SLOW not in s[1]]
 
     print(f"ci-local: {len(steps)} check(s) from {WORKFLOW.relative_to(REPO)} [{JOB}]\n")
     failures: list[tuple[str, str]] = []
@@ -150,8 +127,7 @@ def main() -> int:
         print(f"\nci-local: {len(failures)} of {len(steps)} check(s) FAILED", file=sys.stderr)
         return 1
 
-    skipped = "" if args.all or args.only else f" (skipped {SLOW}; --all to include)"
-    print(f"\nci-local: all {len(steps)} check(s) passed{skipped}")
+    print(f"\nci-local: all {len(steps)} check(s) passed")
     return 0
 
 

@@ -12,11 +12,13 @@ struct InteractionWarningRow: View {
                     .sectionLabel()
                     .foregroundStyle(warning.severity.labelColor)
                 Spacer(minLength: 4)
-                Image(systemName: warning.severity == .dangerous
-                    ? warning.mechanism.filledIconName : warning.mechanism.iconName)
-                    .font(.chartLabel)
-                    .foregroundStyle(warning.severity.labelColor)
-                    .accessibilityHidden(true)
+                Image(
+                    systemName: warning.severity == .dangerous
+                        ? warning.mechanism.filledIconName : warning.mechanism.iconName,
+                )
+                .font(.chartLabel)
+                .foregroundStyle(warning.severity.labelColor)
+                .accessibilityHidden(true)
                 Text(warning.severity.label)
                     .capsuleChip(text: warning.severity.labelColor, fill: warning.severity.color)
             }

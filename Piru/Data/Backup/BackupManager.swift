@@ -1254,9 +1254,11 @@ final class BackupManager {
     /// offers the replace together with turning sync off. `plaintext` is the
     /// backup about to be restored, when it is at hand. A backup still sealed
     /// counts as made with every profile this device holds, as the automatic
-    /// backup is.
-    static func replaceReachesOtherDevices(of plaintext: Data? = nil, directory: ProfileDirectory = .shared) -> Bool {
-        guard SyncCoordinator.isConfigured, SyncCoordinator.isEnabled else { return false }
+    /// backup is. `syncSwitch` holds the sync switch (``SyncCoordinator/enabledKey``).
+    static func replaceReachesOtherDevices(
+        of plaintext: Data? = nil, directory: ProfileDirectory = .shared, syncSwitch: UserDefaults = .standard,
+    ) -> Bool {
+        guard SyncCoordinator.isConfigured, SyncCoordinator.isEnabled(in: syncSwitch) else { return false }
         if plaintext == nil, directory.lens == .real, directory.profiles.count > 1 { return true }
         return replacesOwnerJournal(plaintext, strategy: .replace, directory: directory)
     }
@@ -1279,14 +1281,16 @@ final class BackupManager {
     /// as turning the switch off does, so the other devices keep the journal they
     /// have; the copy set aside before a restore is taken as for any replace.
     /// Sync stays off when the restore then fails: the journal may be partly
-    /// replaced, and off keeps what is in it on this device.
+    /// replaced, and off keeps what is in it on this device. `syncSwitch`
+    /// holds the sync switch (``SyncCoordinator/enabledKey``).
     @discardableResult
     func restore(
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
-        turningSyncOff: Bool = false,
+        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard,
     ) async throws -> Bool {
         try await restoreWithSummary(
             plaintext: plaintext, strategy: strategy, context: context, directory: directory, turningSyncOff: turningSyncOff,
+            syncSwitch: syncSwitch,
         ) != nil
     }
 
@@ -1294,7 +1298,7 @@ final class BackupManager {
     /// import counts, or `nil` when cancelled at profile-conflict selection.
     func restoreWithSummary(
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
-        turningSyncOff: Bool = false,
+        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard,
     ) async throws -> ImportSummary? {
         let conflicts = profileConflicts(in: plaintext, directory: directory)
         var choices: [UUID: ProfileRestoreChoice] = [:]
@@ -1303,11 +1307,12 @@ final class BackupManager {
             choices = chosen
         }
         let replacingOwnerReal = Self.replacesOwnerJournal(plaintext, strategy: strategy, directory: directory)
-        if replacingOwnerReal, turningSyncOff, Self.replaceReachesOtherDevices(of: plaintext, directory: directory) {
+        if replacingOwnerReal, turningSyncOff,
+           Self.replaceReachesOtherDevices(of: plaintext, directory: directory, syncSwitch: syncSwitch) {
             // A file that cannot import leaves sync on.
             try DataExportImport.validate(plaintext)
-            UserDefaults.standard.set(true, forKey: SyncCoordinator.offWithDevicesKey)
-            UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
+            syncSwitch.set(true, forKey: SyncCoordinator.offWithDevicesKey)
+            syncSwitch.set(false, forKey: SyncCoordinator.enabledKey)
             await SyncCoordinator.shared.applySwitch()
         }
         if replacingOwnerReal {

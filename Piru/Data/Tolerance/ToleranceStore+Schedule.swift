@@ -77,8 +77,13 @@ extension ToleranceStore {
         )
         let products = CustomSubstanceStore.shared.productMeds
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
-        let todayEntries = entries.filter {
-            $0.timestamp <= now && $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today
+        // Every dose of today's journal day lies inside the day's fetch window whatever zone it was
+        // logged in, so a dose before the window is passed over on its timestamp alone.
+        let windowStart = calendar.doseFetchWindow(forJournalDay: today, boundaryHour: boundaryHour).start
+        let todayEntries = entries.filter { entry in
+            let timestamp = entry.timestamp
+            return timestamp <= now && timestamp >= windowStart
+                && calendar.journalDay(for: timestamp, loggedIn: entry.timeZoneIdentifier, boundaryHour: boundaryHour) == today
         }
         return scheduled.compactMap { item in
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)

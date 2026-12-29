@@ -141,6 +141,19 @@ extension SubstanceStore {
         }
     }
 
+    /// A ranked combination-product search hit carrying whether the query
+    /// matched the product's own title, brand family, or alias exactly (tier 0)
+    /// vs a prefix or ingredient-substring match.
+    nonisolated struct CombinationProductMatch: Sendable {
+        let product: BundledCombinationProduct
+        /// `0` = exact name/brand/alias match, `1` = prefix, `2` = contains.
+        let tier: Int
+
+        var isExact: Bool {
+            tier == 0
+        }
+    }
+
     /// Search bundled combination products by name, brand family, or localized alias.
     /// Tiers run exact → prefix → contains, honoring `exact_match_only` on aliases
     /// and preferring fixed-strength quantified products and country-relevant brands.
@@ -149,6 +162,14 @@ extension SubstanceStore {
         countryCode: String? = Locale.current.region?.identifier,
         limit: Int = 6,
     ) -> [BundledCombinationProduct] {
+        searchCombinationProductMatches(query, countryCode: countryCode, limit: limit).map(\.product)
+    }
+
+    func searchCombinationProductMatches(
+        _ query: String,
+        countryCode: String? = Locale.current.region?.identifier,
+        limit: Int = 6,
+    ) -> [CombinationProductMatch] {
         let q = Self.searchKey(query)
         guard !q.isEmpty, limit > 0 else { return [] }
         let region = countryCode?.uppercased()
@@ -217,7 +238,7 @@ extension SubstanceStore {
             return a.product.preferredTitle.localizedCaseInsensitiveCompare(b.product.preferredTitle) == .orderedAscending
         }
 
-        return Array(scored.prefix(limit).map(\.product))
+        return Array(scored.prefix(limit).map { CombinationProductMatch(product: $0.product, tier: $0.tier) })
     }
 
     /// All four mechanistic Schema v7 DDI tables (`enzyme_transporter_roles`,

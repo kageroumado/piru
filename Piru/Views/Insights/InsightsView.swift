@@ -23,6 +23,9 @@ final class InsightsModel {
     private(set) var usage: UsageWindowCount?
     private(set) var active: [ActiveSubstance] = []
     private(set) var monthCells: [DayAdherence?] = []
+    /// Whether the log holds an injectable hormone, which the Hormone Levels
+    /// card waits on.
+    private(set) var hasInjectableHormone = false
 
     private var calendar: Calendar { .current }
 
@@ -36,6 +39,19 @@ final class InsightsModel {
     /// has not changed.
     @ObservationIgnored private var activeComputedAt: Date = .distantPast
     private static let activeStaleAfter: TimeInterval = 60
+    /// The dose-log revision ``hasInjectableHormone`` was read at. The view's
+    /// task fires on re-appearance too, and the answer moves only with the log.
+    @ObservationIgnored private var hormoneRevision: Int?
+
+    /// Scans `entries`, the whole log, for an injectable hormone, once per
+    /// dose-log revision.
+    func refreshHasInjectableHormone(entries: [DoseEntry]) {
+        let revision = DoseLogService.shared.shownRevision
+        guard hormoneRevision != revision else { return }
+        hormoneRevision = revision
+        let found = HormoneLevelsLog.hasInjectableHormone(in: entries)
+        if found != hasInjectableHormone { hasInjectableHormone = found }
+    }
 
     func changeToken(
         substanceColors: [SubstanceColor],
@@ -72,15 +88,9 @@ final class InsightsModel {
         }
         await SubstanceStore.shared.ensureAllLoaded()
         let cal = calendar
-        // Journal days, each dose on the clock of the zone it was logged in.
         let boundaryHour = Calendar.sessionDayBoundaryHour
-        var entriesByDay: [Date: [DoseEntry]] = [:]
-        for entry in entries {
-            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
-        }
-
         let cells = computeMonthCells(
-            cal: cal, entriesByDay: entriesByDay, dailyItems: dailyItems,
+            cal: cal, entries: entries, dailyItems: dailyItems, boundaryHour: boundaryHour,
             scheduleOpens: AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, boundaryHour: boundaryHour),
         )
         monthCells = cells
@@ -95,13 +105,27 @@ final class InsightsModel {
         computedToken = token
     }
 
+    /// How far before a month's first midnight a dose of that month can lie. A
+    /// dose's journal day is a date on the clock of the zone it was logged in,
+    /// and no two zones' clocks are more than 26 hours apart.
+    private static let zoneSpread: TimeInterval = 2 * 86_400
+
     private func computeMonthCells(
-        cal: Calendar, entriesByDay: [Date: [DoseEntry]], dailyItems: [DailyDoseItem],
+        cal: Calendar, entries: [DoseEntry], dailyItems: [DailyDoseItem], boundaryHour: Int,
         scheduleOpens: [ObjectIdentifier: Date],
     ) -> [DayAdherence?] {
         guard !dailyItems.isEmpty,
               let start = cal.date(from: cal.dateComponents([.year, .month], from: cal.journalDay(for: .now))),
               let range = cal.range(of: .day, in: .month, for: start) else { return [] }
+
+        // Journal days, each dose on the clock of the zone it was logged in. Only
+        // the doses that can fall in this month are placed on one: the day costs a
+        // calendar computation per dose, and the cells read this month alone.
+        let earliest = start.addingTimeInterval(-Self.zoneSpread)
+        var entriesByDay: [Date: [DoseEntry]] = [:]
+        for entry in entries where entry.timestamp >= earliest {
+            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
+        }
 
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
         let leadingBlanks = (firstWeekday + 7) % 7
@@ -159,14 +183,13 @@ struct InsightsView: View {
     }
 
     @State private var model = InsightsModel()
-    /// Whether the log holds an injectable hormone, read in `.task` rather
-    /// than `body`: it scans the whole log.
-    @State private var hasInjectableHormone = false
 
     private let calendarColumns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)
+    /// Top-aligned, so a card whose title wraps at a large text size never
+    /// shifts its neighbor down the row.
     private let compactColumns = [
-        GridItem(.flexible(), spacing: Spacing.xl),
-        GridItem(.flexible(), spacing: Spacing.xl),
+        GridItem(.flexible(), spacing: Spacing.xl, alignment: .top),
+        GridItem(.flexible(), spacing: Spacing.xl, alignment: .top),
     ]
 
     private var hasRatedNotes: Bool {
@@ -177,22 +200,29 @@ struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
                 usageCard
+                    .accessibilityIdentifier("insights.usage")
                 adherenceCard
-                if hasInjectableHormone {
+                    .accessibilityIdentifier("insights.adherence")
+                if model.hasInjectableHormone {
                     HormoneLevelsInsightCard()
+                        .accessibilityIdentifier("insights.hormoneLevels")
                 }
                 inYourBodyCard
+                    .accessibilityIdentifier("insights.inYourBody")
                 largeCard(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "7-Day Effects", route: .insight(.effectInsights)) {
                     Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .accessibilityIdentifier("insights.7DayEffects")
                 InsightsToleranceCard()
+                    .accessibilityIdentifier("insights.tolerance")
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
                     Text("Modeled load on each receptor mechanism over time")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .accessibilityIdentifier("insights.receptorLoad")
 
                 LazyVGrid(columns: compactColumns, spacing: Spacing.xl) {
                     #if !os(Android)
@@ -203,6 +233,7 @@ struct InsightsView: View {
                             subtitle: Text("Compare your weeks"),
                             route: .diaryReview,
                         )
+                        .accessibilityIdentifier("insights.whatChanged")
                         CompactRouteCard(
                             icon: "stethoscope",
                             tint: .blue,
@@ -210,6 +241,7 @@ struct InsightsView: View {
                             subtitle: Text("Questions, and one page to bring"),
                             route: .appointment,
                         )
+                        .accessibilityIdentifier("insights.nextAppointment")
                     #endif
                     CompactRouteCard(
                         icon: "list.clipboard",
@@ -218,6 +250,7 @@ struct InsightsView: View {
                         subtitle: Text("Trends, exposure, and overlap"),
                         route: .insight(.patterns),
                     )
+                    .accessibilityIdentifier("insights.patterns")
                     if hasRatedNotes {
                         CompactRouteCard(
                             icon: "checkmark.bubble",
@@ -226,6 +259,7 @@ struct InsightsView: View {
                             subtitle: Text("Compare your dose ratings"),
                             route: .insight(.feltPatterns),
                         )
+                        .accessibilityIdentifier("insights.didItWork")
                     }
                     CompactRouteCard(
                         icon: "square.and.arrow.up.on.square",
@@ -234,6 +268,7 @@ struct InsightsView: View {
                         subtitle: Text("Export sessions and journal summaries"),
                         route: .insight(.reports),
                     )
+                    .accessibilityIdentifier("insights.reports")
                 }
             }
             .padding(.horizontal)
@@ -250,8 +285,9 @@ struct InsightsView: View {
                 leavingOut: leftOutOfUsage,
             )
         }
-        .task(id: DoseLogService.shared.revision) {
-            hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
+        // In a task rather than `body`: it scans the whole log.
+        .task(id: DoseLogService.shared.shownRevision) {
+            model.refreshHasInjectableHormone(entries: allEntries)
         }
     }
 

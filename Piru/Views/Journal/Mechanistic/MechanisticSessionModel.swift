@@ -350,6 +350,7 @@ nonisolated enum MechanisticSessionModel {
     // MARK: - Compute (off-main)
 
     /// Simulate the session with 80% uncertainty ribbons across Mood, Focus, and Body, plus Sleep Horizon.
+    /// `nil` when nothing is modeled, or when the task was canceled during the simulation.
     static func compute(
         doses: [DoseInput],
         pharmacology: [String: PharmacologyParameters],
@@ -377,6 +378,7 @@ nonisolated enum MechanisticSessionModel {
             carryover: carryover,
         )
         let banded = EffectEngine.simulateWithBands(EffectParams(), agents: agents, options: options, posteriorSD: posteriorSD)
+        guard !Task.isCancelled else { return nil }
         let timeline = banded.median
         let activeLenses = EffectLens.mechanisticBase
 

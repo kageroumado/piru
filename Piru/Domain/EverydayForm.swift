@@ -59,7 +59,14 @@ nonisolated enum EverydayForm: String, CaseIterable, Identifiable, Hashable, Cod
 
     /// The forms `substance` is inhaled in, in the order the unit menu lists them.
     static func forms(of substance: String, route: RouteOfAdministration) -> [Self] {
-        guard route == .inhalation else { return [] }
-        return allCases.filter { $0.substances.contains(substance) }
+        route == .inhalation ? forms(of: substance) : []
+    }
+
+    /// The forms `substance` comes in, whatever route a dose is on. The dose
+    /// editor offers them beside Weight on every route, and choosing one moves
+    /// the dose to the inhaled route: Nicotine opens on Oral, and a vape must
+    /// not depend on knowing to change the route first.
+    static func forms(of substance: String) -> [Self] {
+        allCases.filter { $0.substances.contains(substance) }
     }
 }

@@ -70,6 +70,7 @@
 \blistRowInsets\(	androidListRowInsets(
 \bimageScale\(	androidImageScale(
 \bscrollEdgeEffectStyle\(	androidScrollEdgeEffectStyle(
+\bscrollEdgeEffectHidden\(	androidScrollEdgeEffectHidden(
 \.stringArray\(forKey:	.androidStringArray(forKey:
 \.dictionary\(forKey:	.androidDictionary(forKey:
 \bcontrolSize\(	androidControlSize(

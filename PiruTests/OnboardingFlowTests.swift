@@ -296,6 +296,38 @@ struct OnboardingMedicationTests {
         #expect(usChoices.first?.productName == "Tylenol")
         #expect(usChoices.first?.rhythm == .asNeeded)
     }
+
+    @Test
+    func `Medical mode starter and search rows pair brand with generic, suppress exact-match Add, and keep strengths`() throws {
+        let previousBrandActive = LocalBrandName.isActive
+        LocalBrandName.setActive(true)
+        defer { LocalBrandName.setActive(previousBrandActive) }
+
+        let zoloft = MedicationChoice(substance: "Sertraline", productName: "Zoloft")
+        #expect(zoloft.title == "Zoloft")
+        #expect(zoloft.detail(for: .medication) == "Sertraline")
+
+        let lipitor = MedicationChoice(substance: "Atorvastatin", productName: "Lipitor")
+        #expect(lipitor.title == "Lipitor")
+        #expect(lipitor.detail(for: .medication) == "Atorvastatin")
+
+        // Searching by generic name ("Sertraline") in Medical mode surfaces
+        // the generic subtitle, suppresses "+ Add", and keeps Strength chips.
+        let matches = SubstanceLibrary.searchMatches("Sertraline", limit: 10, mode: .medical)
+        let sertralineMatch = try #require(matches.first { $0.substance.name == "Sertraline" })
+        #expect(MedicationSearch.hasExactCatalogMatch(query: "Sertraline", in: matches))
+        #expect(!MedicationSearch.hasExactCatalogMatch(query: "ZZNotARealMed", in: matches))
+
+        let searchedChoice = MedicationChoice(sertralineMatch, kind: .medication)
+        #expect(searchedChoice.detail(for: .medication) != searchedChoice.title)
+        if searchedChoice.title == "Zoloft" {
+            #expect(searchedChoice.detail(for: .medication) == "Sertraline")
+        }
+
+        let searchedSetup = setup(searchedChoice, kind: .medication, region: "US")
+        #expect(searchedSetup.strengths == [25, 50, 100])
+        #expect(!searchedSetup.isTyping)
+    }
 }
 
 @MainActor

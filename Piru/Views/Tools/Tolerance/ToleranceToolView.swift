@@ -114,12 +114,14 @@ struct ToleranceToolView: View {
         // the dose log or body weight changes — kept off the launch / dose-write hot path. The My Meds
         // fields are in the id too, so editing an item refreshes the projection (the inner `recompute`
         // no-ops when only the schedule changed). One `now` serves the replay and the projection seeded
-        // from it.
+        // from it, and one pass over the journal serves both (`ToleranceStore.logSnapshots(in:now:)`).
         .task(id: "\(recomputeSignature)|\(medItemsSignature)") {
             let now = DebugClock.now
-            await tolerance.recompute(from: entries, now: now)
+            await tolerance.recompute(snapshots: tolerance.logSnapshots(in: modelContext, now: now), now: now)
             hasReplayed = true
-            await tolerance.recomputeProjections(from: entries, scheduledMeds: scheduledMeds(now: now), now: now)
+            await tolerance.recomputeProjections(
+                snapshots: tolerance.logSnapshots(in: modelContext, now: now), scheduledMeds: scheduledMeds(now: now), now: now,
+            )
         }
         // The per-substance "alone" replay is heavier still (one replay per substance), so it runs only
         // once the per-substance view is actually selected — the default per-mechanism view never pays.
@@ -127,8 +129,10 @@ struct ToleranceToolView: View {
         .task(id: perSubstanceTaskID) {
             guard detailMode == .perSubstance else { return }
             let now = DebugClock.now
-            await tolerance.recomputePerSubstance(from: entries, now: now)
-            await tolerance.recomputeProjections(from: entries, scheduledMeds: scheduledMeds(now: now), now: now)
+            await tolerance.recomputePerSubstance(snapshots: tolerance.logSnapshots(in: modelContext, now: now), now: now)
+            await tolerance.recomputeProjections(
+                snapshots: tolerance.logSnapshots(in: modelContext, now: now), scheduledMeds: scheduledMeds(now: now), now: now,
+            )
         }
         #if DEBUG
         .task { detailMode = ScreenshotTour.takeStagedChart(\.toleranceMode) ?? detailMode }
@@ -148,7 +152,7 @@ struct ToleranceToolView: View {
     private var recomputeSignature: String {
         // The log revision catches edits to existing doses, which count + newest
         // timestamp alone would miss.
-        "\(DoseLogService.shared.revision)|\(entries.count)|\(profile.effectiveWeightKg)"
+        "\(DoseLogService.shared.shownRevision)|\(entries.count)|\(profile.effectiveWeightKg)"
     }
 
     /// The scheduled My Meds the projection replays forward: items that are not as-needed and whose

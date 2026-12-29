@@ -195,8 +195,7 @@ struct PSIDBackfillMigrationTests {
 
         PSIDBackfillMigration.runIfNeeded(container: context.container, defaults: defaults)
         let byName = try Dictionary(
-            uniqueKeysWithValues:
-            context.fetch(FetchDescriptor<DoseEntry>()).map { ($0.substance, $0) },
+            uniqueKeysWithValues: context.fetch(FetchDescriptor<DoseEntry>()).map { ($0.substance, $0) },
         )
         #expect(byName["Caffeine"]?.substanceUID != nil)
         #expect(byName["Melatonin"]?.substanceUID != nil, "a post-run row must still resolve")

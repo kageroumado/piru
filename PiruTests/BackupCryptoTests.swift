@@ -254,7 +254,7 @@ struct BackupCryptoForeignDeviceKeyTests {
     }
 
     @Test
-    func `This device's key reports the backup as needing its own key`() throws {
+    func `This device's key reports the backup as needing its own key`() {
         #expect(throws: BackupCrypto.BackupError.deviceKeyUnavailable) {
             try BackupCrypto.decrypt(sealed(), passphrase: nil)
         }
@@ -268,7 +268,7 @@ struct BackupCryptoForeignDeviceKeyTests {
     }
 
     @Test
-    func `Any other key fails with the opaque error`() throws {
+    func `Any other key fails with the opaque error`() {
         let other = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
         #expect(throws: BackupCrypto.BackupError.decryptionFailed) {
             try BackupCrypto.decrypt(sealed(), deviceKey: other)
@@ -291,7 +291,7 @@ struct BackupCryptoForeignDeviceKeyTests {
     }
 
     @Test
-    func `A wrong key says it doesn't open this backup`() async throws {
+    func `A wrong key says it doesn't open this backup`() async {
         let other = BackupCrypto.keyText(SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) })
         await #expect {
             try await BackupFileImport.unlock(locked(), keyText: other)
@@ -302,7 +302,7 @@ struct BackupCryptoForeignDeviceKeyTests {
     }
 
     @Test
-    func `Text that spells no key is refused before decrypting`() async throws {
+    func `Text that spells no key is refused before decrypting`() async {
         await #expect {
             try await BackupFileImport.unlock(locked(), keyText: "not a key")
         } throws: { error in

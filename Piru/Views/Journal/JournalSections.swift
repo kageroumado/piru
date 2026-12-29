@@ -326,6 +326,7 @@ private struct JournalCompoundEntryCard: View {
                         .font(.caption)
                     Text(timestamp.formatted(date: .omitted, time: .shortened))
                         .font(.caption2)
+                    GroupedFutureCountdown(timestamp: timestamp)
                 }
                 .foregroundStyle(Theme.secondaryLabel)
                 Image(systemName: "chevron.right")
@@ -418,6 +419,7 @@ private struct SubstanceEntryRow: View {
                     .font(.caption)
                 Text(row.timestamp.formatted(date: .omitted, time: .shortened))
                     .font(.caption2)
+                GroupedFutureCountdown(timestamp: row.timestamp)
             }
             .foregroundStyle(Theme.secondaryLabel)
             Image(systemName: "chevron.right")
@@ -442,6 +444,26 @@ private struct SubstanceGroupHeader: View {
             LegendDot(color: SubstancePalette.color(for: name, colorMap: colorMap))
             Text("\(name) (\(count))")
                 .sectionHeader()
+        }
+    }
+}
+
+/// Live countdown ("in 2h 55m") for future-dated entries in Grouped view.
+/// Renders nothing and schedules no timer for past doses.
+private struct GroupedFutureCountdown: View {
+    let timestamp: Date
+
+    var body: some View {
+        if timestamp.timeIntervalSince(DebugClock.now) >= 60 {
+            TimelineView(.periodic(from: DoseElapsedLabel.minuteEpoch, by: 60)) { context in
+                let now = DebugClock.override ?? context.date
+                if timestamp.timeIntervalSince(now) >= 60 {
+                    Text(verbatim: EntryDoseFormat.relativeText(from: timestamp, now: now))
+                        .font(.caption2.weight(.medium).monospacedDigit())
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                }
+            }
         }
     }
 }

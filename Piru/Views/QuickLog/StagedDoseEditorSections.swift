@@ -691,8 +691,10 @@ struct StagedDoseUnknownPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Unknown amount"))
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
         .accessibilityHint(Text("Logs the dose without a numeric amount."))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        .accessibilityIdentifier("quicklog.toggle.unknown")
     }
 }
 
@@ -725,8 +727,17 @@ struct StagedDoseApproximatePill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Approximate amount"))
-        .accessibilityValue(shownDeviation.map { Text("plus or minus \($0.doseFormatted) \(unit)") } ?? Text(verbatim: ""))
+        .accessibilityValue(accessibilityStateValue)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        .accessibilityIdentifier("quicklog.toggle.approximate")
+    }
+
+    private var accessibilityStateValue: String {
+        guard isOn else { return String(localized: "Off") }
+        let on = String(localized: "On")
+        guard let shownDeviation else { return on }
+        let spread = String(localized: "plus or minus \(shownDeviation.doseFormatted) \(unit)")
+        return "\(on), \(spread)"
     }
 
     private var shownDeviation: Double? {
@@ -769,8 +780,10 @@ struct StagedDoseInventoryOptOutPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Not from stock"))
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
         .accessibilityHint(Text("Keeps this dose out of your tracked inventory."))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        .accessibilityIdentifier("quicklog.toggle.notFromStock")
     }
 }
 
@@ -806,8 +819,10 @@ struct StagedDoseGrapefruitPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Had grapefruit with this dose"))
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
         .accessibilityInputLabels([Text("Grapefruit"), Text("Had grapefruit with this dose")])
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        .accessibilityIdentifier("quicklog.toggle.grapefruit")
     }
 }
 

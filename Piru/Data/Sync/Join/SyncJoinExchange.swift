@@ -61,6 +61,11 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
     /// signed for.
     let hostHoldings: SyncJoinHoldings
     let guestHoldings: SyncJoinHoldings
+    /// Both devices know the new device's "confirmed" (``SyncJoinOpenedHoldings/confirms``):
+    /// the new device posts it after its person's yes, and the old device admits it only once it
+    /// has read it. With a build before it on either side, the old device admits on its own
+    /// person's yes.
+    let guestConfirms: Bool
 
     var words: [String] {
         SyncJoinCheck.wordNumbers(transcript: transcript).map { SyncJoinWords.all[$0] }
@@ -89,11 +94,21 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
         self.scanned = scanned
         self.hostHoldings = hostHoldings.holdings
         self.guestHoldings = guestHoldings.holdings
+        guestConfirms = hostHoldings.confirms == true && guestHoldings.confirms == true
         transcript = SyncJoinCheck.transcript(
             old: host, new: guest, journal: journal, oldNonce: hostNonce, nonce: guestHoldings.nonce,
             holdingsCommit: hostHoldings.commitment,
         )
     }
+}
+
+/// What the new device's person answered, as the old device reads it from the slot before it
+/// admits the new device (``SyncJoinExchange/awaitConfirmation(_:from:slot:rendezvous:until:)``).
+nonisolated enum SyncJoinGuestAnswer: Hashable, Sendable {
+    /// They said yes: the old device may admit it.
+    case confirmed
+    /// Its owner asked to share journals in place of the join.
+    case sharesInstead
 }
 
 /// What a side does after taking a message.
@@ -147,7 +162,7 @@ nonisolated struct SyncJoinHost: Sendable {
         self.journal = journal
         self.nonce = nonce
         self.secret = secret
-        opened = SyncJoinOpenedHoldings(holdings: holdings, seed: seed)
+        opened = SyncJoinOpenedHoldings(holdings: holdings, seed: seed, confirms: true)
     }
 
     init(
@@ -289,7 +304,7 @@ nonisolated struct SyncJoinGuest: Sendable {
         self.me = me
         self.agreementKey = agreementKey
         self.secret = secret
-        opened = SyncJoinOpenedHoldings(holdings: holdings, seed: seed)
+        opened = SyncJoinOpenedHoldings(holdings: holdings, seed: seed, confirms: true)
     }
 
     init(
@@ -507,6 +522,49 @@ nonisolated enum SyncJoinExchange {
             guard message.from == other.mailbox, case let .shareInstead(sealed) = SyncJoinMessage.decode(message.body)
             else { return false }
             return seal.opens(sealed)
+        }
+    }
+
+    /// One read of the slot, with no wait: whether `own` posted a "confirmed" in it. Only this
+    /// device posts from its mailbox, so one there is the post whose answer was lost.
+    static func holdsOwnConfirmation(
+        from own: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+    ) async throws -> Bool {
+        try await rendezvous.messages(in: slot, after: SyncJoinMessage.exchangeLength, wait: 0).contains { message in
+            guard message.from == own.mailbox, case .confirmed = SyncJoinMessage.decode(message.body) else { return false }
+            return true
+        }
+    }
+
+    /// Posts the new device's "confirmed": its person said yes. The slot stays open for the old
+    /// device to read it.
+    static func confirm(_ seal: SyncJoinShareSeal, slot: String, rendezvous: some SyncJoinRendezvous) async throws {
+        try await rendezvous.post(SyncJoinMessage.confirmed(seal.sealedConfirmation()).encoded, to: slot)
+    }
+
+    /// Returns what the new device answered once it is in the slot: its "confirmed" for this
+    /// exchange, or its "share instead". A message from any other mailbox, or a box `seal` does
+    /// not open, is passed over. Throws when the slot is spent (the new device declined or
+    /// stopped) or `deadline` passes, and spends nothing itself.
+    static func awaitConfirmation(
+        _ seal: SyncJoinShareSeal, from other: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+        until deadline: ContinuousClock.Instant,
+    ) async throws -> SyncJoinGuestAnswer {
+        var seen = SyncJoinMessage.exchangeLength
+        while true {
+            try Task.checkCancellation()
+            for message in try await rendezvous.messages(in: slot, after: seen, wait: longPoll(until: deadline)) {
+                seen = max(seen, message.number)
+                guard message.from == other.mailbox else { continue }
+                switch SyncJoinMessage.decode(message.body) {
+                case let .confirmed(sealed) where seal.opensConfirmation(sealed):
+                    return .confirmed
+                case let .shareInstead(sealed) where seal.opens(sealed):
+                    return .sharesInstead
+                default:
+                    continue
+                }
+            }
         }
     }
 

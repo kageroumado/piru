@@ -36,14 +36,22 @@ final class MyMedsModel {
             if let hours = item.intervalHours, hours > 0 {
                 let startDay = calendar.startOfDay(for: item.startDate)
                 guard today >= startDay else { continue }
-                if !item.shiftsFromLastDose, hours < 24 {
-                    let anchor = item.reminderTimesMinutes.min {
-                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
-                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
-                    } ?? (8 * 60)
-                    let fixedTimes = MedSchedule.hourlySlotMinutes(
-                        intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
-                    )
+                let todayDoses = entries.filter {
+                    $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today
+                        && AdherenceCalculator.entryMatches(entry: $0, item: item)
+                }
+                let plan = AdherenceCalculator.hourlyDaySlotPlan(
+                    for: item,
+                    hours: hours,
+                    on: today,
+                    dayDoses: todayDoses,
+                    history: entries,
+                    now: now,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                )
+                switch plan {
+                case let .fixed(fixedTimes):
                     for (index, slotMinutes) in fixedTimes.enumerated() {
                         let key = RoutineOccurrenceService.slotKey(
                             substance: item.substance,
@@ -66,70 +74,50 @@ final class MyMedsModel {
                             slotKey: key,
                         ))
                     }
-                    continue
-                }
-
-                let matched = entries
-                    .filter { $0.timestamp <= now && AdherenceCalculator.entryMatches(entry: $0, item: item) }
-                    .sorted { $0.timestamp < $1.timestamp }
-                let todayMatched = matched.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
-                var slotIndex = 0
-                for dose in todayMatched {
-                    let takenMinutes = dose.medSlotMinutes ?? MedSchedule.clockMinutes(of: dose.timestamp, calendar: calendar)
-                    let key = RoutineOccurrenceService.slotKey(
-                        substance: item.substance,
-                        substanceUID: item.substanceUID,
-                        route: item.route,
-                        slotMinutes: takenMinutes,
-                    )
-                    slots.append(MyMedsCard.MedSlot(
-                        med: DailyMedSnapshot(item),
-                        itemID: item.persistentModelID,
-                        time: takenMinutes,
-                        index: slotIndex,
-                        state: .taken,
-                        satisfyingEntryID: dose.id,
-                        slotKey: key,
-                        dueDate: dose.timestamp,
-                        isShiftingInterval: item.usesShiftingInterval,
-                    ))
-                    slotIndex += 1
-                }
-                let latest = matched.last.map {
-                    MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
-                }
-                if let nextDue = MedSchedule.nextIntervalDueDate(
-                    intervalHours: hours,
-                    frequency: item.frequency,
-                    intervalDays: item.frequencyIntervalDays,
-                    shiftsFromLastDose: item.shiftsFromLastDose,
-                    startDate: item.startDate,
-                    reminderTimesMinutes: item.reminderTimesMinutes,
-                    lastDose: latest,
-                    now: now,
-                    calendar: calendar,
-                    boundaryHour: boundaryHour,
-                ), calendar.journalDay(for: nextDue, boundaryHour: boundaryHour) <= today {
-                    let nextMinutes = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
-                    let key = RoutineOccurrenceService.slotKey(
-                        substance: item.substance,
-                        substanceUID: item.substanceUID,
-                        route: item.route,
-                        slotMinutes: nextMinutes,
-                    )
-                    let occState = occurrencesByKey[key]?.state
-                    if occState != .logged {
+                case let .dynamic(takenDoses, nextDue):
+                    var slotIndex = 0
+                    for dose in takenDoses {
+                        let takenMinutes = dose.medSlotMinutes ?? MedSchedule.clockMinutes(of: dose.timestamp, calendar: calendar)
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: takenMinutes,
+                        )
                         slots.append(MyMedsCard.MedSlot(
                             med: DailyMedSnapshot(item),
                             itemID: item.persistentModelID,
-                            time: nextMinutes,
+                            time: takenMinutes,
                             index: slotIndex,
-                            state: occState == .skipped ? .skipped : .pending,
-                            satisfyingEntryID: nil,
+                            state: .taken,
+                            satisfyingEntryID: dose.id,
                             slotKey: key,
-                            dueDate: nextDue,
+                            dueDate: dose.timestamp,
                             isShiftingInterval: item.usesShiftingInterval,
                         ))
+                        slotIndex += 1
+                    }
+                    if let nextDue {
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: nextDue.minutes,
+                        )
+                        let occState = occurrencesByKey[key]?.state
+                        if occState != .logged {
+                            slots.append(MyMedsCard.MedSlot(
+                                med: DailyMedSnapshot(item),
+                                itemID: item.persistentModelID,
+                                time: nextDue.minutes,
+                                index: slotIndex,
+                                state: occState == .skipped ? .skipped : .pending,
+                                satisfyingEntryID: nil,
+                                slotKey: key,
+                                dueDate: nextDue.dueDate,
+                                isShiftingInterval: item.usesShiftingInterval,
+                            ))
+                        }
                     }
                 }
                 continue
@@ -251,7 +239,7 @@ final class MyMedsInfoModel {
 
     func refresh(items: [DailyDoseItem], in context: ModelContext) {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         for item in items {
             hasher.combine(item.persistentModelID)
             hasher.combine(item.isAsNeeded)
@@ -269,14 +257,14 @@ final class MyMedsInfoModel {
             // to the salt-less supply. An item of this profile's own comes
             // before one another profile shares with it.
             guard let stock = InventoryService.stock(
-                substance: item.substance, saltForm: item.saltForm,
-                isomer: item.isomer, productName: item.productName, among: stockItems,
-            ) ?? InventoryService.stock(
+                      substance: item.substance, saltForm: item.saltForm,
+                      isomer: item.isomer, productName: item.productName, among: stockItems,
+                  ) ?? InventoryService.stock(
                 substance: item.substance, saltForm: item.saltForm,
                 isomer: item.isomer, productName: item.productName, among: SharedInventory.shared.sharedIn.map(\.item),
             ),
-                seen.insert(stock.id).inserted,
-                let runOut = InventoryMath.runOut(for: stock, in: context)
+                  seen.insert(stock.id).inserted,
+                  let runOut = InventoryMath.runOut(for: stock, in: context)
             else { continue }
             let name = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
             projections.append(MyMedsInfo.SupplyProjection(name: name, daysLeft: runOut.daysLeft, itemID: stock.id))
@@ -296,5 +284,77 @@ final class MyMedsInfoModel {
         if let defaults {
             MissedNoticeDismissals.dismiss(dayKey, in: defaults)
         }
+    }
+}
+
+/// Resolves canonical clinical dosing units for My Meds substance selection
+/// when a catalog entry lacks a route-specific `dose_ranges` ladder (e.g.
+/// Levothyroxine -> `µg`, Vitamin D3 -> `IU`, Creatine -> `g`, peptides -> `µg`).
+enum MedDefaultUnit {
+    private static let microgramSubstances: Set<String> = [
+        "levothyroxine", "liothyronine",
+        "vitamin b12", "cyanocobalamin", "methylcobalamin", "hydroxocobalamin",
+        "folic acid", "folate", "methylfolate", "l-methylfolate",
+        "biotin", "vitamin k", "vitamin k1", "vitamin k2",
+        "selenium", "chromium", "iodine", "molybdenum",
+        "desmopressin", "digoxin", "clonidine", "ethinylestradiol",
+        "tiotropium", "fluticasone", "budesonide", "salbutamol", "albuterol",
+        "formoterol", "salmeterol",
+        "bpc-157", "tb-500", "cjc-1295", "ipamorelin", "sermorelin",
+        "melanotan ii", "semax", "selank", "dsip", "ghrp-2", "ghrp-6",
+        "hexarelin", "epitalon", "aod-9604", "gonadorelin", "triptorelin",
+    ]
+
+    private static let iuSubstances: Set<String> = [
+        "vitamin d", "vitamin d3", "vitamin d2",
+        "cholecalciferol", "ergocalciferol",
+        "vitamin a", "vitamin e",
+        "oxytocin", "hcg", "human chorionic gonadotropin", "somatropin", "hgh",
+    ]
+
+    private static let gramSubstances: Set<String> = [
+        "creatine", "creatine monohydrate", "glycine", "taurine",
+        "collagen", "inulin", "psyllium", "glutamine", "l-glutamine",
+        "beta-alanine", "citrulline", "l-citrulline", "d-mannose",
+        "myo-inositol", "inositol",
+    ]
+
+    static func normalized(_ rawUnit: String) -> String {
+        let trimmed = rawUnit.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.lowercased() == "mcg" || trimmed.lowercased() == "ug" {
+            return "µg"
+        }
+        return trimmed
+    }
+
+    static func unit(for substance: Substance, route: RouteOfAdministration) -> String {
+        let routeEntry = substance.routes.first { $0.route == route }
+        let raw = normalized(substance.unit(for: route))
+        // Respect explicit non-mg units from the catalog (e.g. Creatine g, LSD µg).
+        if raw != "mg" {
+            return raw
+        }
+        // Respect curated mg dose ladders when present.
+        if let doses = routeEntry?.doses, doses.hasAnyValue {
+            return raw
+        }
+        if let override = canonicalUnit(forName: substance.name, atcPrimary: substance.atcPrimary) {
+            return override
+        }
+        return raw
+    }
+
+    static func canonicalUnit(forName name: String, atcPrimary: String? = nil) -> String? {
+        let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if atcPrimary?.hasPrefix("A10A") == true || key.hasPrefix("insulin") || iuSubstances.contains(key) {
+            return "IU"
+        }
+        if atcPrimary?.hasPrefix("H03AA") == true || microgramSubstances.contains(key) {
+            return "µg"
+        }
+        if gramSubstances.contains(key) {
+            return "g"
+        }
+        return nil
     }
 }

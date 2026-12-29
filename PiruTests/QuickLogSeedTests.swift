@@ -118,4 +118,104 @@ struct QuickLogSeedTests {
         QuickLogManager.seedIfNeeded(history: [], context: ctx)
         #expect(try ctx.fetchCount(FetchDescriptor<QuickLogDose>()) == 0)
     }
+
+    // MARK: - Edit synchronization
+
+    /// Regression (QA2-P2-01 / QA3-P2-01): editing a mistyped entry from
+    /// 12075 mg to 120 mg must replace the stale 12075 mg QuickLogDose chip so
+    /// the typo never lingers on Previous Substances or prefilled search staging.
+    @Test
+    func `editing a mistyped dose replaces its stale QuickLogDose chip`() throws {
+        let ctx = try makeContext()
+        let entry = DoseEntry(substance: "MDMA", amount: 12_075, unit: "mg", route: .oral)
+        ctx.insert(entry)
+        QuickLogManager.record(
+            [QuickLogManager.LoggedDose(substance: "MDMA", route: .oral, amount: 12_075, unit: "mg")],
+            fixedOrder: false,
+            context: ctx,
+        )
+
+        let beforeRevision = DoseLogService.shared.revision
+        let previous = DoseLogService.QuickLogEditSnapshot(entry)
+        entry.amount = 120
+        try ctx.save()
+        DoseLogService.shared.syncQuickLogAfterEdit(from: previous, to: entry, in: ctx, fixedOrder: false)
+
+        let chips = try ctx.fetch(FetchDescriptor<QuickLogDose>())
+        #expect(chips.count == 1)
+        #expect(chips.first?.amount == 120)
+        #expect(chips.first?.unit == "mg")
+        #expect(chips.first?.route == .oral)
+        #expect(!chips.contains { $0.amount == 12_075 })
+        #expect(DoseLogService.shared.revision > beforeRevision)
+    }
+
+    @Test
+    func `editing a mistyped dose prunes the typo chip when the corrected chip already exists`() throws {
+        let ctx = try makeContext()
+        let good = DoseEntry(substance: "Methylphenidate", amount: 10, unit: "mg", route: .oral)
+        let typo = DoseEntry(substance: "Methylphenidate", amount: 1_015, unit: "mg", route: .oral)
+        ctx.insert(good)
+        ctx.insert(typo)
+        QuickLogManager.record(
+            [
+                QuickLogManager.LoggedDose(substance: "Methylphenidate", route: .oral, amount: 10, unit: "mg"),
+                QuickLogManager.LoggedDose(substance: "Methylphenidate", route: .oral, amount: 1_015, unit: "mg"),
+            ],
+            fixedOrder: false,
+            context: ctx,
+        )
+
+        let previous = DoseLogService.QuickLogEditSnapshot(typo)
+        typo.amount = 10
+        try ctx.save()
+        DoseLogService.shared.syncQuickLogAfterEdit(from: previous, to: typo, in: ctx, fixedOrder: false)
+
+        let chips = try ctx.fetch(FetchDescriptor<QuickLogDose>())
+        #expect(chips.count == 1)
+        #expect(chips.first?.amount == 10)
+        #expect(!chips.contains { $0.amount == 1_015 })
+    }
+
+    @Test
+    func `editing one of two identical entries keeps the shared chip and adds the edited measurement`() throws {
+        let ctx = try makeContext()
+        let first = DoseEntry(substance: "MDMA", amount: 100, unit: "mg", route: .oral)
+        let second = DoseEntry(substance: "MDMA", amount: 100, unit: "mg", route: .oral)
+        ctx.insert(first)
+        ctx.insert(second)
+        QuickLogManager.record(
+            [QuickLogManager.LoggedDose(substance: "MDMA", route: .oral, amount: 100, unit: "mg")],
+            fixedOrder: false,
+            context: ctx,
+        )
+
+        let previous = DoseLogService.QuickLogEditSnapshot(second)
+        second.amount = 120
+        try ctx.save()
+        DoseLogService.shared.syncQuickLogAfterEdit(from: previous, to: second, in: ctx, fixedOrder: false)
+
+        let amounts = try Set(ctx.fetch(FetchDescriptor<QuickLogDose>()).map(\.amount))
+        #expect(amounts == [100, 120])
+    }
+
+    @Test
+    func `editing a lone mistyped dose to unknown amount removes the stale chip`() throws {
+        let ctx = try makeContext()
+        let entry = DoseEntry(substance: "MDMA", amount: 12_075, unit: "mg", route: .oral)
+        ctx.insert(entry)
+        QuickLogManager.record(
+            [QuickLogManager.LoggedDose(substance: "MDMA", route: .oral, amount: 12_075, unit: "mg")],
+            fixedOrder: false,
+            context: ctx,
+        )
+
+        let previous = DoseLogService.QuickLogEditSnapshot(entry)
+        entry.amount = 0
+        entry.isUnknownDose = true
+        try ctx.save()
+        DoseLogService.shared.syncQuickLogAfterEdit(from: previous, to: entry, in: ctx, fixedOrder: false)
+
+        #expect(try ctx.fetchCount(FetchDescriptor<QuickLogDose>()) == 0)
+    }
 }

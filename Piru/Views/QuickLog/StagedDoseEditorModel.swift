@@ -272,17 +272,23 @@ final class StagedDoseEditorModel {
 
     /// Give a fresh by-volume draft the substance's most recent by-volume log
     /// as its starting point — the same drink or the same vial, ready to adjust
-    /// — instead of 0 mL at 0 %. Only a draft with nothing entered yet takes
-    /// the seed; a row re-opened with its own volume, strength, or grams keeps
-    /// them. The concentration and volume land on the dose itself so the
-    /// By Mass ↔ By Volume flips re-derive from consistent numbers.
+    /// — instead of 0 mL at 0 %. A draft seeded from the fallback first preset
+    /// also upgrades to the user's most recent drink when history exists; a row
+    /// re-opened with its own user-entered volume, strength, or grams keeps them.
     func seedFromLastByVolumeLog(item: inout StagedDose, capability: ByVolumeDosing, context: ModelContext) {
-        guard item.abv == nil, item.volumeML == nil, item.amount <= 0,
+        let isUneditedDraft = (item.abv == nil && item.volumeML == nil && item.amount <= 0)
+            || item.isDefaultByVolumeSeed
+        guard isUneditedDraft,
               let last = Self.lastByVolumeEntry(substance: item.substanceName, saltForm: item.saltForm, context: context),
               let abv = last.abv, let ml = last.volumeML, abv > 0, ml > 0
         else { return }
         item.abv = abv
         item.volumeML = ml
+        let grams = capability.canonicalAmount(volumeML: ml, strength: abv)
+        if grams.isFinite, grams > 0, grams <= StagedDose.maximumAmount {
+            item.components = [StagedDose.Component(amount: (grams * 10).rounded() / 10)]
+            item.isUnknownAmount = false
+        }
         if capability.isVialConcentration {
             // A vial's concentration is the durable fact; the last draw's volume
             // is the first candidate for this one.
@@ -290,7 +296,11 @@ final class StagedDoseEditorModel {
         } else if let name = last.drinkName?.trimmingCharacters(in: .whitespaces), !name.isEmpty {
             item.drinkName = name
             item.emoji = Self.presetEmoji(named: name, substance: item.substanceName, context: context)
+        } else {
+            item.drinkName = nil
+            item.emoji = nil
         }
+        item.isDefaultByVolumeSeed = false
     }
 
     private static func lastByVolumeEntry(substance: String, saltForm: String?, context: ModelContext) -> DoseEntry? {
@@ -343,11 +353,13 @@ final class StagedDoseEditorModel {
         let trimmed = drinkName.trimmingCharacters(in: .whitespacesAndNewlines)
         item.drinkName = trimmed.isEmpty ? nil : trimmed
         item.emoji = drinkEmoji.isEmpty ? nil : drinkEmoji
+        item.isDefaultByVolumeSeed = false
     }
 
     /// Fill the dials from a chosen preset. A volume-less preset fills only the
     /// strength, leaving the current volume to dial.
     func apply(preset: CustomDrinkPreset, item: inout StagedDose, capability: ByVolumeDosing?, byDrinkPreferred: Bool) {
+        item.isDefaultByVolumeSeed = false
         abvText = ByVolumeDefaults.format(preset.strengthABV)
         if let ml = preset.volumeML {
             volumeText = ByVolumeDefaults.format(Measurement(value: ml, unit: .milliliters).converted(to: volumeUnit).value)
@@ -442,6 +454,16 @@ final class StagedDoseEditorModel {
         item.volumeML = nil
         item.abv = nil
         item.drinkName = nil
+    }
+
+    /// Drop the drink a dose was staged as, keeping its mass. The strength and
+    /// volume fields keep their text, so By Volume reopens on the same cup.
+    func dropDrink(item: inout StagedDose) {
+        item.volumeML = nil
+        item.abv = nil
+        item.drinkName = nil
+        item.emoji = nil
+        item.isDefaultByVolumeSeed = false
     }
 
     // MARK: - Grapefruit

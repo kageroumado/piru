@@ -410,5 +410,6 @@ struct RecordEntryButton: View {
         }
         .skinButtonStyle(.prominent)
         .tint(Theme.accent)
+        .accessibilityIdentifier("substanceDetail.recordEntry")
     }
 }

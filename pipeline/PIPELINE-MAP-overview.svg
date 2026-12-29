@@ -329,7 +329,7 @@
 <title>db</title>
 <polygon fill="#e6ffe6" stroke="#444444" points="1671.19,-321.88 1508.94,-321.88 1508.94,-280.12 1671.19,-280.12 1671.19,-321.88"/>
 <text xml:space="preserve" text-anchor="middle" x="1590.07" y="-308.38" font-family="Helvetica,sans-Serif" font-size="10.00">Piru/Data/piru&#45;substances.sqlite</text>
-<text xml:space="preserve" text-anchor="middle" x="1590.07" y="-297.12" font-family="Helvetica,sans-Serif" font-size="10.00">(gitignored, ~19 MB)</text>
+<text xml:space="preserve" text-anchor="middle" x="1590.07" y="-297.12" font-family="Helvetica,sans-Serif" font-size="10.00">(gitignored, fetched)</text>
 <text xml:space="preserve" text-anchor="middle" x="1590.07" y="-285.88" font-family="Helvetica,sans-Serif" font-size="10.00">+ manifest.json (tracked, sha256)</text>
 </g>
 <!-- sqlite&#45;&gt;db -->

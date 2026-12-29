@@ -2,15 +2,16 @@ import SwiftUI
 
 /// One of the journal's devices: what it is, when it was added and last sent anything, and
 /// Remove. On this device's own page Remove takes it out of the journal's devices, keeping its
-/// journal.
+/// journal. While the switch is on, its last update moves as the page stays open.
 struct SyncDeviceDetailView: View {
     let member: SyncMembershipRecord.Member
     let isThisDevice: Bool
     var displayName: String?
     var sharesName = false
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @State private var removing = false
-    @State private var model = SyncDevicesModel.shared
+    private let model = SyncDevicesModel.shared
 
     private var shownName: String {
         displayName ?? member.displayName
@@ -57,6 +58,13 @@ struct SyncDeviceDetailView: View {
         }
         .themedPage()
         .inlineNavigationTitle()
+        // Your Devices' refresh stops while this page covers it: the page keeps its own.
+        .task(id: isOn) {
+            await model.load()
+            if isOn {
+                await SyncPeopleModel.shared.refreshWhileVisible()
+            }
+        }
         .confirmationDialog(
             isThisDevice
                 ? String(localized: "Remove this device from your devices?")

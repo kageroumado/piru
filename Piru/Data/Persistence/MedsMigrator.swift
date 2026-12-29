@@ -47,7 +47,7 @@ enum MedsMigrator {
         let cadences = routines.map(\.followUpMinutes).filter { !$0.isEmpty }
         if let record = (try? context.fetch(FetchDescriptor<NotificationPreferences>()))?.first,
            let common = Dictionary(grouping: cadences, by: { $0 })
-           .max(by: { $0.value.count < $1.value.count })?.key {
+               .max(by: { $0.value.count < $1.value.count })?.key {
             record.askAgainDefaultMinutes = common
         }
 

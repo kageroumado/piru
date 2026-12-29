@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 import TipKit
@@ -8,6 +9,7 @@ struct EntryListView: View {
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
     /// Bubble heights grow with the text size, so a change re-lays the strip.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     /// Every dose, newest first, current for the dose log's revision
     /// (``DoseLogEntries``); reading it subscribes this view to the revision.
     /// Never an unbounded `@Query` here: that re-fetches and re-sorts the
@@ -89,11 +91,20 @@ struct EntryListView: View {
     @State private var clockTick = 0
     /// Set once the first built strip has been scrolled to Now, so later
     /// rebuilds leave the reader where they scrolled.
+    /// A derive the background refused to run, owed at the next activation.
+    @State private var derivesWhenActive = false
     @State private var hasOpenedAtNow = false
+    /// When the strip opened at Now. The pinned header can still settle
+    /// (the filter bar, My Meds) in the moment after, and the strip
+    /// opens at Now again then (``openingSettleWindow``).
+    @State private var openedAtNowAt: Date?
     @State private var viewportHeight = TimelineViewportHeight()
     /// The pinned My Meds card's fold, moved by the timeline's scrolling and
     /// read only by the card, so a scroll tick never re-evaluates this body.
     @State private var headerFold = JournalHeaderFold()
+    /// Shared across both halves of a split Now slice so expanding a compound
+    /// bubble shifts both halves identically.
+    @State private var compoundExpansion = TimelineCompoundExpansion()
 
     /// The strip's display options plus the day cards' redose stacking, read
     /// live from the app-group defaults the rest of the app writes.
@@ -153,7 +164,36 @@ struct EntryListView: View {
     /// first (painting via `onPrefixReady`) before the tail, so a long history
     /// never blocks the first frame. `animated` slides a freshly-logged session
     /// in; the initial appear paints without animation.
-    private func rebuildAll(animated: Bool) async {
+    ///
+    /// The derive reads the journal store in the App Group, and a read still open when iOS
+    /// suspends the app is a `0xdead10cc` kill. In the background it runs only under background
+    /// time of its own and stops when iOS takes that time back; refused or stopped, it answers
+    /// `false` and runs again when the app becomes active.
+    @discardableResult
+    private func rebuildAll(animated: Bool) async -> Bool {
+        guard DatabaseSuspension.inBackground else {
+            await derive(animated: animated)
+            return true
+        }
+        let cutOff = TaskCutOff()
+        guard let activity = await BackgroundActivity.begin(
+            "Journal derive in the background", expired: { cutOff.cancel() },
+        ) else {
+            derivesWhenActive = true
+            return false
+        }
+        defer { activity.end() }
+        let work = Task(name: "Journal derive in the background") { await derive(animated: animated) }
+        cutOff.hold(work)
+        await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+        guard !work.isCancelled else {
+            derivesWhenActive = true
+            return false
+        }
+        return true
+    }
+
+    private func derive(animated: Bool) async {
         model.refreshColorMap(substanceColors)
         await model.rebuildDerived(entries: entries, colors: substanceColors) {
             applyRegroup(animated: animated)
@@ -225,18 +265,20 @@ struct EntryListView: View {
         .onGeometryChange(for: CGFloat.self) { TimelineViewportHeight.visible(in: $0) } action: { height in
             if !hasOpenedAtNow {
                 viewportHeight.value = height
+            } else {
+                reopenAtNowIfHeaderSettled(height: height, proxy: proxy)
             }
         }
-        .safeAreaBar(edge: .top) { pinnedHeader }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
+        .environment(\.timelineCompoundExpansion, compoundExpansion)
         .themedPage()
         .appNavigationBar("Journal", enabled: !isSearchSurface, showsOverflow: false)
         .journalProfileSubtitle(enabled: !isSearchSurface)
         .toolbar {
-            // One glass group: the funnel menu shapes what the list shows (the
-            // Timeline's display options, then the filters), the profile avatar
-            // sits as its own circular trailing control, and the ellipsis
-            // holds everything else (grouping thumbnails, Jump to Date,
-            // Settings, Help).
+            // The profile avatar in its own glass circle, then one glass group:
+            // the funnel menu shapes what the list shows (the filters, a few
+            // display toggles in Timeline), and the ellipsis holds everything
+            // else (grouping thumbnails, Jump to Date, Settings, Help).
             if !isSearchSurface {
                 #if !os(Android)
                     DiaryToolbarItem()
@@ -244,6 +286,7 @@ struct EntryListView: View {
                         .staysBesideTitle()
                     #endif
                 #endif
+                ProfileToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(
                         model: model,
@@ -252,11 +295,8 @@ struct EntryListView: View {
                     ) {
                         if grouping == .timeline {
                             TimelineOptionsMenuContent(
-                                zoom: prefs.$zoom,
                                 compressGaps: prefs.$compressGaps,
-                                pkCurves: prefs.$pkCurves,
-                                curveScale: prefs.$curveScale,
-                                showsAxis: prefs.$showsAxis,
+                                showsAxis: prefs.showsAxis,
                                 bubbleStyle: prefs.$bubbleStyle,
                             )
                         }
@@ -267,7 +307,6 @@ struct EntryListView: View {
                 #if os(iOS)
                 .fitsVerticalBar()
                 #endif
-                ProfileToolbarItem(leadingGap: true)
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }
@@ -318,8 +357,7 @@ struct EntryListView: View {
                 try? await Task.sleep(for: .milliseconds(100))
                 guard !Task.isCancelled else { return }
             }
-            await rebuildAll(animated: !isFirst)
-            guard !Task.isCancelled else { return }
+            guard await rebuildAll(animated: !isFirst), !Task.isCancelled else { return }
             model.markDerived(logRevision: revision)
             model.handOver(in: modelContext)
         }
@@ -403,7 +441,13 @@ struct EntryListView: View {
         .onChange(of: timelineModel.days.isEmpty) { _, isEmpty in
             guard !isEmpty, !hasOpenedAtNow, grouping == .timeline, !isSearchSurface else { return }
             hasOpenedAtNow = true
-            if TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewportHeight.value) != nil {
+            openedAtNowAt = .now
+            let viewport = viewportHeight.value
+            let split = TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewport)
+            let dayCount = timelineModel.days.count
+            let cut = split.map { "\($0.y) pt" } ?? "none"
+            Logger.timeline.debug("Journal strip opens: viewport \(viewport, privacy: .public) pt, \(dayCount, privacy: .public) days, cut \(cut, privacy: .public)")
+            if split != nil {
                 proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
                 // The card opens full: a Mac moves the fold on a phaseless
                 // scroll, and this one lands after the scroll's offset change.
@@ -430,6 +474,22 @@ struct EntryListView: View {
                 model.handOver(in: modelContext)
             }
         }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .active, derivesWhenActive else { return }
+            derivesWhenActive = false
+            Task(name: "Journal derive held back in the background") {
+                let revision = DoseLogService.shared.shownRevision
+                guard await rebuildAll(animated: false) else { return }
+                model.markDerived(logRevision: revision)
+                model.handOver(in: modelContext)
+            }
+        }
+        .onChange(of: resolutionSignature) {
+            Task(name: "Journal derive under new surroundings") {
+                await rebuildAll(animated: false)
+                model.handOver(in: modelContext)
+            }
+        }
         .sheet(isPresented: $showingCalendar) {
             calendarSheet(proxy: proxy)
                 .presentationDetents([.medium])
@@ -440,6 +500,30 @@ struct EntryListView: View {
             SubstanceFilterSheet(substances: model.substances, selection: $filters.substances)
         }
         .sessionCardActions(cardActions, colors: substanceColors)
+    }
+
+    /// How long after opening at Now a change in the pinned header's height
+    /// opens the strip at Now again: long enough for a header row that lands
+    /// after the first strip, short of a reader's first scroll.
+    private static let openingSettleWindow: TimeInterval = 1
+
+    /// The strip opened at Now on a viewport whose pinned header was still
+    /// settling: a row landing a moment later grows the header over
+    /// the rows. Within ``openingSettleWindow`` of opening, a header that grew
+    /// opens the strip at Now again; one that shrank is the card folding
+    /// under a reader's scroll, which is left alone. The held
+    /// ``viewportHeight`` stays as it was, so the cut the rows were drawn at
+    /// stays too and nothing under it jumps.
+    private func reopenAtNowIfHeaderSettled(height: CGFloat, proxy: ScrollViewProxy) {
+        guard let openedAtNowAt, Date.now.timeIntervalSince(openedAtNowAt) < Self.openingSettleWindow,
+              height < viewportHeight.value - 1, grouping == .timeline, !isSearchSurface
+        else { return }
+        let viewport = viewportHeight.value
+        let split = TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewport)
+        let cut = split.map { "\($0.y) pt" } ?? "none"
+        Logger.timeline.debug("Journal strip header settled: viewport \(viewport, privacy: .public) → \(height, privacy: .public) pt, cut \(cut, privacy: .public)")
+        guard split != nil else { return }
+        proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
     }
 
     /// Over the timeline, the filter bar and My Meds stay pinned under the
@@ -458,11 +542,6 @@ struct EntryListView: View {
                 if model.filters.hasActiveFilters {
                     filterBar
                 }
-                TimelineCurvesTipBanner(
-                    hasEntries: !entries.isEmpty,
-                    pkCurves: prefs.$pkCurves,
-                    showsAxis: prefs.$showsAxis,
-                )
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
                     .ownRecordsOnly()
                     .rebuildsEachJournalDay()
@@ -563,6 +642,7 @@ struct EntryListView: View {
                 content()
             }
             .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 0)
             #if canImport(UIKit)
                 .listSectionSpacing(.custom(2))
             #endif
@@ -583,7 +663,21 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(resolutionSignature)"
+    }
+
+    /// What every title, curve label and dose intensity was resolved under
+    /// besides the log, the colors and the custom substances
+    /// (``JournalModel/Surroundings``), read from the observed state each part
+    /// lives in, so a change to any of them re-runs this body and starts a
+    /// derive and a strip rebuild: the body weight, the source order, Library
+    /// Mode (a substance's name or its local brand) and the custom units. The
+    /// English-names and language switches rebuild the whole tab tree
+    /// (`ContentView`'s `RootIdentity`), and with it this view.
+    private var resolutionSignature: String {
+        let profile = UserProfileStore.shared
+        let sources = SubstanceStore.shared.enabledSourceOrder.joined(separator: ",")
+        return "\(profile.effectiveWeightKg)|\(sources)|\(profile.libraryMode.rawValue)|\(CustomUnitStore.shared.signature)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous
@@ -753,37 +847,4 @@ enum JournalMenuAction {
     case skins
     case settings
     case help
-}
-
-private struct TimelineCurvesTipBanner: View {
-    let hasEntries: Bool
-    @Binding var pkCurves: Bool
-    @Binding var showsAxis: Bool
-
-    @State private var tips = ContextualTipStore.shared
-
-    var body: some View {
-        if tips.shouldShowTimelineCurves(
-            isTimelineGrouping: true,
-            hasEntries: hasEntries,
-            pkCurvesEnabled: pkCurves,
-            showsAxis: showsAxis,
-        ) {
-            ContextualTipBanner(
-                tip: .timelineCurves,
-                onAction: {
-                    pkCurves = true
-                    showsAxis = true
-                    tips.dismiss(.timelineCurves)
-                },
-                onDismiss: {
-                    tips.dismiss(.timelineCurves)
-                },
-            )
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.vertical, Spacing.md)
-            .themeCard()
-            .padding(.rowStandard)
-        }
-    }
 }

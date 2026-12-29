@@ -226,10 +226,6 @@ nonisolated struct GraphicsContext {
         return context.recording.layers
     }
 
-    private init(recording: Recording) {
-        self.recording = recording
-    }
-
     // MARK: Transform and state
 
     mutating func translateBy(x: CGFloat, y: CGFloat) {

@@ -580,9 +580,17 @@ struct SyncProtocolDocVectorTests {
             let sealed = try sealer.seal(opened, .fromOld)
             #expect(opener.open(sealed, .fromOld) == opened)
             #expect(opener.open(sealed, .fromNew) == nil)
-            // The box is a 12-byte nonce, the plaintext and a 16-byte tag: the app seals as many
-            // bytes as the canonical sample has.
-            #expect(sealed.count == bytes.count + 28)
+            // The app pads every box it seals to one length, whatever the sample holds.
+            #expect(sealed.count == SyncJoinHoldingsSeal.paddedLength)
+            // A box with no pad, as builds before it seal the sample, still opens.
+            let shared = try old.sharedSecretFromKeyAgreement(with: new.publicKey)
+            let key = HKDF<SHA256>.deriveKey(
+                inputKeyMaterial: SymmetricKey(data: shared.withUnsafeBytes { Data($0) }), salt: oldNonce + newNonce,
+                info: Data("glass.kagerou.piru.sync.join.holdings.seal.v1\nold".utf8), outputByteCount: 32,
+            )
+            let unpadded = try ChaChaPoly.seal(bytes, using: key).combined
+            #expect(unpadded.count == bytes.count + 28)
+            #expect(opener.open(unpadded, .fromOld) == opened)
         }
     }
 

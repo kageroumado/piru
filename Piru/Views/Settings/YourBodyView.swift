@@ -89,6 +89,8 @@ struct YourBodyView: View {
                 Label("Usual wake time", systemImage: "sunrise")
             }
             .tint(Theme.accent)
+            .accessibilityLabel(Text("Usual wake time"))
+            .accessibilityIdentifier("yourBody.wakeTime")
 
             DatePicker(
                 selection: bedtimeDateBinding,
@@ -97,6 +99,8 @@ struct YourBodyView: View {
                 Label("Usual bedtime", systemImage: "moon.stars")
             }
             .tint(Theme.accent)
+            .accessibilityLabel(Text("Usual bedtime"))
+            .accessibilityIdentifier("yourBody.bedtime")
 
             if profile.hasCustomSleepSchedule {
                 Button {
@@ -125,6 +129,7 @@ struct YourBodyView: View {
     private var weightSection: some View {
         Section {
             BodyWeightStepper(weightKg: $weightKg)
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
                 .onChange(of: weightKg) { _, newValue in
                     if isProgrammaticWeightChange {
                         isProgrammaticWeightChange = false

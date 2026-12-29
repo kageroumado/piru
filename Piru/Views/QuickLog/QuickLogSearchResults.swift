@@ -16,6 +16,9 @@ enum QuickLogSearchResult: Identifiable {
     /// Something people name by what it is ("vape", "joint"), staged by the
     /// piece or by level.
     case everyday(EverydayDose, Substance)
+    /// A drink people name by what it is ("coffee", "beer"), staged as that
+    /// drink of the substance it holds.
+    case drink(DrinkDose, Substance)
 
     var id: String {
         switch self {
@@ -24,6 +27,7 @@ enum QuickLogSearchResult: Identifiable {
         case let .custom(substance): "custom|\(substance.name.lowercased())"
         case let .combination(entry): "combination|\(entry.id.uuidString)"
         case let .everyday(dose, _): "everyday|\(dose.id)"
+        case let .drink(drink, _): "drink|\(drink.id)"
         }
     }
 }
@@ -123,12 +127,13 @@ struct QuickLogSearchResults: View {
     private func row(_ result: QuickLogSearchResult) -> some View {
         switch result {
         case let .recent(card):
+            let title = card.title ?? customSubstanceStore.displayName(for: card.substanceName)
             resultRow(
                 result: result,
-                name: card.title ?? customSubstanceStore.displayName(for: card.substanceName),
+                name: title,
                 badge: medBadge(uid: card.substanceUID, name: card.substanceName),
                 tint: card.tint?.color ?? .gray,
-                detail: card.routes.first?.librarySubstance.flatMap { Self.substanceDetail($0) }
+                detail: card.routes.first?.librarySubstance.flatMap { Self.substanceDetail($0, displayedTitle: title) }
                     ?? card.routes.first.map { String(localized: $0.route.localizedName) },
             )
         case let .library(match):
@@ -137,7 +142,7 @@ struct QuickLogSearchResults: View {
                 name: match.displayName,
                 badge: medBadge(uid: match.substance.substanceUID, name: match.substance.name),
                 tint: match.substance.category.color,
-                detail: Self.substanceDetail(match.substance, matchedAlias: match.matchedAlias),
+                detail: Self.libraryDetail(match),
             )
         case let .custom(substance):
             resultRow(
@@ -163,7 +168,30 @@ struct QuickLogSearchResults: View {
                 tint: substance.category.color,
                 detail: substance.displayTitle,
             )
+        case let .drink(drink, substance):
+            resultRow(
+                result: result,
+                name: "\(drink.preset.kind.emoji) \(String(localized: drink.preset.name))",
+                badge: nil,
+                tint: substance.category.color,
+                detail: Self.drinkDetail(drink.preset, of: substance),
+            )
         }
+    }
+
+    /// "Caffeine · 96 mg" for a coffee, "Alcohol · 330 mL · 5%" for a beer:
+    /// what the drink holds, the way each is usually counted.
+    static func drinkDetail(_ preset: DrinkPreset, of substance: Substance) -> String {
+        guard let capability = substance.byVolumeDosing else { return substance.displayTitle }
+        let volumeML = preset.volume.converted(to: .milliliters).value
+        if capability.isMassPerVolume {
+            let amount = capability.canonicalAmount(volumeML: volumeML, strength: preset.defaultABV)
+            return "\(substance.displayTitle) · \(amount.doseFormatted) \(capability.canonicalUnit)"
+        }
+        let volume = preset.volume.converted(to: ByVolumeDefaults.preferredVolumeUnit).formatted(
+            .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0 ... 1))),
+        )
+        return "\(substance.displayTitle) · \(volume) · \(ByVolumeDosing.formatTrimmed(preset.defaultABV))%"
     }
 
     /// "My Med" for a substance on the My Meds list. A catalog hit off the list
@@ -179,16 +207,22 @@ struct QuickLogSearchResults: View {
     /// When the query named an alias, the identity displaces the dose band: a row
     /// titled "Concerta" has to answer *what is that* before it answers *how much*,
     /// and a successful brand match currently looks identical to a failed one.
-    static func substanceDetail(_ substance: Substance, matchedAlias: String? = nil) -> String? {
+    static func substanceDetail(
+        _ substance: Substance,
+        matchedAlias: String? = nil,
+        displayedTitle: String? = nil,
+    ) -> String? {
         if let matchedAlias { return resolvedIdentity(substance, matchedAlias: matchedAlias) }
+        let shownTitle = displayedTitle ?? substance.displayTitle
+        let shownKey = Substance.aliasKey(shownTitle)
         var parts: [String] = []
         if substance.displayName != nil,
-           Substance.aliasKey(substance.displayTitle) != Substance.aliasKey(substance.name) {
+           shownKey != Substance.aliasKey(substance.name) {
             parts.append(substance.name)
         } else if let brandOrGeneric = DoseTitle.localBrandSubtitle(
             forSubstance: substance.name,
-            displayedTitle: substance.displayTitle,
-        ) {
+            displayedTitle: shownTitle,
+        ), Substance.aliasKey(brandOrGeneric) != shownKey {
             parts.append(brandOrGeneric)
         }
         parts.append(String(localized: substance.category.displayName))
@@ -204,6 +238,19 @@ struct QuickLogSearchResults: View {
             parts.append(String(localized: "Common \(low)–\(high) \(routeInfo.unit)"))
         }
         return parts.joined(separator: " · ")
+    }
+
+    /// The line under a library hit. An alias that titles the row is answered
+    /// with what it names; one that only matched ("coff" → "Coffein" under
+    /// "Caffeine") leads the usual line, so the row says why it is there.
+    static func libraryDetail(_ match: SubstanceMatch) -> String? {
+        if let titleAlias = match.titleAlias {
+            return substanceDetail(match.substance, matchedAlias: titleAlias, displayedTitle: match.displayName)
+        }
+        let detail = substanceDetail(match.substance, displayedTitle: match.displayName)
+        guard let alias = match.matchedAlias,
+              Substance.aliasKey(alias) != Substance.aliasKey(match.displayName) else { return detail }
+        return [alias, detail].compactMap(\.self).joined(separator: " · ")
     }
 
     /// What the alias resolved to — "Methylphenidate XR" under a "Concerta" title,
@@ -329,7 +376,7 @@ struct QuickLogSearchResults: View {
             if let alias = match.matchedAlias, let ester = SubstanceLibrary.saltForm(for: alias) {
                 return payload(for: match.substance, productName: nil, saltForm: ester)
             }
-            return payload(for: match.substance, productName: match.matchedAlias)
+            return payload(for: match.substance, productName: match.titleAlias)
         case let .custom(substance):
             return payload(for: substance, productName: nil)
         case .combination:
@@ -338,7 +385,29 @@ struct QuickLogSearchResults: View {
             return nil
         case let .everyday(dose, substance):
             return payload(for: substance, as: dose.form)
+        case let .drink(drink, substance):
+            return payload(for: substance, drink: drink.preset)
         }
+    }
+
+    /// One drink, complete: its volume and strength from the preset, so it
+    /// stages like a drink chip and the editor opens on it.
+    private func payload(for substance: Substance, drink preset: DrinkPreset) -> QuickLogStagePayload? {
+        guard let capability = substance.byVolumeDosing else { return nil }
+        let volumeML = preset.volume.converted(to: .milliliters).value
+        let route = capability.offersVolumeInput(on: substance.defaultRoute) ? substance.defaultRoute : .oral
+        return QuickLogStagePayload(
+            substance: substance.name,
+            route: route,
+            unit: capability.canonicalUnit,
+            amount: capability.canonicalAmount(volumeML: volumeML, strength: preset.defaultABV),
+            tint: nil,
+            librarySubstance: substance,
+            volumeML: volumeML,
+            abv: preset.defaultABV,
+            drinkName: String(localized: preset.name),
+            emoji: preset.kind.emoji,
+        )
     }
 
     private func payload(for substance: Substance, as form: EverydayForm) -> QuickLogStagePayload {

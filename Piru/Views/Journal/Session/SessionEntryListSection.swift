@@ -81,6 +81,7 @@ struct SessionEntryListSection: View {
                     ) {
                         withAnimation(.snappy) { expansion.toggle(group.id) }
                     }
+                    .accessibilityIdentifier("session.compound.\(group.id.uuidString)")
                     if isExpanded {
                         let ingredientRows = group.indices.map { (index: $0, id: entries[$0].id) }
                         ForEach(ingredientRows, id: \.id) { member in
@@ -103,6 +104,7 @@ struct SessionEntryListSection: View {
                         showRelativeTime: isRecentDay,
                     )
                     .equatable()
+                    .accessibilityIdentifier("session.note.\(noteDisplays[index].id.uuidString)")
                     .id(noteDisplays[index].id)
                 }
             }
@@ -184,11 +186,15 @@ private struct CompoundSessionEntryRow: View {
                 HStack(spacing: 0) {
                     Text(timestamp.formatted(date: .omitted, time: .shortened))
                     if let volume = sharedVolumeML {
-                        Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
+                        Text(verbatim: "  ·  ")
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                         Text(verbatim: "\(volume.doseFormatted) mL")
                     }
                     if showRelativeTime {
-                        Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
+                        Text(verbatim: "  ·  ")
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                         Text(EntryDoseFormat.relativeText(from: timestamp, now: DebugClock.now))
                     }
                 }

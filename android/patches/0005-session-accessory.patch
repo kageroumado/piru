@@ -4,15 +4,15 @@ diff --git a/Piru/Views/ContentView.swift b/Piru/Views/ContentView.swift
 index c284821b..434c1e92 100644
 --- a/Piru/Views/ContentView.swift
 +++ b/Piru/Views/ContentView.swift
-@@ -137,7 +137,7 @@ private struct OnboardingGateModifier: ViewModifier {
+@@ -143,7 +143,7 @@ private struct OnboardingGateModifier: ViewModifier {
      @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
  
      func body(content: Content) -> some View {
 -        #if os(iOS)
 +        #if os(iOS) || os(Android)
-             content.fullScreenCover(isPresented: .init(
-                 get: { !hasCompletedOnboarding },
-                 set: { if !$0 { hasCompletedOnboarding = true } },
+             content
+                 .accessibilityHidden(!hasCompletedOnboarding)
+                 .fullScreenCover(isPresented: .init(
 @@ -481,7 +481,7 @@ private extension View {
      /// keeping the primary action here is worth giving it up.
      @ViewBuilder

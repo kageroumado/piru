@@ -57,7 +57,7 @@ struct SyncAccountOfferSection: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
-    @State private var model = SyncDevicesModel.shared
+    private let model = SyncDevicesModel.shared
 
     var body: some View {
         if directory.showsSyncedOwnerJournal, !isOn, model.accountDevices > 0 {

@@ -50,7 +50,7 @@ digraph piru_pipeline_overview {
   subgraph cluster_ship {
     label="Shipped artifacts"; style=dashed; color="#888888";
     node [shape=box];
-    db       [label="Piru/Data/piru-substances.sqlite\n(gitignored, ~19 MB)\n+ manifest.json (tracked, sha256)", fillcolor="#e6ffe6"];
+    db       [label="Piru/Data/piru-substances.sqlite\n(gitignored, fetched)\n+ manifest.json (tracked, sha256)", fillcolor="#e6ffe6"];
     release  [label="GitHub `db` release tag\npublish-db.sh / fetch-db.sh"];
     app      [label="Piru app\nSubstanceReadModel resolves per field:\nuser source order × source_field_priority\n× dose_context", fillcolor="#e6ffe6"];
     snapshots[label="data/snapshots/\nbuild-report.md · substances.json\ndose-gate-report.md (tracked mirrors)"];

@@ -23,33 +23,29 @@ struct AdherenceDayChecklistCard: View {
         calendar.isJournalDayToday(snapshot.day)
     }
 
-    private var isYesterday: Bool {
-        calendar.isJournalDayYesterday(snapshot.day)
-    }
-
+    /// "Today · Dec 27" while the word agrees with the date; between midnight
+    /// and the day start, the weekday and date.
     private var dayTitle: String {
         let shortDate = snapshot.day.formatted(.dateTime.month(.abbreviated).day())
-        if isToday {
-            return String(localized: "Today · \(shortDate)")
+        switch calendar.relativeJournalDay(snapshot.day) {
+        case .today: return String(localized: "Today · \(shortDate)")
+        case .yesterday: return String(localized: "Yesterday · \(shortDate)")
+        case .tomorrow, nil: return snapshot.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         }
-        if isYesterday {
-            return String(localized: "Yesterday · \(shortDate)")
-        }
-        return snapshot.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
     var body: some View {
         if isToday {
             // Minute ticks keep `due` and `isLate` current while today stays open.
             TimelineView(.periodic(from: .now, by: 60)) { context in
-                cardBody(nowMinutes: calendar.journalMinutes(for: context.date, loggedIn: nil))
+                cardBody(now: context.date, nowMinutes: calendar.journalMinutes(for: context.date, loggedIn: nil))
             }
         } else {
-            cardBody(nowMinutes: 0)
+            cardBody(now: nil, nowMinutes: 0)
         }
     }
 
-    private func cardBody(nowMinutes: Int) -> some View {
+    private func cardBody(now: Date?, nowMinutes: Int) -> some View {
         let slots = snapshot.slots
         let collapseQuiet = slots.count(where: \.med.isQuiet) >= 2
         let loudSlots = collapseQuiet ? slots.filter { !$0.med.isQuiet } : slots
@@ -59,7 +55,7 @@ struct AdherenceDayChecklistCard: View {
             header
 
             if snapshot.isPreStartOnly {
-                Text("Before your schedule started. Tap any row to log a dose for this day.")
+                Text("Before your schedule started. Tap a circle to log a dose for this day.")
                     .captionSecondary()
             }
 
@@ -71,22 +67,25 @@ struct AdherenceDayChecklistCard: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(loudSlots) { slot in
-                        slotRow(slot, indented: false, nowMinutes: nowMinutes)
+                        slotRow(slot, indented: false, now: now, nowMinutes: nowMinutes)
                     }
                     if !quietSlots.isEmpty {
+                        let pendingQuiet = quietSlots.filter { $0.state == .pending }
+                        let skippedQuiet = quietSlots.filter { $0.state == .skipped }
                         AdherenceSupplementsRow(
                             takenCount: quietSlots.count(where: \.taken),
+                            pendingCount: pendingQuiet.count,
+                            skippedCount: skippedQuiet.count,
                             total: quietSlots.count,
                             allowsEditing: allowsEditing,
                             expanded: $supplementsExpanded,
                             onTakeAll: {
-                                let remaining = quietSlots.filter { $0.state == .pending }
-                                onTakeAllSupplements(remaining)
+                                onTakeAllSupplements(pendingQuiet)
                             },
                         )
                         if supplementsExpanded {
                             ForEach(quietSlots) { slot in
-                                slotRow(slot, indented: true, nowMinutes: nowMinutes)
+                                slotRow(slot, indented: true, now: now, nowMinutes: nowMinutes)
                             }
                         }
                     }
@@ -116,14 +115,22 @@ struct AdherenceDayChecklistCard: View {
                         .foregroundStyle(Theme.secondaryLabel)
                 }
             } else if snapshot.totalCount > 0 {
-                Text("\(snapshot.takenCount)/\(snapshot.totalCount) taken")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Theme.secondaryLabel)
+                let skippedCount = snapshot.slots.count { $0.state == .skipped }
+                let activeTotal = max(0, snapshot.totalCount - skippedCount)
+                if activeTotal == 0, skippedCount > 0 {
+                    Text("Skipped")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                } else {
+                    Text("\(snapshot.takenCount)/\(activeTotal) taken")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
             }
         }
     }
 
-    private func slotRow(_ slot: AdherenceDaySlot, indented: Bool, nowMinutes: Int) -> some View {
+    private func slotRow(_ slot: AdherenceDaySlot, indented: Bool, now: Date?, nowMinutes: Int) -> some View {
         let doseText = "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))"
         let subtitle = slot.slotCount > 1
             ? "\(doseText) · \(slot.slotIndex + 1)/\(slot.slotCount)"
@@ -132,7 +139,7 @@ struct AdherenceDayChecklistCard: View {
             ? slot.windowStatusText(isToday: isToday, nowMinutes: nowMinutes)
             : slot.slotMinutes.map(ClockTime.text)
         let loggedTimeText = slot.loggedTimestamp?.formatted(date: .omitted, time: .shortened)
-        let due = slot.isDueNow(isToday: isToday, nowMinutes: nowMinutes)
+        let due = slot.isDueNow(isToday: isToday, nowMinutes: nowMinutes, at: now)
         let windowMissed = slot.isWindowMissed(isToday: isToday, nowMinutes: nowMinutes)
         // Offer "Taken at <slot time>" only on Today once that slot's time has
         // passed — never for a future time later today or redundantly on past days.
@@ -141,6 +148,8 @@ struct AdherenceDayChecklistCard: View {
         } else {
             nil
         }
+        let slotTimeKey = slot.slotMinutes.map(String.init) ?? (slot.cutoffMinutes.map { "w\($0)" } ?? "any")
+        let slotIdentifier = "adherence.slot.\(slot.med.identityKey).\(slotTimeKey).\(slot.slotIndex)"
 
         return AdherenceSlotRow(
             title: slot.med.displayName,
@@ -154,6 +163,8 @@ struct AdherenceDayChecklistCard: View {
             indented: indented,
             allowsEditing: allowsEditing,
             entryID: slot.satisfyingEntryID,
+            slotIdentifier: slotIdentifier,
+            hasMultipleSlots: slot.slotCount > 1,
             onLogDefault: { onLogSlot(slot, nil) },
             onLogAtSlotTime: slotDate.map { date in { onLogSlot(slot, date) } },
             onTapTaken: { onTapTakenSlot(slot) },
@@ -168,10 +179,30 @@ struct AdherenceDayChecklistCard: View {
 
 private struct AdherenceSupplementsRow: View {
     let takenCount: Int
+    let pendingCount: Int
+    let skippedCount: Int
     let total: Int
     let allowsEditing: Bool
     @Binding var expanded: Bool
     let onTakeAll: () -> Void
+
+    private var activeTotal: Int {
+        max(0, total - skippedCount)
+    }
+
+    private var allSkipped: Bool {
+        total > 0 && skippedCount == total
+    }
+
+    private var statusText: Text {
+        if allSkipped {
+            Text("Skipped")
+        } else if skippedCount > 0 {
+            Text("\(takenCount) of \(activeTotal) taken · \(skippedCount) skipped")
+        } else {
+            Text("\(takenCount) of \(total) taken")
+        }
+    }
 
     var body: some View {
         HStack(spacing: Spacing.lg) {
@@ -182,8 +213,9 @@ private struct AdherenceSupplementsRow: View {
                     progressCircle
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Supplements")
-                            .font(.subheadline.weight(.medium))
-                        Text("\(takenCount) of \(total) taken")
+                            .font(.subheadline.weight(allSkipped ? .regular : .medium))
+                            .foregroundStyle(allSkipped ? Theme.secondaryLabel : .primary)
+                        statusText
                             .captionSecondary()
                     }
                     Spacer()
@@ -192,10 +224,11 @@ private struct AdherenceSupplementsRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Supplements")
-            .accessibilityValue("\(takenCount) of \(total) taken")
+            .accessibilityValue(statusText)
+            .accessibilityIdentifier("adherence.supplements")
             .accessibilityHint(expanded ? Text("Collapses the list") : Text("Expands the list"))
 
-            if allowsEditing, takenCount < total {
+            if allowsEditing, pendingCount > 0 {
                 Button(action: onTakeAll) {
                     Text("Take All")
                         .font(.piruLabel(.caption, weight: .semibold))
@@ -205,6 +238,7 @@ private struct AdherenceSupplementsRow: View {
                         .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("adherence.supplements.takeAll")
             }
 
             Button {
@@ -219,17 +253,20 @@ private struct AdherenceSupplementsRow: View {
             .accessibilityHidden(true)
         }
         .padding(.vertical, Spacing.xs)
+        .opacity(allSkipped ? 0.6 : 1)
     }
 
     private var progressCircle: some View {
         ZStack {
-            if takenCount == total {
+            if allSkipped {
+                MedSlotCheck(state: .skipped, due: false)
+            } else if activeTotal > 0, takenCount >= activeTotal {
                 MedSlotCheck(state: .taken, due: false)
             } else {
                 Circle()
                     .stroke(Theme.secondaryLabel.opacity(0.35), lineWidth: 2)
                 Circle()
-                    .trim(from: 0, to: total == 0 ? 0 : CGFloat(takenCount) / CGFloat(total))
+                    .trim(from: 0, to: activeTotal == 0 ? 0 : CGFloat(takenCount) / CGFloat(activeTotal))
                     .stroke(Color.successAccent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
@@ -254,6 +291,8 @@ private struct AdherenceSlotRow: View {
     let indented: Bool
     let allowsEditing: Bool
     let entryID: UUID?
+    let slotIdentifier: String
+    let hasMultipleSlots: Bool
     let onLogDefault: () -> Void
     let onLogAtSlotTime: (() -> Void)?
     let onTapTaken: () -> Void
@@ -308,8 +347,9 @@ private struct AdherenceSlotRow: View {
                 }
                 Button("Just now", action: onLogDefault)
             }
-            .accessibilityLabel(title)
+            .accessibilityLabel(hasMultipleSlots ? "\(title), \(displayedTimeText ?? "")" : title)
             .accessibilityValue(accessibilityStateValue)
+            .accessibilityIdentifier(slotIdentifier)
             .accessibilityInputLabels([Text("Check \(title)"), Text("Log \(title)")])
             .accessibilityHint(accessibilityHintText)
 
@@ -325,20 +365,26 @@ private struct AdherenceSlotRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 } else {
-                    HStack(spacing: Spacing.lg) {
+                    HStack(spacing: Spacing.md) {
                         titleText
                             .lineLimit(1)
-                        Spacer(minLength: 4)
-                        stateChip
-                        trailingDetail
-                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: Spacing.sm) {
+                            stateChip
+                            trailingDetail
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .allowsTightening(true)
+                        }
+                        .layoutPriority(1)
                     }
                     .contentShape(Rectangle())
                 }
             }
             .buttonStyle(.plain)
             .disabled(!allowsEditing)
-            .accessibilityLabel(Text("\(title) details"))
+            .accessibilityLabel(hasMultipleSlots ? Text("\(title), \(displayedTimeText ?? "") details") : Text("\(title) details"))
+            .accessibilityIdentifier("\(slotIdentifier).details")
             .accessibilityInputLabels([Text(title), Text("\(title) details")])
             .accessibilityHint(allowsEditing ? Text("Opens this med") : Text(""))
         }
@@ -359,27 +405,41 @@ private struct AdherenceSlotRow: View {
             Text("Skipped")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
+                .fixedSize()
         } else if windowMissed {
             Text("Missed")
                 .capsuleChip(text: Theme.secondaryLabel, fill: Theme.secondaryLabel)
+                .fixedSize()
         } else if due, scheduledTimeText != nil {
             Text("due")
                 .capsuleChip(text: Theme.accent, fill: Theme.accent)
+                .fixedSize()
         }
     }
 
+    @ViewBuilder
     private var trailingDetail: some View {
-        HStack(spacing: Spacing.xs) {
+        if let displayedTimeText {
+            if taken {
+                HStack(spacing: Spacing.xs) {
+                    Text(subtitle)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Middot()
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Text(displayedTimeText)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Color.successText)
+                }
+            } else {
+                Text("\(subtitle) · \(displayedTimeText)")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+        } else {
             Text(subtitle)
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
-            if let displayedTimeText {
-                Middot()
-                    .foregroundStyle(Theme.secondaryLabel)
-                Text(displayedTimeText)
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(taken ? Color.successText : Theme.secondaryLabel)
-            }
         }
     }
 

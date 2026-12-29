@@ -28,11 +28,12 @@ permissions:
 jobs:
   apk:
     name: ARM64 APK (release)
-    # macos-latest: macos-15 is no longer a label GitHub schedules, and macos-14's
-    # Xcode is too old for the package's swift-tools-version.
-    runs-on: macos-latest
+    # The Xcode 27 image: the transpile compiles against the SDK the app targets,
+    # and macos-latest carries Xcode 26 only.
+    runs-on: xcode-27
     timeout-minutes: 300
     env:
+      XCODE_VERSION: "27.3"
       # The stage, the toolchain and the build products live beside the checkout, not in
       # it: the Swift build writes far more than a checkout's share of the disk.
       PIRU_ANDROID: ${{ github.workspace }}/../piru-android
@@ -52,11 +53,16 @@ jobs:
       SWIFT_TOOLCHAIN_DIR: ${{ github.workspace }}/../piru-android/toolchains
     steps:
       - name: Check out the tree
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # The substance database is fetched by pipeline/fetch-db.sh, which asks git
           # for the root of the tree, so the history has to be there.
           fetch-depth: 1
+
+      - name: Select Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
 
       - name: JDK 21
         run: |
@@ -208,7 +214,7 @@ jobs:
           echo "=== transpile.log ==="
           tail -c 30000 "$GITHUB_WORKSPACE/build-logs/transpile.log" 2>/dev/null || echo "no transpile.log"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: build-logs
@@ -309,7 +315,7 @@ jobs:
         if: always()
         run: cp "$PIRU_ANDROID_STAGE/.build/Android/app/outputs/apk/release/app-release-unsigned.apk" "$RUNNER_TEMP/Piru-arm64-unsigned.apk" || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: Piru-arm64-apk

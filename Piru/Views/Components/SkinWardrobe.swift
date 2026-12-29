@@ -31,6 +31,25 @@ struct SkinWardrobe: View {
         }
         .skinShopNotices()
     }
+
+    /// 1-based finite slider index for `skin` in `skins`, guarding empty lists
+    /// and unknown skins so assistive tech never receives `NaN`.
+    nonisolated static func sliderValue(for skin: Skin, in skins: [Skin]) -> Double {
+        guard !skins.isEmpty, let index = skins.firstIndex(of: skin) else { return 1 }
+        return Double(index + 1)
+    }
+
+    /// Valid closed range for a stepped skin slider (`lower < upper`).
+    nonisolated static func sliderRange(count: Int) -> ClosedRange<Double> {
+        1 ... Double(max(2, count))
+    }
+
+    /// Resolves a finite slider position back to a valid skin in `skins`.
+    nonisolated static func skin(forSliderValue value: Double, in skins: [Skin]) -> Skin? {
+        guard !skins.isEmpty, value.isFinite else { return nil }
+        let index = min(max(Int(value.rounded()) - 1, 0), skins.count - 1)
+        return skins[index]
+    }
 }
 
 // MARK: - Carousel
@@ -43,7 +62,7 @@ private struct SkinCarousel: View {
     @State private var position: Skin?
     @State private var containerWidth: CGFloat = 0
 
-    private enum Metrics {
+    private nonisolated enum Metrics {
         static let spacing: CGFloat = 16
         /// How far a card that is not in front stands back.
         static let restingScale: CGFloat = 0.88
@@ -123,10 +142,15 @@ private struct SkinCarousel: View {
 /// the whole picker would shift under the finger.
 struct SkinCaption: View {
     let skin: Skin
+    @State private var skins = SkinStore.shared
 
     private enum Slots {
         static let name: CGFloat = 28
         static let status: CGFloat = 18
+    }
+
+    private var needsContrastBacking: Bool {
+        skins.current.decorations?.scene.veilsDepth == true
     }
 
     var body: some View {
@@ -138,6 +162,14 @@ struct SkinCaption: View {
                 .frame(height: Slots.name)
             SkinStatus(skin: skin)
                 .frame(height: Slots.status)
+        }
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.xxs)
+        .background {
+            if needsContrastBacking {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(skins.current.background.opacity(0.82))
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Spacing.xxxl)
@@ -227,15 +259,32 @@ private struct SkinDots: View {
         )
         .animation(.snappy, value: focused)
         .sensoryFeedback(.selection, trigger: focused)
-        .accessibilityElement()
-        .accessibilityLabel(Text("Skin"))
-        .accessibilityValue(Text(focused.displayName))
-        .accessibilityAdjustableAction { direction in
-            guard let index = skins.firstIndex(of: focused) else { return }
-            switch direction {
-            case .increment: focused = skins[min(index + 1, skins.count - 1)]
-            case .decrement: focused = skins[max(index - 1, 0)]
-            @unknown default: break
+        .accessibilityRepresentation {
+            if skins.count > 1 {
+                let index = skins.firstIndex(of: focused) ?? 0
+                Slider(
+                    value: Binding(
+                        get: { SkinWardrobe.sliderValue(for: focused, in: skins) },
+                        set: { newValue in
+                            if let selected = SkinWardrobe.skin(forSliderValue: newValue, in: skins),
+                               selected != focused {
+                                focused = selected
+                            }
+                        },
+                    ),
+                    in: SkinWardrobe.sliderRange(count: skins.count),
+                    step: 1,
+                ) {
+                    Text("Skin")
+                }
+                .accessibilityLabel(Text("Skin"))
+                .accessibilityValue(Text(verbatim: "\(index + 1)/\(skins.count), \(String(localized: focused.displayName))"))
+                .accessibilityIdentifier("skins.pickerSlider")
+            } else {
+                Text(focused.displayName)
+                    .accessibilityLabel(Text("Skin"))
+                    .accessibilityValue(Text(focused.displayName))
+                    .accessibilityIdentifier("skins.pickerSlider")
             }
         }
     }
@@ -256,8 +305,12 @@ struct SkinPrimaryAction: View {
     private static let height: CGFloat = 52
 
     var body: some View {
-        ZStack { button }
-            .frame(height: Self.height)
+        ZStack {
+            button
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+        }
+        .frame(height: Self.height)
     }
 
     @ViewBuilder private var button: some View {

@@ -151,13 +151,31 @@ class AndroidPlatform {
             return (0 until locales.size()).map { locales[it].country }.firstOrNull { it.isNotEmpty() } ?: ""
         }
 
-        /// The name the user gave the device (Settings ▸ About phone ▸ Device name), else the
-        /// manufacturer's model name.
+        /// The name the user gave the device (Settings ▸ About phone ▸ Device name; Samsung keeps
+        /// it in the system table), else `modelName()`. A name equal to `Build.MODEL` is the
+        /// system's default rather than one the user gave, and the emulator's is its image id.
         @JvmStatic
         fun deviceName(): String {
-            val context = ProcessInfo.processInfo.androidContext
-            val named = runCatching { android.provider.Settings.Global.getString(context.contentResolver, "device_name") }.getOrNull()
-            return if (!named.isNullOrBlank()) named else Build.MODEL
+            val resolver = ProcessInfo.processInfo.androidContext.contentResolver
+            val given = listOf(
+                { android.provider.Settings.Global.getString(resolver, "device_name") },
+                { android.provider.Settings.System.getString(resolver, "device_name") },
+            ).firstNotNullOfOrNull { read ->
+                runCatching(read).getOrNull()?.trim()?.takeIf { it.isNotEmpty() && it != Build.MODEL }
+            }
+            return given ?: modelName()
+        }
+
+        /// The device as people know it: the maker and model ("Google Pixel 8", "Samsung
+        /// SM-S918B"), or "Android Emulator" on an emulator image, whose model is an image id
+        /// such as `sdk_gphone64_arm64`.
+        private fun modelName(): String {
+            if (Build.HARDWARE == "ranchu" || Build.HARDWARE == "goldfish" || Build.PRODUCT.startsWith("sdk_")) {
+                return "Android Emulator"
+            }
+            val model = Build.MODEL.trim()
+            val maker = Build.MANUFACTURER.trim().replaceFirstChar { it.titlecase() }
+            return if (maker.isEmpty() || model.startsWith(maker, ignoreCase = true)) model else "$maker $model"
         }
 
         /// Whether this copy is Google Play's: built into the bundle Play distributes

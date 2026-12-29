@@ -283,7 +283,7 @@ struct MyMedsCard: View {
             // Keyed on the commit counter: an id-less `.task` re-fires on every
             // appearance, and a List recycles this row while scrolling, which
             // would rerun the supply fetches mid-scroll.
-            .task(id: DoseLogService.shared.revision) {
+            .task(id: DoseLogService.shared.shownRevision) {
                 info.refresh(items: items, in: modelContext)
             }
             .sheet(isPresented: $showInteractionSheet) {
@@ -327,18 +327,19 @@ struct MyMedsCard: View {
     }
 
     private func fullCard(slots: [MedSlot], loudSlots: [MedSlot], quietSlots: [MedSlot]) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
+        let slotCounts = Dictionary(grouping: slots, by: \.itemID).mapValues(\.count)
+        return VStack(alignment: .leading, spacing: Spacing.lg) {
             header(slots: slots)
 
             VStack(spacing: 0) {
                 ForEach(loudSlots) { slot in
-                    slotRow(slot, indented: false)
+                    slotRow(slot, indented: false, hasMultipleSlots: (slotCounts[slot.itemID] ?? 1) > 1)
                 }
                 if !quietSlots.isEmpty {
                     supplementsRow(quietSlots: quietSlots)
                     if supplementsExpanded {
                         ForEach(quietSlots) { slot in
-                            slotRow(slot, indented: true)
+                            slotRow(slot, indented: true, hasMultipleSlots: (slotCounts[slot.itemID] ?? 1) > 1)
                         }
                     }
                 }
@@ -360,9 +361,11 @@ struct MyMedsCard: View {
     }
 
     private func header(slots: [MedSlot]) -> some View {
-        MyMedsHeader(
+        let skippedCount = slots.count { $0.state == .skipped }
+        return MyMedsHeader(
             takenCount: slots.count(where: \.taken),
-            total: slots.count,
+            activeTotal: slots.count - skippedCount,
+            skippedCount: skippedCount,
             onTap: { navigator.openRecord(.myMeds, besideList: opensRecordsBesideList) },
         )
     }
@@ -372,11 +375,13 @@ struct MyMedsCard: View {
     /// One checklist row as its own invalidation boundary (value inputs
     /// only), so toggling `supplementsExpanded` or logging one slot doesn't
     /// re-evaluate every other row's body.
-    private func slotRow(_ slot: MedSlot, indented: Bool) -> some View {
+    private func slotRow(_ slot: MedSlot, indented: Bool, hasMultipleSlots: Bool) -> some View {
         let nowMinutes = MedSlot.nowMinutes
         let timeText = slot.hasDailyWindow
             ? slot.windowStatusText(at: nowMinutes)
             : slot.time.map(ClockTime.text)
+        let slotTimeKey = slot.time.map(String.init) ?? (slot.cutoffMinutes.map { "w\($0)" } ?? "any")
+        let slotIdentifier = "mymeds.slot.\(slot.med.identityKey).\(slotTimeKey).\(slot.index)"
         return SlotRowView(
             title: slot.med.displayName,
             subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))",
@@ -386,6 +391,8 @@ struct MyMedsCard: View {
             windowMissed: slot.isWindowMissed(at: nowMinutes),
             asksWhenTaken: slot.isLate(at: nowMinutes),
             indented: indented,
+            slotIdentifier: slotIdentifier,
+            hasMultipleSlots: hasMultipleSlots,
             onLogAtSlotTime: logAtSlotTime(slot),
             onToggle: {
                 if slot.taken {
@@ -614,10 +621,22 @@ private struct MyMedsSurface: ViewModifier {
 
 private struct MyMedsHeader: View {
     let takenCount: Int
-    let total: Int
+    let activeTotal: Int
+    let skippedCount: Int
     let onTap: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.headerFoldDetailOpacity) private var detailOpacity
+
+    private var accessibilityProgressValue: String {
+        if activeTotal == 0, skippedCount > 0 {
+            return String(localized: "Skipped for today")
+        }
+        if skippedCount > 0 {
+            return String(localized: "\(takenCount) of \(activeTotal) taken, \(skippedCount) skipped")
+        }
+        return String(localized: "\(takenCount) of \(activeTotal) taken")
+    }
 
     var body: some View {
         Button(action: onTap) {
@@ -633,8 +652,12 @@ private struct MyMedsHeader: View {
                     // Plain caption text: the progress is a fact about today,
                     // and a filled chip here read as a control. A finished day
                     // says it with its checks.
-                    if takenCount < total {
-                        Text("\(takenCount)/\(total)")
+                    if activeTotal == 0, skippedCount > 0 {
+                        Text("Skipped")
+                            .captionSecondary()
+                            .headerFoldDetail()
+                    } else if takenCount < activeTotal {
+                        Text("\(takenCount)/\(activeTotal)")
                             .monospacedDigit()
                             .captionSecondary()
                             .headerFoldDetail()
@@ -649,8 +672,10 @@ private struct MyMedsHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("My Meds")
-        .accessibilityValue("\(takenCount) of \(total) taken")
+        .accessibilityValue(accessibilityProgressValue)
+        .accessibilityIdentifier("mymeds.card.header")
         .accessibilityHint("Opens your meds")
+        .accessibilityHidden(detailOpacity < 0.5)
     }
 }
 
@@ -670,6 +695,8 @@ private struct MyMedsFoldedRow: View {
     let slots: [FoldedSlot]
     let onTap: () -> Void
 
+    @Environment(\.headerFoldDetailOpacity) private var detailOpacity
+
     /// Beyond this many slots the checks give way to the taken count.
     private static let maxChecks = 6
 
@@ -680,6 +707,24 @@ private struct MyMedsFoldedRow: View {
 
     private var takenCount: Int {
         slots.count { $0.state == .taken }
+    }
+
+    private var skippedCount: Int {
+        slots.count { $0.state == .skipped }
+    }
+
+    private var activeTotal: Int {
+        slots.count - skippedCount
+    }
+
+    private var accessibilityProgressValue: String {
+        if activeTotal == 0, skippedCount > 0 {
+            return String(localized: "Skipped for today")
+        }
+        if skippedCount > 0 {
+            return String(localized: "\(takenCount) of \(activeTotal) taken, \(skippedCount) skipped")
+        }
+        return String(localized: "\(takenCount) of \(activeTotal) taken")
     }
 
     var body: some View {
@@ -707,8 +752,10 @@ private struct MyMedsFoldedRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("My Meds")
-        .accessibilityValue("\(takenCount) of \(slots.count) taken")
+        .accessibilityValue(accessibilityProgressValue)
+        .accessibilityIdentifier("mymeds.card.folded")
         .accessibilityHint("Shows today's meds")
+        .accessibilityHidden(detailOpacity < 0.5)
     }
 
     @ViewBuilder
@@ -720,8 +767,11 @@ private struct MyMedsFoldedRow: View {
                 }
             }
             .fixedSize()
+        } else if activeTotal == 0, skippedCount > 0 {
+            Text("Skipped")
+                .captionSecondary()
         } else {
-            Text("\(takenCount)/\(slots.count)")
+            Text("\(takenCount)/\(activeTotal)")
                 .monospacedDigit()
                 .captionSecondary()
         }
@@ -742,6 +792,26 @@ private struct SupplementsRowView: View {
     let onSkipToday: () -> Void
     let onUndoSkip: () -> Void
 
+    @Environment(\.headerFoldDetailOpacity) private var detailOpacity
+
+    private var activeTotal: Int {
+        max(0, total - skippedCount)
+    }
+
+    private var allSkipped: Bool {
+        total > 0 && skippedCount == total
+    }
+
+    private var statusText: Text {
+        if allSkipped {
+            Text("Skipped")
+        } else if skippedCount > 0 {
+            Text("\(takenCount) of \(activeTotal) taken · \(skippedCount) skipped")
+        } else {
+            Text("\(takenCount) of \(total) taken")
+        }
+    }
+
     var body: some View {
         HStack(spacing: Spacing.lg) {
             Button {
@@ -751,8 +821,9 @@ private struct SupplementsRowView: View {
                     circle
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Supplements")
-                            .font(.subheadline.weight(.medium))
-                        Text("\(takenCount) of \(total) taken")
+                            .font(.subheadline.weight(allSkipped ? .regular : .medium))
+                            .foregroundStyle(allSkipped ? Theme.secondaryLabel : .primary)
+                        statusText
                             .captionSecondary()
                     }
                     Spacer()
@@ -761,19 +832,30 @@ private struct SupplementsRowView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Supplements")
-            .accessibilityValue("\(takenCount) of \(total) taken")
+            .accessibilityValue(statusText)
+            .accessibilityIdentifier("mymeds.supplements")
             .accessibilityHint(expanded ? Text("Collapses the list") : Text("Expands the list"))
+            .accessibilityAction(named: pendingCount > 0 ? "Skip Today" : "Undo Skip") {
+                if pendingCount > 0 {
+                    onSkipToday()
+                } else if skippedCount > 0 {
+                    onUndoSkip()
+                }
+            }
+            .accessibilityHidden(detailOpacity < 0.5)
 
             if pendingCount > 0 {
                 Button(action: onTakeAll) {
                     Text("Take All")
-                        .capsuleChip(
-                            text: .white,
-                            fill: Theme.accent,
-                            size: .hero,
-                        )
+                        .font(.piruLabel(.caption, weight: .semibold))
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.vertical, Spacing.sm)
+                        .skinProminentFill(in: skinChipShape())
+                        .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("mymeds.supplements.takeAll")
+                .accessibilityHidden(detailOpacity < 0.5)
             }
 
             Button {
@@ -788,6 +870,7 @@ private struct SupplementsRowView: View {
             .accessibilityHidden(true)
         }
         .padding(.vertical, Spacing.xs)
+        .opacity(allSkipped ? 0.6 : 1)
         .contextMenu {
             if pendingCount > 0 {
                 Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
@@ -800,13 +883,15 @@ private struct SupplementsRowView: View {
 
     private var circle: some View {
         ZStack {
-            if takenCount == total {
+            if allSkipped {
+                MedSlotCheck(state: .skipped, due: false)
+            } else if activeTotal > 0, takenCount >= activeTotal {
                 MedSlotCheck(state: .taken, due: false)
             } else {
                 Circle()
                     .stroke(Color.platformTertiarySystemFill, lineWidth: 2)
                 Circle()
-                    .trim(from: 0, to: total == 0 ? 0 : CGFloat(takenCount) / CGFloat(total))
+                    .trim(from: 0, to: activeTotal == 0 ? 0 : CGFloat(takenCount) / CGFloat(activeTotal))
                     .stroke(Color.successAccent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
@@ -832,6 +917,8 @@ private struct SlotRowView: View {
     /// its time (``MyMedsCard/MedSlot/isLate``).
     let asksWhenTaken: Bool
     let indented: Bool
+    let slotIdentifier: String
+    let hasMultipleSlots: Bool
     /// Logs the slot at its own reminder time: offered once that time has
     /// passed, for a dose taken on time and checked off later.
     let onLogAtSlotTime: (() -> Void)?
@@ -841,10 +928,18 @@ private struct SlotRowView: View {
     let onOpen: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.headerFoldDetailOpacity) private var detailOpacity
     @State private var askingWhen = false
 
     private var taken: Bool {
         slotState == .taken
+    }
+
+    private var checkAccessibilityLabel: String {
+        if hasMultipleSlots, let timeText {
+            return "\(title), \(timeText)"
+        }
+        return title
     }
 
     var body: some View {
@@ -869,12 +964,15 @@ private struct SlotRowView: View {
                 }
                 Button("Just now", action: onToggle)
             }
-            .accessibilityLabel(title)
+            .accessibilityLabel(checkAccessibilityLabel)
             .accessibilityValue(accessibilityStateValue)
+            .accessibilityIdentifier(slotIdentifier)
             // "Tap <name>" belongs to the row that opens the med, whose visible
             // text is the name; the check gets its own spoken names.
             .accessibilityInputLabels([Text("Check \(title)"), Text("Log \(title)")])
             .accessibilityHint(slotState == .skipped ? Text("Skipped for today") : taken ? Text("Removes this entry") : Text("Records this entry"))
+            .modifier(SkipAccessibilityAction(state: slotState, onSkipToday: onSkipToday, onUndoSkip: onUndoSkip))
+            .accessibilityHidden(detailOpacity < 0.5)
 
             Button(action: onOpen) {
                 // At accessibility sizes the name takes its own lines and the
@@ -891,34 +989,65 @@ private struct SlotRowView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 } else {
-                    HStack(spacing: Spacing.lg) {
+                    HStack(spacing: Spacing.md) {
                         titleText
                             .lineLimit(1)
-                        Spacer(minLength: 4)
-                        stateChip
-                        trailingDetail
-                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: Spacing.sm) {
+                            stateChip
+                            trailingDetail
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .allowsTightening(true)
+                        }
+                        .layoutPriority(1)
                     }
                     .contentShape(Rectangle())
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("\(title) details"))
+            .accessibilityLabel(hasMultipleSlots && timeText != nil ? Text("\(title), \(timeText!) details") : Text("\(title) details"))
+            .accessibilityIdentifier("\(slotIdentifier).details")
             .accessibilityInputLabels([Text(title), Text("\(title) details")])
             .accessibilityHint(Text("Opens this med"))
+            .modifier(SkipAccessibilityAction(state: slotState, onSkipToday: onSkipToday, onUndoSkip: onUndoSkip))
+            .accessibilityHidden(detailOpacity < 0.5)
+
+            // The row's own menu: a visible control for what a long press
+            // offers, so skipping a dose never depends on finding the gesture.
+            Menu {
+                slotActions
+                Button("Edit Med", systemImage: "pencil", action: onOpen)
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel(Text("More actions"))
+            .accessibilityIdentifier("\(slotIdentifier).more")
+            .accessibilityHidden(detailOpacity < 0.5)
         }
         .padding(.vertical, Spacing.xs)
         .padding(.leading, indented ? Spacing.xxl : 0)
         .opacity(slotState == .skipped ? 0.6 : 1)
-        .contextMenu {
-            if slotState == .pending {
-                if let onLogAtSlotTime, let timeText {
-                    Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
-                }
-                Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
-            } else if slotState == .skipped {
-                Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+        .contextMenu { slotActions }
+    }
+
+    /// What can be done with this slot today, shared by the row's menu and
+    /// its long press.
+    @ViewBuilder
+    private var slotActions: some View {
+        switch slotState {
+        case .pending:
+            if let onLogAtSlotTime, let timeText {
+                Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
             }
+            Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
+        case .skipped:
+            Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+        case .taken:
+            Button("Remove Entry", systemImage: "trash", role: .destructive, action: onToggle)
         }
     }
 
@@ -938,26 +1067,22 @@ private struct SlotRowView: View {
             Text("Skipped")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
+                .fixedSize()
         } else if windowMissed {
             Text("Missed")
                 .capsuleChip(text: Theme.secondaryLabel, fill: Theme.secondaryLabel)
+                .fixedSize()
         } else if due, timeText != nil {
             Text("due")
                 .capsuleChip(text: Theme.accent, fill: Theme.accent)
+                .fixedSize()
         }
     }
 
     private var trailingDetail: some View {
-        HStack(spacing: Spacing.xs) {
-            Text(subtitle)
-                .font(.footnote.monospacedDigit())
-            if let timeText {
-                Text("·")
-                Text(timeText)
-                    .font(.footnote.monospacedDigit())
-            }
-        }
-        .foregroundStyle(Theme.secondaryLabel)
+        Text(timeText.map { "\(subtitle) · \($0)" } ?? subtitle)
+            .font(.footnote.monospacedDigit())
+            .foregroundStyle(Theme.secondaryLabel)
     }
 
     private var accessibilityStateValue: Text {
@@ -972,6 +1097,25 @@ private struct SlotRowView: View {
             } else {
                 Text("Not taken yet")
             }
+        }
+    }
+}
+
+/// Exposes Skip Today / Undo Skip as a VoiceOver & automation custom action so
+/// callers never depend on long-press coordinates.
+private struct SkipAccessibilityAction: ViewModifier {
+    let state: MyMedsCard.SlotState
+    let onSkipToday: () -> Void
+    let onUndoSkip: () -> Void
+
+    func body(content: Content) -> some View {
+        switch state {
+        case .pending:
+            content.accessibilityAction(named: "Skip Today", onSkipToday)
+        case .skipped:
+            content.accessibilityAction(named: "Undo Skip", onUndoSkip)
+        case .taken:
+            content
         }
     }
 }

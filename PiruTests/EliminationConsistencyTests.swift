@@ -103,7 +103,7 @@ struct EliminationConsistencyTests {
         for substance in SubstanceStore.shared.all {
             guard let resolved = substance.halfLifeMinutes,
                   let pk = SubstanceStore.shared
-                  .pharmacologyParameters(forSubstanceName: substance.name).halfLifeMinutes
+                      .pharmacologyParameters(forSubstanceName: substance.name).halfLifeMinutes
             else { continue }
             check("halflife-pk", PharmacologyNameKey.fold(substance.name), resolved, pk)
         }

@@ -35,11 +35,12 @@ struct SubstanceFilterSheet: View {
     /// Substances grouped by category, each group filtered by the search query, in
     /// the catalog's category order; empty groups drop out.
     private var groups: [(category: SubstanceCategory, items: [UsageSubstanceRef])] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let typed = query.trimmingCharacters(in: .whitespaces)
+        let name = SubstanceNameQuery(typed)
         var byCategory: [Int: [UsageSubstanceRef]] = [:]
-        for sub in substances where q.isEmpty
-            || sub.displayName.lowercased().contains(q)
-            || sub.name.lowercased().contains(q) {
+        for sub in substances where typed.isEmpty
+            || name.matches(sub.displayName)
+            || name.matches(sub.name) {
             byCategory[sub.categoryIndex, default: []].append(sub)
         }
         return byCategory.keys.sorted().compactMap { index in
@@ -94,8 +95,9 @@ struct SubstanceFilterSheet: View {
     }
 
     private func row(_ substance: UsageSubstanceRef) -> some View {
-        Button {
-            if shown.contains(substance.name) {
+        let isSelected = shown.contains(substance.name)
+        return Button {
+            if isSelected {
                 shown.remove(substance.name)
             } else {
                 shown.insert(substance.name)
@@ -107,10 +109,12 @@ struct SubstanceFilterSheet: View {
                 Spacer()
                 Image(systemName: "checkmark")
                     .foregroundStyle(Theme.accent)
-                    .opacity(shown.contains(substance.name) ? 1 : 0)
+                    .opacity(isSelected ? 1 : 0)
                     .accessibilityHidden(true)
             }
         }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("filter.substance.\(substance.name.lowercased())")
     }
 
     /// A category section header with a one-tap select/deselect for the whole
@@ -130,6 +134,8 @@ struct SubstanceFilterSheet: View {
             }
             .font(.caption.weight(.semibold))
             .textCase(nil)
+            .accessibilityIdentifier(allOn ? "filter.none.\(category.rawValue)" : "filter.all.\(category.rawValue)")
+            .accessibilityHint(Text(category.displayName))
         }
     }
 

@@ -274,6 +274,25 @@ struct ByVolumeDosingTests {
         let caffeineDetail = try #require(QuickLogSearchResults.substanceDetail(caffeine))
         #expect(!caffeineDetail.contains("By glass or g"))
         #expect(caffeineDetail.contains("mg"))
+
+        // A branded recent card ("Ozempic") must pair with its generic name
+        // ("Semaglutide · Peptide") rather than repeating "Ozempic · Peptide".
+        let semaglutide = try #require(SubstanceLibrary.lookup("Semaglutide"))
+        let ozempicDetail = try #require(QuickLogSearchResults.substanceDetail(semaglutide, displayedTitle: "Ozempic"))
+        #expect(ozempicDetail.hasPrefix("Semaglutide · "))
+        #expect(!ozempicDetail.hasPrefix("Ozempic · "))
+    }
+
+    @Test
+    @MainActor
+    func `Searching coffee lists the coffee drinks of caffeine, its own name first`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hits = DrinkDose.matching("coffee")
+        #expect(hits.prefix(2).map(\.0.preset.kind) == [.filterCoffee, .espresso])
+        #expect(hits.allSatisfy { $0.1.name == "Caffeine" })
+        #expect(DrinkDose.matching("tea").map(\.0.preset.kind).contains(.greenTea))
+        #expect(DrinkDose.matching("beer").first?.1.name == "Alcohol")
+        #expect(DrinkDose.matching("co").isEmpty, "a two-letter query stays on substances")
     }
 
     // MARK: - Caffeine beverage presets (energy drink & cola)

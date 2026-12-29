@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import GRDB
 import SwiftData
 import Testing
 @testable import Piru
@@ -665,5 +666,94 @@ struct SyncInstallOverOwnFoundingTests {
         #expect(try members.record(for: other.journal) == other)
         #expect(members.joinedJournal == journal)
         #expect(try SyncStateStore(url: stateFile).load(journal: journal, device: restored.device).awaitingCatchUp)
+    }
+}
+
+/// A journal that was replaced (a restore, an undone merge) has each saved sync state reset before
+/// sync starts again, and the replacement stays pending until every reset ran: a state left as
+/// it was would merge the replaced journal into the one that replaced it.
+@Suite("Sync: a replaced journal's saved state")
+struct SyncReplacementResetTests {
+    private let directory = FileManager.default.temporaryDirectory.appending(path: "sync-replace-\(UUID().uuidString)")
+    private let device = SyncDeviceID()
+
+    private func stateFile(_ journal: UUID) -> URL {
+        directory.appending(path: journal.uuidString).appending(path: "state.sqlite")
+    }
+
+    /// A saved state of `journal` holding one record, as a device that has synced leaves it.
+    private func saveState(of journal: UUID) throws -> SyncReplica {
+        let owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        var replica = SyncReplica(journal: journal, device: device)
+        _ = replica.capture([SyncRecordKey(type: "dose", id: UUID()): ["amount": .double(1)]], membership: membership, now: 1)
+        try SyncStateStore(url: stateFile(journal)).commit(&replica)
+        return replica
+    }
+
+    @Test
+    func `Every saved state is reset, once or again, and a journal with none needs no identity`() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let synced = UUID(), linked = UUID(), neverSaved = UUID()
+        _ = try saveState(of: synced)
+        _ = try saveState(of: linked)
+
+        #expect(SyncCoordinator.resetStates(of: [synced, linked, neverSaved], in: directory) { device } == .done)
+
+        let reset = try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) }
+        for replica in reset {
+            #expect(replica.ledger.records.isEmpty)
+            #expect(replica.awaitingCatchUp)
+        }
+        #expect(!FileManager.default.fileExists(atPath: stateFile(neverSaved).path))
+        // A start that carries the same replacement out again changes nothing.
+        #expect(SyncCoordinator.resetStates(of: [synced, linked], in: directory) { device } == .done)
+        #expect(try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) } == reset)
+        // Nothing to reset: the Keychain is never asked, locked or not.
+        #expect(SyncCoordinator.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked } == .done)
+    }
+
+    @Test
+    func `An identity that cannot be read stops the reset and leaves the saved state as it was`() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journal = UUID()
+        let saved = try saveState(of: journal)
+
+        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked } == .waits)
+        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) } == .failed)
+
+        #expect(try SyncStateStore(url: stateFile(journal)).load(journal: journal, device: device) == saved)
+    }
+
+    @Test
+    func `A saved state that cannot be read as one stops the reset`() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journal = UUID()
+        _ = try saveState(of: journal)
+        try DatabaseQueue(path: stateFile(journal).path).write { db in
+            try db.execute(sql: "UPDATE sync_header SET header = ?", arguments: [Data("{".utf8)])
+        }
+
+        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { device } == .failed)
+    }
+
+    /// A linked journal's file that is no database must not stop the owner's sync for good: no
+    /// engine can start on such a file, so it holds nothing the replacement has to reset.
+    @Test
+    func `A file that is no database is left as it is and holds no reset back`() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let damaged = UUID(), synced = UUID()
+        try FileManager.default.createDirectory(at: stateFile(damaged).deletingLastPathComponent(), withIntermediateDirectories: true)
+        let bytes = Data(repeating: 0x5A, count: 4096)
+        try bytes.write(to: stateFile(damaged))
+        _ = try saveState(of: synced)
+
+        #expect(SyncCoordinator.resetStates(of: [damaged, synced], in: directory) { device } == .done)
+
+        #expect(try Data(contentsOf: stateFile(damaged)) == bytes)
+        let reset = try SyncStateStore(url: stateFile(synced)).load(journal: synced, device: device)
+        #expect(reset.ledger.records.isEmpty)
+        #expect(reset.awaitingCatchUp)
     }
 }

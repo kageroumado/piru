@@ -44,6 +44,7 @@ struct UnifiedTimelineView: View {
     /// rebuilds leave the reader where they scrolled.
     @State private var hasOpenedAtNow = false
     @State private var viewportHeight = TimelineViewportHeight()
+    @State private var compoundExpansion = TimelineCompoundExpansion()
     @GestureState private var pinchScale: CGFloat = 1
     @AppStorage("timelineZoom", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var zoom = 1.0
     @AppStorage("timelineCompression", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var compressGaps = true
@@ -79,11 +80,12 @@ struct UnifiedTimelineView: View {
             .onGeometryChange(for: CGFloat.self) { TimelineViewportHeight.visible(in: $0) } action: { viewportHeight.value = $0 }
             .skinBackdrop()
             .simultaneousGesture(magnification)
-            .safeAreaBar(edge: .top) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 if journal.filters.hasActiveFilters {
                     JournalActiveFilterBar(filters: journal.filters)
                 }
             }
+            .environment(\.timelineCompoundExpansion, compoundExpansion)
             .toolbar {
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(
@@ -92,11 +94,8 @@ struct UnifiedTimelineView: View {
                         onShowSubstances: { showingSubstances = true },
                     ) {
                         TimelineOptionsMenuContent(
-                            zoom: $zoom,
                             compressGaps: $compressGaps,
-                            pkCurves: $pkCurves,
-                            curveScale: $curveScale,
-                            showsAxis: $showsAxis,
+                            showsAxis: showsAxis,
                             bubbleStyle: $bubbleStyle,
                         )
                     }
@@ -181,7 +180,7 @@ struct UnifiedTimelineView: View {
     /// category is known.
     private var rebuildKey: String {
         let filters = journal.filters.hasActiveFilters ? "\(journal.filters.signature)|\(journal.builtLogRevision ?? -1)" : "-"
-        return "\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
+        return "\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(dynamicTypeSize)|\(clockTick)|\(filters)|\(UserProfileStore.shared.libraryMode.rawValue)"
     }
 
     private var hiddenCategories: Set<SubstanceCategory> {

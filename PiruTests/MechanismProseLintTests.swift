@@ -92,8 +92,10 @@ struct MechanismProseLintTests {
                 in: card.description, range: NSRange(location: 0, length: text.length),
             )
             if let first = matches.first {
-                offenders.append("\(substance.name): “\(text.substring(with: first.range))” — "
-                    + "belongs in a row, not the prose")
+                offenders.append(
+                    "\(substance.name): “\(text.substring(with: first.range))” — "
+                        + "belongs in a row, not the prose",
+                )
             }
         }
         let report = offenders.prefix(12).joined(separator: "\n")

@@ -46,6 +46,8 @@ enum AppLaunch {
         // covers the widget-creates-empty-store race. Another profile's store
         // just opens. See ProfileDirectory and StoreRecovery.
         // With Every Launch on, this launch opens the decoy journal.
+        let opening = Signposts.begin("openStore")
+        defer { opening.end() }
         DecoyJournal.shared.prepareLaunch()
         let container = ProfileDirectory.shared.openActiveStore()
 
@@ -185,6 +187,9 @@ enum AppLaunch {
     /// store's migrations and backfills, restore the active session, and roll
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
+        let passes = Signposts.begin("finishLaunching")
+        defer { passes.end() }
+        AppNavigator.shared.markScreen()
         await AppLockStore.shared.reconcile()
         await DecoyJournal.shared.reconcile()
         // Sealed, on a locked phone: there is no journal to run a pass over.
@@ -208,6 +213,7 @@ enum AppLaunch {
         // synchronously on the main actor.
         _ = SubstanceStore.shared.count
         await SubstanceStore.shared.ensureAllLoaded()
+        Signposts.event("catalogWarm")
         // Building the product-med map publishes its mirror, which the widgets
         // and the off-main adherence scans read.
         _ = CustomSubstanceStore.shared.productMeds
@@ -239,6 +245,7 @@ enum AppLaunch {
         _ = SearchHistoryStore.shared.recent
 
         await runStorePasses(container: container)
+        Signposts.event("storePassesDone")
         // Sync starts before the waits below: the reminder pass can wait on notification
         // permission until onboarding is done.
         await startSync(container: container)
@@ -518,12 +525,13 @@ enum AppLaunch {
     static func startSync(container: ModelContainer, directory: ProfileDirectory = .shared) async {
         guard SyncCoordinator.isConfigured else { return }
         let journal = syncedJournal(opened: container, directory: directory)
-        let eligible = !AppIdentity.isLegacy && directory.syncsOwnerJournal
+        let readable = !AppIdentity.isLegacy && directory.lens == .real
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
-            && journal.map { !$0.isLaunchFallback } ?? false
+        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.isLaunchFallback } ?? false
         // Ineligible, the container only records the request: sync stops.
         await SyncCoordinator.shared.start(
             container: journal ?? container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
+            keepsRecords: readable,
         )
     }
 

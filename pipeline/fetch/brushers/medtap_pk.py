@@ -79,7 +79,7 @@ def independent_half_lives() -> dict[str, float]:
     MedTAP's own rows are excluded: this sidecar is where they came from, so a
     value would otherwise corroborate itself.
     """
-    db = sqlite3.connect(DB)
+    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     try:
         rows = db.execute(
             """

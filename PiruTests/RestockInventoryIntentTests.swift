@@ -95,7 +95,7 @@ struct RestockInventoryIntentTests {
     }
 
     @Test
-    func `An amount of zero or less is refused`() async throws {
+    func `An amount of zero or less is refused`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         let item = track(first, initial: 100)
         #expect(throws: InventoryRestocker.Failure.self) {
@@ -122,7 +122,7 @@ struct RestockInventoryIntentTests {
     }
 
     @Test
-    func `Restock All with nothing tracked fails`() async throws {
+    func `Restock All with nothing tracked fails`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         #expect(throws: InventoryRestocker.Failure.self) {
             try InventoryRestocker.restockAll(marksFull: false, in: container.mainContext)
@@ -144,7 +144,7 @@ struct RestockInventoryIntentTests {
     }
 
     @Test
-    func `An item no longer tracked is reported, not invented`() async throws {
+    func `An item no longer tracked is reported, not invented`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         _ = track(first, initial: 10)
         #expect(throws: InventoryRestocker.Failure.self) {

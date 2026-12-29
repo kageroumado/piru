@@ -109,8 +109,9 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
 /// two-column grid to reduce vertical scroll.
 struct ToolsView: View {
     /// Tools rendered as half-width compact cards, in order (left-to-right,
-    /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
-    /// and Devices & Backup have their own full-width cards above the grid.
+    /// top-to-bottom), after the Library's card while it has no tab. Education
+    /// sub-tools, Inventory, My Meds, Interactions, and Devices & Backup have
+    /// their own full-width cards above the grid.
     private let compactTools: [Tool] = [
         .identify, .medicationAbroad,
         .calculator, .steadyState,
@@ -128,23 +129,35 @@ struct ToolsView: View {
         let tabs = TabLayoutStore.shared.layout.tabs
         ScrollView {
             VStack(spacing: 14) {
-                if !tabs.contains(.library) {
-                    LibraryToolCard()
-                }
                 MyMedsToolCard()
                     .rebuildsEachJournalDay()
+                    .accessibilityIdentifier("tools.myMeds")
                 InventorySummaryCard()
+                    .accessibilityIdentifier("tools.inventory")
                 InteractionsSummaryCard()
+                    .accessibilityIdentifier("tools.interactions")
                 SkinsToolCard()
                 #if !os(Android)
                     if !tabs.contains(.pinned(.diary)) {
                         DiaryToolCard()
+                            .accessibilityIdentifier("tools.diary")
                     }
                 #endif
                 DataBackupToolCard()
+                    .accessibilityIdentifier("tools.backup")
                 EducationCard()
+                    .accessibilityIdentifier("tools.education")
 
                 LazyVGrid(columns: gridColumns, spacing: Spacing.xl) {
+                    if !tabs.contains(.library) {
+                        CompactRouteCard(
+                            icon: TabID.library.systemImage,
+                            title: Text("Library"),
+                            subtitle: Text("Every substance, by class"),
+                            route: .library,
+                        )
+                        .accessibilityIdentifier("tools.library")
+                    }
                     ForEach(compactTools) { tool in
                         CompactRouteCard(
                             icon: tool.icon,
@@ -152,6 +165,7 @@ struct ToolsView: View {
                             subtitle: Text(tool.subtitle),
                             route: .tool(tool),
                         )
+                        .accessibilityIdentifier("tools.\(tool.rawValue)")
                     }
                 }
             }
@@ -183,6 +197,7 @@ private struct SkinsToolCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("tools.skins")
 
             ScrollView(.horizontal) {
                 LazyHStack(spacing: Spacing.lg) {
@@ -194,6 +209,7 @@ private struct SkinsToolCard: View {
                             SkinPreviewCard(skin: skin, width: Metrics.previewWidth)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("tools.skins.\(skin.rawValue)")
                     }
                 }
                 .padding(.horizontal, Spacing.xxl)

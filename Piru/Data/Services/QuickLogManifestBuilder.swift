@@ -72,9 +72,21 @@ enum QuickLogManifestBuilder {
         step: @MainActor (String, RouteOfAdministration, String, Double) -> Double = Self.fallbackStep,
     ) -> QuickLogManifest {
         let favoriteIdentities = Set(favorites.map(\.identityKey))
-        let recentIdentities = Set(recents.map(\.identityKey))
+        // A favorite's chips are taken before the cap, so a long list of
+        // recents never costs a favorite its tile.
+        let shown = recents.enumerated()
+            .sorted { lhs, rhs in
+                let lhsFavorite = favoriteIdentities.contains(lhs.element.identityKey)
+                let rhsFavorite = favoriteIdentities.contains(rhs.element.identityKey)
+                if lhsFavorite != rhsFavorite { return lhsFavorite }
+                return lhs.offset < rhs.offset
+            }
+            .prefix(itemLimit)
+            .sorted { $0.offset < $1.offset }
+            .map(\.element)
+        let recentIdentities = Set(shown.map(\.identityKey))
 
-        var items = recents.prefix(itemLimit).map { recent in
+        var items = shown.map { recent in
             item(
                 from: recent,
                 isFavorite: favoriteIdentities.contains(recent.identityKey),
@@ -138,7 +150,7 @@ enum QuickLogManifestBuilder {
             step: step,
             tint: tint(recent.substance),
             isFavorite: isFavorite,
-            isByVolume: recent.hasDrinkDetail || isByVolume(recent.substance),
+            isByVolume: recent.hasDrinkDetail || isByVolume(recent.substance, whenMeasuredByMass: true),
             volumeML: recent.volumeML,
             abv: recent.abv,
             drinkName: recent.drinkName,
@@ -186,8 +198,11 @@ enum QuickLogManifestBuilder {
     }
 
     /// Whether a substance logs by drink presets on the watch (alcohol, coffee/tea).
-    private static func isByVolume(_ substance: String) -> Bool {
-        ByVolumeCatalog.capability(forAnyOf: [substance])?.hasDrinkPresets == true
+    /// A chip measured by mass keeps the drink flow only where that mass is
+    /// still a drink: a caffeine tablet logs as its amount.
+    private static func isByVolume(_ substance: String, whenMeasuredByMass: Bool = false) -> Bool {
+        guard let capability = ByVolumeCatalog.capability(forAnyOf: [substance]), capability.hasDrinkPresets else { return false }
+        return !(whenMeasuredByMass && capability.massDoseIsNoDrink)
     }
 
     private static func recentsDescriptor() -> FetchDescriptor<QuickLogDose> {

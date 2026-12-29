@@ -83,11 +83,13 @@ struct SessionSafetySection: View {
                             .lineLimit(1)
                         if index == 0 {
                             Spacer(minLength: 8)
-                            Image(systemName: group.severity == .dangerous
-                                ? group.mechanism.filledIconName : group.mechanism.iconName)
-                                .font(.chartLabel)
-                                .foregroundStyle(group.severity.labelColor)
-                                .accessibilityHidden(true)
+                            Image(
+                                systemName: group.severity == .dangerous
+                                    ? group.mechanism.filledIconName : group.mechanism.iconName,
+                            )
+                            .font(.chartLabel)
+                            .foregroundStyle(group.severity.labelColor)
+                            .accessibilityHidden(true)
                             Text(group.severity.label)
                                 .capsuleChip(text: group.severity.labelColor, fill: group.severity.color)
                         }

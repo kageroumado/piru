@@ -166,4 +166,16 @@ struct DailyDoseItemTests {
         #expect(!plainDaily.supportsShiftingInterval)
         #expect(!plainDaily.usesShiftingInterval)
     }
+
+    @Test
+    func `Canonical med units resolve µg, IU, and g for dose-ladderless catalog substances`() {
+        #expect(MedDefaultUnit.canonicalUnit(forName: "Levothyroxine") == "µg")
+        #expect(MedDefaultUnit.canonicalUnit(forName: "Vitamin D3") == "IU")
+        #expect(MedDefaultUnit.canonicalUnit(forName: "Vitamin D2") == "IU")
+        #expect(MedDefaultUnit.canonicalUnit(forName: "Creatine Monohydrate") == "g")
+        #expect(MedDefaultUnit.canonicalUnit(forName: "BPC-157") == "µg")
+        #expect(MedDefaultUnit.canonicalUnit(forName: "Sertraline") == nil)
+        #expect(MedDefaultUnit.normalized("mcg") == "µg")
+        #expect(MedDefaultUnit.normalized("mg") == "mg")
+    }
 }

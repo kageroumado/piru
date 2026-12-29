@@ -237,6 +237,8 @@ private struct DiaryPageCard: View {
                 .focused($isWriting)
                 .padding(Spacing.xl)
                 .background(Color.platformTertiarySystemFill, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.input))
+                .accessibilityLabel("Diary note")
+                .accessibilityIdentifier("diary.note")
         }
         .padding(Spacing.xxl)
         .themeCard()
@@ -288,6 +290,9 @@ private struct DiaryQuestionRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(Text("\(question.title) \(value)"))
+                    .accessibilityValue(value == answer ? Text("Selected") : Text(""))
+                    .accessibilityIdentifier("diary.rating.\(question.rawValue).\(value)")
                     .accessibilityAddTraits(value == answer ? .isSelected : [])
                 }
             }
@@ -341,10 +346,15 @@ private struct DiaryRoutineRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Toggle(isOn: Binding { isReviewed } set: { review($0) }) {
-                    Text("Record is accurate")
-                        .font(.subheadline)
-                }
+                ReliableToggle(
+                    "Record is accurate",
+                    isOn: Binding { isReviewed } set: { review($0) },
+                    accessibilityID: "diary.routineAccurate",
+                )
+                .font(.subheadline)
+                .tint(Theme.accent)
+                .frame(minHeight: IconSize.touchTarget)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -396,15 +406,79 @@ private struct DiaryNextPiece: View {
 
 /// The other things to do with Piru.
 private struct DiaryDoors: View {
-    private let columns = [GridItem(.flexible(), spacing: Spacing.xl), GridItem(.flexible(), spacing: Spacing.xl)]
+    var body: some View {
+        Grid(horizontalSpacing: Spacing.xl, verticalSpacing: Spacing.xl) {
+            GridRow {
+                DiaryDoorCard(
+                    id: "whatChanged",
+                    icon: "chart.dots.scatter",
+                    title: Text("What Changed?"),
+                    subtitle: Text("Compare your weeks"),
+                    route: .diaryReview,
+                )
+                DiaryDoorCard(
+                    id: "nextAppointment",
+                    icon: "stethoscope",
+                    title: Text("Next Appointment"),
+                    subtitle: Text("Questions, and one page to bring"),
+                    route: .appointment,
+                )
+            }
+            GridRow {
+                DiaryDoorCard(
+                    id: "focus",
+                    icon: "book",
+                    title: Text("Focus with Piru"),
+                    subtitle: Text("Simple focus timer"),
+                    route: .focus,
+                )
+                DiaryDoorCard(
+                    id: "wardrobe",
+                    icon: "hanger",
+                    title: Text("Wardrobe"),
+                    subtitle: Text("Dress Piru"),
+                    route: .wardrobe,
+                )
+            }
+        }
+    }
+}
+
+/// Equal-height door card matching ``CompactRouteCard`` while stretching to
+/// fill its row height across both columns of ``DiaryDoors``.
+private struct DiaryDoorCard: View {
+    let id: String
+    let icon: String
+    let title: Text
+    let subtitle: Text
+    let route: PushRoute
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: Spacing.xl) {
-            CompactRouteCard(icon: "chart.dots.scatter", title: Text("What Changed?"), subtitle: Text("Compare your weeks"), route: .diaryReview)
-            CompactRouteCard(icon: "stethoscope", title: Text("Next Appointment"), subtitle: Text("Questions, and one page to bring"), route: .appointment)
-            CompactRouteCard(icon: "book", title: Text("Focus with Piru"), subtitle: Text("Simple focus timer"), route: .focus)
-            CompactRouteCard(icon: "hanger", title: Text("Wardrobe"), subtitle: Text("Dress Piru"), route: .wardrobe)
+        RouteLink(route) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Image(systemName: icon)
+                    .font(.piru(.title3))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                title
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                subtitle
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .themeCard()
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("diary.door.\(id)")
     }
 }
 

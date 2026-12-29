@@ -78,7 +78,13 @@ extension SyncCoordinator {
             if !keepsCopy { mergeCopy = nil }
         }
         guard Self.joinsByAccount, Self.isEnabled else { return true }
-        applyPendingReplacement(stateDirectory: stateDirectory)
+        guard applyPendingReplacement(stateDirectory: stateDirectory) else {
+            // The replacement waits for its reset, and the question and its answer wait with it.
+            accountMerge = asked
+            approvedAccountMerge = approved
+            keepsCopy = true
+            return false
+        }
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let journal = members.joinedJournal ?? Self.relayJournal().journal
         // A record that is there, readable or not, is this device's journal.
@@ -225,6 +231,37 @@ extension SyncCoordinator {
             return
         }
         UserDefaults.standard.set(true, forKey: Self.sameAccountAnnouncedKey)
+    }
+
+    /// Removes this device's own earlier ids that are still active in its journal: a reinstall
+    /// or a reset left one there, listed in Your Devices and never acknowledging a batch. Waits
+    /// for the first catch-up, so the removal names the shares and stops of the old id that
+    /// this device's links record keeps, and keeps automatic joining as it was
+    /// (``SyncSameAccount/removeFormer(_:journal:in:by:now:storage:)``).
+    func removeFormerIDs(_ running: Running) {
+        guard !running.engine.replica.awaitingCatchUp else { return }
+        let former = SyncIdentity.formerDevices().filter { $0 != running.identity.device }
+        guard !former.isEmpty else { return }
+        do {
+            let removed = try SyncSameAccount.removeFormer(
+                former, journal: running.engine.replica.journal, in: running.members, by: running.identity,
+                now: HybridClock.millis(Date()),
+                storage: Self.joinsByAccount ? SyncSameAccount.storage : NoSecretStorage(),
+            )
+            if !removed.isEmpty {
+                log.notice("Removed \(removed.count, privacy: .public) earlier ids of this device from its journal")
+            }
+        } catch {
+            log.error("Earlier ids not removed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Whether the account's devices join another journal than `journal`, on a build that joins
+    /// through the account: another device of the account kept its journal separate
+    /// (``answerAccountMerge(merging:)``) or started one of its own, and its journal is the one
+    /// new devices join. Your Devices says so on the devices still in `journal`.
+    func accountJoinsAnotherJournal(than journal: UUID) -> Bool {
+        Self.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.joinsAnotherJournal(than: journal)
     }
 
     /// How many devices the account's journal has besides this one: what the off state of

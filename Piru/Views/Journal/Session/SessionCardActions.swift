@@ -197,15 +197,15 @@ private struct MoveDosesSheet: View {
             MoveToSessionView(dose: dose)
                 .presentationDetents([.medium, .large])
         }
-        .task(id: DoseLogService.shared.revision) {
-            guard !session.isDeleted else { return }
+        .task(id: DoseLogService.shared.shownRevision) {
+            guard !session.isGone else { return }
             titles = Dictionary(
                 session.orderedDoses.map { ($0.id, DoseTitle.resolve(for: $0)) },
                 uniquingKeysWith: { first, _ in first },
             )
         }
-        .onChange(of: DoseLogService.shared.revision) {
-            if session.isDeleted || (session.doses ?? []).isEmpty {
+        .onChange(of: DoseLogService.shared.shownRevision) {
+            if session.isGone || (session.doses ?? []).isEmpty {
                 dismiss()
             }
         }

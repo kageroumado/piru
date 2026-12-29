@@ -66,6 +66,37 @@ struct DiaryTests {
     }
 
     @Test
+    func `Routine accuracy toggle updates an existing page cleanly`() throws {
+        let context = try makeContext(), key = Diary.dayKey()
+        DiaryPages.write(key, in: context) { $0.mood = 4 }
+        DiaryPages.write(key, in: context) { $0.routineReviewed = true }
+        #expect(DiaryPages.page(for: key, in: context)?.routineReviewed == true)
+        DiaryPages.write(key, in: context) { $0.routineReviewed = false }
+        #expect(DiaryPages.page(for: key, in: context)?.routineReviewed == false)
+        #expect(DiaryPages.page(for: key, in: context)?.mood == 4)
+    }
+
+    @Test
+    func `Routine accuracy toggle creates a page when none exists and round-trips cleanly`() throws {
+        let context = try makeContext(), key = Diary.dayKey()
+        #expect(DiaryPages.page(for: key, in: context) == nil)
+
+        let created = DiaryPages.write(key, in: context) { $0.routineReviewed = true }
+        #expect(created?.routineReviewed == true)
+        #expect(created?.isWritten == true)
+        #expect(try context.fetchCount(FetchDescriptor<DiaryPage>()) == 1)
+
+        DiaryPages.write(key, in: context) { $0.routineReviewed = false }
+        let cleared = DiaryPages.page(for: key, in: context)
+        #expect(cleared?.routineReviewed == false)
+        #expect(cleared?.isWritten == false)
+
+        DiaryPages.write(key, in: context) { $0.routineReviewed = true }
+        #expect(DiaryPages.page(for: key, in: context)?.routineReviewed == true)
+        #expect(try context.fetchCount(FetchDescriptor<DiaryPage>()) == 1)
+    }
+
+    @Test
     func `An empty page is not a page`() throws {
         let context = try makeContext()
         #expect(DiaryPages.write(Diary.dayKey(), in: context) { $0.note = "  " } == nil)

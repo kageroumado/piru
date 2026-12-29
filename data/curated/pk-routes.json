@@ -73,6 +73,22 @@
       "species": "human",
       "notes": "Rapidly absorbed (absorption t½ ~30 min); Cmax ~20 ng/mL at ~2 h after a 15 mg dose; mean t½ 39 h for quazepam and 2-oxoquazepam and 73 h for N-desalkyl-2-oxoquazepam; protein binding >95%.",
       "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799"
+    },
+    {
+      "substance": "Semaglutide",
+      "route": "oral",
+      "tmax_min": 60.0,
+      "species": "human",
+      "notes": "Observed median Tmax on day 10 of once-daily oral semaglutide 10 mg under the recommended dosing conditions (30 min post-dose fasting, 120 mL water) was 1.00 h, against 1.75 h after a longer fast; water volume did not change it. Terminal half-life was unaffected by dosing conditions (geometric means 150–159 h). An oral tablet peaks in about an hour where the subcutaneous injection peaks in 1–3 days, so the two routes need separate rows.",
+      "reference": "pmid:34080123"
+    },
+    {
+      "substance": "Semaglutide",
+      "route": "oral",
+      "bioavailability_pct": 0.8,
+      "species": "human",
+      "notes": "Population-PK absolute bioavailability under the recommended dosing conditions (30 min post-dose fasting, ≤120 mL water) was 0.795% (95% CI 0.736–0.864), reaching a plateau near 1.4% at a 120 min fast and falling with 240 mL of water. Absorption is first-order with ka 2.09/h and stops at the next meal; within-subject variability in bioavailability was 137%, which once-daily dosing and the ~1 week half-life reduce to 33% at steady state. The subcutaneous route reaches 89%.",
+      "reference": "pmid:33969456"
     }
   ]
 }

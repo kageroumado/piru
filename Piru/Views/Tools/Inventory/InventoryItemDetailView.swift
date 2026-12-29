@@ -29,7 +29,7 @@ struct InventoryItemDetailView: View {
     /// refresh of other profiles' doses against it rewrites), its owner and the profiles.
     private var historyToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(item.manualEvents)
         hasher.combine(item.currentQuantity)
         hasher.combine(owner)

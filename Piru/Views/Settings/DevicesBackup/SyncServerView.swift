@@ -259,6 +259,7 @@ private struct SyncServerAddressSection: View {
                 Text("Address")
             }
             .accessibilityLabel(Text("Address"))
+            .accessibilityIdentifier("syncServer.address")
             .neverAutocapitalize()
             .autocorrectionDisabled()
             #if os(iOS)

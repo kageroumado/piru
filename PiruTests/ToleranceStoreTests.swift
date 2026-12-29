@@ -111,7 +111,7 @@ struct ToleranceStoreTests {
     // MARK: - Class-default Vd fallback
 
     @Test
-    func `Classes with a representative carry a positive class-default Vd`() {
+    func `Classes with a representative carry a positive class-default Vd`() throws {
         let classesWithRepresentative: Set<ReceptorClasses.ReceptorClass> = [
             .psychedelic5HT2A, .muOpioid, .catecholamineStimulant,
             .serotonergicReleaser, .gaba, .alpha2Delta,
@@ -120,7 +120,7 @@ struct ToleranceStoreTests {
         for receptorClass in ReceptorClasses.ReceptorClass.allCases {
             let vd = ReceptorClasses.parameters(for: receptorClass).classDefaultVdLPerKg
             if classesWithRepresentative.contains(receptorClass) {
-                #expect(vd != nil && vd! > 0, "\(receptorClass) should have a sourced Vd")
+                #expect(try vd != nil && #require(vd) > 0, "\(receptorClass) should have a sourced Vd")
             } else {
                 #expect(vd == nil, "\(receptorClass) has no representative — Vd should be nil")
             }

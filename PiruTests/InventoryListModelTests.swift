@@ -80,6 +80,24 @@ struct InventoryListModelTests {
     }
 
     @Test
+    func `Status sort breaks a tie of status and activity by title, whatever order the store returns`() throws {
+        let ctx = try makeContext()
+        makeItem(ctx, "Melatonin", quantity: 500)
+        makeItem(ctx, "Caffeine", quantity: 500)
+        makeItem(ctx, "L-Theanine", quantity: 500)
+        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
+
+        let model = try makeModel()
+        model.sort = .status
+        model.isGrouped = false
+
+        let forward = (model.sections(for: items).first?.items ?? []).map(\.displayTitle)
+        let backward = (model.sections(for: items.reversed()).first?.items ?? []).map(\.displayTitle)
+        #expect(forward == backward)
+        #expect(forward == forward.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
+    }
+
+    @Test
     func `Name sort is alphabetical by display title`() throws {
         let ctx = try makeContext()
         makeItem(ctx, "Melatonin", quantity: 10)

@@ -103,6 +103,40 @@ nonisolated enum EffectToleranceEngine {
         let sleepDelayHours: Double
         let sleepCensored: Bool
         let depressantSafetyFlag: Bool
+        /// `true` when modeled pharmacology deviated meaningfully from sober
+        /// baseline on this day (any mood/focus excursion from personal baseline,
+        /// physical body load, sleep delay, or depressant safety load).
+        let hasActiveEffect: Bool
+
+        init(
+            day: Int,
+            sDAT: Double,
+            sNET: Double,
+            moodMax: Double,
+            moodMin: Double,
+            focusMax: Double,
+            focusMin: Double,
+            bodyMax: Double,
+            hrMax: Double,
+            sleepDelayHours: Double,
+            sleepCensored: Bool,
+            depressantSafetyFlag: Bool,
+            hasActiveEffect: Bool = true,
+        ) {
+            self.day = day
+            self.sDAT = sDAT
+            self.sNET = sNET
+            self.moodMax = moodMax
+            self.moodMin = moodMin
+            self.focusMax = focusMax
+            self.focusMin = focusMin
+            self.bodyMax = bodyMax
+            self.hrMax = hrMax
+            self.sleepDelayHours = sleepDelayHours
+            self.sleepCensored = sleepCensored
+            self.depressantSafetyFlag = depressantSafetyFlag
+            self.hasActiveEffect = hasActiveEffect
+        }
 
         var id: Int { day }
     }
@@ -471,6 +505,8 @@ nonisolated enum EffectToleranceEngine {
 
         // 4. Per-day summaries + nightly Sleep Horizon anchored to each day's wake time
         let firstWakeOffset = (wakeClockHour - windowStartClockHour + 24.0).truncatingRemainder(dividingBy: 24.0)
+        let moodBase = individual.etaMoodBase
+        let focusBase = individual.etaFocusBase
         var days: [MultiDaySummary] = []
         days.reserveCapacity(windowDays)
         for d in 0 ..< windowDays {
@@ -479,6 +515,8 @@ nonisolated enum EffectToleranceEngine {
             var mMax = -Double.infinity, mMin = Double.infinity
             var fMax = -Double.infinity, fMin = Double.infinity
             var bMax = -Double.infinity, hrMax = -Double.infinity
+            var maxAbsMoodDelta = 0.0
+            var maxAbsFocusDelta = 0.0
             var hasDaySample = false
 
             let wakeT = t0 + firstWakeOffset
@@ -488,12 +526,16 @@ nonisolated enum EffectToleranceEngine {
                 let tt = fullTimeline.t[i]
                 if tt >= t0, tt < t1 {
                     hasDaySample = true
-                    mMax = max(mMax, fullTimeline.eu[i])
-                    mMin = min(mMin, fullTimeline.eu[i])
-                    fMax = max(fMax, fullTimeline.drive[i])
-                    fMin = min(fMin, fullTimeline.drive[i])
+                    let m = fullTimeline.eu[i]
+                    let f = fullTimeline.drive[i]
+                    mMax = max(mMax, m)
+                    mMin = min(mMin, m)
+                    fMax = max(fMax, f)
+                    fMin = min(fMin, f)
                     bMax = max(bMax, fullTimeline.body[i])
                     hrMax = max(hrMax, fullTimeline.deltaHR[i])
+                    maxAbsMoodDelta = max(maxAbsMoodDelta, abs(m - moodBase))
+                    maxAbsFocusDelta = max(maxAbsFocusDelta, abs(f - focusBase))
                 }
                 if tt >= wakeT, tt <= sleepEndT {
                     sub.t.append(tt - wakeT)
@@ -519,6 +561,16 @@ nonisolated enum EffectToleranceEngine {
                 )
                 : nil
 
+            let sleepDelay = sh?.delayHours ?? 0
+            let depressantFlag = sh?.depressantSafetyFlag ?? false
+            let hasActiveEffect = hasDaySample && (
+                maxAbsMoodDelta >= 0.03
+                    || maxAbsFocusDelta >= 0.06
+                    || bMax >= 1.0
+                    || sleepDelay >= 0.25
+                    || depressantFlag
+            )
+
             days.append(MultiDaySummary(
                 day: d + 1,
                 sDAT: (tolDay.sDAT * 100).rounded() / 100,
@@ -529,9 +581,10 @@ nonisolated enum EffectToleranceEngine {
                 focusMin: hasDaySample ? (fMin * 100).rounded() / 100 : 0,
                 bodyMax: hasDaySample ? bMax.rounded() : 0,
                 hrMax: hasDaySample ? (hrMax * 10).rounded() / 10 : 0,
-                sleepDelayHours: sh?.delayHours ?? 0,
+                sleepDelayHours: sleepDelay,
                 sleepCensored: sh?.censored ?? false,
-                depressantSafetyFlag: sh?.depressantSafetyFlag ?? false,
+                depressantSafetyFlag: depressantFlag,
+                hasActiveEffect: hasActiveEffect,
             ))
         }
 

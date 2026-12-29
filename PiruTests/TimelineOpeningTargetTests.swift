@@ -127,4 +127,88 @@ struct TimelineOpeningTargetTests {
         let days = [slice(day: 2, nowY: 200, height: 1_200, envelopes: [envelope])]
         #expect(TimelineOpeningTarget.split(days, viewportHeight: 500) == nil)
     }
+
+    @Test
+    func `Tall envelope fallback snaps the cut to the gap between individual bubbles rather than slicing one in half`() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let items = (0 ..< 12).map { i in
+            TimelineDayLayout.CardItem(
+                entry: DoseEntry(substance: "MDMA", amount: 120, unit: "mg", route: .oral, timestamp: t0.addingTimeInterval(Double(-i) * 600)),
+                displayName: "MDMA",
+                color: .pink,
+                remainingFraction: 0.9,
+                state: nil,
+            )
+        }
+        var group = TimelineDayLayout.CardGroup(
+            id: items[0].id,
+            items: items,
+            representativeTime: t0,
+            timeY: 1_200,
+            sessionID: UUID(),
+            cardHeight: 58,
+            topY: 1_000,
+            inSession: true,
+        )
+        group.labelY = 1_200
+        let envelope = TimelineDayLayout.SessionEnvelope(id: UUID(), yStart: 994, yEnd: 1_760, hiddenDoseCount: 0)
+        let day = TimelineDayLayout(
+            date: t0,
+            isToday: true,
+            style: .init(showsAxis: true, bubbleStyle: .full, pkMode: true),
+            showsLiveEdge: true,
+            breakAbove: 0,
+            fadesAxisBelow: false,
+            cardGroups: [group],
+            envelopes: [envelope],
+            series: [],
+            doseDots: [],
+            connectors: [],
+            noteMarks: [],
+            milestones: [],
+            wordState: nil,
+            heartRate: [],
+            hourTicks: [],
+            nowY: 1_640,
+            mapHeight: 2_200,
+            totalHeight: 2_200,
+        )
+        // Ideal cut = 1640 - 0.3 * 418 = 1515, which lies inside item index 8 (top 1496, bottom 1554).
+        let split = try #require(TimelineOpeningTarget.split([day], viewportHeight: 418))
+        let item8Top: CGFloat = 1_000 + 8 * (58 + TimelineDayLayout.cardSpacing)
+        let item8Bottom = item8Top + 58
+        #expect(!(split.y > item8Top && split.y < item8Bottom), "Split \(split.y) must not cut inside bubble [\(item8Top), \(item8Bottom)]")
+    }
+
+    @Test
+    func `DoseElapsedLabel applies to future doses and formats countdown`() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let future = now.addingTimeInterval(3 * 3_600)
+        #expect(DoseElapsedLabel.applies(to: future, now: now))
+        #expect(DoseElapsedLabel.label(elapsed: now.timeIntervalSince(future)) == "in 3h")
+    }
+
+    @Test
+    func `Split bands partition accessibility ownership across every y with zero duplicates`() {
+        let totalHeight: CGFloat = 2_000
+        let splitY: CGFloat = 850
+        for y in stride(from: CGFloat(0), through: totalHeight, by: 25) {
+            let ownedByUpper = TimelineStripDayContent.bandOwnsElement(
+                anchorY: y, bandStart: 0, bandEnd: splitY, totalHeight: totalHeight, isSplit: true,
+            )
+            let ownedByLower = TimelineStripDayContent.bandOwnsElement(
+                anchorY: y, bandStart: splitY, bandEnd: totalHeight, totalHeight: totalHeight, isSplit: true,
+            )
+            #expect(ownedByUpper != ownedByLower, "y=\(y) must be owned by exactly one half of the split")
+        }
+    }
+
+    @Test
+    func `Timeline session accessibility identifier formats day key cleanly`() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 26)))
+        #expect(TimelineStripDayContent.sessionAccessibilityIdentifier(dayDate: date, index: 0, calendar: calendar) == "timeline.session.2026-12-26")
+        #expect(TimelineStripDayContent.sessionAccessibilityIdentifier(dayDate: date, index: 1, calendar: calendar) == "timeline.session.2026-12-26.2")
+    }
 }

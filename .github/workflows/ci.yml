@@ -9,229 +9,36 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# IMPORTANT: CI runs ONLY offline checks against data already committed to the
-# repo. It never runs the data-fetch / scrape passes (the Swift collector,
-# pipeline/fetch/*, or `pipeline/build.sh full`), so it never hits the upstream
-# APIs (PsychonautWiki, etc.). Re-fetching is a manual, intentional act.
+# CI checks code: Swift, Kotlin and Python, their formatting, and their tests. It
+# never checks the substance data or its citations (pipeline/check_data.py does,
+# before every publish) and never fetches from upstream sources.
 
 permissions:
   contents: read
 
 jobs:
   python:
-    name: Python (lint + data + tests)
+    name: Python (lint + tests)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      # The substance DB is not tracked in git (see .gitignore). Fetch it before
-      # anything reads it: without this, test_sqlite.py's end-to-end suite skips
-      # itself on a missing file and the run goes green having checked nothing.
-      - name: Fetch the bundled substance DB
-        run: pipeline/fetch-db.sh
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
-      - run: pip install ruff==0.15.15
-      # RDKit is a HARD dependency of the data checks, not an optional extra.
-      # `structural_dupes.py --gate` imports it unguarded, and the SMILES
-      # invariants in test_sqlite.py skip themselves when it is missing — so
-      # without this the same-molecule gate crashes and the "every shipped SMILES
-      # parses / agrees with its InChIKey" checks quietly pass by not running.
-      # The gate step was added in d0407894 and had never executed on CI.
-      - run: pip install rdkit==2026.3.4
-      - name: Install OpenBabel (for the InChIKey↔SMILES integrity check)
-        run: sudo apt-get update && sudo apt-get install -y openbabel
+          python-version: "3.15"
+      # RDKit is imported by the SMILES checks in test_sqlite.py, test_molecule_shapes.py
+      # and test_adjudicate.py.
+      - run: pip install ruff==0.17.8 rdkit==2026.9.3
       - name: Ruff format check
         run: ruff format --check .
       - name: Ruff lint
         run: ruff check .
-      - name: Validate curated substances
-        run: python3 pipeline/build/validate_curated.py
-      - name: Pipeline tests (parsers, validators, built-DB invariants)
-        run: python3 pipeline/build/tests/test_sqlite.py
-      - name: Wiki timelines preserve source semantics and partial records
-        run: python3 pipeline/build/tests/test_drug_community_timelines.py
-      - name: Wiki dose references preserve source evidence without calculator promotion
-        run: python3 pipeline/build/tests/test_drug_community_dose_references.py
-      - name: Curated mechanisms (records parse, actions decode, references are identifiers)
-        run: python3 pipeline/build/tests/test_curated_mechanisms.py
-      - name: Identifier integrity + regression (InChIKey↔SMILES vs PubChem-verified)
-        run: python3 pipeline/build/tests/test_identifier_integrity.py
-      - name: Curated overlay integrity (dead files, cross-category clones, InChIKey dups)
-        run: python3 pipeline/build/tests/test_overlay_integrity.py
-      # Shulgin's book codes are street names of other drugs (M, T, DESOXY), and
-      # a racemate's label is not its isomer's. Matched by name, mescaline's
-      # PiHKAL ladder shipped on Morphine and Lunesta's half-life on Zopiclone.
-      - name: Identity (Erowid chapters, short codes, isomer labels, salts, script, sources)
-        run: python3 pipeline/build/tests/test_identity.py
-      # Schema v7 invariants, Swift-parity checks (localized names, flagship brand
-      # rank, regional brand hygiene, combinations, barcodes, RDKit MW consistency)
-      # and an executable 35-pair FDA/CPIC clinical gold-standard DDI harness.
-      - name: Schema v7 invariants, Swift parity, and mechanistic DDI clinical gold standards
-        run: python3 pipeline/build/tests/test_open_pharma_v7.py
-      # Two rows with one structure. Every merge pass in the builder keys on
-      # text, so a duplicate whose names don't overlap and whose identifiers
-      # don't line up survives all of them — which is how a Schedule I cathinone
-      # ended up split across two rows with half its dose ladder on each. A
-      # collision is EITHER a duplicate OR a wrong SMILES, so the check reports
-      # and data/curated/structural-duplicates.json records the decision.
-      - name: No unadjudicated same-molecule rows
-        run: python3 pipeline/audit/structural_dupes.py --gate
-      # The catalog's removals are adjudicated, not incidental: diagnostic
-      # analytes, cosmetic-cream peptides, lab reagents, and rows whose only
-      # content was a banner saying they had no content. An upstream refresh
-      # reintroduces them silently, so the list is a gate, not a one-off edit.
-      - name: Removed substances stay removed (and stay reviewable)
-        run: python3 pipeline/build/tests/test_removed_substances.py
-      - name: Link-validator tests (verdict + cache staleness)
-        run: python3 pipeline/audit/tests/test_validate_links.py
-      - name: No dead or malformed shipped citation links (cached offline gate)
-        run: python3 pipeline/audit/validate_links.py --gate
-      - name: Source page links resolve to real substance pages (not homepages)
-        run: python3 pipeline/audit/source_link_check.py --gate
-      # Unit canonicalisation and match strength decide whether the value check
-      # is deterministic or merely plausible, so they are pinned rather than
-      # trusted: a row holding ki_nm = 66.4 has to match "0.0664 µM" and "pKi
-      # 7.18", and must NOT be "confirmed" by a coincidental "50%".
-      - name: Citation-sourcing tests (units, match strength, MeSH domain)
-        run: python3 pipeline/audit/tests/test_citation_sourcing.py
-      # Ratcheted full-text & FDA DailyMed SPL primary-source numeric verification:
-      # any NEW numeric claim absent from its cited full text or FDA SPL fails CI.
-      - name: Numeric claims appear in cited full text or FDA DailyMed SPL (ratcheted)
-        run: python3 pipeline/audit/citation_sourcing.py --check --offline --gate
-      # Every DailyMed-cited mechanistic DDI row points to a cached FDA SPL that
-      # actually belongs to the cited drug (zero uncached or wrong-drug labels).
-      - name: Mechanistic DDI DailyMed SPL labels match their cited drugs
-        run: python3 pipeline/audit/verify_ddi_labels.py --gate
-      # The DrugBank cross-check itself needs the private piru-data checkout,
-      # but its half-life parser decides which statements are comparable at
-      # all — that accept/reject line is pinned here, data-free.
-      - name: DrugBank cross-check parser tests (half-life statements, identity)
-        run: python3 pipeline/audit/tests/test_compare_to_drugbank.py
-      # Aliases are alternative names for ONE substance. Scoring each as its own
-      # claim term would divide every score by the length of the alias list and
-      # quietly demote correct citations on well-branded drugs.
-      - name: Citation topicality scoring (aliases help, never dilute)
-        run: python3 pipeline/audit/tests/test_verify_citations.py
-      # The DrugBank cross-check suppresses settled questions so they stop
-      # resurfacing as new work. A stale suppression hides real work instead,
-      # so each one must still name a substance that exists and, for a gap,
-      # one that still has no half-life.
-      - name: DrugBank adjudications stay true (no stale suppressions)
-        run: python3 pipeline/build/tests/test_drugbank_adjudications.py
-      - name: Dedupe tests (exact rows, prose echoes, value duplicates)
-        run: python3 pipeline/build/tests/test_dedupe.py
-      - name: No duplicated values in the shipped DB
-        run: python3 pipeline/audit/dedup_check.py --gate
-      - name: No fabricated or unverified citations
-        run: python3 pipeline/audit/verify_citations.py --offline --gate
-      # verify_citations proves an identifier RESOLVES. This asks whether the
-      # paper is about the right molecule — the failure that let 28 benzofuran
-      # binding rows cite a two-page editorial and LSD's 5-HT2A rows cite a
-      # cancer-genetics paper, both of which resolved perfectly. Adjudicated
-      # false positives live in data/curated/citation-topicality-allowlist.json.
-      #
-      # --gate-absent also fails a HARD ABSENCE: the paper names no compound at
-      # all, the absence was confirmed against a full abstract, and the citing
-      # row is a per-compound number. WRONG_SUBSTANCE is structurally blind to
-      # that shape, which is how a nursing-ethics bibliography shipped as
-      # cannabis's CB1 Kᵢ. The 178 known-real defects outstanding on 2026-08-04
-      # sit in citation-topicality-backlog.json — a SEPARATE file from the
-      # allowlist because they mean opposite things, and nothing may be added
-      # to it. That is what makes this a ratchet rather than a rubber stamp.
-      #
-      # --gate-no-subject fails a per-compound number whose paper names no
-      # substance and not the row's target, abstract or not: "ASA Award" as
-      # ketamine's oral PK, "Cover Picture" as a binding source. Its own
-      # backlog, citation-topicality-no-subject-backlog.json, only shrinks.
-      - name: No citations attached to the wrong substance
-        run: python3 pipeline/audit/citation_topicality.py --offline --gate --gate-absent --gate-zero-overlap --gate-no-subject --no-write-cache
-      - name: Citation topicality tests (cache persistence, matcher gates)
-        run: python3 pipeline/audit/tests/test_citation_topicality.py
-      - name: DailyMed label identity is matched as whole words
-        run: python3 pipeline/audit/tests/test_resolve_fda_label_links.py
-      # The Haiku sourcing pass is trustworthy only through its gates: a quote
-      # verbatim in its passage, the row's key term in the quote, the row's
-      # number (or a range holding it). Pinned without network, model or DB.
-      - name: Haiku-assisted sourcing gates
-        run: python3 pipeline/audit/tests/test_source_with_haiku.py
-      - name: Signature coverage (no regression)
-        run: python3 pipeline/audit/signature_coverage.py --gate
-      # verify_citations proves the identifier RESOLVES; citation_topicality
-      # proves the paper is about the right molecule. Neither compares the
-      # identifier to the human LABEL a curator wrote beside it — which is how
-      # fifteen rows cited "Abelian 2024 SAR paper" at a PMID that is an
-      # archaeology news piece in Science.
-      - name: Citation labels match the record they point at
-        run: python3 pipeline/audit/citation_labels.py --gate
-      - name: Citation label matcher tests (year + author surname checks)
-        run: python3 pipeline/audit/tests/test_citation_labels.py
-      # Prose that reaches a screen. The voice rule and the markup/curator-note
-      # checks are cheap to satisfy while writing and expensive to retrofit —
-      # 310 hard violations had accumulated before this gate existed.
-      - name: Shipped strings obey the voice rule
-        run: python3 pipeline/audit/ui_text.py --gate
-      - name: Prose cleaners (advice stripping, voice, US spelling)
-        run: python3 pipeline/build/tests/test_prose.py
-      # A column that stops reaching a view is invisible: the data still ships
-      # in the 19 MB bundle and no screen shows it, which is the exact debt
-      # `trailing-data-debt.md` was written about. The snapshot is the ratchet.
-      - name: No shipped column stopped reaching a view
-        run: python3 pipeline/audit/data_usage.py --gate
-      - name: Data-usage classifier
-        run: python3 pipeline/audit/tests/test_data_usage.py
-      # The DB carries elimination twice (half_lives vs pk_routes); nothing
-      # else compares them, so a contradiction ships as two "correct" numbers
-      # on two screens. Route-spread cases are pharmacology; the rest are gated.
-      - name: half_lives and pk_routes tell one story
-        run: python3 pipeline/audit/pk_sanity.py --gate
-      - name: pk_sanity waiver plumbing
-        run: python3 pipeline/audit/tests/test_pk_sanity.py
-      # One dash spelling out of six, or the wrong micro sign, makes a quantity
-      # parser match the leading number and drop the unit — a wrong value that
-      # reads as a parsed one.
-      - name: Quantity parsers read every character a source uses
-        run: python3 pipeline/build/tests/test_quantity_parsers.py
-      - name: Binding action vocabulary is closed
-        run: python3 pipeline/build/tests/test_binding_action.py
-      - name: MedTAP label PK guards (combination products, cross-source disagreement)
-        run: python3 pipeline/build/tests/test_medtap_pk.py
-      - name: PSID assignment and stability
-        run: python3 pipeline/build/tests/test_psid.py
-      - name: dose.wiki snapshot, join and ingest gates
-        run: python3 pipeline/build/tests/test_dosewiki.py
-      # A citation in data/curated/row-citations.json was checked against one
-      # row's sentence; an entry that names no row, several, or a reworded one
-      # is stale. The same test holds the uncited count per table to a committed
-      # baseline that may only go down.
-      - name: Row citations still name their rows; uncited rows only go down
-        run: python3 pipeline/build/tests/test_row_citations.py
-      # A pharmacogenetics record writes one row per gene, all carrying its one
-      # sentence, so a gene the sentence never mentions gets a row whose finding
-      # belongs to another gene. Ratcheted at zero.
-      - name: Pharmacogenetics rows are filed under the gene their sentence names
-        run: python3 pipeline/build/tests/test_pgx_genes.py
-      # A curated ladder or timeline outranks every source, so it must cite or
-      # explain its numbers; the unexplained baseline may only go down.
-      - name: Curated dose and duration overrides cite or explain their numbers
-        run: python3 pipeline/build/tests/test_curated_override_provenance.py
-      # Toxic floors, cross-source outliers, foreign scripts, Shulgin's no-activity
-      # bounds and the upstream values the build could not read.
-      - name: Dose gates and the upstream-drop report
-        run: python3 pipeline/build/tests/test_dose_gates.py
-      # Every hand-written override — dose exceptions, class ceilings and their
-      # per-substance exemptions, engine flags, the removal list and the two
-      # duration constants — carries a citation, or an explicit reason and a line
-      # in a shrink-only baseline. A new uncited one fails here.
-      - name: Hand-written exceptions are cited (reason-only list only shrinks)
-        run: python3 pipeline/build/tests/test_exception_sourcing.py
-      # A route that should need less drug asking for more (insufflated 3x oral),
-      # or one source far from the rest. Ratcheted: the HIGH findings present when
-      # the gate went in are in data/snapshots/dose-sanity-baseline.json, and only
-      # a new one fails.
-      - name: Dose numbers agree across routes and sources (no new HIGH finding)
-        run: python3 pipeline/audit/dose_sanity.py --gate
+      # The code tests, found by file name. CI never fetches the substance DB, so
+      # a test that reads it skips that part: CI checks code anyone can
+      # contribute. The data and citation gates run in pipeline/check_data.py,
+      # which pipeline/publish-db.sh runs before a database ships.
+      - name: Pipeline tests
+        run: python3 pipeline/run_tests.py
 
   swift-lint:
     name: Swift (format + lint)
@@ -243,12 +50,12 @@ jobs:
     # These versions are documented in AGENTS.md and CONTRIBUTING.md; change
     # them together.
     env:
-      SWIFTFORMAT_VERSION: 0.63.0
-      SWIFTFORMAT_SHA256: 28c7802e11fa5ae113d903066439c6bb1be20a8ac1ad9709c42616a7e273fb0f
+      SWIFTFORMAT_VERSION: 0.64.8
+      SWIFTFORMAT_SHA256: 0e72c4bbd35c795723fcb1d9baf672eecac1a9569fed1bd8afc2f79f0c0ce67b
       SWIFTLINT_VERSION: 0.65.1
       SWIFTLINT_SHA256: c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install SwiftFormat ${{ env.SWIFTFORMAT_VERSION }}
         run: |
           curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o /tmp/swiftformat.zip "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
@@ -276,50 +83,57 @@ jobs:
 
   swift-build:
     name: Swift (build + test)
-    runs-on: macos-latest
+    # The Xcode 27 image: macos-latest carries Xcode 26 only, which lacks the iOS 27
+    # SDK the app builds against and cannot open the project format.
+    runs-on: xcode-27
     # Every limit here turns a hang into a failure. A run that wedges (the test
     # host never pairs with testmanagerd) prints nothing and would otherwise sit
     # until GitHub's 6-hour default.
     timeout-minutes: 60
+    env:
+      # Pinned, never "the newest folder": the image also carries release candidates.
+      XCODE_VERSION: "27.3"
+      # The image has no iOS 27.3 simulator runtime; 27.2 is its newest.
+      DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2
     steps:
-      - uses: actions/checkout@v5
-      # The substance DB is not tracked in git (see .gitignore). Fetch it before
-      # anything reads it: without this, test_sqlite.py's end-to-end suite skips
-      # itself on a missing file and the run goes green having checked nothing.
+      - uses: actions/checkout@v7
+      # The app bundles the substance DB, which is not tracked in git.
       - name: Fetch the bundled substance DB
         run: pipeline/fetch-db.sh
-      - name: Select latest Xcode
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Select Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+      # The image ships Xcode without the Metal toolchain, and the app compiles
+      # Metal shaders (the mascot renderer).
+      - name: Download the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Cache Swift packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             pipeline/fetch/collector/.build
             ${{ runner.temp }}/SourcePackages
-          key: swift-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pipeline/fetch/collector/Package.swift', 'Piru.xcodeproj/project.pbxproj') }}
+          key: swift-spm-${{ runner.os }}-${{ runner.arch }}-xcode${{ env.XCODE_VERSION }}-${{ hashFiles('pipeline/fetch/collector/Package.resolved', 'Piru.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
-            swift-spm-${{ runner.os }}-${{ runner.arch }}-
+            swift-spm-${{ runner.os }}-${{ runner.arch }}-xcode${{ env.XCODE_VERSION }}-
       - name: Build SubstanceCollector (SPM)
         run: swift build --package-path pipeline/fetch/collector
-      # Requires a runner Xcode with the iOS 26 SDK + an iPhone 17 Pro simulator.
-      # `pipefail`: without it the step's status is `tail`'s, and a failing
-      # test run reads green.
+      # -quiet prints warnings and errors only, so a failure names its cause in the
+      # step log; the whole log is uploaded when the step fails.
       - name: Build the app for testing
         timeout-minutes: 30
         run: |
           set -o pipefail
-          # The tail keeps the log short; on failure the compiler errors it cut
-          # are printed from the full log.
-          xcodebuild -scheme Piru \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+          xcodebuild -quiet -scheme Piru \
+            -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
-            build-for-testing 2>&1 | tee "$RUNNER_TEMP/build.log" | tail -20 \
-            || { grep -E "(error|fatal error): " "$RUNNER_TEMP/build.log" | sort -u | head -60; exit 1; }
+            build-for-testing 2>&1 | tee "$RUNNER_TEMP/build.log"
       # A test over its allowance fails on its own and the run continues.
       # The step limit catches a run in which nothing starts at all.
-      # Use the destination directly. Xcode's parallel simulator runner has
-      # hit both the 60-second test allowance and the step limit on hosted CI.
+      # Serial: Xcode's parallel simulator runner has hit both the 60-second test
+      # allowance and the step limit on hosted CI.
       - name: Test the app
         timeout-minutes: 25
         run: |
@@ -327,7 +141,7 @@ jobs:
           # Suites, failures and the verdict are printed as they happen, so a run
           # that is cut off shows how far it got.
           xcodebuild -scheme Piru \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
@@ -339,12 +153,13 @@ jobs:
       - name: The end of the test log
         if: failure() || cancelled()
         run: tail -80 "$RUNNER_TEMP/test.log" 2>/dev/null || echo "no test log"
-      - name: Upload Swift test diagnostics
+      - name: Upload Swift build and test diagnostics
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: swift-test-diagnostics
+          name: swift-diagnostics
           path: |
+            ${{ runner.temp }}/build.log
             ${{ runner.temp }}/test.log
             ${{ runner.temp }}/PiruTests.xcresult
           if-no-files-found: ignore

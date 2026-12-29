@@ -393,6 +393,48 @@ struct InventoryTests {
         #expect(InventoryMath.doses(for: item, in: ctx, since: .distantPast).count == 41)
     }
 
+    /// A read for one item fetches only the doses that can land in its
+    /// bucket. That bucket has to hold exactly the doses the whole fetch files
+    /// there: by captured PSID, by name, and by combination name.
+    @Test
+    func `The one-bucket fetch holds the doses the whole fetch files under that key`() throws {
+        let ctx = try makeContext()
+        let key = InventoryMath.matchKey(for: drug)
+        let byName = logDose(ctx, amount: 10, at: 1)
+        let byPSID = DoseEntry(
+            substance: "ZZTestInventoryAlias", amount: 20, substanceUID: key,
+            timestamp: now.addingTimeInterval(2 * 3_600),
+        )
+        let byCombination = DoseEntry(
+            substance: "ZZTestInventoryLead", amount: 30, substanceUID: "ZZ-TEST-LEAD",
+            timestamp: now.addingTimeInterval(3 * 3_600), combinationName: drug,
+        )
+        let otherPSID = DoseEntry(
+            substance: "ZZTestInventoryOther", amount: 40, substanceUID: "ZZ-TEST-OTHER",
+            timestamp: now.addingTimeInterval(4 * 3_600),
+        )
+        for dose in [byPSID, byCombination, otherPSID] {
+            ctx.insert(dose)
+        }
+        // Another substance by name, and a dose from before the read starts.
+        logDose(ctx, substance: "ZZTestInventoryOther", amount: 50, at: 5)
+        logDose(ctx, amount: 60, at: -1)
+        let expected = Set([byName.id, byPSID.id, byCombination.id])
+
+        // Unsaved doses are matched in memory, saved ones by the store.
+        for saved in [false, true] {
+            if saved { try ctx.save() }
+            let whole = InventoryMath.dosesByMatchKey(since: now, in: ctx)[key] ?? []
+            let narrowed = InventoryMath.dosesByMatchKey(since: now, matching: key, in: ctx)[key] ?? []
+            #expect(Set(whole.map(\.id)) == expected)
+            #expect(Set(narrowed.map(\.id)) == expected)
+            #expect(narrowed.count == whole.count)
+        }
+
+        let item = makeItem(ctx, initial: 100)
+        #expect(Set(InventoryMath.doses(for: item, in: ctx).map(\.id)) == Set([byName.id, byPSID.id]))
+    }
+
     // MARK: - Scoped recompute (log-path optimization)
 
     /// The log path's `recompute(forSubstances:)` must land the **affected**
@@ -473,16 +515,37 @@ struct InventoryTests {
     }
 
     @Test
-    func `create folds a counted box into a milligram item through its strength`() throws {
+    func `A counted box with a strength stays its own item beside a milligram item, and each dose goes to one`() throws {
         let ctx = try makeContext()
-        let item = InventoryService.create(substance: drug, saltForm: nil, unit: "mg", initial: 90, threshold: nil, setBaseline: false, in: ctx)
+        let loose = InventoryService.create(substance: drug, saltForm: nil, unit: "mg", initial: 90, threshold: nil, setBaseline: false, in: ctx)
+        let tablets = InventoryService.create(
+            substance: drug, saltForm: nil, unit: "tabs", initial: 30,
+            threshold: nil, setBaseline: false, unitStrengthMG: 20, in: ctx,
+        )
+        #expect(tablets.id != loose.id)
+        #expect(loose.currentQuantity == 90)
+        #expect(tablets.currentQuantity == 30)
+
+        // A second box of the same strength restocks the tablets, and another
+        // strength is a third item.
         InventoryService.create(
             substance: drug, saltForm: nil, unit: "tabs", initial: 30,
-            threshold: nil, setBaseline: false, unitStrengthMG: 3, in: ctx,
+            threshold: nil, setBaseline: false, unitStrengthMG: 20, in: ctx,
         )
-        #expect(try allItems(ctx).count == 1)
-        #expect(item.unit == "mg")
-        #expect(item.currentQuantity == 180)
+        let weaker = InventoryService.create(
+            substance: drug, saltForm: nil, unit: "tabs", initial: 30,
+            threshold: nil, setBaseline: false, unitStrengthMG: 10, in: ctx,
+        )
+        #expect(tablets.currentQuantity == 60)
+        #expect(try allItems(ctx).count == 3)
+
+        let later = Date.now.addingTimeInterval(60)
+        func owner(of amount: Double) throws -> UUID? {
+            try InventoryMath.owner(isomer: nil, productName: nil, amount: amount, unit: "mg", at: later, among: allItems(ctx))?.id
+        }
+        #expect(try owner(of: 20) == tablets.id)
+        #expect(try owner(of: 10) == weaker.id)
+        #expect(try owner(of: 13.5) == loose.id)
     }
 
     @Test
@@ -1016,5 +1079,138 @@ struct InventoryTests {
         #expect(InventoryStepperRow.parseAmount("2,5", locale: frFR) == 2.5)
         #expect(InventoryStepperRow.parseAmount("1,000", locale: frFR) == 1)
         #expect(InventoryStepperRow.parseAmount("abc", locale: enUS) == nil)
+    }
+
+    // MARK: - Pens step size, Ozempic pen deduction, and unit switching (QA3-05 / QA3-08)
+
+    @Test
+    func `InventoryStep increments count-like units by whole 1 while keeping continuous units relative`() {
+        for unit in ["pens", "pen", "tabs", "caps", "drops", "pumps", "packs"] {
+            #expect(InventoryStep.step(for: 0, unit: unit) == 1)
+            #expect(InventoryStep.step(for: 0.4, unit: unit) == 1)
+            #expect(InventoryStep.step(for: 4, unit: unit) == 1)
+        }
+        #expect(InventoryStep.step(for: 5, unit: "g") == 0.5)
+        #expect(InventoryStep.step(for: 100, unit: "mg", stepBasis: 50) == 5)
+        #expect(InventoryStep.step(for: 10, unit: "pens", fixedStep: 2) == 2)
+    }
+
+    @Test
+    func `Ozempic tracked in pens deducts whole pens on 1 pen and 0.5 mg doses without explicit strength`() throws {
+        _ = SubstanceStore.shared
+        let ctx = try makeContext()
+        let item = InventoryItem(
+            substance: "Semaglutide",
+            productName: "Ozempic",
+            unit: "pens",
+            trackingStart: now,
+            unitStrengthMG: nil,
+            manualEvents: [ManualEvent(kind: .initial, amount: 4, date: now)],
+        )
+        ctx.insert(item)
+
+        // Logging "Ozempic 0.5 mg (1 pen)" from Quick Log saves 0.5 mg with productName "Ozempic".
+        let mgDose = DoseEntry(
+            substance: "Semaglutide",
+            amount: 0.5,
+            unit: "mg",
+            route: .subcutaneous,
+            productName: "Ozempic",
+            timestamp: now.addingTimeInterval(3_600),
+        )
+        // Logging "1 pen" directly also deducts 1 pen.
+        let penDose = DoseEntry(
+            substance: "Semaglutide",
+            amount: 1,
+            unit: "pen",
+            route: .subcutaneous,
+            productName: "Ozempic",
+            timestamp: now.addingTimeInterval(7_200),
+        )
+        ctx.insert(mgDose)
+        ctx.insert(penDose)
+
+        InventoryService.recomputeAll(in: ctx, notify: false)
+        #expect(item.currentQuantity == 2)
+        #expect(InventoryMath.quantity(for: item, in: ctx) == 2)
+    }
+
+    @Test
+    func `Ozempic tracked in pens with explicit strength deducts doseMg divided by unitStrengthMG`() throws {
+        _ = SubstanceStore.shared
+        let ctx = try makeContext()
+
+        // Single-dose 0.5 mg pen: 0.5 mg deducts 1 full pen.
+        let fixedPen = InventoryItem(
+            substance: "Semaglutide",
+            productName: "Ozempic",
+            unit: "pens",
+            trackingStart: now,
+            unitStrengthMG: 0.5,
+            manualEvents: [ManualEvent(kind: .initial, amount: 4, date: now)],
+        )
+        ctx.insert(fixedPen)
+        ctx.insert(DoseEntry(
+            substance: "Semaglutide",
+            amount: 0.5,
+            unit: "mg",
+            route: .subcutaneous,
+            productName: "Ozempic",
+            timestamp: now.addingTimeInterval(3_600),
+        ))
+        InventoryService.recompute(fixedPen, in: ctx, notify: false)
+        #expect(fixedPen.currentQuantity == 3)
+
+        // Multi-dose 2 mg pen (4 weekly 0.5 mg doses): each 0.5 mg dose deducts 0.25 pen.
+        let multiPen = InventoryItem(
+            substance: "ZZMultiDosePen",
+            unit: "pens",
+            trackingStart: now,
+            unitStrengthMG: 2,
+            manualEvents: [ManualEvent(kind: .initial, amount: 2, date: now)],
+        )
+        ctx.insert(multiPen)
+        ctx.insert(DoseEntry(
+            substance: "ZZMultiDosePen",
+            amount: 0.5,
+            unit: "mg",
+            route: .subcutaneous,
+            timestamp: now.addingTimeInterval(3_600),
+        ))
+        InventoryService.recompute(multiPen, in: ctx, notify: false)
+        #expect(multiPen.currentQuantity == 1.75)
+    }
+
+    @Test
+    func `InventoryAmountDraft switchUnit resets or converts mass amounts instead of carrying 480 onto tabs or pens`() {
+        let draft = InventoryAmountDraft(prefill: nil, existingItem: nil)
+        draft.unit = "mg"
+        draft.amount = 480
+
+        // Mass -> count without strength resets to a sensible count default.
+        draft.switchUnit(to: "tabs", substanceName: drug, saltForm: nil)
+        #expect(draft.unit == "tabs")
+        #expect(draft.amount == 30)
+
+        // Mass -> pens without strength resets to 1 pen.
+        draft.unit = "mg"
+        draft.amount = 480
+        draft.switchUnit(to: "pens", substanceName: drug, saltForm: nil)
+        #expect(draft.unit == "pens")
+        #expect(draft.amount == 1)
+
+        // Mass -> count WITH strength converts accurately (480 mg / 20 mg = 24 tabs).
+        draft.unit = "mg"
+        draft.amount = 480
+        draft.strengthMG = 20
+        draft.switchUnit(to: "tabs", substanceName: drug, saltForm: nil)
+        #expect(draft.amount == 24)
+
+        // Mass -> mass converts within family (480 mg -> 0.48 g).
+        draft.unit = "mg"
+        draft.amount = 480
+        draft.strengthMG = 0
+        draft.switchUnit(to: "g", substanceName: drug, saltForm: nil)
+        #expect(abs(draft.amount - 0.48) < 1e-9)
     }
 }

@@ -100,9 +100,9 @@ nonisolated enum BackupCrypto {
         /// the only place that shows it.
         private static var deviceKeyUnavailableMessage: String {
             #if os(Android)
-                return String(localized: "Enter the 64-character backup key shown under Show Backup Key on the device that created this backup.")
+                String(localized: "Enter the 64-character backup key shown under Show Backup Key on the device that created this backup.")
             #else
-                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain syncs it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
+                String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain syncs it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
             #endif
         }
     }

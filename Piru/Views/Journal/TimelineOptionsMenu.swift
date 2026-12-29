@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The vertical timeline's zoom scale — its preset ladder, the pinch bounds,
-/// and how a factor reads in the UI.
+/// The vertical timeline's zoom scale: its named steps, the pinch bounds, and
+/// the step a factor reads as in Settings ▸ Timeline.
 nonisolated enum TimelineZoom {
-    /// Preset ladder, ~×1.6 per step up to the pinch ceiling.
+    /// The steps Settings offers, ~×1.6 apart up to the pinch ceiling.
     static let presets: [Double] = [0.6, 1.0, 1.6, 2.5, 5.0]
 
     /// Pinch-to-zoom bounds; the top preset sits at the ceiling.
@@ -16,8 +16,28 @@ nonisolated enum TimelineZoom {
         factor.isFinite ? min(max(factor, range.lowerBound), range.upperBound) : 1
     }
 
-    static func label(_ value: Double) -> String {
-        "\(value.formatted(.number.precision(.fractionLength(0 ... 1))))×"
+    /// The next preset above or below `factor`, or the end of the ladder.
+    /// A pinch leaves the factor between presets, so a step lands on the next
+    /// one past it.
+    static func step(from factor: Double, up: Bool) -> Double {
+        let current = clamped(factor)
+        if up {
+            return presets.first { $0 > current * 1.01 } ?? presets[presets.count - 1]
+        }
+        return presets.last { $0 < current / 1.01 } ?? presets[0]
+    }
+
+    /// The name of the preset nearest `factor`, measured as a ratio.
+    static func levelName(_ factor: Double) -> LocalizedStringResource {
+        let current = clamped(factor)
+        let nearest = presets.indices.min { abs(log(presets[$0] / current)) < abs(log(presets[$1] / current)) } ?? 1
+        return switch nearest {
+        case 0: "Small"
+        case 1: "Standard"
+        case 2: "Large"
+        case 3: "Larger"
+        default: "Largest"
+        }
     }
 }
 
@@ -60,7 +80,7 @@ nonisolated enum TimelineCurveScale: String, Codable, CaseIterable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .doseStrength: "Dose Strength"
+        case .doseStrength: "Heavy Dose"
         case .week: "Largest Dose, 7 Days"
         case .month: "Largest Dose, 30 Days"
         case .quarter: "Largest Dose, 90 Days"
@@ -69,23 +89,20 @@ nonisolated enum TimelineCurveScale: String, Codable, CaseIterable {
     }
 }
 
-/// The vertical timeline's display options — zoom, curve mode and curve scale
-/// as submenus that show their current value, then the three toggles — as the
-/// first section of ``JournalFilterMenu``. Both surfaces that draw the strip
-/// (the pushed Timeline screen and the Journal's Timeline grouping) present
-/// these rows over the same app-group defaults, so a change made on either
-/// shows on the other.
+/// The timeline's quick display toggles and the way to the rest of its
+/// options, as the first section of ``JournalFilterMenu``. Both surfaces that
+/// draw the strip (the pushed Timeline screen and the Journal's Timeline view)
+/// present these rows over the same app-group defaults, so a change made on
+/// either shows on the other. Zoom, the curves and the hour axis live in
+/// Settings ▸ Timeline (``TimelineSettingsView``), each with a line saying
+/// what it changes.
 ///
-/// Zoom, curves, and gap compression describe the strip's geometry, so with
-/// the axis off — the bubbles stacked as a plain list — they are left out
-/// rather than offered with no visible effect. (`.disabled` on a menu-style
-/// `Picker` inside a `Menu` renders it fully active.)
+/// Every row carries a symbol, like the filter rows beneath, so the menu's
+/// titles line up.
 struct TimelineOptionsMenuContent: View {
-    @Binding var zoom: Double
+    @Environment(\.appNavigator) private var navigator
     @Binding var compressGaps: Bool
-    @Binding var pkCurves: Bool
-    @Binding var curveScale: TimelineCurveScale
-    @Binding var showsAxis: Bool
+    let showsAxis: Bool
     @Binding var bubbleStyle: TimelineBubbleStyle
 
     private var compactEntries: Binding<Bool> {
@@ -96,42 +113,20 @@ struct TimelineOptionsMenuContent: View {
     }
 
     var body: some View {
-        if showsAxis {
-            Picker(selection: $zoom) {
-                ForEach(TimelineZoom.presets, id: \.self) { preset in
-                    Text(TimelineZoom.label(preset)).tag(preset)
-                }
-            } label: {
-                Text("Zoom")
-                Text(TimelineZoom.label(zoom))
-            }
-            .pickerStyle(.menu)
-            Picker(selection: $pkCurves) {
-                Text("Effect curves").tag(false)
-                Text("Body load (PK)").tag(true)
-            } label: {
-                Text("Curves")
-                Text(pkCurves ? "Body load (PK)" : "Effect curves")
-            }
-            .pickerStyle(.menu)
-            // Body-load curves are scaled by concentration, not dose.
-            if !pkCurves {
-                Picker(selection: $curveScale) {
-                    ForEach(TimelineCurveScale.allCases, id: \.self) { scale in
-                        Text(scale.title).tag(scale)
-                    }
-                } label: {
-                    Text("Curve Scale")
-                    Text(curveScale.title)
-                }
-                .pickerStyle(.menu)
-            }
-            Divider()
+        Toggle(isOn: compactEntries) {
+            Label("Compact Entries", systemImage: "list.bullet")
         }
-        Toggle("Show Timeline Axis", isOn: $showsAxis)
-        Toggle("Compact Entries", isOn: compactEntries)
+        // Gap compression shapes the strip along its hours; a list without the
+        // axis has none to compress.
         if showsAxis {
-            Toggle("Compress Empty Time", isOn: $compressGaps)
+            Toggle(isOn: $compressGaps) {
+                Label("Compress Empty Time", systemImage: "arrow.down.right.and.arrow.up.left")
+            }
+        }
+        Button {
+            navigator.present(.timelineSettings)
+        } label: {
+            Label("Timeline Settings\u{2026}", systemImage: "gearshape")
         }
     }
 }

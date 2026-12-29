@@ -217,24 +217,22 @@ struct JournalFilterMenu<Display: View>: View {
 
     var body: some View {
         // Active state: an accent-filled circle nested inside the item's platter,
-        // Phone-app style. A prominent `Menu` can't replace the platter the way a
-        // prominent `Button` does (it renders via the generic bordered path), and
-        // the platter's own tint API isn't public — so the filled circle is sized
-        // *down* (regular control size + a small label frame) to sit within the
-        // platter ring instead of fighting it.
+        // Phone-app style. Sized down with `.small` control size and compact icon
+        // frame so the circle sits cleanly inside the Liquid Glass toolbar pill
+        // without overflowing its top or bottom edges.
         if hasActiveFilters {
             Menu {
                 menuContent
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 20, height: 20)
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 14, height: 14)
                     .accessibilityHidden(true)
             }
             .menuStyle(.button)
             .skinButtonStyle(.prominent)
             .buttonBorderShape(.circle)
-            .controlSize(.regular)
+            .controlSize(.small)
             .tint(Theme.accent)
             .accessibilityLabel(Text("View Options"))
             .accessibilityValue(filterValue)

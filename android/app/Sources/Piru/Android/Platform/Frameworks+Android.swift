@@ -326,6 +326,7 @@ enum OnboardingTips {
     static func configure() {}
     static func markOnboardingComplete() {}
     static func updateEngagement(hasLoggedDose _: Bool) {}
+    static func journalHasDose() {}
     static func logDoseInvoked() {}
     static func retireDataTipAfterSessionMenuTip() async {}
 }

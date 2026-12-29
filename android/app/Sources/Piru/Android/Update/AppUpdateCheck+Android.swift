@@ -8,10 +8,10 @@
 // patches/0024-app-update-check.patch; the views are in Android/Views/AppUpdate+Android.swift.
 
 import Foundation
+import SkipFuse
 #if canImport(FoundationNetworking)
     import FoundationNetworking
 #endif
-import SkipFuse
 
 /// Asks GitHub for the newest Android release and remembers the answer.
 @Observable

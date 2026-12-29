@@ -36,15 +36,6 @@ enum DoseIntentLogger {
         directory.showsLinkedProfile ? directory.syncContainer : boundContainer
     }
 
-    /// The custom substances of ``readableJournal()``. While a linked profile
-    /// shows, the shared store holds the sharer's, so the owner's are read
-    /// from the owner's store.
-    static func readableCustoms(directory: ProfileDirectory = .shared) -> [CustomSubstanceEntry] {
-        guard directory.showsLinkedProfile else { return CustomSubstanceStore.shared.all }
-        guard let owner = directory.syncContainer else { return [] }
-        return CustomSubstanceStore.inactiveProfile(container: owner).all
-    }
-
     /// Whoever runs a shortcut may read and write the journal: the device is
     /// unlocked, and so is Piru. Siri answers queries and suggestions on the
     /// Lock Screen, and an unlocked phone with Piru locked is in the hands of

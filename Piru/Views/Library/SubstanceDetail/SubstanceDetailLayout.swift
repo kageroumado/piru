@@ -6,6 +6,12 @@ import SwiftUI
 /// are hidden. The single source of truth is ``DisclosurePolicy/placement(for:spine:)``.
 struct SubstanceDetailLayout: View {
     let substance: Substance
+    /// Threaded separately from `substance`: `Substance` is `Equatable` on `id`
+    /// alone, so diffing `substance` misses personalized `Display as` renames
+    /// and route overrides unless their values sit as explicit stored inputs.
+    let displayTitle: String
+    let originalNameSubtitle: String?
+    let personalOverride: CustomSubstanceEntry?
     /// Threaded separately from `substance` so it survives the shell→full-record
     /// swap: `Substance` is `Equatable` on `id` alone, so diffing `substance`
     /// can't see the overview appear and SwiftUI would skip this whole layout.
@@ -25,6 +31,7 @@ struct SubstanceDetailLayout: View {
     /// The user's personal-override notes for this substance, if any.
     let personalNotes: String?
     let showAllEffects: Binding<Bool>
+    let onOpenNervewingReport: (NervewingReport) -> Void
     let onGlossary: (PharmacologyGlossarySheet.Topic) -> Void
 
     private func placement(_ section: DetailSection) -> SectionPlacement {
@@ -51,7 +58,12 @@ struct SubstanceDetailLayout: View {
     var body: some View {
         // Header — identity above the fold: name, category chip, unified status/Rx/OTC
         // pill, optional enzyme-perpetrator warning, and curated aliases.
-        SubstanceDetailHeader(substance: substance, insights: insights)
+        SubstanceDetailHeader(
+            substance: substance,
+            displayTitle: displayTitle,
+            originalNameSubtitle: originalNameSubtitle,
+            insights: insights,
+        )
 
         // Your history — the user's own data leads (only when entries exist).
         if !historyEntries.isEmpty {
@@ -79,7 +91,11 @@ struct SubstanceDetailLayout: View {
                     initialBrand: initialBrand,
                 )
             } else if let nw = model.nervewingData, nw.hasFallbackDoseOrDuration {
-                NervewingFallbackDoseSection(substance: substance, data: nw)
+                NervewingFallbackDoseSection(
+                    substance: substance,
+                    data: nw,
+                    onOpenReport: onOpenNervewingReport,
+                )
             }
             WikiDoseReferenceSection(records: model.wikiDoseReferences)
         }
@@ -106,6 +122,7 @@ struct SubstanceDetailLayout: View {
             overview: overview,
             substance: substance,
             leadNervewingReport: model.nervewingData?.leadReport,
+            onOpenNervewingReport: onOpenNervewingReport,
         )
 
         // Inventory — directly under Overview.
@@ -124,7 +141,11 @@ struct SubstanceDetailLayout: View {
 
         // First-person field reports (Nervewing), collapsed by default.
         if let nw = model.nervewingData {
-            NervewingReportsSection(substance: substance, data: nw)
+            NervewingReportsSection(
+                substance: substance,
+                data: nw,
+                onOpenReport: onOpenNervewingReport,
+            )
         }
 
         // Class-specific ladders (self-hide outside benzodiazepines / antidepressants).
@@ -250,11 +271,20 @@ private struct ToleranceRecoveryTipSection: View {
 /// The detail header — identity above the fold as a background-less title block:
 /// display name, category chip, unified Rx/OTC/status badge, optional enzyme-perpetrator
 /// warning flag, and curated aliases with overflow count.
-private struct SubstanceDetailHeader: View {
+struct SubstanceDetailHeader: View {
     let substance: Substance
+    let displayTitle: String
+    let originalNameSubtitle: String?
     let insights: SubstanceDetailInsights
 
     @State private var profileStore = UserProfileStore.shared
+
+    /// Everyday non-prescription compounds that have hospital IV/injectable regulatory
+    /// entries (e.g. neonatal IV caffeine citrate) and must never show a prescription-only
+    /// `Rx` badge in the substance hero.
+    private static let nonPrescriptionEverydayNames: Set<String> = [
+        "caffeine", "nicotine", "alcohol", "theobromine", "theacrine", "taurine", "l-theanine",
+    ]
 
     private var statusMarkerKind: SubstanceStatusMarker.Kind? {
         SubstanceStatusMarker.Kind.resolve(for: substance)
@@ -265,9 +295,33 @@ private struct SubstanceDetailHeader: View {
     }
 
     private var unifiedStatusLabel: String? {
+        Self.resolvedStatusLabel(
+            for: substance,
+            statusMarkerKind: statusMarkerKind,
+            regulatorySummary: insights.regulatorySummary,
+        )
+    }
+
+    /// Resolves the hero status badge while guarding OTC, dietary-supplement, and
+    /// everyday non-prescription compounds from misleading `Rx` badges derived from
+    /// hospital injectable formulations.
+    static func resolvedStatusLabel(
+        for substance: Substance,
+        statusMarkerKind: SubstanceStatusMarker.Kind?,
+        regulatorySummary: String?,
+    ) -> String? {
         if statusMarkerKind == .prescription { return "Rx" }
-        if statusMarkerKind == nil, let reg = insights.regulatorySummary { return reg }
-        return nil
+        guard statusMarkerKind == nil, let reg = regulatorySummary else { return nil }
+        guard reg.caseInsensitiveCompare("Rx") == .orderedSame else { return reg }
+
+        if substance.displayClass == .otc { return "OTC" }
+        if substance.regulatoryStatus?.lowercased() == "otc" { return "OTC" }
+        if nonPrescriptionEverydayNames.contains(substance.name.lowercased()) { return nil }
+        if substance.category == .supplement
+            || substance.medicalCategory?.caseInsensitiveCompare("Supplement") == .orderedSame {
+            return nil
+        }
+        return reg
     }
 
     /// Popular aliases shown as text before the overflow count. When Medical mode
@@ -276,17 +330,19 @@ private struct SubstanceDetailHeader: View {
     private var shownAliases: [String] {
         var list: [String] = []
         let generic = substance.genericDisplayTitle
-        if generic.caseInsensitiveCompare(substance.displayTitle) != .orderedSame {
+        if generic.caseInsensitiveCompare(displayTitle) != .orderedSame,
+           originalNameSubtitle?.caseInsensitiveCompare(generic) != .orderedSame {
             list.append(generic)
         }
         if substance.displayName == nil,
            let localBrand = LocalBrandName.resolve(canonicalName: substance.name, active: true),
-           localBrand.caseInsensitiveCompare(substance.displayTitle) != .orderedSame,
+           localBrand.caseInsensitiveCompare(displayTitle) != .orderedSame,
            !list.contains(where: { $0.caseInsensitiveCompare(localBrand) == .orderedSame }) {
             list.append(localBrand)
         }
         for alias in substance.popularAliases where list.count < 4 {
-            let duplicate = alias.caseInsensitiveCompare(substance.displayTitle) == .orderedSame
+            let duplicate = alias.caseInsensitiveCompare(displayTitle) == .orderedSame
+                || originalNameSubtitle?.caseInsensitiveCompare(alias) == .orderedSame
                 || list.contains { $0.caseInsensitiveCompare(alias) == .orderedSame }
             if !duplicate { list.append(alias) }
         }
@@ -297,7 +353,8 @@ private struct SubstanceDetailHeader: View {
         let shown = Set(shownAliases.map { $0.lowercased() })
         let extras = substance.aliases.filter { alias in
             !shown.contains(alias.lowercased())
-                && alias.caseInsensitiveCompare(substance.displayTitle) != .orderedSame
+                && alias.caseInsensitiveCompare(displayTitle) != .orderedSame
+                && originalNameSubtitle?.caseInsensitiveCompare(alias) != .orderedSame
         }
         return extras.count
     }
@@ -307,14 +364,23 @@ private struct SubstanceDetailHeader: View {
             EmptyView()
         } header: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text(substance.displayTitle)
-                    .font(.piru(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle, maximumSize: 64))
-                    .skinHeroTitle()
-                    .foregroundStyle(Color.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(displayTitle)
+                        .font(.piru(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle, maximumSize: 64))
+                        .skinHeroTitle()
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.5)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+
+                    if let subtitle = originalNameSubtitle {
+                        Text(verbatim: subtitle)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .accessibilityLabel(Text("Original name: \(subtitle)"))
+                    }
+                }
 
                 FlowLayout(spacing: Spacing.sm) {
                     if profileStore.libraryMode == .medical,

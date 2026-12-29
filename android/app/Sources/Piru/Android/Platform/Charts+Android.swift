@@ -1,12 +1,3 @@
-// Swift Charts for Android: the marks, axes and chart modifiers the shared code uses, drawn
-// through the Canvas stand-in. Marks record their plotted values and style; `Chart` fits
-// them to a plot area with light gridlines and leading/bottom labels. Axis customization
-// (AxisMarks contents, value formats) is accepted and drawn in the default style, and chart
-// selection is not interactive.
-//
-// Inside a `Chart { }` body, stage.py renames `ForEach` to `ChartForEach`: SwiftUI's ForEach
-// builds chart content there, and SkipFuseUI's builds only views.
-
 import SwiftUI
 
 // MARK: - Values
@@ -590,7 +581,6 @@ extension View {
     func chartXVisibleDomain(length _: some Numeric) -> some View { self }
     func chartScrollPosition(x _: Binding<some Any>) -> some View { self }
     func chartScrollPosition(initialX _: some Any) -> some View { self }
-    func chartXScrollWindow(fullLength _: some Any, window _: some Any, initialX _: some Any) -> some View { self }
     func chartGesture(_: @escaping (ChartProxy) -> Void) -> some View { self }
 }
 

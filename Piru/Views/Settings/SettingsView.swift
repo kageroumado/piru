@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 struct SettingsView: View {
     @Environment(\.appNavigator) private var navigator
@@ -30,6 +33,10 @@ struct SettingsView: View {
         }
         .themedPage()
         .searchable(text: $searchQuery, placement: .automatic, prompt: Text("Search Settings"))
+        .settingsSearchFieldAccessibility(
+            label: String(localized: "Search Settings"),
+            identifier: "settings.search",
+        )
         .navigationTitle("Settings")
         .navigationDestination(for: SettingsScreen.self) { screen in
             SettingsScreenView(screen: screen)
@@ -186,9 +193,11 @@ private struct ScreensSection: View {
                         Label(SettingsScreen.mutedInteractions.title, systemImage: SettingsScreen.mutedInteractions.systemImage)
                     }
                 }
+                .accessibilityIdentifier(SettingsScreen.mutedInteractions.accessibilityIdentifier)
                 .ownRecordsOnly()
             }
             SettingsScreenLink(screen: .journal)
+            SettingsScreenLink(screen: .timeline)
             SettingsScreenLink(screen: .privacy)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .devicesBackup)
@@ -209,6 +218,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
     case notifications
     case mutedInteractions
     case journal
+    case timeline
     case privacy
     case devicesBackup
     case tabs
@@ -223,6 +233,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .notifications: "Notifications"
         case .mutedInteractions: "Muted Interaction Warnings"
         case .journal: "Journal"
+        case .timeline: "Timeline"
         case .privacy: "Privacy"
         case .devicesBackup: "Devices & Backup"
         case .tabs: "Tabs"
@@ -239,12 +250,30 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .notifications: "bell.badge"
         case .mutedInteractions: "bell.slash"
         case .journal: "book"
+        case .timeline: "timeline.selection"
         case .privacy: "hand.raised"
         case .devicesBackup: "laptopcomputer.and.iphone"
         case .tabs: "dock.rectangle"
         case .yourBody: "scalemass"
         case .sourcePriority: "list.number"
         case .about: "info.circle"
+        }
+    }
+
+    var accessibilityIdentifier: String {
+        switch self {
+        case .sharing: "settings.row.sharing"
+        case .profiles: "settings.row.profiles"
+        case .notifications: "settings.row.notifications"
+        case .mutedInteractions: "settings.row.mutedWarnings"
+        case .journal: "settings.row.journal"
+        case .timeline: "settings.row.timeline"
+        case .privacy: "settings.row.privacy"
+        case .devicesBackup: "settings.row.backup"
+        case .tabs: "settings.row.tabs"
+        case .yourBody: "settings.row.yourBody"
+        case .sourcePriority: "settings.row.sourcePriority"
+        case .about: "settings.row.about"
         }
     }
 }
@@ -256,6 +285,7 @@ private struct SettingsScreenLink: View {
         NavigationLink(value: screen) {
             Label(screen.title, systemImage: screen.systemImage)
         }
+        .accessibilityIdentifier(screen.accessibilityIdentifier)
     }
 }
 
@@ -273,6 +303,7 @@ private struct SettingsScreenView: View {
         case .notifications: NotificationSettingsView()
         case .mutedInteractions: MutedInteractionsSettingsView()
         case .journal: JournalSettingsView()
+        case .timeline: TimelineSettingsView()
         case .privacy: PrivacySettingsView()
         case .devicesBackup: DataStorageView()
         case .tabs: TabsSettingsView()
@@ -388,6 +419,7 @@ private struct SettingsSearchResultsSection: View {
                             NavigationLink(value: screen) {
                                 SettingsSearchResultLabel(entry: entry)
                             }
+                            .accessibilityIdentifier(screen.accessibilityIdentifier)
                         case .skins:
                             #if !os(Android)
                                 Button {
@@ -396,6 +428,7 @@ private struct SettingsSearchResultsSection: View {
                                     SettingsSearchResultLabel(entry: entry)
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.skins")
                             #endif
                         default:
                             EmptyView()
@@ -429,3 +462,105 @@ private struct SettingsSearchResultLabel: View {
         .padding(.vertical, Spacing.xxs)
     }
 }
+
+// MARK: - Search Field Accessibility
+
+extension View {
+    /// Attaches an explicit accessibility label and identifier to the `.searchable`
+    /// text field hosted by the enclosing navigation controller on UIKit.
+    func settingsSearchFieldAccessibility(label: String, identifier: String) -> some View {
+        #if canImport(UIKit)
+            background {
+                SearchFieldAccessibilityBridge(label: label, identifier: identifier)
+            }
+        #else
+            self
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+    private struct SearchFieldAccessibilityBridge: UIViewControllerRepresentable {
+        let label: String
+        let identifier: String
+
+        func makeUIViewController(context _: Context) -> BridgeController {
+            BridgeController(label: label, identifier: identifier)
+        }
+
+        func updateUIViewController(_ controller: BridgeController, context _: Context) {
+            controller.fieldLabel = label
+            controller.fieldIdentifier = identifier
+            controller.apply()
+        }
+
+        final class BridgeController: UIViewController {
+            var fieldLabel: String
+            var fieldIdentifier: String
+
+            init(label: String, identifier: String) {
+                fieldLabel = label
+                fieldIdentifier = identifier
+                super.init(nibName: nil, bundle: nil)
+            }
+
+            @available(*, unavailable)
+            required init?(coder _: NSCoder) {
+                fatalError("init(coder:) has not been implemented")
+            }
+
+            override func didMove(toParent parent: UIViewController?) {
+                super.didMove(toParent: parent)
+                apply()
+                DispatchQueue.main.async { [weak self] in self?.apply() }
+            }
+
+            override func viewDidAppear(_ animated: Bool) {
+                super.viewDidAppear(animated)
+                apply()
+                DispatchQueue.main.async { [weak self] in self?.apply() }
+            }
+
+            override func viewDidLayoutSubviews() {
+                super.viewDidLayoutSubviews()
+                apply()
+            }
+
+            func apply() {
+                var current: UIViewController? = parent
+                while let controller = current {
+                    if let field = controller.navigationItem.searchController?.searchBar.searchTextField {
+                        configure(field)
+                        return
+                    }
+                    current = controller.parent
+                }
+                if let field = navigationController?.topViewController?.navigationItem.searchController?.searchBar.searchTextField {
+                    configure(field)
+                    return
+                }
+                if let navBar = navigationController?.navigationBar,
+                   let searchBar = findSearchBar(in: navBar) {
+                    configure(searchBar.searchTextField)
+                }
+            }
+
+            private func configure(_ field: UISearchTextField) {
+                if field.accessibilityLabel != fieldLabel {
+                    field.accessibilityLabel = fieldLabel
+                }
+                if field.accessibilityIdentifier != fieldIdentifier {
+                    field.accessibilityIdentifier = fieldIdentifier
+                }
+            }
+
+            private func findSearchBar(in view: UIView) -> UISearchBar? {
+                if let bar = view as? UISearchBar { return bar }
+                for subview in view.subviews {
+                    if let found = findSearchBar(in: subview) { return found }
+                }
+                return nil
+            }
+        }
+    }
+#endif

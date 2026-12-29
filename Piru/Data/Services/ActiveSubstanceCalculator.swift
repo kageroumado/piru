@@ -79,6 +79,28 @@ enum ActiveSubstanceCalculator {
     /// The share of a dose still in the body below which the dose no longer counts as active.
     static let activeFloor = 0.03
 
+    /// Half-lives after which a dose absorbed faster than it is eliminated is under
+    /// ``activeFloor`` for good: its remaining share is at most `(1 + ke·t)·e^(−ke·t)`,
+    /// which is 0.8% at ten half-lives and only falls from there.
+    private static let clearedAfterHalfLives = 10.0
+
+    /// Whether `entry`, where it is modeled at all, is one input taken at once and
+    /// eliminated on its substance's own half-life: no consumption span, no depot,
+    /// no product with an authored release. Such a dose absorbs faster than it is
+    /// eliminated, whatever its route, meal or effect profile
+    /// (``PKModel/estimateKa(timeToPeak:ke:)``).
+    ///
+    /// Asked without the route where it can be, since the route is decoded on every
+    /// read: a dose with no salt form is a depot by its release form alone, because
+    /// an injected ester is named on the salt form.
+    private static func followsSubstanceHalfLife(_ entry: DoseEntry) -> Bool {
+        guard entry.consumptionDurationMinutes == nil else { return false }
+        let releaseForm = entry.releaseForm
+        let isDepot = entry.saltForm == nil ? releaseForm == "DEP" : PKResolver.isDepot(entry: entry)
+        guard !isDepot else { return false }
+        return DoseEntry.productRelease(named: entry.productName, releaseForm: releaseForm) == nil
+    }
+
     /// Computes the active substances at `now` (default: the present) from dose
     /// history using a one-compartment PK model. Parameterizing `now` is what
     /// lets a body-load readout be produced for any past — or projected future —
@@ -89,12 +111,26 @@ enum ActiveSubstanceCalculator {
         colorMap: [String: Color],
         now: Date = .now,
     ) -> [ActiveSubstance] {
-        // Batch lookups: cache substance resolution so each unique name is looked up once
-        var substanceCache: [String: Substance?] = [:]
-        func cachedLookup(_ name: String) -> Substance? {
+        // Batch lookups: each unique name is resolved once, with what every dose of
+        // it shares.
+        struct Resolved {
+            let substance: Substance?
+            /// Whether no dose of the substance gets an estimate (``Substance/modelsBodyLoad``).
+            let hasNoBodyLoad: Bool
+            /// Minutes after which a dose eliminated on the substance's own half-life
+            /// is under the floor; `nil` when the catalog knows no half-life.
+            let clearedAfterMinutes: Double?
+        }
+        var substanceCache: [String: Resolved] = [:]
+        func cachedLookup(_ name: String) -> Resolved {
             let key = name.lowercased()
             if let cached = substanceCache[key] { return cached }
-            let result = SubstanceLibrary.lookup(name)
+            let substance = SubstanceLibrary.lookup(name)
+            let result = Resolved(
+                substance: substance,
+                hasNoBodyLoad: substance?.modelsBodyLoad == false,
+                clearedAfterMinutes: PKResolver.halfLifeMinutes(substance: substance).map { $0 * clearedAfterHalfLives },
+            )
             substanceCache[key] = result
             return result
         }
@@ -111,7 +147,20 @@ enum ActiveSubstanceCalculator {
         var pooled: [GroupKey: [DoseEntry]] = [:]
 
         for entry in entries {
-            let substance = cachedLookup(entry.substance)
+            // The tests that turn a dose away come cheapest first: most of a long
+            // journal is doses that cleared long ago, and each field read off a dose
+            // costs more than the arithmetic on it.
+            let substanceName = entry.substance
+            let resolved = cachedLookup(substanceName)
+            if resolved.hasNoBodyLoad { continue }
+            let substance = resolved.substance
+
+            let timestamp = entry.timestamp
+            let elapsed = now.timeIntervalSince(timestamp) / 60
+            guard elapsed >= 0 else { continue }
+            if let clearedAfter = resolved.clearedAfterMinutes, elapsed > clearedAfter,
+               followsSubstanceHalfLife(entry) { continue }
+
             // No amount, no body load: 0 remaining of 0 dosed is not a fraction.
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             // Supplements (whose readout would be "clear in 5 months" noise) and doses
@@ -121,11 +170,8 @@ enum ActiveSubstanceCalculator {
             let kinetics = modeled.kinetics
             let halfLife = modeled.halfLifeMinutes
 
-            let elapsed = now.timeIntervalSince(entry.timestamp) / 60
-            guard elapsed >= 0 else { continue }
-
             if kinetics.zeroOrder != nil {
-                let key = GroupKey(name: substance?.name ?? entry.substance, family: dose.family)
+                let key = GroupKey(name: substance?.name ?? substanceName, family: dose.family)
                 pooled[key, default: []].append(entry)
                 continue
             }
@@ -136,9 +182,9 @@ enum ActiveSubstanceCalculator {
             let inBody = entry.amount * inBodyFraction
             let uneliminated = entry.amount * uneliminatedFraction
             let activeUntil = kinetics.minutesUntilRemaining(activeFloor)
-                .map { entry.timestamp.addingTimeInterval($0 * 60) }
+                .map { timestamp.addingTimeInterval($0 * 60) }
 
-            let name = substance?.name ?? entry.substance
+            let name = substance?.name ?? substanceName
             let key = GroupKey(name: name, family: dose.family)
             let title = DoseTitle.resolve(for: entry)
 
@@ -150,7 +196,7 @@ enum ActiveSubstanceCalculator {
                 existing.doses.append(ActiveSubstance.DoseInfo(
                     amount: amount,
                     remaining: convertedInBody,
-                    timestamp: entry.timestamp,
+                    timestamp: timestamp,
                     kinetics: kinetics,
                 ))
                 existing.totalDosed += amount
@@ -163,7 +209,7 @@ enum ActiveSubstanceCalculator {
                 grouped[key] = (
                     name: name,
                     title: title,
-                    fallbackTitle: substance?.displayTitle ?? entry.substance,
+                    fallbackTitle: substance?.displayTitle ?? substanceName,
                     // The unit the user actually logged. Taking it from the
                     // library's `defaultUnit` instead printed "7.2 mg" under two
                     // 3.6 g doses of gabapentin — right number, wrong suffix.
@@ -173,7 +219,7 @@ enum ActiveSubstanceCalculator {
                     doses: [ActiveSubstance.DoseInfo(
                         amount: entry.amount,
                         remaining: inBody,
-                        timestamp: entry.timestamp,
+                        timestamp: timestamp,
                         kinetics: kinetics,
                     )],
                     totalDosed: entry.amount,
@@ -202,7 +248,7 @@ enum ActiveSubstanceCalculator {
             )
         }
         let zeroOrder = pooled.compactMap { key, entries -> ActiveSubstance? in
-            let substance = cachedLookup(key.name)
+            let substance = cachedLookup(key.name).substance
             let sorted = entries.sorted { $0.timestamp < $1.timestamp }
             guard let first = sorted.first,
                   let quantity = substance?.quantity(of: first) ?? first.quantity,

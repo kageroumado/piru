@@ -221,9 +221,11 @@ struct DoseChip: Identifiable, Equatable {
         if let abv {
             // Alcohol (canonical "g") logs %ABV; a mass-per-volume ester logs a
             // concentration in <unit>/mL.
-            parts.append(unit == "g"
-                ? "\(ByVolumeDosing.formatTrimmed(abv))%"
-                : "\(ByVolumeDosing.formatTrimmed(abv)) \(unit)/mL")
+            parts.append(
+                unit == "g"
+                    ? "\(ByVolumeDosing.formatTrimmed(abv))%"
+                    : "\(ByVolumeDosing.formatTrimmed(abv)) \(unit)/mL",
+            )
         }
         parts.append("\(formattedAmount) \(unit)")
         return parts.joined(separator: " · ")
@@ -244,9 +246,13 @@ struct CardPKBadge: Equatable {
     let lastDoseTimestamp: Date
     let lastDoseRoute: RouteOfAdministration
 
-    /// The badge shows only above a 5% floor (matching the full card).
+    /// The badge shows only above a 5% floor and when the logged dose carries a
+    /// positive numeric amount (never "est. 0 vape active" for `.level`/unknown logs).
     var showsBadge: Bool {
         remainingPercent > 5
+            && lastDoseAmount > 0
+            && EverydayForm(unit: lastDoseUnit)?.measure != .level
+            && (lastDoseAmount * remainingPercent / 100) > 0
     }
 
     /// VoiceOver value for the badge — the visible chip's numbers spoken as a

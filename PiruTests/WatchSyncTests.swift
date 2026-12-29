@@ -283,7 +283,7 @@ struct WatchSyncTests {
     }
 
     @Test
-    func `A caffeine tile carries coffee and tea presets and converts without alcohol density`() {
+    func `A caffeine tile carries curated beverage presets and converts without alcohol density`() {
         _ = SubstanceStore.shared
         let coffee = QuickLogDose(
             substance: "Caffeine", route: .oral, amount: 96, unit: "mg", sortOrder: 0,
@@ -294,7 +294,10 @@ struct WatchSyncTests {
         )
         #expect(manifest.items.first?.isByVolume == true)
         let presets = manifest.presets(forSubstance: "Caffeine")
-        #expect(presets.count == 7)
+        #expect(presets.count == 10)
+        #expect(presets.contains { $0.name == "Energy Drink" })
+        #expect(presets.contains { $0.name == "Large Energy Drink" })
+        #expect(presets.contains { $0.name == "Cola" })
         #expect(presets.allSatisfy { $0.isMassPerVolume == true && $0.canonicalUnit == "mg" })
 
         let payload = WatchDosePayload(
@@ -316,6 +319,53 @@ struct WatchSyncTests {
             recents: recents, favorites: [], generatedAt: Date(timeIntervalSince1970: 0), itemLimit: 5,
         )
         #expect(manifest.items.count == 5)
+    }
+
+    @Test
+    func `A favorite past the item limit keeps its tile`() {
+        let recents = (0 ..< 30).map {
+            QuickLogDose(substance: "S\($0)", route: .oral, amount: Double($0 + 1), unit: "mg", sortOrder: Double($0))
+        }
+        let manifest = QuickLogManifestBuilder.build(
+            recents: recents,
+            favorites: [FavoriteSubstance(substance: "S29")],
+            generatedAt: Date(timeIntervalSince1970: 0),
+            itemLimit: 5,
+        )
+        #expect(manifest.items.count == 5)
+        #expect(manifest.items.first?.substance == "S29")
+        #expect(manifest.items.first?.isFavorite == true)
+        #expect(manifest.items.dropFirst().map(\.substance) == ["S0", "S1", "S2", "S3"])
+    }
+
+    @Test
+    func `A caffeine chip measured by mass is an amount tile, an alcohol one stays a drink`() {
+        _ = SubstanceStore.shared
+        let tablet = QuickLogDose(substance: "Caffeine", route: .oral, amount: 200, unit: "mg", sortOrder: 0)
+        let ethanol = QuickLogDose(substance: "Alcohol", route: .oral, amount: 14, unit: "g", sortOrder: 1)
+        let manifest = QuickLogManifestBuilder.build(
+            recents: [tablet, ethanol], favorites: [], generatedAt: Date(timeIntervalSince1970: 0),
+        )
+        #expect(manifest.items.map(\.isByVolume) == [false, true])
+    }
+
+    @Test
+    func `A drink tile without its drink logs the amount alone, in whole steps`() {
+        var espresso = QuickLogManifestItem(
+            id: "espresso", substance: "Caffeine", route: "oral", amount: 63.6, unit: "mg", step: 10, isByVolume: true,
+        )
+        espresso.volumeML = 30
+        espresso.abv = 2.12
+        espresso.drinkName = "Espresso"
+        espresso.emoji = "☕"
+
+        let tablet = espresso.withoutDrink
+        #expect(tablet.amount == 60)
+        #expect(!tablet.isByVolume)
+
+        let payload = tablet.makePayload(id: UUID(), amount: 200, timestamp: Date(timeIntervalSince1970: 1_700_000_000))
+        #expect(payload.volumeML == nil && payload.abv == nil && payload.drinkName == nil && payload.emoji == nil)
+        #expect(WatchDoseReceiver.makeEntry(from: payload).amount == 200)
     }
 
     // MARK: - My Meds

@@ -234,7 +234,9 @@ struct EntryDetailView: View {
     }
 
     private func commitEdits() {
+        let previousDose = DoseLogService.QuickLogEditSnapshot(entry)
         guard editing.commit(draft, to: entry, substance: substanceInfo, in: modelContext) else { return }
+        DoseLogService.shared.syncQuickLogAfterEdit(from: previousDose, to: entry, in: modelContext)
         isEditing = false
     }
 

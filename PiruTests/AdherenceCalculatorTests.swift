@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 import Testing
+@testable import Piru
 
 /// Noon today: inside the current journal day for any Day Starts At hour before noon, so the
 /// suite never depends on the hour CI happens to run at.
 private let suiteNow = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now)!
-@testable import Piru
 
 @Suite("AdherenceCalculator")
 struct AdherenceCalculatorTests {
@@ -636,6 +636,51 @@ struct AdherenceModelTests {
         let pastAfterMidnight = AdherenceModel.defaultTimestamp(for: 2 * 60, on: yesterday, now: now, calendar: calendar, boundaryHour: 4)
         #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: pastAfterMidnight)
             == DateComponents(year: 2026, month: 12, day: 18, hour: 2, minute: 0))
+    }
+
+    @Test
+    func `defaultTimestamp lands inside a Time Window on past days instead of falling back to noon`() throws {
+        let now = date(2026, 12, 26, hour: 9, minute: 30)
+        let today = calendar.journalDay(for: now, boundaryHour: 4)
+        let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+
+        // Window 7:00 AM – 11:00 AM -> midpoint 9:00 AM (inside window, before 11:00 AM cutoff).
+        let withStart = AdherenceModel.defaultTimestamp(
+            for: nil, windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60,
+            on: yesterday, now: now, calendar: calendar, boundaryHour: 4,
+        )
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: withStart)
+            == DateComponents(year: 2026, month: 12, day: 25, hour: 9, minute: 0))
+
+        // Cutoff-only (Take by 11:00 AM) -> 10:00 AM (1 hour before cutoff).
+        let cutoffOnly = AdherenceModel.defaultTimestamp(
+            for: nil, windowStartMinutes: nil, cutoffMinutes: 11 * 60,
+            on: yesterday, now: now, calendar: calendar, boundaryHour: 4,
+        )
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: cutoffOnly)
+            == DateComponents(year: 2026, month: 12, day: 25, hour: 10, minute: 0))
+
+        // Overnight window 22:00 – 01:00 on a 4 AM journal day -> midpoint 23:30 on Dec 25.
+        let overnight = AdherenceModel.defaultTimestamp(
+            for: nil, windowStartMinutes: 22 * 60, cutoffMinutes: 1 * 60,
+            on: yesterday, now: now, calendar: calendar, boundaryHour: 4,
+        )
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: overnight)
+            == DateComponents(year: 2026, month: 12, day: 25, hour: 23, minute: 30))
+
+        // Convenience slot overload picks up window bounds directly from AdherenceDaySlot.
+        let med = DailyDoseItem(
+            substance: "Levothyroxine", amount: 50, unit: "µg", route: .oral,
+            windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60,
+        )
+        let slot = AdherenceDaySlot(
+            med: DailyMedSnapshot(med), itemID: med.persistentModelID,
+            slotMinutes: nil, slotIndex: 0, slotCount: 1,
+            state: .pending, satisfyingEntryID: nil, loggedTimestamp: nil, isScheduledOnDay: true,
+            windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60,
+        )
+        let fromSlot = AdherenceModel.defaultTimestamp(for: slot, on: yesterday, now: now, calendar: calendar, boundaryHour: 4)
+        #expect(fromSlot == withStart)
     }
 
     @Test

@@ -188,7 +188,7 @@ PortableData must preserve these SwiftData behaviors. Tests use Piru's real `@Mo
 android/tools/setup.sh         # once: toolchain, Android SDK/NDK, emulator (~6 GB)
 pipeline/fetch-db.sh           # the catalog, as for any checkout
 android/tools/build-app.sh     # stage + both Skip phases
-android/tools/package-apk.sh   # Gradle → APK, installs on a running emulator
+android/tools/package-apk.sh   # Gradle → APK; PIRU_INSTALL=1 also installs it on the attached device
 android/tools/package-bundle.sh   # after a release build-app.sh: the signed .aab for Google Play
 ```
 

@@ -167,6 +167,8 @@ private struct SyncJoinEntrySection: View {
                 TextField(text: $text, prompt: Text(verbatim: "4 orange tiger lemon")) {
                     Text("Code")
                 }
+                .accessibilityLabel(Text("Code"))
+                .accessibilityIdentifier("sync.manualCode")
                 .neverAutocapitalize()
                 .autocorrectionDisabled()
                 .submitLabel(.continue)

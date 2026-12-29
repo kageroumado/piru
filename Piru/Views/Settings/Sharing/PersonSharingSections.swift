@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// <Name> Sees: Always Together, Everything, Only Sessions with them, or Nothing, the current one
-/// checked, then Sharing Duration in a section of its own. Choosing a share shares with it; choosing Nothing asks first, and the check stays where
+/// checked, and none for someone never shared with until a choice is made, then Sharing Duration
+/// in a section of its own. Choosing a share shares with it; choosing Nothing asks first, and the check stays where
 /// it was until the answer. Always Together is a share of everything that also puts them in the
 /// owner's sessions (``AlwaysTogether``); leaving it for any other choice takes them out of the
 /// sessions it put them in.
@@ -10,8 +11,10 @@ struct PersonSeesSection: View {
     let model: SyncPeopleModel
     @State private var stopping = false
     @State private var choosing: Choice?
-    @State private var limits = ShareLimitStore.shared
-    @State private var together = AlwaysTogetherStore.shared
+    /// Nothing was chosen for someone never shared with: nothing changes, and the check shows it.
+    @State private var choseNothing = false
+    private let limits = ShareLimitStore.shared
+    private let together = AlwaysTogetherStore.shared
     /// Sharing Duration, chosen before anything is shared: the share made next takes it.
     @State private var pendingDuration = ShareDuration.untilOff
 
@@ -45,7 +48,10 @@ struct PersonSeesSection: View {
             ) { choose(.share(.sessions), current: sees) }
             PersonSeesRow(
                 title: "Nothing", detail: nil,
-                isChecked: sees == nil, isWorking: isWorking && choosing == .nothing,
+                isChecked: Self.checksNothing(
+                    sees: sees, onRecord: model.status.shares[person.id] != nil, chosenHere: choseNothing,
+                ),
+                isWorking: isWorking && choosing == .nothing,
             ) { choose(.nothing, current: sees) }
                 .confirmationDialog(Text("Stop sharing with \(name)?"), isPresented: $stopping, titleVisibility: .visible) {
                     Button("Stop Sharing", role: .destructive) {
@@ -111,6 +117,12 @@ struct PersonSeesSection: View {
         .disabled(isWorking)
     }
 
+    /// Whether Nothing is checked: nothing is shared, and that was a choice, a stop on record or
+    /// Nothing tapped here. Someone never shared with has made none yet.
+    static func checksNothing(sees: SyncShareScope?, onRecord: Bool, chosenHere: Bool) -> Bool {
+        sees == nil && (onRecord || chosenHere)
+    }
+
     private func choose(_ choice: Choice, current: SyncShareScope?) {
         let wasTogether = current == .everything && together.contains(person.id)
         switch choice {
@@ -131,7 +143,10 @@ struct PersonSeesSection: View {
                 _ = await share(scope, current: current)
             }
         case .nothing:
-            guard current != nil else { return }
+            guard current != nil else {
+                choseNothing = true
+                return
+            }
             stopping = true
         }
     }

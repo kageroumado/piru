@@ -284,21 +284,31 @@ private struct InteractionWarningMuteRow: View {
                 Label("Won't warn again for this pair", systemImage: "checkmark.circle")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
+                    .accessibilityLabel(Text("Muted warnings for \(titleA) and \(titleB)"))
                 Spacer(minLength: Spacing.sm)
-                Button("Undo", action: onUnmute)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Theme.accent)
-                    .buttonStyle(.borderless)
+                Button(action: onUnmute) {
+                    Text("Undo")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.accent)
+                        .frame(minWidth: IconSize.touchTarget, minHeight: IconSize.touchTarget, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Undo")
+                .accessibilityHint(Text("Unmutes warnings for \(titleA) and \(titleB)"))
+                .accessibilityIdentifier("interaction.undoMute")
             }
-            .accessibilityLabel(Text("Muted warnings for \(titleA) and \(titleB)"))
         } else {
             Button(action: onMute) {
                 Label("Don't warn again for this pair", systemImage: "bell.slash")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
+                    .frame(minHeight: IconSize.touchTarget, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Don't warn again for \(titleA) and \(titleB)"))
+            .accessibilityIdentifier("interaction.mute")
         }
     }
 }

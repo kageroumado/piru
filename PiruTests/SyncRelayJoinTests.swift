@@ -552,7 +552,7 @@ struct SyncRelayJoinTests {
     }
 
     @Test
-    func `Removing an Android device leaves joining by account on, with a fresh key`() async throws {
+    func `Removing a device that named itself Android pauses joining by account`() throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), pixel = RelayDevice("Pixel", relay: relay)
         try foundForAccount(mac, account: account)
@@ -561,21 +561,96 @@ struct SyncRelayJoinTests {
         try record.admit(
             pixel.identity.device, signingKey: pixel.identity.signingKey.publicKey.rawRepresentation,
             agreementKey: pixel.identity.agreementKey.publicKey.rawRepresentation, name: pixel.name,
-            platform: SyncSameAccount.platformOutsideTheAccount, by: mac.identity, now: 3,
+            platform: "Android", by: mac.identity, now: 3,
         )
         try mac.members.save(record)
 
+        // The platform is the device's own word: one signed into the account that named itself
+        // Android would read any key left for the account right after its removal.
         try SyncSameAccount.remove(
             pixel.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
         )
-        let after = try #require(try SyncSameAccount.usable(in: account))
-        #expect(!SyncSameAccount.isPaused(after.resolved))
-        #expect(after.key.publicKeys != kept.key.publicKeys)
-        #expect(!after.resolved.isActive(pixel.identity.device))
+        let after = try #require(try mac.members.record(for: journal)).resolve()
+        #expect(!after.isActive(pixel.identity.device))
+        #expect(SyncSameAccount.isPaused(after))
+        #expect(try SyncSameAccount.usable(in: account) == nil)
+        #expect(after.retiredKeys.contains(kept.key.publicKeys.signer))
+    }
+
+    @Test
+    func `A reinstalled phone removes its earlier id and leaves joining by account on`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), before = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        try await joinByAccount(before, account: account)
+        try await mac.pass(journal)
+        let kept = try #require(try SyncSameAccount.usable(in: account))
+
+        // The same phone after a reinstall, under a new id, joins again with the account's key.
+        let after = RelayDevice("Phone", relay: relay)
+        try await joinByAccount(after, account: account)
+        // The Mac merges the admission, then sends the welcome with its record.
+        try await mac.pass(journal)
+        try await mac.pass(journal)
+        try await after.pass(journal)
+        #expect(try after.active(journal).contains(before.identity.device))
+
+        let removed = try SyncSameAccount.removeFormer(
+            [before.identity.device, after.identity.device], journal: journal, in: after.members, by: after.identity,
+            now: 5, storage: account,
+        )
+        #expect(removed == [before.identity.device])
+        #expect(try after.active(journal) == [mac.identity.device, after.identity.device])
+        let resumed = try #require(try SyncSameAccount.usable(in: account))
+        #expect(!SyncSameAccount.isPaused(resumed.resolved))
+        #expect(resumed.key.publicKeys != kept.key.publicKeys)
+        #expect(!resumed.resolved.isActive(before.identity.device))
+
+        // The Mac takes the removal, and the account's next device still joins with no code.
+        try await after.pass(journal)
+        try await mac.pass(journal)
+        #expect(try mac.active(journal) == [mac.identity.device, after.identity.device])
         let tablet = RelayDevice("Tablet", relay: relay)
         try await joinByAccount(tablet, account: account)
         try await mac.pass(journal)
-        #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+        #expect(try mac.active(journal) == [mac.identity.device, after.identity.device, tablet.identity.device])
+
+        // Nothing is left to remove the next time.
+        #expect(try SyncSameAccount.removeFormer(
+            [before.identity.device], journal: journal, in: after.members, by: after.identity, now: 9, storage: account,
+        ).isEmpty)
+    }
+
+    @Test
+    func `Earlier ids stay while joining is on and no fresh key can be left for the account`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), before = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        try await joinByAccount(before, account: account)
+        try await mac.pass(journal)
+        let after = RelayDevice("Phone", relay: relay)
+        try await joinByAccount(after, account: account)
+        // The Mac merges the admission, then sends the welcome with its record.
+        try await mac.pass(journal)
+        try await mac.pass(journal)
+        try await after.pass(journal)
+        try #require(try after.active(journal).contains(before.identity.device))
+
+        #expect(try SyncSameAccount.removeFormer(
+            [before.identity.device], journal: journal, in: after.members, by: after.identity, now: 5,
+            storage: NoSecretStorage(),
+        ).isEmpty)
+        account.setDeviceLocked(true)
+        #expect(throws: SyncSameAccount.ReadError.self) {
+            try SyncSameAccount.removeFormer(
+                [before.identity.device], journal: journal, in: after.members, by: after.identity, now: 6,
+                storage: account,
+            )
+        }
+        account.setDeviceLocked(false)
+        let record = try #require(try after.members.record(for: journal)).resolve()
+        #expect(record.isActive(before.identity.device))
+        #expect(!SyncSameAccount.isPaused(record))
     }
 
     @Test
@@ -589,7 +664,7 @@ struct SyncRelayJoinTests {
             try record.admit(
                 android.identity.device, signingKey: android.identity.signingKey.publicKey.rawRepresentation,
                 agreementKey: android.identity.agreementKey.publicKey.rawRepresentation, name: android.name,
-                platform: SyncSameAccount.platformOutsideTheAccount, by: mac.identity, now: at,
+                platform: "Android", by: mac.identity, now: at,
             )
         }
         try pixel.members.save(record)
@@ -617,7 +692,7 @@ struct SyncRelayJoinTests {
         try foundForAccount(mac, account: account)
         let usable = try #require(try SyncSameAccount.usable(in: account))
         let record = try SyncSameAccount.admit(
-            liar.identity, into: usable, name: liar.name, platform: SyncSameAccount.platformOutsideTheAccount, now: 3,
+            liar.identity, into: usable, name: liar.name, platform: "Android", now: 3,
         )
         try mac.members.save(record)
 
@@ -672,6 +747,29 @@ struct SyncRelayJoinTests {
         try await joinByAccount(tablet, account: account)
         try await mac.pass(journal)
         #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+    }
+
+    @Test
+    func `A device kept separate takes the account's joining, and the journal it left can tell`() throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: journal, in: account))
+
+        // Keep Them Separate on the phone: the item goes, and the journal it founds is the account's.
+        SyncSameAccount.forget(journal, in: account)
+        let separate = UUID()
+        _ = try SyncSameAccount.foundIfNeeded(
+            in: phone.members, journal: separate, owner: owner, identity: phone.identity, name: phone.name,
+            platform: "iOS", now: 4, storage: account,
+        )
+
+        // The Mac's journal still names a current key, and new devices join the phone's.
+        let resolved = try #require(try mac.members.record(for: journal)).resolve()
+        #expect(!SyncSameAccount.isPaused(resolved))
+        #expect(SyncSameAccount.joinsAnotherJournal(than: journal, in: account))
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: separate, in: account))
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: journal, in: NoSecretStorage()))
     }
 
     @Test

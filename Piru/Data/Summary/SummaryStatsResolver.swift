@@ -5,14 +5,72 @@ import SwiftUI
 /// they happen here, once; the aggregation that follows is pure and off-main-ready.
 ///
 /// One resolver, two consumers: the Insights patterns screen and the PDF clinician
-/// report both call ``resolve(entries:tintMap:start:end:)`` and hand the result to
+/// report both resolve through ``resolveDoses(entries:end:)`` and
+/// ``substances(of:tintMap:)`` and hand the result to
 /// ``SummaryStats/report(substances:doses:start:end:journalStart:calendar:dayBoundaryHour:)``, so they can
 /// never show different numbers.
 enum SummaryStatsResolver {
+    /// The dose log resolved up to an end date: every dose with its substance, exposure
+    /// and kinetics, which ``substances(of:tintMap:)`` completes with each substance's
+    /// title and color.
+    ///
+    /// The end date decides only which doses are let in, so one value answers for every
+    /// end date that lets in the same doses, while the catalog, the custom substances
+    /// and units and the body weight it was resolved against stand (``holds(at:)``).
+    struct ResolvedDoses {
+        /// One substance of the log: its name, the catalog's resolve of the first dose
+        /// logged under it, and the currency its doses are summed in.
+        fileprivate struct Meta {
+            let name: String
+            let substance: Substance?
+            let currency: ExposureCurrency
+        }
+
+        /// The substances in order of first appearance; a dose's `substanceIndex`
+        /// points here.
+        fileprivate let metas: [Meta]
+        let doses: [SummaryDose]
+        /// The earliest dose of the log, on either side of the end date.
+        let earliest: Date?
+        /// The latest dose let in and the earliest one left out.
+        fileprivate let lastIncluded: Date?
+        fileprivate let firstExcluded: Date?
+        fileprivate let dataSignature: String
+        fileprivate let customRevision: Int
+        fileprivate let weightKg: Double
+
+        /// Whether resolving the same log up to `end` would give these doses again:
+        /// `end` lets in the same doses, and every lookup behind them reads what it
+        /// read then. The catalog answers by its data signature, the custom
+        /// substances by their revision, the custom units by the aliases each
+        /// substance was resolved with, and zero-order clearance by the body weight.
+        func holds(at end: Date) -> Bool {
+            if let lastIncluded, end < lastIncluded { return false }
+            if let firstExcluded, firstExcluded <= end { return false }
+            guard dataSignature == SubstanceStore.shared.dataSignature,
+                  customRevision == CustomSubstanceStore.shared.revision,
+                  weightKg == UserProfileStore.shared.effectiveWeightKg
+            else { return false }
+            let units = CustomUnitStore.shared
+            return metas.allSatisfy { meta in
+                guard let substance = meta.substance else { return true }
+                return substance.customUnitAliases == units.aliases(forSubstanceNamed: substance.name)
+            }
+        }
+    }
+
     @MainActor
     static func resolve(
         entries: [DoseEntry], tintMap: [String: P3Color], start _: Date, end: Date,
     ) -> (substances: [SummarySubstance], doses: [SummaryDose]) {
+        let resolved = resolveDoses(entries: entries, end: end)
+        return (substances(of: resolved, tintMap: tintMap), resolved.doses)
+    }
+
+    /// Resolves each dose of `entries` up to `end` into its substance, exposure and
+    /// kinetics.
+    @MainActor
+    static func resolveDoses(entries: [DoseEntry], end: Date) -> ResolvedDoses {
         let opioids = SubstanceStore.shared.opioidEquivalences()
         let benzos = SubstanceStore.shared.benzoEquivalences()
 
@@ -25,59 +83,80 @@ enum SummaryStatsResolver {
             return result
         }
 
-        // One resolved currency + display per substance, computed on first sight.
-        struct Meta {
-            let index: Int
-            let substance: Substance?
-            let currency: ExposureCurrency
-        }
-        var metaByName: [String: Meta] = [:]
-        var substances: [SummarySubstance] = []
+        // One resolved substance + currency per name, computed on first sight.
+        var indexByName: [String: Int] = [:]
+        var metas: [ResolvedDoses.Meta] = []
         var doses: [SummaryDose] = []
+        var earliest: Date?
+        var lastIncluded: Date?
+        var firstExcluded: Date?
 
         // Overlap needs doses that landed before the window but are still active
         // inside it, so include everything up to `end`; per-window stats filter
         // themselves in `SummaryStats`.
-        for entry in entries where entry.timestamp <= end {
-            let substance = lookup(entry.substance)
-            let canonical = substance?.name ?? entry.substance
+        for entry in entries {
+            let timestamp = entry.timestamp
+            earliest = min(earliest ?? timestamp, timestamp)
+            guard timestamp <= end else {
+                firstExcluded = min(firstExcluded ?? timestamp, timestamp)
+                continue
+            }
+            lastIncluded = max(lastIncluded ?? timestamp, timestamp)
+
+            let logged = entry.substance
+            let substance = lookup(logged)
+            let canonical = substance?.name ?? logged
             let canonicalKey = canonical.lowercased()
 
-            let meta: Meta
-            if let existing = metaByName[canonicalKey] {
-                meta = existing
+            let index: Int
+            if let existing = indexByName[canonicalKey] {
+                index = existing
             } else {
                 // Both tables key by name, but the opioid table is lowercase while
                 // the benzo names come from the DB's `canonical_name` (title-case),
                 // so match case-insensitively.
                 let opioid = opioids.first { $0.name.lowercased() == canonicalKey && $0.mmePerMg != nil }
                 let benzo = benzos.first { $0.name.lowercased() == canonicalKey && $0.diazepamPerMg != nil }
-                let currency: ExposureCurrency = currency(for: substance, opioid: opioid, benzo: benzo)
-                let index = substances.count
-                meta = Meta(index: index, substance: substance, currency: currency)
-                metaByName[canonicalKey] = meta
-                substances.append(SummarySubstance(
-                    name: canonical,
-                    displayName: CustomSubstanceStore.shared.displayName(for: canonical, fallback: substance?.displayTitle),
-                    tint: SubstancePalette.tint(for: canonical, tintMap: tintMap),
-                    unit: unitLabel(currency: currency),
-                    currency: currency,
+                index = metas.count
+                indexByName[canonicalKey] = index
+                metas.append(ResolvedDoses.Meta(
+                    name: canonical, substance: substance, currency: currency(for: substance, opioid: opioid, benzo: benzo),
                 ))
             }
+            let meta = metas[index]
 
             // An unknown dose is a dose taken with no exposure to sum.
-            let doseMg = entry.quantity?.milligrams
-            let exposure = entry.isUnknownDose ? nil : exposureValue(
+            let quantity = entry.quantity
+            let exposure = quantity == nil ? nil : exposureValue(
                 currency: meta.currency, substance: meta.substance, entry: entry,
-                doseMg: doseMg, opioids: opioids, benzos: benzos,
+                doseMg: quantity?.milligrams, opioids: opioids, benzos: benzos,
             )
             doses.append(SummaryDose(
-                substanceIndex: meta.index, timestamp: entry.timestamp,
+                substanceIndex: index, timestamp: timestamp,
                 exposure: exposure, kinetics: entry.modeledKinetics(substance: meta.substance)?.kinetics,
             ))
         }
 
-        return (substances, doses)
+        return ResolvedDoses(
+            metas: metas, doses: doses, earliest: earliest, lastIncluded: lastIncluded, firstExcluded: firstExcluded,
+            dataSignature: SubstanceStore.shared.dataSignature,
+            customRevision: CustomSubstanceStore.shared.revision,
+            weightKg: UserProfileStore.shared.effectiveWeightKg,
+        )
+    }
+
+    /// Each substance of `resolved` under the title and color it shows with.
+    @MainActor
+    static func substances(of resolved: ResolvedDoses, tintMap: [String: P3Color]) -> [SummarySubstance] {
+        resolved.metas.map { meta in
+            SummarySubstance(
+                name: meta.name,
+                displayName: CustomSubstanceStore.shared.displayName(for: meta.name, fallback: meta.substance?.displayTitle),
+                tint: SubstancePalette.tint(for: meta.name, tintMap: tintMap),
+                unit: unitLabel(currency: meta.currency),
+                currency: meta.currency,
+            )
+        }
     }
 
     /// `journalStart` is the first dose in the whole journal, which `entries`

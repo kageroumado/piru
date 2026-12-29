@@ -24,4 +24,13 @@ struct BodyWeightUnitTests {
         #expect(BodyWeightStepper.symbol(of: .pounds, locale: Locale(identifier: "en_US")) == "lb")
         #expect(BodyWeightStepper.symbol(of: .kilograms, locale: Locale(identifier: "ru_RU")) == "кг")
     }
+
+    @Test
+    func `Formatted display rounds to one decimal place without floating-point noise`() {
+        let us = Locale(identifier: "en_US")
+        let fr = Locale(identifier: "fr_FR")
+        // 60 kg in pounds is ~132.277 lb -> "132.3 lb", never "132.3000030517578".
+        #expect(BodyWeightStepper.formattedDisplay(60, in: .pounds, locale: us) == "132.3 lb")
+        #expect(BodyWeightStepper.formattedDisplay(75, in: .kilograms, locale: fr) == "75 kg")
+    }
 }

@@ -187,6 +187,9 @@ import SwiftData
             RoutineOccurrenceService.reconcile(in: context)
             ActiveSessionManager.shared.clearSession()
             ActiveSessionManager.shared.recoverSession(container: container)
+            // The wipe and the seed are a commit to the dose log like any
+            // other: what keys on its revision reads the seeded journal.
+            DoseLogService.shared.changed()
         }
 
         /// A seeded substance's color row, as logging it would have minted.

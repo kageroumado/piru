@@ -180,7 +180,7 @@ private struct AndroidExporter<D: FileDocument>: ViewModifier {
     private func writeDocument() throws -> URL {
         guard let document,
               let data = try document.fileWrapper(configuration: .init(contentType: contentType, existingFile: nil))
-              .regularFileContents
+                  .regularFileContents
         else { throw CocoaError(.fileWriteUnknown) }
         var name = defaultFilename ?? "Piru"
         if let ext = contentType.preferredFilenameExtension, !name.hasSuffix(".\(ext)") {

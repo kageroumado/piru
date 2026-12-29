@@ -31,6 +31,9 @@ nonisolated enum JournalDeriveCache {
         let customSignature: Int
         let databaseSignature: String
         let region: String
+        /// ``CustomUnitStore/signature``: a dose logged in a custom unit is
+        /// measured through it.
+        let customUnits: Int
         let appBuild: String
         /// Whose store the rows were derived from; generations count per profile.
         var profileID = ProfileScope.currentID

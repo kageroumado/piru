@@ -1,8 +1,8 @@
 import Foundation
+import Security
 #if canImport(LocalAuthentication)
     import LocalAuthentication
 #endif
-import Security
 
 /// Which sensor the device unlocks with.
 nonisolated enum BiometryKind: Sendable {

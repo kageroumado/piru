@@ -340,6 +340,57 @@ struct TopicalAndCompoundedMedTests {
     }
 
     @Test
+    func `A product item's doses snapshot the same in one pass as one at a time`() throws {
+        let ctx = try makeContext()
+        let combo = CustomSubstanceEntry(
+            name: "ZZSnapshot Cream Test",
+            defaultRoute: .topical,
+            unit: "g",
+            components: [
+                CombinationComponent(substance: "ZZSnapshotLead", amountPerUnit: 10, unit: "mg", route: .topical),
+                CombinationComponent(substance: "ZZSnapshotSecond", amountPerUnit: 5, unit: "mg", route: .topical),
+            ],
+        )
+        ctx.insert(CustomSubstanceRecord(combo))
+
+        let med = DailyDoseItem(substance: combo.name, amount: 2, unit: "g", route: .topical, sortOrder: 0)
+        ctx.insert(med)
+        let jar = InventoryItem(
+            substance: combo.name,
+            unit: "g",
+            trackingStart: now,
+            manualEvents: [ManualEvent(kind: .initial, amount: 50, date: now)],
+        )
+        ctx.insert(jar)
+
+        // The product's own entries (lead and second component) and a loose dose of the lead.
+        let loose = DoseEntry(
+            substance: "ZZSnapshotLead",
+            amount: 30,
+            unit: "mg",
+            route: .topical,
+            timestamp: now.addingTimeInterval(120),
+        )
+        let doses = DoseEntry.medicationEntries(med, at: now.addingTimeInterval(60)) + [loose]
+        #expect(doses.count == 3)
+        for dose in doses {
+            ctx.insert(dose)
+        }
+
+        let together = InventoryMath.snapshots(for: doses, trackedItem: jar)
+        let oneAtATime = doses.map { InventoryMath.snapshot(for: $0, trackedItem: jar) }
+        #expect(together.map(\.amount) == oneAtATime.map(\.amount))
+        #expect(together.map(\.unit) == oneAtATime.map(\.unit))
+        #expect(together.map(\.timestamp) == oneAtATime.map(\.timestamp))
+        #expect(together.map(\.volumeML) == oneAtATime.map(\.volumeML))
+        #expect(together.map(\.penStrengthsMG) == oneAtATime.map(\.penStrengthsMG))
+        // The lead entry counts as 2 g of the cream; the loose dose keeps its own amount.
+        #expect(together.contains { $0.amount == 2 && $0.unit == "g" })
+        #expect(together.contains { $0.amount == 30 && $0.unit == "mg" })
+        #expect(InventoryMath.snapshots(for: [], trackedItem: jar).isEmpty)
+    }
+
+    @Test
     func `Topical pump med deducts from pumps inventory despite singular/plural unit spelling`() throws {
         let ctx = try makeContext()
         let dispenser = InventoryItem(

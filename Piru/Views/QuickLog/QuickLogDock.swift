@@ -31,9 +31,9 @@ enum QuickLogDockMetrics {
     static var searchBlockHeight: CGFloat {
         fieldHeight + 16 + 6
     }
-    /// The rest detent: the floating search bar. Detent heights are measured
-    /// from the screen bottom (they include the home-indicator region), so
-    /// this is bar + float.
+    /// The rest detent: the floating search bar, measured above the bottom
+    /// safe-area inset that the sheet presentation reserves for the home
+    /// indicator.
     static var peekHeight: CGFloat {
         searchBlockHeight + bareFloat
     }
@@ -45,6 +45,23 @@ enum QuickLogDockMetrics {
     /// tray holds doses (see ``QuickLogDock/refreshDetents()``).
     static var emptyDetents: Set<PresentationDetent> {
         [peekDetent, .medium, .large]
+    }
+
+    /// Whether a peek-detent platter frame in window coordinates sits too low,
+    /// clipping past the bottom edge or intruding into the home-indicator
+    /// clearance zone.
+    static func isPeekOverlappingBottomEdge(
+        platterMinY: CGFloat,
+        platterMaxY: CGFloat,
+        windowMaxY: CGFloat,
+        bottomSafeArea: CGFloat,
+        minimumVisibleHeight: CGFloat = peekHeight,
+    ) -> Bool {
+        guard windowMaxY > 0 else { return false }
+        let visibleHeight = windowMaxY - platterMinY
+        if visibleHeight < minimumVisibleHeight - 1 { return true }
+        let clearance: CGFloat = bottomSafeArea > 0 ? min(bottomSafeArea, 16) : 0
+        return platterMaxY > windowMaxY - clearance + 1
     }
 }
 
@@ -88,6 +105,7 @@ enum DockDetentPolicy {
         compact: PresentationDetent,
         hasExpandedRows: Bool,
         compactOutgrowsMedium: Bool = false,
+        prefersLargeForEditor: Bool = false,
         keepsSummary: Bool = false,
         settleWhenCollapsed: Bool = false,
     ) -> PresentationDetent {
@@ -97,8 +115,9 @@ enum DockDetentPolicy {
         let atSummary = current == QuickLogDockMetrics.peekDetent
         let staged: Set<PresentationDetent> = [compact, .medium, .large]
         let needsMove = wasCompact || atSummary || !staged.contains(current)
+            || (hasExpandedRows && prefersLargeForEditor && current == .medium)
         guard needsMove else { return current }
-        if hasExpandedRows { return compactOutgrowsMedium ? .large : .medium }
+        if hasExpandedRows { return (compactOutgrowsMedium || prefersLargeForEditor) ? .large : .medium }
         return atSummary && keepsSummary ? current : compact
     }
 
@@ -354,6 +373,14 @@ struct QuickLogDock: View {
             // A routine prestaged before the sheet mounted (notification deep
             // link) should land already showing the tray.
             .onAppear(perform: handleAppear)
+            .onChange(of: containerHeight) { oldHeight, newHeight in
+                guard oldHeight == 0, newHeight > 0, tray.isEmpty else { return }
+                scheduleEmptyPeekSettle()
+            }
+            .onChange(of: content.hasLoaded) { _, loaded in
+                guard loaded, tray.isEmpty else { return }
+                scheduleEmptyPeekSettle()
+            }
             .task { await content.loadBrowseFamilies() }
     }
 
@@ -407,7 +434,7 @@ struct QuickLogDock: View {
                 )
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.top, Spacing.md)
-                .padding(.bottom, Spacing.xxl)
+                .padding(.bottom, Spacing.xxxl)
             }
             // Maps behavior: dragging up inside the dock resizes it first;
             // content scrolls only at the tallest detent. At accessibility
@@ -438,10 +465,14 @@ struct QuickLogDock: View {
                 if newHeight > oldHeight { scheduleFitCheck() }
             }
             .scrollDismissesKeyboard(.interactively)
-            // The commit bar lives in the scroll's bottom safe-area bar with
-            // the soft edge effect — content passes beneath it instead of
-            // being hard-clipped above it.
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            // Hard bottom edge keeps scrolled editor pills cleanly clipped
+            // above the commit bar instead of bleeding blurred shapes behind
+            // tray warnings and meta chips.
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
+            // The bar is mounted always but shown only with doses staged and
+            // no search running; its edge effect goes with it, or the rows
+            // behind the invisible bar read as blurred and cut off.
+            .scrollEdgeEffectHidden(tray.isEmpty || searchActive, for: .bottom)
             .safeAreaBar(edge: .bottom) {
                 DockCommitBarArea(
                     tray: tray,
@@ -524,7 +555,9 @@ struct QuickLogDock: View {
             )
         }
         #if canImport(UIKit)
-        .background { SheetHostProbe(box: bookkeeping.host) }
+        .background {
+            SheetHostProbe(box: bookkeeping.host, onHostSettled: scheduleEmptyPeekSettle)
+        }
         #endif
         // The empty⇄staged face swap mounts and unmounts dock content with no
         // animation: the sheet's detent change is the one animated element, and
@@ -600,13 +633,35 @@ struct QuickLogDock: View {
         bookkeeping.fitCheckGeneration &+= 1
         let generation = bookkeeping.fitCheckGeneration
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: .milliseconds(350))
             guard generation == bookkeeping.fitCheckGeneration,
                   detent == .medium, !searchActive, !tray.expandedItemIDs.isEmpty,
                   geometry.contentOverflows
             else { return }
             moveDetent(to: .large)
         }
+    }
+
+    /// Tall editors (by-volume drink steppers, branded strength pickers, or an
+    /// open editor alongside sibling rows or active warnings) overflow `.medium`
+    /// and collide with the bottom commit bar, so expand straight to `.large`.
+    private var prefersLargeForExpandedEditor: Bool {
+        guard !tray.expandedItemIDs.isEmpty else { return false }
+        if tray.staged.count > 1 || commitBarHeight > 150 { return true }
+        guard let expanded = tray.staged.first(where: { tray.expandedItemIDs.contains($0.id) }) else {
+            return false
+        }
+        if let capability = expanded.librarySubstance?.byVolumeDosing,
+           expanded.unit == capability.canonicalUnit,
+           capability.offersVolumeInput(on: expanded.route) {
+            return true
+        }
+        if let product = expanded.productName, !product.isEmpty,
+           expanded.unit == "mg",
+           SubstanceLibrary.productStrengths(for: product) != nil {
+            return true
+        }
+        return false
     }
 
     private func handleExpandedItemsChanged() {
@@ -633,13 +688,68 @@ struct QuickLogDock: View {
 
     private func handleAppear() {
         geometry.setHasOpenEditor(!tray.expandedItemIDs.isEmpty)
-        guard !tray.isEmpty else { return }
+        guard !tray.isEmpty else {
+            scheduleEmptyPeekSettle()
+            return
+        }
         refreshDetents()
         if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
             detent = compactDetent
         } else {
-            detent = .medium
+            detent = prefersLargeForExpandedEditor ? .large : .medium
+            if detent == .medium { scheduleFitCheck() }
         }
+    }
+
+    /// Re-validates the empty-tray peek detent once the cover's presentation
+    /// transition and bottom safe-area insets settle, so UIKit never leaves the
+    /// bare search pill parked over the home indicator on compact screens.
+    private func scheduleEmptyPeekSettle() {
+        guard tray.isEmpty, !searchActive, detent == QuickLogDockMetrics.peekDetent else { return }
+        #if canImport(UIKit)
+            bookkeeping.peekSettleGeneration &+= 1
+            let generation = bookkeeping.peekSettleGeneration
+            let revalidate: @MainActor () -> Void = {
+                guard generation == bookkeeping.peekSettleGeneration,
+                      tray.isEmpty, !searchActive, detent == QuickLogDockMetrics.peekDetent,
+                      geometry.isHeightBare,
+                      let sheet = bookkeeping.host.sheetController
+                else { return }
+                let isDragging = sheet.presentedView?.gestureRecognizers?.contains {
+                    $0.state == .began || $0.state == .changed
+                } ?? false
+                guard !isDragging else { return }
+                sheet.invalidateDetents()
+                guard bookkeeping.host.isPeekClipped(minimumVisibleHeight: QuickLogDockMetrics.peekHeight) else { return }
+                if let peekID = memberIdentifier(height: QuickLogDockMetrics.peekHeight, in: sheet) {
+                    let currentDetents = sheet.detents
+                    sheet.animateChanges {
+                        sheet.detents = currentDetents
+                        sheet.selectedDetentIdentifier = peekID
+                        sheet.invalidateDetents()
+                        sheet.containerView?.setNeedsLayout()
+                        sheet.containerView?.layoutIfNeeded()
+                    }
+                } else {
+                    refreshDetents(collapseIfEmpty: true)
+                }
+            }
+            let coordinator = bookkeeping.host.viewController?.transitionCoordinator
+                ?? bookkeeping.host.viewController?.presentingViewController?.transitionCoordinator
+            if let coordinator {
+                coordinator.animate(alongsideTransition: nil) { _ in
+                    Task { @MainActor in
+                        await Task.yield()
+                        revalidate()
+                    }
+                }
+            } else {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(200))
+                    revalidate()
+                }
+            }
+        #endif
     }
 
     // MARK: Detents
@@ -744,6 +854,7 @@ struct QuickLogDock: View {
                 hasExpandedRows: !tray.expandedItemIDs.isEmpty,
                 // `.medium` is about half the container.
                 compactOutgrowsMedium: containerHeight > 0 && newValue > containerHeight * 0.5,
+                prefersLargeForEditor: prefersLargeForExpandedEditor,
                 // Only a dock that *arrived* at the summary with doses in it
                 // stays folded; a first staging (one dose, or a whole routine
                 // at once) from the bare pill opens the tray.
@@ -1140,8 +1251,12 @@ struct QuickLogDock: View {
             refreshDetents()
             if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
                 moveDetent(to: compactDetent, height: bookkeeping.compactValue)
+            } else if prefersLargeForExpandedEditor {
+                moveDetent(to: .large)
             } else {
-                moveDetent(to: .medium)
+                applyDetents(detents, selecting: .medium) {
+                    scheduleFitCheck()
+                }
             }
         }
     }

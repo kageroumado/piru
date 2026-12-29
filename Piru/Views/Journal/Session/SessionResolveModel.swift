@@ -34,6 +34,38 @@ struct ResolvedDay {
     var mechanisticIgnored: [String] = []
 }
 
+/// One logged dose reduced to the effect engine's inputs and placed by its own
+/// time. ``input(startDate:)`` gives the engine's dose for any session start, so a
+/// history replayed against several starts reads each `DoseEntry` once.
+nonisolated struct ResolvedMechanisticDose: Hashable, Sendable {
+    let timestamp: Date
+    let name: String
+    let isomer: String?
+    let dose: Measurement<UnitDoseMass>
+    let route: RouteOfAdministration
+    let productName: String?
+    let releaseInputs: [EffectReleaseInput]?
+    let relativeBioavailability: Double
+    let mealLagHours: Double
+    let consumptionDurationHours: Double
+
+    /// The dose as the engine takes it for a session that starts at `startDate`.
+    func input(startDate: Date) -> MechanisticSessionModel.DoseInput {
+        MechanisticSessionModel.DoseInput(
+            name: name,
+            isomer: isomer,
+            dose: dose,
+            route: route,
+            hours: timestamp.timeIntervalSince(startDate) / 3_600,
+            productName: productName,
+            releaseInputs: releaseInputs,
+            relativeBioavailability: relativeBioavailability,
+            mealLagHours: mealLagHours,
+            consumptionDurationHours: consumptionDurationHours,
+        )
+    }
+}
+
 /// Every substance-store resolve the session detail needs, as pure functions —
 /// the timeline, the interaction and PK checks, the mechanistic engine's inputs,
 /// and the per-row facts. Held apart from the view so its `body` reads finished
@@ -102,6 +134,13 @@ enum SessionResolveModel {
     /// Doses whose substance isn't in the library are dropped — they can't be
     /// modeled anyway.
     static func computeMechanisticDoses(_ entries: [DoseEntry], startDate: Date) -> [MechanisticSessionModel.DoseInput] {
+        resolvedMechanisticDoses(entries).map { $0.input(startDate: startDate) }
+    }
+
+    /// Each dose the effect engine can model, in `entries` order, read from its
+    /// `DoseEntry` once: every stored property of a dose is one SwiftData accessor
+    /// call, and a history is replayed against many session starts.
+    static func resolvedMechanisticDoses(_ entries: [DoseEntry]) -> [ResolvedMechanisticDose] {
         var inLibraryCache: [String: Bool] = [:]
         func inLibrary(_ name: String) -> Bool {
             let key = name.lowercased()
@@ -111,23 +150,27 @@ enum SessionResolveModel {
             return resolved
         }
         return entries.compactMap { entry in
-            guard !entry.route.isLocalOnly else { return nil }
-            guard inLibrary(entry.substance) else { return nil }
-            let release = entry.productRelease
+            let route = entry.route
+            guard !route.isLocalOnly else { return nil }
+            let substance = entry.substance
+            guard inLibrary(substance) else { return nil }
+            let productName = entry.productName
+            let releaseForm = entry.releaseForm
+            let release = DoseEntry.productRelease(named: productName, releaseForm: releaseForm)
             // Extended-release products with an authored `product_release` schedule (Concerta, Adderall XR,
             // Metadate CD, Ritalin LA, Mydayis, …) are modeled directly via mass-conserving convolution;
             // unauthored non-base forms (depot injections, patches) stay omitted.
-            guard !entry.namesUnmodeledForm || release != nil else { return nil }
+            guard !DoseEntry.namesUnmodeledForm(releaseForm: releaseForm) || release != nil else { return nil }
             // Only a known mass drives the model: no amount, or an mL / IU amount, is no simulated dose.
             guard case let .mass(dose)? = entry.quantity else { return nil }
-            return MechanisticSessionModel.DoseInput(
-                name: entry.substance,
+            return ResolvedMechanisticDose(
+                timestamp: entry.timestamp,
+                name: substance,
                 isomer: entry.isomer,
                 dose: dose,
-                route: entry.route,
-                hours: entry.timestamp.timeIntervalSince(startDate) / 3_600,
-                productName: entry.productName,
-                releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: entry.productName),
+                route: route,
+                productName: productName,
+                releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: productName),
                 relativeBioavailability: release?.relativeBioavailability ?? 1,
                 mealLagHours: (entry.meal?.fedFraction ?? 0) * 0.9,
                 consumptionDurationHours: (entry.consumptionDurationMinutes ?? 0) / 60,

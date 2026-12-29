@@ -192,7 +192,7 @@ enum AppSources {
     static func psychonautwikiURL(page: String?) -> URL? {
         guard let page, !page.isEmpty,
               let encoded = page.replacingOccurrences(of: " ", with: "_")
-              .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+                  .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
         else { return nil }
         return URL(string: "https://psychonautwiki.org/wiki/\(encoded)")
     }

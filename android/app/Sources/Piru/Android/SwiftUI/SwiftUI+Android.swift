@@ -146,6 +146,7 @@ extension View {
     func androidListRowInsets(_: EdgeInsets?) -> some View { self }
     func androidImageScale(_: AndroidImageScale) -> some View { self }
     func androidScrollEdgeEffectStyle(_: ScrollEdgeEffectStyle?, for _: Edge.Set) -> some View { self }
+    func androidScrollEdgeEffectHidden(_: Bool = true, for _: Edge.Set = .all) -> some View { self }
 }
 
 enum AndroidControlSize {

@@ -11,6 +11,16 @@ struct DrinkLogView: View {
 
     var body: some View {
         List {
+            if offersTablet {
+                NavigationLink {
+                    AmountLogView(item: item.withoutDrink)
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(verbatim: "💊")
+                        Text("Tablet").font(.headline)
+                    }
+                }
+            }
             ForEach(presets) { preset in
                 NavigationLink {
                     DrinkVolumeView(item: item, preset: preset)
@@ -34,6 +44,11 @@ struct DrinkLogView: View {
                 ContentUnavailableView("No Drink Presets", systemImage: "wineglass")
             }
         }
+    }
+
+    /// Caffeine is as often a tablet as a cup; alcohol has no such form.
+    private var offersTablet: Bool {
+        presets.contains { $0.isMassPerVolume == true }
     }
 
     private var presets: [ManifestDrinkPreset] {

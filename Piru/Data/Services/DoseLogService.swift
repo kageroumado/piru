@@ -38,6 +38,17 @@ final class DoseLogService {
     /// their key, read this one.
     private(set) var shownRevision = 0
 
+    /// ``OutsideDoseWrites`` as of the last time the app announced them.
+    @ObservationIgnored private var outsideWritesSeen = OutsideDoseWrites.count(
+        in: UserDefaults(suiteName: AppIdentity.appGroup),
+    )
+
+    /// The revision that moves with the commits to `context`'s store: ``shownRevision`` for the
+    /// journal on screen, ``revision`` for any other store.
+    func revision(for context: ModelContext) -> Int {
+        context.container === ProfileDirectory.shared.openedActiveContainer ? shownRevision : revision
+    }
+
     /// Counts the batches logged from this device's own screens, the moments a rating may be asked.
     /// Doses from the Watch and from Shortcuts arrive with nobody looking at the phone and are left out.
     private(set) var dosesLogged = 0
@@ -83,6 +94,8 @@ final class DoseLogService {
     /// Canonical single-dose log: insert, assign its session, save, fire harm-reduction notifications,
     /// then signal. For the entry-form path and the Watch receiver — callers that log exactly one dose.
     func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
+        let logging = Signposts.begin("logDose")
+        defer { logging.end() }
         context.insert(entry)
         SessionService.assignSession(for: entry, in: context)
         if !JournalEditor.of().isLinked {
@@ -105,6 +118,12 @@ final class DoseLogService {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
+    /// inventory: every local profile's does, a linked mirror's never.
+    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
+        !SyncLinkedSharers.all.contains(profileID)
+    }
+
     /// Batch log: insert every dose, assign sessions, commit once, then run the shared post-commit
     /// pipeline (live-session update → change signal → deferred bookkeeping). `colors` is the caller's
     /// current `SubstanceColor` snapshot; a first-time substance gets a deterministic palette color
@@ -113,12 +132,6 @@ final class DoseLogService {
     /// invalidation storm fires once. `deferredBookkeeping` carries per-entry notification work into
     /// ``scheduleDeferredBookkeeping(forSubstances:in:bookkeeping:)``'s post-dismissal flush. An empty
     /// batch is a complete no-op — no save, no signal.
-    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
-    /// inventory: every local profile's does, a linked mirror's never.
-    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
-        !SyncLinkedSharers.all.contains(profileID)
-    }
-
     func logBatch(
         _ doses: [(entry: DoseEntry, substance: Substance?)],
         colors: [SubstanceColor],
@@ -128,6 +141,8 @@ final class DoseLogService {
         fromThisScreen: Bool = true,
     ) {
         guard !doses.isEmpty else { return }
+        let logging = Signposts.begin("logDose", "\(doses.count)")
+        defer { logging.end() }
         var colors = colors
         let linkedAuthor = SyncLinkedSharers.me(for: ProfileScope.currentID)
         // A linked journal's colors are the sharer's: a first-time substance mints no row there.
@@ -219,6 +234,15 @@ final class DoseLogService {
         }
     }
 
+    /// Announces the commits another process (a widget's Take button) made to the journal on
+    /// screen since the last call, as one change.
+    func announceOutsideWrites() {
+        let count = OutsideDoseWrites.count(in: UserDefaults(suiteName: AppIdentity.appGroup))
+        guard count != outsideWritesSeen else { return }
+        outsideWritesSeen = count
+        changed()
+    }
+
     /// The active profile changed: everything memoized on ``revision`` is about
     /// another store now, and every change-stream subscriber re-reads.
     func storeSwitched() {
@@ -245,6 +269,266 @@ final class DoseLogService {
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
+    }
+
+    // MARK: - Quick Log Edit Synchronization
+
+    /// Value snapshot of a `DoseEntry`'s Quick Log chip-defining fields, captured
+    /// before an edit commits so ``syncQuickLogAfterEdit(from:to:in:fixedOrder:)``
+    /// can update or prune the matching ``QuickLogDose`` row.
+    struct QuickLogEditSnapshot: Equatable {
+        let entryID: UUID
+        let substance: String
+        let route: RouteOfAdministration
+        let amount: Double
+        let unit: String
+        let volumeML: Double?
+        let abv: Double?
+        let drinkName: String?
+        let substanceUID: String?
+        let isomer: String?
+        let releaseForm: String?
+        let saltForm: String?
+        let productName: String?
+        let isUnknownDose: Bool
+        let relativeAmount: RelativeAmount?
+        let combinationName: String?
+
+        init(_ entry: DoseEntry) {
+            entryID = entry.id
+            substance = entry.substance
+            route = entry.route
+            amount = entry.amount
+            unit = entry.unit
+            volumeML = entry.volumeML
+            abv = entry.abv
+            drinkName = entry.drinkName
+            substanceUID = entry.substanceUID
+            isomer = entry.isomer
+            releaseForm = entry.releaseForm
+            saltForm = entry.saltForm
+            productName = entry.productName
+            isUnknownDose = entry.isUnknownDose
+            relativeAmount = entry.relativeAmount
+            combinationName = entry.combinationName
+        }
+
+        var isChipEligible: Bool {
+            combinationName == nil && (!isUnknownDose || relativeAmount != nil)
+        }
+
+        var identityKey: String {
+            QuickLogDose.identityKey(
+                substanceUID: substanceUID,
+                substance: substance,
+                isomer: isomer,
+                releaseForm: releaseForm,
+                saltForm: saltForm,
+            )
+        }
+
+        var chipKey: String {
+            QuickLogDose.makeKey(
+                substance: substance,
+                route: route,
+                amount: amount,
+                unit: unit,
+                substanceUID: substanceUID,
+                isomer: isomer,
+                releaseForm: releaseForm,
+                saltForm: saltForm,
+                volumeML: volumeML,
+                abv: abv,
+                drinkName: drinkName,
+            )
+        }
+
+        var nameOnlyChipKey: String {
+            QuickLogDose.makeKey(
+                substance: substance,
+                route: route,
+                amount: amount,
+                unit: unit,
+                substanceUID: nil,
+                isomer: isomer,
+                releaseForm: releaseForm,
+                saltForm: saltForm,
+                volumeML: volumeML,
+                abv: abv,
+                drinkName: drinkName,
+            )
+        }
+    }
+
+    /// Keeps curated ``QuickLogDose`` chips synchronized after an existing
+    /// ``DoseEntry`` is edited so corrected typos never linger as 1-tap chips or
+    /// prefilled search defaults.
+    ///
+    /// When no other ``DoseEntry`` still carries `previous`'s measurement, the
+    /// matching ``QuickLogDose`` is replaced in place (or pruned when the edited
+    /// entry is ineligible or already represented by another chip). When another
+    /// logged entry still uses `previous`, the old chip stays and the edited
+    /// measurement is recorded alongside it.
+    func syncQuickLogAfterEdit(
+        from previous: QuickLogEditSnapshot,
+        to entry: DoseEntry,
+        in context: ModelContext,
+        fixedOrder: Bool = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey),
+    ) {
+        guard !JournalEditor.of().isLinked else { return }
+        let updated = QuickLogEditSnapshot(entry)
+        guard previous.combinationName == nil, updated.combinationName == nil else { return }
+        guard previous.chipKey != updated.chipKey || previous.isChipEligible != updated.isChipEligible else { return }
+
+        var allChips = (try? context.fetch(FetchDescriptor<QuickLogDose>())) ?? []
+        let matchingOldChips = allChips.filter { Self.quickLogChip($0, matches: previous) }
+        guard !matchingOldChips.isEmpty else { return }
+
+        let substanceName = previous.substance
+        let editedID = entry.id
+        let sameSubstanceEntries = (try? context.fetch(FetchDescriptor<DoseEntry>(
+            predicate: #Predicate { $0.substance == substanceName && $0.id != editedID },
+        ))) ?? []
+        let otherEntryUsesOldChip = sameSubstanceEntries.contains { other in
+            guard !other.isDeleted, other.combinationName == nil else { return false }
+            let snapshot = QuickLogEditSnapshot(other)
+            guard snapshot.isChipEligible == previous.isChipEligible else { return false }
+            return Self.snapshotsMatchChip(snapshot, previous)
+        }
+
+        if otherEntryUsesOldChip {
+            guard updated.isChipEligible else { return }
+            QuickLogManager.record([Self.loggedDose(from: updated)], fixedOrder: fixedOrder, context: context, save: false)
+            try? context.save()
+            changed()
+            return
+        }
+
+        guard updated.isChipEligible else {
+            for chip in matchingOldChips {
+                context.delete(chip)
+            }
+            try? context.save()
+            changed()
+            return
+        }
+
+        let existingNewChip = allChips.first { chip in
+            !matchingOldChips.contains(where: { $0 === chip }) && Self.quickLogChip(chip, matches: updated)
+        }
+
+        if let existingNewChip {
+            let newestOldUse = matchingOldChips.map(\.lastUsedAt).max() ?? existingNewChip.lastUsedAt
+            let earliestOldOrder = matchingOldChips
+                .filter { $0.identityKey == existingNewChip.identityKey && $0.route == existingNewChip.route }
+                .map(\.sortOrder)
+                .min()
+            for chip in matchingOldChips {
+                context.delete(chip)
+                allChips.removeAll { $0 === chip }
+            }
+            existingNewChip.lastUsedAt = max(existingNewChip.lastUsedAt, newestOldUse)
+            if !fixedOrder {
+                let group = allChips.filter { $0.identityKey == existingNewChip.identityKey && $0.route == existingNewChip.route }
+                if let minOrder = group.map(\.sortOrder).min() {
+                    existingNewChip.sortOrder = min(existingNewChip.sortOrder, minOrder - 1)
+                }
+            } else if let earliestOldOrder {
+                existingNewChip.sortOrder = min(existingNewChip.sortOrder, earliestOldOrder)
+            }
+            try? context.save()
+            changed()
+            return
+        }
+
+        let primary = matchingOldChips[0]
+        for duplicate in matchingOldChips.dropFirst() {
+            context.delete(duplicate)
+            allChips.removeAll { $0 === duplicate }
+        }
+
+        let groupChanged = primary.identityKey != updated.identityKey || primary.route != updated.route
+        primary.substance = updated.substance
+        primary.route = updated.route
+        primary.amount = updated.amount
+        primary.unit = updated.unit
+        primary.volumeML = updated.volumeML
+        primary.abv = updated.abv
+        primary.drinkName = updated.drinkName
+        if !primary.hasDrinkDetail {
+            primary.emoji = nil
+        }
+        primary.substanceUID = updated.substanceUID ?? primary.substanceUID
+        primary.isomer = updated.isomer
+        primary.releaseForm = updated.releaseForm
+        primary.saltForm = updated.saltForm
+        primary.productName = updated.productName
+
+        if groupChanged {
+            let siblings = allChips.filter {
+                $0 !== primary && $0.identityKey == primary.identityKey && $0.route == primary.route
+            }
+            primary.sortOrder = if fixedOrder {
+                (siblings.map(\.sortOrder).max() ?? -1) + 1
+            } else {
+                (siblings.map(\.sortOrder).min() ?? 0) - 1
+            }
+            let targetGroup = siblings + [primary]
+            if targetGroup.count > QuickLogDose.perGroupLimit {
+                let byRecency = targetGroup
+                    .filter { $0 !== primary }
+                    .sorted { $0.lastUsedAt > $1.lastUsedAt }
+                let allowedSiblings = max(0, QuickLogDose.perGroupLimit - 1)
+                for stale in byRecency[allowedSiblings...] {
+                    context.delete(stale)
+                }
+            }
+        }
+
+        try? context.save()
+        changed()
+    }
+
+    private static func quickLogChip(_ chip: QuickLogDose, matches snapshot: QuickLogEditSnapshot) -> Bool {
+        if chip.key == snapshot.chipKey { return true }
+        guard chip.substanceUID == nil || snapshot.substanceUID == nil else { return false }
+        let chipNameOnlyKey = QuickLogDose.makeKey(
+            substance: chip.substance,
+            route: chip.route,
+            amount: chip.amount,
+            unit: chip.unit,
+            substanceUID: nil,
+            isomer: chip.isomer,
+            releaseForm: chip.releaseForm,
+            saltForm: chip.saltForm,
+            volumeML: chip.volumeML,
+            abv: chip.abv,
+            drinkName: chip.drinkName,
+        )
+        return chipNameOnlyKey == snapshot.nameOnlyChipKey
+    }
+
+    private static func snapshotsMatchChip(_ lhs: QuickLogEditSnapshot, _ rhs: QuickLogEditSnapshot) -> Bool {
+        if lhs.chipKey == rhs.chipKey { return true }
+        guard lhs.substanceUID == nil || rhs.substanceUID == nil else { return false }
+        return lhs.nameOnlyChipKey == rhs.nameOnlyChipKey
+    }
+
+    private static func loggedDose(from snapshot: QuickLogEditSnapshot) -> QuickLogManager.LoggedDose {
+        QuickLogManager.LoggedDose(
+            substance: snapshot.substance,
+            route: snapshot.route,
+            amount: snapshot.amount,
+            unit: snapshot.unit,
+            volumeML: snapshot.volumeML,
+            abv: snapshot.abv,
+            drinkName: snapshot.drinkName,
+            substanceUID: snapshot.substanceUID,
+            isomer: snapshot.isomer,
+            releaseForm: snapshot.releaseForm,
+            saltForm: snapshot.saltForm,
+            productName: snapshot.productName,
+        )
     }
 
     /// Schedule the post-commit bookkeeping that is off screen (the scoped

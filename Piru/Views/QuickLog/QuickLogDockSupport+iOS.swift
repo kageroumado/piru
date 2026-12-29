@@ -115,6 +115,23 @@ final class SheetHostBox {
         viewController?.sheetPresentationController
     }
 
+    /// Whether the sheet platter is currently parked below its peek height or
+    /// intruding into the home-indicator region in window coordinates.
+    func isPeekClipped(minimumVisibleHeight: CGFloat) -> Bool {
+        guard let sheet = sheetController,
+              let presented = sheet.presentedView,
+              let window = presented.window ?? sheet.containerView?.window
+        else { return false }
+        let platterInWindow = presented.convert(presented.bounds, to: window)
+        return QuickLogDockMetrics.isPeekOverlappingBottomEdge(
+            platterMinY: platterInWindow.minY,
+            platterMaxY: platterInWindow.maxY,
+            windowMaxY: window.bounds.maxY,
+            bottomSafeArea: window.safeAreaInsets.bottom,
+            minimumVisibleHeight: minimumVisibleHeight,
+        )
+    }
+
     /// Walk the responder chain for the nearest view controller.
     private static func resolve(from view: UIView?) -> UIViewController? {
         var responder: UIResponder? = view?.next
@@ -130,17 +147,23 @@ final class SheetHostBox {
 /// ``SheetHostBox`` via the responder chain, once, on first window entry.
 struct SheetHostProbe: UIViewRepresentable {
     let box: SheetHostBox
+    var onHostSettled: @MainActor () -> Void = {}
 
     func makeUIView(context _: Context) -> ProbeView {
-        ProbeView(box: box)
+        ProbeView(box: box, onHostSettled: onHostSettled)
     }
-    func updateUIView(_: ProbeView, context _: Context) {}
+
+    func updateUIView(_ uiView: ProbeView, context _: Context) {
+        uiView.onHostSettled = onHostSettled
+    }
 
     final class ProbeView: UIView {
         private let box: SheetHostBox
+        var onHostSettled: @MainActor () -> Void
 
-        init(box: SheetHostBox) {
+        init(box: SheetHostBox, onHostSettled: @escaping @MainActor () -> Void) {
             self.box = box
+            self.onHostSettled = onHostSettled
             super.init(frame: .zero)
             isUserInteractionEnabled = false
         }
@@ -156,6 +179,15 @@ struct SheetHostProbe: UIViewRepresentable {
             // can re-resolve later. The controller is read lazily and revalidated
             // on every access — see ``SheetHostBox/viewController``.
             box.probeView = window == nil ? nil : self
+            if window != nil {
+                onHostSettled()
+            }
+        }
+
+        override func safeAreaInsetsDidChange() {
+            super.safeAreaInsetsDidChange()
+            guard window != nil else { return }
+            onHostSettled()
         }
     }
 }

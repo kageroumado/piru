@@ -128,12 +128,15 @@ private struct IncomingShare: View {
     }
 }
 
+/// A shared session was added: where it went, the question or switch that stands between the
+/// owner and what the sender shares, and the way to it.
 private struct ReceivedNotice: View {
     let outcome: ShareReceiver.Outcome
     /// Send & Receive Journal was left off for the owner to turn on.
     let asksSwitch: Bool
     @Environment(\.appNavigator) private var navigator
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    private let devices = SyncDevicesModel.shared
 
     var body: some View {
         let name = outcome.person.profile.name
@@ -148,7 +151,10 @@ private struct ReceivedNotice: View {
                 )
             }
             .listRowBackground(Color.clear)
-            if asksSwitch, !syncOn {
+            // The switch is on and waits for the account's question, as on What They See.
+            if let merge = devices.accountMerge {
+                SyncAccountJournalSection(merge: merge, model: devices)
+            } else if asksSwitch, !syncOn {
                 SwitchOffCard(name: name)
             }
             if let sessionID = outcome.linkedSessionID {

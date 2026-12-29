@@ -8,6 +8,12 @@ import UniformTypeIdentifiers
 
 /// A solid PNG of `width` × `height` pixels.
 private func png(width: Int, height: Int) throws -> Data {
+    try solid(width: width, height: height, as: .png)
+}
+
+/// A solid image of `width` × `height` pixels in `type`: a TIFF is stored uncompressed, 4 bytes a
+/// pixel.
+private func solid(width: Int, height: Int, as type: UTType) throws -> Data {
     let context = try #require(CGContext(
         data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue,
@@ -16,8 +22,9 @@ private func png(width: Int, height: Int) throws -> Data {
     context.fill(CGRect(x: 0, y: 0, width: width, height: height))
     let image = try #require(context.makeImage())
     let data = NSMutableData()
-    let destination = try #require(CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil))
-    CGImageDestinationAddImage(destination, image, nil)
+    let destination = try #require(CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil))
+    let uncompressed = [kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFCompression: 1]] as CFDictionary
+    CGImageDestinationAddImage(destination, image, type == .tiff ? uncompressed : nil)
     #expect(CGImageDestinationFinalize(destination))
     return data as Data
 }
@@ -145,16 +152,101 @@ struct SyncPersonCardTests {
         let members = SyncMembershipStore(
             stateDirectory: FileManager.default.temporaryDirectory.appending(path: "cards-\(UUID().uuidString)"),
         )
-        #expect(card.owed(to: [peer], sent: members.cardsSent()).map(\.person) == [kiri.personID])
-        try members.setCardsSent([kiri.personID: card.digest(to: peer.key)])
+        let owed = card.owed(to: [peer], sent: members.cardsSent())
+        #expect(owed.map(\.peer.person) == [kiri.personID])
+        #expect(owed.first?.card.heard == Data())
+        try members.setCardsSent([kiri.personID: #require(owed.first).card.digest(to: peer.key)])
         #expect(card.owed(to: [peer], sent: members.cardsSent()).isEmpty)
 
         let renamed = SyncPersonCard(name: "Sam R", avatarKind: .monogram, avatarText: "S", photo: nil)
-        #expect(renamed.owed(to: [peer], sent: members.cardsSent()).map(\.person) == [kiri.personID])
+        #expect(renamed.owed(to: [peer], sent: members.cardsSent()).map(\.peer.person) == [kiri.personID])
         let repaired = SyncPairedPeer(
             person: kiri.personID, key: ShareIdentity.make().publicKey.rawRepresentation, name: "Kiri", identity: sam,
         )
         #expect(card.owed(to: [repaired], sent: members.cardsSent()).count == 1)
+    }
+
+    @Test
+    func `A card their cards say they do not hold is sent again, a few times at most`() throws {
+        let sam = ShareIdentity.make(), kiri = ShareIdentity.make()
+        let peer = SyncPairedPeer(person: kiri.personID, key: kiri.publicKey.rawRepresentation, name: "Kiri", identity: sam)
+        let card = SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: nil)
+        let theirs = SyncPersonCard(name: "Kiri", avatarKind: .monogram, avatarText: "K", photo: nil)
+        let hour: Int64 = 3600 * 1000
+        let first = try #require(card.owed(to: [peer], sent: [:]).first)
+        let sent = [kiri.personID: first.card.digest(to: peer.key)]
+        var exchange = SyncCardExchange()
+        exchange.sent(at: 0, again: first.again)
+
+        // A build whose cards never say counts the card held once the relay took it.
+        _ = exchange.heard(theirs, taken: true, at: hour)
+        exchange.took = nil
+        #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange], now: 2 * hour).isEmpty)
+
+        // Their card arrives after the owner's went out, holding none of it: sent again at once.
+        _ = exchange.heard(theirs.hearing(Data()), taken: false, at: hour)
+        let again = card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange], now: 2 * hour)
+        #expect(again.map(\.again) == [true])
+        exchange.sent(at: 2 * hour, again: true)
+        #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange], now: 3 * hour).isEmpty)
+
+        // Unheard of for a day, it goes once more, and no more after that.
+        #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange], now: 23 * hour).count == 1)
+        exchange.sent(at: 23 * hour, again: true)
+        #expect(exchange.sends == SyncCardExchange.maxSends)
+        #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange], now: 100 * hour).isEmpty)
+
+        // Their card that says they hold it ends the resends; one from a device of theirs that
+        // holds none leaves that as it was.
+        var held = SyncCardExchange()
+        held.sent(at: 0, again: false)
+        _ = held.heard(theirs.hearing(card.content), taken: false, at: hour)
+        _ = held.heard(theirs.hearing(Data()), taken: false, at: 2 * hour)
+        #expect(held.held == card.content)
+        #expect(!held.isOwedAgain(card.content, now: 100 * hour))
+    }
+
+    @Test
+    func `A card taken is named in the owner's next card to them, which is owed for it`() throws {
+        let sam = ShareIdentity.make(), kiri = ShareIdentity.make()
+        let peer = SyncPairedPeer(person: kiri.personID, key: kiri.publicKey.rawRepresentation, name: "Kiri", identity: sam)
+        let card = SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: nil)
+        let first = try #require(card.owed(to: [peer], sent: [:]).first)
+        let sent = [kiri.personID: first.card.digest(to: peer.key)]
+
+        let theirs = SyncPersonCard(name: "Kiri", avatarKind: .emoji, avatarText: "🐱", photo: nil).hearing(Data([7]))
+        var exchange = SyncCardExchange()
+        let untaken = exchange.heard(theirs, taken: false, at: 1)
+        #expect(!untaken)
+        #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange]).isEmpty)
+        let taken = exchange.heard(theirs, taken: true, at: 2)
+        #expect(taken)
+        let takenAgain = exchange.heard(theirs, taken: true, at: 3)
+        #expect(!takenAgain)
+        #expect(theirs.content == theirs.hearing(Data()).content)
+
+        let owed = card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange])
+        #expect(owed.map(\.again) == [false])
+        #expect(owed.first?.card.heard == theirs.content)
+    }
+
+    @Test
+    func `A card naming what it holds opens on a build that does not know the field, and one without it opens here`() throws {
+        struct EarlierCard: Decodable, Equatable {
+            let name: String
+            let avatarKind: ProfileAvatar.Kind
+            let avatarText: String
+            let photo: Data?
+        }
+        let card = SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: Data([1, 2])).hearing(Data([9]))
+        let earlier = try JSONDecoder().decode(EarlierCard.self, from: JSONEncoder().encode(card))
+        #expect(earlier == EarlierCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: Data([1, 2])))
+
+        let plain = Data(#"{"name":"Sam","avatarKind":"monogram","avatarText":"S"}"#.utf8)
+        let decoded = try JSONDecoder().decode(SyncPersonCard.self, from: plain)
+        #expect(decoded.heard == nil)
+        #expect(try JSONEncoder().encode(SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: nil))
+            .range(of: Data("heard".utf8)) == nil)
     }
 
     @Test
@@ -182,6 +274,25 @@ struct SyncPersonCardTests {
             return
         }
         #expect(try longSide(data) == ProfilePhotoImporter.savedSide)
+    }
+
+    @Test
+    func `An owner's photo over the cap goes re-encoded at the saved size, and a small one as it is`() async throws {
+        let large = try solid(width: 600, height: 400, as: .tiff)
+        #expect(large.count > SyncPersonCard.maxPhotoBytes)
+        let pair = try Pair(samPhoto: large)
+        let card = try #require(pair.sam.ownerCard())
+        let fitted = await card.fitted()
+        let photo = try #require(fitted.photo)
+        #expect(photo.count <= SyncPersonCard.maxPhotoBytes)
+        #expect(try longSide(photo) == ProfilePhotoImporter.savedSide)
+        #expect(await card.fitted() == fitted)
+
+        #expect(try await pair.take(fitted) == .taken)
+        #expect(pair.samOnKiri?.profile.avatar.photo != nil)
+
+        let small = try SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: png(width: 64, height: 64))
+        #expect(await small.fitted() == small)
     }
 
     @Test

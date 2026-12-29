@@ -41,6 +41,10 @@ final class SyncCoordinator {
         let container: ModelContainer
         let eligible: Bool
         let stateDirectory: URL
+        /// Whether the owner's sync records in `stateDirectory` can be read and written now, sync
+        /// running or not: the real journal's lens, unsealed. A local profile on screen keeps
+        /// them so, which is what lets sharing be stopped and left from there.
+        let keepsRecords: Bool
     }
 
     var running: Running?
@@ -214,7 +218,12 @@ final class SyncCoordinator {
     /// Whether the owner turned sync on, in onboarding or in Your Devices. Off on a fresh
     /// install: until it is on, this device makes no mailbox and nothing reaches the relay.
     nonisolated static var isEnabled: Bool {
-        UserDefaults.standard.bool(forKey: enabledKey)
+        isEnabled(in: .standard)
+    }
+
+    /// ``isEnabled`` as `defaults` holds the switch.
+    nonisolated static func isEnabled(in defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: enabledKey)
     }
 
     /// Brings sync in line with the switch the UI just wrote: on starts it over the journal the last
@@ -238,11 +247,17 @@ final class SyncCoordinator {
     /// off until Remove This Device.
     private(set) var membershipUnreadable = false
 
+    /// The last start found a journal's replacement waiting on a reset that failed for a reason
+    /// the next start meets again, so sync is off until Start Over on This Device.
+    private(set) var replacementStuck = false
+
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
-    /// the other devices.
-    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
-        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+    /// the other devices. `keepsRecords` (``StartRequest/keepsRecords``) defaults to `eligible`.
+    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL, keepsRecords: Bool? = nil) async {
+        lastStart = StartRequest(
+            container: container, eligible: eligible, stateDirectory: stateDirectory, keepsRecords: keepsRecords ?? eligible,
+        )
         guard eligible, Self.isEnabled, !awaitsRelaunch else {
             stop()
             // With sync off, someone may still have taken an invite the owner showed. Launch
@@ -277,7 +292,10 @@ final class SyncCoordinator {
     /// (the Keychain locked, the folder unreadable). Retries push registration when needed.
     func resume() async {
         if running == nil, let lastStart {
-            await start(container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory)
+            await start(
+                container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory,
+                keepsRecords: lastStart.keepsRecords,
+            )
         } else {
             if watchers.isEmpty { watch() }
             listen()
@@ -409,6 +427,11 @@ final class SyncCoordinator {
         do {
             try Self.installStagedState(staged, replacing: stateDirectory)
             stagedKept = true
+            // The fresh state holds no ledger from before a replacement, so none is owed a reset.
+            if Self.pendingReplacement == .replace {
+                UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+            }
+            replacementStuck = false
         } catch {
             // Peers already accepted the departure (with no removal notice owed) or the mailbox
             // was removed: record a local removal notice and turn sync off so this device is
@@ -513,7 +536,7 @@ final class SyncCoordinator {
     /// the engine and installs it, all before anything awaits.
     func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
         do {
-            applyPendingReplacement(stateDirectory: stateDirectory)
+            guard applyPendingReplacement(stateDirectory: stateDirectory) else { return nil }
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             // The journal keeps the server it first ran on; with the address lost, nothing runs.
             guard Self.folder != nil || Self.relayOverride != nil || SyncServerChoice.bind(to: members) != nil else { return nil }
@@ -552,8 +575,14 @@ final class SyncCoordinator {
     ///   journal's ledger/outbox/inbox/tracker (keeping `clock` and `sentSequence` monotonic and
     ///   setting `awaitingCatchUp = true`) so the device catches up cleanly with its existing peers
     ///   without forking or creating a duplicate device.
-    func applyPendingReplacement(stateDirectory: URL) {
-        guard let replacement = Self.pendingReplacement else { return }
+    ///
+    /// Answers `false` when a journal's reset did not run (``resetStates(of:in:device:)``). The
+    /// replacement then stays pending, which keeps every pass from running, and the next start
+    /// carries it out. Never clear it over a reset that did not run: an engine started on a
+    /// ledger the replacement never reset would merge the journal that was replaced into the
+    /// one that replaced it.
+    func applyPendingReplacement(stateDirectory: URL) -> Bool {
+        guard let replacement = Self.pendingReplacement else { return true }
         switch replacement {
         case .deleteEverything:
             try? FileManager.default.removeItem(at: stateDirectory)
@@ -564,23 +593,67 @@ final class SyncCoordinator {
                 ProfileSwitcher.leaveLinkedProfile()
             }
         case .replace:
-            let identity = try? SyncIdentity.load()
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             let journals = Set(
                 ([members.joinedJournal, try? Self.linkedJournal()].compactMap(\.self))
                     + members.linkedJournals.map(\.journal),
             )
-            if let identity {
-                for journal in journals {
-                    let url = stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite")
-                    guard FileManager.default.fileExists(atPath: url.path) else { continue }
-                    if let state = try? SyncStateStore(url: url) {
-                        try? state.resetLedgerForReplace(journal: journal, device: identity.device)
-                    }
+            let outcome = Self.resetStates(of: journals, in: stateDirectory) { try SyncIdentity.load().device }
+            replacementStuck = outcome == .failed
+            guard outcome == .done else { return false }
+        }
+        replacementStuck = false
+        UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+        return true
+    }
+
+    /// Resets the saved sync state of each of `journals` that has one, for a journal that was
+    /// replaced. Anything but ``ResetOutcome/done`` leaves the replacement to the next start:
+    /// `waits` when a suspended database refused a reset or the Keychain is locked, which pass on
+    /// their own, and `failed` when the identity could not be read or a saved state would not
+    /// take the reset. `device` is read only when there is a state to reset, and a reset that
+    /// ran is run again by the next call, to the same end.
+    ///
+    /// A file that is no database counts as reset. No engine can start on it, and a replacement
+    /// that waited for it would keep sync stopped for good.
+    nonisolated static func resetStates(
+        of journals: Set<UUID>, in stateDirectory: URL, device: () throws -> SyncDeviceID,
+    ) -> ResetOutcome {
+        let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+        let saved = journals
+            .map { (journal: $0, url: stateDirectory.appending(path: $0.uuidString).appending(path: "state.sqlite")) }
+            .filter { FileManager.default.fileExists(atPath: $0.url.path) }
+        guard !saved.isEmpty else { return .done }
+        do {
+            let device = try device()
+            for state in saved {
+                do {
+                    try SyncStateStore(url: state.url).resetLedgerForReplace(journal: state.journal, device: device)
+                } catch where SyncStateStore.isNoDatabase(error) {
+                    log.error("A saved sync state is no database: the journal's replacement leaves it as it is")
                 }
             }
+            return .done
+        } catch where DatabaseSuspension.refused(error) {
+            log.notice("The journal's replacement waits: its sync state is suspended")
+            return .waits
+        } catch SecretStorageError.deviceLocked {
+            log.notice("The journal's replacement waits: this device's identity is locked")
+            return .waits
+        } catch {
+            log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
+            return .failed
         }
-        UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+    }
+
+    /// How the resets a journal's replacement owes ended.
+    nonisolated enum ResetOutcome {
+        /// Every saved state was reset.
+        case done
+        /// A reset is held back by something that passes: a suspension, a locked Keychain.
+        case waits
+        /// A reset failed, and the next start would meet the same failure.
+        case failed
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {
@@ -694,6 +767,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
             await foundForAccount(running)
             await announceSameAccountJoin(running)
+            removeFormerIDs(running)
             guard token == generation else { return }
             await shareMembership(running)
             guard token == generation else { return }
@@ -843,6 +917,9 @@ final class SyncCoordinator {
     /// Sends what the membership owes the other devices. A failure is logged and the pass goes on
     /// to the outbox and the inbox: the record is sent again on a later pass.
     private func shareMembership(_ running: Running) async {
+        guard !SyncJoinAdmission.isDelivering else {
+            return log.info("Membership held back while a new device's welcome is on its way")
+        }
         do {
             try await SyncMembershipGossip.share(
                 journal: running.engine.replica.journal, members: running.members, identity: running.identity,
@@ -917,6 +994,7 @@ final class SyncCoordinator {
                 if changes.types.contains(InventoryItem.syncType) || changes.types.contains(DoseEntry.syncType) {
                     InventoryService.recomputeAll(in: context)
                 }
+                Self.refreshOwnersStores(for: changes.types, container: container)
                 // The rest moves what is on screen and what the device does for the owner: the
                 // stores the screens read, the live session, the reminders. While a linked
                 // profile shows, those are bound to its mirror, and the owner's are brought up to
@@ -929,21 +1007,28 @@ final class SyncCoordinator {
         }
     }
 
-    /// Brings the stores, the live session and the reminders in step with a merge into the
-    /// owner's journal, which `container` holds and the screen shows.
+    /// Brings the stores that hold the owner's definitions and settings whichever profile
+    /// shows (``StoreBinding/ownersWhileLinked(_:directory:)``) in step with a merge into the
+    /// owner's journal, which `container` holds.
     @MainActor
-    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+    private static func refreshOwnersStores(for types: Set<String>, container: ModelContainer) {
         if types.contains(CustomSubstanceRecord.syncType) {
             CustomSubstanceStore.shared.configure(container: container)
         }
         if types.contains(CustomUnitPreset.syncType) {
             CustomUnitStore.shared.configure(container: container)
         }
-        if types.contains(UserProfileRecord.syncType) {
-            UserProfileStore.bindStore(container)
-        }
         if types.contains(NotificationPreferences.syncType) {
             NotificationPreferencesStore.shared.configure(container: container)
+        }
+    }
+
+    /// Brings the stores, the live session and the reminders in step with a merge into the
+    /// owner's journal, which `container` holds and the screen shows.
+    @MainActor
+    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+        if types.contains(UserProfileRecord.syncType) {
+            UserProfileStore.bindStore(container)
         }
         if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
             ActiveSessionManager.shared.recoverSession(container: container)
@@ -988,17 +1073,19 @@ final class SyncCoordinator {
             },
         ]
         #if canImport(Darwin)
-            watchers.append(Self.savesOutside(running.map { ObjectIdentifier($0.engine.context) }))
+            watchers.append(Self.savesOutside())
         #endif
     }
 
     #if canImport(Darwin)
-        /// A pass 2 s after the last save of any context but the engine's own, `engineContext`.
-        private static func savesOutside(_ engineContext: ObjectIdentifier?) -> Task<Void, Never> {
-            Task(name: "Sync after SwiftData saves") {
+        /// A pass 2 s after the last save of any context but an engine's own: the owner's
+        /// journal's, or one mirroring a journal shared with the owner, whose saves are what a
+        /// pass wrote (``isEngineContext(_:)``).
+        private static func savesOutside() -> Task<Void, Never> {
+            Task(name: "Sync after SwiftData saves") { @DatabaseActor in
                 var pending: Task<Void, Never>?
                 for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
-                    if let saved = note.object as? ModelContext, let engineContext, ObjectIdentifier(saved) == engineContext {
+                    if let saved = note.object as? ModelContext, SyncCoordinator.shared.isEngineContext(ObjectIdentifier(saved)) {
                         continue
                     }
                     pending?.cancel()
@@ -1012,6 +1099,13 @@ final class SyncCoordinator {
             }
         }
     #endif
+
+    /// Whether `context` is the context of the running owner's engine or of a linked one.
+    func isEngineContext(_ context: ObjectIdentifier) -> Bool {
+        guard let running else { return false }
+        return ObjectIdentifier(running.engine.context) == context
+            || running.linked.values.contains { ObjectIdentifier($0.engine.context) == context }
+    }
 
     private func stopWatching() {
         for watcher in watchers {

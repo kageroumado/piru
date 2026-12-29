@@ -158,6 +158,7 @@ struct SyncMergeUndoSection: View {
 struct SyncMergeUndoneSection: View {
     let device: String
     let model: SyncDevicesModel
+    @State private var asking = false
 
     var body: some View {
         Section {
@@ -171,10 +172,18 @@ struct SyncMergeUndoneSection: View {
                 Image(systemName: "arrow.uturn.backward.circle")
             }
             if model.mergeUndoBlocked == nil {
-                Button("Undo Merge") {
-                    Task(name: "Undo the merge") { await model.undoMerge() }
-                }
-                .disabled(model.isBusy)
+                Button("Undo Merge") { asking = true }
+                    .disabled(model.isBusy)
+                    .confirmationDialog(
+                        String(localized: "Undo the merge with \(device)?"), isPresented: $asking,
+                        titleVisibility: .visible,
+                    ) {
+                        Button("Undo Merge", role: .destructive) {
+                            Task(name: "Undo the merge") { await model.undoMerge() }
+                        }
+                    } message: {
+                        Text("This device reverts to its pre-merge journal and disconnects from your other devices. Entries logged since the merge move to Saved Copies.")
+                    }
             }
             Button("Keep the Merged Journal") { model.keepMerge() }
                 .disabled(model.isBusy)

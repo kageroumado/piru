@@ -33,6 +33,7 @@ struct ContentView: View {
     var body: some View {
         rootNavigation
             .id(RootIdentity(englishSubstanceNames: englishSubstanceNames, localization: language.localization))
+            .modifier(RootSheetAccessibilityModifier(navigator: navigator))
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
@@ -73,6 +74,7 @@ struct ContentView: View {
         #endif
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
+                    DoseLogService.shared.announceOutsideWrites()
                     ActiveSessionManager.shared.refresh()
                     // The foreground tick died with the suspension; the Lock
                     // Screen widget gets a current push and a re-armed tick.
@@ -81,6 +83,20 @@ struct ContentView: View {
                     SyncIntroductionsModel.shared.arrived(asks: true)
                 }
             }
+            // The Active Now card, the dock and the Live Activity read each
+            // dose's title from the session's snapshot, which these settings
+            // name again.
+            .onChange(of: titleSettings) {
+                Task(name: "Retitle the active doses") {
+                    await SubstanceStore.shared.ensureAllLoaded()
+                    ActiveSessionManager.shared.retitle(in: ProfileDirectory.shared.activeContainer.mainContext)
+                }
+            }
+    }
+
+    /// What a dose's title is resolved under beside the dose itself.
+    private var titleSettings: String {
+        "\(englishSubstanceNames)|\(language.localization)|\(UserProfileStore.shared.libraryMode.rawValue)"
     }
 
     /// The tab bar: floating at the top on iPad, at the bottom on iPhone, in the
@@ -126,6 +142,269 @@ struct ContentView: View {
 
 // MARK: - Launch Chrome Modifiers
 
+/// Hides the underlying tab tree, bottom accessory, and covered modal layers
+/// from assistive tech while any modal sheet, full-screen cover, or alert is
+/// presented above them.
+private struct RootSheetAccessibilityModifier: ViewModifier {
+    let navigator: AppNavigator
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityHidden(!navigator.sheetStack.isEmpty)
+        #if os(iOS)
+            .background(ModalAccessibilityIsolator(
+                trigger: navigator.sheetStack.count,
+                keepsFullScreenCoverWithDock: navigator.sheetStack.first?.presentsAsFullScreenCover == true,
+            ))
+        #endif
+    }
+}
+
+#if os(iOS)
+    /// Synchronizes UIKit `accessibilityElementsHidden` across the window's
+    /// modal presentation chain whenever any `.sheet`, `.fullScreenCover`, or
+    /// alert presents or dismisses (including local sheets not routed through
+    /// `AppNavigator`). SwiftUI's `.accessibilityHidden(true)` does not hide a
+    /// `UITabBarController` or covered presenter views from `AXUIElement` /
+    /// VoiceOver clients on iOS 27; setting `accessibilityElementsHidden` on
+    /// covered presenters' UIKit views prunes them cleanly while keeping Quick
+    /// Log's undimmed dock cover and `.popover` tips reachable.
+    private struct ModalAccessibilityIsolator: UIViewRepresentable {
+        let trigger: Int
+        let keepsFullScreenCoverWithDock: Bool
+
+        func makeUIView(context _: Context) -> IsolatorView {
+            IsolatorView()
+        }
+
+        func updateUIView(_ uiView: IsolatorView, context _: Context) {
+            uiView.keepsFullScreenCoverWithDock = keepsFullScreenCoverWithDock
+            uiView.scheduleSync()
+        }
+
+        final class IsolatorView: UIView {
+            var keepsFullScreenCoverWithDock = false
+            private var windowSublayersObserver: NSKeyValueObservation?
+            private var rootSublayersObserver: NSKeyValueObservation?
+            private var hiddenViews = NSHashTable<UIView>.weakObjects()
+            private var pendingResyncs: [DispatchWorkItem] = []
+
+            init() {
+                super.init(frame: .zero)
+                isUserInteractionEnabled = false
+                isAccessibilityElement = false
+            }
+
+            @available(*, unavailable)
+            required init?(coder _: NSCoder) {
+                nil
+            }
+
+            override func willMove(toWindow newWindow: UIWindow?) {
+                if newWindow == nil {
+                    teardown()
+                }
+                super.willMove(toWindow: newWindow)
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                installObservers()
+                scheduleSync()
+            }
+
+            private func installObservers() {
+                windowSublayersObserver?.invalidate()
+                rootSublayersObserver?.invalidate()
+                windowSublayersObserver = nil
+                rootSublayersObserver = nil
+
+                guard let window else { return }
+                windowSublayersObserver = window.layer.observe(\.sublayers, options: [.new, .old]) { [weak self] _, _ in
+                    DispatchQueue.main.async { [weak self] in
+                        self?.scheduleSync()
+                    }
+                }
+                if let rootLayer = window.rootViewController?.view.layer {
+                    rootSublayersObserver = rootLayer.observe(\.sublayers, options: [.new, .old]) { [weak self] _, _ in
+                        DispatchQueue.main.async { [weak self] in
+                            self?.scheduleSync()
+                        }
+                    }
+                }
+            }
+
+            private func teardown() {
+                windowSublayersObserver?.invalidate()
+                rootSublayersObserver?.invalidate()
+                windowSublayersObserver = nil
+                rootSublayersObserver = nil
+                cancelPendingResyncs()
+                restoreAllHiddenViews()
+            }
+
+            private func cancelPendingResyncs() {
+                for work in pendingResyncs {
+                    work.cancel()
+                }
+                pendingResyncs.removeAll()
+            }
+
+            func scheduleSync() {
+                syncNow()
+                DispatchQueue.main.async { [weak self] in
+                    self?.syncNow()
+                }
+                cancelPendingResyncs()
+                for delay in [0.15, 0.45, 0.75] {
+                    let work = DispatchWorkItem { [weak self] in
+                        self?.syncNow()
+                    }
+                    pendingResyncs.append(work)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+                }
+            }
+
+            private func syncNow() {
+                guard let root = window?.rootViewController else {
+                    restoreAllHiddenViews()
+                    return
+                }
+                let chain = Self.activePresentationChain(from: root)
+                for controller in chain {
+                    if let coordinator = controller.transitionCoordinator {
+                        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+                            DispatchQueue.main.async { [weak self] in
+                                self?.syncNow()
+                            }
+                        }
+                    }
+                }
+                guard chain.count > 1 else {
+                    restoreAllHiddenViews()
+                    return
+                }
+
+                let visible = Self.visibleViewControllers(
+                    in: chain,
+                    keepsFullScreenCoverWithDock: keepsFullScreenCoverWithDock,
+                )
+                let visibleIDs = Set(visible.map(ObjectIdentifier.init))
+                let visibleViews = visible.compactMap(\.view)
+                var desiredHidden: [UIView] = []
+
+                for controller in chain where !visibleIDs.contains(ObjectIdentifier(controller)) {
+                    guard let view = controller.view else { continue }
+                    Self.collectViewsToHide(from: view, preserving: visibleViews, into: &desiredHidden)
+                }
+
+                let desiredIDs = Set(desiredHidden.map(ObjectIdentifier.init))
+                for previous in hiddenViews.allObjects where !desiredIDs.contains(ObjectIdentifier(previous)) {
+                    if previous.accessibilityElementsHidden {
+                        previous.accessibilityElementsHidden = false
+                    }
+                }
+
+                let nextHidden = NSHashTable<UIView>.weakObjects()
+                for view in desiredHidden {
+                    if !view.accessibilityElementsHidden {
+                        view.accessibilityElementsHidden = true
+                    }
+                    nextHidden.add(view)
+                }
+                hiddenViews = nextHidden
+
+                // Reinforce VoiceOver modal containment on single topmost
+                // modals without overriding Quick Log's unmasked dock cover.
+                if visible.count == 1, let topView = visible[0].view {
+                    if topView.accessibilityElementsHidden {
+                        topView.accessibilityElementsHidden = false
+                    }
+                    if !topView.accessibilityViewIsModal {
+                        topView.accessibilityViewIsModal = true
+                    }
+                } else {
+                    for controller in visible {
+                        if let view = controller.view, view.accessibilityElementsHidden {
+                            view.accessibilityElementsHidden = false
+                        }
+                    }
+                }
+            }
+
+            private func restoreAllHiddenViews() {
+                for view in hiddenViews.allObjects where view.accessibilityElementsHidden {
+                    view.accessibilityElementsHidden = false
+                }
+                hiddenViews.removeAllObjects()
+            }
+
+            private static func activePresentationChain(from root: UIViewController) -> [UIViewController] {
+                var chain: [UIViewController] = [root]
+                var current = root
+                while let next = nextPresented(from: current) {
+                    if next is UISearchController {
+                        break
+                    }
+                    if next.modalPresentationStyle == .popover, !(next is UIAlertController) {
+                        break
+                    }
+                    if !next.isBeingDismissed, next.viewIfLoaded?.window != nil {
+                        chain.append(next)
+                    }
+                    current = next
+                }
+                return chain
+            }
+
+            private static func nextPresented(from controller: UIViewController) -> UIViewController? {
+                if let presented = controller.presentedViewController {
+                    return presented
+                }
+                for child in controller.children {
+                    if let presented = nextPresented(from: child) {
+                        return presented
+                    }
+                }
+                return nil
+            }
+
+            private static func visibleViewControllers(
+                in chain: [UIViewController],
+                keepsFullScreenCoverWithDock: Bool,
+            ) -> [UIViewController] {
+                guard chain.count > 1, let top = chain.last else { return chain }
+                // Quick Log presents a persistent undimmed dock sheet on top of
+                // its full-screen cover (chain: [root, cover, dock]). Keep both
+                // cover and dock reachable while hiding the tab root underneath;
+                // once a deeper modal or confirmation dialog stacks above the
+                // dock (chain.count >= 4), isolate that topmost modal alone.
+                if keepsFullScreenCoverWithDock, chain.count == 3 {
+                    return [chain[1], top]
+                }
+                return [top]
+            }
+
+            private static func collectViewsToHide(
+                from candidate: UIView,
+                preserving visibleViews: [UIView],
+                into result: inout [UIView],
+            ) {
+                if visibleViews.contains(where: { $0 === candidate }) {
+                    return
+                }
+                if visibleViews.contains(where: { $0.isDescendant(of: candidate) }) {
+                    for subview in candidate.subviews {
+                        collectViewsToHide(from: subview, preserving: visibleViews, into: &result)
+                    }
+                    return
+                }
+                result.append(candidate)
+            }
+        }
+    }
+#endif
+
 /// Presents onboarding until the user completes it. Owns the `@AppStorage` flag
 /// so its toggling never re-runs the root body.
 private struct OnboardingGateModifier: ViewModifier {
@@ -133,19 +412,25 @@ private struct OnboardingGateModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-            content.fullScreenCover(isPresented: .init(
-                get: { !hasCompletedOnboarding },
-                set: { if !$0 { hasCompletedOnboarding = true } },
-            ), onDismiss: { OnboardingFlow.openLanding() }) {
-                OnboardingView()
-            }
+            content
+                .accessibilityHidden(!hasCompletedOnboarding)
+                .fullScreenCover(isPresented: .init(
+                    get: { !hasCompletedOnboarding },
+                    set: { if !$0 { hasCompletedOnboarding = true } },
+                ), onDismiss: { OnboardingFlow.openLanding() }) {
+                    OnboardingView()
+                        .accessibilityAddTraits(.isModal)
+                }
         #else
-            content.sheet(isPresented: .init(
-                get: { !hasCompletedOnboarding },
-                set: { if !$0 { hasCompletedOnboarding = true } },
-            ), onDismiss: { OnboardingFlow.openLanding() }) {
-                OnboardingView()
-            }
+            content
+                .accessibilityHidden(!hasCompletedOnboarding)
+                .sheet(isPresented: .init(
+                    get: { !hasCompletedOnboarding },
+                    set: { if !$0 { hasCompletedOnboarding = true } },
+                ), onDismiss: { OnboardingFlow.openLanding() }) {
+                    OnboardingView()
+                        .accessibilityAddTraits(.isModal)
+                }
         #endif
     }
 }
@@ -176,11 +461,13 @@ private struct StoreDiagnosticsModifier: ViewModifier {
             } message: {
                 Text(diagnosticsError ?? "")
             }
+            .accessibilityHidden(preparingDiagnostics)
             .overlay {
                 if preparingDiagnostics {
                     ProgressView().controlSize(.large)
                         .padding(Spacing.xxxl)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.container))
+                        .accessibilityAddTraits(.isModal)
                 }
             }
     }
@@ -350,6 +637,13 @@ enum SearchTabScope: String, CaseIterable, Identifiable {
         case .journal: "Search entries"
         }
     }
+
+    var accessibilityPrompt: String {
+        switch self {
+        case .library: String(localized: "Search substances")
+        case .journal: String(localized: "Search entries")
+        }
+    }
 }
 
 /// The Search tab. Declares the `.searchable` field and hands its content to
@@ -369,7 +663,7 @@ struct SearchView: View {
 
     var body: some View {
         SearchSurface(scope: $scope, searchText: $searchText)
-            .searchable(text: $searchText, prompt: Text(scope.prompt))
+            .alwaysVisibleSearch(text: $searchText, prompt: Text(scope.prompt))
             // The system's scope bar, shown under the field once it is focused —
             // the control Music uses for "Apple Music | Library".
             .searchScopes($scope, activation: .onSearchPresentation) {
@@ -377,6 +671,14 @@ struct SearchView: View {
                     Text(scope.title).tag(scope)
                 }
             }
+        #if canImport(UIKit)
+            .background(
+                SearchBarAccessibilityConfigurator(
+                    label: scope.accessibilityPrompt,
+                    identifier: "search.tab.field",
+                ),
+            )
+        #endif
     }
 }
 
@@ -634,13 +936,17 @@ private extension View {
         var body: some View {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let currentTime = DebugClock.override ?? context.date
+                let activeStates = ActiveSessionManager.shared.activeSubstanceStates
                 ZStack {
                     Button(action: showSessionPill ? onShowSessionDetail : onAdd) {
-                        bodyContent(currentTime: currentTime)
+                        bodyContent(currentTime: currentTime, states: activeStates)
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(statusAccessibilityLabel(states: activeStates, currentTime: currentTime))
+                    .accessibilityValue(statusAccessibilityValue)
+                    .accessibilityIdentifier("accessory.status")
                     // The visible text changes every minute ("Next: … in 12h 2m"),
                     // so Voice Control gets names that hold still.
                     .accessibilityInputLabels(showSessionPill ? [Text("Session")] : [Text("Next dose"), Text("Log")])
@@ -666,11 +972,27 @@ private extension View {
             .modifier(LogTipAnchor(active: showLogTip))
         }
 
-        private func bodyContent(currentTime: Date) -> some View {
+        private func statusAccessibilityLabel(states: [ActiveSubstanceState], currentTime: Date) -> Text {
+            if showSessionPill {
+                Text(verbatim: SessionAccessoryInfo.accessibilitySummary(states: states, currentTime: currentTime))
+            } else {
+                Text("Record an Entry")
+            }
+        }
+
+        private var statusAccessibilityValue: Text {
+            if !showSessionPill, dueCount > 0 {
+                Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount))
+            } else {
+                Text(verbatim: "")
+            }
+        }
+
+        private func bodyContent(currentTime: Date, states: [ActiveSubstanceState]) -> some View {
             HStack(spacing: Spacing.lg) {
                 if showSessionPill {
                     SessionAccessoryInfo(
-                        states: ActiveSessionManager.shared.activeSubstanceStates,
+                        states: states,
                         currentTime: currentTime,
                         placement: placement,
                     )
@@ -719,30 +1041,52 @@ private extension View {
                     .frame(width: controlSide, height: controlSide)
                     .contentShape(Circle())
                     .overlay(alignment: .topTrailing) {
-                        DockDueBadge(count: dueCount)
-                            .offset(x: compact ? 2 : 0, y: compact ? -2 : 2)
+                        if dueCount > 0 {
+                            DockDueBadge(count: dueCount)
+                                .accessibilityLabel(Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount)))
+                                .accessibilityHidden(true)
+                                .offset(x: compact ? 2 : 0, y: compact ? -2 : 2)
+                        }
                     }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Record an Entry"))
-            .accessibilityInputLabels([Text("Record an Entry"), Text("Record"), Text("Add")])
+            .accessibilityLabel(Text("Add Entry"))
+            .accessibilityValue(dueCount > 0 ? Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount)) : Text(verbatim: ""))
+            .accessibilityIdentifier("accessory.quickLog")
+            .accessibilityInputLabels([Text("Add Entry"), Text("Record an Entry"), Text("Record"), Text("Add")])
         }
     }
 #endif
 
 /// Attaches the first-run "log a dose" popover only while `active` (the home
-/// root). Removing the `.popoverTip` modifier — rather than gating the tip with a
-/// TipKit rule — is what dismisses the popover when the user navigates away:
-/// TipKit gates when a tip may first appear, but won't retract one already on
-/// screen when a rule flips false.
+/// root) and the journal on screen holds no dose. Removing the `.popoverTip`
+/// modifier — rather than gating the tip with a TipKit rule — is what dismisses
+/// the popover when the user navigates away: TipKit gates when a tip may first
+/// appear, but won't retract one already on screen when a rule flips false.
+///
+/// The journal is read on each commit to it and each switch of profile, beside
+/// the launch read (`AppLaunch.finishLaunching`'s engagement hook): a dose
+/// reaches it by more than the accessory's button (My Meds, a widget, the
+/// watch, Shortcuts, sync, an import, the debug seed after the launch read),
+/// and the profile on screen may not be the one read at launch.
 private struct LogTipAnchor: ViewModifier {
     let active: Bool
+    @State private var journalHasDose = false
 
     func body(content: Content) -> some View {
-        if active {
-            content.popoverTip(LogDoseTip(), arrowEdge: .bottom)
-        } else {
-            content
+        Group {
+            if active, !journalHasDose {
+                content.popoverTip(LogDoseTip(), arrowEdge: .bottom)
+            } else {
+                content
+            }
+        }
+        .task(id: DoseLogService.shared.shownRevision) {
+            var descriptor = FetchDescriptor<DoseEntry>()
+            descriptor.fetchLimit = 1
+            let count = (try? ProfileDirectory.shared.activeContainer.mainContext.fetchCount(descriptor)) ?? 0
+            journalHasDose = count > 0
+            if journalHasDose { OnboardingTips.journalHasDose() }
         }
     }
 }
@@ -777,36 +1121,99 @@ struct SessionAccessoryInfo: View {
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(uniqueNames)
-                    .sectionLabel()
-                    .lineLimit(1)
+                let title = Self.titleParts(from: uniqueDisplayNames, compact: placement == .inline)
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Text(verbatim: title.primary)
+                        .sectionLabel()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if title.extraCount > 0 {
+                        Text(verbatim: "+\(title.extraCount)")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize()
+                    }
+                }
 
                 if placement != .inline {
                     Text("\(elapsedText) ago \u{00B7} ~\(remainingText) left")
                         .captionSecondary()
+                        .lineLimit(1)
                 }
             }
         }
     }
 
-    private var uniqueNames: String {
+    struct TitleParts: Equatable, Sendable {
+        let primary: String
+        let extraCount: Int
+    }
+
+    /// Formats active substance names for the accessory pill so 390pt widths show
+    /// `FirstSubstance +N` instead of truncating a comma-joined list.
+    nonisolated static func titleParts(from names: [String], compact: Bool) -> TitleParts {
+        guard let first = names.first else { return TitleParts(primary: "", extraCount: 0) }
+        guard names.count > 1 else { return TitleParts(primary: first, extraCount: 0) }
+        if !compact, names.count == 2 {
+            let joined = names.joined(separator: ", ")
+            if joined.count <= 18 {
+                return TitleParts(primary: joined, extraCount: 0)
+            }
+        }
+        return TitleParts(primary: first, extraCount: names.count - 1)
+    }
+
+    /// Grammatically accurate due-meds count ("1 med due", "2 meds due").
+    /// Foundation's English inflector leaves the informal noun "med" uninflected,
+    /// so singular and plural forms are selected explicitly while keeping the
+    /// localized `"%lld meds due"` string for plural counts.
+    static func medsDueText(_ count: Int) -> String {
+        if count == 1 {
+            String(localized: "1 med due")
+        } else {
+            String(localized: "\(count) meds due")
+        }
+    }
+
+    static func accessibilitySummary(states: [ActiveSubstanceState], currentTime: Date) -> String {
+        let names = uniqueDisplayNames(from: states)
+        guard !names.isEmpty else { return String(localized: "Session") }
+        let elapsed = elapsedText(for: states, currentTime: currentTime)
+        let remaining = remainingText(for: states, currentTime: currentTime)
+        let timing = String(localized: "\(elapsed) ago \u{00B7} ~\(remaining) left")
+        return "\(names.joined(separator: ", ")), \(timing)"
+    }
+
+    private var uniqueDisplayNames: [String] {
+        Self.uniqueDisplayNames(from: states)
+    }
+
+    private static func uniqueDisplayNames(from states: [ActiveSubstanceState]) -> [String] {
         var seen = Set<String>()
         return states.compactMap { state in
             let key = state.substanceName.lowercased()
             guard !seen.contains(key) else { return nil }
             seen.insert(key)
             return state.displayLabel()
-        }.joined(separator: ", ")
+        }
     }
 
     private var elapsedText: String {
-        guard let start = states.map(\.doseTimestamp).min() else { return String(localized: "0m") }
-        return Self.formatDuration(currentTime.timeIntervalSince(start))
+        Self.elapsedText(for: states, currentTime: currentTime)
     }
 
     private var remainingText: String {
+        Self.remainingText(for: states, currentTime: currentTime)
+    }
+
+    private static func elapsedText(for states: [ActiveSubstanceState], currentTime: Date) -> String {
+        guard let start = states.map(\.doseTimestamp).min() else { return String(localized: "0m") }
+        return formatDuration(currentTime.timeIntervalSince(start))
+    }
+
+    private static func remainingText(for states: [ActiveSubstanceState], currentTime: Date) -> String {
         let end = states.map { $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) }.max() ?? currentTime
-        return Self.formatDuration(max(0, end.timeIntervalSince(currentTime)))
+        return formatDuration(max(0, end.timeIntervalSince(currentTime)))
     }
 
     private static func formatDuration(_ interval: TimeInterval) -> String {

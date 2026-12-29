@@ -27,6 +27,10 @@ struct AdherenceDaySlot: Identifiable, Equatable {
     /// Daily-window bounds when the med uses a cutoff window rather than fixed times.
     var windowStartMinutes: Int?
     var cutoffMinutes: Int?
+    /// Exact due timestamp for an hourly/shifting-interval slot.
+    var dueDate: Date?
+    /// Whether logging this slot shifts subsequent due times from the logged timestamp.
+    var isShiftingInterval = false
 
     var hasDailyWindow: Bool {
         cutoffMinutes != nil
@@ -41,8 +45,16 @@ struct AdherenceDaySlot: Identifiable, Equatable {
     }
 
     /// Pending and at or past its scheduled time on today's journal-day clock.
-    func isDueNow(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
+    func isDueNow(
+        isToday: Bool,
+        nowMinutes: Int,
+        at now: Date? = nil,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Bool {
         guard isToday, state == .pending else { return false }
+        if let dueDate, let now {
+            return dueDate <= now
+        }
         if let cutoffMinutes {
             if case .open = MedSchedule.windowPhase(
                 windowStartMinutes: windowStartMinutes,
@@ -219,7 +231,7 @@ final class AdherenceModel {
         occurrences: [RoutineOccurrence] = [],
     ) -> Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(Calendar.sessionDayBoundaryHour)
         for item in dailyItems {
             hasher.combine(item.substance)
@@ -277,10 +289,11 @@ final class AdherenceModel {
         displayedMonth: Date,
         weekAnchor: Date,
         selectedDay: Date,
+        now: Date = .now,
     ) {
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let entriesByDay = Self.entriesByDay(entries, calendar: calendar, boundaryHour: boundaryHour)
-        let scheduleOpens = AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, calendar: calendar, boundaryHour: boundaryHour)
+        let scheduleOpens = AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, now: now, calendar: calendar, boundaryHour: boundaryHour)
 
         let monthStart = Self.startOfMonth(for: displayedMonth, calendar: calendar)
         let monthRange = calendar.range(of: .day, in: .month, for: monthStart)!
@@ -293,7 +306,7 @@ final class AdherenceModel {
             let adherence = AdherenceCalculator.adherence(
                 for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
                 calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
-                allEntries: entries,
+                allEntries: entries, now: now,
             )
             data.append(adherence)
             byDay[dayStart] = adherence
@@ -304,7 +317,7 @@ final class AdherenceModel {
             byDay[dayStart] = AdherenceCalculator.adherence(
                 for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
                 calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
-                allEntries: entries,
+                allEntries: entries, now: now,
             )
         }
 
@@ -319,6 +332,7 @@ final class AdherenceModel {
             occurrences: occurrences,
             scheduleOpens: scheduleOpens,
             allEntries: entries,
+            now: now,
             calendar: calendar,
             boundaryHour: boundaryHour,
         )
@@ -381,9 +395,14 @@ final class AdherenceModel {
     /// The timestamp a 1-tap check-off stamps on `day`:
     /// - Today: `now` (late timed slots prompt separately for slot time vs now).
     /// - Past day with a scheduled reminder time: that wall-clock slot time on `day`.
+    /// - Past day with a daily time window: midpoint of `windowStart..cutoff`
+    ///   when `windowStart` is set, else one hour before `cutoff` (clamped to the
+    ///   journal day start), so backfilled doses always land inside the window.
     /// - Past day with no reminder time ("Anytime"): noon on `day`.
     static func defaultTimestamp(
         for slotMinutes: Int?,
+        windowStartMinutes: Int? = nil,
+        cutoffMinutes: Int? = nil,
         on day: Date,
         now: Date = .now,
         calendar: Calendar = .current,
@@ -392,9 +411,43 @@ final class AdherenceModel {
         if calendar.isJournalDayToday(day, now: now, boundaryHour: boundaryHour) {
             return now
         }
-        let targetMinutes = slotMinutes ?? AdherenceCalculator.noonMinutes
+        let targetMinutes: Int
+        if let slotMinutes {
+            targetMinutes = slotMinutes
+        } else if let cutoffMinutes {
+            let cutoffJournal = Calendar.journalMinutes(ofSlot: cutoffMinutes, boundaryHour: boundaryHour)
+            let chosenJournal: Int
+            if let windowStartMinutes {
+                let startJournal = Calendar.journalMinutes(ofSlot: windowStartMinutes, boundaryHour: boundaryHour)
+                chosenJournal = startJournal < cutoffJournal ? (startJournal + cutoffJournal) / 2 : cutoffJournal
+            } else {
+                chosenJournal = max(boundaryHour * 60, cutoffJournal - 60)
+            }
+            targetMinutes = ((chosenJournal % 1_440) + 1_440) % 1_440
+        } else {
+            targetMinutes = AdherenceCalculator.noonMinutes
+        }
         return AdherenceCalculator.slotDate(
             minutes: targetMinutes, on: day, calendar: calendar, boundaryHour: boundaryHour,
+        )
+    }
+
+    /// Convenience overload reading slot time and window bounds directly from `slot`.
+    static func defaultTimestamp(
+        for slot: AdherenceDaySlot,
+        on day: Date,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Date {
+        defaultTimestamp(
+            for: slot.slotMinutes,
+            windowStartMinutes: slot.windowStartMinutes,
+            cutoffMinutes: slot.cutoffMinutes,
+            on: day,
+            now: now,
+            calendar: calendar,
+            boundaryHour: boundaryHour,
         )
     }
 
@@ -410,6 +463,7 @@ final class AdherenceModel {
         occurrences: [RoutineOccurrence],
         scheduleOpens: [ObjectIdentifier: Date] = [:],
         allEntries: [DoseEntry]? = nil,
+        now: Date = .now,
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> AdherenceDaySnapshot {
@@ -484,10 +538,158 @@ final class AdherenceModel {
             let item = med.item
             let itemDoses = med.doses
             let scheduled = med.scheduled
+            let snapshot = DailyMedSnapshot(item)
+
+            if let hours = item.intervalHours, hours > 0, scheduled || !itemDoses.isEmpty {
+                let plan = AdherenceCalculator.hourlyDaySlotPlan(
+                    for: item,
+                    hours: hours,
+                    on: normalizedDay,
+                    dayDoses: itemDoses,
+                    history: history,
+                    products: products,
+                    now: now,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                )
+                switch plan {
+                case let .fixed(fixedTimes):
+                    let slotTimes: [Int?] = fixedTimes.isEmpty ? [nil] : fixedTimes.map { Optional($0) }
+                    let skippedIndices: Set<Int> = Set(slotTimes.indices.filter { idx in
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: slotTimes[idx],
+                        )
+                        return skippedKeys.contains(key)
+                    })
+
+                    var assigned: [Int: DoseEntry] = [:]
+                    var unplaced: [DoseEntry] = []
+                    func isOpen(_ index: Int) -> Bool {
+                        !skippedIndices.contains(index) && assigned[index] == nil
+                    }
+                    for dose in itemDoses {
+                        if let tagged = dose.medSlotMinutes,
+                           let matchIdx = slotTimes.indices.first(where: { slotTimes[$0] == tagged && isOpen($0) }) {
+                            assigned[matchIdx] = dose
+                        } else {
+                            unplaced.append(dose)
+                        }
+                    }
+                    for dose in unplaced {
+                        let doseMinutes = dose.journalMinutes(in: calendar, boundaryHour: boundaryHour)
+                        let bestIdx = slotTimes.indices
+                            .filter { isOpen($0) }
+                            .min { lhs, rhs in
+                                slotDistance(doseMinutes, to: slotTimes[lhs], boundaryHour: boundaryHour)
+                                    < slotDistance(doseMinutes, to: slotTimes[rhs], boundaryHour: boundaryHour)
+                            }
+                        if let bestIdx {
+                            assigned[bestIdx] = dose
+                        }
+                    }
+
+                    for idx in slotTimes.indices {
+                        let matchedDose = assigned[idx]
+                        let state: MyMedsCard.SlotState = if skippedIndices.contains(idx) {
+                            .skipped
+                        } else if matchedDose != nil {
+                            .taken
+                        } else {
+                            .pending
+                        }
+                        slots.append(AdherenceDaySlot(
+                            med: snapshot,
+                            itemID: item.persistentModelID,
+                            slotMinutes: slotTimes[idx],
+                            slotIndex: idx,
+                            slotCount: slotTimes.count,
+                            state: state,
+                            satisfyingEntryID: matchedDose?.id,
+                            loggedTimestamp: matchedDose?.timestamp,
+                            isScheduledOnDay: scheduled,
+                            isShiftingInterval: false,
+                        ))
+                    }
+                    if scheduled || med.loggedBeforeStart {
+                        scheduledOrBackfilledTotal += slotTimes.count
+                        scheduledOrBackfilledTaken += min(itemDoses.count, slotTimes.count)
+                    }
+                    continue
+
+                case let .dynamic(takenDoses, nextDue):
+                    let totalSlots = max(1, takenDoses.count + (nextDue != nil ? 1 : 0))
+                    var slotIndex = 0
+                    for dose in takenDoses {
+                        let takenMinutes = dose.medSlotMinutes ?? MedSchedule.clockMinutes(of: dose.timestamp, calendar: calendar)
+                        slots.append(AdherenceDaySlot(
+                            med: snapshot,
+                            itemID: item.persistentModelID,
+                            slotMinutes: takenMinutes,
+                            slotIndex: slotIndex,
+                            slotCount: totalSlots,
+                            state: .taken,
+                            satisfyingEntryID: dose.id,
+                            loggedTimestamp: dose.timestamp,
+                            isScheduledOnDay: scheduled,
+                            dueDate: dose.timestamp,
+                            isShiftingInterval: item.usesShiftingInterval,
+                        ))
+                        slotIndex += 1
+                    }
+                    if let nextDue {
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: nextDue.minutes,
+                        )
+                        slots.append(AdherenceDaySlot(
+                            med: snapshot,
+                            itemID: item.persistentModelID,
+                            slotMinutes: nextDue.minutes,
+                            slotIndex: slotIndex,
+                            slotCount: totalSlots,
+                            state: skippedKeys.contains(key) ? .skipped : .pending,
+                            satisfyingEntryID: nil,
+                            loggedTimestamp: nil,
+                            isScheduledOnDay: scheduled,
+                            dueDate: nextDue.dueDate,
+                            isShiftingInterval: item.usesShiftingInterval,
+                        ))
+                    } else if takenDoses.isEmpty {
+                        let fallbackTime = item.reminderTimesMinutes.min()
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: fallbackTime,
+                        )
+                        slots.append(AdherenceDaySlot(
+                            med: snapshot,
+                            itemID: item.persistentModelID,
+                            slotMinutes: fallbackTime,
+                            slotIndex: 0,
+                            slotCount: 1,
+                            state: skippedKeys.contains(key) ? .skipped : .pending,
+                            satisfyingEntryID: nil,
+                            loggedTimestamp: nil,
+                            isScheduledOnDay: scheduled,
+                            isShiftingInterval: item.usesShiftingInterval,
+                        ))
+                    }
+                    if scheduled || med.loggedBeforeStart {
+                        scheduledOrBackfilledTotal += totalSlots
+                        scheduledOrBackfilledTaken += min(takenDoses.count, totalSlots)
+                    }
+                    continue
+                }
+            }
 
             let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted()
             let slotTimes: [Int?] = times.isEmpty ? [nil] : times.map { Optional($0) }
-            let snapshot = DailyMedSnapshot(item)
 
             // Determine skipped status per slot index.
             let skippedIndices: Set<Int> = Set(slotTimes.indices.filter { idx in

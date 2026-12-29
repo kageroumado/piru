@@ -1,9 +1,9 @@
 import SwiftUI
 import Testing
+@testable import Piru
 #if canImport(UIKit)
     import UIKit
 #endif
-@testable import Piru
 
 @Suite("Wiki dose reference presentation")
 @MainActor

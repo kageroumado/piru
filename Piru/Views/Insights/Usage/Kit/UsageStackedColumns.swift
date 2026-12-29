@@ -40,7 +40,11 @@ struct UsageStackedColumns: View {
     let summaryLabel: Text
     let summary: String
 
+    /// The visible length a pinch set; `nil` is the axis frame's opening slice.
+    @State private var zoom: TimeInterval?
+
     var body: some View {
+        let frame = axis.frame
         Chart(slices) { slice in
             BarMark(
                 x: .value("Date", slice.date, unit: weekly ? .weekOfYear : .day),
@@ -57,7 +61,7 @@ struct UsageStackedColumns: View {
         .chartYScale(domain: .automatic(includesZero: true, dataType: Double.self) { domain in
             if showsPercentages { domain = [0, 1] }
         })
-        .chartXScrollWindow(fullLength: axis.length, window: usageChartWindowSeconds, initialX: axis.windowStart)
+        .chartTimeZoom($zoom, in: frame)
         .chartYAxis {
             AxisMarks(position: .leading) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
@@ -77,7 +81,7 @@ struct UsageStackedColumns: View {
             AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                     .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
-                AxisValueLabel(format: axis.tickFormat)
+                AxisValueLabel(format: axis.tickFormat(visible: frame.visibleLength(zoom)))
                     .font(.caption2)
             }
         }

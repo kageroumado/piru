@@ -27,10 +27,10 @@ struct ProductComponentDraft: Identifiable {
         self.displayName = displayName ?? substance.displayTitle
         amount = nil
         route = substance.defaultRoute
-        let defaultUnit = substance.unit(for: substance.defaultRoute)
+        let defaultUnit = MedDefaultUnit.unit(for: substance, route: substance.defaultRoute)
         unit = defaultUnit
         availableRoutes = substance.orderedRoutes
-        let others = Set(substance.routes.map(\.unit) + Self.defaultUnits).subtracting([defaultUnit])
+        let others = Set(substance.routes.map { MedDefaultUnit.normalized($0.unit) } + Self.defaultUnits).subtracting([defaultUnit])
         availableUnits = [defaultUnit] + others.sorted()
     }
 
@@ -168,11 +168,20 @@ final class MedProductDraft {
 /// The product's name.
 struct MedProductNameSection: View {
     @Bindable var draft: MedProductDraft
+    var isCompounded = true
+
+    private var placeholder: LocalizedStringKey {
+        isCompounded
+            ? "Product name (e.g. Ibuprofen + Caffeine)"
+            : "Product name (e.g. Oral solution)"
+    }
 
     var body: some View {
         Section("Product") {
-            TextField("Product name (e.g. Ibuprofen + Caffeine)", text: $draft.name)
+            TextField(placeholder, text: $draft.name)
                 .autocorrectionDisabled()
+                .accessibilityLabel("Product name")
+                .accessibilityIdentifier("medForm.productName")
         }
     }
 }
@@ -181,6 +190,7 @@ struct MedProductNameSection: View {
 /// it is measured in mL.
 struct MedProductUnitSection: View {
     @Bindable var draft: MedProductDraft
+    var isCompounded = true
 
     var body: some View {
         Section {
@@ -205,9 +215,17 @@ struct MedProductUnitSection: View {
             }
         } footer: {
             if CombinationComponent.isVolumeUnitWord(draft.savedUnitWord) {
-                Text("Each component's amount is per mL, and logging it asks for the volume you took.")
+                if isCompounded {
+                    Text("Each component's amount is per mL, and logging it asks for the volume you took.")
+                } else {
+                    Text("Strength is per mL, and logging asks for the volume you took.")
+                }
             } else if CombinationComponent.isWeightUnitWord(draft.savedUnitWord) {
-                Text("Each component's amount is per \(draft.savedUnitWord), and logging it asks for the weight you took.")
+                if isCompounded {
+                    Text("Each component's amount is per \(draft.savedUnitWord), and logging it asks for the weight you took.")
+                } else {
+                    Text("Strength is per \(draft.savedUnitWord), and logging asks for the weight you took.")
+                }
             } else {
                 Text("Each component's amount is per unit.")
             }
@@ -227,7 +245,8 @@ struct MedProductComponentsSection: View {
     var body: some View {
         Section {
             ForEach($draft.components) { $component in
-                ProductComponentRow(component: $component, unitWord: draft.savedUnitWord)
+                let index = draft.components.firstIndex { $0.id == component.id } ?? 0
+                ProductComponentRow(component: $component, index: index, unitWord: draft.savedUnitWord)
             }
             .onDelete { offsets in
                 withAnimation(.snappy) { draft.components.remove(inRangeOffsets: offsets) }
@@ -236,6 +255,7 @@ struct MedProductComponentsSection: View {
                 Button(action: onAdd) {
                     Label(allowsSeveral ? "Add Component" : "Choose Substance", systemImage: "plus.circle.fill")
                 }
+                .accessibilityIdentifier(allowsSeveral ? "compound.addComponent" : "compound.chooseSubstance")
             }
         } header: {
             Text(allowsSeveral ? "Components" : "Substance")
@@ -321,6 +341,7 @@ struct MedProductDoseSection: View {
 /// unit, then the route it is taken by.
 private struct ProductComponentRow: View {
     @Binding var component: ProductComponentDraft
+    let index: Int
     let unitWord: String
 
     var body: some View {
@@ -329,12 +350,14 @@ private struct ProductComponentRow: View {
                 .font(.body.weight(.medium))
             HStack {
                 TextField("amount", value: $component.amount, format: .number)
-                    .accessibilityLabel(ProductUnitWord.amountPerUnitLabel(unitWord))
+                    .accessibilityLabel("\(component.displayName) \(ProductUnitWord.amountPerUnitLabel(unitWord))")
+                    .accessibilityIdentifier("compound.component.\(index).amount")
                     .decimalKeyboard()
                 Picker("Unit", selection: $component.unit) {
                     ForEach(component.availableUnits, id: \.self) { Text($0) }
                 }
                 .labelsHidden()
+                .accessibilityIdentifier("compound.component.\(index).unit")
                 Text(verbatim: ProductUnitWord.perUnitLabel(unitWord))
                     .foregroundStyle(Theme.secondaryLabel)
             }
@@ -343,6 +366,7 @@ private struct ProductComponentRow: View {
                     Text(route.localizedName).tag(route)
                 }
             }
+            .accessibilityIdentifier("compound.component.\(index).route")
         }
     }
 }
@@ -433,9 +457,14 @@ struct MedProductEditSheet: View {
                         .accessibilityLabel("Cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button { save() } label: { Image(systemName: "checkmark").fontWeight(.semibold) }
-                        .disabled(!draft.canSave)
-                        .accessibilityLabel("Save")
+                    Button { save() } label: {
+                        Image(systemName: "checkmark")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(draft.canSave ? Theme.accent : Theme.secondaryLabel)
+                    }
+                    .disabled(!draft.canSave)
+                    .accessibilityLabel("Save")
+                    .accessibilityIdentifier("medProduct.save")
                 }
             }
             .alert("Name Taken", isPresented: $showsNameTaken) {

@@ -40,11 +40,21 @@ final class ProfileDirectory {
     }
 
     /// Every profile on the device whatever the lens, the owner first.
-    private var registry: [PiruProfile]
+    private var registry: [PiruProfile] {
+        didSet { if registry != oldValue { everyoneRevision &+= 1 } }
+    }
     /// Everyone paired with, whatever the lens.
-    private var pairedPeople: [PiruPerson]
+    private var pairedPeople: [PiruPerson] {
+        didSet { if pairedPeople != oldValue { everyoneRevision &+= 1 } }
+    }
     /// Which journal shows. Changed by ``setLens(_:)`` alone.
-    private(set) var lens: JournalLens
+    private(set) var lens: JournalLens {
+        didSet { if lens != oldValue { everyoneRevision &+= 1 } }
+    }
+    /// Moves whenever a profile or a paired person changes, or the lens does: work keyed on
+    /// who is in ``everyone`` keys on this rather than on the lists, which subscribes a view to
+    /// every name and photo in them.
+    private(set) var everyoneRevision = 0
     /// Moves when the active profile's store is opened again in place
     /// (``reopenAfterUnlock()``), so the root rebuilds on it.
     private(set) var storeEpoch = 0
@@ -691,6 +701,22 @@ final class ProfileDirectory {
         registry.contains { PairingCode.namesLookAlike($0.name, name) }
     }
 
+    /// Throws what ``savePerson(personID:name:avatar:publicKey:pairedAs:replacingKey:localName:)``
+    /// refuses, and writes nothing: a name that cleans to nothing, the id of a profile, someone
+    /// paired in the other journal, or a new key for someone paired without `replacingKey`.
+    func checkPerson(personID: UUID, name: String, publicKey: Data, replacingKey: Bool = false) throws {
+        guard !PairingCode.cleanName(name).isEmpty else { throw DirectoryError.emptyName }
+        guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
+            throw DirectoryError.unknownProfile
+        }
+        guard let paired = pairedPeople.first(where: { $0.id == personID }) else { return }
+        // Paired in the other journal: no person here.
+        guard paired.profile.lens == owner.lens else { throw DirectoryError.unknownProfile }
+        guard paired.publicKey == publicKey || replacingKey else {
+            throw SessionSharingError.keyChanged(name: paired.profile.name)
+        }
+    }
+
     /// Pair with someone, or take a newer name and avatar for someone already
     /// paired. A person keeps the color this device gave them, and the name
     /// the user gave them here (``PiruPerson/localName``).
@@ -710,20 +736,12 @@ final class ProfileDirectory {
         personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, pairedAs: UUID? = nil,
         replacingKey: Bool = false, localName: String? = nil,
     ) throws -> PiruPerson {
+        try checkPerson(personID: personID, name: name, publicKey: publicKey, replacingKey: replacingKey)
         let trimmed = PairingCode.cleanName(name)
-        guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
-        guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
-            throw DirectoryError.unknownProfile
-        }
         let shownAs = localName.map(PairingCode.cleanName).flatMap { $0.isEmpty ? nil : $0 }
         var next = pairedPeople
         var person: PiruPerson
         if let index = next.firstIndex(where: { $0.id == personID }) {
-            // Paired in the other journal: no person here.
-            guard next[index].profile.lens == owner.lens else { throw DirectoryError.unknownProfile }
-            guard next[index].publicKey == publicKey || replacingKey else {
-                throw SessionSharingError.keyChanged(name: next[index].profile.name)
-            }
             var updated = next[index]
             updated.take(theirName: trimmed)
             // The photo comes only with the person's card (``take(_:photo:from:key:)``).

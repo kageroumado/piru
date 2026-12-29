@@ -17,6 +17,7 @@ enum CustomSubstanceRenameService {
         var favoritesRenamed = 0
         var colorsRenamed = 0
         var unitPresetsRenamed = 0
+        var quickLogDosesRenamed = 0
         var componentsRenamed = 0
     }
 
@@ -196,6 +197,48 @@ enum CustomSubstanceRenameService {
                 } else {
                     context.delete(preset)
                 }
+            }
+
+            // 8. Curated Quick Log recent chips for this custom substance.
+            let quickLogDoses = (try? context.fetch(FetchDescriptor<QuickLogDose>())) ?? []
+            var occupiedQuickLogKeys = Set(
+                quickLogDoses
+                    .filter {
+                        $0.substanceUID != nil
+                            || $0.substance.caseInsensitiveCompare(oldTrimmed) != .orderedSame
+                    }
+                    .map(\.key),
+            )
+            for dose in quickLogDoses where dose.substanceUID == nil
+                && dose.substance.caseInsensitiveCompare(oldTrimmed) == .orderedSame {
+                let targetKey = QuickLogDose.makeKey(
+                    substance: newTrimmed,
+                    route: dose.route,
+                    amount: dose.amount,
+                    unit: dose.unit,
+                    substanceUID: dose.substanceUID,
+                    isomer: dose.isomer,
+                    releaseForm: dose.releaseForm,
+                    saltForm: dose.saltForm,
+                    volumeML: dose.volumeML,
+                    abv: dose.abv,
+                    drinkName: dose.drinkName,
+                )
+                if occupiedQuickLogKeys.insert(targetKey).inserted {
+                    dose.substance = newTrimmed
+                    if let product = dose.productName,
+                       product.caseInsensitiveCompare(oldTrimmed) == .orderedSame {
+                        dose.productName = newTrimmed
+                    }
+                    outcome.quickLogDosesRenamed += 1
+                } else {
+                    context.delete(dose)
+                }
+            }
+            var suppressed = QuickLogManager.suppressedRecents
+            if suppressed.remove(oldTrimmed.lowercased()) != nil {
+                suppressed.insert(newTrimmed.lowercased())
+                QuickLogManager.suppressedRecents = suppressed
             }
         }
 

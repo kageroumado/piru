@@ -318,4 +318,57 @@ nonisolated struct EffectEngineV32Tests {
         #expect(!bad.converged)
         #expect(bad.individual == .population)
     }
+
+    @Test
+    func `7-day simulateMultiDay marks zero-dose days as baseline-only even with calibrated mood and focus offsets`() {
+        // Doses only on day 4 (Wed) and day 7 (Sat), leaving days 1-3 (Sun-Tue) sober.
+        let history = [
+            EffectToleranceEngine.HistoricalDose(substance: "amphetamine", mg: 20, hours: 3.0 * 24.0 + 9.0),
+            EffectToleranceEngine.HistoricalDose(substance: "amphetamine", mg: 20, hours: 6.0 * 24.0 + 9.0),
+        ]
+        let calibrated = EffectIndividualParams(etaMoodBase: 0.22, etaFocusBase: 0.35)
+        let multi = EffectToleranceEngine.simulateMultiDay(
+            history: history,
+            windowDays: 7,
+            sampleStride: 15,
+            individual: calibrated,
+        )
+        #expect(multi.days.count == 7)
+        // Sober days 1-3 have no active modeled substance despite positive personal baseline offsets.
+        for dayIndex in 0 ..< 3 {
+            #expect(!multi.days[dayIndex].hasActiveEffect, "Day \(dayIndex + 1) should be baseline-only")
+            #expect(multi.days[dayIndex].bodyMax == 0)
+        }
+        // Dosed days 4 and 7 are active.
+        #expect(multi.days[3].hasActiveEffect)
+        #expect(multi.days[6].hasActiveEffect)
+    }
+
+    @Test
+    func `EB-MAP Posterior counts distinct check-in notes separately from dual-slider observation count`() throws {
+        let amp = try resolveCatalog("amphetamine").params
+        let agent = [EffectAgent(params: amp, doseMg: 20)]
+        let truth = EffectEngine.simulate(agents: agent, options: .init(tMax: 16))
+        // 3 check-in notes each supplying both Mood and Energy => 6 observations, 3 distinct check-ins.
+        let sessions = [
+            PersonalPKUpdater.SessionRecord(
+                agents: agent,
+                checkIns: [1.5, 3.0, 5.0].map { h in
+                    PersonalPKUpdater.CheckInPoint(
+                        hoursSinceStart: h,
+                        mood: valueAt(truth, \.eu, hour: h) + 0.15,
+                        focus: valueAt(truth, \.drive, hour: h) + 0.25,
+                        prompted: true,
+                    )
+                },
+            ),
+        ]
+
+        let fit = PersonalPKUpdater.fit(sessions: sessions)
+        #expect(fit.converged)
+        #expect(fit.observationsUsed == 6)
+        #expect(fit.checkInObservations == 6)
+        #expect(fit.checkInsUsed == 3)
+        #expect(fit.displayCheckInCount == 3)
+    }
 }

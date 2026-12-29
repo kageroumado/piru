@@ -67,9 +67,7 @@ final class MedicationSetup {
         self.kind = kind
         title = choice.title
         let substance = SubstanceLibrary.lookup(choice.substance)
-        let box = choice.productName.flatMap {
-            SubstanceStore.shared.boxStrengths(brand: $0, substance: choice.substance, region: region)
-        }
+        let box = Self.resolveBoxStrengths(for: choice, kind: kind, region: region)
         boxUnit = box?.unit
         availableRoutes = Self.routes(for: choice, kind: kind, substance: substance)
         route = choice.route
@@ -199,6 +197,22 @@ final class MedicationSetup {
         try? context.save()
         WidgetCenter.shared.reloadAllTimelines()
         DoseNotificationManager.syncMedReminders(in: context)
+    }
+
+    private static func resolveBoxStrengths(
+        for choice: MedicationChoice,
+        kind: LogKind,
+        region: String?,
+    ) -> BoxStrengths? {
+        if let brand = choice.productName {
+            return SubstanceStore.shared.boxStrengths(brand: brand, substance: choice.substance, region: region)
+        }
+        guard kind == .medication, choice.route == .oral else { return nil }
+        if let localBrand = LocalBrandName.resolve(canonicalName: choice.substance, region: region, active: true),
+           let brandBox = SubstanceStore.shared.boxStrengths(brand: localBrand, substance: choice.substance, region: region) {
+            return brandBox
+        }
+        return SubstanceStore.shared.boxStrengths(brand: choice.substance, substance: choice.substance, region: region)
     }
 
     private static func resolvedUnit(

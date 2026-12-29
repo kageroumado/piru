@@ -425,7 +425,7 @@ struct TimelineCurveModelTests {
         }
         // The lighter group is lifted more than the heavier one.
         let byName = Dictionary(uniqueKeysWithValues: zip(derived.stackedGroups.map { $0[0].substanceName }, derived.stackedAmplitudeFactors))
-        #expect(try #require(byName["Light"]) > byName["Heavy"]!)
+        #expect(try #require(byName["Light"]) > #require(byName["Heavy"]))
     }
 
     // MARK: - Lane layout
