@@ -324,19 +324,14 @@ enum CheckInScheduler {
     /// a session a day — without this, declining once would mean declining every
     /// morning forever. Two says it clearly enough.
     nonisolated static let maximumDeclines = 2
-    private nonisolated static let declineKey = "checkInOfferDeclines"
-
-    private nonisolated static var defaults: UserDefaults {
-        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
-    }
 
     /// Record that the banner was dismissed rather than accepted.
     nonisolated static func recordOfferDeclined() {
-        defaults.set(defaults.integer(forKey: declineKey) + 1, forKey: declineKey)
+        Defaults[.checkInOfferDeclines] += 1
     }
 
     nonisolated static var isOfferMuted: Bool {
-        defaults.integer(forKey: declineKey) >= maximumDeclines
+        Defaults[.checkInOfferDeclines] >= maximumDeclines
     }
 
     /// Whether a session should be *offered* check-ins: once per session, while
@@ -365,7 +360,7 @@ enum CheckInScheduler {
     nonisolated static let everySessionKey = "checkInEverySession"
 
     nonisolated static var checksInEverySession: Bool {
-        defaults.bool(forKey: everySessionKey)
+        Defaults[.checkInEverySession]
     }
 
     /// Bring a session's check-ins up to date with a dose that just landed in

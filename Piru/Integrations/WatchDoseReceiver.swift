@@ -228,7 +228,7 @@ enum WatchDoseReceiver {
     }
 
     private static func recordRecent(_ payload: WatchDosePayload, amount: Double, in context: ModelContext) {
-        let fixedOrder = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey)
+        let fixedOrder = Defaults[.quickLogFixedOrder]
         QuickLogManager.record(
             [QuickLogManager.LoggedDose(
                 substance: payload.substance,
