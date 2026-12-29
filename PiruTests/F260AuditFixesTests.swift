@@ -142,8 +142,8 @@ struct F260AuditFixesTests {
                 halfLifeMinutes: halfLife, isDepot: false, release: concertaRelease,
                 baseDuration: mph.resolveDuration(for: .oral), duration: mph.resolveDuration(for: .oral),
             )
-            let irSeries = try #require(PDFReportGenerator.pkChartSeries(halfLifeMinutes: halfLife, kinetics: irKinetics))
-            let erSeries = try #require(PDFReportGenerator.pkChartSeries(halfLifeMinutes: halfLife, kinetics: erKinetics))
+            let irSeries = try #require(PDFConcentrationChart.pkChartSeries(halfLifeMinutes: halfLife, kinetics: irKinetics))
+            let erSeries = try #require(PDFConcentrationChart.pkChartSeries(halfLifeMinutes: halfLife, kinetics: erKinetics))
             #expect(erSeries.totalMinutes > irSeries.totalMinutes)
             let irPeakIdx = try #require(irSeries.values.enumerated().max(by: { $0.element < $1.element })?.offset)
             let erPeakIdx = try #require(erSeries.values.enumerated().max(by: { $0.element < $1.element })?.offset)
