@@ -812,7 +812,7 @@ struct SyncJoinGuestFlowTests {
         )
         let confirmation = try await host.hosting(code, in: slots, secret: secret, journal: journal, holdings: holdings)
         let welcome = try SyncJoinAdmission.admit(confirmation, into: &record, identity: host.keys, now: 2)
-        try await mail.deliver(welcome, to: confirmation.guest)
+        await mail.deliver(welcome, to: confirmation.guest)
     }
 
     private var isConfirming: (SyncJoinModel) -> Bool {

@@ -284,7 +284,7 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         self.effectCourse = effectCourse
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         substanceName = try c.decode(String.self, forKey: .substanceName)
         // Absent when the title is the canonical name, and on an activity started

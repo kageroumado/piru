@@ -16,7 +16,7 @@ nonisolated struct PsylogsWebFile: Decodable {
         case generalNotes
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         doses = try c.decode([PsylogsWebDose].self, forKey: .doses)
         generalNotes = try c.decodeIfPresent([PsylogsWebNote].self, forKey: .generalNotes) ?? []
@@ -50,7 +50,7 @@ nonisolated struct PsylogsWebDose: Decodable {
         case eventID = "eventId"
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         substance = try c.decode(String.self, forKey: .substance).trimmingCharacters(in: .whitespacesAndNewlines)
         amount = try c.decodeIfPresent(Double.self, forKey: .amount)
@@ -86,7 +86,7 @@ nonisolated struct PsylogsWebNote: Decodable {
             case observations
         }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             context = try c.decodeIfPresent(String.self, forKey: .context) ?? ""
             rating = try c.decodeIfPresent(String.self, forKey: .rating)
@@ -105,7 +105,7 @@ nonisolated struct PsylogsWebNote: Decodable {
             case observedAt
         }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             description = try c.decode(String.self, forKey: .description)
             observedAt = try c.decodeIfPresent(String.self, forKey: .observedAt).flatMap(PsylogsWebTime.date)
@@ -130,7 +130,7 @@ nonisolated struct PsylogsWebNote: Decodable {
         case experience
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         title = try (c.decodeIfPresent(String.self, forKey: .title) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         text = try (c.decodeIfPresent(String.self, forKey: .text) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

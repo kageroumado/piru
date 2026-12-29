@@ -21,7 +21,7 @@ nonisolated enum MedAlarmAuthorizationStatus: Equatable, Sendable {
 /// Platform-independent AlarmKit planning and deterministic alarm identity for
 /// opt-in medication alarms (`DailyDoseItem.useAlarm`).
 ///
-/// The iOS 26.1+ `AlarmKit` driver lives in `MedAlarmManager+iOS.swift` (excluded on
+/// The `AlarmKit` driver lives in `MedAlarmManager+iOS.swift` (excluded on
 /// macOS and Android); non-iOS platforms use the no-op stubs at the bottom of this file.
 @MainActor
 enum MedAlarmManager {

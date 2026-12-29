@@ -44,7 +44,7 @@ import SwiftUI
 /// Each shorthand resolves through `Skin.current`, so a skin that re-seeds the
 /// status ladder (ely.pink) is honoured everywhere these are used, with the
 /// same `text` / `accent` split and the same gates.
-public extension ShapeStyle where Self == Color {
+extension ShapeStyle where Self == Color {
     /// Destructive or genuinely dangerous states. Small copy.
     static var dangerText: Color {
         Skin.current.semantic(.danger, .text)

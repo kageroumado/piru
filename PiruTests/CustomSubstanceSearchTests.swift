@@ -63,7 +63,7 @@ struct CustomSubstanceSearchTests {
         let catalogID = SubstanceStore.shared.nameIndex["caffeine"]
         #expect(catalogID != nil)
         #expect(keys.names["morning brew"] == catalogID)
-        let tinctureID = try? #require(keys.names["grandma valerian tincture"])
+        let tinctureID = keys.names["grandma valerian tincture"]
         #expect(tinctureID.map { $0 < 0 } == true)
         #expect(tinctureID.flatMap { keys.substances[$0]?.name } == "Grandma Valerian Tincture")
     }

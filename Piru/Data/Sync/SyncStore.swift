@@ -174,7 +174,7 @@ nonisolated struct SyncStore {
         open(dependent.record)
     }
 
-    private func insertNew(_ type: any SyncRecord.Type, id: UUID, values: [String: SyncValue]) -> (any SyncRecord)? {
+    private func insertNew(_ type: any SyncRecord.Type, id: UUID, values: [String: SyncValue]) -> any SyncRecord? {
         guard let record = type.makeForSync(id: id, values: values) else { return nil }
         context.insert(record)
         return record
@@ -274,7 +274,7 @@ nonisolated struct SyncStore {
         reference.read(model).map(SyncValue.uuid) ?? .null
     }
 
-    private func fetch(_ key: SyncRecordKey) throws -> (any SyncRecord)? {
+    private func fetch(_ key: SyncRecordKey) throws -> any SyncRecord? {
         guard let type = Self.recordTypes.first(where: { $0.syncType == key.type }) else { return nil }
         return try type.fetchForSync([key.id], in: context).first
     }

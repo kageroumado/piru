@@ -196,7 +196,7 @@ enum DoseIntentLogger {
     private static func stage(_ request: Request, as named: NamedSubstance) -> StagedDose {
         let substance = named.substance
         let route = request.route ?? named.esterRoute ?? substance.defaultRoute
-        let unit = request.unit?.trimmingCharacters(in: .whitespaces).nonEmpty
+        let unit = request.unit.nonBlank
             ?? substance.unit(for: route, saltForm: named.saltForm)
         let tray = DoseTrayModel()
         tray.stage(
@@ -263,11 +263,5 @@ enum DoseIntentLogger {
         Calendar.current.isDateInToday(timestamp)
             ? timestamp.formatted(date: .omitted, time: .shortened)
             : timestamp.formatted(date: .abbreviated, time: .shortened)
-    }
-}
-
-private nonisolated extension String {
-    var nonEmpty: String? {
-        isEmpty ? nil : self
     }
 }

@@ -18,14 +18,14 @@ struct DurationOfAction: Codable, Hashable {
     /// curated overlay; normalized to minutes on decode.
     private enum CodingKeys: String, CodingKey { case min, max, unit }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let factor = Self.minutesPerUnit((try? c.decode(String.self, forKey: .unit)) ?? "days")
         minMinutes = try c.decode(Double.self, forKey: .min) * factor
         maxMinutes = try c.decode(Double.self, forKey: .max) * factor
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(minMinutes / 1_440, forKey: .min)
         try c.encode(maxMinutes / 1_440, forKey: .max)

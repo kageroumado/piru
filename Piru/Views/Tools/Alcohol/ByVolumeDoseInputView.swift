@@ -186,17 +186,6 @@ struct ByVolumeDoseInputView: View {
     }
 }
 
-private extension UnitVolume {
-    /// Compact label for the unit picker.
-    var shortLabel: String {
-        switch self {
-        case .milliliters: "mL"
-        case .fluidOunces: "fl oz"
-        default: symbol
-        }
-    }
-}
-
 // MARK: - Shared defaults / formatting
 
 /// Preferred-unit persistence + numeric formatting shared by the by-volume input

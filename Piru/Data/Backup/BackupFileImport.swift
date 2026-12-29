@@ -61,7 +61,7 @@ enum BackupFileImport {
     /// locked when it is an encrypted backup, waiting when it would personalize
     /// library substances or change the source priority, or pending when it is
     /// a PsychonautWiki file that names other people.
-    static func importPicked(_ result: Result<URL, Error>, context: ModelContext) async -> Outcome {
+    static func importPicked(_ result: Result<URL, any Error>, context: ModelContext) async -> Outcome {
         let url: URL
         switch result {
         case let .success(picked): url = picked

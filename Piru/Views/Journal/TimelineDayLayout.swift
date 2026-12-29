@@ -235,7 +235,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
             case compoundIngredients
         }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(UUID.self, forKey: .id)
             timestamp = try c.decode(Date.self, forKey: .timestamp)
@@ -257,7 +257,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
             compoundIngredients = try c.decodeIfPresent([CardItem].self, forKey: .compoundIngredients) ?? []
         }
 
-        func encode(to encoder: Encoder) throws {
+        func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(id, forKey: .id)
             try c.encode(timestamp, forKey: .timestamp)
@@ -358,7 +358,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
         /// `v` to four places, the phase as its case index (−1 for none) — a
         /// fifth of the keyed form's bytes: the curves are most of the strip's
         /// launch cache, and the layout does not resolve finer than that.
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             color = try c.decode(P3Color.self, forKey: .color).color
             let flat = try c.decode([Double].self, forKey: .points)
@@ -377,7 +377,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
             valueBelow = try c.decodeIfPresent(Double.self, forKey: .valueBelow)
         }
 
-        func encode(to encoder: Encoder) throws {
+        func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(color.cacheTint(), forKey: .color)
             var flat: [Double] = []
@@ -418,7 +418,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
 
         private enum CodingKeys: String, CodingKey { case id, y, color, endY }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(UUID.self, forKey: .id)
             y = try c.decode(CGFloat.self, forKey: .y)
@@ -426,7 +426,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
             endY = try c.decodeIfPresent(CGFloat.self, forKey: .endY)
         }
 
-        func encode(to encoder: Encoder) throws {
+        func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(id, forKey: .id)
             try c.encode(y, forKey: .y)
@@ -452,14 +452,14 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
 
         private enum CodingKeys: String, CodingKey { case fromY, toY, color }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             fromY = try c.decode(CGFloat.self, forKey: .fromY)
             toY = try c.decode(CGFloat.self, forKey: .toY)
             color = try c.decode(P3Color.self, forKey: .color).color
         }
 
-        func encode(to encoder: Encoder) throws {
+        func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(fromY, forKey: .fromY)
             try c.encode(toY, forKey: .toY)

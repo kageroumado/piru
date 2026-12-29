@@ -730,7 +730,7 @@ extension SyncCoordinator {
             id: id, journal: record.journal, record: record, links: links.part(for: peer.person, in: links.resolve(record.resolve())),
             share: share, scope: scope,
         )
-        var failure: (any Error)?
+        var failure: any Error?
         var sent = false
         for identity in peer.identities {
             do {

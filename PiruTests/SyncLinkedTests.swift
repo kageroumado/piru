@@ -529,27 +529,28 @@ struct SyncLinksRecordTests {
 /// an admission or removal whose `under` and `prior` are statement ids, and a share whose
 /// `follows` and `prior` take the longest an id may.
 nonisolated enum SyncLinksTestBound {
+    private static func signedSize(signer: SyncIdentity, _ statement: SyncMembershipStatement) -> Int {
+        // swiftlint:disable:next force_try
+        try! SignedSyncMembershipStatement.sign(statement, with: signer.signingKey, context: SignedSyncMembershipStatement.linksContext).size
+    }
+
     private static let sizes: (admission: Int, removal: Int, share: Int) = {
         let signer = SyncIdentity(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
         let device = SyncIdentity(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
         let id = String(repeating: "x", count: 43)
         let longest = String(repeating: "x", count: SyncMembershipRecord.maxSeenIDBytes)
-        func size(_ statement: SyncMembershipStatement) -> Int {
-            // swiftlint:disable:next force_try
-            try! SignedSyncMembershipStatement.sign(statement, with: signer.signingKey, context: SignedSyncMembershipStatement.linksContext).size
-        }
-        let admission = size(SyncMembershipStatement(
+        let admission = signedSize(signer: signer, SyncMembershipStatement(
             kind: .admit, journal: UUID(), device: device.device, signer: signer.device, person: UUID(),
             signingKey: device.signingKey.publicKey.rawRepresentation, agreementKey: device.agreementKey.publicKey.rawRepresentation,
             name: String(repeating: "w", count: SyncMembershipRecord.maxNameBytes),
             platform: String(repeating: "w", count: SyncMembershipRecord.maxPlatformBytes), under: id, prior: id,
             at: .max, seen: [],
         ))
-        let removal = size(SyncMembershipStatement(
+        let removal = signedSize(signer: signer, SyncMembershipStatement(
             kind: .remove, journal: UUID(), device: device.device, signer: signer.device, person: UUID(), under: id, prior: id,
             at: .max, seen: [],
         ))
-        let share = size(SyncMembershipStatement(
+        let share = signedSize(signer: signer, SyncMembershipStatement(
             kind: .share, journal: UUID(), device: signer.device, signer: signer.device, person: UUID(), scope: "everything",
             follows: longest, epoch: SyncLinksRecord.maxEpoch, prior: longest, at: .max, seen: [],
         ))

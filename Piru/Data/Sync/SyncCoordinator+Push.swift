@@ -27,7 +27,7 @@ extension SyncCoordinator {
     }
 
     /// Whether `transport` is a relay that can wake this device with a push: Piru's.
-    nonisolated static func pushReaches(_ transport: (any SyncTransport)?) -> Bool {
+    nonisolated static func pushReaches(_ transport: any SyncTransport?) -> Bool {
         (transport as? SyncRelayTransport).flatMap { RelayHost(base: $0.base) } == .piru
     }
 

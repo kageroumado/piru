@@ -165,7 +165,7 @@ struct BundledSubstance: Codable, Hashable {
 
     /// Custom encoder mirrors the iOS app's `Substance.encode(to:)` which
     /// omits `subjectiveEffects`/`sources`/`tags` when empty.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
         try c.encode(aliases, forKey: .aliases)
@@ -239,7 +239,7 @@ struct BundledSubstance: Codable, Hashable {
         self.peptideProfile = peptideProfile
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         aliases = (try? c.decode([String].self, forKey: .aliases)) ?? []

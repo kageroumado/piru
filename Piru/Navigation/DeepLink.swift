@@ -698,12 +698,3 @@ nonisolated struct DosewikiLink: Hashable {
         }
     }
 }
-
-private nonisolated extension String? {
-    /// The value with surrounding whitespace removed, or `nil` when nothing is
-    /// left: a link's `notes=` or `unit=` with no text names no field.
-    var nonBlank: String? {
-        guard let trimmed = self?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
-        return trimmed
-    }
-}

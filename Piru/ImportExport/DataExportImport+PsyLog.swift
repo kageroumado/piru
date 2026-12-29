@@ -150,7 +150,7 @@ nonisolated struct PsyLogFile: Codable {
         self.dailyDoseItems = dailyDoseItems
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         experiences = try c.decode([PsyLogExperience].self, forKey: .experiences)
         substanceCompanions = try c.decodeIfPresent([PsyLogCompanion].self, forKey: .substanceCompanions) ?? []
@@ -178,7 +178,7 @@ nonisolated struct PsyLogFile: Codable {
     /// per-dose location) is deliberately omitted; full-fidelity round-trips
     /// use the Piru-native format instead. This keeps the file importable by
     /// PsychonautWiki.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(Self.exportSourceValue, forKey: .exportSource)
         try c.encode(experiences, forKey: .experiences)
@@ -208,7 +208,7 @@ nonisolated struct PsyLogCustomSubstance: Codable, Equatable {
         case description
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         units = try c.decodeIfPresent(String.self, forKey: .units) ?? "mg"
@@ -254,7 +254,7 @@ nonisolated struct PsyLogTimedNote: Codable {
         case isPartOfTimeline
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         time = try c.decode(Int64.self, forKey: .time)
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
@@ -288,14 +288,14 @@ nonisolated struct PsyLogRating: Codable, Equatable {
         case option
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         option = try c.decode(String.self, forKey: .option)
         time = (try? c.decodeIfPresent(Int64.self, forKey: .time)) ?? nil
         creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? time ?? 0
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(creationDate, forKey: .creationDate)
         if let time {
@@ -378,7 +378,7 @@ nonisolated struct PsyLogExperience: Codable {
         self.timedNotes = timedNotes
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
         isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
@@ -402,7 +402,7 @@ nonisolated struct PsyLogExperience: Codable {
         sortDate = decodedSort ?? earliestIngestion ?? creationDate
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(ratings, forKey: .ratings)
         try c.encode(title, forKey: .title)
@@ -488,7 +488,7 @@ nonisolated struct PsyLogIngestion: Codable {
         self.location = location
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         substanceName = try c.decodeIfPresent(String.self, forKey: .substanceName)
         customUnitId = try c.decodeIfPresent(Int.self, forKey: .customUnitId)
@@ -507,7 +507,7 @@ nonisolated struct PsyLogIngestion: Codable {
         location = try c.decodeIfPresent(PsyLogLocation.self, forKey: .location)
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         if let customUnitId {
             try c.encode(customUnitId, forKey: .customUnitId)
@@ -561,7 +561,7 @@ nonisolated struct PsyLogCompanion: Codable {
         self.substanceName = substanceName
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         color = try c.decode(String.self, forKey: .color)
         substanceName = try c.decode(String.self, forKey: .substanceName)
@@ -569,7 +569,7 @@ nonisolated struct PsyLogCompanion: Codable {
 
     /// PsychonautWiki 18's companion shape: its tags and timeline flag are
     /// written empty and visible.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode([String](), forKey: .tags)
         try c.encode(false, forKey: .isHiddenInTimeline)
@@ -634,7 +634,7 @@ nonisolated struct PsyLogCustomUnitComponent: Equatable, Decodable {
         self.estimatedDoseStandardDeviation = estimatedDoseStandardDeviation
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let rawName = (try? c.decodeIfPresent(String.self, forKey: .substanceName))?
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -753,7 +753,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         self.creationDate = creationDate
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(Int.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
@@ -781,7 +781,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
 
     /// Every key PW 18 writes, with `null` where Piru has no value: PW reads
     /// both a null and an absent tag, tolerance or plural.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)

@@ -108,7 +108,7 @@ final class AppLockStore {
     }
 
     @ObservationIgnored private let vault: PasscodeVault
-    @ObservationIgnored private let biometrics: @Sendable (JournalLens) -> (any BiometricUnlocking)?
+    @ObservationIgnored private let biometrics: @Sendable (JournalLens) -> any BiometricUnlocking?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let uptime: () -> TimeInterval
@@ -123,7 +123,7 @@ final class AppLockStore {
 
     init(
         vault: PasscodeVault = .shared,
-        biometrics: @escaping @Sendable (JournalLens) -> (any BiometricUnlocking)? = AppLockStore.keychainBiometrics,
+        biometrics: @escaping @Sendable (JournalLens) -> any BiometricUnlocking? = AppLockStore.keychainBiometrics,
         defaults: UserDefaults = PrivacySettings.defaults,
         now: @escaping () -> Date = Date.init,
         uptime: @escaping () -> TimeInterval = AppLockStore.secondsSinceBoot,
@@ -146,7 +146,7 @@ final class AppLockStore {
 
     /// The Keychain-held key for each journal. Two keys, so a face added with
     /// the device passcode and the decoy passcode never opens the real journal.
-    nonisolated static func keychainBiometrics(_ lens: JournalLens) -> (any BiometricUnlocking)? {
+    nonisolated static func keychainBiometrics(_ lens: JournalLens) -> any BiometricUnlocking? {
         #if canImport(LocalAuthentication)
             KeychainBiometricUnlock(
                 service: "\(AppIdentity.bundleID).applock",
@@ -161,7 +161,7 @@ final class AppLockStore {
         PrivacySettings.lens(defaults: defaults)
     }
 
-    private var biometricKey: (any BiometricUnlocking)? {
+    private var biometricKey: any BiometricUnlocking? {
         biometrics(lens)
     }
 

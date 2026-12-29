@@ -127,7 +127,8 @@ struct PairingImportTests {
 
     @Test
     func `A link reads back as the code that made it`() throws {
-        let original = try code(named: "Bo", avatar: #require(.emoji("🐱")), shownTo: UUID())
+        let cat = try #require(ProfileAvatar.emoji("🐱"))
+        let original = code(named: "Bo", avatar: cat, shownTo: UUID())
         #expect(PairingCode(url: original.url) == original)
         let plain = code
         #expect(PairingCode(url: plain.url) == plain)
@@ -411,8 +412,10 @@ struct PairingLinkTrustTests {
     @Test
     func `An emoji in another skin tone or presentation is a lookalike`() throws {
         let phone = try Phone()
-        let wave = try phone.pair(code(name: "Ely", avatar: #require(ProfileAvatar.emoji("👋"))))
-        let cat = try phone.pair(code(name: "Bo", avatar: #require(ProfileAvatar.emoji("🐱"))))
+        let waveAvatar = try #require(ProfileAvatar.emoji("👋"))
+        let catAvatar = try #require(ProfileAvatar.emoji("🐱"))
+        let wave = try phone.pair(code(name: "Ely", avatar: waveAvatar))
+        let cat = try phone.pair(code(name: "Bo", avatar: catAvatar))
         #expect(try phone.prompt(code(name: "Zoe", avatar: #require(ProfileAvatar.emoji("👋🏽")))) == .lookalike(wave))
         #expect(phone.prompt(code(name: "Zoe", avatar: ProfileAvatar(kind: .emoji, text: "🐱\u{FE0F}"))) == .lookalike(cat))
         #expect(try phone.prompt(code(name: "Zoe", avatar: #require(ProfileAvatar.emoji("🐶")))) == .new)

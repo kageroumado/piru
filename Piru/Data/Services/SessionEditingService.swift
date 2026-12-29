@@ -258,7 +258,3 @@ final class SessionEditingService {
         withAnimation { _ = SessionService.split(session, at: entry, in: context) }
     }
 }
-
-extension EnvironmentValues {
-    @Entry var sessionEditingService: SessionEditingService = .shared
-}

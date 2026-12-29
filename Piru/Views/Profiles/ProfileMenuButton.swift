@@ -105,25 +105,11 @@ struct ProfileToolbarItem: ToolbarContent {
     #if os(iOS)
         @ToolbarContentBuilder
         private var avatarItem: some ToolbarContent {
-            #if compiler(>=6.4)
-                if #available(iOS 27, *) {
-                    ToolbarItem(placement: .platformTopBarTrailing) {
-                        ProfileMenuButton()
-                    }
-                    .fitsVerticalBar()
-                    .visibilityPriority(.high)
-                } else {
-                    ToolbarItem(placement: .platformTopBarTrailing) {
-                        ProfileMenuButton()
-                    }
-                    .fitsVerticalBar()
-                }
-            #else
-                ToolbarItem(placement: .platformTopBarTrailing) {
-                    ProfileMenuButton()
-                }
-                .fitsVerticalBar()
-            #endif
+            ToolbarItem(placement: .platformTopBarTrailing) {
+                ProfileMenuButton()
+            }
+            .fitsVerticalBar()
+            .visibilityPriority(.high)
         }
 
     #elseif os(macOS)

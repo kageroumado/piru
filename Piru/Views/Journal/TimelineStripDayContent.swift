@@ -1111,8 +1111,3 @@ final class TimelineCompoundExpansion {
         state.toggle(id)
     }
 }
-
-extension EnvironmentValues {
-    /// Shared compound-bubble expansion state across both halves of a split day slice.
-    @Entry var timelineCompoundExpansion: TimelineCompoundExpansion?
-}

@@ -377,25 +377,3 @@ nonisolated extension SyncReplica {
         return outcome
     }
 }
-
-nonisolated extension Data {
-    mutating func appendUUID(_ uuid: UUID?) {
-        guard let uuid else {
-            append(0)
-            return
-        }
-        append(1)
-        Swift.withUnsafeBytes(of: uuid.uuid) { append(contentsOf: $0) }
-    }
-
-    mutating func appendStamp(_ stamp: HybridTimestamp?) {
-        guard let stamp else {
-            append(0)
-            return
-        }
-        append(1)
-        appendBigEndian(UInt64(bitPattern: stamp.millis))
-        appendBigEndian(UInt64(stamp.counter))
-        appendUUID(stamp.device.rawValue)
-    }
-}

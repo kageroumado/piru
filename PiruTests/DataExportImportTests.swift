@@ -1631,7 +1631,7 @@ struct DataExportImportStableIDTests {
 /// cause, named, rather than whichever field the fallback decoder tripped on.
 @Suite("DataExportImport — file errors")
 struct DataExportImportFileErrorTests {
-    private func importing(_ text: String) throws -> Error? {
+    private func importing(_ text: String) throws -> any Error? {
         let context = try ModelContext(makeTestContainer())
         do {
             try DataExportImport.importJSON(data: Data(text.utf8), context: context)

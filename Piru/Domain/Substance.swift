@@ -866,7 +866,7 @@ extension Substance: Codable {
         case drugCommunitySlug
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let name = try c.decode(String.self, forKey: .name)
         self.name = name
@@ -931,7 +931,7 @@ extension Substance: Codable {
         regulatoryByCountry = []
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
         try c.encodeIfPresent(displayName, forKey: .displayName)
@@ -990,13 +990,5 @@ extension Substance: Hashable {
     }
     func hash(into hasher: inout Hasher) {
         hasher.combine(id)
-    }
-}
-
-extension String {
-    /// Whether the string contains any CJK Han character — used to push Chinese
-    /// aliases to the end of "Also known as" in a non-Chinese UI.
-    var containsHan: Bool {
-        unicodeScalars.contains { (0x4E00 ... 0x9FFF).contains($0.value) }
     }
 }

@@ -29,9 +29,6 @@ final class HealthKitBodyMass {
     }
 
     @ObservationIgnored private let store = HKHealthStore()
-    private var bodyMassType: HKQuantityType {
-        HKQuantityType(.bodyMass)
-    }
 
     /// Last sync outcome, for the Settings UI. Nil until the user tries.
     private(set) var lastResult: SyncResult?
@@ -68,23 +65,20 @@ final class HealthKitBodyMass {
     /// Most-recent body-mass sample in kilograms, or nil if none is readable (no access, no data, or
     /// an error). A read with access denied returns an empty result, not an error — that's why nil
     /// means "no access OR no data" and is treated as a soft, recoverable state by the UI.
-    private func latestBodyMassKg() async -> Double? {
-        let type = bodyMassType
-        return await withCheckedContinuation { continuation in
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-            // HealthKit runs this handler on its own serial queue, not the main actor — so it captures
-            // only the Sendable `continuation`, never `self`, keeping it off the actor.
-            let query = HKSampleQuery(
-                sampleType: type, predicate: nil, limit: 1, sortDescriptors: [sort],
-            ) { _, samples, error in
-                if let error {
-                    Logger.healthKitBodyMass.error("Body-mass query failed: \(error.localizedDescription, privacy: .public)")
-                }
-                let kg = (samples?.first as? HKQuantitySample)?
-                    .quantity.doubleValue(for: .gramUnit(with: .kilo))
-                continuation.resume(returning: kg)
-            }
-            store.execute(query)
+    @concurrent
+    private nonisolated func latestBodyMassKg() async -> Double? {
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: HKQuantityType(.bodyMass))],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1,
+        )
+        do {
+            return try await descriptor.result(for: store).first?.quantity.doubleValue(for: .gramUnit(with: .kilo))
+        } catch is CancellationError {
+            return nil
+        } catch {
+            Logger.healthKitBodyMass.error("Body-mass query failed: \(error.localizedDescription, privacy: .public)")
+            return nil
         }
     }
 }

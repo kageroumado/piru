@@ -247,14 +247,3 @@ nonisolated enum SyncValue: Hashable, Codable, Sendable {
         return bits
     }
 }
-
-nonisolated extension Data {
-    mutating func appendBigEndian(_ value: UInt64) {
-        Swift.withUnsafeBytes(of: value.bigEndian) { append(contentsOf: $0) }
-    }
-
-    mutating func appendLengthPrefixed(_ bytes: Data) {
-        appendBigEndian(UInt64(bytes.count))
-        append(bytes)
-    }
-}

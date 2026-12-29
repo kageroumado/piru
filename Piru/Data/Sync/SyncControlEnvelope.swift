@@ -95,7 +95,7 @@ nonisolated enum SyncMembershipGossip {
         journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
     ) async throws {
         guard let record = try members.record(for: journal) else { return }
-        var failure: (any Error)?
+        var failure: any Error?
         do {
             try await tellRemoved(record, members: members, identity: identity, transport: transport)
         } catch {

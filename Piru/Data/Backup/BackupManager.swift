@@ -1028,7 +1028,7 @@ final class BackupManager {
         let destination = folder.appendingPathComponent(backupFilename)
         let options = isInOwnContainer(folder) ? StoreSeal.writingOptions(sealed: sealed) : [.atomic]
         var coordError: NSError?
-        var writeError: Error?
+        var writeError: any Error?
         NSFileCoordinator().coordinate(writingItemAt: destination, options: .forReplacing, error: &coordError) { url in
             do { try envelope.write(to: url, options: options) } catch { writeError = error }
         }
@@ -1445,7 +1445,7 @@ final class BackupManager {
         let src = try iCloudDocumentsURL().appendingPathComponent(backupFilename)
         let coordinator = NSFileCoordinator()
         var coordError: NSError?
-        var deleteError: Error?
+        var deleteError: any Error?
         coordinator.coordinate(writingItemAt: src, options: .forDeleting, error: &coordError) { url in
             guard FileManager.default.fileExists(atPath: url.path) else { return }
             do { try FileManager.default.removeItem(at: url) } catch { deleteError = error }
@@ -1468,7 +1468,7 @@ final class BackupManager {
 
         let coordinator = NSFileCoordinator()
         var coordError: NSError?
-        var writeError: Error?
+        var writeError: any Error?
         coordinator.coordinate(writingItemAt: dst, options: .forReplacing, error: &coordError) { url in
             do { try data.write(to: url, options: .atomic) } catch { writeError = error }
         }
@@ -1484,7 +1484,7 @@ final class BackupManager {
         let coordinator = NSFileCoordinator()
         var coordError: NSError?
         var result: Data?
-        var readError: Error?
+        var readError: any Error?
         coordinator.coordinate(readingItemAt: src, options: [], error: &coordError) { url in
             guard FileManager.default.fileExists(atPath: url.path) else { return }
             do { result = try boundedContents(of: url) } catch { readError = error }

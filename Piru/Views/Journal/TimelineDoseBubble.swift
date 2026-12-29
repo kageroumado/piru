@@ -497,13 +497,6 @@ struct TimelineCompoundBubble: View {
     }
 }
 
-extension EnvironmentValues {
-    /// Set by an offscreen render of the timeline. An `ImageRenderer` has no
-    /// backdrop to sample, so it draws Liquid Glass as an opaque smear of
-    /// whatever lies under it; the bubbles take a card fill there instead.
-    @Entry var rendersTimelineFlat = false
-}
-
 /// The volumetric recipe every glass surface on the strip shares — a whisper
 /// of the substance color in the glass, a top-edge highlight that says "lit
 /// from above", and a soft drop shadow that lifts the bubble off the lane.

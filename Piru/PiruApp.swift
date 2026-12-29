@@ -71,10 +71,10 @@ struct PiruApp: App {
         #if os(iOS)
             PrivacyShieldWindows.shared.install()
             // Seal When iPhone Locks: what waited for the unlock happens now.
-            NotificationCenter.default.addObserver(
-                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            Self.unlockObserver = NotificationCenter.default.addObserver(
+                of: UIApplication.self, for: .protectedDataDidBecomeAvailable,
             ) { _ in
-                Task(name: "Protected data available") { @MainActor in
+                Task(name: "Protected data available") {
                     await PrivacyEffects.protectedDataBecameAvailable()
                 }
             }
@@ -106,6 +106,10 @@ struct PiruApp: App {
     }
 
     #if os(iOS)
+        /// Seal When iPhone Locks' unlock observer. The center removes an
+        /// observer once its token is released.
+        private static var unlockObserver: NotificationCenter.ObservationToken?
+
         /// Returns once the app is active: at once if it is.
         private static func untilActive() async {
             let activations = NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification)

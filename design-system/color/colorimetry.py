@@ -99,7 +99,7 @@ def oetf(c: float) -> float:
 def hex_to_rgb(h: str) -> Vec3:
     """`#RRGGBB` / `RGB` / `RRGGBBAA` -> encoded 0..1 triple (alpha dropped).
 
-    Mirrors `Shared/Formatting/ColorHex.swift`, including its shorthand
+    Mirrors `Shared/Extensions/Color+Hex.swift`, including its shorthand
     expansion, so audit numbers match what the app actually parses."""
     h = "".join(ch for ch in h if ch.isalnum())
     if len(h) == 3:

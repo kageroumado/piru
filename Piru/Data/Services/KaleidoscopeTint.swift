@@ -70,7 +70,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
         case flight
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         fixedHue = try values.decodeIfPresent(Double.self, forKey: .fixedHue)
         // A name this build does not know reads as the engine the skin comes

@@ -9,7 +9,7 @@ struct ZoomSourceView: UIViewRepresentable {
         let view = UIView()
         view.backgroundColor = .clear
         view.isUserInteractionEnabled = false
-        DispatchQueue.main.async { onResolve(view) }
+        Task { onResolve(view) }
         return view
     }
 

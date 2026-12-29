@@ -193,10 +193,3 @@ nonisolated enum StarterList {
         MedicationChoice(substance: "Testosterone", saltForm: "Enanthate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
     ]
 }
-
-extension String? {
-    /// The country whose boxes and units the first run speaks in.
-    static var firstRunRegion: String? {
-        Locale.current.region?.identifier
-    }
-}

@@ -38,7 +38,7 @@ nonisolated struct WikiDoseReferenceModel: Decodable {
         case reportedAmountDistributions
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try container.decode(String.self, forKey: .schemaVersion)
         status = try container.decode(String.self, forKey: .status)
@@ -99,7 +99,7 @@ nonisolated struct WikiDoseReferenceGroup: Decodable, Identifiable {
         case bands
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         kind = try container.decode(String.self, forKey: .kind)
@@ -172,7 +172,7 @@ nonisolated struct WikiDoseReferenceAmount: Decodable {
         case basis
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         kind = try container.decode(String.self, forKey: .kind)
         lower = try container.decodeIfPresent(Double.self, forKey: .lower)

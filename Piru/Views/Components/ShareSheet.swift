@@ -31,7 +31,7 @@ import SwiftUI
         func updateNSView(_ nsView: NSView, context: Context) {
             guard !context.coordinator.presented else { return }
             context.coordinator.presented = true
-            DispatchQueue.main.async {
+            Task {
                 let picker = NSSharingServicePicker(items: items)
                 picker.show(relativeTo: nsView.bounds, of: nsView, preferredEdge: .minY)
             }

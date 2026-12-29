@@ -1059,7 +1059,7 @@ struct SubstanceReadModel {
             JOIN sources src ON src.id = uses.source_id
             WHERE src.slug IN (\(enabledSourceListSQL))
             ORDER BY src.slug
-        """, arguments: StatementArguments(Array(repeating: substanceID, count: 6) as [DatabaseValueConvertible]))
+        """, arguments: StatementArguments(Array(repeating: substanceID, count: 6) as [any DatabaseValueConvertible]))
     }
 
     // MARK: - Reference dose

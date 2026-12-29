@@ -6,21 +6,6 @@ import WidgetKit
 
 // MARK: - Millisecond Timestamps
 
-extension Date {
-    /// Whole milliseconds since 1970, at the nearest end of `Int64` for a time
-    /// past it: `Int64(_:)` traps there, and a stored date can be that far out.
-    nonisolated var msSince1970: Int64 {
-        Int64(saturating: timeIntervalSince1970 * 1_000)
-    }
-
-    /// A file's millisecond timestamp, held to `distantPast ... distantFuture`.
-    /// That keeps `.distantPast`, which a model stores for "no date", exactly
-    /// as written, and every date inside it converts back to milliseconds.
-    nonisolated init(ms: Int64) {
-        self = min(max(Date(timeIntervalSince1970: Double(ms) / 1_000.0), .distantPast), .distantFuture)
-    }
-}
-
 /// Structured counts returned by every journal import so completion screens
 /// can report exactly what arrived, what was skipped, and why.
 nonisolated struct ImportSummary: Equatable, Sendable {
@@ -426,7 +411,7 @@ enum DataExportImport {
     /// `DecodingError`'s stock `localizedDescription` ("The data couldn't be
     /// read because it is missing.") names neither the field nor the file
     /// shape, which made real user reports undiagnosable.
-    nonisolated static func importErrorMessage(for error: Error) -> String {
+    nonisolated static func importErrorMessage(for error: any Error) -> String {
         switch error {
         case ImportFileError.empty:
             String(localized: "The file is empty. Export again and wait for the save to finish before importing.")

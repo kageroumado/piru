@@ -600,9 +600,3 @@ nonisolated enum SpreadsheetDoseParser {
         "aprox", "aproximadamente", "unos", "unas", "etwa", "ungefähr", "ungefaehr", "environ",
     ]
 }
-
-private nonisolated extension Character {
-    var isASCIIDigit: Bool {
-        isASCII && isNumber
-    }
-}

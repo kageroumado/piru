@@ -22,7 +22,7 @@ nonisolated struct DrugsProFile: Decodable {
         case usage = "u"
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         experiences = try c.decode([DrugsProExperience].self, forKey: .experiences)
         usage = try c.decodeIfPresent([DrugsProUsage].self, forKey: .usage) ?? []
@@ -47,7 +47,7 @@ nonisolated struct DrugsProExperience: Decodable {
         case substances
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         date = try c.decode(String.self, forKey: .date)
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
@@ -84,7 +84,7 @@ nonisolated struct DrugsProSubstance: Decodable {
         case goal
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         doseMult = Self.lenientNumber(c, .doseMult)
@@ -128,7 +128,7 @@ nonisolated struct DrugsProUsage: Decodable {
         case roa
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         dateISO = try c.decode(String.self, forKey: .dateISO)
         name = try c.decode(String.self, forKey: .name)

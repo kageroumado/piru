@@ -40,7 +40,7 @@ final class SpreadsheetImportModel {
 
     // MARK: - Reading the file
 
-    func load(_ result: Result<URL, Error>) async {
+    func load(_ result: Result<URL, any Error>) async {
         switch result {
         case let .success(url):
             // False also for a file that needs no scope, as one in the Mac app's own container.

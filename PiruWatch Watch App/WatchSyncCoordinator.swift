@@ -163,7 +163,7 @@ extension WatchSyncCoordinator: WCSessionDelegate {
     nonisolated func session(
         _ session: WCSession,
         activationDidCompleteWith _: WCSessionActivationState,
-        error _: Error?,
+        error _: any Error?,
     ) {
         // Decode off the delegate queue: the context dictionary isn't Sendable, the
         // manifest is — so only the manifest crosses onto the main actor.
@@ -179,7 +179,7 @@ extension WatchSyncCoordinator: WCSessionDelegate {
     nonisolated func session(
         _: WCSession,
         didFinish userInfoTransfer: WCSessionUserInfoTransfer,
-        error: Error?,
+        error: any Error?,
     ) {
         // A med change that never reached the phone is never answered: its hold lets go,
         // and the phone's state shows again. Decoded off the delegate queue, so only

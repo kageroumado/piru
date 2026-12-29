@@ -112,7 +112,7 @@ struct JournalFilesSection: View {
         Task { await model.exportEncrypted(passphrase: passphrase, context: modelContext) }
     }
 
-    private func handlePickedFile(_ result: Result<URL, Error>) {
+    private func handlePickedFile(_ result: Result<URL, any Error>) {
         Task.immediate(name: "Route a picked file") {
             await follow(model.route(picked: result, context: modelContext))
         }

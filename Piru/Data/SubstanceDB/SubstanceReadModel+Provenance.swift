@@ -34,7 +34,7 @@ nonisolated enum AttributableField: Hashable {
     /// args) for the availability query. The field name is what ranks the list
     /// the same way the resolver ranked the value.
     fileprivate var query: (
-        table: String, field: String?, whereClause: String, args: [DatabaseValueConvertible],
+        table: String, field: String?, whereClause: String, args: [any DatabaseValueConvertible],
     ) {
         switch self {
         case let .dose(route): ("dose_ranges", "doses", "AND t.route = ?", [route.rawValue])

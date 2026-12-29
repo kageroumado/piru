@@ -1190,7 +1190,7 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         // Whose journal the request is about, from its identifier.
         let profile = ProfileScope.profileID(fromNotificationIdentifier: response.notification.request.identifier)
 
-        DispatchQueue.main.async {
+        Task { @MainActor in
             // Skip Today answers the action itself, once its work is done.
             var answersNow = true
             defer {

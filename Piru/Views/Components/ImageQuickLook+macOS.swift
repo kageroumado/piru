@@ -7,7 +7,7 @@ struct ZoomSourceView: NSViewRepresentable {
 
     func makeNSView(context _: Context) -> NSView {
         let view = NSView()
-        DispatchQueue.main.async { onResolve(view) }
+        Task { onResolve(view) }
         return view
     }
 

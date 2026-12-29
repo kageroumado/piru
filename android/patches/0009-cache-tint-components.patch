@@ -1,9 +1,9 @@
-TimelineStripCache: on Android a cached tint is the color's own Display P3 components, read back by Color+Android.swift, since a Compose color cannot be resolved.
+Color.cacheTint: on Android a cached tint is the color's own Display P3 components, read back by Color+Android.swift, since a Compose color cannot be resolved.
 
-diff --git a/Piru/Views/Journal/TimelineStripCache.swift b/Piru/Views/Journal/TimelineStripCache.swift
+diff --git a/Piru/Extensions/Color+Extensions.swift b/Piru/Extensions/Color+Extensions.swift
 index b7d5d421..a2d33b7a 100644
---- a/Piru/Views/Journal/TimelineStripCache.swift
-+++ b/Piru/Views/Journal/TimelineStripCache.swift
+--- a/Piru/Extensions/Color+Extensions.swift
++++ b/Piru/Extensions/Color+Extensions.swift
 @@ -122,9 +122,15 @@ extension Color {
      /// Resolved in a default environment: cached colors are substance tints
      /// and shifts of them, which carry no appearance variants.

@@ -93,11 +93,31 @@ nonisolated extension ProcessInfo {
     var isLowPowerModeEnabled: Bool { false }
     var thermalState: ThermalState { .nominal }
 
-    static let thermalStateDidChangeNotification = Notification.Name("ProcessInfoThermalStateDidChange")
+    /// Declared for the observers the app registers; nothing posts it.
+    struct PowerStateDidChangeMessage: NotificationCenter.AsyncMessage {
+        typealias Subject = ProcessInfo
+        static var name: Notification.Name { Notification.Name("NSProcessInfoPowerStateDidChange") }
+        static func makeMessage(_: Notification) -> Self? { Self() }
+        static func makeNotification(_: Self) -> Notification { Notification(name: name) }
+    }
+
+    /// Declared for the observers the app registers; nothing posts it.
+    struct ThermalStateDidChangeMessage: NotificationCenter.AsyncMessage {
+        typealias Subject = ProcessInfo
+        static var name: Notification.Name { Notification.Name("ProcessInfoThermalStateDidChange") }
+        static func makeMessage(_: Notification) -> Self? { Self() }
+        static func makeNotification(_: Self) -> Notification { Notification(name: name) }
+    }
 }
 
-nonisolated extension Notification.Name {
-    static let NSProcessInfoPowerStateDidChange = Notification.Name("NSProcessInfoPowerStateDidChange")
+nonisolated extension NotificationCenter.MessageIdentifier
+    where Self == NotificationCenter.BaseMessageIdentifier<ProcessInfo.PowerStateDidChangeMessage> {
+    static var powerStateDidChange: Self { .init() }
+}
+
+nonisolated extension NotificationCenter.MessageIdentifier
+    where Self == NotificationCenter.BaseMessageIdentifier<ProcessInfo.ThermalStateDidChangeMessage> {
+    static var thermalStateDidChange: Self { .init() }
 }
 
 /// DateComponentsFormatter for the durations the app formats ("3h 10m", "1:05:00"), which

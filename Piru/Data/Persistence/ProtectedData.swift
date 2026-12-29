@@ -42,6 +42,8 @@ final class ProtectedData {
     @ObservationIgnored private let probe: () -> Bool
     @ObservationIgnored private var pending: [() -> Void] = []
     @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
+    /// The center removes an observer once its token is released.
+    @ObservationIgnored private var unlockObserver: NotificationCenter.ObservationToken?
 
     /// `probe` answers whether the files can be read now. The app's instance
     /// asks the files themselves (``journalFilesAreReadable(_:)``); a test
@@ -87,10 +89,10 @@ final class ProtectedData {
 
     private func observeSystem() {
         #if os(iOS)
-            NotificationCenter.default.addObserver(
-                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            unlockObserver = NotificationCenter.default.addObserver(
+                of: UIApplication.self, for: .protectedDataDidBecomeAvailable,
             ) { _ in
-                MainActor.assumeIsolated { ProtectedData.shared.refresh() }
+                ProtectedData.shared.refresh()
             }
         #endif
     }

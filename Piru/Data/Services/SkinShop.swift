@@ -272,6 +272,6 @@ extension View {
     /// Apple's sheet for redeeming an App Store offer code. A redeemed skin
     /// arrives through `Transaction.updates`, like any other purchase.
     func skinCodeRedemption(isPresented: Binding<Bool>) -> some View {
-        offerCodeRedemption(isPresented: isPresented)
+        offerCodeRedemption(options: [], isPresented: isPresented) { _ in }
     }
 }
