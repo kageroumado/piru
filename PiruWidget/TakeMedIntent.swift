@@ -72,7 +72,7 @@ struct TakeQuietMedsIntent: AppIntent {
 enum MedIntentLogger {
     /// The intent's answer when the journal takes no write: it can't be
     /// opened, or the save fails (a sealed journal on a locked phone).
-    enum Failure: Error, CustomLocalizedStringResourceConvertible {
+    nonisolated enum Failure: Error, CustomLocalizedStringResourceConvertible {
         case storeUnavailable
 
         var localizedStringResource: LocalizedStringResource {
