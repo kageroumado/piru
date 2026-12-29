@@ -26,8 +26,6 @@ struct DecoyNotificationsTests {
             ("piru.notif.inventory.\(UUID().uuidString)", .inventory, false),
             ("piru.notif.\(namespace).routine.Vitamin D", .routine, true),
             ("piru.notif.\(namespace).hydration.\(UUID().uuidString).1", .hydration, false),
-            ("routineReminder_Concerta", .routine, true),
-            ("inventoryLowStock_\(UUID().uuidString)", .inventory, false),
         ]
         for (identifier, type, reminder) in cases {
             let parsed = DecoyNotifications.classify(identifier)
@@ -107,7 +105,6 @@ struct DecoyNotificationsTests {
         let skips: @Sendable (String) -> Bool = { !behind.contains(DecoyNotifications.classify($0).profile) }
         #expect(!skips("piru.notif.routine.Concerta"))
         #expect(!skips("piru.notif.\(other.uuidString.lowercased()).routine.Vitamin D"))
-        #expect(!skips("routineReminder_Concerta"))
         let decoy = UUID()
         #expect(skips("piru.notif.\(decoy.uuidString.lowercased()).routine.Vitamin D"))
     }

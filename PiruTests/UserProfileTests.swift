@@ -47,7 +47,7 @@ struct UserProfileStoreTests {
     /// A store bound to a throwaway in-memory container, with no legacy migration.
     private func makeStore() throws -> UserProfileStore {
         let store = UserProfileStore()
-        try store.configure(container: makeContainer(), legacyPrefsDBURL: nil)
+        try store.configure(container: makeContainer())
         return store
     }
 
@@ -80,11 +80,11 @@ struct UserProfileStoreTests {
     func `Tier survives a reconfigure against the same container`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         first.setDisclosureTier(.casual)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.disclosureTier == .casual)
     }
 
@@ -153,11 +153,11 @@ struct UserProfileStoreTests {
     func `Weight persists across stores on the same container`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         first.setHealthKitWeight(70)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.weightKg == 70)
         #expect(second.weightSource == .healthKit)
     }
@@ -183,11 +183,11 @@ struct UserProfileStoreTests {
     func `Grapefruit flag persists across stores`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         first.setGrapefruitLoggingEnabled(true)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.grapefruitLoggingEnabled)
     }
 
@@ -203,11 +203,11 @@ struct UserProfileStoreTests {
     func `ALDH2 flag persists across stores and is independent of other flags`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         first.setALDH2Deficient(true)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.aldh2Deficient)
         #expect(!second.grapefruitLoggingEnabled)
     }
@@ -228,7 +228,7 @@ struct UserProfileStoreTests {
     func `Bedtime defaults to 23:00, validates 0...1439 range, and persists across stores`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         #expect(first.bedtimeMinutes == nil)
         #expect(first.effectiveBedtimeMinutes == 23 * 60)
 
@@ -240,7 +240,7 @@ struct UserProfileStoreTests {
         #expect(first.effectiveBedtimeMinutes == 22 * 60 + 15)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.bedtimeMinutes == 22 * 60 + 15)
 
         second.setBedtimeMinutes(nil)
@@ -253,7 +253,7 @@ struct UserProfileStoreTests {
     func `Wake and bedtime unify provenance, protect manual schedules from HealthKit, and clear cleanly`() throws {
         let container = try makeContainer()
         let store = UserProfileStore()
-        store.configure(container: container, legacyPrefsDBURL: nil)
+        store.configure(container: container)
 
         #expect(store.wakeMinutes == nil)
         #expect(store.effectiveWakeMinutes == 7 * 60)
@@ -287,7 +287,7 @@ struct UserProfileStoreTests {
 
         // Survives reload across stores on the same container.
         let reloaded = UserProfileStore()
-        reloaded.configure(container: container, legacyPrefsDBURL: nil)
+        reloaded.configure(container: container)
         #expect(reloaded.wakeMinutes == 15 * 60)
         #expect(reloaded.bedtimeMinutes == 7 * 60)
         #expect(reloaded.sleepScheduleSource == .manual)
@@ -309,7 +309,7 @@ struct UserProfileStoreTests {
         try container.mainContext.save()
 
         let store = UserProfileStore()
-        store.configure(container: container, legacyPrefsDBURL: nil)
+        store.configure(container: container)
         #expect(store.bedtimeMinutes == 22 * 60)
         #expect(store.sleepScheduleSource == .manual)
 

@@ -45,48 +45,6 @@ struct NotificationPreferencesStoreTests {
         #expect(store.masterEnabled)
     }
 
-    @Test
-    func `Legacy wellness flag seeds hydration, sleep, and cumulative`() throws {
-        let defaults = makeDefaults()
-        defaults.set(true, forKey: "wellnessNotificationsEnabled")
-        let store = NotificationPreferencesStore()
-        try store.configure(container: makeContainer(), defaults: defaults)
-
-        #expect(store.isTypeEnabled(.hydration))
-        #expect(store.isTypeEnabled(.sleep))
-        #expect(store.isTypeEnabled(.cumulative))
-        #expect(!store.isTypeEnabled(.phase))
-    }
-
-    @Test
-    func `Legacy phase flag seeds phase alone`() throws {
-        let defaults = makeDefaults()
-        defaults.set(true, forKey: "phaseNotificationsEnabled")
-        let store = NotificationPreferencesStore()
-        try store.configure(container: makeContainer(), defaults: defaults)
-
-        #expect(store.isTypeEnabled(.phase))
-        #expect(!store.isTypeEnabled(.hydration))
-        #expect(!store.isTypeEnabled(.sleep))
-        #expect(!store.isTypeEnabled(.cumulative))
-    }
-
-    @Test
-    func `Seeding runs once — later flag changes don't override the record`() throws {
-        let container = try makeContainer()
-        let defaults = makeDefaults()
-        let store = NotificationPreferencesStore()
-        store.configure(container: container, defaults: defaults)
-        #expect(!store.isTypeEnabled(.phase))
-
-        // A user who turned phase alerts off must stay off, even if the
-        // abandoned legacy flag later flips.
-        defaults.set(true, forKey: "phaseNotificationsEnabled")
-        let reloaded = NotificationPreferencesStore()
-        reloaded.configure(container: container, defaults: defaults)
-        #expect(!reloaded.isTypeEnabled(.phase))
-    }
-
     // MARK: - Persistence
 
     @Test
@@ -196,17 +154,16 @@ struct NotificationPreferencesStoreTests {
     }
 
     @Test
-    func `Cancel prefixes cover the current grammar plus the legacy set`() {
+    func `Cancel prefixes are the identifier grammar's`() {
         // The exact strings the schedulers build identifiers from — if one of
         // these drifts, disabling a type stops cancelling its notifications.
-        // Legacy entries are the transition sweep for pre-grammar pending.
-        #expect(NotificationType.hydration.identifierPrefixes == ["piru.notif.hydration.", "hydration"])
-        #expect(NotificationType.sleep.identifierPrefixes == ["piru.notif.sleep.", "sleepReminder_"])
-        #expect(NotificationType.phase.identifierPrefixes == ["piru.notif.phase.", "phaseAlert_"])
-        #expect(NotificationType.cumulative.identifierPrefixes == ["piru.notif.cumulative.", "cumulativeDose_"])
-        #expect(NotificationType.routine.identifierPrefixes == ["piru.notif.routine.", "routineReminder_"])
-        #expect(NotificationType.routineFollowUp.identifierPrefixes == ["piru.notif.routineFollowUp.", "routineFollowUp_"])
-        #expect(NotificationType.inventory.identifierPrefixes == ["piru.notif.inventory.", "inventoryLowStock_"])
+        #expect(NotificationType.hydration.identifierPrefix == "piru.notif.hydration.")
+        #expect(NotificationType.sleep.identifierPrefix == "piru.notif.sleep.")
+        #expect(NotificationType.phase.identifierPrefix == "piru.notif.phase.")
+        #expect(NotificationType.cumulative.identifierPrefix == "piru.notif.cumulative.")
+        #expect(NotificationType.routine.identifierPrefix == "piru.notif.routine.")
+        #expect(NotificationType.routineFollowUp.identifierPrefix == "piru.notif.routineFollowUp.")
+        #expect(NotificationType.inventory.identifierPrefix == "piru.notif.inventory.")
     }
 
     // MARK: - Time Sensitive

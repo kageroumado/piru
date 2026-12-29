@@ -156,8 +156,8 @@ enum DoseNotificationManager {
     }
 
     /// The dose moved in time (edit, retime, move-to-session), or its logged meal
-    /// changed and moved its phases: wellness and phase reminders are keyed to the
-    /// old timestamp, so cancel those and reschedule from the new time. A dose
+    /// changed and moved its phases: wellness and phase reminders were scheduled
+    /// for the old time, so cancel those and reschedule from the new time. A dose
     /// moved into the past schedules nothing, so a backdated dose never pings
     /// "Stay hydrated" at its original fire times.
     static func doseRescheduled(
@@ -167,19 +167,18 @@ enum DoseNotificationManager {
         recentEntries: [DoseEntry] = [],
     ) {
         guard previousTimestamp != entry.timestamp || mealChanged else { return }
-        cancelDoseNotifications(entryID: entry.id, timestamp: previousTimestamp)
+        cancelDoseNotifications(entryID: entry.id)
         scheduleTimingReminders(for: entry, recentEntries: recentEntries)
     }
 
-    /// The dose is gone — so are its pending reminders. The timestamp rides along for the pre-grammar
-    /// epoch-keyed pending items.
-    static func doseDeleted(entryID: UUID, timestamp: Date) {
-        cancelDoseNotifications(entryID: entryID, timestamp: timestamp)
+    /// The dose is gone — so are its pending reminders.
+    static func doseDeleted(entryID: UUID) {
+        cancelDoseNotifications(entryID: entryID)
     }
 
-    private static func cancelDoseNotifications(entryID: UUID, timestamp: Date) {
-        SessionNotificationScheduler.cancelWellnessNotifications(entryID: entryID, doseTimestamp: timestamp)
-        SessionNotificationScheduler.cancelPhaseNotifications(entryID: entryID, doseTimestamp: timestamp)
+    private static func cancelDoseNotifications(entryID: UUID) {
+        SessionNotificationScheduler.cancelWellnessNotifications(entryID: entryID)
+        SessionNotificationScheduler.cancelPhaseNotifications(entryID: entryID)
     }
 
     private static func library(for entry: DoseEntry) -> Substance? {
@@ -416,13 +415,9 @@ enum DoseNotificationManager {
         let generation = JournalResetGeneration.current()
         let primariesToAdd = plan.primaries
         let followUpsToAdd = plan.followUps
-        // Sweep both grammars: the current prefixes plus the legacy sets
-        // (routine-era requests fully self-migrate here on the first sync).
         // Read now, with the profile, so a switch before the task runs
         // cannot point the sweep at another profile's requests.
-        let sweepPrefixes = NotificationType.routine.identifierPrefixes
-            + NotificationType.routineFollowUp.identifierPrefixes
-            + (ProfileScope.isOwner ? ["dailyDoseReminder"] : [])
+        let sweepPrefixes = [NotificationType.routine.identifierPrefix, NotificationType.routineFollowUp.identifierPrefix]
         pendingReplacement = Task {
             await ProfileScope.$pinned.withValue(profile) {
                 await replaceMedRequests(
@@ -892,12 +887,6 @@ enum DoseNotificationManager {
         }
     }
 
-    // Pre-grammar identifier prefixes, still swept/cancelled during the
-    // transition (see `NotificationType.identifierPrefixes`). Delete a
-    // release or two after the `piru.notif.` grammar ships.
-    nonisolated static let legacyRoutineReminderPrefix = "routineReminder_"
-    nonisolated static let legacyRoutineFollowUpPrefix = "routineFollowUp_"
-
     /// How many days of one-shot follow-ups to keep materialized. Deliberately
     /// short: every app open / dose commit / routine edit rolls the horizon
     /// forward, and a small window limits pressure on iOS's 64-pending-request
@@ -1124,18 +1113,12 @@ enum DoseNotificationManager {
     /// Clear any pending or already-delivered low-stock alert for an item —
     /// called when the user stops tracking it, so a stale "running low" banner
     /// doesn't linger on the Lock Screen for something they no longer track.
-    /// Removes the identifier in both grammars, the legacy prefix included.
     static func cancelInventoryLowStock(itemID: UUID) {
-        let identifiers = [
-            inventoryNotificationIdentifier(itemID),
-            legacyInventoryLowStockPrefix + itemID.uuidString,
-        ]
+        let identifiers = [inventoryNotificationIdentifier(itemID)]
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         center.removeDeliveredNotifications(withIdentifiers: identifiers)
     }
-
-    nonisolated static let legacyInventoryLowStockPrefix = "inventoryLowStock_"
 
     private nonisolated static let inventoryThreadIdentifier = "piru.notif.thread.inventory"
 

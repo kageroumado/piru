@@ -906,7 +906,6 @@ struct LinkedProfileTests {
             .identityBackfills: true,
             .sessionRecovery: true,
             .inventory: true,
-            .medsFold: true,
             .sync: false,
             .medReminders: true,
         ]

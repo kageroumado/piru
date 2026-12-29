@@ -61,9 +61,9 @@ enum AppLaunch {
         KaleidoscopeTint.activate()
 
         // Automatic lightweight migration fills the SAME UUID into every
-        // pre-existing DoseEntry when it adds `id` (the default expression is
+        // pre-existing row when it adds a synced id (the default expression is
         // evaluated once) — uniquify before any UI reads. Idempotent; gated so
-        // the full-log fetch runs once per build and store change.
+        // the fetches run once per build and store change.
         LaunchPassGate.run("duplicateEntryIDs", container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
@@ -107,14 +107,12 @@ enum AppLaunch {
         case substanceColorMint
         /// Backfill sessions, break up overlong ones, place legacy summaries.
         case sessions
-        /// The PSID, curated-identity, repin and ester identity backfills.
+        /// The PSID, curated-identity and ester identity backfills.
         case identityBackfills
         /// Restore the active session and its Live Activity.
         case sessionRecovery
         /// Fold duplicate inventory items and replay stock.
         case inventory
-        /// Fold the meds' routine layer into per-med fields.
-        case medsFold
         /// Start sync over the owner's journal, or stop it.
         case sync
         /// Roll the med reminder horizon forward.
@@ -126,7 +124,7 @@ enum AppLaunch {
         var writesJournal: Bool {
             switch self {
             case .duplicateEntryIDs, .substanceColorRefresh, .substanceColorMint, .sessions, .identityBackfills,
-                 .sessionRecovery, .inventory, .medsFold, .medReminders:
+                 .sessionRecovery, .inventory, .medReminders:
                 true
             case .sync:
                 false
@@ -135,7 +133,7 @@ enum AppLaunch {
 
         /// The passes ``runStorePasses(container:)`` runs at launch, after the
         /// color passes and before sync.
-        static let store: [OpenPass] = [.sessions, .identityBackfills, .sessionRecovery, .inventory, .medsFold]
+        static let store: [OpenPass] = [.sessions, .identityBackfills, .sessionRecovery, .inventory]
     }
 
     /// The passes a store takes as it opens. A linked profile takes sync
@@ -168,12 +166,6 @@ enum AppLaunch {
             ActiveSessionManager.shared.recoverSession(container: container)
         case .inventory:
             runInventoryPasses(container: container)
-        case .medsFold:
-            // Meds redesign cutover: fold the routine layer (time,
-            // remind, follow-up cadence) into per-med fields once.
-            // Runs before the reminder sync so folded state is what
-            // gets scheduled.
-            MedsMigrator.foldRoutinesIfNeeded(context: container.mainContext)
         case .sync:
             await startSync(container: container)
         case .medReminders:
@@ -307,12 +299,6 @@ enum AppLaunch {
         // daily meds), so they key on substance identity instead of a
         // name — additive, never-drop, guarded once. See D.2.3.
         CuratedIdentityBackfillMigration.runIfNeeded(container: container)
-        // One-time: re-pin the families whose PSID was corrected, so a dose
-        // stamped with the old family (which the name-gated backfills never
-        // revisit) groups with a freshly logged one (see PSIDRepinMigration).
-        // Runs after the backfills, so a row they just stamped already holds
-        // the corrected family and only older rows are rewritten.
-        PSIDRepinMigration.runIfNeeded(container: container)
         // One-time: reclassify rows typed as an ester name ("Estradiol
         // Valerate") onto the base substance + ester facet, so they title,
         // feed the Injection Levels tool, and dedup like a picker-logged
@@ -504,7 +490,7 @@ enum AppLaunch {
             }
         #endif
         let directory = ProfileDirectory.shared
-        guard !AppIdentity.isLegacy, directory.syncsOwnerJournal,
+        guard directory.syncsOwnerJournal,
               let journal = syncedJournal(opened: container, directory: directory), !journal.isLaunchFallback
         else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
@@ -525,7 +511,7 @@ enum AppLaunch {
     static func startSync(container: ModelContainer, directory: ProfileDirectory = .shared) async {
         guard SyncCoordinator.isConfigured else { return }
         let journal = syncedJournal(opened: container, directory: directory)
-        let readable = !AppIdentity.isLegacy && directory.lens == .real
+        let readable = directory.lens == .real
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
         let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.isLaunchFallback } ?? false
         // Ineligible, the container only records the request: sync stops.

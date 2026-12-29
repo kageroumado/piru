@@ -15,7 +15,7 @@ index 859cded9..2fd0606c 100644
 +        #endif
  
          // Automatic lightweight migration fills the SAME UUID into every
-         // pre-existing DoseEntry when it adds `id` (the default expression is
+         // pre-existing row when it adds a synced id (the default expression is
 diff --git a/Piru/Data/Services/KaleidoscopeTint.swift b/Piru/Data/Services/KaleidoscopeTint.swift
 index c36f8d68..f80659b7 100644
 --- a/Piru/Data/Services/KaleidoscopeTint.swift

@@ -227,7 +227,7 @@ private enum Fields {
 private enum ExportCoverage {
     static let excludedEntities: [String: String] = [
         "ToleranceState": "a cache of the dose-log replay; ToleranceStore rebuilds it from the restored doses",
-        "DoseRoutine": "folded into DailyDoseItem reminder fields by MedsMigrator and no longer read",
+        "DoseRoutine": "no longer read: each med carries its own reminder times and Quiet tier",
     ]
 
     static let derivedFields: [String: [String: String]] = [
@@ -309,10 +309,6 @@ private let excludedSettingKeys: [String: String] = [
     "backup.lastSuccessDate": "this device's backup state",
     "backupKey.v1": "Keychain account name, not a default",
     "checkInOfferDeclines": "prompt counter",
-    "legacyHandoff.": "LegacyHandoff's key prefix, not a default",
-    "legacyHandoff.completedAt": "this install's handoff bookkeeping",
-    "legacyHandoff.importedJournalEntries": "this install's handoff bookkeeping",
-    "legacyHandoff.successorImportedAt": "the legacy install's handoff bookkeeping",
     "deepLink": "notification userInfo key, not a default",
     "reveal": "Core Animation key, not a default",
     "skipTarget": "notification userInfo key, not a default",
@@ -320,7 +316,6 @@ private let excludedSettingKeys: [String: String] = [
     "didRepairOverlongSessionsV2": "migration bookkeeping",
     "discordPromptDismissedForever": "prompt flag",
     "discordPromptShown": "prompt flag",
-    "dockLabelsMigrated_v1": "migration bookkeeping",
     "doseLogStoreGeneration": "cache key",
     "outsideDoseWrites": "a counter between the widget and the app, meaningless in another install",
     "ester.identityBackfill.v1.disabled": "migration bookkeeping",
@@ -353,7 +348,6 @@ private let excludedSettingKeys: [String: String] = [
     "watchSync.resetGenerations": "which journal the watch logs into on this device",
     "medAlarmScheduledIDs": "device-local AlarmKit alarm IDs tracked for cancellation and resync",
     "medAlarmScheduledSlots": "device-local: the med identifier and clock minutes each tracked AlarmKit alarm rings for",
-    "medsRoutineFoldDone": "migration bookkeeping",
     "morningCheckInReminderHandled": "one-shot flag tracking whether the first-unscheduled-log morning check-in has been handled",
     "mutedInteractionPairs": "recurring My Meds interaction warning pairs silenced on this device",
     "myMedsMissedNoticeDismissedDays": "per-day notice dismissals",
@@ -361,9 +355,6 @@ private let excludedSettingKeys: [String: String] = [
     "notificationQuietHoursEnabled": "mirror of NotificationPreferences, which is exported",
     "notificationQuietHoursEnd": "mirror of NotificationPreferences, which is exported",
     "notificationQuietHoursStart": "mirror of NotificationPreferences, which is exported",
-    "phaseNotificationsEnabled": "legacy flag seeded into NotificationPreferences",
-    "wellnessNotificationsEnabled": "legacy flag seeded into NotificationPreferences",
-    "piru.customSubstances.v1": "legacy blob migrated into CustomSubstanceRecord",
     "piru.sourceOrderMigrationVersion": "migration bookkeeping",
     "piru.productMeds.v1": "widget mirror of combination products as meds",
     "piru.substanceDisplayNames.v1": "widget mirror of custom display names",
@@ -380,7 +371,6 @@ private let excludedSettingKeys: [String: String] = [
     "psid.curatedBackfill.v1.disabled": "migration bookkeeping",
     "psid.doseBackfill.v1.disabled": "migration bookkeeping",
     "psid.doseBackfill.v1.snapshotTaken": "migration bookkeeping",
-    "psid.repin.20260912.didRun": "migration bookkeeping",
     "quickLogManifest": "watch sync payload",
     "watchDosePayload": "watch sync payload",
     "watchMedChange": "watch sync bookkeeping",

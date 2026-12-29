@@ -4,9 +4,8 @@ import SwiftData
 /// Per-type notification enablement — the durable backing of the Notifications
 /// management screen.
 ///
-/// A singleton record (created lazily by `NotificationPreferencesStore`, which
-/// also seeds it once from the legacy `wellnessNotificationsEnabled` /
-/// `phaseNotificationsEnabled` flags). Lives in SwiftData rather than
+/// A singleton record (created by `NotificationPreferencesStore` when it binds
+/// to a store that has none). Lives in SwiftData rather than
 /// `UserDefaults` so a user's notification setup rides the existing
 /// backup/restore path. Property-level defaults keep the addition a pure
 /// lightweight migration.

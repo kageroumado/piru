@@ -67,7 +67,7 @@ final class SessionEditingService {
         let timestamp = entry.timestamp
         let session = entry.session
 
-        DoseNotificationManager.doseDeleted(entryID: id, timestamp: timestamp)
+        DoseNotificationManager.doseDeleted(entryID: id)
         withAnimation {
             context.delete(entry)
         }

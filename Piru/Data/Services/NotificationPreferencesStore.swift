@@ -83,30 +83,6 @@ nonisolated enum NotificationType: String, CaseIterable, Identifiable {
         case .hydration, .sleep, .phase, .inventory, .checkIn: false
         }
     }
-
-    /// Prefixes of the pending-request identifiers this type schedules —
-    /// disabling a type cancels everything matching them. Each list is the
-    /// current grammar's prefix plus the pre-grammar legacy prefixes; the
-    /// legacy entries are the transition sweep (dose-anchored pending
-    /// self-expires within ~2 days, routine repeats rebuild on first sync)
-    /// and can be dropped a release or two after the grammar ships.
-    /// The legacy prefixes are the owner's: requests scheduled before
-    /// profiles existed all belong to it.
-    var identifierPrefixes: [String] {
-        guard ProfileScope.isOwner else { return [identifierPrefix] }
-        return switch self {
-        // No underscore on legacy hydration: covers `hydration_` and `hydration2_`.
-        case .hydration: [identifierPrefix, SessionNotificationScheduler.hydrationCategoryID]
-        case .sleep: [identifierPrefix, "\(SessionNotificationScheduler.sleepCategoryID)_"]
-        case .phase: [identifierPrefix, "\(SessionNotificationScheduler.phaseCategoryID)_"]
-        case .cumulative: [identifierPrefix, "\(SessionNotificationScheduler.cumulativeCategoryID)_"]
-        case .routine: [identifierPrefix, DoseNotificationManager.legacyRoutineReminderPrefix]
-        case .routineFollowUp: [identifierPrefix, DoseNotificationManager.legacyRoutineFollowUpPrefix]
-        // Born under the current grammar — no legacy prefix to sweep.
-        case .checkIn: [identifierPrefix]
-        case .inventory: [identifierPrefix, DoseNotificationManager.legacyInventoryLowStockPrefix]
-        }
-    }
 }
 
 // MARK: - Store
@@ -120,11 +96,6 @@ nonisolated enum NotificationType: String, CaseIterable, Identifiable {
 /// record (so the setup rides the backup path); a write-through
 /// `UserDefaults` mirror lets the nonisolated schedulers gate synchronously
 /// from any context via ``allows(_:defaults:)``.
-///
-/// On first launch the record is seeded from the legacy two-flag shape
-/// (`wellnessNotificationsEnabled` gated hydration + sleep + cumulative;
-/// `phaseNotificationsEnabled` gated phase), then the flags are abandoned —
-/// a user who turned phase alerts off stays off.
 @Observable @MainActor
 final class NotificationPreferencesStore {
     static let shared = NotificationPreferencesStore()
@@ -246,7 +217,10 @@ final class NotificationPreferencesStore {
         context = ctx
         record = (try? ctx.fetch(FetchDescriptor<NotificationPreferences>()))?.first
         if record == nil {
-            record = seedRecord(into: ctx, from: defaults)
+            let created = NotificationPreferences()
+            ctx.insert(created)
+            record = created
+            save()
         }
         publishFromRecord()
         mirrorAll()
@@ -254,25 +228,8 @@ final class NotificationPreferencesStore {
 
     func resetAfterDeletion() {
         record = nil
-        defaults.removeObject(forKey: "wellnessNotificationsEnabled")
-        defaults.removeObject(forKey: "phaseNotificationsEnabled")
         publishFromRecord()
         mirrorAll()
-    }
-
-    /// One-time adoption of the legacy flag shape into a fresh record.
-    private func seedRecord(into ctx: ModelContext, from defaults: UserDefaults) -> NotificationPreferences {
-        let seeded = NotificationPreferences()
-        let wellness = defaults.object(forKey: "wellnessNotificationsEnabled") as? Bool ?? false
-        let phase = defaults.object(forKey: "phaseNotificationsEnabled") as? Bool ?? false
-        seeded.hydrationEnabled = wellness
-        seeded.sleepEnabled = wellness
-        seeded.cumulativeEnabled = wellness
-        seeded.phaseEnabled = phase
-        ctx.insert(seeded)
-        save()
-        Logger.notificationPrefs.info("Seeded notification preferences (wellness=\(wellness), phase=\(phase))")
-        return seeded
     }
 
     private func publishFromRecord() {
@@ -387,11 +344,11 @@ final class NotificationPreferencesStore {
             // schedules off future dose/stock events.
             if type == .routine || type == .routineFollowUp { resyncRoutineReminders() }
         } else {
-            var prefixes = type.identifierPrefixes
+            var prefixes = [type.identifierPrefix]
             // Follow-ups exist only in service of an enabled routine
             // reminder — turning the primary off silences the already-
             // materialized re-asks immediately, not on the next sync.
-            if type == .routine { prefixes += NotificationType.routineFollowUp.identifierPrefixes }
+            if type == .routine { prefixes.append(NotificationType.routineFollowUp.identifierPrefix) }
             // A check-in replacement still adding would land after the removal.
             if type == .checkIn { CheckInScheduler.cancelAll(defaults: defaults) }
             Self.removePending(withPrefixes: prefixes)
