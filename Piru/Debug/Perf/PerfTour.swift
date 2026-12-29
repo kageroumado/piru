@@ -2,6 +2,7 @@
     import Foundation
     import os
     import SwiftData
+    import Synchronization
 
     /// Scripted journeys for `pipeline/perf/`, driven inside the app so every
     /// run performs the same steps at the same pace.
@@ -265,15 +266,15 @@
     /// Samples the process footprint every 50 ms off the main thread and keeps
     /// the highest reading, so a step's peak is seen even while main is busy.
     final nonisolated class FootprintSampler: Sendable {
-        private let peak = OSAllocatedUnfairLock(initialState: UInt64(0))
+        private let peak = Mutex<UInt64>(0)
         private let timer: any DispatchSourceTimer
 
         init() {
             timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
             timer.schedule(deadline: .now(), repeating: .milliseconds(50))
-            timer.setEventHandler { @Sendable [peak] in
+            timer.setEventHandler { @Sendable [weak self] in
                 let reading = PerfProbe.footprint()
-                peak.withLock { $0 = max($0, reading) }
+                self?.peak.withLock { $0 = max($0, reading) }
             }
             timer.resume()
         }
