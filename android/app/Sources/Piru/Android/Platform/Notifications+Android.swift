@@ -1,9 +1,3 @@
-// What UserNotifications gives the iOS build beyond SkipFuseUI's bridge: relevance, which Android
-// has no counterpart for (SkipUI maps the interruption level to a notification channel); actionable
-// categories, which register nothing, since an Android notification action needs a Kotlin broadcast
-// receiver this build does not ship; and the completion-handler calls, which SkipFuseUI has only in
-// async form, applied in the order they were made.
-
 import SwiftData
 import SwiftUI
 import Synchronization
@@ -24,7 +18,8 @@ nonisolated extension UNNotificationContent {
     }
 }
 
-nonisolated extension UNMutableNotificationContent {
+nonisolated extension UNNotificationContent {
+    /// Read on any content and written on a mutable one; Android has no relevance to keep.
     var relevanceScore: Double {
         get { 0 }
         set {}

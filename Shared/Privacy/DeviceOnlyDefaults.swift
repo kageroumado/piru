@@ -28,7 +28,7 @@ nonisolated extension UserDefaults: ChoiceStore {
     }
 
     func stringMap(forKey key: String) -> [String: String] {
-        dictionary(forKey: key) as? [String: String] ?? [:]
+        self.dictionary(forKey: key) as? [String: String] ?? [:]
     }
 
     func set(_ value: String, forKey key: String) {
@@ -40,7 +40,14 @@ nonisolated extension UserDefaults: ChoiceStore {
     }
 
     func set(_ map: [String: String], forKey key: String) {
-        set(map as Any?, forKey: key)
+        #if os(Android)
+            // Skip's SharedPreferences defaults drop a dictionary; `androidDictionary(forKey:)` reads
+            // this JSON text back.
+            guard let data = try? JSONEncoder().encode(map) else { return }
+            set(String(decoding: data, as: UTF8.self) as Any?, forKey: key)
+        #else
+            set(map as Any?, forKey: key)
+        #endif
     }
 }
 

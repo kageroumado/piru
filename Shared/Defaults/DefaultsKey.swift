@@ -252,13 +252,21 @@ extension AppStorage {
         self.init(wrappedValue: key.defaultValue, key.name, store: store ?? key.appStorageStore)
     }
 
-    init(_ key: DefaultsKey<Value>, store: UserDefaults? = nil) where Value == String? {
-        self.init(key.name, store: store ?? key.appStorageStore)
-    }
+    #if os(Android)
+        // SkipFuseUI's AppStorage holds no optionals: substitutions.txt stores an optional string
+        // under `AndroidAppStorage.absent` and reads that back as nil.
+        init(wrappedValue: Value, _ key: DefaultsKey<String?>, store: UserDefaults? = nil) where Value == String {
+            self.init(wrappedValue: wrappedValue, key.name, store: store ?? key.appStorageStore)
+        }
+    #else
+        init(_ key: DefaultsKey<Value>, store: UserDefaults? = nil) where Value == String? {
+            self.init(key.name, store: store ?? key.appStorageStore)
+        }
 
-    init(_ key: DefaultsKey<Value>, store: UserDefaults? = nil) where Value == Data? {
-        self.init(key.name, store: store ?? key.appStorageStore)
-    }
+        init(_ key: DefaultsKey<Value>, store: UserDefaults? = nil) where Value == Data? {
+            self.init(key.name, store: store ?? key.appStorageStore)
+        }
+    #endif
 }
 
 private nonisolated extension DefaultsKey {

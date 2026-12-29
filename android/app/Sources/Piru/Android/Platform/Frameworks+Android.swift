@@ -76,6 +76,12 @@ final class HealthKitVitals {
         SessionVitals(heartRate: [], bloodPressure: [])
     }
 
+    func heartRate(
+        from _: Date, to _: Date, after earlier: [HeartRateSample] = [], workoutsFrom _: Date? = nil,
+    ) async -> [HeartRateSample] {
+        earlier
+    }
+
     @discardableResult
     func syncHabitualSleepSchedule(
         lookbackDays _: Int = 28,

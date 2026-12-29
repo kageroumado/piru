@@ -1,11 +1,6 @@
 import Foundation
 import SwiftData
 
-private enum Limits {
-    /// How many sessions ``ActiveSessionManager/currentSession(in:)`` reads at a time.
-    static let sessionPage = 8
-}
-
 /// Tracks which substances are currently active (being metabolized),
 /// independent of whether the iOS Live Activity widget is running.
 ///
@@ -14,6 +9,11 @@ private enum Limits {
 @MainActor
 @Observable
 final class ActiveSessionManager {
+    private enum Limits {
+        /// How many sessions ``ActiveSessionManager/currentSession(in:)`` reads at a time.
+        static let sessionPage = 8
+    }
+
     static let shared = ActiveSessionManager()
 
     /// One tracked dose: its snapshot, the duration it is modeled over, and its color.
