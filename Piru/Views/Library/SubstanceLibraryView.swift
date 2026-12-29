@@ -373,23 +373,25 @@ struct SubstanceCategoryListView: View {
 
         // Category browse is sortable (popularity surfaces well-known substances
         // above obscure research chemicals); Favorites keep the user's own order.
-        let sorted = await Task.detached(priority: .userInitiated) {
-            guard browse else { return list }
-            switch mode {
-            case .name:
-                return list.sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
-            case .popularity:
-                return list.sorted {
-                    $0.popularity != $1.popularity
-                        ? $0.popularity > $1.popularity
-                        : $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending
-                }
-            }
-        }.value
+        let sorted = browse ? await Self.sorted(list, by: mode) : list
 
         sortedSubstances = sorted
         favoriteNames = favNames
         classes = category.map { SubstanceStore.shared.classContexts(in: $0) } ?? []
+    }
+
+    @concurrent
+    private nonisolated static func sorted(_ list: [Substance], by mode: SortMode) async -> [Substance] {
+        switch mode {
+        case .name:
+            list.sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
+        case .popularity:
+            list.sorted {
+                $0.popularity != $1.popularity
+                    ? $0.popularity > $1.popularity
+                    : $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending
+            }
+        }
     }
 
     /// The class write-ups behind this family. Resolved once in the rebuild

@@ -5,8 +5,7 @@ import SwiftData
 /// writes that must not touch the main actor (year-scale snapshot fetches,
 /// cache persists). Annotate a function `@DatabaseActor` and it runs here,
 /// serialized with every other background database operation, structured and
-/// cancellable — the properties the ad-hoc `Task.detached` + throwaway-context
-/// pattern it replaces couldn't offer.
+/// cancellable.
 ///
 /// The actor holds no context of its own: each operation makes a fresh
 /// `ModelContext` from the `Sendable` container its caller passes, so there is
