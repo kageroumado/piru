@@ -1,7 +1,7 @@
 # Skins
 
 A skin is a named visual identity: a palette, a surface treatment, and a type
-design. It plugs into the colour system in `color/` rather than beside it.
+design. It plugs into the color system in `color/` rather than beside it.
 
 ## The shape of it
 
@@ -19,9 +19,9 @@ a read of `SkinStore.shared.current` wherever it happens inside a `body`, so a
 computed `static var` makes every one of them skin-reactive with no edits.
 An environment key would have meant touching each site for nothing.
 
-## Colours: a skin is a catalog namespace
+## Colors: a skin is a catalog namespace
 
-Skin colours are generated the same way as every other token — add them to
+Skin colors are generated the same way as every other token — add them to
 `color/palette-generator-input.json` under `skin/<id>/…`, run
 `generate_colorsets.py`, and Xcode emits `Color.Skin.<Id>.Surface.card` etc.
 The generator already turns slashes into real `provides-namespace` folders.
@@ -32,7 +32,7 @@ The default skin (`.piru`) reads the un-namespaced tokens the app shipped with.
 `AccentColor` stays hand-authored and untouched.
 
 Author in Oklch, never hex (root `AGENTS.md`). A skin's `text` and `accent`
-roles stay split: a colour that is a fine mark can still fail as small copy
+roles stay split: a color that is a fine mark can still fail as small copy
 (the whole reason `semantic/*/text` exists). Measure with `colorimetry.py`.
 
 ## What a skin never touches
@@ -41,7 +41,7 @@ roles stay split: a colour that is a fine mark can still fail as small copy
   and `Color.primary` with their own opacities and never see `Theme`. Keep it
   that way — a skin dresses the cards around a graph, not the graph.
 - **L2 encoding scales** (routes, dose tiers, phases, categories) and
-  **L3 identity** (per-substance colours). They carry meaning or belong to the
+  **L3 identity** (per-substance colors). They carry meaning or belong to the
   user; only the chrome around them changes.
 - **Copy.** Strings stay Piru's voice in every skin.
 
@@ -98,7 +98,7 @@ dose-tier ramp, so a Piru warning reads in the family a player already knows.
 Its accent stays the game's own blue rather than the 花火 wordmark's gold: the
 gold measures 0.053 Oklab dE from the yellow suit, while the blue holds 0.131
 from the blue suit. Light mode gates the accent and the blue suit onto the same
-colour (0.03 dE) unless the suit is seeded a step deeper, which is why its
+color (0.03 dE) unless the suit is seeded a step deeper, which is why its
 `semantic/info` seeds differ by mode.
 
 **A second Astrelia was built and deleted (2026-09-22).** The iOS app has its
@@ -143,15 +143,15 @@ dose-tier ramp, so a Piru warning reads in the family a player already knows.
 Its accent stays the game's own blue rather than the 花火 wordmark's gold: the
 gold measures 0.053 Oklab dE from the yellow suit, while the blue holds 0.131
 from the blue suit. Light mode gates the accent and the blue suit onto the same
-colour (0.03 dE) unless the suit is seeded a step deeper, which is why its
+color (0.03 dE) unless the suit is seeded a step deeper, which is why its
 `semantic/info` seeds differ by mode.
 
-**Selenia's accent is not the colour its own `Theme` uses.** Selenia and the
-Astrelia app were both ported from Astrolabe and share periwinkle `#8FB8FF`,
-so a faithful seed would have landed on a colour two of the author's apps
-already wear. Selenia takes the icon's engraved gold `#E3C37C` instead — its
+**Selenia's accent is not the color its own `Theme` uses.** Selenia and the
+Astrelia app were both ported from Astrolabe and share periwinkle `oklch(0.781 0.111 261.1)`,
+so a faithful seed would have landed on a color two of the author's apps
+already wear. Selenia takes the icon's engraved gold `oklch(0.829 0.097 86.1)` instead — its
 own astrology tint, and 0.214 from that periwinkle. Its semantics are its four
-elements, with one substitution: air (`#F2D980`) sits 0.062 from the gold, so
+elements, with one substitution: air (`oklch(0.887 0.113 94.2)`) sits 0.062 from the gold, so
 caution takes fire and danger takes the chart's hard-aspect red.
 
 Light modes for Tsuki, Starfield, Jellyfish, Hanabi and Selenia are invented —
@@ -180,7 +180,7 @@ nothing further to verify.
 ## Adding a skin
 
 1. Palette: seed `skin/<id>/…` in `color/build_skin_palettes.py`, as an
-   Oklch `(L, C, h)` tuple (hex only for values ported from an app's own) — it
+   Oklch `(L, C, h)` tuple, a ported app's own values converted at five decimals — it
    gates text 4.5:1 and marks 3:1 against the skin's own card and writes
    Oklch into `palette-skins.json`; then `build_generator_input.py` and
    `generate_colorsets.py`.
@@ -195,7 +195,7 @@ nothing further to verify.
 
 ## Form: `Piru/Views/Components/SkinChrome.swift`
 
-Colour is `Theme`'s; shape, stroke and shadow are this file's. Three primitives,
+Color is `Theme`'s; shape, stroke and shadow are this file's. Three primitives,
 each branching on `Skin.surface`:
 
 - `skinButtonStyle(_:)` — every standalone action. Glass skins keep
@@ -204,13 +204,13 @@ each branching on `Skin.surface`:
   directly again; the modifier is the one place the split lives.
 - `skinChip` / `skinOutlineChip` — the badge grammar under `capsuleChip`,
   `heroChip`, `ROAPill`. A capsule tinted at 0.10 under glass (never higher —
-  a colour on a tint of itself asymptotes around 4.5:1 in dark mode), a stroked
+  a color on a tint of itself asymptotes around 4.5:1 in dark mode), a stroked
   square on the input surface under an edge. Takes a text style, not a `Font`,
   so the edged branch can set the skin's label face.
 
 Six surfaces: `.glass` (the default's material — Piru, Graphite), `.edged`
 (solid, stroke, hard offset shadow — ely.pink, Starfield), `.soft` (solid,
-1pt hairline at low opacity, a coloured glow, never a black shadow — Tsuki,
+1pt hairline at low opacity, a colored glow, never a black shadow — Tsuki,
 Jellyfish, Hotaru, Yuki, Slate), `.paper` (matte, ink hairline, no shadow, a
 grain tile — Paper Garden, Linen), `.neon` (translucent dark fill, 1.5pt phosphor stroke, outer
 glow, inner highlight — Hebi Arcade) and `.frosted` (translucent white,
@@ -252,14 +252,14 @@ checks the bundle actually registers what each skin names.
 `PiruWidget/WidgetColors.swift` resolves through `Skin.current`, which in the
 extension falls back to the persisted app-group choice, and `SkinStore.setSkin`
 reloads widget timelines so they re-render on a change. The Live Activity is
-untouched: it draws per-substance colours (L3) on the system's Lock Screen
+untouched: it draws per-substance colors (L3) on the system's Lock Screen
 surfaces and carries no skin chrome.
 
 ## Decorations: `Piru/Views/Components/SkinBackdrop.swift`
 
 Every screen root says `.skinBackdrop()` instead of
 `.background(Theme.background)`; for a skin whose `Skin.decorations` is
-non-nil (and the Appearance toggle is on) that is the background colour plus
+non-nil (and the Appearance toggle is on) that is the background color plus
 **one `Canvas` on one `TimelineView` clock** (30 fps, paused under Reduce
 Motion) that draws the skin's `SkinScene` and then its glyph stickers. One
 draw pass per frame per screen, however much is in it — the phone froze once
@@ -269,7 +269,7 @@ Everything is a pure function of `(size, time)` from a seeded RNG: a screen
 looks the same every time, and nothing keeps a history buffer. Rules from
 rocuronium's jellyfish: glows are radial gradients that reach zero alpha at
 their edge, never `.blur`/`.shadow` filters, and over dark water they
-composite `plusLighter` (additive) so a colour reads as emitting, not paler.
+composite `plusLighter` (additive) so a color reads as emitting, not paler.
 
 - `.stickers` (ely.pink): warm glow, dotted ground, the full glyph field on a
   jittered grid (~one per 110pt cell) that bobs, sways, twinkles and turns.
@@ -284,7 +284,7 @@ composite `plusLighter` (additive) so a colour reads as emitting, not paler.
   sunlit deep in the light; twinkling plankton, rising bubbles, a vignette so
   the edges read as glass; and the cast of `SkinJellies.swift` swimming up —
   rocuronium's five mascots (Remi, Bitjelly, Koko, Aurora, Sparkler, ported
-  with permission; their colours are their own hex palette, art rather than
+  with permission; their colors are their own palette, art rather than
   UI roles) and Piru's own jelly. Each is a pure function of `(time,
   motion)`: the bell pulses on rocuronium's contraction curve, tentacles
   *lag* the bell by evaluating the swimmer's closed-form motion in the past,
@@ -339,7 +339,7 @@ composite `plusLighter` (additive) so a colour reads as emitting, not paler.
   No glyph stickers and no corner glyphs: a glyph snowflake beside a drawn
   crystal reads as clip art.
 - `.arcade` (Hebi): a perspective floor scrolling toward the viewer in the
-  wall and border colours, 2×2 pixel stars, a snake walking a seeded random
+  wall and border colors, 2×2 pixel stars, a snake walking a seeded random
   walk on a 12pt grid one step every .16 s with the game's glow ladder, its
   food blinking ahead of it, scanlines and a vignette. The round played over
   it (`ArcadeGame`) carries Hebi's own rules (`ArcadeHebi.swift`): its four
@@ -562,7 +562,7 @@ a glance card's top-right and bottom-left edges (glance cards only — on a
 dense row they would collide with text), and `.tapTrail()` at the root spawns
 a ♡ that floats up and fades from every tap (a simultaneous gesture, so
 buttons and scrolling never see it). `.skinHeroTitle()` is the site's `h1`
-for a SwiftUI-drawn title: fill in the mark colour, a near-black outline
+for a SwiftUI-drawn title: fill in the mark color, a near-black outline
 (eight zero-radius shadows — SwiftUI cannot stroke text) and a hard dark-wine
 drop. The UIKit large title gets the same treatment through the appearance
 proxy (`Skin.titleOutline`, tokens `skin/<id>/title/{stroke,shadow}`).

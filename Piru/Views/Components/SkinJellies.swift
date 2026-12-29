@@ -7,9 +7,9 @@ import SwiftUI
 // in its own local units; `SkinBackdrop` places, scales and tilts them. All of
 // it is `nonisolated`: the canvas renders off the main thread on hardware.
 //
-// The mascots' colors are their own, ported verbatim from that project's
-// palette (it tunes them by eye in its HTML prototypes), which is why they are
-// hex literals rather than catalog tokens: they are art, not UI color roles.
+// The mascots' colors are their own, ported from that project's palette (it
+// tunes them by eye in its HTML prototypes) as Oklch literals rather than
+// catalog tokens: they are art, not UI color roles.
 
 // MARK: - Motion
 

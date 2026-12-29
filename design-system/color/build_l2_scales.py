@@ -216,8 +216,8 @@ def max_chroma(hue: float, gate, background, ceiling: float = 1.0) -> tuple[floa
     that passes (see the module note).
 
     `ceiling` exists because saturation carries meaning *within* a scale. Routes
-    include both a vivid orange (inhalation, from `#FF9500`) and a deliberately
-    muted brown (rectal, from `#A2845E`) only three degrees of hue apart. Letting
+    include both a vivid orange (inhalation, C 0.175 at h 62.6) and a deliberately
+    muted brown (rectal, C 0.064 at h 72.8) only ten degrees of hue apart. Letting
     both run to the gamut edge collapses them from Oklab dE 0.069 to 0.026,
     indistinguishable on a small pill. Capping each token at its own source
     chroma keeps a muted step muted.
@@ -243,7 +243,7 @@ def max_chroma(hue: float, gate, background, ceiling: float = 1.0) -> tuple[floa
             candidate = quantize(oklch_to_rgb(lch, SPACE))  # quantize, then test
             if gate(candidate):
                 return (chroma, lightness, candidate)
-    raise ValueError(f"no colour at hue {hue} satisfies the gate on {background}")
+    raise ValueError(f"no color at hue {hue} satisfies the gate on {background}")
 
 
 # Below this chroma a color is a neutral and its hue is noise: a near-gray

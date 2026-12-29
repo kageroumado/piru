@@ -72,7 +72,7 @@ SKINS = {
         "shadow": (
             (0.68644, 0.10875, 295.80494),
             (0.61034, 0.11512, 298.04336),
-        ),  # the glow colour for a soft skin
+        ),  # the glow color for a soft skin
         "eyebrow": ((0.50240, 0.12630, 295.73898), (0.75085, 0.08808, 296.21901)),
         "text/secondary": ((0.52367, 0.05077, 297.47030), (0.71744, 0.04966, 295.84858)),
         "accent/text": ((0.46637, 0.14010, 292.39506), (0.75085, 0.08808, 296.21901)),
@@ -590,7 +590,7 @@ SKINS = {
     # Astrelia's periwinkle, so the two skins stay distinct.
     #
     # Semantics come from its four elements, with one substitution: air
-    # (#F2D980) sits 0.062 from the gold accent, so caution takes fire and
+    # (oklch 0.887 0.113 94.2) sits 0.062 from the gold accent, so caution takes fire and
     # danger takes the chart's hard-aspect red. Tightest pair 0.126.
     "selenia": {
         "surface/background": (
@@ -602,7 +602,7 @@ SKINS = {
         "stroke": (
             (0.78908, 0.04510, 81.83248),
             (0.56931, 0.06689, 83.85855),
-        ),  # a gold rule, not a grey hairline
+        ),  # a gold rule, not a gray hairline
         "shadow": (
             (0.74342, 0.11530, 89.19557),
             (0.82910, 0.09674, 86.10280),
@@ -613,14 +613,14 @@ SKINS = {
         "accent/mark": (
             (0.62751, 0.11231, 84.36919),
             (0.82910, 0.09674, 86.10280),
-        ),  # the icon's engraved gold #E3C37C
+        ),  # the icon's engraved gold
         "accent/on": ((0.98870, 0.01248, 86.90241), (0.20633, 0.06134, 294.85489)),
         "semantic/success/text": (
             (0.51838, 0.11078, 150.99834),
             (0.80995, 0.13783, 147.34125),
         ),  # earth 0.5/0.85/0.55
         "semantic/success/accent": ((0.59802, 0.12429, 150.52371), (0.80995, 0.13783, 147.34125)),
-        # Light gates the gold accent to a brown (#856618); fire has to run
+        # Light gates the gold accent to a brown (oklch 0.528 0.099 85.3); fire has to run
         # redder than the app's own orange to clear it (0.073 -> 0.132).
         "semantic/caution/text": (
             (0.54704, 0.16991, 35.03904),

@@ -59,7 +59,7 @@ CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
         # What iOS ships: systemGray at 60% over the card (9.97:1).
         "dark": (0.79764, 0.01126, 285.9),
         # Increase Contrast: >= 7:1 on every light surface (7.26 on the grouped
-        # gray) and on every dark one (11.45 on the #1C1C1E sheet). Placeholder
+        # gray) and on every dark one (11.45 on the dark sheet, L 0.227). Placeholder
         # and tertiary text swap to this token under the setting too, so it is
         # also what they read at.
         "light_hc": (0.43, 0.008, 285.9),
