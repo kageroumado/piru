@@ -346,9 +346,6 @@ nonisolated enum WatchMedChange {
 
 /// Persistent deletion boundary shared by the phone and Watch wire format.
 nonisolated enum JournalResetGeneration {
-    static let key = "journalResetGeneration"
-    static let dateKey = "journalResetDate"
-
     static func current(in defaults: UserDefaults = .standard) -> Int {
         defaults[.journalResetGeneration]
     }

@@ -66,7 +66,7 @@
             #expect(WatchJournalBinding.journal(ofGeneration: before, defaults: defaults) == real)
             #expect(WatchJournalBinding.journal(ofGeneration: during, defaults: defaults) == decoy)
             // Nothing was deleted: recovery's reset date is untouched.
-            #expect(defaults.object(forKey: JournalResetGeneration.dateKey) == nil)
+            #expect(!defaults.contains(.journalResetDate))
 
             // And gives it back.
             #expect(WatchJournalBinding.note(real, defaults: defaults))

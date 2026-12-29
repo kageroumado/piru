@@ -138,8 +138,8 @@ struct DecoyDeviceBackupTests {
             }
             return (
                 binding,
-                UserDefaults.standard.object(forKey: JournalResetGeneration.key),
-                UserDefaults.standard.object(forKey: JournalResetGeneration.dateKey),
+                UserDefaults.standard.object(forKey: DefaultsKey<Int>.journalResetGeneration.name),
+                UserDefaults.standard.object(forKey: DefaultsKey<Date?>.journalResetDate.name),
             )
         }
 
@@ -151,8 +151,8 @@ struct DecoyDeviceBackupTests {
                     DeviceOnlyDefaults.shared.removeObject(forKey: key)
                 }
             }
-            UserDefaults.standard.set(saved.generation, forKey: JournalResetGeneration.key)
-            UserDefaults.standard.set(saved.resetDate, forKey: JournalResetGeneration.dateKey)
+            UserDefaults.standard.set(saved.generation, forKey: DefaultsKey<Int>.journalResetGeneration.name)
+            UserDefaults.standard.set(saved.resetDate, forKey: DefaultsKey<Date?>.journalResetDate.name)
         }
     #endif
 
@@ -167,8 +167,7 @@ struct DecoyDeviceBackupTests {
             defaults.set(decoy.uuidString, forKey: "watchSync.boundJournal")
             defaults.set(["3": real.uuidString, "4": decoy.uuidString], forKey: "watchSync.generationOwners")
             defaults.set(["4": decoy.uuidString], forKey: "watchSync.resetGenerations")
-            defaults.set(4, forKey: JournalResetGeneration.key)
-
+            defaults[.journalResetGeneration] = 4
             DeviceOnlyDefaults.pair(defaults, in: folder)
             #expect(WatchJournalBinding.journal(ofGeneration: 3, defaults: defaults) == real)
             #expect(WatchJournalBinding.journal(ofGeneration: 4, defaults: defaults) == decoy)
