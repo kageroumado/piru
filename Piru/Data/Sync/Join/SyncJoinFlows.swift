@@ -600,7 +600,11 @@ final class SyncAddDeviceModel {
                     // The new device never got its welcome, so the record goes back to before its
                     // admission, unless a pass merged another device's statements into it meanwhile.
                     if (try? context.members.record(for: context.journal)) == record {
-                        try? context.members.save(held)
+                        do {
+                            try context.members.save(held)
+                        } catch let restore {
+                            log.error("Admission not taken back: \(String(describing: restore), privacy: .public)")
+                        }
                     }
                     throw error
                 }

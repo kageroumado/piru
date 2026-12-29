@@ -471,7 +471,12 @@ final class SyncCoordinator {
             try fm.moveItem(at: staged, to: stateDirectory)
         } catch {
             if hadExisting {
-                try? fm.moveItem(at: backup, to: stateDirectory)
+                do {
+                    try fm.moveItem(at: backup, to: stateDirectory)
+                } catch let restore {
+                    Logger(subsystem: "glass.kagerou.piru", category: "sync")
+                        .error("Sync state not put back after a failed reset: \(String(describing: restore), privacy: .public)")
+                }
             }
             throw error
         }
