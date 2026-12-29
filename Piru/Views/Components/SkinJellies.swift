@@ -242,12 +242,12 @@ nonisolated enum BroodPalette {
 
 private nonisolated enum Remi {
     nonisolated enum P {
-        static let bellTop = Color(jelly: 0xEDEFFF)
-        static let bellMid = Color(jelly: 0x8B88FF)
-        static let bellRim = Color(jelly: 0x58E0F5)
-        static let pink = Color(jelly: 0xFF9BDD)
-        static let eye = Color(jelly: 0x262664)
-        static let glow = Color(jelly: 0x789BFF)
+        static let bellTop = Oklch(l: 0.9553, c: 0.0215, h: 280.29).displayP3.color
+        static let bellMid = Oklch(l: 0.6839, c: 0.1714, h: 282.01).displayP3.color
+        static let bellRim = Oklch(l: 0.8408, c: 0.1197, h: 209.39).displayP3.color
+        static let pink = Oklch(l: 0.8116, c: 0.1431, h: 340.88).displayP3.color
+        static let eye = Oklch(l: 0.3090, c: 0.1066, h: 278.15).displayP3.color
+        static let glow = Oklch(l: 0.7078, c: 0.1516, h: 267.86).displayP3.color
     }
 
     struct Tentacle {
@@ -503,11 +503,11 @@ private nonisolated enum Bitjelly {
 
 private nonisolated enum Koko {
     nonisolated enum P {
-        static let veil = Color(jelly: 0xF1EDFF)
-        static let core = Color(jelly: 0xFFFFFF)
-        static let deep = Color(jelly: 0xA9A2DC)
-        static let eye = Color(jelly: 0x2B2450)
-        static let blush = Color(jelly: 0xFF96BE, opacity: 0.36)
+        static let veil = Oklch(l: 0.9545, c: 0.0243, h: 296.12).displayP3.color
+        static let core = Oklch(l: 1.0000, c: 0.0000, h: 89.88).displayP3.color
+        static let deep = Oklch(l: 0.7390, c: 0.0832, h: 289.73).displayP3.color
+        static let eye = Oklch(l: 0.2931, c: 0.0776, h: 287.94).displayP3.color
+        static let blush = Oklch(l: 0.7936, c: 0.1334, h: 356.26).displayP3.color.opacity(0.36)
     }
 
     static func draw(in context: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool, showFace: Bool) {
@@ -588,15 +588,15 @@ private nonisolated enum Koko {
 
 private nonisolated enum Aurora {
     nonisolated enum P {
-        static let glass = Color(jelly: 0x7FCDE8)
-        static let rim = Color(jelly: 0xEAFBFF)
-        static let fringe = Color(jelly: 0xFF3DC4)
-        static let green = Color(jelly: 0x22FF9B)
-        static let teal = Color(jelly: 0x2FE3FF)
-        static let crown = Color(jelly: 0xB44BFF)
-        static let tent = Color(jelly: 0xCFF3FF)
-        static let ink = Color(jelly: 0x0E2430)
-        static let blush = Color(jelly: 0x5ADCBE, opacity: 0.30)
+        static let glass = Oklch(l: 0.8075, c: 0.0857, h: 222.14).displayP3.color
+        static let rim = Oklch(l: 0.9767, c: 0.0187, h: 213.41).displayP3.color
+        static let fringe = Oklch(l: 0.6930, c: 0.2578, h: 343.43).displayP3.color
+        static let green = Oklch(l: 0.8813, c: 0.2089, h: 155.89).displayP3.color
+        static let teal = Oklch(l: 0.8430, c: 0.1390, h: 211.31).displayP3.color
+        static let crown = Oklch(l: 0.6349, c: 0.2551, h: 307.16).displayP3.color
+        static let tent = Oklch(l: 0.9422, c: 0.0407, h: 219.94).displayP3.color
+        static let ink = Oklch(l: 0.2485, c: 0.0361, h: 234.65).displayP3.color
+        static let blush = Oklch(l: 0.8140, c: 0.1228, h: 175.25).displayP3.color.opacity(0.30)
     }
 
     static func draw(in context: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool, showFace: Bool) {
@@ -668,7 +668,7 @@ private nonisolated enum Aurora {
         JellyKit.bloom(in: &inside, at: CGPoint(x: -w * 0.22, y: -h * 1.00), rx: w * 0.92, ry: w * 0.92, color: P.rim, opacity: 0.32)
         ctx.stroke(bell, with: .color(P.rim.opacity(0.50)), lineWidth: 0.42)
         if showFace {
-            JellyKit.face(in: &ctx, time: time + motion.phase * 3, at: CGPoint(x: 0, y: -h * 0.40), spread: w * 0.28, r: 1.16, ink: P.ink.opacity(0.88), glint: Color(jelly: 0xF0FFFF, opacity: 0.95), blush: P.blush)
+            JellyKit.face(in: &ctx, time: time + motion.phase * 3, at: CGPoint(x: 0, y: -h * 0.40), spread: w * 0.28, r: 1.16, ink: P.ink.opacity(0.88), glint: Oklch(l: 0.9890, c: 0.0157, h: 196.90).displayP3.color.opacity(0.95), blush: P.blush)
         }
     }
 }
@@ -677,14 +677,14 @@ private nonisolated enum Aurora {
 
 private nonisolated enum Sparkler {
     nonisolated enum P {
-        static let hi = Color(jelly: 0xFFE9F4)
-        static let bell = Color(jelly: 0xF79ACB)
-        static let deep = Color(jelly: 0xB8478F)
-        static let tent = Color(jelly: 0xF9C2DF)
-        static let bead = Color(jelly: 0xFFFAFD)
-        static let beadGlow = Color(jelly: 0xFF9FD8)
-        static let ink = Color(jelly: 0x3D0F2C)
-        static let blush = Color(jelly: 0xE2488C, opacity: 0.30)
+        static let hi = Oklch(l: 0.9548, c: 0.0278, h: 345.89).displayP3.color
+        static let bell = Oklch(l: 0.7948, c: 0.1255, h: 347.47).displayP3.color
+        static let deep = Oklch(l: 0.5723, c: 0.1662, h: 344.47).displayP3.color
+        static let tent = Oklch(l: 0.8713, c: 0.0727, h: 345.75).displayP3.color
+        static let bead = Oklch(l: 0.9898, c: 0.0066, h: 340.38).displayP3.color
+        static let beadGlow = Oklch(l: 0.8161, c: 0.1329, h: 343.99).displayP3.color
+        static let ink = Oklch(l: 0.2581, c: 0.0809, h: 345.46).displayP3.color
+        static let blush = Oklch(l: 0.6360, c: 0.1984, h: 357.28).displayP3.color.opacity(0.30)
     }
 
     static func draw(in context: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool, showFace: Bool) {
@@ -756,7 +756,7 @@ private nonisolated enum Sparkler {
         }
         ctx.stroke(bell, with: .color(P.hi.opacity(0.52)), lineWidth: 0.45)
         if showFace {
-            JellyKit.face(in: &ctx, time: time + motion.phase * 3, at: CGPoint(x: 0, y: -h * 0.44), spread: w * 0.30, r: 1.14, ink: P.ink.opacity(0.90), glint: Color(jelly: 0xFFF7FB, opacity: 0.95), blush: P.blush)
+            JellyKit.face(in: &ctx, time: time + motion.phase * 3, at: CGPoint(x: 0, y: -h * 0.44), spread: w * 0.30, r: 1.14, ink: P.ink.opacity(0.90), glint: Oklch(l: 0.9834, c: 0.0100, h: 345.41).displayP3.color.opacity(0.95), blush: P.blush)
         }
     }
 }
@@ -802,7 +802,7 @@ private nonisolated enum PiruJelly {
             )
         }
         // Two frilly oral arms from under the centre.
-        let pink = Color(jelly: 0xFF9BDD)
+        let pink = Oklch(l: 0.8116, c: 0.1431, h: 340.88).displayP3.color
         for k in 0 ..< 2 {
             let hp = hemAt(0.42 + 0.16 * Double(k))
             let root = CGPoint(x: hp.x, y: hp.y - h * 0.04), length = h * 1.7

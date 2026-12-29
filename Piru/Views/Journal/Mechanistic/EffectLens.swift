@@ -19,7 +19,7 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     }
 
     /// Saturated comedown / heavy-sedation red reached progressively at deep negative values.
-    static let crash = Color(hex: "ff453a")
+    static let crash = Oklch(l: 0.6633, c: 0.2236, h: 28.29).displayP3.color
 
     private static let crashRGB = (r: 1.0, g: 69.0 / 255.0, b: 58.0 / 255.0)
 
@@ -52,7 +52,7 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .timeline: Color(hex: "8e8e93")
+        case .timeline: Oklch(l: 0.6483, c: 0.0073, h: 286.19).displayP3.color
         case .mood: Oklch(l: 0.76, c: 0.16, h: 72).displayP3.color
         case .focus: Oklch(l: 0.62, c: 0.16, h: 252).displayP3.color
         case .body: Oklch(l: 0.68, c: 0.17, h: 36).displayP3.color
