@@ -111,6 +111,10 @@ struct TimelineStripBuilder {
     private var pkSubstanceCache: [String: Substance?] = [:]
     /// PK mode: per-entry resolved kinetics (product release, depot, meal, duration), cached across slices.
     private var pkKineticsCache: [PersistentIdentifier: DoseKinetics?] = [:]
+    /// PK mode: per substance, its doses' timestamps in order and the longest
+    /// six-half-life tail among them, so a slice finds the doses that reach it
+    /// by bisection.
+    private var pkReachCache: [String: (timestamps: [Date], longestTailMinutes: Double)] = [:]
 
     var sliceCount: Int {
         slices.count
@@ -1334,13 +1338,17 @@ struct TimelineStripBuilder {
             guard let name = substanceEntries.first?.substance,
                   let pk = cachedPKConstants(key: key, name: name) else { continue }
 
-            let relevant: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
-                guard entry.timestamp <= slice.topTime,
-                      let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
+            // The doses from the oldest the longest tail can carry into the
+            // slice to the last before its top, each then held to its own tail.
+            let reach = pkReach(key: key, entries: substanceEntries, name: name, pk: pk)
+            let first = Self.firstIndex(in: reach.timestamps, notBefore: slice.bottomTime.addingTimeInterval(-reach.longestTailMinutes * 60))
+            let end = Self.firstIndex(in: reach.timestamps, after: slice.topTime)
+            let relevant: [(entry: DoseEntry, kinetics: DoseKinetics)] = first < end ? substanceEntries[first ..< end].compactMap { entry in
+                guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
                 let tailMinutes = kinetics.tailMinutes(halfLives: 6)
                 guard entry.timestamp >= slice.bottomTime.addingTimeInterval(-tailMinutes * 60) else { return nil }
                 return (entry, kinetics)
-            }
+            } : []
             guard !relevant.isEmpty else { continue }
 
             var values: [Double] = []
@@ -1419,29 +1427,89 @@ struct TimelineStripBuilder {
         return resolved
     }
 
+    /// PK mode: the doses of `key` in time order and the longest six-half-life
+    /// tail among them, resolved once per build.
+    private mutating func pkReach(
+        key: String, entries: [DoseEntry], name: String, pk: TimelineActivity.PKConstants,
+    ) -> (timestamps: [Date], longestTailMinutes: Double) {
+        if let cached = pkReachCache[key] { return cached }
+        var longest = 0.0
+        for entry in entries {
+            guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { continue }
+            longest = max(longest, kinetics.tailMinutes(halfLives: 6))
+        }
+        let reach = (entries.map(\.timestamp), longest)
+        pkReachCache[key] = reach
+        return reach
+    }
+
+    /// The first index of the ascending `dates` at or after `date`.
+    private nonisolated static func firstIndex(in dates: [Date], notBefore date: Date) -> Int {
+        var lo = 0, hi = dates.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if dates[mid] < date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// The first index of the ascending `dates` after `date`.
+    private nonisolated static func firstIndex(in dates: [Date], after date: Date) -> Int {
+        var lo = 0, hi = dates.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if dates[mid] <= date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
     /// PK mode: the substance's all-time stacked peak concentration,
     /// evaluated at each dose's own peak moment. Cached — the normalization
     /// scale for every slice.
     private mutating func globalPKPeak(key: String, name: String, pk: TimelineActivity.PKConstants) -> Double {
         if let cached = peakCache["pk|\(key)"] { return cached }
         let substanceEntries = entriesBySubstance[key] ?? []
-        let modeled: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
+        let modeled: [PKDose] = substanceEntries.compactMap { entry in
             guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
-            return (entry, kinetics)
+            return PKDose(timestamp: entry.timestamp, weight: doseWeight(entry), kinetics: kinetics)
         }
+        let peak = Self.stackedPeak(of: modeled)
+        peakCache["pk|\(key)"] = peak
+        return peak
+    }
+
+    /// One dose as body-load mode stacks it.
+    nonisolated struct PKDose {
+        let timestamp: Date
+        let weight: Double
+        let kinetics: DoseKinetics
+    }
+
+    /// The half-lives past which a dose leaves out of ``stackedPeak(of:)``:
+    /// its central amount is under 0.1% of the dose by then, kt·e^(−kt) = 0.06%
+    /// when absorption and elimination run at one rate.
+    nonisolated static let stackedPeakTailHalfLives = 14.0
+
+    /// The highest stacked central amount of `doses`, in time order, read at
+    /// each dose's own peak: the sum there of every dose taken before it whose
+    /// ``stackedPeakTailHalfLives`` tail still reaches it.
+    nonisolated static func stackedPeak(of doses: [PKDose]) -> Double {
+        let tails = doses.map { $0.kinetics.tailMinutes(halfLives: stackedPeakTailHalfLives) }
+        let longest = tails.max() ?? 0
+        let timestamps = doses.map(\.timestamp)
         var peak = 0.0
-        for anchor in modeled {
-            let t = anchor.entry.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
+        for anchor in doses {
+            let t = anchor.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
+            let first = firstIndex(in: timestamps, notBefore: t.addingTimeInterval(-longest * 60))
+            let end = firstIndex(in: timestamps, after: t)
             var conc = 0.0
-            for item in modeled {
-                let elapsed = t.timeIntervalSince(item.entry.timestamp) / 60
-                if elapsed >= 0 {
-                    conc += doseWeight(item.entry) * item.kinetics.concentration(at: elapsed)
-                }
+            for index in first ..< end {
+                let elapsed = t.timeIntervalSince(timestamps[index]) / 60
+                guard elapsed <= tails[index] else { continue }
+                conc += doses[index].weight * doses[index].kinetics.concentration(at: elapsed)
             }
             peak = max(peak, conc)
         }
-        peakCache["pk|\(key)"] = peak
         return peak
     }
 
