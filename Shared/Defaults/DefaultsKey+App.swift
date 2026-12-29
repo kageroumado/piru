@@ -43,7 +43,7 @@ nonisolated extension ChoiceStore {
     /// Setting `nil` on an optional key removes it.
     subscript<Value>(key: ChoiceKey<Value>) -> Value {
         get { Value.read(from: self, name: key.name) ?? key.defaultValue }
-        set { newValue.write(to: self, name: key.name) }
+        nonmutating set { newValue.write(to: self, name: key.name) }
     }
 
     func contains(_ key: ChoiceKey<some ChoiceValue>) -> Bool {

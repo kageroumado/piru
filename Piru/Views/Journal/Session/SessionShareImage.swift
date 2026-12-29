@@ -206,7 +206,9 @@ struct SessionShareCard: View {
 
     @ViewBuilder private var timeline: some View {
         if !states.isEmpty {
-            let laneMode = Defaults[.stackedLanesEnabled] && curveLaneCount >= Defaults[.laneModeThreshold]
+            let laneEnabled = Defaults[.stackedLanesEnabled]
+            let threshold = Defaults[.laneModeThreshold]
+            let laneMode = laneEnabled && curveLaneCount >= threshold
             let height = GraphMetrics.graphHeight(
                 enlarged: laneMode,
                 curveLaneCount: curveLaneCount,
