@@ -1048,7 +1048,7 @@ final class SyncCoordinator {
     }
 
     /// Merges larger than this take the whole-journal passes: one fetch by id is no cheaper.
-    private static let createdFetchLimit = 500
+    private nonisolated static let createdFetchLimit = 500
 
     /// The records of `Model` that `changes` created, or `nil` when there are too many to
     /// fetch by id or the fetch fails.

@@ -292,9 +292,10 @@ extension SubstanceStore {
         // than re-queried per substance: it is a handful of rows and every resolve consults it.
         let representatives = classRepresentativeClasses()
         let generation = memo.sourceRankedGeneration
+        let unseen = names
         let resolved = await offMain {
             Self.resolvePharmacologyParametersBatch(
-                names: names, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
+                names: unseen, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
                 representatives: representatives,
             )
         }
