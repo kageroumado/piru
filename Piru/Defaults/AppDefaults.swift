@@ -191,11 +191,6 @@ nonisolated extension DefaultsKey {
         .init("dockLabels", default: nil, in: .appGroup)
     }
 
-    /// Whether the one-time replacement of the old default dock labels has run.
-    static var dockLabelsMigratedV1: DefaultsKey<Bool> {
-        .init("dockLabelsMigrated_v1", default: false, in: .appGroup)
-    }
-
     /// Whether Piru, dressed in today's outfit, stands in the Journal's bar as the way into
     /// the Diary.
     static var piruInJournal: DefaultsKey<Bool> {
@@ -368,11 +363,6 @@ nonisolated extension DefaultsKey {
         .init("myMedsMissedNoticeDismissedDays", default: [], in: .appGroup)
     }
 
-    /// Whether My Meds routines were folded into their daily items once.
-    static var medsRoutineFoldDone: DefaultsKey<Bool> {
-        .init("medsRoutineFoldDone", default: false)
-    }
-
     /// The sound a My Meds alarm rings with.
     static var medAlarmSound: DefaultsKey<MedAlarmSound> {
         .init("medAlarmSound", default: .system)
@@ -476,16 +466,6 @@ nonisolated extension DefaultsKey {
     /// Mirror of when quiet hours end, in minutes from midnight.
     static var notificationQuietHoursEnd: DefaultsKey<Int> {
         .init("notificationQuietHoursEnd", default: 7 * 60)
-    }
-
-    /// The legacy phase-notifications switch, read once to seed `NotificationPreferences`.
-    static var legacyPhaseNotificationsEnabled: DefaultsKey<Bool?> {
-        .init("phaseNotificationsEnabled", default: nil)
-    }
-
-    /// The legacy wellness-notifications switch, read once to seed `NotificationPreferences`.
-    static var legacyWellnessNotificationsEnabled: DefaultsKey<Bool?> {
-        .init("wellnessNotificationsEnabled", default: nil)
     }
 
     /// Whether every session schedules a check-in.
@@ -951,33 +931,5 @@ nonisolated extension DefaultsKey {
     /// Whether the store was copied aside before the first dose PSID backfill wrote anything.
     static var psidDoseBackfillSnapshotTaken: DefaultsKey<Bool> {
         .init("psid.doseBackfill.v1.snapshotTaken", default: false)
-    }
-
-    /// Whether the 2026-09-12 PSID re-pin migration has run on this install.
-    static var psidRepin20260912DidRun: DefaultsKey<Bool> {
-        .init("psid.repin.20260912.didRun", default: false)
-    }
-
-    /// The pre-SwiftData JSON of custom substances, moved into the store once and then
-    /// removed.
-    static var legacyCustomSubstances: DefaultsKey<Data?> {
-        .init("piru.customSubstances.v1", default: nil, in: .appGroup)
-    }
-
-    /// When this install finished importing the legacy app's data; its presence stops the
-    /// handoff running again.
-    static var legacyHandoffCompletedAt: DefaultsKey<Date?> {
-        .init("legacyHandoff.completedAt", default: nil)
-    }
-
-    /// How many journal entries came over from the legacy app.
-    static var legacyHandoffImportedJournalEntries: DefaultsKey<Int> {
-        .init("legacyHandoff.importedJournalEntries", default: 0)
-    }
-
-    /// When the successor app imported this legacy install, written into the legacy app's
-    /// group so its last build can say the journal moved. Kept in that group's defaults.
-    static var legacyHandoffSuccessorImportedAt: DefaultsKey<Date?> {
-        .init("legacyHandoff.successorImportedAt", default: nil)
     }
 }
