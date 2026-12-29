@@ -98,13 +98,11 @@
 \bGlassEffectContainer\b	AndroidGlassEffectContainer
 \bDateComponentsFormatter\b	AndroidDateComponentsFormatter
 
-# Hierarchical shape styles SkipFuseUI marks unavailable (Android/SwiftUI/SwiftUI+Android.swift).
+# Fill shape styles SkipFuseUI lacks (Android/SwiftUI/SwiftUI+Android.swift).
 \.fill\.tertiary\b	.androidFillTertiary
 \.fill\.secondary\b	.androidFillSecondary
 \.fill\.primary\b	.androidFillPrimary
 \.fill\.quaternary\b	.androidFillQuaternary
-(?<![\w.])\.tertiary\b	.androidTertiary
-(?<![\w.])\.quaternary\b	.androidQuaternary
 
 # SkipFuseUI's Namespace cannot be created (its init is unavailable, its ID has no public
 # init). Matched geometry is a no-op on Android, so any stable ID serves.

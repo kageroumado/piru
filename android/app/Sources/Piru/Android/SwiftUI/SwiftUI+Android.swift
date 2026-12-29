@@ -173,9 +173,7 @@ struct AndroidGlassEffectContainer<Content: View>: View {
 }
 
 extension ShapeStyle where Self == Color {
-    /// The hierarchical levels SkipFuseUI marks unavailable, as the system draws them.
-    static var androidTertiary: Color { Color.secondary.opacity(0.6) }
-    static var androidQuaternary: Color { Color.secondary.opacity(0.35) }
+    /// The fill levels SkipFuseUI lacks, as the system draws them.
     static var androidFillTertiary: Color { Color.platformTertiarySystemFill }
     static var androidFillSecondary: Color { Color.platformSecondarySystemFill }
     static var androidFillPrimary: Color { Color.platformSecondarySystemFill.opacity(1.3) }
