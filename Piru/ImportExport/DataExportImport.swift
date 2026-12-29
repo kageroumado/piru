@@ -183,31 +183,36 @@ enum DataExportImport {
         }
     }
 
-    /// Gather on the main actor, then encode off it. Lets the caller show a
-    /// spinner that actually animates while the heavy `JSONEncoder` work runs on
-    /// a background task.
+    /// Gathers on the main actor, or every journal on ``DatabaseActor`` from
+    /// what is saved, then encodes off it. Lets the caller show a spinner that
+    /// actually animates while the heavy `JSONEncoder` work runs.
     @MainActor
     static func exportJSONInBackground(
         format: ExportFormat,
         context: ModelContext,
         customStore: CustomSubstanceStore = .shared,
     ) async throws -> Data {
+        let file: any Encodable & Sendable
         switch format {
         case .piru:
-            let file = try makePiruFile(context: context, customStore: customStore, settings: .live)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePiruFile(context: context, customStore: customStore, settings: .live)
         case .piruEveryone:
-            let file = try makeBackupFile(context: context)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            context.saveOrLog("export every journal")
+            file = try await captureBackupFile(context: context)
         case .psyLog:
-            let file = try makePsyLogFile(context: context, customStore: customStore)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePsyLogFile(context: context, customStore: customStore)
         case .psyLogEveryone:
-            let file = try makePsyLogFile(people: everyone(activeContext: context, customStore: customStore))
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePsyLogFile(people: everyone(activeContext: context, customStore: customStore))
         case .spreadsheet:
             return try spreadsheetCSV(context: context)
         }
+        return try await encodeJSONOffMain(file)
+    }
+
+    /// ``encodeJSON(_:)`` off the caller's actor.
+    @concurrent
+    nonisolated static func encodeJSONOffMain(_ value: any Encodable & Sendable) async throws -> Data {
+        try encodeJSON(value)
     }
 
     nonisolated static func encodeJSON(_ value: some Encodable & Sendable) throws -> Data {

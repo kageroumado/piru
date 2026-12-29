@@ -33,36 +33,86 @@ extension DataExportImport {
         try encodeJSON(makeBackupFile(context: context, directory: directory))
     }
 
-    /// The file ``exportBackupJSON(context:directory:)`` encodes, gathered on
-    /// the main actor so the encode can run off it.
+    /// The file ``exportBackupJSON(context:directory:)`` encodes, read on the
+    /// main actor.
     @MainActor
     static func makeBackupFile(context: ModelContext, directory: ProfileDirectory = .shared) throws -> PiruFile {
-        guard directory.hasMultipleProfiles || directory.owner.avatar.photo != nil else {
-            return try makePiruFile(context: context, customStore: .shared, settings: .live)
+        let sources = try backupSources(context: context, directory: directory)
+        return try backupFile(from: sources) { journal in
+            journal.profileID == directory.activeProfileID ? context : journal.container.mainContext
         }
-        var file = try journalFile(for: directory.owner, context: context, directory: directory)
-        var journals: [PiruProfileJournal] = []
-        for profile in directory.profiles where !profile.isOwner {
-            var journal = try journalFile(for: profile, context: context, directory: directory)
-            // App preferences travel once, with the top level.
-            journal.settings = nil
-            journals.append(PiruProfileJournal(profileID: profile.id, file: journal))
+    }
+
+    /// The file ``makeBackupFile(context:directory:)`` builds, read on
+    /// ``DatabaseActor`` through fresh contexts. Those read what is saved, so
+    /// the caller saves `context` first.
+    @MainActor
+    static func captureBackupFile(context: ModelContext, directory: ProfileDirectory = .shared) async throws -> PiruFile {
+        try await gatherBackupFile(backupSources(context: context, directory: directory))
+    }
+
+    /// ``captureBackupFile(context:directory:)`` with its revision, which is
+    /// hashed off the main actor too.
+    @MainActor
+    static func captureBackupSnapshot(context: ModelContext, directory: ProfileDirectory = .shared) async throws -> BackupSnapshot {
+        let file = try await captureBackupFile(context: context, directory: directory)
+        return try await offMain { try BackupSnapshot(file: file) }
+    }
+
+    /// The journals a backup reads and what goes with them, gathered where
+    /// the profile directory and the custom-substance stores live.
+    @MainActor
+    private static func backupSources(context: ModelContext, directory: ProfileDirectory) throws -> BackupSources {
+        func journal(_ profileID: UUID) throws -> BackupSources.Journal {
+            if profileID == directory.activeProfileID {
+                return BackupSources.Journal(
+                    profileID: profileID, container: context.container,
+                    stores: ExportStoresSnapshot(customStore: .shared, settings: .live),
+                )
+            }
+            guard let container = directory.container(for: profileID, writable: false) else {
+                throw ProfileDirectory.DirectoryError.unknownProfile
+            }
+            return BackupSources.Journal(
+                profileID: profileID, container: container,
+                stores: ExportStoresSnapshot(customStore: .inactiveProfile(container: container), settings: .live),
+            )
+        }
+        guard directory.hasMultipleProfiles || directory.owner.avatar.photo != nil else {
+            return try BackupSources(owner: journal(directory.activeProfileID), others: [], profiles: nil)
         }
         let photos = directory.profiles.compactMap(\.avatar.photo).reduce(into: [String: Data]()) { photos, name in
             photos[name] = ProfilePhotoStore.data(named: name, in: directory.containerURL)
         }
-        file.profiles = PiruProfilesSection(
-            registry: directory.profiles, journals: journals, photos: photos.isEmpty ? nil : photos,
+        return try BackupSources(
+            owner: journal(directory.owner.id),
+            others: directory.profiles.filter { !$0.isOwner }.map { try journal($0.id) },
+            profiles: BackupSources.Profiles(registry: directory.profiles, photos: photos),
         )
-        return file
     }
 
-    @MainActor
-    private static func journalFile(
-        for profile: PiruProfile, context: ModelContext, directory: ProfileDirectory,
+    @DatabaseActor
+    private static func gatherBackupFile(_ sources: BackupSources) throws -> PiruFile {
+        try backupFile(from: sources) { ModelContext($0.container) }
+    }
+
+    /// The backup's file from `sources`, each journal read through the
+    /// context `context` gives for it.
+    private nonisolated static func backupFile(
+        from sources: BackupSources, context: (BackupSources.Journal) -> ModelContext,
     ) throws -> PiruFile {
-        let (journalContext, customStore) = try store(for: profile, openContext: context, directory: directory, writable: false)
-        return try makePiruFile(context: journalContext, customStore: customStore, settings: .live)
+        var file = try makePiruFile(context: context(sources.owner), stores: sources.owner.stores)
+        guard let profiles = sources.profiles else { return file }
+        let journals = try sources.others.map { journal in
+            var other = try makePiruFile(context: context(journal), stores: journal.stores)
+            // App preferences travel once, with the top level.
+            other.settings = nil
+            return PiruProfileJournal(profileID: journal.profileID, file: other)
+        }
+        file.profiles = PiruProfilesSection(
+            registry: profiles.registry, journals: journals, photos: profiles.photos.isEmpty ? nil : profiles.photos,
+        )
+        return file
     }
 
     /// The profiles section of a Piru file, or `nil` for any other file and for
@@ -162,6 +212,30 @@ extension BackupManager {
         Logger.backupManager.notice("Restored \(journals.count, privacy: .public) profiles' journals.")
         return combined
     }
+}
+
+/// What a backup reads: each journal's store and the values kept outside
+/// it, and with more than one profile, who they are.
+private nonisolated struct BackupSources: Sendable {
+    struct Journal: Sendable {
+        let profileID: UUID
+        let container: ModelContainer
+        let stores: ExportStoresSnapshot
+    }
+
+    struct Profiles: Sendable {
+        /// Every profile, the owner first.
+        let registry: [PiruProfile]
+        /// Each profile photo by its file name in ``ProfilePhotoStore``.
+        let photos: [String: Data]
+    }
+
+    /// The top level: the owner's journal, or the open one in a backup made
+    /// with one profile.
+    let owner: Journal
+    let others: [Journal]
+    /// `nil` for a backup made with one profile.
+    let profiles: Profiles?
 }
 
 nonisolated extension PiruFile {
