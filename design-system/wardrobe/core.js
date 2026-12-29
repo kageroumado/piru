@@ -28,8 +28,6 @@ const node = (parent, pos, rot) => { const g=new T.Group(); if(pos) g.position.s
 
 /* ---------- shared state ---------- */
 const SLOTS = ["head","face","neck","back","tail","extra"];
-const SLOT_NAMES = {head:"Head", face:"Face", neck:"Neck", back:"Back", tail:"Tail", extra:"Floating"};
-const S = {mood:"auto", time:"day", backdrop:"mauve", skin:"classic", paused:false, worn:[], opt:{}};
 /* a skin recolors the capsule only; accessories keep their own colors, except the few whose first color is "Match Piru" */
 const SKINS = {
   classic:  {top:ok(0.7666, 0.1542, 357.26), bot:ok(0.9788, 0.0118, 51.32), seam:ok(0.6822, 0.1828, 359.65), heart:ok(1, 0, 0), outline:ok(0.7843, 0.0834, 351.27), line:ok(0.2881, 0.043, 344.24)},
@@ -143,7 +141,7 @@ function halfLathe(top){
     pts.push(new T.Vector2(R, -HALF)); pts.push(new T.Vector2(R, SEAM)); }
   return new T.LatheGeometry(pts, 64);
 }
-/* heart outline, centred, about 0.32 wide at scale 1 */
+/* heart outline, centered, about 0.32 wide at scale 1 */
 function heartPath(sc){ const s=new T.Shape(); const X=x=>x*sc, Y=y=>(y-0.015)*sc;
   s.moveTo(X(0),Y(-0.12)); s.bezierCurveTo(X(-0.03),Y(-0.09),X(-0.16),Y(-0.02),X(-0.16),Y(0.05));
   s.bezierCurveTo(X(-0.16),Y(0.12),X(-0.1),Y(0.15),X(-0.06),Y(0.15)); s.bezierCurveTo(X(-0.02),Y(0.15),X(0),Y(0.12),X(0),Y(0.09));
@@ -157,15 +155,12 @@ function dome(g, tiltZ, tiltX){ return node(g,[0,HALF,0],[tiltX||0,0,tiltZ||0]);
 const dR = yd => Math.sqrt(Math.max(0,R*R-yd*yd));
 
 /* ---------- the pill ---------- */
-function buildPill(K, backdrop){
+function buildPill(K){
   const root = new T.Group(); const body = new T.Group(); root.add(body);
   const top = new T.Mesh(halfLathe(true), mat(K.top,{roughness:0.32}));
   const bot = new T.Mesh(halfLathe(false), mat(K.bot,{roughness:0.36}));
   const seam = new T.Mesh(new T.TorusGeometry(R+0.0005,0.0045,6,96), mat(K.seam,{roughness:0.5})); seam.rotation.x=PI/2; seam.position.y=SEAM;
   body.add(top,bot,seam);
-  if (backdrop==="white"){ // sticker outline for a white app background (inverted hull)
-    const om = basic(K.outline,{side:T.BackSide});
-    [top,bot].forEach(h=>{ const o=new T.Mesh(h.geometry, om); o.scale.setScalar(1.035); o.userData.hull=true; body.add(o); }); }
   const face = {open:[],happy:[],sleepy:[],mouth:null}; const holder = new T.Group(); root.add(holder);
   const arcEye = up => { const m=new T.Mesh(new T.TorusGeometry(0.055,0.017,8,24,PI), mat(K.line,{roughness:0.3})); if(!up) m.rotation.z=PI; return m; };
   const dotEye = () => { const m=new T.Mesh(new T.SphereGeometry(0.066,24,16), mat(K.line,{roughness:0.2})); m.scale.set(1,1.22,0.45);

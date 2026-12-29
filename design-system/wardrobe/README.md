@@ -8,7 +8,7 @@ together. The rules a piece keeps are in the root `AGENTS.md` under "Piru's ward
 | `geom.mjs` | The geometry underneath: vectors and matrices, nodes, curves, and the mesh builders (sphere, torus, lathe, extrude, tube…) |
 | `core.js` | The toolkit: shapes (`sweepGeo`, `sheetGeo`, `turned`), bending (`rig`, `flex`), motion (`move`, `WAVES`, `REACTS`), and the pill |
 | `pieces.js` | Every piece, one `def(…)` each |
-| `view.js` | Seats, looks, dressing the pill, the outline |
+| `view.js` | Seats, looks, dressing the pill, and the Zzz, tea and desk props |
 | `fit.js` | Which pairs cross, tested triangle by triangle in six moments of the animation |
 | `export.mjs` | Writes `Piru/Resources/Wardrobe/wardrobe.json` and `wardrobe.bin` |
 

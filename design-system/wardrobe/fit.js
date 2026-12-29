@@ -6,7 +6,7 @@ const Fit = (()=>{
   const built={}; const memo=new Map();
   const POSES=[[0.6,{calm:1},99],[1.25,{glad:1},0.45],[2.4,{calm:1},99],[4.1,{sleepy:1},99],[3.3,{resting:1},99],[5.2,{glad:1},0.2]];
   /* a piece with styles is tested in every style: it fits only if all of them do */
-  function get(id){ if(built[id]) return built[id]; const ds=P[id].styles.map(s=>dress([id],{skin:"classic",backdrop:"mauve",opt:{[id]:{s:s[0]}}})); const ms=[]; ds.forEach(d=>{ d.pill.updateMatrixWorld(true); d.parts[id].traverse(o=>{ if(o.isMesh && o.visible && !o.userData.confetti){ o.material.side=T.DoubleSide; ms.push(o); } }); });
+  function get(id){ if(built[id]) return built[id]; const ds=P[id].styles.map(s=>dress([id],{skin:"classic",opt:{[id]:{s:s[0]}}})); const ms=[]; ds.forEach(d=>{ d.pill.updateMatrixWorld(true); d.parts[id].traverse(o=>{ if(o.isMesh && o.visible && !o.userData.confetti){ o.material.side=T.DoubleSide; ms.push(o); } }); });
     const it=built[id]={def:P[id], ds, ms, n:ds.length, box:new T.Box3(), at:-1}; pose(it,0); return it; }
   /* one moment of one piece: its triangles in the pill's space, filed in a grid so neighbours are quick to find */
   const CELL=0.08, cellOf=(x,y,z)=>(Math.floor(x/CELL)+64)*16384+(Math.floor(y/CELL)+64)*128+(Math.floor(z/CELL)+64);
@@ -42,7 +42,7 @@ const Fit = (()=>{
    motion adds: parts that meet somewhere else, a part folding through itself, or a part that sinks into the pill. */
 function reviewMotion(only){ const out=[]; const E=new T.Vector3(), JOIN=0.08;
   const times=[]; for(const m of MOODS) for(let i=0;i<6;i++) times.push([m+" "+(0.37+i*0.83).toFixed(1)+"s",0.37+i*0.83,{[m]:1},99]); for(let i=0;i<12;i++) times.push(["reacting +"+(0.05+i*0.1).toFixed(2)+"s",1.1+i*0.1,{glad:1},0.05+i*0.1]);
-  for(const id of only||Object.keys(P)) for(const st of P[id].styles){ const d=dress([id],{skin:"classic",backdrop:"mauve",opt:{[id]:{s:st[0]}}}); const ms=[]; d.parts[id].traverse(o=>{ if(o.isMesh&&o.visible&&!o.userData.confetti) ms.push(o); });
+  for(const id of only||Object.keys(P)) for(const st of P[id].styles){ const d=dress([id],{skin:"classic",opt:{[id]:{s:st[0]}}}); const ms=[]; d.parts[id].traverse(o=>{ if(o.isMesh&&o.visible&&!o.userData.confetti) ms.push(o); });
     /* what carries each part: two parts carried by the same node never move against each other */
     const movers=new Set(d.motion.map(l=>l.n)); const carrier=ms.map(m=>{ if(m.userData.flex) return m; let o=m; while(o&&!movers.has(o)) o=o.parent; return o||null; }); const moving=(a,b)=>a===b?!!ms[a].userData.flex:carrier[a]!==carrier[b];
     const shot=()=>{ d.pill.updateMatrixWorld(true); return ms.map(m=>{ const pos=m.geometry.attributes.position, idx=m.geometry.index, n=idx?idx.count:pos.count; const P3=[]; for(let i=0;i<pos.count;i++){ E.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld); P3.push(E.x,E.y,E.z); } const tri=new Float32Array(n*3); const box=new T.Box3(); for(let k=0;k<n;k++){ const i=idx?idx.getX(k):k; for(let a=0;a<3;a++) tri[k*3+a]=P3[i*3+a]; E.set(P3[i*3],P3[i*3+1],P3[i*3+2]); box.expandByPoint(E); } return {P3,snap:{tri,box,grid:null},toLocal:m.matrixWorld.clone().invert(),size:Math.cbrt(Math.abs(m.matrixWorld.determinant()))}; }); };

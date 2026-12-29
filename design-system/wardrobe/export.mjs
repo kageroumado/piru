@@ -75,7 +75,7 @@ function collect() {
   function describe(root, roles) {
     const nodes = []; const id = new Map(); const materials = []; const materialID = new Map(); const draws = [];
     const visit = (o, parent) => {
-      if (o.userData.hull || (o.visible === false && !(roles && roles.has(o)))) return; const me = nodes.length; id.set(o, me);
+      if (o.visible === false && !(roles && roles.has(o))) return; const me = nodes.length; id.set(o, me);
       const nd = { parent, at: [o.position.x, o.position.y, o.position.z].map((v) => round(v)), turn: [o.rotation.x, o.rotation.y, o.rotation.z].map((v) => round(v)), scale: [o.scale.x, o.scale.y, o.scale.z].map((v) => round(v)) };
       if (o.rotation.order === 'YXZ') nd.yxz = true; if (roles && roles.has(o)) nd.role = roles.get(o); nodes.push(nd); o.children.forEach((k) => visit(k, me));
     };
@@ -105,7 +105,7 @@ function collect() {
     id: d.id, slot: d.slot, name: d.name, pages: d.at, club: !FREE.includes(d.id), hides: d.hides || [], colors: d.colors.map((c) => ({ name: c[0], swatch: swatch(c[1]) })),
     styles: d.styles.map(([sid, name]) => {
       const base = describe(built(d.id, d.colors[0][1], sid)); const paints = d.colors.map((c) => { const other = describe(built(d.id, c[1], sid)); if (other.materials.length !== base.materials.length) throw new Error(d.id + ' changes its parts with its color'); return paint(other.materials); });
-      const box = boxIn(dress([d.id], { skin: 'classic', backdrop: 'mauve', opt: { [d.id]: { s: sid } } }).parts[d.id]); const b = P[d.id] && dress([d.id], { skin: 'classic' }).parts[d.id].userData.bounds;
+      const box = boxIn(dress([d.id], { skin: 'classic', opt: { [d.id]: { s: sid } } }).parts[d.id]); const b = P[d.id] && dress([d.id], { skin: 'classic' }).parts[d.id].userData.bounds;
       const lo = [box.min.x, box.min.y], hi = [box.max.x, box.max.y]; if (b) { lo[0] = Math.min(lo[0], b[0]); lo[1] = Math.min(lo[1], b[1]); hi[0] = Math.max(hi[0], b[2]); hi[1] = Math.max(hi[1], b[3]); }
       return { id: sid || 'standard', name, nodes: base.nodes, draws: base.draws, motion: base.motion, paints, bounds: [...lo, ...hi].map((v) => round(v, 3)) };
     }),
