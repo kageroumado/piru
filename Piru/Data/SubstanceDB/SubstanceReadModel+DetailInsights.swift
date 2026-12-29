@@ -862,6 +862,9 @@ extension SubstanceReadModel {
             )) ?? []
 
             var usedPerMechanism: Set<String> = []
+            // Partner trait and grade → the partners the query below ranks. Several rules can name one
+            // partner trait, and each query aggregates the whole country-rank table.
+            var rankedPartners: [String: [String]] = [:]
             for row in pdRules {
                 let partnerTrait: String = row["partner_trait"]
                 let minGrade: Int = row["partner_min_grade"]
@@ -875,7 +878,8 @@ extension SubstanceReadModel {
                 }
                 if title == "MAOIs", seenKey.contains(where: { $0.contains("maoi") }) { continue }
 
-                var partnerDrugs = (try? String.fetchAll(
+                let partnerKey = "\(partnerTrait)|\(minGrade)"
+                var partnerDrugs = rankedPartners[partnerKey] ?? (try? String.fetchAll(
                     db,
                     sql: """
                     WITH country_rank AS (
@@ -896,6 +900,7 @@ extension SubstanceReadModel {
                     """,
                     arguments: [partnerTrait, minGrade, substanceID],
                 )) ?? []
+                rankedPartners[partnerKey] = partnerDrugs
 
                 if partnerTrait == "serotonergic_sri" || partnerTrait == "ssri_snri_bleed" {
                     partnerDrugs.removeAll { $0.caseInsensitiveCompare("Amitriptyline") == .orderedSame }
