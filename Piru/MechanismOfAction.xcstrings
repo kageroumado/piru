@@ -56,28 +56,6 @@
         }
       }
     },
-    "24-aa mitochondrial-derived peptide encoded in the 16S rRNA region. Binds Bax and IGFBP3 to inhibit apoptosis; exerts neuroprotective and metabolic effects. The [Gly14] analog (HNG) is markedly more potent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "16S rRNA領域にコードされる、24アミノ酸のミトコンドリア由来ペプチドです。BaxとIGFBP3に結合してアポトーシスを抑制し、神経保護作用と代謝作用を示します。[Gly14]類似体（HNG）は、効力が著しく高くなっています。"
-          }
-        }
-      }
-    },
-    "28-residue neuropeptide of the secretin/glucagon family. Agonism of the VPAC1 and VPAC2 G-protein-coupled receptors produces vasodilation, bronchodilation, immune modulation and neuroprotection." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セクレチン／グルカゴンファミリーに属する、28残基の神経ペプチドです。Gタンパク質共役受容体であるVPAC1とVPAC2を活性化し、血管拡張、気管支拡張、免疫調節、神経保護をもたらします。"
-          }
-        }
-      }
-    },
     "3-Me-PCP acts as an NMDA receptor antagonist. NMDA (N-methyl-D-aspartate) receptors are a specific subtype of glutamate receptor that regulate the transmission of electrical signals between neurons in the brain and spinal cord; signals can only pass through when the receptor is in an open state.\n\nDissociatives suppress the normal function of NMDA receptors by binding to and blocking them. This disruption of neural network activity leads to a loss of normal cognitive and emotional processing, psychomotor dysfunction, anesthesia, and ultimately a state analogous to a \"K-hole.\"\n\nThe closely related compound 3-Me-PCPy is known to be a triple reuptake inhibitor, and 3-Me-PCP may share this pharmacological property." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -85,17 +63,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3-メチル-PCPは、NMDA受容体拮抗薬として作用します。NMDA（N-メチル-D-アスパラギン酸）受容体はグルタミン酸受容体の特定のサブタイプで、脳と脊髄のニューロン間の電気信号の伝達を調節しています。信号は、受容体が開いた状態のときにのみ通過できます。\n\n解離性物質は、NMDA受容体に結合して遮断することで、その正常な機能を抑制します。こうした神経ネットワーク活動の乱れにより、正常な認知・感情処理の喪失、精神運動機能の障害、麻酔状態が生じ、最終的には「Kホール」に似た状態に至ります。\n\n近縁の化合物である3-メチル-PCPyは三重再取り込み阻害薬であることが知られており、3-メチル-PCPもこの薬理学的性質を共有している可能性があります。"
-          }
-        }
-      }
-    },
-    "4'-DMA-7,8-DHF is a synthetic derivative of 7,8-dihydroxyflavone (7,8-DHF), the small-molecule TrkB agonist. A 4'-dimethylamino substituent gives it higher TrkB agonistic activity than the parent and a more robust, longer-lasting TrkB activation in animals, along with greater antiapoptotic activity; chronic oral dosing promotes hippocampal neurogenesis and produces marked antidepressant effects in mice. In the Huntington's-disease mouse model, chronic low-dose 4'-DMA-7,8-DHF improved motor deficits, reduced brain atrophy, preserved striatal DARPP32, and extended survival. All evidence is preclinical (rodent); no human pharmacokinetic, dose, or safety data exist." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4'-DMA-7,8-DHFは、低分子TrkB作動薬である7,8-ジヒドロキシフラボン（7,8-DHF）の合成誘導体です。4'-ジメチルアミノ置換基により、親化合物よりも高いTrkB作動活性を持ち、動物ではTrkBの活性化がより強く長く続き、抗アポトーシス活性も高くなっています。マウスでは、長期の経口投与が海馬の神経新生を促進し、顕著な抗うつ作用をもたらします。ハンチントン病のマウスモデルでは、低用量の4'-DMA-7,8-DHFの長期投与により、運動障害が改善し、脳萎縮が軽減し、線条体のDARPP32が保たれ、生存期間が延長しました。すべての証拠は前臨床（げっ歯類）のもので、ヒトでの薬物動態、用量、安全性のデータは存在しません。"
           }
         }
       }
@@ -118,6 +85,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4-MMC-MeOは、セロトニンの放出薬として、またモノアミン神経伝達物質であるセロトニン、ドパミン、ノルアドレナリンの再取り込み阻害薬として作用します。4-MMCと構造が類似しているにもかかわらず、親化合物が持つドパミンとノルアドレナリンの放出作用はなく、再取り込み阻害作用とセロトニン放出作用は約10〜20分の1です。\n\nこうした神経伝達物質濃度の上昇により、体験報告にみられる認知的な多幸感と中枢神経刺激作用を説明できます。顕著なドパミン作動性やノルアドレナリン作動性の活性を伴わないセロトニン作動性の活性はMDAIに似ており、4-MMC-MeOを刺激的というより鎮静的だとする多くの使用者の報告とも一致します。\n\n4-MMCと比べて効力が大幅に低い（各モノアミントランスポーターで約1/7〜1/20）ため、はっきりした作用を得るには、通常かなり高い用量が必要です。"
+          }
+        }
+      }
+    },
+    "4'-DMA-7,8-DHF is a synthetic derivative of 7,8-dihydroxyflavone (7,8-DHF), the small-molecule TrkB agonist. A 4'-dimethylamino substituent gives it higher TrkB agonistic activity than the parent and a more robust, longer-lasting TrkB activation in animals, along with greater antiapoptotic activity; chronic oral dosing promotes hippocampal neurogenesis and produces marked antidepressant effects in mice. In the Huntington's-disease mouse model, chronic low-dose 4'-DMA-7,8-DHF improved motor deficits, reduced brain atrophy, preserved striatal DARPP32, and extended survival. All evidence is preclinical (rodent); no human pharmacokinetic, dose, or safety data exist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4'-DMA-7,8-DHFは、低分子TrkB作動薬である7,8-ジヒドロキシフラボン（7,8-DHF）の合成誘導体です。4'-ジメチルアミノ置換基により、親化合物よりも高いTrkB作動活性を持ち、動物ではTrkBの活性化がより強く長く続き、抗アポトーシス活性も高くなっています。マウスでは、長期の経口投与が海馬の神経新生を促進し、顕著な抗うつ作用をもたらします。ハンチントン病のマウスモデルでは、低用量の4'-DMA-7,8-DHFの長期投与により、運動障害が改善し、脳萎縮が軽減し、線条体のDARPP32が保たれ、生存期間が延長しました。すべての証拠は前臨床（げっ歯類）のもので、ヒトでの薬物動態、用量、安全性のデータは存在しません。"
           }
         }
       }
@@ -162,6 +140,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5α-DHTのC17-メチルエステル誘導体です。アンドロゲン受容体（AR）の部分作動薬（DHTとは異なり、ARのN末端とC末端の完全な相互作用を誘導しない）であると同時に、フォリスタチン（FST）の発現増加を介した機能的なミオスタチン阻害薬でもあります。特性が調べられたSARMの中で、この二重の機序を持つ唯一のものです。C2C12筋芽細胞でのFST誘導はDHTよりも強力です。CAS番号には不一致があり、1370003-76-1はPubChem CID 119058028で確認されていますが、431579-34-9は未検証の別番号です。"
+          }
+        }
+      }
+    },
+    "24-aa mitochondrial-derived peptide encoded in the 16S rRNA region. Binds Bax and IGFBP3 to inhibit apoptosis; exerts neuroprotective and metabolic effects. The [Gly14] analog (HNG) is markedly more potent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16S rRNA領域にコードされる、24アミノ酸のミトコンドリア由来ペプチドです。BaxとIGFBP3に結合してアポトーシスを抑制し、神経保護作用と代謝作用を示します。[Gly14]類似体（HNG）は、効力が著しく高くなっています。"
+          }
+        }
+      }
+    },
+    "28-residue neuropeptide of the secretin/glucagon family. Agonism of the VPAC1 and VPAC2 G-protein-coupled receptors produces vasodilation, bronchodilation, immune modulation and neuroprotection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セクレチン／グルカゴンファミリーに属する、28残基の神経ペプチドです。Gタンパク質共役受容体であるVPAC1とVPAC2を活性化し、血管拡張、気管支拡張、免疫調節、神経保護をもたらします。"
           }
         }
       }
@@ -6949,6 +6949,45 @@
         }
       }
     },
+    "Prodrug → GHB (GABA-B Agonist)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロドラッグ → GHB（GABA-B受容体作動薬）"
+          }
+        }
+      }
+    },
+    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전구약물 → 모르핀(CYP2D6 의존성 오피오이드)"
+          }
+        }
+      }
+    },
+    "Prodrug → Psilocin (5-HT2A Agonist)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロドラッグ → シロシン（5-HT2A受容体作動薬）"
+          }
+        }
+      }
+    },
     "Prodrug activated by hepatic cytochrome P450 to isophosphoramide mustard, which crosslinks DNA at guanine N-7." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7012,45 +7051,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "デキストロアンフェタミンのプロドラッグ（モノアミン放出薬）"
-          }
-        }
-      }
-    },
-    "Prodrug → GHB (GABA-B Agonist)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロドラッグ → GHB（GABA-B受容体作動薬）"
-          }
-        }
-      }
-    },
-    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전구약물 → 모르핀(CYP2D6 의존성 오피오이드)"
-          }
-        }
-      }
-    },
-    "Prodrug → Psilocin (5-HT2A Agonist)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロドラッグ → シロシン（5-HT2A受容体作動薬）"
           }
         }
       }

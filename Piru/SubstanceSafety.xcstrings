@@ -1,13 +1,13 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "12-week randomized trial" : {
+    "≈ 1 glass / hour" : {
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "12週間のランダム化試験"
+            "value" : "1時間にコップ約1杯"
           }
         }
       }
@@ -52,6 +52,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5-HT3拮抗薬"
+          }
+        }
+      }
+    },
+    "12-week randomized trial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12週間のランダム化試験"
           }
         }
       }
@@ -507,17 +518,6 @@
         }
       }
     },
-    "AUC increased >20×; contraindicated combination" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AUCが20倍超に上昇します。併用は禁忌です。"
-          }
-        }
-      }
-    },
     "AUC ~4×, contraindicated" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -525,6 +525,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AUCが約4倍になります。禁忌です。"
+          }
+        }
+      }
+    },
+    "AUC increased >20×; contraindicated combination" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUCが20倍超に上昇します。併用は禁忌です。"
           }
         }
       }
@@ -826,7 +837,7 @@
         }
       }
     },
-    "Cardiovascular" : {
+    "cardiovascular" : {
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
@@ -837,7 +848,7 @@
         }
       }
     },
-    "cardiovascular" : {
+    "Cardiovascular" : {
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
@@ -1035,6 +1046,17 @@
         }
       }
     },
+    "Contraindicated; 2-5 week washout required." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁忌です。2〜5週間の休薬期間が必要です。"
+          }
+        }
+      }
+    },
     "Contraindicated: risk of hypertensive crisis and opioid potentiation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1053,17 +1075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "禁忌：セロトニン症候群のリスクはMDMAと同じです。"
-          }
-        }
-      }
-    },
-    "Contraindicated; 2-5 week washout required." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "禁忌です。2〜5週間の休薬期間が必要です。"
           }
         }
       }
@@ -1706,28 +1717,6 @@
         }
       }
     },
-    "Hypertensive crisis. 'Cheese reaction': defining safety issue." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高血圧クリーゼ。「チーズ反応」と呼ばれ、安全性における最大の問題です。"
-          }
-        }
-      }
-    },
-    "Hypertensive crisis. A potentially fatal spike in blood pressure." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高血圧クリーゼです。命に関わるおそれのある血圧の急上昇が起こります。"
-          }
-        }
-      }
-    },
     "Hypertensive crisis: classic 'cheese reaction'." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1746,6 +1735,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高血圧クリーゼ：禁忌です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis. 'Cheese reaction': defining safety issue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼ。「チーズ反応」と呼ばれ、安全性における最大の問題です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis. A potentially fatal spike in blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼです。命に関わるおそれのある血圧の急上昇が起こります。"
           }
         }
       }
@@ -2311,6 +2322,17 @@
         }
       }
     },
+    "Ménétrier 2023 · 23 case series, 574 users: tHcy 79.7%, MMA 79.6% abnormal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ménétrier 2023 · 症例集積23件、使用者574人：tHcyは79.7%、MMAは79.6%で異常"
+          }
+        }
+      }
+    },
     "meta-analysis, −1.31 kg" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2461,17 +2483,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ミオパチー"
-          }
-        }
-      }
-    },
-    "Ménétrier 2023 · 23 case series, 574 users: tHcy 79.7%, MMA 79.6% abnormal" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ménétrier 2023 · 症例集積23件、使用者574人：tHcyは79.7%、MMAは79.6%で異常"
           }
         }
       }
@@ -2685,17 +2696,6 @@
         }
       }
     },
-    "Opioids" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オピオイド"
-          }
-        }
-      }
-    },
     "Opioid–MAOI reactions range from serotonin toxicity to unpredictable sedation and blood-pressure swings." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2703,6 +2703,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オピオイドとMAOIの反応は、セロトニン毒性から、予測できない鎮静や血圧の変動まで多岐にわたります。"
+          }
+        }
+      }
+    },
+    "Opioids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オピオイド"
           }
         }
       }
@@ -3466,24 +3477,13 @@
         }
       }
     },
-    "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing." : {
+    "Serotonin syndrome risk; contraindicated." : {
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セロトニン症候群のリスクがあります。セロトニンを増やす薬と精神刺激薬の併用です。アンフェタミンの添付文書には、この組み合わせについての警告があります。"
-          }
-        }
-      }
-    },
-    "Serotonin syndrome risk. These drugs add serotonin on top of an empathogen's surge. Some (tramadol, meperidine) can also trigger seizures." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セロトニン症候群のリスクがあります。これらの薬は、エンパソーゲンによるセロトニンの急増にさらにセロトニンを上乗せします。一部（トラマドール、メペリジン）はけいれんを誘発することもあります。"
+            "value" : "セロトニン症候群のリスクがあります。禁忌です。"
           }
         }
       }
@@ -3510,13 +3510,24 @@
         }
       }
     },
-    "Serotonin syndrome risk; contraindicated." : {
+    "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing." : {
       "extractionState" : "manual",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セロトニン症候群のリスクがあります。禁忌です。"
+            "value" : "セロトニン症候群のリスクがあります。セロトニンを増やす薬と精神刺激薬の併用です。アンフェタミンの添付文書には、この組み合わせについての警告があります。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk. These drugs add serotonin on top of an empathogen's surge. Some (tramadol, meperidine) can also trigger seizures." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスクがあります。これらの薬は、エンパソーゲンによるセロトニンの急増にさらにセロトニンを上乗せします。一部（トラマドール、メペリジン）はけいれんを誘発することもあります。"
           }
         }
       }
@@ -3532,17 +3543,6 @@
         }
       }
     },
-    "Serotonin syndrome: multiple fatalities documented in 5-APB users with concurrent serotonergic agents." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セロトニン症候群：セロトニン作用薬を併用した5-APB使用者の死亡例が複数記録されています。"
-          }
-        }
-      }
-    },
     "Serotonin syndrome; contraindicated." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3550,6 +3550,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "セロトニン症候群が起こります。禁忌です。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome: multiple fatalities documented in 5-APB users with concurrent serotonergic agents." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群：セロトニン作用薬を併用した5-APB使用者の死亡例が複数記録されています。"
           }
         }
       }
@@ -3829,17 +3840,6 @@
         }
       }
     },
-    "SSRIs & SNRIs" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSRI・SNRI"
-          }
-        }
-      }
-    },
     "SSRIs / SNRIs" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3869,6 +3869,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSRI・トリプタン・メペリジン"
+          }
+        }
+      }
+    },
+    "SSRIs & SNRIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・SNRI"
           }
         }
       }
@@ -4181,6 +4192,17 @@
         }
       }
     },
+    "Tizanidine AUC ↑ 33×, Cmax ↑ 12×; severe hypotension/sedation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チザニジンのAUCが33倍、Cmaxが12倍に上昇し、重度の低血圧と鎮静が起こります。"
+          }
+        }
+      }
+    },
     "Tizanidine AUC +33x, severe hypotension and sedation; FDA-contraindicated." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4199,17 +4221,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "チザニジンのAUCが10倍（範囲6〜24倍）、Cmaxが7倍に上昇し、低血圧（収縮期血圧の低下が15 mmHgに対して35 mmHg）と鎮静が著しく強まりました。"
-          }
-        }
-      }
-    },
-    "Tizanidine AUC ↑ 33×, Cmax ↑ 12×; severe hypotension/sedation." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チザニジンのAUCが33倍、Cmaxが12倍に上昇し、重度の低血圧と鎮静が起こります。"
           }
         }
       }
@@ -4423,17 +4434,6 @@
         }
       }
     },
-    "Wooden chest syndrome." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "胸壁硬直（wooden chest syndrome）が起こります。"
-          }
-        }
-      }
-    },
     "Wooden chest syndrome: class-shared; rapid IV / smoked / IV illicit exposure." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4441,6 +4441,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "胸壁硬直（wooden chest syndrome）：この系統に共通し、急速な静脈内投与、喫煙、違法な静脈内使用で起こります。"
+          }
+        }
+      }
+    },
+    "Wooden chest syndrome." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸壁硬直（wooden chest syndrome）が起こります。"
           }
         }
       }
@@ -4485,17 +4496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "α1アドレナリン受容体"
-          }
-        }
-      }
-    },
-    "≈ 1 glass / hour" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1時間にコップ約1杯"
           }
         }
       }
