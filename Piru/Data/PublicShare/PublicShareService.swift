@@ -661,7 +661,9 @@ final class PublicShareService {
     /// Before the copy moves, its row of every link whose deletion is owed, or that was being
     /// revoked, is marked for deletion, so no such link comes back live; the copy's bytes are
     /// the restored journal's. Each link the copy lacks, or that was being revoked, is owed its
-    /// deletion before the journal is replaced too, and given back if `restore` throws. A copy
+    /// deletion before the journal is replaced too, and given back if `restore` throws with the
+    /// journal back in place (any error but ``StoreRecovery/RestoreLeftStoreAside``), except
+    /// the deletions the person asked for. A copy
     /// that cannot be read holds no link. The servers are asked by the caller
     /// (``askOwed(waitingAtMost:)``).
     ///
@@ -683,7 +685,11 @@ final class PublicShareService {
         do {
             try restore()
         } catch {
-            for entry in lost where !before.contains(entry) {
+            // With the journal back in place its live links have their rows again, so their
+            // deletions are given back. One the person asked for stays owed, and so does every
+            // one while the journal is not back.
+            guard !(error is StoreRecovery.RestoreLeftStoreAside) else { throw error }
+            for entry in lost where !before.contains(entry) && !held.revoking.contains(entry.shareID) {
                 owed.settle(entry)
                 unrecorded.removeAll { $0 == entry }
             }

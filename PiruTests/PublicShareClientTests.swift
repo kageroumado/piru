@@ -848,6 +848,34 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A saved copy that cannot be moved in puts the journal back and keeps the deletions asked for`() throws {
+        let stub = ShareServerStub([:])
+        let (copy, canonical) = try Self.savedCopy { [] }
+        let sessionID = UUID()
+        let journal = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical, allowsSave: true))
+        let context = journal.mainContext
+        let revoking = Self.link("FAECAwQFBgcICQoL", token: 7, sessionID: sessionID, on: stub)
+        revoking.state = .revoking
+        context.insert(revoking)
+        context.insert(Self.link("GAECAwQFBgcICQoL", token: 8, sessionID: sessionID, on: stub))
+        try context.save()
+        let storage = InMemorySecretStorage()
+        let service = Self.offlineService(storage)
+
+        struct Refused: Error {}
+        #expect(throws: Refused.self) {
+            try service.restoreSavedCopy(at: copy, replacing: context) {
+                try StoreRecovery.restore(from: copy, to: canonical) { _, _ in throw Refused() }
+            }
+        }
+        // The journal is back in its slot, and nothing was left beside it.
+        #expect(try Self.states(at: canonical) == [revoking.shareID: .revoking, "GAECAwQFBgcICQoL": .live])
+        let folder = try FileManager.default.contentsOfDirectory(atPath: canonical.deletingLastPathComponent().path)
+        #expect(!folder.contains { StoreRecovery.sidecarReason($0) == "before-manual-restore" })
+        #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [revoking.shareID])
+    }
+
+    @Test
     func `A restore never brings back a link whose deletion is owed`() throws {
         let stub = ShareServerStub([:])
         let container = try Self.container()

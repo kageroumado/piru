@@ -634,21 +634,94 @@ nonisolated enum StoreRecovery {
             .sorted { ($0.timestamp ?? .distantPast) > ($1.timestamp ?? .distantPast) }
     }
 
-    /// Restore a specific sidecar into the canonical slot, moving the
-    /// current canonical aside first under `reason` (never destructive). The app must be
-    /// relaunched afterwards so a fresh `ModelContainer` opens the restored store.
-    static func restore(from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore") throws {
+    /// Why ``restore(from:to:settingAsideAs:installing:)`` failed with the store in place moved
+    /// aside: the restored copy could not be put in its slot, and neither could the store that
+    /// was there. Every other failure leaves that store where it was.
+    struct RestoreLeftStoreAside: Error {
+        /// Where the store that was in place now is.
+        let setAside: URL
+        let underlying: any Error
+    }
+
+    /// Restore a specific sidecar into the canonical slot, moving the current canonical aside
+    /// first under `reason` (never destructive). The app must be relaunched afterwards so a
+    /// fresh `ModelContainer` opens the restored store.
+    ///
+    /// All or nothing: the sidecar is copied to a folder beside the canonical slot first, and
+    /// only a whole copy is moved in. A failure moves the store that was in place back, and
+    /// only when that fails too does it throw ``RestoreLeftStoreAside``. `installing` moves
+    /// one staged file into the slot.
+    static func restore(
+        from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore",
+        installing: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) },
+    ) throws {
+        let fm = FileManager.default
         // Checked before the store in place moves: a copy that is gone must leave it where it is.
         guard anyFileExists(at: sidecar) else { throw CocoaError(.fileNoSuchFile) }
+        // On the canonical store's volume, so the staged files move in rather than copy.
+        let stagingFolder = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: canonical, create: true)
+        defer { try? fm.removeItem(at: stagingFolder) }
+        let staged = stagingFolder.appendingPathComponent(canonical.lastPathComponent)
+        try copyStore(from: sidecar, to: staged)
         // Only the owner's store syncs.
         if canonical.path == ownerStoreURL().path {
             SyncCoordinator.journalWillBeReplaced(.replace)
         }
-        if anyFileExists(at: canonical) {
-            backUpStore(at: canonical, reason: reason)
+        let setAside = try setAsideForRestore(canonical, reason: reason)
+        var installed: [URL] = []
+        do {
+            for suffix in storeSuffixes {
+                let file = URL(fileURLWithPath: staged.path + suffix)
+                guard fm.fileExists(atPath: file.path) else { continue }
+                let slot = URL(fileURLWithPath: canonical.path + suffix)
+                try installing(file, slot)
+                installed.append(slot)
+            }
+        } catch {
+            for slot in installed {
+                try? fm.removeItem(at: slot)
+            }
+            do {
+                try putBack(setAside, at: canonical)
+            } catch {
+                Logger.storeRecovery.error("A failed restore could not put the store back: \(error.localizedDescription, privacy: .public)")
+                throw RestoreLeftStoreAside(setAside: setAside.base, underlying: error)
+            }
+            throw error
         }
-        try copyStore(from: sidecar, to: canonical)
         Logger.storeRecovery.notice("Manually restored canonical store from \(sidecar.lastPathComponent, privacy: .public)")
+    }
+
+    /// The files of a store moved aside for a restore.
+    private struct SetAside {
+        let base: URL
+        /// The suffixes of ``storeSuffixes`` that were moved.
+        let suffixes: [String]
+    }
+
+    /// Moves the store at `store` and its siblings to `<name>.<reason>-<timestamp>`, all of
+    /// them or none: a move that fails puts back the files already moved.
+    private static func setAsideForRestore(_ store: URL, reason: String) throws -> SetAside {
+        let fm = FileManager.default
+        let stamp = Int(Date().timeIntervalSince1970)
+        let base = store.deletingLastPathComponent().appendingPathComponent("\(store.lastPathComponent).\(reason)-\(stamp)")
+        var moved: [String] = []
+        do {
+            for suffix in storeSuffixes where fm.fileExists(atPath: store.path + suffix) {
+                try fm.moveItem(at: URL(fileURLWithPath: store.path + suffix), to: URL(fileURLWithPath: base.path + suffix))
+                moved.append(suffix)
+            }
+        } catch {
+            try? putBack(SetAside(base: base, suffixes: moved), at: store)
+            throw error
+        }
+        return SetAside(base: base, suffixes: moved)
+    }
+
+    private static func putBack(_ setAside: SetAside, at store: URL) throws {
+        for suffix in setAside.suffixes {
+            try FileManager.default.moveItem(at: URL(fileURLWithPath: setAside.base.path + suffix), to: URL(fileURLWithPath: store.path + suffix))
+        }
     }
 
     /// Parse the trailing `-<unix-seconds>` timestamp from a sidecar filename.
