@@ -45,7 +45,10 @@ struct PublicLinkCard: View {
         let link = PublicShareService.shownLink(among: rows)
         VStack(alignment: .leading, spacing: Spacing.xl) {
             header(link)
-            if let link, let url = link.link {
+            if let link, link.hasEnded() {
+                // The server has dropped it: nothing is left to copy, share or update.
+                PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true) { configuring = true }
+            } else if let link, let url = link.link {
                 published(link, url: url)
             } else {
                 PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true) { configuring = true }
@@ -82,7 +85,9 @@ struct PublicLinkCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Public Web Link").sectionLabel()
                 if let link {
-                    Text(link.autoUpdateWhileLive ? LocalizedStringKey("Live · auto-updating") : "Snapshot").captionSecondary()
+                    if !link.hasEnded() {
+                        Text(link.autoUpdateWhileLive ? LocalizedStringKey("Live · auto-updating") : "Snapshot").captionSecondary()
+                    }
                     PublicLinkExpiryText(expiry: .of(expiresAt: link.expiresAt, now: .now)).captionSecondary()
                 } else {
                     Text("A page anyone with the link can open. Encrypted on your device.").captionSecondary()

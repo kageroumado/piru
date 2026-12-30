@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// A quiet pill on the session screen while the session has a public link, so a link that is up
-/// is never forgotten. Tapping it opens the link's card.
+/// A quiet pill on the session screen while the session has a public link that has not ended,
+/// so a link that is up is never forgotten. Tapping it opens the link's card.
 struct PublicLinkMarker: View {
     let session: Session
 
@@ -17,7 +17,7 @@ struct PublicLinkMarker: View {
     }
 
     var body: some View {
-        if let link = PublicShareService.shownLink(among: rows),
+        if let link = PublicShareService.shownLink(among: rows), !link.hasEnded(),
            PublicShareService.isOffered(for: session.id, directory: directory) {
             Button {
                 showsCard = true
