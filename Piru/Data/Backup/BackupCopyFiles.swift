@@ -120,7 +120,7 @@ nonisolated enum BackupCopyIO {
         if isInOwnContainer(folder) {
             DeviceBackupExclusion.setExcluded(leavesEverythingOut, on: destination)
         }
-        return stale ? try? BackupManager.bookmark(for: folder) : nil
+        return stale ? try? FolderBackupCopy.bookmark(for: folder) : nil
     }
 
     /// The folder `bookmark` names, never asking the user or mounting a volume.

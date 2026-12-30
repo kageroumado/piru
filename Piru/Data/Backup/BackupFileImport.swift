@@ -143,7 +143,7 @@ enum BackupFileImport {
         if let people = overrides.people { return .needsPeople(people) }
         if asksStrategy(isPiruNative: overrides.isPiruNative, context: context) { return .asksStrategy(data) }
         do {
-            guard let summary = try await BackupManager.shared.restoreWithSummary(
+            guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: data, strategy: .merge, context: context,
             ) else {
                 return .cancelled
@@ -184,13 +184,13 @@ enum BackupFileImport {
         directory: ProfileDirectory = .shared,
         choices: [UUID: ProfileRestoreChoice] = [:],
     ) throws -> ImportSummary {
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: context, directory: directory, choices: choices,
         )
     }
 
     /// Decrypts a locked backup off the main actor, returning the plaintext
-    /// payload for ``BackupManager/apply(plaintext:strategy:context:)``. Throws
+    /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:)``. Throws
     /// ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
     static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Data {
         try await BackupCrypto.decryptOffMain(backup.envelope, passphrase: passphrase)

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-extension BackupManager.DeviceBackupContents {
+extension DeviceBackups.Contents {
     var title: LocalizedStringKey {
         switch self {
         case .nothing: "Nothing"
@@ -30,17 +30,17 @@ struct DeviceBackupPickerView: View {
     var body: some View {
         List {
             Section {
-                ForEach(BackupManager.DeviceBackupContents.allCases, id: \.self) { contents in
-                    DeviceBackupOptionRow(contents: contents, isSelected: backups.deviceBackupContents == contents) {
+                ForEach(DeviceBackups.Contents.allCases, id: \.self) { contents in
+                    DeviceBackupOptionRow(contents: contents, isSelected: backups.deviceBackups.contents == contents) {
                         choose(contents)
                     }
                 }
                 // A journal waits in the encrypted backup: the choice stays as it was made.
-                .disabled(backups.pendingRestore != nil || backups.isChangingDeviceBackupChoice)
+                .disabled(backups.pendingRestore != nil || backups.deviceBackups.isChangingChoice)
             } header: {
                 Text("Include in Device Backup")
             } footer: {
-                if backups.deviceBackupChoice == .encryptedBackup, !backups.journalExcludedFromDeviceBackups {
+                if backups.deviceBackups.choice == .encryptedBackup, !backups.deviceBackups.journalExcluded {
                     Text("Your journal stays in device backups until Piru's encrypted backup can be restored on another device. Sign in to iCloud, or protect the backup with a passphrase.")
                 } else {
                     Text("Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.")
@@ -53,7 +53,7 @@ struct DeviceBackupPickerView: View {
         .inlineNavigationTitle()
     }
 
-    private func choose(_ contents: BackupManager.DeviceBackupContents) {
+    private func choose(_ contents: DeviceBackups.Contents) {
         Task(name: "Change what device backups carry") {
             await backups.setDeviceBackupContents(contents, context: modelContext)
         }
@@ -61,7 +61,7 @@ struct DeviceBackupPickerView: View {
 }
 
 private struct DeviceBackupOptionRow: View {
-    let contents: BackupManager.DeviceBackupContents
+    let contents: DeviceBackups.Contents
     let isSelected: Bool
     let action: () -> Void
 

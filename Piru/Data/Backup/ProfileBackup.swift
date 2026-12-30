@@ -139,15 +139,15 @@ extension DataExportImport {
     }
 }
 
-extension BackupManager {
+extension BackupRestore {
     /// What a backup made with more than one profile needs the user to settle
     /// before it restores here; empty for any other file.
-    func profileConflicts(in plaintext: Data, directory: ProfileDirectory = .shared) -> [ProfileRestoreConflict] {
+    static func profileConflicts(in plaintext: Data, directory: ProfileDirectory = .shared) -> [ProfileRestoreConflict] {
         guard let section = DataExportImport.profilesSection(in: plaintext) else { return [] }
         return plan(for: section, directory: directory, choices: [:]).conflicts
     }
 
-    func plan(
+    static func plan(
         for section: PiruProfilesSection, directory: ProfileDirectory, choices: [UUID: ProfileRestoreChoice],
     ) -> ProfileRestorePlan {
         ProfileRestorePlan(
@@ -165,10 +165,10 @@ extension BackupManager {
     /// between the profiles they land in. The whole file is decoded before any
     /// store is touched.
     @discardableResult
-    func applyProfiles(
+    static func applyProfiles(
         _ section: PiruProfilesSection,
         plaintext: Data,
-        strategy: RestoreStrategy,
+        strategy: Strategy,
         context: ModelContext,
         directory: ProfileDirectory,
         choices: [UUID: ProfileRestoreChoice] = [:],

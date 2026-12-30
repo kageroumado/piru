@@ -270,18 +270,18 @@ struct DecoyDeviceBackupTests {
             sealer: BackupManager.AutomaticSealer(seal: { $0 }, identity: { nil }, kind: { .deviceKey }), minInterval: 0,
         )
         await journal.opening(.decoy)
-        manager.autoICloudEnabled = true
-        manager.lastBackupDate = Date(timeIntervalSince1970: 1_795_000_000)
+        manager.iCloud.isEnabled = true
+        manager.iCloud.lastBackupDate = Date(timeIntervalSince1970: 1_795_000_000)
         let stored = defaultsText(fixture.lens.defaults)
         #expect(!stored.contains("backup.autoICloudEnabled"))
         #expect(!stored.contains("backup.lastSuccessDate"))
 
         await journal.opening(.real)
-        #expect(!manager.autoICloudEnabled)
-        #expect(manager.lastBackupDate == nil)
+        #expect(!manager.iCloud.isEnabled)
+        #expect(manager.iCloud.lastBackupDate == nil)
         await journal.opening(.decoy)
-        #expect(manager.autoICloudEnabled)
-        #expect(manager.lastBackupDate == Date(timeIntervalSince1970: 1_795_000_000))
+        #expect(manager.iCloud.isEnabled)
+        #expect(manager.iCloud.lastBackupDate == Date(timeIntervalSince1970: 1_795_000_000))
     }
 
     @Test

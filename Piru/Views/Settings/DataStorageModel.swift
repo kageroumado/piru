@@ -228,16 +228,16 @@ final class DataStorageModel {
     /// Replacing from the pending backup would reach the owner's other
     /// devices, so the replace is offered as Replace on This Device Only.
     var replaceTurnsSyncOff: Bool {
-        BackupManager.replaceReachesOtherDevices(of: pendingRestore)
+        BackupRestore.replaceReachesOtherDevices(of: pendingRestore)
     }
 
     /// Runs the pending restore. A replace with `turningSyncOff` turns sync
     /// off on this device first.
-    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false) async {
+    func executeRestore(_ strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
         pendingRestore = nil
         do {
-            guard let summary = try await manager.restoreWithSummary(
+            guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
             ) else { return }
             if turningSyncOff {

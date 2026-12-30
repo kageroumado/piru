@@ -431,12 +431,12 @@ import SwiftData
             }
             // A file whose profiles need a choice asks, as picking it in Data &
             // Backup does.
-            if !BackupManager.shared.profileConflicts(in: data).isEmpty {
+            if !BackupRestore.profileConflicts(in: data).isEmpty {
                 Task(name: "Import profiles sheet") {
                     try? await Task.sleep(for: .seconds(1))
                     await SubstanceStore.shared.ensureAllLoaded()
                     do {
-                        guard try await BackupManager.shared.restore(plaintext: data, strategy: .merge, context: context)
+                        guard try await BackupRestore.restore(plaintext: data, strategy: .merge, context: context)
                         else { return print("DemoData: -piruImportFile cancelled at the profiles sheet") }
                         DataExportImport.refreshLiveStores(container: container)
                         print("DemoData: -piruImportFile imported '\(path)' after the profiles sheet")

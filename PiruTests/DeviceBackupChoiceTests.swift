@@ -97,55 +97,55 @@ extension BackupFolderTests {
         @Test
         func `Device backups carry the journal until the user chooses otherwise`() throws {
             let setup = try Self.setUp()
-            #expect(setup.manager.deviceBackupChoice == .journal)
-            setup.manager.refreshDeviceBackupExclusion()
+            #expect(setup.manager.deviceBackups.choice == .journal)
+            setup.manager.deviceBackups.refreshExclusion()
             #expect(!DeviceBackupExclusion.isExcluded(setup.store))
         }
 
         @Test
         func `A fresh install starts with settings only, and an install with a choice keeps it`() async throws {
             let fresh = try Self.setUp()
-            fresh.manager.startFreshInstall()
-            #expect(fresh.manager.deviceBackupContents == .settingsOnly)
-            await fresh.manager.deviceBackupExclusionSettled()
+            fresh.manager.deviceBackups.startFreshInstall()
+            #expect(fresh.manager.deviceBackups.contents == .settingsOnly)
+            await fresh.manager.deviceBackups.exclusionSettled()
             #expect(DeviceBackupExclusion.isExcluded(fresh.store))
             // A relaunch reads the same choice back.
             let relaunched = BackupManager(
                 defaults: fresh.fixture.defaults, directory: fresh.fixture.directory, localBackup: fresh.sealedFile,
                 appFolders: [fresh.documents, fresh.library], minInterval: 0,
             )
-            #expect(relaunched.deviceBackupContents == .settingsOnly)
+            #expect(relaunched.deviceBackups.contents == .settingsOnly)
 
             // The journal was put back by hand: the start of a fresh install leaves it.
             let chosen = try Self.setUp()
             await chosen.manager.setDeviceBackupContents(.nothing, context: chosen.context)
             await chosen.manager.setDeviceBackupContents(.journal, context: chosen.context)
-            chosen.manager.startFreshInstall()
-            #expect(chosen.manager.deviceBackupContents == .journal)
+            chosen.manager.deviceBackups.startFreshInstall()
+            #expect(chosen.manager.deviceBackups.contents == .journal)
         }
 
         @Test
         func `The four contents map onto the choice and the settings flag`() async throws {
             let setup = try Self.setUp()
-            #expect(setup.manager.deviceBackupContents == .journal)
+            #expect(setup.manager.deviceBackups.contents == .journal)
 
             await setup.manager.setDeviceBackupContents(.settingsOnly, context: setup.context)
-            #expect(setup.manager.deviceBackupChoice == .nothing)
-            #expect(setup.manager.keepsSettingsInDeviceBackups)
-            #expect(setup.manager.deviceBackupContents == .settingsOnly)
+            #expect(setup.manager.deviceBackups.choice == .nothing)
+            #expect(setup.manager.deviceBackups.keepsSettings)
+            #expect(setup.manager.deviceBackups.contents == .settingsOnly)
 
             await setup.manager.setDeviceBackupContents(.nothing, context: setup.context)
-            #expect(setup.manager.deviceBackupChoice == .nothing)
-            #expect(!setup.manager.keepsSettingsInDeviceBackups)
-            #expect(setup.manager.deviceBackupContents == .nothing)
+            #expect(setup.manager.deviceBackups.choice == .nothing)
+            #expect(!setup.manager.deviceBackups.keepsSettings)
+            #expect(setup.manager.deviceBackups.contents == .nothing)
 
             await setup.manager.setDeviceBackupContents(.encryptedJournal, context: setup.context)
-            #expect(setup.manager.deviceBackupChoice == .encryptedBackup)
-            #expect(setup.manager.deviceBackupContents == .encryptedJournal)
+            #expect(setup.manager.deviceBackups.choice == .encryptedBackup)
+            #expect(setup.manager.deviceBackups.contents == .encryptedJournal)
             #expect(FileManager.default.fileExists(atPath: setup.sealedFile.path))
 
             await setup.manager.setDeviceBackupContents(.journal, context: setup.context)
-            #expect(setup.manager.deviceBackupContents == .journal)
+            #expect(setup.manager.deviceBackups.contents == .journal)
             #expect(!DeviceBackupExclusion.isExcluded(setup.store))
         }
 
@@ -154,8 +154,8 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
 
-            #expect(setup.manager.deviceBackupChoice == .nothing)
-            #expect(setup.manager.journalExcludedFromDeviceBackups)
+            #expect(setup.manager.deviceBackups.choice == .nothing)
+            #expect(setup.manager.deviceBackups.journalExcluded)
             #expect(DeviceBackupExclusion.isExcluded(setup.store))
             #expect(!FileManager.default.fileExists(atPath: setup.sealedFile.path))
 
@@ -184,7 +184,7 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
             await setup.manager.setDeviceBackupChoice(.journal, context: setup.context)
-            #expect(!setup.manager.journalExcludedFromDeviceBackups)
+            #expect(!setup.manager.deviceBackups.journalExcluded)
             #expect(!DeviceBackupExclusion.isExcluded(setup.store))
         }
 
@@ -204,8 +204,8 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             let files = try Self.makeOwnFiles(setup)
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
-            setup.manager.setKeepsSettingsInDeviceBackups(true)
-            await setup.manager.deviceBackupExclusionSettled()
+            setup.manager.deviceBackups.setKeepsSettings(true)
+            await setup.manager.deviceBackups.exclusionSettled()
 
             for url in files.settings {
                 #expect(!DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
@@ -215,8 +215,8 @@ extension BackupFolderTests {
             }
             #expect(DeviceBackupExclusion.isExcluded(setup.store))
 
-            setup.manager.setKeepsSettingsInDeviceBackups(false)
-            await setup.manager.deviceBackupExclusionSettled()
+            setup.manager.deviceBackups.setKeepsSettings(false)
+            await setup.manager.deviceBackups.exclusionSettled()
             for url in files.settings {
                 #expect(DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
             }
@@ -255,11 +255,11 @@ extension BackupFolderTests {
         func `Under Nothing with Keep Settings, a run of its own accord never replaces the folder's copy with an empty journal`() async throws {
             let setup = try Self.setUp()
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
-            setup.manager.setKeepsSettingsInDeviceBackups(true)
+            setup.manager.deviceBackups.setKeepsSettings(true)
             let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("restored-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: folder), name: "Nextcloud", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: folder), name: "Nextcloud", context: setup.context,
             )
             let copy = folder.appendingPathComponent(BackupManager.backupFilename)
             let written = try Data(contentsOf: copy)
@@ -281,7 +281,7 @@ extension BackupFolderTests {
             let relaunch = BackupManager(
                 defaults: setup.fixture.defaults, directory: setup.fixture.directory, localBackup: setup.sealedFile,
             )
-            #expect(relaunch.deviceBackupChoice == .nothing)
+            #expect(relaunch.deviceBackups.choice == .nothing)
         }
 
         @Test
@@ -289,7 +289,7 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             let folder = setup.sealedFile.deletingLastPathComponent()
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: folder), name: "Piru", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: folder), name: "Piru", context: setup.context,
             )
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
             await setup.manager.backUpNow(context: setup.context)
@@ -311,7 +311,7 @@ extension BackupFolderTests {
             let copy = folder.appendingPathComponent(BackupManager.backupFilename)
 
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: setup.context,
             )
             #expect(!setup.manager.journalHasCopyOffDevice)
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
@@ -335,13 +335,13 @@ extension BackupFolderTests {
             defer { try? FileManager.default.removeItem(at: inside) }
 
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: outside), name: "Nextcloud", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: outside), name: "Nextcloud", context: setup.context,
             )
             await setup.manager.disableAndRemoveBackup()
             #expect(FileManager.default.fileExists(atPath: outside.appendingPathComponent(BackupManager.backupFilename).path))
 
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: inside), name: "Backups", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: inside), name: "Backups", context: setup.context,
             )
             let copy = inside.appendingPathComponent(BackupManager.backupFilename)
             #expect(FileManager.default.fileExists(atPath: copy.path))
@@ -356,7 +356,7 @@ extension BackupFolderTests {
             let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("off-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try await setup.manager.setBackupFolder(
-                bookmark: BackupManager.bookmark(for: folder), name: "Nextcloud", context: setup.context,
+                bookmark: FolderBackupCopy.bookmark(for: folder), name: "Nextcloud", context: setup.context,
             )
             #expect(setup.manager.journalHasCopyOffDevice)
         }
@@ -367,7 +367,7 @@ extension BackupFolderTests {
             _ = try setup.fixture.directory.addDecoyProfile()
             try setup.fixture.show(.decoy)
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
-            #expect(setup.manager.deviceBackupChoice == .journal)
+            #expect(setup.manager.deviceBackups.choice == .journal)
         }
     }
 }

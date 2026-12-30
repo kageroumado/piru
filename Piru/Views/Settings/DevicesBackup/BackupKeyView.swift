@@ -30,7 +30,7 @@ struct BackupKeyView: View {
     var body: some View {
         List {
             BackupKeySection(
-                key: backups.automaticKey,
+                key: backups.deviceBackups.automaticKey,
                 show: { keyFlow.begin(.show, context: modelContext) },
                 enter: { keyFlow.begin(.enter, context: modelContext) },
                 usePassphrase: { keyFlow.begin(.usePassphrase, context: modelContext) },

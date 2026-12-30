@@ -249,7 +249,7 @@ struct BackupFileImportTests {
         #expect(!DataExportImport.sourcePriority(changedBy: DataExportImport.sourcePreferences(in: data)))
 
         let (restored, _) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
         )
         #expect(restored.profile(id: alice.id) != nil)
