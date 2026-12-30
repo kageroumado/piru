@@ -64,6 +64,31 @@ final class ToleranceState {
     /// from here to the next replay's window start before seeding.
     var lastUpdated: Date = Date.distantPast
 
+    /// Overwrite the cached layers, and say whether any of them moved.
+    ///
+    /// A SwiftData assignment marks the row dirty whatever it assigns, and a save of the dirty row is
+    /// a store flush: it moves the store files' modification time (which is what the automatic backup
+    /// triggers on) and wakes a sync pass. The hourly replay of a quiet log reaches the same numbers it
+    /// wrote an hour ago, so the write is skipped unless a layer differs — exact comparison, since a
+    /// replay of one log is deterministic. ``lastUpdated`` is not material on its own: it moves only
+    /// alongside a layer that moved, so an unchanged cache stays byte-identical on disk.
+    @discardableResult
+    func write(
+        sAcute: Double, sAdaptive: Double, sDeep: Double, sSynthesis: Double,
+        chronicExposure: Double, at date: Date,
+    ) -> Bool {
+        guard self.sAcute != sAcute || self.sAdaptive != sAdaptive || self.sDeep != sDeep
+            || self.sSynthesis != sSynthesis || self.chronicExposure != chronicExposure
+        else { return false }
+        self.sAcute = sAcute
+        self.sAdaptive = sAdaptive
+        self.sDeep = sDeep
+        self.sSynthesis = sSynthesis
+        self.chronicExposure = chronicExposure
+        lastUpdated = date
+        return true
+    }
+
     init(
         target: String,
         sAcute: Double = 0,

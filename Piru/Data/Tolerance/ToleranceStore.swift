@@ -2310,22 +2310,22 @@ final class ToleranceStore {
             let context = ModelContext(container)
             let existing = (try? context.fetch(FetchDescriptor<ToleranceState>())) ?? []
             var byKey = Dictionary(existing.map { ($0.target, $0) }, uniquingKeysWith: { a, _ in a })
+            var changed = false
 
             for (receptorClass, t) in computed {
                 let key = receptorClass.rawValue
                 if let row = byKey[key] {
-                    row.sAcute = t.sAcute
-                    row.sAdaptive = t.sAdaptive
-                    row.sDeep = t.sDeep
-                    row.sSynthesis = t.sSynthesis
-                    row.chronicExposure = t.chronicExposure
-                    row.lastUpdated = now
+                    if row.write(
+                        sAcute: t.sAcute, sAdaptive: t.sAdaptive, sDeep: t.sDeep,
+                        sSynthesis: t.sSynthesis, chronicExposure: t.chronicExposure, at: now,
+                    ) { changed = true }
                 } else {
                     context.insert(ToleranceState(
                         target: key, sAcute: t.sAcute, sAdaptive: t.sAdaptive,
                         sDeep: t.sDeep, sSynthesis: t.sSynthesis,
                         chronicExposure: t.chronicExposure, lastUpdated: now,
                     ))
+                    changed = true
                 }
                 byKey[key] = nil
             }
@@ -2335,17 +2335,13 @@ final class ToleranceStore {
             for (key, stale) in byKey {
                 if ReceptorClasses.ReceptorClass(rawValue: key) == nil {
                     context.delete(stale)
-                } else {
-                    stale.sAcute = 0
-                    stale.sAdaptive = 0
-                    stale.sDeep = 0
-                    stale.sSynthesis = 0
-                    stale.chronicExposure = 0
-                    stale.lastUpdated = now
-                }
+                    changed = true
+                } else if stale.write(
+                    sAcute: 0, sAdaptive: 0, sDeep: 0, sSynthesis: 0, chronicExposure: 0, at: now,
+                ) { changed = true }
             }
 
-            context.saveOrLog("tolerance cache")
+            if changed { context.saveOrLog("tolerance cache") }
         }
     }
 }
