@@ -14,6 +14,7 @@ struct PublicShareWireTests {
         struct Seal: Decodable {
             let name: String
             let id: String
+            let manageTokenBase64URL: String
             let key: String
             let nonceHex: String
             let link: String
@@ -27,6 +28,7 @@ struct PublicShareWireTests {
 
         struct Manage: Decodable {
             let tokenBase64URL: String
+            let id: String
             let hashHex: String
         }
 
@@ -149,11 +151,15 @@ struct PublicShareWireTests {
     }
 
     @Test
-    func `A manage token hashes to what the server stores, and travels as base64url`() throws {
-        let manage = try Self.fixture().manage
-        let token = try #require(PublicShareBase64.decode(manage.tokenBase64URL, count: 32))
-        #expect(PublicShareLink.manageTokenHash(token) == manage.hashHex)
-        #expect(PublicShareLink.bearer(token) == manage.tokenBase64URL)
+    func `A manage token names the id its share lives at, and travels as base64url`() throws {
+        let vectors = try Self.fixture()
+        let token = try #require(PublicShareBase64.decode(vectors.manage.tokenBase64URL, count: 32))
+        #expect(PublicShareLink.shareID(for: token) == vectors.manage.id)
+        #expect(PublicShareLink.bearer(token) == vectors.manage.tokenBase64URL)
+        for vector in vectors.seal {
+            let token = try #require(PublicShareBase64.decode(vector.manageTokenBase64URL, count: 32))
+            #expect(PublicShareLink.shareID(for: token) == vector.id, "\(vector.name)")
+        }
     }
 
     @Test
@@ -237,12 +243,12 @@ struct PublicShareWireTests {
     @Test
     func `An id is 16 base64url characters`() {
         #expect(PublicShareLink.isShareID(Self.id))
-        #expect(PublicShareLink.isShareID(PublicShareLink.newShareID()))
+        #expect(PublicShareLink.isShareID(PublicShareLink.shareID(for: PublicShareLink.newManageToken())))
         #expect(!PublicShareLink.isShareID("AAECAwQFBgcICQo"))
         #expect(!PublicShareLink.isShareID("AAECAwQFBgcICQoLM"))
         #expect(!PublicShareLink.isShareID("AAECAwQFBgcICQo+"))
         #expect(!PublicShareLink.isShareID("AAECAwQFBgcICQo="))
-        #expect(PublicShareLink.newShareID() != PublicShareLink.newShareID())
+        #expect(PublicShareLink.shareID(for: PublicShareLink.newManageToken()) != PublicShareLink.shareID(for: PublicShareLink.newManageToken()))
         #expect(PublicShareLink.newKey().count == 32)
         #expect(PublicShareLink.newManageToken().count == 32)
     }

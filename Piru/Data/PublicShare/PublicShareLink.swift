@@ -17,6 +17,9 @@ nonisolated enum PublicShareLink {
         static let share = "/s/"
     }
 
+    /// What the token is hashed after, so an id is never another protocol's digest.
+    private static let idDomain = Data("piru-public-share/1|id|".utf8)
+
     /// A link taken apart.
     nonisolated struct Parts: Equatable, Sendable {
         let id: String
@@ -25,9 +28,12 @@ nonisolated enum PublicShareLink {
 
     // MARK: New values
 
-    /// A fresh id: 12 random bytes as 16 base64url characters.
-    static func newShareID() -> String {
-        PublicShareBase64.encode(randomBytes(Size.idBytes))
+    /// The id a share made with manage token `token` lives at: the first 12 bytes of
+    /// SHA-256 over the domain and the token, as 16 base64url characters. A server stores a
+    /// share only at its token's id, so someone who holds the link, and with it the key,
+    /// cannot put a session of their own behind it once it ends.
+    static func shareID(for token: Data) -> String {
+        PublicShareBase64.encode(Data(SHA256.hash(data: idDomain + token).prefix(Size.idBytes)))
     }
 
     /// A fresh 32-byte AES-256 key.
@@ -97,13 +103,8 @@ nonisolated enum PublicShareLink {
 
     // MARK: The manage token
 
-    /// What a create sends in `X-Manage-Token-Hash`: SHA-256 of the token as 64 lower-case hex
-    /// characters. The server keeps this and never the token.
-    static func manageTokenHash(_ token: Data) -> String {
-        SHA256.hash(data: token).map { String(format: "%02x", $0) }.joined()
-    }
-
-    /// What an update or a delete sends after `Bearer`.
+    /// What a create, an update or a delete sends after `Bearer`. The server keeps the
+    /// token's SHA-256 and never the token.
     static func bearer(_ token: Data) -> String {
         PublicShareBase64.encode(token)
     }
