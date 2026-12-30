@@ -13302,13 +13302,28 @@ def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> boo
     # folder's modules and packages; without it xcodebuild starts a cold folder keyed to the
     # checkout's path, and each import rebuilds it.
     # xcodebuild takes -derivedDataPath only beside a scheme.
-    shared: list[str] = []
+    # The export's build never writes the Processed-Info.plist that a tool target embedding its
+    # Info.plist (piru-mcp) links, so the section is left out of a build that ships nothing.
+    shared: list[str] = ["CREATE_INFOPLIST_SECTION_IN_BINARY=NO"]
     if derived := os.environ.get("DERIVED_DATA"):
         shared += ["-scheme", "Piru", "-derivedDataPath", derived]
         packages = Path(derived).parent / "SourcePackages"
         if packages.is_dir():
             shared += ["-clonedSourcePackagesDirPath", str(packages)]
 
+    # The import rewrites the project in its own form, which drops piru-mcp's exclusions of its
+    # Info.plist and entitlements; only the catalogs are the round trip's to change.
+    project_files = {path: path.read_bytes() for path in project_path.glob("*.xcproj")}
+    try:
+        return _round_trip(project_path, languages, shared)
+    finally:
+        for path, content in project_files.items():
+            if path.read_bytes() != content:
+                path.write_bytes(content)
+
+
+def _round_trip(project_path: Path, languages, shared: list[str]) -> bool:
+    """The export and import steps of ``extract_with_xcode``."""
     with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
         tmp_path = Path(tmp)
         export = [
@@ -13330,7 +13345,9 @@ def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> boo
             return False
         if result.returncode != 0:
             print("  (the Xcode export failed — catalogs left as filled)")
-            print(result.stderr.strip()[-500:])
+            # The build's own errors are on stdout; stderr holds only xcodebuild's summary.
+            errors = [line for line in result.stdout.splitlines() if line.startswith("error:")]
+            print("\n".join(dict.fromkeys(errors)) or result.stderr.strip()[-500:])
             return False
 
         for lang in languages:
