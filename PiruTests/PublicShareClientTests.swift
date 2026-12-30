@@ -169,7 +169,7 @@ struct PublicShareClientTests {
         ])
         let created = try await stub.client.create(frame: Self.frame(), key: Self.key)
         let puts = stub.requests("PUT")
-        #expect(puts.count == 2)
+        try #require(puts.count == 2)
         #expect(puts[0].shareID != puts[1].shareID)
         #expect(puts[0].header("Authorization") != puts[1].header("Authorization"))
         #expect(created.id == puts[1].shareID)
@@ -443,7 +443,9 @@ struct PublicShareServiceTests {
 
     /// The snapshot the `index`th PUT to `stub` showed.
     private static func snapshot(sentBy stub: ShareServerStub, at index: Int, for share: PublishedShare) throws -> PublicSessionSnapshot {
-        let put = stub.requests("PUT")[index]
+        let puts = stub.requests("PUT")
+        try #require(puts.count > index, "PUT \(index) was never sent")
+        let put = puts[index]
         let json = try PublicShareWire.open(put.body, id: share.shareID, key: share.keyData)
         return try #require(PublicSessionSnapshot.decode(json))
     }
