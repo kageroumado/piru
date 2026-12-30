@@ -1080,10 +1080,10 @@ final class PublicShareService {
     /// other than the one in use is left for a device that uses that server. Then every other
     /// link of the journal loses what was taken away from its session.
     ///
-    /// `afterLocalEdit` says the pass answers an edit made on this device. Only then is a link
-    /// whose session has no dose left to show revoked: on any other pass the session may be
-    /// one that sync is still filling in.
-    func followLiveSessions(in context: ModelContext, afterLocalEdit: Bool, now: Date = .now) async -> LivePass {
+    /// A link whose session has no dose left to show is revoked only when every dose it showed
+    /// is known deleted, here or by sync's tombstone: a session sync is still filling in looks
+    /// empty too.
+    func followLiveSessions(in context: ModelContext, now: Date = .now) async -> LivePass {
         var pass = LivePass()
         // A link in the decoy's store is left as it is: neither updated nor revoked, since either
         // would send a request while the decoy shows.
@@ -1091,7 +1091,7 @@ final class PublicShareService {
         guard shows(journal) else { return pass }
         let server = resolution.server
         let following = links(in: context).values.filter { $0.autoUpdateWhileLive && $0.host == server?.name }
-        await followSessions(following, in: context, afterLocalEdit: afterLocalEdit, journal: journal, now: now, pass: &pass)
+        await followSessions(following, in: context, journal: journal, now: now, pass: &pass)
         // Every other link loses what was taken, on the server it is held by.
         let followed = Set(following.map(\.id))
         let others = links(in: context).values.filter { !followed.contains($0.id) }
@@ -1289,7 +1289,7 @@ final class PublicShareService {
     }
 
     private func followSessions(
-        _ following: [PublishedShare], in context: ModelContext, afterLocalEdit: Bool, journal: UUID, now: Date,
+        _ following: [PublishedShare], in context: ModelContext, journal: UUID, now: Date,
         pass: inout LivePass,
     ) async {
         guard !following.isEmpty else { return }
@@ -1307,7 +1307,7 @@ final class PublicShareService {
                 // The session lost every dose the link shows while the link promised to follow
                 // it, or lost the session with them. Only a deletion says so, here or by sync's
                 // tombstone: a session sync is still filling in looks empty too.
-                if afterLocalEdit, Self.deletedHere(everyDoseOf: share) {
+                if Self.deletedHere(everyDoseOf: share) {
                     await revoke(share, in: context)
                 } else {
                     pass.isFollowing = true
@@ -1345,8 +1345,15 @@ final class PublicShareService {
         var emptied: [PublishedShare] = []
         var owed: [PublishedShare] = []
         for share in marked where share.state == .live {
-            guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot) else {
+            guard !share.hasEnded(by: now) else {
                 share.removalCheckOwed = false
+                continue
+            }
+            guard let shown = PublicShareShown(stored: share.shownSnapshot) else {
+                // No page to subtract from: a removal can't be worked out, so a link whose session
+                // changed here is deleted rather than left showing what was taken.
+                share.removalCheckOwed = false
+                if !Self.localChanges(of: share).isEmpty { emptied.append(share) }
                 continue
             }
             guard let session = Self.session(share.sessionID, in: context) else {

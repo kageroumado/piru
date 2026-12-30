@@ -450,7 +450,9 @@ private nonisolated extension PublicSessionSnapshot {
         texts += eliminations.map(\.name)
         texts += classWarnings.flatMap { [$0.a, $0.b, $0.detail] }
         for finding in pkFindings {
-            texts += [finding.subject, finding.with, finding.mechanism, finding.effect, finding.source?.label, finding.source?.url]
+            // The link is read decoded, as the viewer shows it: a name spelled %20 is still the name.
+            let url = finding.source?.url.map { $0.removingPercentEncoding ?? $0 }
+            texts += [finding.subject, finding.with, finding.mechanism, finding.effect, finding.source?.label, url]
                 .compactMap(\.self)
         }
         texts += notes.compactMap(\.text)

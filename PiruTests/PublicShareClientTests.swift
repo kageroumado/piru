@@ -405,7 +405,7 @@ struct PublicShareServiceTests {
         let (_, share) = try Self.journal(on: stub, in: context, now: now)
         share.autoUpdateWhileLive = true
         try context.save()
-        _ = await Self.followingService(on: stub).followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        _ = await Self.followingService(on: stub).followLiveSessions(in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
     }
 
@@ -421,7 +421,7 @@ struct PublicShareServiceTests {
         let service = Self.followingService(on: stub)
         try service.stopAutoUpdate(share, in: context)
         #expect(!share.autoUpdateWhileLive)
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(stub.requests.isEmpty)
         #expect(share.contentDigest == nil)
     }
@@ -459,7 +459,7 @@ struct PublicShareServiceTests {
     /// The pass the auto-updater starts after a save on this device; the save marked the links.
     @discardableResult
     private static func passAfterEdit(_ service: PublicShareService, in context: ModelContext, now: Date) async -> PublicShareService.LivePass {
-        await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await service.followLiveSessions(in: context, now: now)
     }
 
     @Test
@@ -880,7 +880,7 @@ struct PublicShareServiceTests {
 
         // Not an edit: the pass that comes with the app coming forward.
         relay.choice = .piru
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(stub.requests("PUT").count == 2)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
         #expect(!share.removalOwed)
@@ -922,7 +922,7 @@ struct PublicShareServiceTests {
         #expect(second.removalOwed)
 
         // Not an edit: the pass that comes with the app coming forward.
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(stub.requests("PUT").count == 5)
         #expect(try Self.amounts(sentBy: stub, at: 3, for: first) == [100])
         #expect(try Self.amounts(sentBy: stub, at: 4, for: second) == [30])
@@ -946,7 +946,7 @@ struct PublicShareServiceTests {
         #expect(!context.hasChanges)
 
         // The next launch's service, on its first pass, which no edit asked for.
-        _ = await Self.service().followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await Self.service().followLiveSessions(in: context, now: now)
         #expect(stub.requests("PUT").count == 2)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
         #expect(!share.removalCheckOwed && !share.removalOwed)
@@ -984,7 +984,7 @@ struct PublicShareServiceTests {
         #expect(await pass.value.passAgain)
         #expect(share.removalCheckOwed && share.removalOwed)
 
-        let next = Task { await service.followLiveSessions(in: context, afterLocalEdit: false, now: now) }
+        let next = Task { await service.followLiveSessions(in: context, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 3 }
         stub.release()
         _ = await next.value
@@ -1120,7 +1120,7 @@ struct PublicShareServiceTests {
         let (session, share) = try Self.journal(on: stub, in: context, now: now)
         share.autoUpdateWhileLive = true
         try context.save()
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         try #require(stub.requests("PUT").count == 1)
 
         // Another device's copy of the session, as sync is still filling it in.
@@ -1147,7 +1147,7 @@ struct PublicShareServiceTests {
         share.shownSnapshot = nil
         try context.save()
 
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(PublicShareShown(stored: share.shownSnapshot)?.doseIDs.count == 2)
 
         context.delete(second)
@@ -1168,7 +1168,7 @@ struct PublicShareServiceTests {
         second.amount = 75
         try context.save()
 
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(share.shownSnapshot == nil)
         context.delete(second)
         try context.save()
@@ -1276,7 +1276,7 @@ struct PublicShareServiceTests {
         #expect(PublicShareAutoUpdater.shownJournal(in: fixture.directory) == nil)
         let directory = fixture.directory
         let service = Self.followingService(on: stub, lens: { directory.lens })
-        let pass = await service.followLiveSessions(in: context, afterLocalEdit: true, now: .now)
+        let pass = await service.followLiveSessions(in: context, now: .now)
         #expect(!pass.isFollowing)
         await #expect(throws: PublicShareFailure.notOffered) { try await service.update(share, in: context) }
         await #expect(throws: PublicShareFailure.notOffered) { try await service.startAutoUpdate(share, in: context) }
@@ -1607,7 +1607,7 @@ struct PublicShareServiceTests {
         )
         let row = try #require(try restored.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
         #expect(!row.autoUpdateWhileLive && !row.includeNotes)
-        _ = await service.followLiveSessions(in: restored.mainContext, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: restored.mainContext, now: now)
         #expect(stub.requests("PUT").isEmpty)
     }
 
@@ -1635,7 +1635,7 @@ struct PublicShareServiceTests {
 
         let restored = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
         #expect(!restored.autoUpdateWhileLive)
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(stub.requests("PUT").isEmpty)
     }
 
@@ -1654,7 +1654,7 @@ struct PublicShareServiceTests {
         try context.save()
         let addedID = added.id
 
-        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        let pass = Task { await service.followLiveSessions(in: context, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 1 }
         // The stored page does not show it yet; the page on its way does.
         context.delete(added)
@@ -1704,7 +1704,7 @@ struct PublicShareServiceTests {
 
         #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [deletedID])
         #expect(found == 1)
-        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        let pass = Task { await service.followLiveSessions(in: context, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 2 }
         stub.release()
         _ = await pass.value
@@ -1730,7 +1730,7 @@ struct PublicShareServiceTests {
         #expect(!share.removalCheckOwed)
         service.syncDeleted([firstID], in: container)
         #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [firstID])
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [50])
 
         // The last dose goes here.
@@ -1826,11 +1826,31 @@ struct PublicShareServiceTests {
         #expect(PublicShareService.localChanges(of: share).contains(secondID))
         #expect(PublicShareService.attempted(of: share).contains(secondID))
         #expect(share.removalCheckOwed && share.contentDigest == nil)
-        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        let pass = Task { await service.followLiveSessions(in: context, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 3 }
         stub.release()
         _ = await pass.value
         #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
+    }
+
+    @Test
+    func `A link with no page to subtract from is deleted once its session changes here`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.shownSnapshot = nil
+        share.contentDigest = nil
+        share.localChanges = try JSONEncoder().encode([second.id])
+        share.removalCheckOwed = true
+        try context.save()
+
+        _ = await service.followLiveSessions(in: context, now: now)
+
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(try context.fetch(FetchDescriptor<PublishedShare>()).allSatisfy { $0.state == .revoking })
     }
 
     @Test
@@ -1850,7 +1870,7 @@ struct PublicShareServiceTests {
         try sync.save()
         share.removalCheckOwed = true
         try context.save()
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        _ = await service.followLiveSessions(in: context, now: now)
         #expect(share.state == .live && share.removalCheckOwed)
 
         // Its tombstone arrives.

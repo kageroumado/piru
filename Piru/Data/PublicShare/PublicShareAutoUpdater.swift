@@ -3,7 +3,7 @@ import SwiftData
 
 /// Keeps the links that follow a live session up to date while the app is open, and takes what
 /// was deleted from a session off every other link of it
-/// (``PublicShareService/followLiveSessions(in:afterLocalEdit:now:)``).
+/// (``PublicShareService/followLiveSessions(in:now:)``).
 ///
 /// An edit made on this device is uploaded five seconds after the last one, one upload at a
 /// time. An edit that arrived through sync is the uploading of the device that made it
@@ -34,8 +34,6 @@ final class PublicShareAutoUpdater {
     private var liveCheck: Task<Void, Never>?
     /// Whether an edit arrived while a pass was running: one more pass follows it.
     private var again = false
-    /// Whether the pass asked for answers an edit made on this device.
-    private var editPending = false
 
     /// - Parameter context: The journal to follow, `nil` while there is none to publish from.
     init(
@@ -82,7 +80,6 @@ final class PublicShareAutoUpdater {
     /// An edit was made on this device: a pass runs once no other has followed it for
     /// ``Timing/debounce``.
     func edited() {
-        editPending = true
         waiting?.cancel()
         waiting = Task(name: "Public link upload debounce") {
             try? await Task.sleep(for: Timing.debounce)
@@ -116,10 +113,8 @@ final class PublicShareAutoUpdater {
     private func pass() async {
         liveCheck?.cancel()
         liveCheck = nil
-        let afterEdit = editPending
-        editPending = false
         guard let context = context() else { return }
-        let result = await service.followLiveSessions(in: context, afterLocalEdit: afterEdit)
+        let result = await service.followLiveSessions(in: context)
         if result.passAgain { again = true }
         guard result.isFollowing else { return }
         liveCheck = Task(name: "Public link live check") {
