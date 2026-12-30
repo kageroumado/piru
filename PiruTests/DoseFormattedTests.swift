@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Piru
 
@@ -54,6 +55,15 @@ struct DoseFormattedTests {
     func `Negative values`() {
         #expect((-5.0).doseFormatted == "-5")
         #expect((-0.677).doseFormatted == "-0.68")
+    }
+
+    @Test
+    func `A comma-decimal locale gets its separator and no grouping`() {
+        let french = Locale(identifier: "fr_FR")
+        #expect(44.664389.doseFormatted(locale: french) == "44,7")
+        #expect(0.005.doseFormatted(locale: french) == "0,005")
+        #expect(10_000.0.doseFormatted(locale: french) == "10000")
+        #expect((-0.0000001).doseFormatted(locale: french) == "0")
     }
 }
 

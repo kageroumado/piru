@@ -7,14 +7,23 @@ nonisolated extension Double {
         Int(saturating: rounded())
     }
 
-    /// Format a dose value with sensible rounding — no false precision
+    /// Format a dose value with sensible rounding — no false precision — in the
+    /// device's decimal separator and never grouped ("44.7", "44,7" in French).
     var doseFormatted: String {
+        doseFormatted(locale: .current)
+    }
+
+    /// ``doseFormatted`` with `locale`'s decimal separator. The English exports
+    /// pass `en_US_POSIX`, so a dose reads "1.5" in them on every device.
+    func doseFormatted(locale: Locale) -> String {
         let abs = Swift.abs(self)
         if abs == 0 { return "0" }
-        if abs >= 100 { return String(format: "%.0f", self) } // 100+ → "250"
-        if abs >= 10 { return trimZeros(format: "%.1f") } // 10–99 → "44.7"
-        let text = trimZeros(format: "%.\(Self.fractionDigits(forDoseOf: abs))f") // "3.34", "0.68", "0.005"
-        return text == "-0" ? "0" : text
+        // 100+ → "250", 10–99 → "44.7", below 10 → "3.34", "0.68", "0.005"
+        let fraction = abs >= 100 ? 0 : (abs >= 10 ? 1 : Self.fractionDigits(forDoseOf: abs))
+        let text = formatted(.number.precision(.fractionLength(0 ... fraction)).grouping(.never).locale(locale))
+        // A negative dose that rounds away reads "0", never "-0".
+        if abs < 1, !text.contains(where: { $0.isNumber && $0 != "0" }) { return "0" }
+        return text
     }
 
     /// Decimal places a dose below 10 prints with: two, or below 0.1 as many as
@@ -39,21 +48,5 @@ nonisolated extension Double {
     /// qualifies ("10 ± 1 mg").
     var deviationFormatted: String {
         "± \(doseFormatted)"
-    }
-
-    private func trimZeros(format: String) -> String {
-        let s = String(format: format, self)
-        guard s.contains(".") else { return s }
-        // Manual trailing-zero (then trailing-dot) trim — avoids compiling an
-        // NSRegularExpression on every call. doseFormatted is hit per chip label
-        // and inside hot equality paths, so the regex showed up in profiles.
-        var end = s.endIndex
-        while end > s.startIndex, s[s.index(before: end)] == "0" {
-            end = s.index(before: end)
-        }
-        if end > s.startIndex, s[s.index(before: end)] == "." {
-            end = s.index(before: end)
-        }
-        return String(s[s.startIndex ..< end])
     }
 }

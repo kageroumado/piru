@@ -347,7 +347,7 @@ struct SessionReportView: View {
     }
 
     private func fmt(_ v: Double, _ unit: String) -> String {
-        let s = v >= 100 ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        let s = v.formatted(.number.precision(.fractionLength(v >= 100 ? 0 : 1)).grouping(.never))
         return "\(s) \(unit)"
     }
 

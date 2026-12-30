@@ -68,7 +68,7 @@ enum DosePK {
         switch Elapsed(since: date) {
         case let .minutes(minutes): "\(minutes)m"
         case let .wholeHours(hours): "\(hours)h"
-        case let .hours(hours): String(format: "%.1fh", hours)
+        case let .hours(hours): "\(hours.formatted(.number.precision(.fractionLength(1))))h"
         case let .days(days): "\(days)d"
         }
     }
@@ -78,6 +78,6 @@ enum DosePK {
         if minutes < 60 { return "\(Int(minutes))m" }
         let hours = minutes / 60
         if hours >= 48 { return "\(Int((hours / 24).rounded()))d" }
-        return hours == hours.rounded(.toNearestOrEven) ? "\(Int(hours))h" : String(format: "%.1fh", hours)
+        return hours == hours.rounded(.toNearestOrEven) ? "\(Int(hours))h" : "\(hours.formatted(.number.precision(.fractionLength(1))))h"
     }
 }

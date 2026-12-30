@@ -4,6 +4,10 @@ import UIKit
 /// page (``PDFPage``), its sections (``PDFReportGenerator``) and its charts
 /// (``PDFConcentrationChart``).
 nonisolated enum PDFReportStyle {
+    /// The report is written in English, so its dates and numbers take the US
+    /// form ("Jan 5, 2026", "1.5 mg") whatever the device's language and region.
+    static let locale = Locale(identifier: "en_US")
+
     enum Layout {
         static let pageSize = CGSize(width: 612, height: 792)
         static let margin: CGFloat = 50

@@ -112,7 +112,7 @@ extension SessionStateExport {
         out.append("## " + (isLive ? "Current state (subjective)" : "Entries"))
         out.append("")
         for s in substances {
-            out.append("### \(s.name), \(s.amount.doseFormatted) \(s.unit) \(s.route.lowercased())")
+            out.append("### \(s.name), \(s.amount.doseFormatted(locale: Locale(identifier: "en_US_POSIX"))) \(s.unit) \(s.route.lowercased())")
             let takenSpan: String = if let end = s.endTime, end > s.doseTimestamp {
                 "\(clock(s.doseTimestamp))–\(clock(end)) (over \(end.timeIntervalSince(s.doseTimestamp).durationHM))"
             } else {

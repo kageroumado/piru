@@ -4,9 +4,12 @@ import Foundation
 // substance detail sections.
 
 /// Compact numeric formatter for chemistry values: drops a trailing `.0`
-/// (so `45.0` → `45`) but keeps real decimals (`2.34` → `2.34`).
+/// (so `45.0` → `45`) but keeps real decimals to six significant digits
+/// (`2.34` → `2.34`), ungrouped and in the device's decimal separator.
 func chemNumber(_ value: Double) -> String {
-    value == value.rounded() ? String(format: "%.0f", value) : String(format: "%g", value)
+    value == value.rounded()
+        ? value.formatted(.number.precision(.fractionLength(0)).grouping(.never))
+        : value.formatted(.number.precision(.significantDigits(1 ... 6)).grouping(.never))
 }
 
 /// Split a receptor label into its base name and an optional parenthetical qualifier:
@@ -23,9 +26,7 @@ func splitTarget(_ target: String) -> (name: String, qualifier: String?) {
 /// Ki/EC50 display formatter: precision scales with magnitude so small
 /// affinities keep their decimals.
 func formatNm(_ value: Double) -> String {
-    if value >= 100 { return String(format: "%.0f", value) }
-    if value >= 10 { return String(format: "%.1f", value) }
-    return String(format: "%.2f", value)
+    value.formatted(.number.precision(.fractionLength(value >= 100 ? 0 : (value >= 10 ? 1 : 2))).grouping(.never))
 }
 
 /// "Kᵢ 50 nM" / "EC₅₀ 1.7 µM" — the symbol from whichever field is populated, nM under 1000 else µM.
@@ -51,9 +52,7 @@ func concLabel(kiNm: Double?, ec50Nm: Double?, ic50Nm: Double?) -> String {
 func concLabel(symbol: String, nanomolar value: Double) -> String {
     if value < 1_000 { return "\(symbol) \(formatNm(value)) nM" }
     let micromolar = value / 1_000
-    let umText = micromolar >= 100 ? String(format: "%.0f", micromolar)
-        : (micromolar >= 10 ? String(format: "%.1f", micromolar) : String(format: "%.2f", micromolar))
-    return "\(symbol) \(umText) µM"
+    return "\(symbol) \(formatNm(micromolar)) µM"
 }
 
 /// Compact minutes→human formatter for PK timings: sub-hour stays in minutes,

@@ -87,7 +87,7 @@ struct DurationRange: Codable, Hashable {
     }
 
     private static func fmtHours(_ v: Double) -> String {
-        v == v.rounded(.toNearestOrEven) ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        v.formatted(.number.precision(.fractionLength(v == v.rounded(.toNearestOrEven) ? 0 : 1)).grouping(.never))
     }
 }
 

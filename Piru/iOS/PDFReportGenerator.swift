@@ -162,7 +162,7 @@ nonisolated enum PDFReportGenerator {
                 stats.append("\(mme.roundedForDisplay) peak MME/day")
             }
             if let de = clinical.benzoDiazepamPerDay {
-                stats.append(String(format: "%.1f mg DE/day", de))
+                stats.append("\(de.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(PDFReportStyle.locale))) mg DE/day")
             }
         }
         var badgeX = Layout.margin
@@ -201,7 +201,7 @@ nonisolated enum PDFReportGenerator {
             x = Layout.margin
             item.resolvedDisplayName.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
-            "\(item.amount.doseFormatted) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
+            "\(item.amount.doseFormatted(locale: PDFReportStyle.locale)) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[1]
             item.route.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             cursor.y += Layout.rowHeight
@@ -702,10 +702,10 @@ nonisolated enum PDFReportGenerator {
 
     private static func formatAvgDose(_ value: Double) -> String {
         if value >= 100 {
-            return String(format: "%.0f", value.rounded())
+            return value.rounded().formatted(.number.precision(.fractionLength(0)).grouping(.never).locale(PDFReportStyle.locale))
         } else if value >= 10 {
-            return ((value * 10).rounded() / 10).doseFormatted
+            return ((value * 10).rounded() / 10).doseFormatted(locale: PDFReportStyle.locale)
         }
-        return value.doseFormatted
+        return value.doseFormatted(locale: PDFReportStyle.locale)
     }
 }

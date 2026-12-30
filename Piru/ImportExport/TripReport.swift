@@ -29,8 +29,10 @@ struct TripReport {
         /// curve — the report then simply has no course to state for it.
         var phases: [Phase] = []
 
+        /// The amount with a dot decimal on every device, like the rest of
+        /// this English document.
         var amountDisplay: String {
-            isUnknownDose ? "?" : amount.doseFormatted
+            isUnknownDose ? "?" : amount.doseFormatted(locale: Locale(identifier: "en_US_POSIX"))
         }
     }
 

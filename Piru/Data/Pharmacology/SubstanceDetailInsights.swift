@@ -67,7 +67,7 @@ nonisolated struct SubstanceDetailInsights: Hashable, Sendable {
             if weeks >= 2 {
                 return String(localized: "\(Int(weeks.rounded())) wk")
             }
-            let text = String(format: "%.1f", weeks)
+            let text = weeks.formatted(.number.precision(.fractionLength(1)))
             return String(localized: "\(text) wk", comment: "Compact duration in fractional weeks")
         }
         if minutes >= 2880 {
@@ -75,10 +75,11 @@ nonisolated struct SubstanceDetailInsights: Hashable, Sendable {
             if days >= 10 {
                 return String(localized: "\(Int(days.rounded()))d")
             }
-            let rounded = String(format: "%.1f", days)
-            if rounded.hasSuffix(".0") {
+            let tenths = (days * 10).rounded() / 10
+            if tenths == tenths.rounded() {
                 return String(localized: "\(Int(days.rounded()))d")
             }
+            let rounded = tenths.formatted(.number.precision(.fractionLength(1)))
             return String(localized: "\(rounded)d", comment: "Compact duration in fractional days")
         }
         if minutes >= 90 {
@@ -86,10 +87,11 @@ nonisolated struct SubstanceDetailInsights: Hashable, Sendable {
             if hours >= 10 {
                 return String(localized: "\(Int(hours.rounded()))h")
             }
-            let rounded = String(format: "%.1f", hours)
-            if rounded.hasSuffix(".0") {
+            let tenths = (hours * 10).rounded() / 10
+            if tenths == tenths.rounded() {
                 return String(localized: "\(Int(hours.rounded()))h")
             }
+            let rounded = tenths.formatted(.number.precision(.fractionLength(1)))
             return String(localized: "\(rounded)h")
         }
         return String(localized: "\(Int(minutes.rounded()))m")
@@ -280,12 +282,12 @@ nonisolated struct UnifiedReceptorTarget: Identifiable, Hashable, Sendable {
             return "\(Int((nm / 1000.0).rounded())) µM"
         }
         if nm >= 1000 {
-            return String(format: "%.1f µM", nm / 1000.0)
+            return "\((nm / 1000.0).formatted(.number.precision(.fractionLength(1)).grouping(.never))) µM"
         }
         if nm >= 10 {
             return "\(Int(nm.rounded())) nM"
         }
-        return String(format: "%.1f nM", nm)
+        return "\(nm.formatted(.number.precision(.fractionLength(1)))) nM"
     }
 }
 

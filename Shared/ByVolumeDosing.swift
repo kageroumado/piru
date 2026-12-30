@@ -362,20 +362,19 @@ extension ByVolumeDosing {
 
     /// Trim a numeric value for display/storage: integer when whole, else up to
     /// two decimals with trailing zeros dropped (preserving 0.12 / 2.12 mg/mL
-    /// for tea and espresso while keeping 5 / 5.2 % ABV unchanged).
+    /// for tea and espresso while keeping 5 / 5.2 % ABV unchanged), ungrouped
+    /// and with `locale`'s decimal separator. Storage passes `en_US_POSIX`.
     /// Every double past 2^53 is whole and `Int(_:)` traps past 2^63, so only
     /// a value under 1e15 takes the integer form.
-    nonisolated static func formatTrimmed(_ value: Double) -> String {
+    nonisolated static func formatTrimmed(_ value: Double, locale: Locale = .current) -> String {
         guard value.isFinite else { return "0" }
         let rounded = (value * 100).rounded() / 100
         if rounded.rounded() == rounded, abs(rounded) < 1e15 {
             return String(Int(rounded))
         }
         let tenths = (rounded * 10).rounded() / 10
-        if abs(rounded - tenths) < 1e-9 {
-            return String(format: "%.1f", rounded)
-        }
-        return String(format: "%.2f", rounded)
+        let fraction = abs(rounded - tenths) < 1e-9 ? 1 : 2
+        return rounded.formatted(.number.precision(.fractionLength(fraction)).grouping(.never).locale(locale))
     }
 }
 
@@ -384,13 +383,15 @@ extension ByVolumeDosing {
 /// Encodes/decodes the by-volume origin stored on a dose's `notes` — canonical
 /// millilitres + ABV, with an optional drink name (`"IPA · 568 mL · 6% ABV"` or
 /// `"330 mL · 5% ABV"`). The form/tray prepends it on save and re-derives the
-/// name/volume/strength fields from it on edit. The canonical-mL form keeps the
-/// parse locale-independent.
+/// name/volume/strength fields from it on edit. The canonical-mL form with a dot
+/// decimal keeps the parse locale-independent.
 enum ByVolumeBreadcrumb {
     static let separator = " · "
 
     static func make(name: String? = nil, volumeML: Double, abv: Double) -> String {
-        let core = "\(ByVolumeDosing.formatTrimmed(volumeML)) mL\(separator)\(ByVolumeDosing.formatTrimmed(abv))% ABV"
+        let posix = Locale(identifier: "en_US_POSIX")
+        let volume = ByVolumeDosing.formatTrimmed(volumeML, locale: posix)
+        let core = "\(volume) mL\(separator)\(ByVolumeDosing.formatTrimmed(abv, locale: posix))% ABV"
         if let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
             return "\(name)\(separator)\(core)"
         }

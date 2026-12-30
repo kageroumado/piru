@@ -24,7 +24,7 @@ nonisolated extension PDFReportGenerator {
         }
 
         var amountDisplay: String {
-            isUnknownDose ? "?" : amount.doseFormatted
+            isUnknownDose ? "?" : amount.doseFormatted(locale: PDFReportStyle.locale)
         }
         /// Adherence-join fields mirroring ``MedSchedule`` —
         /// the PSID identity key plus the raw route, so the PDF's adherence

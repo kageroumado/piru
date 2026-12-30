@@ -8,7 +8,7 @@ enum WatchDoseFormat {
     static func amount(_ value: Double) -> String {
         guard value.isFinite else { return "0" }
         if value.rounded() == value { return String(Int(value)) }
-        return String(format: "%.1f", value)
+        return value.formatted(.number.precision(.fractionLength(1)).grouping(.never))
     }
 
     /// The route rawValue as a display label — the enum's `displayName` is just the

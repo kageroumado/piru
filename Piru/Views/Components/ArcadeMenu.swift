@@ -426,7 +426,7 @@ private struct ArcadeVictoryCard: View {
                 stat("Score", String(format: "%06d", game.score), arcade)
                 stat("Spells captured", "\(game.spellsCaptured)", arcade)
                 stat("Grazes", "\(game.grazes)", arcade)
-                stat("Best multiplier", String(format: "×%.1f", game.peakMultiplier), arcade)
+                stat("Best multiplier", "×\(game.peakMultiplier.formatted(.number.precision(.fractionLength(1))))", arcade)
             }
             HStack(spacing: 12) {
                 ArcadeButton(title: "Finish", color: arcade.snake) { cabinet.finishCleared() }
