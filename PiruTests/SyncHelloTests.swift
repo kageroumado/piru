@@ -343,6 +343,16 @@ struct SyncHelloTests {
     }
 
     @Test
+    func `A switch of journal is no change this device made`() {
+        let log = DoseLogService.shared
+        var gate = SyncLocalChangeGate(revision: log.revision, announced: SyncLocalChangeGate.announced)
+        log.storeSwitched()
+        #expect(!gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced))
+        log.changed()
+        #expect(gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced))
+    }
+
+    @Test
     func `A person who says hello again is sent the owner's card again`() throws {
         let members = SyncMembershipStore(
             directory: FileManager.default.temporaryDirectory.appendingPathComponent("hello-members-\(UUID().uuidString)"),

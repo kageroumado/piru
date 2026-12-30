@@ -1180,8 +1180,10 @@ final class PublicShareService {
                 if sent == .stale { pass.passAgain = true }
                 if Self.row(rowID, in: context)?.autoUpdateWhileLive == true { pass.isFollowing = true }
             } catch PublicShareFailure.nothingToPublish {
-                // The session lost every dose the link shows while the link promised to follow it.
-                if afterLocalEdit, Self.session(share.sessionID, in: context) != nil {
+                // The session lost every dose the link shows while the link promised to follow
+                // it. Only a deletion on this device says so: a session sync is still filling in
+                // looks empty too.
+                if afterLocalEdit, Self.session(share.sessionID, in: context) != nil, Self.deletedHere(everyDoseOf: share) {
                     await revoke(share, in: context)
                 } else {
                     pass.isFollowing = true
@@ -1252,7 +1254,12 @@ final class PublicShareService {
                 )
                 if sent == .stale { pass.passAgain = true }
             } catch PublicShareFailure.nothingToPublish {
-                if Self.session(share.sessionID, in: context) != nil { await revoke(share, in: context) }
+                // A link that follows its session is sent the session, which looks empty while
+                // sync fills it in: only a deletion on this device empties it.
+                if Self.session(share.sessionID, in: context) != nil,
+                   !share.autoUpdateWhileLive || Self.deletedHere(everyDoseOf: share) {
+                    await revoke(share, in: context)
+                }
             } catch PublicShareFailure.linkGone {
                 continue
             } catch PublicShareFailure.server(.rateLimited), PublicShareFailure.server(.unavailable) {

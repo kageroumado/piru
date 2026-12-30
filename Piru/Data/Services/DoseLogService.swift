@@ -259,9 +259,14 @@ final class DoseLogService {
         changed()
     }
 
+    /// How many times ``storeSwitched()`` has moved ``revision``: a switch of journal is no edit
+    /// (``SyncLocalChangeGate``).
+    private(set) var storeSwitches = 0
+
     /// The active profile changed: everything memoized on ``revision`` is about
     /// another store now, and every change-stream subscriber re-reads.
     func storeSwitched() {
+        storeSwitches += 1
         revision += 1
         shownRevision += 1
         touchHistory.removeAll()

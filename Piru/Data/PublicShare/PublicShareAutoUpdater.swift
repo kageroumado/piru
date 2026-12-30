@@ -59,14 +59,14 @@ final class PublicShareAutoUpdater {
         if following == nil {
             following = Task(name: "Public links follow the journal") {
                 var gate = SyncLocalChangeGate(
-                    revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
+                    revision: DoseLogService.shared.revision, announced: SyncLocalChangeGate.announced,
                 )
                 for await _ in DoseLogService.shared.changeStream() {
                     // A switch of journal arrives as a tick too: the new journal's saves are
                     // watched before anything is edited in it.
                     if let context = context() { service.watch(context) }
                     let local = gate.takeLocalChange(
-                        revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
+                        revision: DoseLogService.shared.revision, announced: SyncLocalChangeGate.announced,
                     )
                     guard local else { continue }
                     edited()

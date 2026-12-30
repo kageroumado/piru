@@ -22,9 +22,9 @@ final class SyncLocalChangeWatch {
         stop()
         watchers = [
             Task(name: "Sync after dose changes") { @MainActor in
-                var gate = SyncLocalChangeGate(revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count)
+                var gate = SyncLocalChangeGate(revision: DoseLogService.shared.revision, announced: SyncLocalChangeGate.announced)
                 for await _ in DoseLogService.shared.changeStream() {
-                    guard gate.takeLocalChange(revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count)
+                    guard gate.takeLocalChange(revision: DoseLogService.shared.revision, announced: SyncLocalChangeGate.announced)
                     else { continue }
                     await SyncCoordinator.shared.requestPass()
                 }

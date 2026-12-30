@@ -1111,6 +1111,32 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A link that follows its session is never revoked for doses sync took away`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.followingService(on: stub)
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        try #require(stub.requests("PUT").count == 1)
+
+        // Another device's copy of the session, as sync is still filling it in.
+        let sync = ModelContext(container)
+        let sessionID = session.id
+        try sync.delete(model: DoseEntry.self, where: #Predicate { $0.session?.id == sessionID })
+        try sync.save()
+        session.title = "Evening"
+        try context.save()
+        _ = await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("DELETE").isEmpty)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 1)
+    }
+
+    @Test
     func `A link written without a kept snapshot takes this build's when it shows the same`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
         let container = try Self.container()
