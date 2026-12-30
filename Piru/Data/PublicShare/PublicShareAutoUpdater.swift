@@ -62,16 +62,18 @@ final class PublicShareAutoUpdater {
                     revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
                 )
                 for await _ in DoseLogService.shared.changeStream() {
+                    // A switch of journal arrives as a tick too: the new journal's saves are
+                    // watched before anything is edited in it.
+                    if let context = context() { service.watch(context) }
                     let local = gate.takeLocalChange(
                         revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
                     )
-                    if let context = context() { service.sessionsChanged(in: context, byThisDevice: local) }
                     guard local else { continue }
                     edited()
                 }
             }
         }
-        if let context = context() { service.watchSessions(in: context) }
+        if let context = context() { service.watch(context) }
         service.resume()
         startPass()
     }

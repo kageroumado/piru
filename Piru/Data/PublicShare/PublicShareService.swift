@@ -292,9 +292,11 @@ final class PublicShareService {
     /// How many times each row was marked for a removal check or found to owe a removal, so an
     /// upload that was built before the latest one leaves it owed.
     @ObservationIgnored private var removalMarks: [UUID: Int] = [:]
-    /// Each link's session as this device last saw it (``PublicShareShown/fingerprint(of:)``),
-    /// so a change of this device's own is looked for in the sessions it touched alone.
-    @ObservationIgnored private var seen: [UUID: Int] = [:]
+    /// The journals whose saves mark the links they may take something from
+    /// (``watch(_:)``), with the observer of each.
+    @ObservationIgnored private var watched: [(context: WeakContext, token: any NSObjectProtocol)] = []
+    /// Each row's shown dose and note ids, read from the bytes they came from.
+    @ObservationIgnored private var shownIDs: [UUID: (stored: Data, ids: Set<UUID>)] = [:]
     /// The rows written by a build that kept no snapshot, tried once this run
     /// (``adoptShownSnapshots(_:in:now:)``).
     @ObservationIgnored private var adoptionTried: Set<UUID> = []
@@ -351,7 +353,8 @@ final class PublicShareService {
 
     /// Every session's link, by session, for a screen that marks many sessions at once.
     func links(in context: ModelContext) -> [UUID: PublishedShare] {
-        Dictionary(grouping: Self.rows(in: context).filter { $0.state == .live && $0.isWellFormed }, by: \.sessionID)
+        watch(context)
+        return Dictionary(grouping: Self.rows(in: context).filter { $0.state == .live && $0.isWellFormed }, by: \.sessionID)
             .compactMapValues { Self.newest($0) }
     }
 
@@ -424,6 +427,7 @@ final class PublicShareService {
         let sessionID = session.id
         let journal = ProfileScope.activeID
         guard shows(journal), JournalEditor.of().canEdit(sessionID) else { throw PublicShareFailure.notOffered }
+        watch(context)
         let resolution = self.resolution
         guard case let .server(server) = resolution else { throw PublicShareFailure.noServer(resolution) }
         await SubstanceStore.loaded()
@@ -472,7 +476,6 @@ final class PublicShareService {
             throw PublicShareFailure.storage
         }
         revision += 1
-        if let session = Self.session(sessionID, in: context) { seen[share.id] = PublicShareShown.fingerprint(of: session) }
         sweepSoon(in: context)
         return share
     }
@@ -544,6 +547,7 @@ final class PublicShareService {
         always: Bool, removal: Bool = false, mark: FollowMark, journal: UUID, in context: ModelContext,
         now: Date,
     ) async throws -> Upload {
+        watch(context)
         // Checked right before the snapshot is built: the awaits before it can have switched the
         // journal on screen, and the builder reads the shown journal's relabels.
         guard shows(journal) else { throw PublicShareFailure.notOffered }
@@ -558,10 +562,11 @@ final class PublicShareService {
             guard let session = Self.session(share.sessionID, in: context),
                   let shown = PublicShareShown(stored: share.shownSnapshot)
             else { throw PublicShareFailure.linkGone }
-            let taken = shown.taken(by: session, options: options)
+            let taken = shown.taken(by: session, options: options, gone: Self.localChanges(of: share))
             guard !taken.isEmpty else {
                 share.removalCheckOwed = false
                 share.removalOwed = false
+                share.localChanges = nil
                 try save(context)
                 return .unchanged
             }
@@ -575,7 +580,6 @@ final class PublicShareService {
                   )
             else { throw PublicShareFailure.nothingToPublish }
             next = built.shown
-            if seen[share.id] == nil { seen[share.id] = PublicShareShown.fingerprint(of: session) }
             do {
                 prepared = try Self.prepare(built.snapshot)
             } catch let PublicShareFailure.tooLarge(detail) {
@@ -600,6 +604,7 @@ final class PublicShareService {
                 // The server already shows what this would send.
                 share.removalCheckOwed = false
                 if removal { share.removalOwed = false }
+                share.localChanges = nil
                 try save(context)
             }
             return .unchanged
@@ -655,6 +660,7 @@ final class PublicShareService {
         if current {
             row.removalOwed = false
             row.removalCheckOwed = false
+            row.localChanges = nil
         } else if removal {
             row.removalOwed = true
         }
@@ -824,6 +830,9 @@ final class PublicShareService {
                 continue
             }
             row.take(shown)
+            // The restore replaced the journal on this device: whatever the link shows that the
+            // restored session lacks was taken here.
+            row.localChanges = Self.encode(shownRecords(of: row))
             row.removalCheckOwed = true
             removalMarks[row.id, default: 0] += 1
         }
@@ -1051,36 +1060,38 @@ final class PublicShareService {
                   let shown = try? built.shown.stored()
             else { continue }
             share.shownSnapshot = shown
-            if seen[share.id] == nil { seen[share.id] = PublicShareShown.fingerprint(of: session) }
             adopted = true
         }
         if adopted { try? save(context) }
     }
 
-    /// The journal in `context` changed. With `byThisDevice`, each link whose session differs
-    /// from how this device last saw it is to be compared with it on the next pass, before
-    /// anything of it is uploaded; a change sync brought only updates how the session was seen,
-    /// since a session sync is still filling in would look as if it lost what has not arrived.
-    /// The mark is kept in the journal's store, so a pass cut short, a switch of journal or a
-    /// quit before the pass leaves the check owed.
-    func sessionsChanged(in context: ModelContext, byThisDevice: Bool) {
-        guard shows(ProfileScope.activeID) else { return }
-        var touched: [PublishedShare] = []
-        for share in links(in: context).values {
-            guard let session = Self.session(share.sessionID, in: context) else { continue }
-            let print = PublicShareShown.fingerprint(of: session)
-            if byThisDevice, let old = seen[share.id], old != print { touched.append(share) }
-            seen[share.id] = print
+    /// Marks, in each save of `context`, the links the save may take something from: a link
+    /// whose session, dose or note it deleted or changed, and every link when it changed a
+    /// relabel. The mark is saved with the edit, so a quit before the next pass leaves the
+    /// check owed; the doses and notes it deleted or changed are recorded on the row
+    /// (``PublishedShare/localChanges``). Saves made elsewhere (a sync, another process) mark
+    /// nothing: the device that made the edit sends it.
+    func watch(_ context: ModelContext) {
+        watched.removeAll { $0.context.value == nil }
+        guard !watched.contains(where: { $0.context.value === context }) else { return }
+        let token = NotificationCenter.default.addObserver(
+            forName: ModelContext.willSave, object: context, queue: nil,
+        ) { [weak self] note in
+            let saved = (note.object as? ModelContext).map(ObjectIdentifier.init)
+            // A journal's main context saves on the main thread.
+            MainActor.assumeIsolated {
+                guard let self, let saved,
+                      let context = watched.first(where: { $0.context.value.map(ObjectIdentifier.init) == saved })?.context.value
+                else { return }
+                markLinks(beforeSaving: context)
+            }
         }
-        mark(touched, in: context)
+        watched.append((WeakContext(value: context), token))
     }
 
-    /// Notes how each link's session looks now, for links this device has not seen yet.
-    func watchSessions(in context: ModelContext) {
-        guard shows(ProfileScope.activeID) else { return }
-        for share in links(in: context).values where seen[share.id] == nil {
-            guard let session = Self.session(share.sessionID, in: context) else { continue }
-            seen[share.id] = PublicShareShown.fingerprint(of: session)
+    isolated deinit {
+        for watch in watched {
+            NotificationCenter.default.removeObserver(watch.token)
         }
     }
 
@@ -1088,18 +1099,69 @@ final class PublicShareService {
     /// the journal in `context` is to be compared with its session on the next pass.
     func checkEveryLink(in context: ModelContext) {
         guard shows(ProfileScope.activeID) else { return }
-        mark(Array(links(in: context).values), in: context)
-    }
-
-    private func mark(_ links: [PublishedShare], in context: ModelContext) {
-        for share in links {
+        for share in links(in: context).values {
             removalMarks[share.id, default: 0] += 1
-        }
-        guard links.contains(where: { !$0.removalCheckOwed }) else { return }
-        for share in links {
             share.removalCheckOwed = true
         }
         try? save(context)
+    }
+
+    private func markLinks(beforeSaving context: ModelContext) {
+        var records: Set<UUID> = []
+        var sessions: Set<UUID> = []
+        var everyLink = false
+        for model in context.deletedModelsArray + context.changedModelsArray {
+            switch model {
+            case let dose as DoseEntry:
+                records.insert(dose.id)
+                if let session = dose.session?.id { sessions.insert(session) }
+            case let note as SessionNote:
+                records.insert(note.id)
+                if let session = note.session?.id { sessions.insert(session) }
+            case let session as Session:
+                sessions.insert(session.id)
+            case is CustomSubstanceRecord:
+                everyLink = true
+            default:
+                continue
+            }
+        }
+        if context.insertedModelsArray.contains(where: { $0 is CustomSubstanceRecord }) { everyLink = true }
+        guard everyLink || !records.isEmpty || !sessions.isEmpty else { return }
+        for share in Self.rows(in: context) where share.state == .live {
+            let shown = shownRecords(of: share)
+            let touched = records.intersection(shown)
+            guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
+            removalMarks[share.id, default: 0] += 1
+            share.removalCheckOwed = true
+            if !touched.isEmpty {
+                share.localChanges = Self.encode(Self.localChanges(of: share).union(touched))
+            }
+        }
+    }
+
+    /// The dose and note ids `share` shows.
+    private func shownRecords(of share: PublishedShare) -> Set<UUID> {
+        guard let stored = share.shownSnapshot else { return [] }
+        if let memo = shownIDs[share.id], memo.stored == stored { return memo.ids }
+        let ids = PublicShareShown(stored: stored).map { Set($0.doseIDs + $0.noteIDs) } ?? []
+        shownIDs[share.id] = (stored, ids)
+        return ids
+    }
+
+    /// Whether this device deleted or changed every dose `share` shows.
+    private static func deletedHere(everyDoseOf share: PublishedShare) -> Bool {
+        guard let doses = PublicShareShown(stored: share.shownSnapshot)?.doseIDs, !doses.isEmpty else { return false }
+        return Set(doses).isSubset(of: localChanges(of: share))
+    }
+
+    /// ``PublishedShare/localChanges`` of `share`.
+    static func localChanges(of share: PublishedShare) -> Set<UUID> {
+        share.localChanges.flatMap { try? JSONDecoder().decode(Set<UUID>.self, from: $0) } ?? []
+    }
+
+    private static func encode(_ ids: Set<UUID>) -> Data? {
+        ids.isEmpty ? nil : try? JSONEncoder().encode(ids.sorted { $0.uuidString < $1.uuidString })
     }
 
     private func followSessions(
@@ -1143,9 +1205,8 @@ final class PublicShareService {
     /// that follows its session on a server this device does not use is sent the session. Each
     /// keeps its own options and lifetime. A link left with no dose is revoked.
     ///
-    /// Only a link a change on this device marked is compared
-    /// (``sessionsChanged(in:byThisDevice:)``), since what sync has not yet brought would look
-    /// taken away; the device that made the change sends it. Every
+    /// Only a link a save on this device marked is compared (``watch(_:)``), since what sync has
+    /// not yet brought would look taken away; the device that made the change sends it. Every
     /// marked link is compared, and each removal recorded on its row, before the first is sent,
     /// so one the server holds back stays owed and goes out on a later pass.
     private func passRemovals(
@@ -1162,9 +1223,10 @@ final class PublicShareService {
             guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot),
                   let session = Self.session(share.sessionID, in: context)
             else { continue }
-            let removal = shown.taken(by: session, options: .init(share))
+            let removal = shown.taken(by: session, options: .init(share), gone: Self.localChanges(of: share))
             guard !removal.isEmpty else {
                 share.removalOwed = false
+                share.localChanges = nil
                 continue
             }
             share.removalOwed = true
@@ -1323,4 +1385,9 @@ final class PublicShareService {
     private static func colors(in context: ModelContext) -> [SubstanceColor] {
         (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
     }
+}
+
+/// A journal whose saves are watched, held without keeping it open.
+private struct WeakContext {
+    weak var value: ModelContext?
 }

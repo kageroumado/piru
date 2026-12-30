@@ -327,9 +327,10 @@ extension PublicShareShown {
     /// screen gives it now; one with no title left to show (a medication the link leaves out)
     /// goes. Any other edit, a title in another language included, takes nothing away. The
     /// substance catalog must be loaded. `relabel` answers the owner's own word for a canonical
-    /// name.
+    /// name. A dose or note the session lacks is taken only when `gone` holds it: one sync has not
+    /// brought yet looks missing too, and the device that deleted it sends its removal.
     func taken(
-        by session: Session, options: PublicSessionSnapshotBuilder.Options,
+        by session: Session, options: PublicSessionSnapshotBuilder.Options, gone: Set<UUID>,
         relabel: @MainActor (String) -> String? = { CustomSubstanceStore.shared.relabel(forCanonicalName: $0) },
     ) -> Removal {
         var removal = Removal()
@@ -345,7 +346,7 @@ extension PublicShareShown {
         var same: [UUID: (entry: DoseEntry, formKept: Bool)] = [:]
         for (index, id) in doseIDs.enumerated() {
             guard let entry = doses[id] else {
-                removal.doses.insert(id)
+                if gone.contains(id) { removal.doses.insert(id) }
                 continue
             }
             let now = Self.identity(of: entry)
@@ -388,7 +389,7 @@ extension PublicShareShown {
         )
         for (index, id) in noteIDs.enumerated() {
             guard let note = notes[id] else {
-                removal.notes.insert(id)
+                if gone.contains(id) { removal.notes.insert(id) }
                 continue
             }
             guard let shown = fields?.notes[index] else { continue }
@@ -436,30 +437,6 @@ extension PublicShareShown {
             parts.insert(.descriptor(index))
         }
         return parts
-    }
-
-    /// Everything of `session` that ``taken(by:options:relabel:)`` reads, hashed for this run of the
-    /// app: two sessions with the same fingerprint lost the same things.
-    static func fingerprint(of session: Session) -> Int {
-        var hasher = Hasher()
-        hasher.combine(session.title)
-        hasher.combine(session.note)
-        for dose in session.orderedDoses {
-            hasher.combine(dose.id)
-            hasher.combine(dose.substance)
-            hasher.combine(dose.isBackgroundMed)
-        }
-        for note in session.orderedNotes {
-            hasher.combine(note.id)
-            hasher.combine(note.kindRaw)
-            hasher.combine(note.text)
-            hasher.combine(note.heartRate)
-            hasher.combine(note.descriptors)
-            for rating in [note.shulgin, note.mood, note.energy, note.social, note.worked] {
-                hasher.combine(rating)
-            }
-        }
-        return hasher.finalize()
     }
 }
 

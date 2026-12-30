@@ -456,10 +456,10 @@ struct PublicShareServiceTests {
     }
 
     /// A pass after an edit made on this device.
+    /// The pass the auto-updater starts after a save on this device; the save marked the links.
     @discardableResult
     private static func passAfterEdit(_ service: PublicShareService, in context: ModelContext, now: Date) async -> PublicShareService.LivePass {
-        service.sessionsChanged(in: context, byThisDevice: true)
-        return await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
     }
 
     @Test
@@ -681,7 +681,7 @@ struct PublicShareServiceTests {
             shown.snapshot.eliminations[index].name = "Cafeína"
         }
         #expect(shown.snapshot.doses.map(\.name).contains("Cafeína"))
-        #expect(shown.taken(by: session, options: options, relabel: { _ in nil }).isEmpty)
+        #expect(shown.taken(by: session, options: options, gone: [], relabel: { _ in nil }).isEmpty)
     }
 
     @Test
@@ -701,7 +701,7 @@ struct PublicShareServiceTests {
         try context.save()
         let canonical = SubstanceLibrary.lookup("Modafinil")?.name ?? "Modafinil"
         let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Moda" : nil }
-        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        let removal = built.shown.taken(by: session, options: options, gone: [], relabel: relabel)
         #expect(removal.doses == [tea.id])
         #expect(removal.renamed.isEmpty)
         let sent = try #require(built.shown.removing(removal)).snapshot
@@ -727,7 +727,7 @@ struct PublicShareServiceTests {
         try context.save()
         let canonical = SubstanceLibrary.lookup("Modafinil")?.name ?? "Modafinil"
         let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Moda" : nil }
-        let removal = shown.taken(by: session, options: options, relabel: relabel)
+        let removal = shown.taken(by: session, options: options, gone: [], relabel: relabel)
         #expect(removal.doses == [tea.id])
         #expect(removal.renamed.isEmpty)
         let sent = try #require(shown.removing(removal)).snapshot
@@ -783,7 +783,7 @@ struct PublicShareServiceTests {
 
         session.note = nil
         try context.save()
-        let removal = built.shown.taken(by: session, options: options, relabel: { _ in nil })
+        let removal = built.shown.taken(by: session, options: options, gone: [], relabel: { _ in nil })
         #expect(removal.summary && removal.noteParts.isEmpty && removal.notes.isEmpty)
         let sent = try #require(built.shown.removing(removal)).snapshot
         #expect(sent.summary == nil)
@@ -811,14 +811,14 @@ struct PublicShareServiceTests {
         // The owner relabels theanine: the product title the link showed is hidden with it.
         let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
         let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Vitamins" : nil }
-        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        let removal = built.shown.taken(by: session, options: options, gone: [], relabel: relabel)
         #expect(removal.renamed == [tea.id: "Vitamins"])
         let next = try #require(built.shown.removing(removal))
         let published = try #require(String(bytes: next.snapshot.encoded(), encoding: .utf8))
         #expect(!published.contains("Sencha"))
         #expect(next.snapshot.summary == "\(PublicShareHiddenNames.placeholder) and caffeine")
         #expect(next.snapshot.doses.map(\.amount) == built.snapshot.doses.map(\.amount))
-        #expect(next.taken(by: session, options: options, relabel: relabel).isEmpty)
+        #expect(next.taken(by: session, options: options, gone: [], relabel: relabel).isEmpty)
     }
 
     @Test
@@ -839,7 +839,7 @@ struct PublicShareServiceTests {
         // The owner renames theanine.
         let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
         let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "my tea" : nil }
-        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        let removal = built.shown.taken(by: session, options: options, gone: [], relabel: relabel)
         #expect(removal.doses.isEmpty && removal.notes.isEmpty)
         #expect(removal.renamed == [tea.id: "my tea"])
         let next = try #require(built.shown.removing(removal))
@@ -854,7 +854,7 @@ struct PublicShareServiceTests {
             + sent.pkFindings.flatMap { [$0.subject, $0.with, $0.effect] }
         #expect(!named.contains(where: theanine))
         // Once replaced, the name takes nothing more.
-        #expect(next.taken(by: session, options: options, relabel: relabel).isEmpty)
+        #expect(next.taken(by: session, options: options, gone: [], relabel: relabel).isEmpty)
     }
 
     @Test
@@ -930,17 +930,20 @@ struct PublicShareServiceTests {
     }
 
     @Test
-    func `An edit's check outlasts a quit before its pass`() async throws {
+    func `A deletion's check is saved with the deletion, and outlasts a quit before its pass`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
         let container = try Self.container()
         let context = container.mainContext
         let now = Date.now
-        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: Self.service(), in: context, now: now)
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
 
         context.delete(second)
         try context.save()
-        Self.service().checkEveryLink(in: context)
+        // Marked by the save itself: nothing is left to save, so a kill now loses nothing.
         #expect(share.removalCheckOwed)
+        #expect(PublicShareService.localChanges(of: share) == [second.id])
+        #expect(!context.hasChanges)
 
         // The next launch's service, on its first pass, which no edit asked for.
         _ = await Self.service().followLiveSessions(in: context, afterLocalEdit: false, now: now)
@@ -977,7 +980,6 @@ struct PublicShareServiceTests {
         // The second removal comes while the first is on its way.
         context.delete(later[1])
         try context.save()
-        service.sessionsChanged(in: context, byThisDevice: true)
         stub.release()
         #expect(await pass.value.passAgain)
         #expect(share.removalCheckOwed && share.removalOwed)
@@ -1032,7 +1034,6 @@ struct PublicShareServiceTests {
         // The later link's session loses another dose while the first link's removal is on its way.
         context.delete(later[1])
         try context.save()
-        service.sessionsChanged(in: context, byThisDevice: true)
         stub.release()
         try await Self.eventually { stub.requests("PUT").count == 4 }
         stub.release()
@@ -1088,14 +1089,20 @@ struct PublicShareServiceTests {
         try context.save()
         try await service.update(other, in: context, now: now)
 
-        // A session as a device sees it while sync has not brought all of it.
-        context.delete(synced[1])
-        try context.save()
-        service.sessionsChanged(in: context, byThisDevice: false)
+        // Sync writes through a context of its own: what it brings, or has not brought yet, is
+        // no edit of this device's.
+        let sync = ModelContext(container)
+        let syncedDose = synced[1].id
+        try sync.delete(model: DoseEntry.self, where: #Predicate { $0.id == syncedDose })
+        try sync.save()
         #expect(!other.removalCheckOwed)
 
+        // An edit here in the same session marks its link, and still takes off only what this
+        // device deleted.
+        synced[0].amount = 25
         context.delete(editedDose)
         try context.save()
+        #expect(other.removalCheckOwed && PublicShareService.localChanges(of: other) == [synced[0].id])
         await Self.passAfterEdit(service, in: context, now: now)
 
         #expect(stub.requests("PUT").count == 3)
