@@ -9,7 +9,7 @@ import Testing
 @MainActor
 @Suite("Tolerance — scheduled-med projection")
 struct ToleranceScheduledProjectionTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
     static let horizon = ToleranceStore.projectionHorizonMinutes

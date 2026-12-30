@@ -7,7 +7,7 @@ import Testing
 @Suite("Receptor Load trails")
 @MainActor
 struct ReceptorLoadTrailTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
 

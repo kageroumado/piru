@@ -11,7 +11,7 @@ import Testing
 @MainActor
 @Suite("Tolerance — a substance alone never exceeds its class")
 struct TolerancePerSubstanceInvariantTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
 
