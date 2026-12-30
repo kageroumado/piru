@@ -1,7 +1,9 @@
 import Foundation
 import SwiftData
 
-/// Keeps the links that follow a live session up to date while the app is open.
+/// Keeps the links that follow a live session up to date while the app is open, and takes what
+/// was deleted from a session off every other link of it
+/// (``PublicShareService/followLiveSessions(in:afterLocalEdit:now:)``).
 ///
 /// An edit made on this device is uploaded five seconds after the last one, one upload at a
 /// time. An edit that arrived through sync is the uploading of the device that made it

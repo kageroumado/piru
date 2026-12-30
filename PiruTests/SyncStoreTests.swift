@@ -158,7 +158,9 @@ struct SyncStoreTests {
             createdAt: day, updatedAt: day, expiresAt: day.addingTimeInterval(86400), timeMode: .clock,
             includeNotes: true, includeBackgroundMeds: true, includeHeartRate: true, autoUpdateWhileLive: true,
             titleMode: .custom, customTitle: "A night in", contentDigest: Data(repeating: 3, count: 32),
+            shownFacts: Data(repeating: 4, count: 16),
         )
+        published.removalOwed = true
         for model in [med, routine, occurrence, inventory, custom, lab, page, appointment, published, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
             contextA.insert(model)
         }
@@ -204,6 +206,9 @@ struct SyncStoreTests {
         #expect(syncedShare.titleMode == .custom)
         #expect(syncedShare.customTitle == "A night in")
         #expect(syncedShare.contentDigest == Data(repeating: 3, count: 32))
+        #expect(syncedShare.shownFacts == Data(repeating: 4, count: 16))
+        // A removal still to be sent is the sending device's alone.
+        #expect(!syncedShare.removalOwed)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.bodyWeightKg == 62.5)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.aldh2Deficient == true)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.cyp2d6StatusRaw == "poor")

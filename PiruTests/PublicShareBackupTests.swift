@@ -18,7 +18,7 @@ struct PublicShareBackupTests {
             state: .revoking, createdAt: day, updatedAt: day.addingTimeInterval(60),
             expiresAt: day.addingTimeInterval(86400), timeMode: .clock, includeNotes: true, includeBackgroundMeds: true,
             includeHeartRate: true, autoUpdateWhileLive: true, titleMode: .custom, customTitle: "A night in",
-            contentDigest: Data(repeating: 3, count: 32),
+            contentDigest: Data(repeating: 3, count: 32), shownFacts: Data(repeating: 4, count: 16),
         )
     }
 
@@ -74,6 +74,7 @@ struct PublicShareBackupTests {
         #expect(restored.titleMode == .custom)
         #expect(restored.customTitle == "A night in")
         #expect(restored.contentDigest == share.contentDigest)
+        #expect(restored.shownFacts == share.shownFacts)
         // A file decides nothing that uploads without the owner asking.
         #expect(!restored.autoUpdateWhileLive)
 

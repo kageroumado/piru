@@ -531,6 +531,11 @@ final class CustomSubstanceStore {
 
     // MARK: - Mutations
 
+    /// An edit of the person's own: a relabel can take a name off what a public link shows.
+    private func edited() {
+        PublicShareAutoUpdater.shared.edited()
+    }
+
     func add(_ entry: CustomSubstanceEntry) {
         guard let context else { return }
         // Enforce unique lowercased names — replace any existing same-named
@@ -542,6 +547,7 @@ final class CustomSubstanceStore {
         context.insert(CustomSubstanceRecord(entry))
         save()
         reload()
+        edited()
     }
 
     func update(_ entry: CustomSubstanceEntry) {
@@ -553,6 +559,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     func delete(_ entry: CustomSubstanceEntry) {
@@ -562,6 +569,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     func delete(at offsets: IndexSet) {
@@ -574,6 +582,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     // MARK: - Queries
