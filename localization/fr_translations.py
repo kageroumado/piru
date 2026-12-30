@@ -6091,6 +6091,7 @@ FR: dict[str, str] = {
     "Decline": "Refuser",
     "An Agent Is Signing In": "Un agent se connecte",
     "Open it from Piru in the menu bar, then type the code its page shows.": "Ouvre la connexion depuis Piru dans la barre des menus, puis saisis le code affiché sur sa page.",
+    "Approve in Piru": "Approuver dans Piru",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "Pour laisser entrer %@ (%@), saisis ce code dans Piru sur ton Mac. Cette page avancera d’elle-même dès que tu auras répondu.",
     "Not Ready for a Sign-In": "Pas prêt pour une connexion",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "Dans Piru sur ton Mac, ouvre Réglages ▸ IA et agents, choisis Connecter un agent, puis relance la connexion.",

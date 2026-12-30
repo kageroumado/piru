@@ -12947,6 +12947,7 @@ T = {
         "要让 %@（%@）登录，请在你 Mac 上的 Piru 中输入此验证码。你作出回应后，此页面会自动继续。",
         "要讓 %@（%@）登入，請在你 Mac 上的 Piru 中輸入此驗證碼。你回應後，此頁面會自動繼續。",
     ),
+    "Approve in Piru": ("在 Piru 中批准", "在 Piru 中核准"),
     "Not Ready for a Sign-In": ("尚未准备好接受登录", "尚未準備好接受登入"),
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": (
         "在你 Mac 上的 Piru 中打开“设置 ▸ AI 与智能体”，选择“连接智能体”，然后重新发起登录。",
@@ -17612,6 +17613,7 @@ def fill(project_root: Path) -> None:
             "Decline",
             "An Agent Is Signing In",
             "Open it from Piru in the menu bar, then type the code its page shows.",
+            "Approve in Piru",
             "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.",
             "Not Ready for a Sign-In",
             "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.",

@@ -6073,6 +6073,7 @@ JA: dict[str, str] = {
     "Decline": "拒否",
     "An Agent Is Signing In": "エージェントがサインインしようとしています",
     "Open it from Piru in the menu bar, then type the code its page shows.": "メニューバーのPiruから開き、サインインページに表示されたコードを入力してください。",
+    "Approve in Piru": "Piruで承認",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "%1$@（%2$@）を接続するには、MacのPiruにこのコードを入力してください。入力すると、このページは自動的に次へ進みます。",
     "Not Ready for a Sign-In": "サインインを受け付けていません",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "MacのPiruで「設定」▸「AIとエージェント」を開き、「エージェントを接続」を選んでから、もう一度サインインを始めてください。",

@@ -6044,6 +6044,7 @@ RU = {
     "Decline": "Отклонить",
     "An Agent Is Signing In": "Агент выполняет вход",
     "Open it from Piru in the menu bar, then type the code its page shows.": "Открой его из Piru в строке меню, затем введи код со страницы входа.",
+    "Approve in Piru": "Подтверди в Piru",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "Чтобы впустить %@ (%@), введи этот код в Piru на своём Mac. Эта страница сама перейдёт дальше, как только ты ответишь.",
     "Not Ready for a Sign-In": "Piru не готов к входу",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "В Piru на своём Mac открой Настройки ▸ ИИ и агенты, нажми «Подключить агента», затем начни вход заново.",

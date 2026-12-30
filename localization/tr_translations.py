@@ -6085,6 +6085,7 @@ TR: dict[str, str] = {
     "Decline": "Reddet",
     "An Agent Is Signing In": "Bir ajan giriş yapıyor",
     "Open it from Piru in the menu bar, then type the code its page shows.": "Girişi menü çubuğundaki Piru’dan aç, sonra giriş sayfasında görünen kodu yaz.",
+    "Approve in Piru": "Piru’da onayla",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "%@ (%@) adlı ajanın girmesine izin vermek için bu kodu Mac’indeki Piru’ya yaz. Yanıt verdiğinde bu sayfa kendiliğinden ilerler.",
     "Not Ready for a Sign-In": "Giriş için hazır değil",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "Mac’indeki Piru’da Ayarlar ▸ Yapay zekâ ve ajanlar bölümünü aç, “Ajan bağla” düğmesini seç, sonra girişi yeniden başlat.",

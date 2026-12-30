@@ -6131,6 +6131,7 @@ KO = {
     "Decline": "거절",
     "An Agent Is Signing In": "에이전트가 로그인하는 중",
     "Open it from Piru in the menu bar, then type the code its page shows.": "메뉴 막대의 Piru에서 로그인을 연 다음, 로그인 페이지에 표시된 코드를 입력하세요.",
+    "Approve in Piru": "Piru에서 승인",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "%@(%@)의 로그인을 허용하려면 Mac의 Piru에 이 코드를 입력하세요. 응답하면 이 페이지는 자동으로 넘어갑니다.",
     "Not Ready for a Sign-In": "로그인을 받을 준비가 되지 않음",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "Mac의 Piru에서 설정 ▸ AI 및 에이전트를 열고 “에이전트 연결”을 선택한 다음 로그인을 다시 시작하세요.",
