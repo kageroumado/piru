@@ -156,7 +156,7 @@ struct SubstanceShareSheet: View {
     private func refreshFileURL() {
         guard let image = currentImage, let data = image.pngData() else { return }
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-\(substance.name.replacingOccurrences(of: " ", with: "-"))-\(detail.rawValue).png")
+            .appending(path: "piru-\(substance.name.replacingOccurrences(of: " ", with: "-"))-\(detail.rawValue).png")
         try? data.write(to: url)
         imageFileURL = url
     }

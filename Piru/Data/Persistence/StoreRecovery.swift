@@ -514,7 +514,7 @@ nonisolated enum StoreRecovery {
     private static func countViaMigratingCopy(at url: URL) -> Int? {
         let fm = FileManager.default
         let scratch = fm.temporaryDirectory
-            .appendingPathComponent("piru-count-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-count-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? fm.removeItem(at: scratch) }
         do {
             try fm.createDirectory(at: scratch, withIntermediateDirectories: true)

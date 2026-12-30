@@ -432,12 +432,12 @@ struct SessionSharingTests {
         #expect(ShareSender.fileName(for: "   ") == "Piru Session.pirushare")
         #expect(ShareSender.fileName(for: "Friday / Night: 2C-B") == "Friday - Night- 2C-B.pirushare")
 
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("share-file-\(UUID().uuidString)", isDirectory: true)
+        let folder = FileManager.default.temporaryDirectory.appending(path: "share-file-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let payload = Data("{\"format\":\"piru-share\"}".utf8)
-        let url = folder.appendingPathComponent("Friday.pirushare")
+        let url = folder.appending(path: "Friday.pirushare")
         try payload.write(to: url)
 
         let item = ShareSessionFile(url: url, title: "Friday")
@@ -486,7 +486,7 @@ struct SessionSharingTests {
 
         // Opening another .pirushare (uppercase extension) while .shareInbox is already presented
         // updates the sheet in place instead of stacking a duplicate .shareInbox.
-        let upperURL = preparedURL.deletingLastPathComponent().appendingPathComponent("SECOND.PIRUSHARE")
+        let upperURL = preparedURL.deletingLastPathComponent().appending(path: "SECOND.PIRUSHARE")
         try Data(contentsOf: preparedURL).write(to: upperURL)
         #expect(inbox.handle(upperURL, directory: bob.directory, identities: bob.identities))
         #expect(navigator.sheetStack == [.shareInbox])
@@ -504,27 +504,27 @@ struct SessionSharingTests {
 
     @Test
     func `ShareInbox rejects non-share URLs, caps file size, and deletes only Inbox copies`() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("share-inbox-\(UUID().uuidString)", isDirectory: true)
-        let inboxDir = root.appendingPathComponent("Inbox", isDirectory: true)
+        let root = FileManager.default.temporaryDirectory.appending(path: "share-inbox-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let inboxDir = root.appending(path: "Inbox", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: inboxDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
 
-        let txt = root.appendingPathComponent("notes.txt")
+        let txt = root.appending(path: "notes.txt")
         try Data("hello".utf8).write(to: txt)
         #expect(!ShareInbox.isShareFile(txt))
         #expect(try !ShareInbox.isShareFile(#require(URL(string: "https://example.com/test.pirushare"))))
 
-        let inboxFile = inboxDir.appendingPathComponent("incoming.pirushare")
+        let inboxFile = inboxDir.appending(path: "incoming.pirushare")
         try Data("payload".utf8).write(to: inboxFile)
         #expect(ShareInbox.read(inboxFile) == Data("payload".utf8))
         #expect(!FileManager.default.fileExists(atPath: inboxFile.path))
 
-        let inPlaceFile = root.appendingPathComponent("in-place.pirushare")
+        let inPlaceFile = root.appending(path: "in-place.pirushare")
         try Data("payload".utf8).write(to: inPlaceFile)
         #expect(ShareInbox.read(inPlaceFile) == Data("payload".utf8))
         #expect(FileManager.default.fileExists(atPath: inPlaceFile.path))
 
-        let oversized = root.appendingPathComponent("too-big.pirushare")
+        let oversized = root.appending(path: "too-big.pirushare")
         try Data(count: ShareEnvelope.maxFileBytes + 1).write(to: oversized)
         #expect(ShareInbox.read(oversized) == nil)
     }

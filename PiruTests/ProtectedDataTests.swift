@@ -79,8 +79,8 @@ struct ProtectedDataTests {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("protected-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
-        let missing = dir.appendingPathComponent("default.store")
-        let present = dir.appendingPathComponent("profiles.json")
+        let missing = dir.appending(path: "default.store")
+        let present = dir.appending(path: "profiles.json")
         #expect(ProtectedData.journalFilesAreReadable([missing]), "no file is nothing to wait for")
         try Data("{}".utf8).write(to: present)
         #expect(ProtectedData.journalFilesAreReadable([missing, present]))
@@ -178,7 +178,7 @@ struct ProtectedDataTests {
         )
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("fallback-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let onDisk = StoreRecovery.openContainer(at: dir.appendingPathComponent("default.store")).container
+        let onDisk = StoreRecovery.openContainer(at: dir.appending(path: "default.store")).container
         #expect(!memory.isLaunchFallback, "an in-memory store is no fallback while the journal opened")
 
         let state = StoreLaunchState.shared

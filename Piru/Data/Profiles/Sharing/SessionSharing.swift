@@ -39,7 +39,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
 enum ShareSender {
     /// The folder the files are written to; cleared on every new send.
     static var outbox: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("PiruShares", isDirectory: true)
+        FileManager.default.temporaryDirectory.appending(path: "PiruShares", directoryHint: .isDirectory)
     }
 
     nonisolated static let fileExtension = "pirushare"
@@ -89,7 +89,7 @@ enum ShareSender {
         )
         let envelope = try ShareEnvelope.seal(share.encoded(), from: identity, to: recipients)
         try? FileManager.default.removeItem(at: outbox)
-        let folder = outbox.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let folder = outbox.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(fileName(for: snapshot.title))
         try envelope.encoded().write(to: url, options: .atomic)

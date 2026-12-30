@@ -497,7 +497,7 @@ final class ReportsModel {
     /// share sheets and Android's FileProvider share it as a `.md` file.
     static func writeMarkdownFile(_ markdown: String, stem: String) -> URL? {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(stem)-\(Date.now.fileStamp).md")
+            .appending(path: "\(stem)-\(Date.now.fileStamp).md")
         do {
             try Data(markdown.utf8).write(to: url)
             return url

@@ -6,7 +6,7 @@ import Testing
 @MainActor
 struct DecoyShareInboxTests {
     private func shareFile(_ bytes: String) throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pirushare")
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).pirushare")
         try Data(bytes.utf8).write(to: url)
         return url
     }
@@ -16,7 +16,7 @@ struct DecoyShareInboxTests {
         let fixture = try LensFixture()
         try fixture.directory.addDecoyProfile()
         try fixture.show(.decoy)
-        let folder = fixture.folder.appendingPathComponent("HeldShares", isDirectory: true)
+        let folder = fixture.folder.appending(path: "HeldShares", directoryHint: .isDirectory)
         let inbox = ShareInbox.shared
         inbox.item = nil
 
@@ -38,7 +38,7 @@ struct DecoyShareInboxTests {
     @Test
     func `Back in the user's own journal a held share opens and leaves the hold`() throws {
         let fixture = try LensFixture()
-        let folder = fixture.folder.appendingPathComponent("HeldShares", isDirectory: true)
+        let folder = fixture.folder.appending(path: "HeldShares", directoryHint: .isDirectory)
         ShareInbox.hold(Data("not a real envelope".utf8), in: folder)
         let inbox = ShareInbox.shared
         inbox.item = nil

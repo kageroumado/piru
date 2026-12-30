@@ -227,7 +227,7 @@ nonisolated enum AppLanguageRuntime {
     /// the markdown and inflection a key carries still parsed.
     private static let sourceLanguageBundle: Bundle? = {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PiruSourceLanguage.lproj", isDirectory: true)
+            .appending(path: "PiruSourceLanguage.lproj", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return Bundle(path: directory.path)
     }()

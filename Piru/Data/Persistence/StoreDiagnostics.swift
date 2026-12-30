@@ -42,7 +42,7 @@ nonisolated enum StoreDiagnostics {
         let text = await reportText()
         guard let data = text.data(using: .utf8) else { throw ReportError.encodingFailed }
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-diagnostics-\(Int(stamp().timeIntervalSince1970)).txt")
+            .appending(path: "piru-diagnostics-\(Int(stamp().timeIntervalSince1970)).txt")
         try data.write(to: url, options: .atomic)
         return url
     }

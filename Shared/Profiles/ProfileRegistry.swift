@@ -38,7 +38,7 @@ nonisolated enum ProfileRegistry {
     }
 
     static func deviceOnlyFolder(in directory: URL) -> URL {
-        directory.appendingPathComponent(deviceOnlyFolderName, isDirectory: true)
+        directory.appending(path: deviceOnlyFolderName, directoryHint: .isDirectory)
     }
 
     /// Make the folder holding `file` and flag it out of device backups. The
@@ -181,7 +181,7 @@ nonisolated enum ProfileRegistry {
     /// `PeopleRegistry`'s `people.json`, which lists the people the user's own
     /// journal paired with.
     private static func sharedPeopleURL(in directory: URL) -> URL {
-        directory.appendingPathComponent("people.json")
+        directory.appending(path: "people.json")
     }
 
     /// The part of `PeopleRegistry`'s file read here: each person's profile id and role.

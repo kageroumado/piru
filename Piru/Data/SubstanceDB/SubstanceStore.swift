@@ -322,7 +322,7 @@ final class SubstanceStore {
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
         self.init(
             substancesDBURL: Self.resolveSubstancesDBURL(),
-            userPrefsDBURL: docs.appendingPathComponent("piru-user-prefs.sqlite"),
+            userPrefsDBURL: docs.appending(path: "piru-user-prefs.sqlite"),
         )
     }
 

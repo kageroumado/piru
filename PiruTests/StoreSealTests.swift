@@ -29,7 +29,7 @@ struct StoreSealTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.seal.\(UUID().uuidString)"))
-        let store = folder.appendingPathComponent("default.store")
+        let store = folder.appending(path: "default.store")
 
         // No file yet: nothing is sealed.
         #expect(StoreSeal.canRead(store))
@@ -79,21 +79,21 @@ struct StoreSealTests {
         try fm.createDirectory(at: caches, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: container) }
         let journal = [
-            container.appendingPathComponent("default.store"),
+            container.appending(path: "default.store"),
             container.appendingPathComponent("default.store-wal"),
-            container.appendingPathComponent("held-notifications.json"),
-            held.appendingPathComponent("share.pirushare"),
-            caches.appendingPathComponent("timeline-strip.cache"),
-            caches.appendingPathComponent("timeline-strip.key"),
-            caches.appendingPathComponent("journal-derive.cache"),
-            caches.appendingPathComponent("body-levels.key"),
+            container.appending(path: "held-notifications.json"),
+            held.appending(path: "share.pirushare"),
+            caches.appending(path: "timeline-strip.cache"),
+            caches.appending(path: "timeline-strip.key"),
+            caches.appending(path: "journal-derive.cache"),
+            caches.appending(path: "body-levels.key"),
             // The store from before the App Group.
-            caches.appendingPathComponent("default.store"),
+            caches.appending(path: "default.store"),
         ]
         let other = [
-            container.appendingPathComponent("profiles.json"),
-            container.appendingPathComponent("people.json"),
-            caches.appendingPathComponent("skins.json"),
+            container.appending(path: "profiles.json"),
+            container.appending(path: "people.json"),
+            caches.appending(path: "skins.json"),
         ]
         for file in journal + other {
             try Data("x".utf8).write(to: file)
@@ -114,7 +114,7 @@ struct StoreSealTests {
         #expect(StoreSeal.writingOptions(sealed: true).contains(.atomic))
         #expect(!StoreSeal.writingOptions(sealed: false).contains(.completeFileProtection))
 
-        let cache = folder.appendingPathComponent("timeline-strip.cache")
+        let cache = folder.appending(path: "timeline-strip.cache")
         try JournalCacheFile.write(Data("Caffeine 100 mg".utf8), to: cache, sealed: true)
         #expect(try Data(contentsOf: cache) == Data("Caffeine 100 mg".utf8))
     }

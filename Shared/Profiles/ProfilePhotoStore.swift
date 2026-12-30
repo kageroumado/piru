@@ -8,7 +8,7 @@ nonisolated enum ProfilePhotoStore {
     static let folderName = "avatars"
 
     static func folder(in container: URL = ProfileRegistry.containerURL) -> URL {
-        container.appendingPathComponent(folderName, isDirectory: true)
+        container.appending(path: folderName, directoryHint: .isDirectory)
     }
 
     static func url(named name: String, in container: URL = ProfileRegistry.containerURL) -> URL {

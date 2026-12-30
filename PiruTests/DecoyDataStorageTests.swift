@@ -23,7 +23,7 @@ struct DecoyDataStorageTests {
     func `The Mac's profile menu and the storage page read only what the lens shows`() throws {
         let root = URL(fileURLWithPath: "\(#filePath)").deletingLastPathComponent().deletingLastPathComponent()
         let menu = try String(
-            contentsOf: root.appendingPathComponent("Piru/Views/Profiles/ProfileCommands+macOS.swift"), encoding: .utf8,
+            contentsOf: root.appending(path: "Piru/Views/Profiles/ProfileCommands+macOS.swift"), encoding: .utf8,
         )
         // The menu lists `profiles` and shows itself by `hasMultipleProfiles`:
         // one person in the decoy journal, so no list and no avatar.
@@ -42,7 +42,7 @@ struct DecoyDataStorageTests {
         #expect(fixture.directory.profiles.count == 1)
 
         let model = try String(
-            contentsOf: root.appendingPathComponent("Piru/Views/Settings/DataStorageModel.swift"), encoding: .utf8,
+            contentsOf: root.appending(path: "Piru/Views/Settings/DataStorageModel.swift"), encoding: .utf8,
         )
         // Recovery copies are the owner's store's; the decoy lists none.
         #expect(model.contains("showsOwnJournal ? await offMain { StoreRecovery.recoverableStores() } : []"))
