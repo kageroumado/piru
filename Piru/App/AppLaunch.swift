@@ -493,7 +493,13 @@ enum AppLaunch {
             await DatabaseSuspension.withResumed {
                 await SyncCoordinator.shared.passBeforeBackground()
             }
+            // What the pass wrote is sealed before anything else runs. Setting protection reads no
+            // journal page.
+            await PrivacyEffects.applySealNow()
         }
+        // A sync pass that outlasted the lock finds the sealed journal's key gone, and the backup's
+        // read of it would stop the app (StoreSeal.isShutNow); it runs at the next move instead.
+        guard !StoreSeal.isShutNow else { return }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext) {
             await PrivacyEffects.applySealNow()
         }
