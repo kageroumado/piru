@@ -954,8 +954,11 @@ final class SyncCoordinator {
         let linked = await PublicShareService.shared.linkedRecords(in: container)
         guard !linked.records.isEmpty || !linked.sessions.isEmpty else { return }
         let ledger = engine.replica.ledger
+        // A link with no page can't say which records it shows: every dose or note the merge
+        // deleted may be one.
+        let mergedRecords = linked.pageless ? ledger.gone(merged, of: [DoseEntry.syncType, SessionNote.syncType]) : []
         let records = ledger.gone(linked.records, of: [DoseEntry.syncType, SessionNote.syncType])
-            .union(merged.intersection(linked.records))
+            .union(merged.intersection(linked.records)).union(mergedRecords)
         let sessions = ledger.gone(linked.sessions, of: [Session.syncType]).union(merged.intersection(linked.sessions))
         guard !records.isEmpty || !sessions.isEmpty else { return }
         await PublicShareService.shared.syncDeleted(records, sessions: sessions, in: container)

@@ -1873,6 +1873,30 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A link a pass deletes is saved as deleting before the server is asked`() async throws {
+        let stub = ShareServerStub(
+            ["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]],
+            holding: ["DELETE /api/s/{id}"],
+        )
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.shownSnapshot = nil
+        share.contentDigest = nil
+        share.localChanges = try JSONEncoder().encode([second.id])
+        share.removalCheckOwed = true
+        try context.save()
+
+        let pass = Task { await service.followLiveSessions(in: context, now: now) }
+        try await Self.eventually { stub.requests("DELETE").count == 1 }
+        #expect(share.state == .revoking && !share.removalCheckOwed && !context.hasChanges)
+        stub.release()
+        _ = await pass.value
+    }
+
+    @Test
     func `A session deleted on another device revokes its link, and a session not here yet waits`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()

@@ -1209,9 +1209,12 @@ final class PublicShareService {
 
     /// The dose and note ids every live link of the journal in `container` shows, a page on its
     /// way and one the server may hold included, and the sessions they are of.
-    func linkedRecords(in container: ModelContainer) -> (records: Set<UUID>, sessions: Set<UUID>) {
+    func linkedRecords(in container: ModelContainer) -> (records: Set<UUID>, sessions: Set<UUID>, pageless: Bool) {
         let rows = Self.rows(in: container.mainContext).filter { $0.state == .live }
-        return (rows.reduce(into: []) { $0.formUnion(everyRecord(of: $1)) }, Set(rows.map(\.sessionID)))
+        return (
+            rows.reduce(into: []) { $0.formUnion(everyRecord(of: $1)) }, Set(rows.map(\.sessionID)),
+            rows.contains { PublicShareShown(stored: $0.shownSnapshot) == nil },
+        )
     }
 
     /// Sync deleted `ids` and `sessions` in the journal `container` holds, as tombstones say:
@@ -1392,6 +1395,13 @@ final class PublicShareService {
                 owed.append(share)
             }
         }
+        // Marked in the same save that clears their checks, so a quit before the requests leaves
+        // each deletion owed.
+        for share in emptied {
+            share.state = .revoking
+            share.autoUpdateWhileLive = false
+        }
+        if !emptied.isEmpty { revision += 1 }
         try? save(context)
         for share in emptied {
             await revoke(share, in: context)
