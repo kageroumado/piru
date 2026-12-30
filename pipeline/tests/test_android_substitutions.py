@@ -34,17 +34,13 @@ class TestRuleFile(unittest.TestCase):
 
 
 class TestPresentationDetents(unittest.TestCase):
-    """SkipUI draws a sheet at its smallest detent and cannot drag it taller, so a sheet
-    that offers half height opens at full height on Android instead."""
+    """SkipUI rests a [.medium, .large] sheet at half height and drags it between the two
+    (vendor patch skip-ui/0012), so detents reach it as written; only a selection binding,
+    which SkipFuseUI lacks, is rewritten."""
 
-    def test_medium_and_large_becomes_large(self):
-        self.assertEqual(
-            substitute("            .presentationDetents([.medium, .large])\n"),
-            "            .presentationDetents([.large])\n",
-        )
-
-    def test_a_size_decided_smallest_detent_is_left_alone(self):
+    def test_detents_reach_skipui_as_written(self):
         for detents in (
+            ".presentationDetents([.medium, .large])",
             ".presentationDetents([.height(fittedHeight), .large])",
             ".presentationDetents([.medium])",
             ".presentationDetents([.large])",
