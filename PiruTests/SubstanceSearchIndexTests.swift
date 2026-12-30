@@ -5,7 +5,7 @@ import Testing
 /// The ranked search over a held ``SubstanceSearchIndex`` against the search it replaced, which
 /// derived every key's compact form, flags and affix count on each call. The replaced search is kept
 /// here, verbatim, as the oracle.
-@Suite("Substance search index", .serialized)
+@Suite("Substance search index")
 @MainActor
 struct SubstanceSearchIndexTests {
     private struct Hit: Equatable {
@@ -18,64 +18,105 @@ struct SubstanceSearchIndexTests {
         matches.map { Hit(name: $0.substance.name, alias: $0.matchedAlias, spelledOut: $0.aliasSpelledOut) }
     }
 
-    private func queries(_ store: SubstanceStore) -> [String] {
-        var queries = [
-            "a", "me", "meth", "mdma", "2cb", "2c-b", "2cg5", "nbome", "k", "ket", "concerta", "rital",
-            "coff", "coffein", "ibuprofn", "diazpam", "4acodmt", "lsd", "thc", "pcp", "ジアゼパム", "じあぜ",
-            "ｼﾞｱｾﾞﾊﾟﾑ", "케타", "ㅋ", "氯胺", "xr", "adderall xr", "impurity", "5-meo", "alprazolam", "benzo",
-            "zz", "1p-lsd", "25i", "jwh", "escitalopramm", "İbuprofen", "  Ketamine ", "my anxiety", "mine-",
-        ]
-        let names = store.allNames.sorted()
-        for name in stride(from: 0, to: names.count, by: max(1, names.count / 30)).map({ names[$0] }) {
+    /// Queries picked for a tier or a rule each: kana and hangul alternatives, compact and fuzzy
+    /// spellings, chemical codes, affixes, the dotted capital I, padding, and the personal names.
+    private static let pickedQueries = [
+        "a", "me", "meth", "mdma", "2cb", "2c-b", "2cg5", "nbome", "k", "ket", "concerta", "rital",
+        "coff", "coffein", "ibuprofn", "diazpam", "4acodmt", "lsd", "thc", "pcp", "ジアゼパム", "じあぜ",
+        "ｼﾞｱｾﾞﾊﾟﾑ", "케타", "ㅋ", "氯胺", "xr", "adderall xr", "impurity", "5-meo", "alprazolam", "benzo",
+        "zz", "1p-lsd", "25i", "jwh", "escitalopramm", "İbuprofen", "  Ketamine ", "my anxiety", "mine-",
+    ]
+
+    /// The catalog both searches run over, cut down from the bundled one.
+    private struct Catalog {
+        var nameIndex: [String: Int64] = [:]
+        var aliasIndex: [String: Int64] = [:]
+        var aliasDisplayIndex: [String: String] = [:]
+        var byID: [Int64: Substance] = [:]
+        var exactOnly: Set<String> = []
+    }
+
+    /// The five substances each picked query ranks first in the bundled catalog, so its ranking is
+    /// still decided among the same rivals, and every 80th other one for breadth: about 7% of the
+    /// keys. Both searches scan every key per query, about 300 ms a query over the whole catalog in
+    /// an unoptimized test build.
+    private func catalog(_ store: SubstanceStore) async -> Catalog {
+        let full = await store.searchIndexOffMain()
+        // Each of these scans the whole catalog, so they run across the cores.
+        let ranked = await withTaskGroup(of: [SubstanceMatch].self) { group in
+            for query in Self.pickedQueries {
+                group.addTask { SubstanceStore.rankedSearch(query, index: full, limit: 5) }
+            }
+            var all: [SubstanceMatch] = []
+            for await matches in group {
+                all += matches
+            }
+            return all
+        }
+        var kept = Set(ranked.compactMap { store.substanceID(forNameOrAlias: $0.substance.name) })
+        let ids = Set(store.nameIndex.values).sorted()
+        kept.formUnion(stride(from: 0, to: ids.count, by: 80).map { ids[$0] })
+
+        var catalog = Catalog()
+        catalog.nameIndex = store.nameIndex.filter { kept.contains($0.value) }
+        catalog.aliasIndex = store.aliasIndex.filter { kept.contains($0.value) }
+        catalog.aliasDisplayIndex = store.aliasDisplayIndex.filter { catalog.aliasIndex[$0.key] != nil }
+        catalog.byID = store.batchByIDIndex().filter { kept.contains($0.key) }
+        catalog.exactOnly = store.aliasSearchMetadata().exactMatchOnlyKeys.filter { catalog.aliasIndex[$0] != nil }
+        return catalog
+    }
+
+    /// The picked queries, then whole names, their prefixes and a typo-length cut, then aliases and
+    /// their prefixes, sampled across the catalog.
+    private func queries(_ catalog: Catalog) -> [String] {
+        var queries = Self.pickedQueries
+        let names = catalog.byID.values.map(\.name).sorted()
+        for name in stride(from: 0, to: names.count, by: max(1, names.count / 10)).map({ names[$0] }) {
             queries.append(name)
             queries.append(String(name.prefix(3)))
             queries.append(String(name.prefix(5)))
             queries.append(String(name.dropLast()))
         }
-        let aliases = store.aliasIndex.keys.sorted()
-        for alias in stride(from: 0, to: aliases.count, by: max(1, aliases.count / 30)).map({ aliases[$0] }) {
+        let aliases = catalog.aliasIndex.keys.sorted()
+        for alias in stride(from: 0, to: aliases.count, by: max(1, aliases.count / 10)).map({ aliases[$0] }) {
             queries.append(alias)
             queries.append(String(alias.prefix(4)))
         }
         return queries
     }
 
-    // About 300 searches through the replaced search, which reads every catalog key per call: 80 s on
-    // a simulator alone, past CI's two-minute cap on a test. Each case takes every fourth search; the
-    // limit applies to each case, and the suite runs them one after another so a case's clock starts
-    // with its own work rather than behind the others on the main actor.
-    @Test(.timeLimit(.minutes(2)), arguments: 0 ..< 4)
-    func `The held index ranks every query as the search it replaced`(quarter: Int) async {
+    @Test
+    func `The held index ranks every query as the search it replaced`() async {
         let store = SubstanceStore.shared
         await store.ensureAllLoaded()
-        let byID = store.batchByIDIndex()
-        let exactOnly = store.aliasSearchMetadata().exactMatchOnlyKeys
-        let index = await store.searchIndexOffMain()
-        let alprazolam = store.substanceID(forNameOrAlias: "Alprazolam")
-        let custom = byID.values.first
+        let catalog = await catalog(store)
+        let index = SubstanceSearchIndex(
+            nameIndex: catalog.nameIndex, aliasIndex: catalog.aliasIndex,
+            aliasDisplayIndex: catalog.aliasDisplayIndex, idToSubstance: catalog.byID,
+            exactMatchOnlyAliases: catalog.exactOnly,
+        )
+        let alprazolam = catalog.nameIndex["alprazolam"]
+        #expect(alprazolam != nil)
+        let custom = catalog.byID.values.first
         var personal = PersonalSearchKeys()
         personal.names = ["my anxiety pill": alprazolam ?? 1, "mine-nbome": -1, "two-nbome": -2, "ketamine": -3]
         if let custom {
             personal.substances = [-1: custom, -2: custom, -3: custom]
         }
-        // The personal and Medical variants run on the hand-picked queries, which lead the list.
-        let searches = queries(store).enumerated().flatMap { position, query in
-            let variants = position < 41
+        for (position, query) in queries(catalog).enumerated() {
+            // The personal and Medical variants run on the picked queries, which lead the list.
+            let variants = position < Self.pickedQueries.count
                 ? [(PersonalSearchKeys.empty, false), (personal, false), (personal, true)]
                 : [(PersonalSearchKeys.empty, false)]
-            return variants.map { (query, $0.0, $0.1) }
-        }
-        for (number, (query, keys, medicalOnly)) in searches.enumerated() where number % 4 == quarter {
-            let held = SubstanceStore.rankedSearch(query, index: index, limit: 50, personal: keys, medicalOnly: medicalOnly)
-            let replaced = LegacySearch.rankedSearch(
-                query, nameIndex: store.nameIndex, aliasIndex: store.aliasIndex,
-                aliasDisplayIndex: store.aliasDisplayIndex, idToSubstance: byID, limit: 50,
-                personal: keys, exactMatchOnlyAliases: exactOnly, medicalOnly: medicalOnly,
-            )
-            // Both searches answer nothing once cancelled, so a cancellation between the two would
-            // read as a mismatch: past it no comparison means anything.
-            guard !Task.isCancelled else { return }
-            #expect(hits(held) == hits(replaced), "\(query) personal: \(!keys.names.isEmpty) medical: \(medicalOnly)")
+            for (keys, medicalOnly) in variants {
+                let held = SubstanceStore.rankedSearch(query, index: index, limit: 50, personal: keys, medicalOnly: medicalOnly)
+                let replaced = LegacySearch.rankedSearch(
+                    query, nameIndex: catalog.nameIndex, aliasIndex: catalog.aliasIndex,
+                    aliasDisplayIndex: catalog.aliasDisplayIndex, idToSubstance: catalog.byID, limit: 50,
+                    personal: keys, exactMatchOnlyAliases: catalog.exactOnly, medicalOnly: medicalOnly,
+                )
+                #expect(hits(held) == hits(replaced), "\(query) personal: \(!keys.names.isEmpty) medical: \(medicalOnly)")
+            }
         }
     }
 
