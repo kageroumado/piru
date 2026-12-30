@@ -143,10 +143,10 @@ enum AgentTolerance {
     /// The tolerance state at `time` for the journal the call reads, from the
     /// doses inside the model's window and the grant's lookback, with `extra`
     /// doses replayed on top.
-    static func replay(for call: AgentCall, adding extra: [ToleranceStore.SimDose] = [], at time: Date? = nil) async throws -> Replay {
+    static func replay(for call: AgentCall, adding extra: [ToleranceReplay.SimDose] = [], at time: Date? = nil) async throws -> Replay {
         let time = time ?? call.now
         try call.checkpoint()
-        let modelDays = ToleranceStore.defaultLookbackDays
+        let modelDays = ToleranceReplay.defaultLookbackDays
         let window = call.window(since: time.addingTimeInterval(-modelDays * 86_400), until: time)
         let days = window.since.map { max(1, Int((time.timeIntervalSince($0) / 86_400).rounded(.up))) } ?? Int(modelDays)
         let doses = ToleranceStore.replayDoses(from: ToleranceStore.snapshots(of: call.entries(in: window))) + extra
@@ -158,7 +158,7 @@ enum AgentTolerance {
         )
         return Replay(
             states: states,
-            incomplete: ToleranceStore.incompleteData(doses: doses, params: params, now: time),
+            incomplete: SubstanceMechanisms.incompleteData(doses: doses, params: params, now: time),
             days: min(days, Int(modelDays)),
             truncatedByPolicy: window.truncatedByPolicy,
         )
@@ -172,7 +172,7 @@ enum AgentTolerance {
         guard !names.isEmpty else { return [:] }
         let params = await ToleranceStore.shared.parameters(for: [], alsoResolving: names)
         let doses = names.map { name in
-            ToleranceStore.SimDose(substance: name, amountMg: params[name]?.referenceDoseMg ?? 1, timestamp: time)
+            ToleranceReplay.SimDose(substance: name, amountMg: params[name]?.referenceDoseMg ?? 1, timestamp: time)
         }
         return await simulate(doses: doses, params: params, now: time.addingTimeInterval(60), weightKg: weightKg, lookbackDays: 1)
             .filter { !$0.value.contributors.isEmpty }
@@ -182,10 +182,10 @@ enum AgentTolerance {
     /// targets is tens of milliseconds of integration.
     @concurrent
     private nonisolated static func simulate(
-        doses: [ToleranceStore.SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
+        doses: [ToleranceReplay.SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
         lookbackDays: Double,
     ) async -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
-        await ToleranceStore.simulateConcurrently(
+        await ToleranceReplay.simulateConcurrently(
             doses: doses, params: params, now: now, weightKg: weightKg, lookbackDays: lookbackDays,
         )
     }
