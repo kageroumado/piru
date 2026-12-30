@@ -255,6 +255,9 @@ final class PublicShareService {
     /// Each link's session as this device last saw it (``PublicShareShown/fingerprint(of:)``),
     /// so a change of this device's own is looked for in the sessions it touched alone.
     @ObservationIgnored private var seen: [UUID: Int] = [:]
+    /// The rows written by a build that kept no snapshot, tried once this run
+    /// (``adoptShownSnapshots(_:in:now:)``).
+    @ObservationIgnored private var adoptionTried: Set<UUID> = []
     @ObservationIgnored private var sweeping: Task<Void, Never>?
 
     private static let log = PublicShareLog.logger
@@ -943,8 +946,33 @@ final class PublicShareService {
         await followSessions(following, in: context, afterLocalEdit: afterLocalEdit, journal: journal, now: now, pass: &pass)
         // A link that follows its session is rebuilt from it by the device that follows it.
         let others = links(in: context).values.filter { !$0.autoUpdateWhileLive }
+        await adoptShownSnapshots(others, in: context, now: now)
         await passRemovals(others, in: context, journal: journal, now: now, pass: &pass)
         return pass
+    }
+
+    /// Gives a row written by a build that kept no snapshot (``PublishedShare/shownSnapshot``)
+    /// the one this build makes of its session, when that is what the server holds: the same
+    /// digest. Any other row is left as it is, and a removal never reaches it.
+    private func adoptShownSnapshots(_ links: [PublishedShare], in context: ModelContext, now: Date) async {
+        let rows = links.filter { $0.shownSnapshot == nil && $0.contentDigest != nil && !adoptionTried.contains($0.id) }
+        guard !rows.isEmpty else { return }
+        await SubstanceStore.loaded()
+        var adopted = false
+        for share in rows where share.state == .live && share.shownSnapshot == nil {
+            adoptionTried.insert(share.id)
+            guard let session = Self.session(share.sessionID, in: context),
+                  let built = PublicSessionSnapshotBuilder.make(
+                      session: session, options: .init(share), colors: Self.colors(in: context), now: now,
+                  ),
+                  (try? Self.prepare(built.snapshot))?.digest == share.contentDigest,
+                  let shown = try? built.shown.stored()
+            else { continue }
+            share.shownSnapshot = shown
+            if seen[share.id] == nil { seen[share.id] = PublicShareShown.fingerprint(of: session) }
+            adopted = true
+        }
+        if adopted { try? save(context) }
     }
 
     /// The journal in `context` changed. With `byThisDevice`, each link whose session differs

@@ -830,6 +830,46 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A link written without a kept snapshot takes this build's when it shows the same`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.shownSnapshot = nil
+        try context.save()
+
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(PublicShareShown(stored: share.shownSnapshot)?.doseIDs.count == 2)
+
+        context.delete(second)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+    }
+
+    @Test
+    func `A link written without a kept snapshot that shows something else is left as it is`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.shownSnapshot = nil
+        second.amount = 75
+        try context.save()
+
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(share.shownSnapshot == nil)
+        context.delete(second)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("PUT").count == 1)
+    }
+
+    @Test
     func `A snapshot link left with none of the doses it showed is deleted`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()
