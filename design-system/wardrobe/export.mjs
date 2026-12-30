@@ -9,6 +9,8 @@
 //   Piru/Resources/Wardrobe/wardrobe.json   the catalog: pieces, colors, nodes, motion, pairs
 //   Piru/Resources/Wardrobe/wardrobe.bin    the meshes
 // WARDROBE_OUT=<folder> writes them somewhere else. Nothing here ships in the app but the two files.
+// Every color is written as linear Display P3, which the renderer lights; a swatch is P3 under its transfer
+// curve, as Color(.displayP3, …) takes it.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -71,7 +73,7 @@ function collect() {
 
   const PROPS = ['rx', 'ry', 'rz', 'px', 'py', 'pz', 's', 'sx', 'sy', 'vis']; const waves = Object.keys(WAVES); const reacts = Object.keys(REACTS);
   const linear = (c) => [round(c.r), round(c.g), round(c.b)];
-  // ok() gives encoded components; a material is lit in linear light. A marker keeps its numbers,
+  // ok() gives P3 under its transfer curve; a material is lit in linear light. A marker keeps its numbers,
   // so the app can find it and paint it the capsule's color.
   const linearize = (g) => { const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !marked.has(m.color.getHex()) && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
   // What a built piece looks like as data: its nodes parents first, what each draws, how each moves.
@@ -113,7 +115,7 @@ function collect() {
       return { id: sid || 'standard', name, nodes: base.nodes, draws: base.draws, motion: base.motion, paints, bounds: [...lo, ...hi].map((v) => round(v, 3)) };
     }),
   }));
-  function swatch(k) { const hex = (x) => '#' + [x.r, x.g, x.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [hex(a), hex(b)]; }
+  function swatch(k) { const p3 = (x) => [x.r, x.g, x.b].map((v) => round(v)); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [p3(a), p3(b)]; }
 
   // The pill itself, with the parts of the face the app shows and hides by name.
   const pill = buildPill(MARK, 'mauve'); const roles = new Map(); pill.traverse((o) => { if (o.material) o.material.userData.pill = true; }); const f = pill.userData.face;

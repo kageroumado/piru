@@ -1,11 +1,15 @@
 (function(){
 "use strict";
 const T = Geom;
-/* a color from Oklch (L 0..1, C, h in degrees), in encoded sRGB with each channel rounded to 8 bits */
-const ok = (L, C, h) => { const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
-  const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0.1055613458*a-0.0638541728*b)**3, s=(L-0.0894841775*a-1.2914855480*b)**3;
-  const enc=x=>{ x=Math.min(1,Math.max(0,x)); return Math.round(255*(x<=0.0031308 ? 12.92*x : 1.055*x**(1/2.4)-0.055))/255; };
-  return new T.Color().setRGB(enc(4.0767416621*l-3.3077115913*m+0.2309699292*s), enc(-1.2684380046*l+2.6097574011*m-0.3413193965*s), enc(-0.0041960863*l-0.7034186147*m+1.7076147010*s)); };
+/* a color from Oklch (L 0..1, C, h in degrees), as Display P3 components under P3's transfer curve (the sRGB one).
+   A color P3 cannot show keeps its lightness and hue and gives up chroma until it fits, as design-system/color/colorimetry.py's fit_chroma does. */
+const ok = (L, C, h) => { const p3 = c => { const a=c*Math.cos(h*Math.PI/180), b=c*Math.sin(h*Math.PI/180);
+    const l=(L+0.3963377922*a+0.2158037581*b)**3, m=(L-0.1055613423*a-0.0638541748*b)**3, s=(L-0.0894841821*a-1.2914855379*b)**3;
+    return [3.1281105290*l-2.2570750184*m+0.1293047884*s, -1.0911281609*l+2.4132667618*m-0.3221681709*s, -0.0260136497*l-0.5080276490*m+1.5333166822*s]; };
+  const fits = v => v.every(x => x>=-1e-4 && x<=1+1e-4); let v=p3(C);
+  if(!fits(v)){ let lo=0, hi=C; for(let i=0;i<48;i++){ const mid=(lo+hi)/2; if(fits(p3(mid))) lo=mid; else hi=mid; } v=p3(lo); }
+  const enc=x=>{ x=Math.min(1,Math.max(0,x)); return x<=0.0031308 ? 12.92*x : 1.055*x**(1/2.4)-0.055; };
+  return new T.Color().setRGB(enc(v[0]), enc(v[1]), enc(v[2])); };
 const C = {pink:ok(0.7666, 0.1542, 357.26), pinkDeep:ok(0.6822, 0.1828, 359.65), cream:ok(0.9788, 0.0118, 51.32), ink:ok(0.2881, 0.043, 344.24), blush:ok(0.7524, 0.1598, 2.38), white:ok(1, 0, 0),
   teal:ok(0.6043, 0.0926, 216.31), berry:ok(0.6068, 0.193, 1.61), plum:ok(0.4374, 0.1236, 297.87), navy:ok(0.2941, 0.059, 287.76), soot:ok(0.3349, 0.0564, 297.66), gold:ok(0.843, 0.1195, 82.4), rose:ok(0.6869, 0.1789, 3.31), leaf:ok(0.7696, 0.117, 149.25), edge:ok(0.8093, 0.0376, 323.1)};
 const R = 0.5, HALF = 0.45, SEAM = 0.06, PI = Math.PI, TAU = Math.PI*2;

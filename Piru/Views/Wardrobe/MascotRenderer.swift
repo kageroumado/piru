@@ -103,7 +103,12 @@ nonisolated struct MascotCamera {
 final nonisolated class MascotRenderer: Sendable {
     static let shared = MascotRenderer()
 
+    /// Lit in linear Display P3 and stored under its transfer curve, which is
+    /// sRGB's: what is drawn is tagged `displayP3`.
     static let colorFormat = MTLPixelFormat.bgra8Unorm_srgb
+    static var colorSpace: CGColorSpace? {
+        CGColorSpace(name: CGColorSpace.displayP3)
+    }
     static let depthFormat = MTLPixelFormat.depth32Float
     static let samples = 4
 
@@ -309,7 +314,7 @@ final nonisolated class MascotRenderer: Sendable {
         }
         // The outline is each part drawn again a little larger, inside out, so
         // only its rim shows. The pill needs none on a dark ground: it is light.
-        let edge = Ink(color: scene.dark ? SIMD4(0.478, 0.416, 0.659, 1) : SIMD4(capsule.outline, 1), unlit: 1)
+        let edge = Ink(color: scene.dark ? SIMD4(0.467, 0.418, 0.638, 1) : SIMD4(capsule.outline, 1), unlit: 1)
         for item in scene.dark ? pieces : pieces + body.prefix(2) where item.draw.plain != true && item.paint.opacity == nil {
             submit(item, ink: edge, outline: scene.dark ? 0.011 : 0.016, encoder)
         }
@@ -390,7 +395,7 @@ final nonisolated class MascotRenderer: Sendable {
         let stride = pixels * 4
         var bytes = [UInt8](repeating: 0, count: stride * pixels)
         result.getBytes(&bytes, bytesPerRow: stride, from: MTLRegionMake2D(0, 0, pixels, pixels), mipmapLevel: 0)
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData), let space = Self.colorSpace else { return nil }
         return CGImage(
             width: pixels, height: pixels, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: stride, space: space,
             bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
