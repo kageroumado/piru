@@ -702,6 +702,9 @@ extension SubstanceStore {
             (c.canFold ? 2 : 0) + (c.isClinicalBasis ? 1 : 0)
         }
         var byKey: [String: PharmacologyParameters.MetaboliteContributor] = [:]
+        // The rows' own order (source-ranked), kept so a substance reads the same list every time:
+        // the engines fold metabolites in list order.
+        var order: [String] = []
         for hit in hits {
             guard let halfLife = hit.metaboliteHalfLifeMinutes, halfLife > 0,
                   let name = hit.metaboliteSubstanceName ?? hit.metaboliteName, !name.isEmpty
@@ -715,10 +718,14 @@ extension SubstanceStore {
                 mechanismVsParent: hit.metaboliteMechanismVsParent.rawValue,
             )
             let key = name.lowercased()
-            if let existing = byKey[key], rank(existing) >= rank(candidate) { continue }
+            if let existing = byKey[key] {
+                if rank(existing) >= rank(candidate) { continue }
+            } else {
+                order.append(key)
+            }
             byKey[key] = candidate
         }
-        return Array(byKey.values)
+        return order.compactMap { byKey[$0] }
     }
 
     /// Advanced-search target list — pure delegation to
