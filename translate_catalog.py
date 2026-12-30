@@ -13254,32 +13254,6 @@ def apply_translations(
 CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "ja", "fr", "pt-BR", "ru", "tr")
 
 
-def japanese_names_swift(names: dict[str, str]) -> str:
-    """The Swift table of the Japanese substance names in `ja_name_translations.py`."""
-    rows = sorted((name.lower(), text.strip()) for name, text in names.items() if text.strip())
-    if len({name for name, _ in rows}) != len(rows):
-        raise ValueError("ja_name_translations.py: two keys differ only in case")
-
-    def literal(text: str) -> str:
-        if any(ord(character) < 32 for character in text):
-            raise ValueError(f"ja_name_translations.py: control character in {text!r}")
-        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-    body = "".join(f"        {literal(name)}: {literal(text)},\n" for name, text in rows)
-    return (
-        "/// Japanese substance titles the bundled database lacks or that correct its own, by lowercased\n"
-        "/// canonical name. Written by `translate_catalog.py` from\n"
-        "/// `localization/ja_name_translations.py`; edit that table, not this file.\n"
-        "nonisolated enum JapaneseSubstanceNames {\n"
-        + (
-            f"    static let names: [String: String] = [\n{body}    ]\n"
-            if body
-            else "    static let names: [String: String] = [:]\n"
-        )
-        + "}\n"
-    )
-
-
 def write_catalog_if_changed(path: Path, catalog: dict) -> None:
     """Write `catalog` only when its content differs, so the key order on disk stands."""
     if path.exists() and json.loads(path.read_text(encoding="utf-8")) == catalog:
@@ -13470,7 +13444,6 @@ def reorder_catalogs(catalogs: list[Path]) -> bool:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
 from ja_moa_translations import JA_MOA  # noqa: E402
-from ja_name_translations import JA_NAMES  # noqa: E402
 from ja_overview_translations import JA_OVERVIEW  # noqa: E402
 from ja_reference_translations import JA_REFERENCE  # noqa: E402
 from ja_safety_translations import JA_SAFETY  # noqa: E402
@@ -17798,13 +17771,6 @@ def fill(project_root: Path) -> None:
         }
         write_catalog_if_changed(project_root / name, catalog)
         print(f"{name}: {len(catalog['strings'])} of {len(table)}")
-
-    (project_root / "Piru/Data/Services/JapaneseSubstanceNames.swift").write_text(
-        japanese_names_swift(JA_NAMES), encoding="utf-8", newline="\n"
-    )
-    print(
-        f"Japanese substance names: {sum(1 for t in JA_NAMES.values() if t.strip())} of {len(JA_NAMES)}"
-    )
 
 
 def main() -> int:
