@@ -697,15 +697,27 @@ final class PublicShareService {
         // as of the moment it was built. A removal marked while it was sent stays owed, and a
         // snapshot another device recorded meanwhile stays the one the next removal starts from.
         let synced = row.shownSnapshot != before
-        if !synced { row.shownSnapshot = shown }
+        let sent = Set(next.doseIDs + next.noteIDs)
+        if synced {
+            // Which of the two sends the server took last is unknown: it may show either page.
+            // The synced one stays the one a removal starts from, this one counts as possibly
+            // shown, and the next pass sends again.
+            row.attemptedRecords = Self.encode(sent)
+            row.contentDigest = nil
+            row.removalCheckOwed = true
+        } else {
+            row.shownSnapshot = shown
+        }
         let current = removalMarks[rowID, default: 0] == marks && !synced
         if current {
             row.removalOwed = false
             row.removalCheckOwed = false
             row.localChanges = nil
         } else {
-            // Kept for the page stored: a record deleted while it was sent is on it.
-            row.localChanges = Self.encode(Self.localChanges(of: row).intersection(shownRecords(of: row)))
+            // Kept for every page the server may show: a record deleted while one was sent is
+            // on it.
+            let shownAnywhere = shownRecords(of: row).union(sent).union(Self.attempted(of: row))
+            row.localChanges = Self.encode(Self.localChanges(of: row).intersection(shownAnywhere))
             if removal { row.removalOwed = true }
         }
         try save(context)

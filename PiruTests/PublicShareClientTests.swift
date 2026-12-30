@@ -1789,6 +1789,49 @@ struct PublicShareServiceTests {
         #expect(!share.removalCheckOwed && !share.removalOwed)
     }
 
+    @Test
+    func `A page synced while another is sent keeps a dose deleted from the one sent`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        let second = DoseEntry(substance: "Caffeine", amount: 50, timestamp: now.addingTimeInterval(-1800))
+        second.session = session
+        context.insert(second)
+        try context.save()
+        let made = Task { try await service.update(share, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        stub.release()
+        try await made.value
+        let secondID = second.id
+        let stored = try #require(PublicShareShown(stored: share.shownSnapshot))
+        var less = PublicShareShown.Removal()
+        less.doses = [secondID]
+        let theirs = try #require(stored.removing(less)).stored()
+
+        // A last, snapshot upload is on its way when another device's page arrives by sync
+        // and a dose the upload shows is deleted here.
+        let sending = Task { try await service.update(share, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 2 }
+        share.shownSnapshot = theirs
+        try context.save()
+        context.delete(second)
+        try context.save()
+        stub.release()
+        try await sending.value
+
+        #expect(PublicShareService.localChanges(of: share).contains(secondID))
+        #expect(PublicShareService.attempted(of: share).contains(secondID))
+        #expect(share.removalCheckOwed && share.contentDigest == nil)
+        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 3 }
+        stub.release()
+        _ = await pass.value
+        #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
