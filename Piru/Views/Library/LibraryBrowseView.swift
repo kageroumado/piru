@@ -73,7 +73,7 @@ struct LibraryBrowseView: View {
         .task(id: profileStore.libraryMode) {
             // Resolve against the warmed batch cache so the category counts
             // and favorite lookups are dict hits, not a cold main-thread resolve.
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             // Families with empty sub-classes / single cards pruned, so a category
             // with nothing browsable never shows a dead card.
             visibleFamilies = LibraryFamily.browsable(for: profileStore.libraryMode)

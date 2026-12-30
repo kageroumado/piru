@@ -413,7 +413,7 @@ enum DataExportImport {
         UsageLayoutStore.shared.reloadFromDefaults()
         SearchHistoryStore.shared.reloadFromDefaults()
         DoseNotificationManager.syncMedReminders(in: container.mainContext)
-        Task(name: "Rewarm substance catalog") { await SubstanceStore.shared.ensureAllLoaded() }
+        Task(name: "Rewarm substance catalog") { await SubstanceStore.loaded() }
     }
 
     /// A user-facing message for an import failure: what the file is when no

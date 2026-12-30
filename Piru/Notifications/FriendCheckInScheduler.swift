@@ -166,7 +166,7 @@ enum FriendCheckInScheduler {
         let current = generation
         var prompts: [UUID: [CheckInScheduler.Prompt]] = [:]
         if isEnabled, NotificationPreferencesStore.allows(.checkIn, defaults: defaults), !directory.showsLinkedProfile {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await store.refreshIndex()
             guard generation == current else { return }
             for session in recentSharedSessions(directory: directory, now: now) {

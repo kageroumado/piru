@@ -144,7 +144,7 @@ struct DiaryReviewView: View {
         .navigationTitle("What Changed?")
         .inlineNavigationTitle()
         .task(id: reloadToken) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await model.load(days: range.days(since: lastAppointment), container: modelContext.container)
         }
     }

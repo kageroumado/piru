@@ -55,7 +55,7 @@ struct AgentEnvironment {
     /// The catalog is loaded, and the journal on screen has its running
     /// session recovered, as a launch in the background would leave it.
     static func prepare(_ container: ModelContainer) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         if container === DoseIntentLogger.boundContainer {
             ActiveSessionManager.shared.recoverSession(container: container)
         }

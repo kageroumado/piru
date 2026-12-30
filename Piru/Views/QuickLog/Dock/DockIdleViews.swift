@@ -84,7 +84,7 @@ private struct DockShortcutButton: View {
         .accessibilityLabel(Text(title))
         .task(id: shortcut) {
             guard let substance = shortcut.favoriteSubstance else { return }
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             guard !Task.isCancelled else { return }
             favoriteTitle = CustomSubstanceStore.shared.displayName(for: substance)
         }
@@ -190,7 +190,7 @@ struct DockLabelText: View {
     /// Display names resolve through the substance batch cache, which is cold
     /// at launch — the accessory mounts before the prewarm lands, so wait for it.
     private func recompute() async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !Task.isCancelled else { return }
         context = DockLabelContext.derive(items: items, in: modelContext, now: currentTime)
         dueCount = context.dueMedNames.count

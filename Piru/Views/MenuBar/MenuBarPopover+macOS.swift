@@ -83,7 +83,7 @@ struct MenuBarPopover: View {
         .onAppear { lock.lockIfDue() }
         .task {
             guard !catalogReady else { return }
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             catalogReady = true
         }
     }

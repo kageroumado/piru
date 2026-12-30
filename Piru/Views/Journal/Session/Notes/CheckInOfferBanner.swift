@@ -70,7 +70,7 @@ struct CheckInOfferBanner: View {
             .padding(.vertical, Spacing.xs)
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             suggested = CheckInLadder.suggestedOffsets(for: session)
         }
     }

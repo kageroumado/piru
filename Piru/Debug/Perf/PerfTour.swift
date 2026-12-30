@@ -61,7 +61,7 @@
             monitor.start()
             if ProcessInfo.processInfo.arguments.contains("-piruPerfSeedOnly") {
                 Task(name: "Perf seed") {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     let fixture = PerfFixtures.requested ?? .heavy
                     let summary = PerfFixtures.seed(fixture, container: container)
                     pinLaunchScreen()
@@ -153,7 +153,7 @@
             var buildConfig = "optimized"
             assert({ buildConfig = "debug-assert"; return true }())
             report.configuration = buildConfig
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let warm = Date.now
             PerfProbe.signposter.emitEvent("catalogWarm")
             // Interactive: the main run loop's first wait once the catalog is

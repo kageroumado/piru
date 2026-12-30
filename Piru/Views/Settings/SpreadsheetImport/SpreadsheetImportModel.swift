@@ -66,7 +66,7 @@ final class SpreadsheetImportModel {
     func load(_ data: Data, name: String) async {
         isWorking = true
         defer { isWorking = false }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let table = await offMain { DelimitedText.read(data) }
         guard let table else {
             errorMessage = String(localized: "This file isn't text Piru can read. Export the sheet as CSV and try again.")

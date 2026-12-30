@@ -59,7 +59,7 @@ private struct MacDockStatusUpdater: View {
     var body: some View {
         Color.clear
             .task(id: recomputeKey) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 guard !Task.isCancelled else { return }
                 status.context = DockLabelContext.derive(items: items, in: modelContext, now: now)
             }
@@ -162,7 +162,7 @@ private struct MacShortcutButton: View {
         .disabled(shortcut.requiresActiveSession && !ActiveSessionManager.shared.hasActiveSession)
         .task(id: shortcut) {
             guard let substance = shortcut.favoriteSubstance else { return }
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             guard !Task.isCancelled else { return }
             favoriteTitle = CustomSubstanceStore.shared.displayName(for: substance)
         }

@@ -58,7 +58,7 @@ struct PatternsView: View {
             }
         }
         .task(id: token) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await load()
         }
     }

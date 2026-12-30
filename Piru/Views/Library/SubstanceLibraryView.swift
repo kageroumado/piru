@@ -272,7 +272,7 @@ private struct RecentSubstancesSection: View {
     var body: some View {
         content
             .task(id: recentSignature) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 rebuildRecent()
             }
     }
@@ -502,7 +502,7 @@ struct SubstanceCategoryListView: View {
         .insetGroupedListStyle()
         .themedPage()
         .task(id: listSignature) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await rebuildList()
         }
         .navigationTitle(Text(title))

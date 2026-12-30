@@ -56,7 +56,7 @@ struct HiddenTimelineSubstancesView: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             rebuildLoggedRows()
             rebuildHiddenRows()
         }

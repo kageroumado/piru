@@ -389,7 +389,7 @@ enum SubstanceLibrary {
     static func searchMatchesAsync(_ query: String, limit: Int = 50, mode: LibraryMode? = nil) async -> [SubstanceMatch] {
         // Warm before the keys are built: a custom keys its catalog row through
         // the batch projection.
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
         let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
         return await overlaySearch(

@@ -101,7 +101,7 @@ private struct InteractionCheckerContent: View {
         .scrollDismissesKeyboard(.interactively)
         .skinBackdrop()
         .task(id: DoseLogService.shared.shownRevision) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
             rebuildUsedCounts()
         }

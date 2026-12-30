@@ -125,7 +125,7 @@ final class SharedExperienceStore {
                 snapshots.append(snapshot)
             }
         }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let colors = Dictionary(uniqueKeysWithValues: key.others.map { ($0.id, $0.color) })
         let participants = snapshots.map { Self.participant(from: $0, color: colors[$0.profileID] ?? .rose) }
         // A switch or a commit while reading leaves the result for a key that

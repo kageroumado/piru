@@ -114,7 +114,7 @@ final class SkinPreviewTimeline {
     }
 
     private func build() async -> [TimelineDayLayout] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard let container = try? ModelContainer(
             for: Schema(PiruSchema.models),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),

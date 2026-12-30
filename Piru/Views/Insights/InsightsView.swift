@@ -86,7 +86,7 @@ final class InsightsModel {
             }
             return
         }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let cal = calendar
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let cells = computeMonthCells(

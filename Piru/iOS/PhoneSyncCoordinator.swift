@@ -86,7 +86,7 @@ final class PhoneSyncCoordinator: NSObject {
         // lands, and a cold build here stalled the main actor. Defer once.
         guard SubstanceStore.shared.isBatchCacheWarm else {
             Task { @MainActor in
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 self.pushNow()
             }
             return

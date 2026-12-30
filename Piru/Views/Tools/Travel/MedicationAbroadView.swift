@@ -56,7 +56,7 @@ final class MedicationAbroadModel {
 
     func prepare() async {
         guard !isReady else { return }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let codes = SubstanceStore.shared.availableTravelCountries()
         let options = codes
             .map { TravelCountryOption.option(forCountryCode: $0) }

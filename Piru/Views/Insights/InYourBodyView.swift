@@ -81,7 +81,7 @@ struct InYourBodyView: View {
             )
         }
         .task(id: refreshToken) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let now = DebugClock.now
             await manager.refresh(entries: allEntries, colors: substanceColors, range: range, now: now)
             let colorMap = substanceColors.colorMap

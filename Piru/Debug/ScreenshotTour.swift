@@ -185,7 +185,7 @@
             }
             try? await Task.sleep(for: .seconds(1.5))
             print("ScreenshotTour: waiting for the substance catalog")
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await waitForOwnership()
 
             // The stock bar in every capture, whatever this device's own layout.

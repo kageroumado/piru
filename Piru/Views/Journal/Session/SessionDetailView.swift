@@ -371,7 +371,7 @@ struct SessionDetailView: View {
                 )
             }
             .task(id: mechanisticTaskKey) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 let resolved = resolvedDay
                 await model.computeMechanistic(
                     supported: resolved.mechanisticSupported,

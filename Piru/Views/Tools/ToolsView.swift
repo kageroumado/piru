@@ -325,7 +325,7 @@ private struct MyMedsToolCard: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
         }
         .ownRecordsOnly()

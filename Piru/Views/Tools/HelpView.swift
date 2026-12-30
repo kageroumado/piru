@@ -72,7 +72,7 @@ struct HelpView: View {
             }
             .navigationTitle("Get Help")
             .task(id: refreshToken) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 activeSubstances = ActiveSubstanceCalculator.compute(
                     from: recentEntries,
                     colorMap: substanceColors.colorMap,

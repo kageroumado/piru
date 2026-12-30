@@ -34,7 +34,7 @@ struct SteadyStateView: View {
         .onChange(of: inputs.recomputeKey) { inputs.refresh() }
         #if DEBUG
             .task {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 if let name = ScreenshotTour.takeStagedChart(\.calculatorSubstance), let substance = SubstanceLibrary.lookup(name) {
                     inputs.select(substance)
                 }

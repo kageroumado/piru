@@ -972,7 +972,7 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
     }
 
     private static func skip(_ target: String, profile: UUID) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         ProfileScope.$pinned.withValue(profile) {
             DoseNotificationManager.skipMedsToday(
                 target: target, container: ProfileDirectory.shared.container(for: profile, writable: true),

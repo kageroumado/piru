@@ -100,7 +100,7 @@ final class MenuBarModel {
     func start() {
         guard observing == nil else { return }
         observing = Task(name: "Menu bar face") {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let faces = Observations { Self.currentFace(at: self.clock) }
             for await face in faces {
                 if face != self.face { self.face = face }

@@ -423,7 +423,7 @@ import SwiftData
             if let people = PsyLogPendingImport.inspect(data) {
                 Task(name: "Import people sheet") {
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     PsyLogImportRequest.present(people) { outcome in
                         print("DemoData: -piruImportFile people sheet finished: \(outcome)")
                     }
@@ -435,7 +435,7 @@ import SwiftData
             if !BackupRestore.profileConflicts(in: data).isEmpty {
                 Task(name: "Import profiles sheet") {
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     do {
                         guard try await BackupRestore.restore(plaintext: data, strategy: .merge, context: context)
                         else { return print("DemoData: -piruImportFile cancelled at the profiles sheet") }

@@ -106,7 +106,7 @@ final class SearchActivityModel {
             searched = []
             return
         }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
         let customs = CustomSubstanceStore.shared
         // Warm batch cache, not the heavy ~21-query resolve — the row only
@@ -121,7 +121,7 @@ final class SearchActivityModel {
     }
 
     func loadTaken(from entries: [DoseEntry], limit: Int) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         var seen = Set<String>()
         var result: [Substance] = []
         for entry in entries {
@@ -297,7 +297,7 @@ private struct ClassBrowseGroup: View {
             // Resolve the family grid against the warmed batch cache — this
             // group can be on screen at first frame, before the store's
             // prewarm finishes, and `browsable` reads `SubstanceStore.all`.
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             expandedID = nil
             families = LibraryFamily.browsable(for: profileStore.libraryMode)
         }

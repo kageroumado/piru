@@ -38,7 +38,7 @@ struct LinkedJournalView: View {
             }
         }
         .task(id: DoseLogService.shared.revision) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.load(person.id)
         }
     }

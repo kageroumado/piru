@@ -173,7 +173,7 @@ struct QuickLogView: View {
                     // the warm batch cache instead of cold per-substance SQL (returns
                     // immediately if already loaded; the rebuild is then cheap enough
                     // not to block the present animation).
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     QuickLogManager.seedIfNeeded(history: allEntries, context: modelContext)
                     seedFavoriteOrderIfNeeded()
                     content.rebuildColorLookup(substanceColors: substanceColors)

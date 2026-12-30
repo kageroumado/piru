@@ -60,7 +60,7 @@ final class PublicShareDraft {
         let service = PublicShareService.shared
         resolution = service.resolution
         problem = nil
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !Task.isCancelled else { return }
         let options = options
         preview = service.preview(session: session, options: options, in: context)

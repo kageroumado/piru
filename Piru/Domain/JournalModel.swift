@@ -495,7 +495,7 @@ final class JournalModel {
         // durations, half-life). Awaiting the off-main prefill started at launch
         // turns the per-entry resolves into dict hits instead of ~50 cold heavy
         // SQL reads on the main actor. A newer derive may land while we wait.
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let rows = await cachedRows
         guard gen == deriveGeneration else { return }
 

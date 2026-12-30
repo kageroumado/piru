@@ -42,7 +42,7 @@ enum JournalVisibility {
     /// `entries` without the hidden classes, each resolved the way the Journal
     /// resolves a category (an unknown substance is `.other`). A dict hit per
     /// distinct substance over the batch projection, so the caller awaits
-    /// `SubstanceStore.shared.ensureAllLoaded()` first.
+    /// `SubstanceStore.loaded()` first.
     static func visible(_ entries: [DoseEntry], hiding hidden: Set<SubstanceCategory>) -> [DoseEntry] {
         guard !hidden.isEmpty else { return entries }
         var categories: [String: SubstanceCategory] = [:]

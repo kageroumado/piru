@@ -79,7 +79,7 @@ struct UsageStatsView: View {
             UsageSectionsEditor(unfilled: unfilledSections)
         }
         .task(id: refreshToken) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await model.refresh(
                 entries: allEntries, colors: substanceColors,
                 range: range, substanceFilter: selectedSubstances,
