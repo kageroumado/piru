@@ -9,13 +9,13 @@ import Testing
 /// rather than fitting exact percentages — the model's absolute calibration is still low-confidence, so
 /// the tests lock the relationships, not the digits.
 ///
-/// Reuses the synthetic pharmacology + dose-log builders from ``ToleranceCalibrationTests`` (same test
+/// Reuses the synthetic pharmacology + dose-log builders from ``ToleranceCalibrationFixtures`` (same test
 /// module): `alprazolam` (t½ 11.5 h, no metabolite), `diazepam` (+ optional nordazepam tail),
 /// `dailyDoses`, and the fixed `now`.
 @Suite("Benzo tolerance & occupancy scenarios")
 @MainActor
 struct BenzoToleranceScenarioTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
 

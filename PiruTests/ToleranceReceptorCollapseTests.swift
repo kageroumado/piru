@@ -9,7 +9,7 @@ import Testing
 @Suite("Tolerance — one contributor per receptor")
 @MainActor
 struct ToleranceReceptorCollapseTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
 
     private func benzo(targets: [PharmacologyParameters.TargetEngagement]) -> PharmacologyParameters {
         PharmacologyParameters(
