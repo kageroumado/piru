@@ -107,6 +107,7 @@
 
         private static var stagedOpenEffectEstimates = false
         private static var mechanisticGeneration = 0
+        private static var mechanisticTargetGeneration = 0
 
         static func takeStagedOpenEffectEstimates() -> Bool {
             defer { stagedOpenEffectEstimates = false }
@@ -190,13 +191,15 @@
 
             // The stock bar in every capture, whatever this device's own layout.
             TabLayoutStore.shared.setEphemeral(.default)
-            // Keep the owner profile's name in the running locale ("Me", not a
-            // stale name persisted from an earlier locale's screenshot pass).
+            // Keep the owner profile's name and monogram in the running locale ("Me", not a
+            // stale name or avatar persisted from an earlier locale's screenshot pass).
             if persona != "sharedNight" {
                 let localizedMe = String(localized: "Me")
+                let expectedAvatar = ProfileAvatar.monogram(for: localizedMe)
                 var owner = ProfileDirectory.shared.owner
-                if owner.name != localizedMe {
+                if owner.name != localizedMe || owner.avatar != expectedAvatar {
                     owner.name = localizedMe
+                    owner.avatar = expectedAvatar
                     try? ProfileDirectory.shared.update(owner)
                 }
             }
@@ -390,9 +393,9 @@
             /// effect simulation to complete (Debug builds run unoptimized ODE
             /// ensembles that can take 2–5 s).
             func waitForMechanistic() async {
-                let before = ScreenshotTour.mechanisticGeneration
+                let target = ScreenshotTour.mechanisticTargetGeneration
                 for _ in 0 ..< 150 {
-                    if ScreenshotTour.mechanisticGeneration != before { return }
+                    if ScreenshotTour.mechanisticGeneration >= target { return }
                     try? await Task.sleep(for: .milliseconds(100))
                 }
             }
@@ -400,7 +403,7 @@
             /// Marks the start of a wait for `SessionDetailView`'s mechanistic
             /// simulation; `waitForMechanistic()` returns once it finishes.
             func prepareMechanisticWait() {
-                ScreenshotTour.mechanisticGeneration &+= 1
+                ScreenshotTour.mechanisticTargetGeneration = ScreenshotTour.mechanisticGeneration &+ 1
             }
 
             func interaction(_ substances: [String]) {

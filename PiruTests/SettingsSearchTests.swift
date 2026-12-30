@@ -42,13 +42,19 @@ struct SettingsSearchTests {
     @Test
     func `1.20 setting keywords resolve to Your Body, Notifications, Journal, Timeline, and Devices & Backup`() {
         let expectations: [(query: String, target: SettingsSearchTarget)] = [
-            // Your Body (sleep schedule & horizon)
+            // Your Body (sleep schedule, horizon, and pharmacogenetics)
             ("bedtime", .screen(.yourBody)),
             ("wake", .screen(.yourBody)),
             ("wake time", .screen(.yourBody)),
             ("sleep", .screen(.yourBody)),
             ("sleep schedule", .screen(.yourBody)),
             ("sleep horizon", .screen(.yourBody)),
+            ("cyp2d6", .screen(.yourBody)),
+            ("cyp2c19", .screen(.yourBody)),
+            ("cyp2c9", .screen(.yourBody)),
+            ("pharmacogenetics", .screen(.yourBody)),
+            ("genetics", .screen(.yourBody)),
+            ("metabolizer", .screen(.yourBody)),
             // Notifications (AlarmKit)
             ("alarm", .screen(.notifications)),
             ("alarms", .screen(.notifications)),
@@ -109,5 +115,10 @@ struct SettingsSearchTests {
 
         let sharing = SettingsSearchIndex.matches(query: "sharing", in: androidEntries)
         #expect(sharing.first?.target == .screen(.sharing))
+
+        let iosEntries = SettingsSearchIndex.entries(showsAppIcons: true)
+        #expect(SettingsSearchIndex.matches(query: "app icon", in: iosEntries).first?.target == .appIcons)
+        #expect(SettingsSearchIndex.matches(query: "icon", in: iosEntries).contains { $0.target == .appIcons })
+        #expect(SettingsSearchIndex.matches(query: "app icon", in: androidEntries).isEmpty)
     }
 }

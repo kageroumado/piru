@@ -9,6 +9,7 @@ nonisolated enum SettingsSearchTarget: Hashable, Sendable {
     case menuBar
     case screen(SettingsScreen)
     case skins
+    case appIcons
     case community
 }
 
@@ -37,6 +38,7 @@ nonisolated enum SettingsSearchIndex {
         showsLanguage: Bool = true,
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
+        showsAppIcons: Bool = false,
         showsMenuBar: Bool = false,
         showsAgents: Bool = false,
         usesSharingInsteadOfProfiles: Bool = false,
@@ -108,6 +110,21 @@ nonisolated enum SettingsSearchIndex {
                 subtitle: "Theme, light or dark mode, skins, and decorations",
                 systemImage: "paintbrush",
                 keywords: ["skin", "skins", "theme", "appearance", "dark", "light", "color", "decorations", "kaleidoscope"],
+                ownRecordsOnly: false,
+            ))
+        }
+
+        if showsAppIcons {
+            list.append(.init(
+                target: .appIcons,
+                baseTitle: "App Icon",
+                title: "App Icon",
+                subtitle: "Choose an alternate Piru icon for your Home Screen",
+                systemImage: "app",
+                keywords: [
+                    "app icon", "icon", "icons", "home screen", "alternate", "coral", "honey", "mint", "sky",
+                    "lilac", "berry", "midnight", "snow",
+                ],
                 ownRecordsOnly: false,
             ))
         }
@@ -227,6 +244,7 @@ nonisolated enum SettingsSearchIndex {
                     "body", "weight", "health", "apple health", "healthkit", "heart rate", "blood pressure",
                     "vitals", "grapefruit", "cyp3a4", "alcohol", "flush", "aldh2", "metabolism", "units", "kg", "lbs",
                     "bedtime", "wake", "wake time", "sleep", "sleep schedule", "sleep horizon",
+                    "cyp", "cyp2d6", "cyp2c19", "cyp2c9", "genetics", "pharmacogenetics", "metabolizer", "enzyme",
                 ],
                 ownRecordsOnly: true,
             ),

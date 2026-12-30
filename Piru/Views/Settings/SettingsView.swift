@@ -178,6 +178,7 @@ private struct SubstanceNamesSection: View {
 /// the ones about the app; the ones that edit the owner's own data are hidden there
 /// (`ownRecordsOnly()`).
 private struct ScreensSection: View {
+    @Environment(\.appNavigator) private var navigator
     @State private var mutedInteractions = MutedInteractionPairsStore.shared
 
     var body: some View {
@@ -214,6 +215,15 @@ private struct ScreensSection: View {
             SettingsScreenLink(screen: .devicesBackup)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .tabs)
+            #if os(iOS)
+                Button {
+                    navigator.present(.appIcons)
+                } label: {
+                    Label("App Icon", systemImage: "app")
+                }
+                .foregroundStyle(Color.primary)
+                .accessibilityIdentifier("settings.row.appIcons")
+            #endif
             SettingsScreenLink(screen: .yourBody)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .sourcePriority)
@@ -393,10 +403,16 @@ private struct SettingsSearchResultsSection: View {
         #else
             let showsMenuBar = false
         #endif
+        #if os(iOS)
+            let showsAppIcons = true
+        #else
+            let showsAppIcons = false
+        #endif
         return SettingsSearchIndex.entries(
             showsLanguage: showsLanguage,
             showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
             showsSkins: showsSkins,
+            showsAppIcons: showsAppIcons,
             showsMenuBar: showsMenuBar,
             showsAgents: showsAgents,
             usesSharingInsteadOfProfiles: usesSharing,
@@ -419,7 +435,7 @@ private struct SettingsSearchResultsSection: View {
             }
             let navigationTargets = matches.filter {
                 switch $0.target {
-                case .screen, .skins: true
+                case .screen, .skins, .appIcons: true
                 default: false
                 }
             }
@@ -464,6 +480,16 @@ private struct SettingsSearchResultsSection: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("settings.row.skins")
+                            #endif
+                        case .appIcons:
+                            #if os(iOS)
+                                Button {
+                                    navigator.present(.appIcons)
+                                } label: {
+                                    SettingsSearchResultLabel(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.appIcons")
                             #endif
                         default:
                             EmptyView()

@@ -381,6 +381,7 @@ struct SessionDetailView: View {
                 #if DEBUG
                     if !Task.isCancelled, model.mechanisticResult != nil {
                         if ScreenshotTour.takeStagedOpenEffectEstimates() {
+                            try? await Task.sleep(for: .milliseconds(400))
                             tourOpenEffectEstimates = true
                         }
                         ScreenshotTour.signalMechanisticFinished()
