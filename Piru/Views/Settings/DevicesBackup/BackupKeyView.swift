@@ -195,8 +195,10 @@ private struct BackupKeySection: View {
             switch key {
             case .deviceKey:
                 Text("This key opens Piru's encrypted backups. It syncs through iCloud Keychain; keeping your own copy lets you open backups on devices without iCloud Keychain.")
+                    .wrappingFooter()
             case .passphrase:
                 Text("Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.")
+                    .wrappingFooter()
             }
         }
     }
@@ -232,10 +234,13 @@ struct PendingRestoreSection: View {
             switch pending {
             case .waitingForKey:
                 Text("Your journal is in Piru's encrypted backup on this device. It opens once iCloud Keychain syncs the key, or when you enter the key manually.")
+                    .wrappingFooter()
             case .needsPassphrase:
                 Text("Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.")
+                    .wrappingFooter()
             case .importFailed:
                 Text("Piru couldn't read the backup on this device. It remains unchanged, and no new backup will replace it until it can be opened.")
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())

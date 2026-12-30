@@ -154,8 +154,10 @@ struct CustomUnitEditorView: View {
                     if duplicateLabel {
                         Text("This substance already has a \"\(trimmedLabel)\" unit.")
                             .foregroundStyle(Color.Semantic.Danger.text)
+                            .wrappingFooter()
                     } else {
                         Text("Logs in this unit convert to the mass automatically.")
+                            .wrappingFooter()
                     }
                 }
             }

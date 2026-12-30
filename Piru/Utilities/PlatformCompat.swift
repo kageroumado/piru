@@ -245,6 +245,16 @@ extension View {
         #endif
     }
 
+    /// A section footer that wraps to as many lines as it needs. A macOS
+    /// inset list draws a footer on one line and cuts the rest off.
+    func wrappingFooter() -> some View {
+        #if os(macOS)
+            modifier(WrappingFooter())
+        #else
+            fixedSize(horizontal: false, vertical: true)
+        #endif
+    }
+
     /// A spinning wheel where one exists, the platform default elsewhere:
     /// `.wheel` is unavailable on macOS, where a pop-up menu is the idiom for
     /// the same short, bounded list.
@@ -330,6 +340,25 @@ extension View {
             .frame(maxWidth: .infinity)
     }
 }
+
+#if os(macOS)
+    /// A macOS inset list limits a footer to one line and sizes its row from
+    /// the footer's height at no proposed width, where any text is one line
+    /// long. The footer keeps the width it was last laid out at and wraps to
+    /// it under that measurement too, so the row is as tall as the text.
+    private struct WrappingFooter: ViewModifier {
+        @State private var width: CGFloat?
+
+        func body(content: Content) -> some View {
+            content
+                .lineLimit(nil)
+                .frame(width: width, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+        }
+    }
+#endif
 
 // MARK: - Appearance of presented sheets
 

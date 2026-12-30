@@ -42,8 +42,10 @@ struct DeviceBackupPickerView: View {
             } footer: {
                 if backups.deviceBackups.choice == .encryptedBackup, !backups.deviceBackups.journalExcluded {
                     Text("Your journal stays in device backups until Piru's encrypted backup can be restored on another device. Sign in to iCloud, or protect the backup with a passphrase.")
+                        .wrappingFooter()
                 } else {
                     Text("Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

@@ -64,6 +64,7 @@ private struct SavedCopiesSection: View {
             }
         } footer: {
             Text("Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file.")
+                .wrappingFooter()
         }
     }
 }

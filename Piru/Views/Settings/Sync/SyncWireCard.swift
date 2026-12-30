@@ -27,6 +27,7 @@ struct SyncWireCard: View {
             .disabled(isBusy)
         } footer: {
             Text(SyncWireSentence(isOn: isOn, deviceCount: devices.count, people: isOn ? people : []).text)
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

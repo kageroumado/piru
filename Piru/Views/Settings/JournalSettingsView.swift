@@ -58,6 +58,7 @@ struct JournalSettingsView: View {
                     Text("Hidden Classes")
                 } footer: {
                     Text("Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.")
+                        .wrappingFooter()
                 }
 
                 Section {

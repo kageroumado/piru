@@ -93,6 +93,7 @@ struct NotificationSettingsView: View {
             }
         } footer: {
             Text("Check-ins start when you log a dose with duration data, and shift if you log another dose. Edit or stop them from the session menu.")
+                .wrappingFooter()
         }
     }
 
@@ -110,6 +111,7 @@ struct NotificationSettingsView: View {
             }
         } footer: {
             Text("In a shared session, reminds you to check on each participant at key phases of their timeline. Check-ins and quiet hours apply.")
+                .wrappingFooter()
         }
     }
 
@@ -297,6 +299,7 @@ struct NotificationTypeDetailSheet: View {
             }
         } footer: {
             Text(category.sectionFooter)
+                .wrappingFooter()
         }
     }
 
@@ -314,6 +317,7 @@ struct NotificationTypeDetailSheet: View {
             Text("Time Sensitive")
         } footer: {
             Text("Time Sensitive notifications can break through Focus modes and the notification summary. Turn off any you'd rather have wait.")
+                .wrappingFooter()
         }
         .disabled(disabled)
     }
@@ -354,6 +358,7 @@ struct NotificationTypeDetailSheet: View {
             Text("Follow-Up")
         } footer: {
             Text("If a dose isn't logged, send follow-up reminders after these intervals. Applies to all meds unless overridden in a med's settings.")
+                .wrappingFooter()
         }
     }
 
@@ -480,8 +485,10 @@ private struct NotificationPermissionSection: View {
             switch status {
             case .denied:
                 Text("Notifications are turned off in Settings. Alerts below can't be delivered until they're allowed again.")
+                    .wrappingFooter()
             case .notDetermined:
                 Text("Required before Piru can send reminders or alerts.")
+                    .wrappingFooter()
             default:
                 EmptyView()
             }

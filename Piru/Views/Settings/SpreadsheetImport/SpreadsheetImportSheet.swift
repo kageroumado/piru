@@ -147,6 +147,7 @@ private struct SpreadsheetPickStep: View {
                 .listRowBackground(CardBackground())
             } footer: {
                 Text("A sheet with several tabs exports one file per tab. Import each one; doses already in your journal are skipped.")
+                    .wrappingFooter()
             }
         }
     }
@@ -173,6 +174,7 @@ private struct SpreadsheetDoneStep: View {
                 }
             } footer: {
                 Text("Imported doses are grouped into sessions in your journal.")
+                    .wrappingFooter()
             }
             Section {
                 Button(action: onAnother) {

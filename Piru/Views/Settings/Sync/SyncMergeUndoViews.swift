@@ -88,6 +88,7 @@ struct SyncAccountJournalSection: View {
             }
         } footer: {
             Text(SyncMergeNote.text)
+                .wrappingFooter()
         }
         .disabled(model.isBusy)
         .listRowBackground(CardBackground())
@@ -148,6 +149,7 @@ struct SyncMergeUndoSection: View {
         } footer: {
             if model.actionFailed {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())
@@ -190,10 +192,13 @@ struct SyncMergeUndoneSection: View {
         } footer: {
             if model.actionFailed {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                    .wrappingFooter()
             } else if case let .otherDevices(names) = model.mergeUndoBlocked {
                 Text("To undo the merge here too, first remove \(names.formatted(.list(type: .and))) from your devices.")
+                    .wrappingFooter()
             } else {
                 Text("Undoing the merge moves entries logged since the merge to Saved Copies.")
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())

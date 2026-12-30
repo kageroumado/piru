@@ -32,6 +32,7 @@ struct MutedInteractionsSettingsView: View {
                     }
                 } footer: {
                     Text("Muted pairs are skipped in My Meds interaction warnings. Tools ▸ Interactions always shows every known interaction.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
             }

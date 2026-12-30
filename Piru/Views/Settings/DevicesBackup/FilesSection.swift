@@ -322,6 +322,7 @@ private struct ImportGuideSheet: View {
                     }
                 } footer: {
                     Text("Supports Piru JSON, encrypted .piruenc backups, PsychonautWiki Journal, PsyLog, DrugsPRO, and CSV/TSV spreadsheets.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
 

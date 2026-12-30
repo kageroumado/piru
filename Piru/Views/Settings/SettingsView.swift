@@ -77,6 +77,7 @@ private struct LanguageSection: View {
             }
         } footer: {
             Text("Widgets update at their next refresh.")
+                .wrappingFooter()
         }
     }
 
@@ -112,6 +113,7 @@ private struct DetailLevelPickerSection: View {
             }
         } footer: {
             Text("How much pharmacology is shown by default on substance pages and in the Tolerance tool.")
+                .wrappingFooter()
         }
     }
 
@@ -137,6 +139,7 @@ private struct LibraryModePickerSection: View {
             }
         } footer: {
             Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browsing and search.")
+                .wrappingFooter()
         }
     }
 
@@ -161,6 +164,7 @@ private struct SubstanceNamesSection: View {
             }
         } footer: {
             Text("Show English substance names in lists and titles. Search finds both.")
+                .wrappingFooter()
         }
     }
 }
@@ -335,6 +339,7 @@ private struct AppVersionFooter: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
+                .wrappingFooter()
         }
     }
 

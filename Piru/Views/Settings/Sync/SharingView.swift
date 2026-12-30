@@ -110,6 +110,7 @@ struct AskTogetherSection: View {
                 .onChange(of: asks) { TogetherQuestion.Current.shared.refresh(in: modelContext) }
         } footer: {
             Text("When someone logs around the same time as your current session (and nearby, if both entries include a location), the Journal asks whether you were together.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

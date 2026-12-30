@@ -42,6 +42,7 @@ private struct MedAlarmSoundPicker: View {
                 }
             } footer: {
                 Text("Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         }

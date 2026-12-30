@@ -86,8 +86,10 @@ private struct SameNameView: View {
             } footer: {
                 if isTaken {
                     Text("Someone already uses that name.")
+                        .wrappingFooter()
                 } else {
                     Text("Only you see it. It stays even if \(code.name) changes their own name.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

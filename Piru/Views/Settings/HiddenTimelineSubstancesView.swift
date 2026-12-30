@@ -91,6 +91,7 @@ struct HiddenTimelineSubstancesView: View {
             } footer: {
                 if visibleLoggedRows.isEmpty {
                     explanationFooter
+                        .wrappingFooter()
                 }
             }
         }
@@ -104,6 +105,7 @@ struct HiddenTimelineSubstancesView: View {
                 Text("In Your Journal")
             } footer: {
                 explanationFooter
+                    .wrappingFooter()
             }
         }
 
@@ -129,6 +131,7 @@ struct HiddenTimelineSubstancesView: View {
                 }
             } footer: {
                 explanationFooter
+                    .wrappingFooter()
             }
         }
     }

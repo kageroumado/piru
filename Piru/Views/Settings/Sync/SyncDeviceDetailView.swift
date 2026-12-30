@@ -52,6 +52,7 @@ struct SyncDeviceDetailView: View {
             } footer: {
                 if model.actionFailed {
                     SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

@@ -22,6 +22,7 @@ struct SourcePriorityView: View {
                 .onMove(perform: move)
             } footer: {
                 Text("When multiple sources list a dose or duration, the highest-ranked source is shown first.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
 

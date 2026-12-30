@@ -169,6 +169,7 @@ private struct BackupPlacesSection: View {
             Text("Back Up To")
         } footer: {
             Text(BackupKeyCopy.opensEncryptedBackups)
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

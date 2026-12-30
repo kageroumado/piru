@@ -217,8 +217,10 @@ private struct SyncServerChoiceSection: View {
         } footer: {
             if model.kept == .lost {
                 Text("This device's server address was lost. Enter it again, or choose Piru.")
+                    .wrappingFooter()
             } else {
                 Text("The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.")
+                    .wrappingFooter()
             }
         }
         .disabled(model.isBlocked || model.isWorking)
@@ -281,10 +283,13 @@ private struct SyncServerAddressSection: View {
         } footer: {
             if let problem = model.problem {
                 Text(problem.message).foregroundStyle(.red)
+                    .wrappingFooter()
             } else if let host = model.connected {
                 Text("Connected to \(host.name). On your own server, changes arrive when you open Piru. Your other devices need the same server.")
+                    .wrappingFooter()
             } else {
                 Text("The name of a server that runs Piru's relay, like relay.example.org.")
+                    .wrappingFooter()
             }
         }
         .disabled(model.isBlocked || model.isWorking)

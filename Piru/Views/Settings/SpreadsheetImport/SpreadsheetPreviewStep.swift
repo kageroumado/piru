@@ -23,6 +23,7 @@ struct SpreadsheetPreviewStep: View {
                 SummaryRow(title: "Rows read", value: conversion.rowCount)
             } footer: {
                 Text("Nothing is saved until you tap Import.")
+                    .wrappingFooter()
             }
 
             if !conversion.warnings.isEmpty {
@@ -61,6 +62,7 @@ struct SpreadsheetPreviewStep: View {
                 } footer: {
                     if conversion.skipped.count > Self.skippedShown {
                         Text("And \(conversion.skipped.count - Self.skippedShown) more.")
+                            .wrappingFooter()
                     }
                 }
             }

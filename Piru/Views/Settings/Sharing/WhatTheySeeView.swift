@@ -96,6 +96,7 @@ private struct InviteBackSection: View {
                         .accessibilityLabel(Text("Your invite"))
                 } footer: {
                     Text("Let \(name) scan your invite too.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
             } else {
@@ -106,6 +107,7 @@ private struct InviteBackSection: View {
                 } footer: {
                     if isNeeded {
                         Text("\(name) needs your invite to add you back.")
+                            .wrappingFooter()
                     }
                 }
                 .listRowBackground(CardBackground())
@@ -152,6 +154,7 @@ private struct ShareChoiceSection: View {
         } footer: {
             if let failure = model.failures[personID] {
                 SyncFailureLine(text: failure.message)
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())

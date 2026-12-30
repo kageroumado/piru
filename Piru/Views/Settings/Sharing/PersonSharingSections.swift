@@ -92,6 +92,7 @@ struct PersonSeesSection: View {
                     SyncFailureLine(text: failure.message)
                 }
             }
+            .wrappingFooter()
         }
         .listRowBackground(CardBackground())
         .disabled(isWorking)
@@ -111,6 +112,7 @@ struct PersonSeesSection: View {
                 Text(
                     "Sharing with \(name) ends automatically on \(end.formatted(date: .abbreviated, time: .shortened)), the next time Piru opens on this device after that date.",
                 )
+                .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())

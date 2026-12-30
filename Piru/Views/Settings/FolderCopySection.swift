@@ -79,6 +79,7 @@ struct FolderBackupView: View {
                 }
             } footer: {
                 Text("Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         }

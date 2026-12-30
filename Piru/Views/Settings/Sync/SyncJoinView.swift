@@ -182,11 +182,14 @@ private struct SyncJoinEntrySection: View {
             if model.invalidCode || noCode {
                 Text(SyncJoinProblem.invalidCode.message)
                     .foregroundStyle(.red)
+                    .wrappingFooter()
             } else {
                 Text("On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
+                    .wrappingFooter()
                 // A typed code finds a device only on this device's own server.
                 if case let .own(host) = server {
                     Text("Server: \(host.name)")
+                        .wrappingFooter()
                 }
             }
         }
@@ -202,6 +205,7 @@ private struct SyncJoinEntrySection: View {
                 Text("Keep the code open on your other device.")
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
+                    .wrappingFooter()
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -346,6 +350,7 @@ private struct SyncGuestWaitingSection: View {
             Label { Text("Connecting…") } icon: { ProgressView() }
         } footer: {
             Text("Waiting for \(confirmation.host.name) to add this device.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

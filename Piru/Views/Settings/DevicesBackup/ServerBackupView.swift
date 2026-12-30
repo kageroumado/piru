@@ -203,6 +203,7 @@ private struct ServerAddressSection: View {
                 .onSubmit { setup.connect() }
         } footer: {
             Text("Any WebDAV server works: Nextcloud, a NAS, or [piru-backup](https://github.com/kageroumado/piru-backup), which you can run yourself. Your journal is encrypted before it leaves this device, and the server can't read it.")
+                .wrappingFooter()
         }
         .disabled(setup.isWorking)
         .listRowBackground(CardBackground())
@@ -224,6 +225,7 @@ private struct ServerAddressSection: View {
         } footer: {
             if let problem = setup.problem {
                 Text(problem).foregroundStyle(.red)
+                    .wrappingFooter()
             }
         }
         .disabled(setup.isWorking)
@@ -385,6 +387,7 @@ private struct ConnectedServerSection: View {
             }
         } footer: {
             Text("Saved each time you leave the app, encrypted on this device first. Turning this off leaves the last backup on the server.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

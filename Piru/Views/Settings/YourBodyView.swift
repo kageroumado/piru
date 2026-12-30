@@ -116,8 +116,10 @@ struct YourBodyView: View {
         } footer: {
             if profile.sleepScheduleSource == .healthKit {
                 Text("Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.")
+                    .wrappingFooter()
             } else {
                 Text("Used for Sleep Horizon and bedtime caffeine.")
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())
@@ -173,6 +175,7 @@ struct YourBodyView: View {
             Text("Metabolism")
         } footer: {
             Text("Metabolizer status highlights matching pharmacogenetic notes on substance pages. Modeled curves remain unchanged.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }
@@ -196,6 +199,7 @@ struct YourBodyView: View {
             Text("Apple Health")
         } footer: {
             Text("Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }
@@ -217,6 +221,7 @@ struct YourBodyView: View {
             Text("Heart Data")
         } footer: {
             Text("Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

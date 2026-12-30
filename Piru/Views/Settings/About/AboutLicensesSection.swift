@@ -71,6 +71,7 @@ struct AboutLicensesSection: View {
             Text("Licenses")
         } footer: {
             Text("Other sources are listed above under their own terms, and each substance page names the source of each field.")
+                .wrappingFooter()
         }
     }
 }
