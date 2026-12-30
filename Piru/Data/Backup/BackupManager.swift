@@ -281,7 +281,7 @@ final class BackupManager {
             let epoch = await Self.files.epoch
             // The revision leaves out the export's own time, so a journal
             // that has not changed matches the copy and is not sealed again.
-            let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory)
+            let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory, forSealedBackup: true)
             let hash = snapshot.revision
             // A device restore under Nothing with Keep Settings brings back
             // the settings and no journal, while iCloud Drive, the backup
@@ -558,7 +558,7 @@ final class BackupManager {
         }
         // The journal is read from what is saved.
         context.saveOrLog("backup for a shortcut")
-        let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory)
+        let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory, forSealedBackup: true)
         // As for iCloud Drive: a device with no key yet never makes one while
         // a backup sealed with the key on its way exists.
         return try await Self.seal(snapshot, sealer: sealer, checkingICloud: true)
@@ -626,8 +626,11 @@ final class BackupManager {
         guard pendingRestore != nil || StoreRecovery.launchUserDataCount(at: ownerStore) == 0 else { return }
         do {
             let envelope = try await BackupCopyIO.readBounded(url)
-            let plaintext = try await BackupCrypto.decryptOffMain(envelope, passphrase: passphrase)
-            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory)
+            let (plaintext, ownKey) = try await BackupCrypto.openOffMain(envelope, passphrase: passphrase)
+            try BackupRestore.apply(
+                plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory,
+                sealedWithOwnKey: ownKey,
+            )
             pendingRestore = nil
             Logger.backupManager.notice("Journal restored from the sealed backup after a device restore.")
         } catch BackupCrypto.BackupError.deviceKeyUnavailable {
@@ -649,7 +652,7 @@ final class BackupManager {
     func exportEncrypted(context: ModelContext, passphrase: String) async throws -> URL {
         // The journal is read from what is saved.
         context.saveOrLog("encrypted export")
-        let file = try await DataExportImport.captureBackupFile(context: context)
+        let file = try await DataExportImport.captureBackupFile(context: context, forSealedBackup: true)
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(DataExportImport.exportFilename)
             .appendingPathExtension(Self.fileExtension)
@@ -675,9 +678,9 @@ final class BackupManager {
         // Decrypt off the main actor — passphrase restores run PBKDF2. Crucially
         // this happens *before* any destructive store mutation, so a wrong
         // passphrase or unavailable device key can never wipe data.
-        let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
+        let (plaintext, ownKey) = try await BackupCrypto.openOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restore(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, sealedWithOwnKey: ownKey,
         )
     }
 
@@ -687,9 +690,9 @@ final class BackupManager {
         passphrase: String?, strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false,
     ) async throws -> ImportSummary? {
         let data = try await iCloudBackupEnvelope()
-        let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
+        let (plaintext, ownKey) = try await BackupCrypto.openOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restoreWithSummary(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, sealedWithOwnKey: ownKey,
         )
     }
 

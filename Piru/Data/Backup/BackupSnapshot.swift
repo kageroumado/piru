@@ -61,19 +61,29 @@ extension DataExportImport {
     /// substances and settings here, then the model graph on a fresh background
     /// context and the revision hash beside it. The background context reads
     /// committed data, so the caller saves pending edits first.
+    ///
+    /// `forSealedBackup` adds the journal's public links (``PiruFile/publishedShares``), as
+    /// ``makeBackupFile(context:directory:forSealedBackup:)`` does: only for a capture that is
+    /// sealed before it is written anywhere.
     @MainActor
     static func captureBackup(
         container: ModelContainer,
         customStore: CustomSubstanceStore = .shared,
         settings: SettingsScope = .live,
+        forSealedBackup: Bool = false,
     ) async throws -> BackupSnapshot {
         let stores = ExportStoresSnapshot(customStore: customStore, settings: settings)
-        return try await captureBackup(container: container, stores: stores)
+        let links = forSealedBackup ? try publishedShareRecords(in: container.mainContext) : nil
+        return try await captureBackup(container: container, stores: stores, links: links)
     }
 
     @DatabaseActor
-    private static func captureBackup(container: ModelContainer, stores: ExportStoresSnapshot) throws -> BackupSnapshot {
-        try BackupSnapshot(file: makePiruFile(context: ModelContext(container), stores: stores))
+    private static func captureBackup(
+        container: ModelContainer, stores: ExportStoresSnapshot, links: [PiruPublishedShareData]?,
+    ) throws -> BackupSnapshot {
+        var file = try makePiruFile(context: ModelContext(container), stores: stores)
+        file.publishedShares = links
+        return try BackupSnapshot(file: file)
     }
 }
 

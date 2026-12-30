@@ -304,6 +304,9 @@ enum DataExportImport {
     /// profiles' stores (``PsyLogImportMapping``); without it only the file
     /// owner's doses import. Each store written into is finished and committed
     /// under its own profile's scope.
+    ///
+    /// A Piru file's public links are taken only under `links`, which only the
+    /// restore of a backup sealed with this device's own key passes (``importNativeRecords(_:context:links:)``).
     @MainActor
     @discardableResult
     static func importJSON(
@@ -313,6 +316,7 @@ enum DataExportImport {
         mode: ImportMode = .merge,
         settings: SettingsScope = .live,
         psyLogRouting: PsyLogRouting? = nil,
+        links: PublicShareRestorePolicy? = nil,
     ) throws -> ImportSummary {
         var fileSettings: PiruSettingsData?
         var otherStores: [PsyLogImportedStore] = []
@@ -320,7 +324,7 @@ enum DataExportImport {
         switch try classify(data) {
         case let .piruNative(appVersion):
             do {
-                let result = try importPiruNative(data: data, context: context, customStore: customStore)
+                let result = try importPiruNative(data: data, context: context, customStore: customStore, links: links)
                 fileSettings = result.settings
                 summary = result.summary
             } catch let error as DecodingError {

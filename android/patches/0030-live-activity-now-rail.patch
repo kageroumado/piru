@@ -1,26 +1,26 @@
-TimelineGraphView: Android draws no Live Activity now line; SkipUI has no ProgressView(timerInterval:), and only the Live Activity asks for the line
+TimelineGraphView: Android draws no time-driven now line; SkipUI has no ProgressView(timerInterval:), and only the Live Activity and the Live Timeline widget ask for the line
 
 diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
-index cc21eaa3..45b0759d 100644
+index 829855ca..258f4104 100644
 --- a/Shared/TimelineGraphView.swift
 +++ b/Shared/TimelineGraphView.swift
-@@ -840,6 +840,13 @@ struct TimelineGraphView: View, Equatable {
+@@ -870,6 +870,13 @@ struct TimelineGraphView: View, Equatable {
          }
      }
  
 +    #if os(Android)
-+    /// Only the Live Activity asks for the line, and Android has none; SkipUI has no
-+    /// timer-driven ProgressView.
++    /// Only the Live Activity and the Live Timeline widget ask for the line, and Android
++    /// has neither; SkipUI has no timer-driven ProgressView.
 +    private var nowLine: some View {
 +        EmptyView()
 +    }
 +    #else
-     /// The ``timeDrivenNow`` line: a white bar ``NowLine/width`` wide across the
-     /// compact plot, centered on the present.
+     /// The ``timeDrivenNow`` line: a bar ``NowLine/width`` wide across the
+     /// compact plot, centered on the present, in ``NowLineStyle/color``.
      ///
-@@ -945,6 +952,7 @@ struct TimelineGraphView: View, Equatable {
-         /// trims it to its own height.
-         static let stretch: CGFloat = 100
+@@ -985,6 +992,7 @@ struct TimelineGraphView: View, Equatable {
+         /// inside its ~4 pt thickness, the fills' rounded ends bow under 0.1 pt.
+         static let stripe: CGFloat = 1
      }
 +    #endif
  

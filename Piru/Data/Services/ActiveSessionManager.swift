@@ -20,13 +20,24 @@ final class ActiveSessionManager {
     typealias Tracked = (snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)
 
     private(set) var activeEntries: [Tracked] = [] {
-        didSet { statesMemo = nil }
+        didSet {
+            statesMemo = nil
+            // Clearing a session that tracks nothing changes nothing the Live
+            // Timeline widget draws: a profile switch does it on its way to a
+            // journal whose session is recovered a moment later.
+            if !(oldValue.isEmpty && activeEntries.isEmpty) {
+                TimelineWidgetCacheWriter.shared.sessionChanged()
+            }
+        }
     }
     /// Substance → color, refreshed alongside `activeEntries`. `private(set)`
     /// like its siblings so an external write can't invalidate accessory
     /// consumers out from under the manager (all writers are internal).
     private(set) var cachedColorMap: [String: P3Color] = [:] {
-        didSet { statesMemo = nil }
+        didSet {
+            statesMemo = nil
+            if !activeEntries.isEmpty { TimelineWidgetCacheWriter.shared.sessionChanged() }
+        }
     }
 
     /// ``activeSubstanceStates`` for the current `activeEntries` × `cachedColorMap`

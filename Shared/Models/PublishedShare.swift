@@ -1,0 +1,129 @@
+import Foundation
+import SwiftData
+
+/// One public web link to a session: where it is hosted, the key that opens it, the token that
+/// lets this journal's devices replace or delete it, and what the owner chose to publish.
+///
+/// ``shareID``, ``host``, ``keyData`` and ``manageTokenData`` are written when the row is made
+/// and never changed, so a merge between two devices can never pair one link's id with another
+/// link's key. A session may have several rows: the newest ``State/live`` one is its link, and
+/// an older one is revoked.
+@Model
+final class PublishedShare {
+    /// Whether the link is up, or waiting for the server to confirm it is gone.
+    nonisolated enum State: String, Codable, CaseIterable, Sendable {
+        case live
+        /// The owner deleted the link, its session, or everything. The row stays until the
+        /// server answers that the link is gone.
+        case revoking
+    }
+
+    /// How a viewer reads the session's times.
+    nonisolated enum TimeMode: String, Codable, CaseIterable, Sendable {
+        /// Time since the first dose, with no date.
+        case relative
+        /// Clock times, which lets a viewer see where "now" is in a live session.
+        case clock
+    }
+
+    /// What the link shows as the session's title.
+    nonisolated enum TitleMode: String, Codable, CaseIterable, Sendable {
+        /// The session's own title, as it reads at each update.
+        case session
+        /// ``PublishedShare/customTitle``.
+        case custom
+        /// No title.
+        case omitted
+    }
+
+    var id: UUID = UUID()
+    /// The session the link shows. A plain id, since a session's row can be deleted while its
+    /// link is still being revoked.
+    var sessionID: UUID = UUID()
+    /// The link's id on the server: 16 base64url characters.
+    var shareID: String = ""
+    /// The server that holds the link, as ``PublicShareHost`` names one.
+    var host: String = ""
+    /// The 32-byte AES-256-GCM key in the link's fragment.
+    var keyData: Data = Data()
+    /// The 32-byte token whose hash the server keeps; it authorizes an update or a delete.
+    var manageTokenData: Data = Data()
+    var stateRaw: String = "live"
+    var createdAt: Date = Date.distantPast
+    /// When one of this journal's devices last uploaded a snapshot for this link, by that
+    /// device's clock.
+    var updatedAt: Date = Date.distantPast
+    /// When the server drops the link, as the server named it: a whole UTC hour. `nil` for one
+    /// that stays while it is viewed.
+    var expiresAt: Date?
+    var timeModeRaw: String = "relative"
+    var includeNotes: Bool = false
+    var includeBackgroundMeds: Bool = false
+    var includeHeartRate: Bool = false
+    /// Whether edits made while the session is live are uploaded as they happen.
+    var autoUpdateWhileLive: Bool = false
+    var titleModeRaw: String = "session"
+    /// The title the owner typed for the link, read when ``titleMode`` is ``TitleMode/custom``.
+    var customTitle: String?
+    /// SHA-256 of the snapshot the server holds, with its publication hour left out, so an
+    /// update with nothing new to show is not uploaded.
+    var contentDigest: Data?
+
+    /// An unreadable state reads as ``State/revoking``: a row this build cannot place is never
+    /// shown as a working link.
+    var state: State {
+        get { State(rawValue: stateRaw) ?? .revoking }
+        set { stateRaw = newValue.rawValue }
+    }
+
+    var timeMode: TimeMode {
+        get { TimeMode(rawValue: timeModeRaw) ?? .relative }
+        set { timeModeRaw = newValue.rawValue }
+    }
+
+    /// An unreadable choice reads as ``TitleMode/omitted``, the one that publishes least.
+    var titleMode: TitleMode {
+        get { TitleMode(rawValue: titleModeRaw) ?? .omitted }
+        set { titleModeRaw = newValue.rawValue }
+    }
+
+    init(
+        id: UUID = UUID(),
+        sessionID: UUID,
+        shareID: String,
+        host: String,
+        keyData: Data,
+        manageTokenData: Data,
+        state: State = .live,
+        createdAt: Date = .now,
+        updatedAt: Date = .now,
+        expiresAt: Date? = nil,
+        timeMode: TimeMode = .relative,
+        includeNotes: Bool = false,
+        includeBackgroundMeds: Bool = false,
+        includeHeartRate: Bool = false,
+        autoUpdateWhileLive: Bool = false,
+        titleMode: TitleMode = .session,
+        customTitle: String? = nil,
+        contentDigest: Data? = nil,
+    ) {
+        self.id = id
+        self.sessionID = sessionID
+        self.shareID = shareID
+        self.host = host
+        self.keyData = keyData
+        self.manageTokenData = manageTokenData
+        stateRaw = state.rawValue
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.expiresAt = expiresAt
+        timeModeRaw = timeMode.rawValue
+        self.includeNotes = includeNotes
+        self.includeBackgroundMeds = includeBackgroundMeds
+        self.includeHeartRate = includeHeartRate
+        self.autoUpdateWhileLive = autoUpdateWhileLive
+        titleModeRaw = titleMode.rawValue
+        self.customTitle = customTitle
+        self.contentDigest = contentDigest
+    }
+}

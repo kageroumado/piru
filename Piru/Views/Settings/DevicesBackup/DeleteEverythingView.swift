@@ -26,6 +26,7 @@ struct DeleteEverythingView: View {
                         title: "Your journal, profiles, medications, inventory, and quick-log shortcuts",
                         detail: "Includes Saved Copies and your encrypted iCloud Drive backup. Folder Backup turns off, leaving its last file in the folder. Your Apple Watch clears its copy when it reconnects.",
                     )
+                    PublicLinksRow()
                 } header: {
                     Text("Deleted on This Device")
                 }
@@ -63,6 +64,25 @@ struct DeleteEverythingView: View {
                 }
             }
         }
+    }
+}
+
+/// The journal's public web links, which are deleted from their servers with it. A server that
+/// can't be reached now is asked again later (``PublicShareService/resume(directory:)``).
+private struct PublicLinksRow: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var count = 0
+
+    var body: some View {
+        Group {
+            if count > 0 {
+                DeleteScopeRow(
+                    title: "Your ^[\(count) public web link](inflect: true)",
+                    detail: "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.",
+                )
+            }
+        }
+        .task { count = PublicShareService.shared.links(in: modelContext).count }
     }
 }
 

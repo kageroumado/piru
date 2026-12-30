@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 
 // MARK: - Wire types
@@ -38,6 +39,29 @@ nonisolated struct PiruAppointmentData: Codable {
     var who: String?
     var questions: [String]?
     var createdAt: Int64
+}
+
+/// One public link (``PublishedShare``), in a sealed backup alone. Keyed by `id` and by
+/// `shareID` on import.
+nonisolated struct PiruPublishedShareData: Codable {
+    var id: UUID
+    var sessionID: UUID
+    var shareID: String
+    var host: String
+    var key: Data
+    var manageToken: Data
+    var state: String
+    var createdAt: Int64
+    var updatedAt: Int64
+    var expiresAt: Int64?
+    var timeMode: String
+    var includeNotes: Bool
+    var includeBackgroundMeds: Bool
+    var includeHeartRate: Bool
+    var autoUpdateWhileLive: Bool
+    var titleMode: String
+    var customTitle: String?
+    var contentDigest: Data?
 }
 
 /// One user-defined colloquial unit (``CustomUnitPreset``). Keyed by
@@ -321,8 +345,12 @@ extension DataExportImport {
     /// field at its default) — a replace has just deleted it, a fresh install
     /// has only the default one — so a merge never overwrites a choice made
     /// on this device.
+    ///
+    /// The public links (``PiruFile/publishedShares``) are taken only under
+    /// `links`: the restore of a backup sealed with this device's own key
+    /// passes it, and any other file has the section dropped, whatever it holds.
     @MainActor
-    static func importNativeRecords(_ file: PiruFile, context: ModelContext) throws {
+    static func importNativeRecords(_ file: PiruFile, context: ModelContext, links: PublicShareRestorePolicy? = nil) throws {
         try importLabMeasurements(file.labMeasurements ?? [], context: context)
         try importDiaryPages(file.diaryPages ?? [], context: context)
         try importAppointments(file.appointments ?? [], context: context)
@@ -330,6 +358,11 @@ extension DataExportImport {
         try importDrinkPresets(file.drinkPresets ?? [], context: context)
         try importQuickLogDoses(file.quickLogDoses ?? [], context: context)
         try importRoutineOccurrences(file.routineOccurrences ?? [], context: context)
+        if let links {
+            try importPublishedShares(file.publishedShares ?? [], policy: links, context: context)
+        } else if let dropped = file.publishedShares, !dropped.isEmpty {
+            PublicShareLog.logger.notice("A file not sealed with this device's key carried \(dropped.count, privacy: .public) public links; none were taken")
+        }
 
         if let profile = file.profile {
             let existing = try context.fetch(FetchDescriptor<UserProfileRecord>()).first
@@ -384,6 +417,80 @@ extension DataExportImport {
             page.routineReviewed = data.routineReviewed ?? false
             page.syncGeneration = data.syncGeneration ?? 0
             context.insert(page)
+        }
+    }
+
+    /// The journal's public links as a sealed backup carries them, `nil` when it has none, so
+    /// a journal without a link backs up to the bytes it always did.
+    nonisolated static func publishedShareRecords(in context: ModelContext) throws -> [PiruPublishedShareData]? {
+        let shares = try context.fetch(FetchDescriptor<PublishedShare>(sortBy: [SortDescriptor(\.createdAt)]))
+        guard !shares.isEmpty else { return nil }
+        return shares.map {
+            PiruPublishedShareData(
+                id: $0.id, sessionID: $0.sessionID, shareID: $0.shareID, host: $0.host, key: $0.keyData,
+                manageToken: $0.manageTokenData, state: $0.stateRaw, createdAt: $0.createdAt.msSince1970,
+                updatedAt: $0.updatedAt.msSince1970, expiresAt: $0.expiresAt?.msSince1970, timeMode: $0.timeModeRaw,
+                includeNotes: $0.includeNotes, includeBackgroundMeds: $0.includeBackgroundMeds,
+                includeHeartRate: $0.includeHeartRate, autoUpdateWhileLive: $0.autoUpdateWhileLive,
+                titleMode: $0.titleModeRaw, customTitle: $0.customTitle, contentDigest: $0.contentDigest,
+            )
+        }
+    }
+
+    /// Takes the links a backup sealed with this device's own key carries, as `policy` admits
+    /// them: a row is taken only when its link parts have a link's shapes, its state and
+    /// choices read, its server is one `policy` names and its deletion is not owed. One the
+    /// journal already holds, by row or by link, is left as it is. Two more are not restored
+    /// and have their deletion owed (``PublicShareRestorePolicy/supersede``), so the link does
+    /// not stay public with nothing left to revoke it: a row made after `policy.now`, which
+    /// would outrank every link made since, and a live row for a session that already has a
+    /// live link. A restored link never follows its session by itself: a file decides nothing
+    /// that uploads without the owner asking.
+    @MainActor
+    private static func importPublishedShares(
+        _ list: [PiruPublishedShareData], policy: PublicShareRestorePolicy, context: ModelContext,
+    ) throws {
+        guard !list.isEmpty else { return }
+        let held = try context.fetch(FetchDescriptor<PublishedShare>())
+        var ids = Set(held.map(\.id))
+        var links = Set(held.map(\.shareID))
+        let liveSessions = Set(held.filter { $0.state == .live }.map(\.sessionID))
+        var foreign = 0
+        var superseded: [PublicShareOwedRevocations.Entry] = []
+        for data in list {
+            guard PublicShareLink.isWellFormed(shareID: data.shareID, key: data.key, manageToken: data.manageToken, host: data.host),
+                  let state = PublishedShare.State(rawValue: data.state),
+                  let timeMode = PublishedShare.TimeMode(rawValue: data.timeMode),
+                  let titleMode = PublishedShare.TitleMode(rawValue: data.titleMode),
+                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID)
+            else { continue }
+            guard policy.hosts.contains(data.host) else {
+                foreign += 1
+                continue
+            }
+            guard Date(ms: data.createdAt) <= policy.now, state != .live || !liveSessions.contains(data.sessionID) else {
+                links.insert(data.shareID)
+                superseded.append(.init(host: data.host, shareID: data.shareID, manageToken: data.manageToken))
+                continue
+            }
+            ids.insert(data.id)
+            links.insert(data.shareID)
+            context.insert(PublishedShare(
+                id: data.id, sessionID: data.sessionID, shareID: data.shareID, host: data.host, keyData: data.key,
+                manageTokenData: data.manageToken, state: state, createdAt: Date(ms: data.createdAt),
+                updatedAt: min(Date(ms: data.updatedAt), policy.now), expiresAt: data.expiresAt.map { Date(ms: $0) },
+                timeMode: timeMode,
+                includeNotes: data.includeNotes, includeBackgroundMeds: data.includeBackgroundMeds,
+                includeHeartRate: data.includeHeartRate, autoUpdateWhileLive: false, titleMode: titleMode,
+                customTitle: data.customTitle, contentDigest: data.contentDigest,
+            ))
+        }
+        if foreign > 0 {
+            PublicShareLog.logger.notice("\(foreign, privacy: .public) public links on another share server were not restored")
+        }
+        if !superseded.isEmpty {
+            PublicShareLog.logger.notice("\(superseded.count, privacy: .public) public links in the backup were not restored; deleting them")
+            policy.supersede(superseded)
         }
     }
 

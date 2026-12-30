@@ -228,6 +228,8 @@ struct SessionDetailView: View {
                         SharedSessionHeader(experienceID: experienceID, participants: model.sharedParticipants)
                     }
 
+                    PublicLinkMarker(session: session)
+
                     // Timeline graph — only when at least one dose draws a curve.
                     // A day of nothing but markers (long-acting meds, duration-less
                     // doses) would render an empty axis, so we drop the whole

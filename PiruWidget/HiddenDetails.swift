@@ -80,6 +80,19 @@ extension TodaySummaryEntry {
     }
 }
 
+extension TimelineCurveEntry {
+    var hiddenSummary: HiddenWidgetSummary {
+        guard let since = states.map(\.doseTimestamp).min() else {
+            return HiddenWidgetSummary(headline: Text("Nothing active"))
+        }
+        let substances = Set(states.map { $0.canonicalName.lowercased() }).count
+        return HiddenWidgetSummary(
+            headline: Text("\(substances) active"),
+            detail: Text("Since \(since, format: .dateTime.hour().minute())"),
+        )
+    }
+}
+
 extension RecentDoseEntry {
     var hiddenSummary: HiddenWidgetSummary {
         guard substance != nil, let doseTime else {

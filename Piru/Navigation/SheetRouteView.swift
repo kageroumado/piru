@@ -58,6 +58,20 @@ struct SheetRouteView: View {
                 EmptyView()
             #endif
 
+        case .agentApprovals:
+            #if os(Android)
+                EmptyView()
+            #else
+                AgentApprovalsSheet()
+            #endif
+
+        case .agentConnect:
+            #if os(macOS)
+                AgentConnectSheet()
+            #else
+                EmptyView()
+            #endif
+
         case .sessionDetail:
             NavigationStack(path: navigator.sheetPathBinding(atDepth: depth)) {
                 CurrentSessionHost()

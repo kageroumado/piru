@@ -5,7 +5,7 @@ import SwiftData
 /// Restores a decrypted backup payload into the journal, by merge (add to existing data) or
 /// replace (snapshot the current store via ``StoreRecovery`` first, then delete-all + import),
 /// so a restore can never silently destroy data without a recoverable copy. A backup made with
-/// several profiles brings every profile back (``applyProfiles(_:plaintext:strategy:context:directory:choices:)``).
+/// several profiles brings every profile back (``applyProfiles(_:plaintext:strategy:context:directory:choices:sealedWithOwnKey:)``).
 enum BackupRestore {
     enum Strategy {
         /// Add the backup's entries to the current data (de-duped by the import layer).
@@ -43,6 +43,11 @@ enum BackupRestore {
     /// device's owner (``ProfileRestoreRequest``). `false` when they cancel,
     /// with nothing restored.
     ///
+    /// `sealedWithOwnKey` says a key this device holds sealed the bytes
+    /// (``BackupCrypto/opensWithOwnKey(_:)``): only then are the public links
+    /// they carry restored
+    /// (``apply(journal:strategy:context:customStore:sealedWithOwnKey:)``).
+    ///
     /// A replace with `turningSyncOff` first turns sync off on this device,
     /// as turning the switch off does, so the other devices keep the journal they
     /// have; the copy set aside before a restore is taken as for any replace.
@@ -52,19 +57,20 @@ enum BackupRestore {
     @discardableResult
     static func restore(
         plaintext: Data, strategy: Strategy, context: ModelContext, directory: ProfileDirectory = .shared,
-        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard,
+        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard, sealedWithOwnKey: Bool = false,
     ) async throws -> Bool {
         try await restoreWithSummary(
             plaintext: plaintext, strategy: strategy, context: context, directory: directory, turningSyncOff: turningSyncOff,
-            syncSwitch: syncSwitch,
+            syncSwitch: syncSwitch, sealedWithOwnKey: sealedWithOwnKey,
         ) != nil
     }
 
     /// Restores a decrypted backup payload by `strategy` and returns structured
     /// import counts, or `nil` when cancelled at profile-conflict selection.
+    /// `sealedWithOwnKey` as for ``restore(plaintext:strategy:context:directory:turningSyncOff:syncSwitch:sealedWithOwnKey:)``.
     static func restoreWithSummary(
         plaintext: Data, strategy: Strategy, context: ModelContext, directory: ProfileDirectory = .shared,
-        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard,
+        turningSyncOff: Bool = false, syncSwitch: UserDefaults = .standard, sealedWithOwnKey: Bool = false,
     ) async throws -> ImportSummary? {
         let conflicts = profileConflicts(in: plaintext, directory: directory)
         var choices: [UUID: ProfileRestoreChoice] = [:]
@@ -86,7 +92,10 @@ enum BackupRestore {
         }
         let summary: ImportSummary
         do {
-            summary = try apply(plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices)
+            summary = try apply(
+                plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices,
+                sealedWithOwnKey: sealedWithOwnKey,
+            )
         } catch {
             if replacingOwnerReal {
                 await SyncCoordinator.shared.resume()
@@ -102,7 +111,8 @@ enum BackupRestore {
     /// Imports a decrypted backup payload by `strategy`. A backup made with one
     /// profile restores into the open journal (`context`); one made with
     /// several brings every profile back, settled by `choices`
-    /// (``applyProfiles(_:plaintext:strategy:context:directory:choices:)``).
+    /// (``applyProfiles(_:plaintext:strategy:context:directory:choices:sealedWithOwnKey:)``).
+    /// `sealedWithOwnKey` says a key this device holds sealed the bytes.
     @discardableResult
     static func apply(
         plaintext: Data,
@@ -110,13 +120,18 @@ enum BackupRestore {
         context: ModelContext,
         directory: ProfileDirectory = .shared,
         choices: [UUID: ProfileRestoreChoice] = [:],
+        sealedWithOwnKey: Bool = false,
     ) throws -> ImportSummary {
         let summary: ImportSummary = if let section = DataExportImport.profilesSection(in: plaintext) {
             try applyProfiles(
                 section, plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices,
+                sealedWithOwnKey: sealedWithOwnKey,
             )
         } else {
-            try apply(journal: plaintext, strategy: strategy, context: context, customStore: .shared)
+            try apply(
+                journal: plaintext, strategy: strategy, context: context, customStore: .shared,
+                sealedWithOwnKey: sealedWithOwnKey,
+            )
         }
         Logger.backupManager.notice("Restore (\(String(describing: strategy), privacy: .public)) completed.")
         return summary
@@ -124,13 +139,22 @@ enum BackupRestore {
 
     /// One journal's restore into `context`, whose store is the scoped
     /// profile's (``ProfileScope``).
+    ///
+    /// The public links a file carries hold a server and a key; a link
+    /// restored from a file someone handed over would seal the owner's session
+    /// for that person's server. So they are restored only with
+    /// `sealedWithOwnKey`, for bytes a key this device holds sealed (an
+    /// export sealed with a passphrase can come from anyone who knows it),
+    /// and then only as ``PublicShareService/restorePolicy(now:)`` admits them.
     @discardableResult
     static func apply(
         journal plaintext: Data, strategy: Strategy, context: ModelContext, customStore: CustomSubstanceStore,
+        sealedWithOwnKey: Bool = false,
     ) throws -> ImportSummary {
         switch strategy {
         case .merge:
-            return try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore)
+            let links = sealedWithOwnKey ? PublicShareService.shared.restorePolicy() : nil
+            return try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore, links: links)
         case .replace:
             // Decode the whole payload before the wipe: a file that cannot
             // import must leave the journal as it was.
@@ -143,11 +167,19 @@ enum BackupRestore {
             if directory.lens == .real, ProfileScope.currentID == directory.owner.id {
                 SyncCoordinator.journalWillBeReplaced(.replace)
             }
+            let held = PublicShareService.shared.linksHeld(in: context)
+            let links = sealedWithOwnKey ? PublicShareService.shared.restorePolicy() : nil
             try DataExportImport.deleteAll(context: context)
+            // A public link the backup does not hold lost its row to the wipe, and one that was
+            // being revoked stays revoked: each is owed a deletion, whether or not the import
+            // below succeeds.
+            defer { PublicShareService.shared.journalReplaced(holding: held, in: context) }
             // The custom-substance cache still lists the deleted rows until it
             // reloads, and the importer skips any custom it already lists.
             customStore.resetAfterDeletion()
-            return try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore, mode: .replace)
+            return try DataExportImport.importJSON(
+                data: plaintext, context: context, customStore: customStore, mode: .replace, links: links,
+            )
         }
     }
 }

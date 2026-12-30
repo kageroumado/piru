@@ -58,8 +58,8 @@ struct BackupSections: View {
             await OtherDevices.load()
         }
         .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: restore)
-        .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-            restore.prepareRestore(plaintext: plaintext)
+        .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+            restore.prepareRestore(unlocked)
             showingStrategyDialog = true
         }
         .noticeAlert(restore)

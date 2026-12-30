@@ -55,8 +55,8 @@ struct JournalFilesSection: View {
             .sheet(isPresented: $showingExportPassphrase) {
                 PassphraseSheet { passphrase in runExport(passphrase: passphrase) }
             }
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                model.prepareRestore(plaintext: plaintext)
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                model.prepareRestore(unlocked)
                 showingStrategyDialog = true
             }
             .libraryOverridesAlert(for: $libraryOverrides) { agreed in

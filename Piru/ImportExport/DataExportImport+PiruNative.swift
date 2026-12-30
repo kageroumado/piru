@@ -122,6 +122,10 @@ nonisolated struct PiruFile: Codable, Sendable {
     /// (so a build without profiles restores the owner's). See
     /// ``PiruProfilesSection``.
     var profiles: PiruProfilesSection?
+    /// The journal's public links, in a sealed backup alone
+    /// (``DataExportImport/publishedShareRecords(in:)``). Each holds the key that opens its link
+    /// and the token that manages it, so no file written in the clear carries the section.
+    var publishedShares: [PiruPublishedShareData]?
 }
 
 extension PiruFile {
@@ -152,6 +156,7 @@ extension PiruFile {
         notificationPreferences = try c.decodeIfPresent(PiruNotificationPreferencesData.self, forKey: .notificationPreferences)
         settings = try c.decodeIfPresent(PiruSettingsData.self, forKey: .settings)
         profiles = try c.decodeIfPresent(PiruProfilesSection.self, forKey: .profiles)
+        publishedShares = try c.decodeIfPresent([PiruPublishedShareData].self, forKey: .publishedShares)
     }
 }
 
@@ -610,12 +615,14 @@ extension DataExportImport {
     /// Restores every store section of a Piru-native file and returns its
     /// settings section plus structured import counts.
     /// Store rows always merge: a replace runs this against a store it has
-    /// just emptied, so the merge restores exactly.
+    /// just emptied, so the merge restores exactly. Public links are taken
+    /// only under `links` (``importNativeRecords(_:context:links:)``).
     @MainActor
     static func importPiruNative(
         data: Data,
         context: ModelContext,
         customStore: CustomSubstanceStore,
+        links: PublicShareRestorePolicy? = nil,
     ) throws -> (settings: PiruSettingsData?, summary: ImportSummary) {
         let file = try JSONDecoder().decode(PiruFile.self, from: data)
         var summary = ImportSummary()
@@ -844,7 +851,7 @@ extension DataExportImport {
         }
         InventoryService.recomputeAll(in: context, notify: false)
 
-        try importNativeRecords(file, context: context)
+        try importNativeRecords(file, context: context, links: links)
         return (file.settings, summary)
     }
 }

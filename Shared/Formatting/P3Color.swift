@@ -44,7 +44,17 @@ nonisolated extension P3Color: Codable {
     func encode(to encoder: any Encoder) throws {
         var container = encoder.unkeyedContainer()
         for component in [red, green, blue] {
-            try container.encode((component * Self.precision).rounded() / Self.precision)
+            try container.encode(Self.encoded(component))
         }
+    }
+
+    /// The color as its encoding reads back, each component at four decimals: what a value
+    /// that must equal its own decoded copy holds.
+    var roundedToEncoding: P3Color {
+        P3Color(red: Self.encoded(red), green: Self.encoded(green), blue: Self.encoded(blue))
+    }
+
+    private static func encoded(_ component: Double) -> Double {
+        (component * precision).rounded() / precision
     }
 }

@@ -79,5 +79,25 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             shortTitle: "Back Up Piru",
             systemImageName: "lock.doc",
         )
+        // The last two of the system's ten App Shortcut slots. The other read
+        // actions are in the Shortcuts editor without phrases.
+        AppShortcut(
+            intent: GetAgentContextIntent(),
+            phrases: [
+                "Get my \(.applicationName) brief",
+                "Get a \(.applicationName) brief",
+            ],
+            shortTitle: "Get Piru Brief",
+            systemImageName: "doc.text.magnifyingglass",
+        )
+        AppShortcut(
+            intent: GetActiveStateIntent(),
+            phrases: [
+                "What is active in \(.applicationName)",
+                "Get active state in \(.applicationName)",
+            ],
+            shortTitle: "Get Active State",
+            systemImageName: "waveform.path.ecg",
+        )
     }
 }

@@ -13,7 +13,8 @@ import UniformTypeIdentifiers
 /// a session **Image** (always), a current-state **PDF**, and current-state
 /// **Markdown** (both only while a session is active) — each with a rasterized
 /// preview plus quick Copy and full Share — the trip report when the session has
-/// notes, and the sealed file for paired people when the host can send one.
+/// notes, the sealed file for paired people when the host can send one, and the session's
+/// public web link where the journal is the owner's own (``PublicLinkCard``).
 struct SessionShareSheet: View {
     let title: String
     let dateText: String
@@ -33,6 +34,7 @@ struct SessionShareSheet: View {
     var onSendToPeople: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.profileDirectory) private var directory
 
     @State private var image: PlatformImage?
     @State private var pdfData: Data?
@@ -64,6 +66,9 @@ struct SessionShareSheet: View {
                 }
                 if let onSendToPeople {
                     peopleCard(onSendToPeople)
+                }
+                if let session, PublicShareService.isOffered(for: session.id, directory: directory) {
+                    PublicLinkCard(session: session)
                 }
                 if tripReport != nil {
                     tripReportCard

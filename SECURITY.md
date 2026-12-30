@@ -23,12 +23,13 @@ An issue in the sync relay's own code goes to
 
 ## What leaves the device
 
-Piru has no analytics and no crash reporting. The one server of ours it talks to is the sync relay, and
-only once you turn on sync or open Add Someone. The rest of this list is Apple's or GitHub's services and
-copies you asked for.
+Piru has no analytics and no crash reporting. It talks to two servers of ours: the sync relay, once you
+turn on sync or open Add Someone, and the share server, once you make a public web link. The rest of this
+list is Apple's or GitHub's services, copies you asked for, and apps you let read Piru.
 
 Settings ▸ Devices & Backup ▸ Server replaces our relay with one you run. "The relay" below is then
-yours, and Piru sends ours nothing.
+yours, and Piru sends ours nothing; public web links then go to the share server you name there, or
+nowhere until you name one.
 
 | What | When | Where it goes |
 |---|---|---|
@@ -44,6 +45,10 @@ yours, and Piru sends ours nothing.
 | A place search, your coordinates for Current Location, and map tiles | You add a place to an entry, or open an entry that has one | Apple Maps |
 | The skin catalog and what you own | Every launch of an App Store build | The App Store |
 | A request for the release list, with nothing about you in it | Android, at most once a day, until you turn off Settings ▸ Check for Updates | GitHub |
+| A snapshot of one session: what the link's sheet listed, under the names you see | You make or update a public web link (Share Session ▸ Public Web Link), and while its session is live with Auto-Update on | The share server (piruapp.com, or yours), sealed on the device with AES-256-GCM and padded to one of three sizes. The key is in the link after `#`, which a browser never sends. The server keeps the sealed snapshot, the SHA-256 of the link's manage token, its expiry, and for a link that lasts while viewed the UTC day it was last viewed, never a time or a count. Anyone with the link can read the session. Delete Link removes it from the server |
+| Each request to piruapp.com: its address, time and path | Whenever a public link is made, updated, deleted or opened | Cloudflare, which fronts piruapp.com. The key is not in the path |
+| What an agent's grant lets it read, and the writes it asks for | Piru for Mac, after you turn on Settings ▸ AI & Agents ▸ Let Agents on This Mac Connect and give that agent a token | The agent app on this Mac, through `piru-mcp` or, if you turn it on, HTTP on 127.0.0.1. The agent may send what it reads to its AI provider, under that provider's policy. Every call is in the grant's activity log |
+| What a Piru read action returns | A shortcut runs one, with Settings ▸ AI & Agents ▸ Shortcuts allowing it | The shortcut, which can pass it to any app or service it uses |
 
 ## Scope — what matters most
 
@@ -70,10 +75,22 @@ yours, and Piru sends ours nothing.
   interaction rule that fails to fire for a genuinely dangerous pair, a dose ladder off by an order of
   magnitude, a half-life or PK curve that badly under-reports how much is still active. Report these like a
   vulnerability and we'll fast-track them.
+- **Public web links.** A snapshot is sealed on the device and its key stays in the link's fragment. In
+  scope: a way for the share server, Cloudflare or the network to read a snapshot or tie it to a person; a
+  snapshot holding anything its sheet left out (notes, background medications, heart rate, a hidden or
+  relabeled name, a dose's own note, tags, place, time zone or any id); a link that keeps answering after
+  its server confirmed Delete Link; an update or deletion sent while the decoy journal shows; another
+  person's link updated or deleted without its manage token.
+- **The agent interface.** Grants are per agent, stored on this Mac only, with only a hash of each token.
+  In scope: a token reading past its grant's scopes or lookback, or reading a linked person's journal, or
+  the real journal while the decoy shows; a write that skips the approval its grant requires, or saves
+  something other than what the approval showed; reaching the socket or the HTTP port from another user on
+  the Mac or from a web page; an answer while Piru is locked that the grant did not allow.
 - **Links, codes and files from outside.** `piru://` URLs (`DeepLink.decode`), pairing links
   (`https://kagerou.glass/piru/pair#…`, `https://piruapp.com/pair#…`), device links (`piru://sync-join`), QR codes, Shortcuts actions, and imported journals and backups are
   all external input. One that crashes the app, corrupts the store, navigates somewhere it shouldn't, or
-  pairs a person or adds a device without the user confirming is in scope.
+  pairs a person or adds a device without the user confirming is in scope. So is any MCP request or HTTP
+  request to the agent interface that crashes Piru or gets an answer without a valid token.
 
 ## Not a security boundary, and not medical advice
 

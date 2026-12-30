@@ -368,6 +368,54 @@ extension Appointment: SyncRecord {
     }
 }
 
+/// A public web link travels to the owner's own devices whole, key and manage token included,
+/// so any of them can update or revoke it. The four fields that make up the link are written
+/// once, when the row is made.
+extension PublishedShare: SyncRecord {
+    nonisolated static let syncType = "publishedShare"
+
+    nonisolated var syncID: UUID {
+        id
+    }
+
+    nonisolated static let syncFields: [SyncField<PublishedShare>] = [
+        .uuid("sessionID", \.sessionID),
+        .string("shareID", \.shareID),
+        .string("host", \.host),
+        .data("keyData", \.keyData),
+        .data("manageTokenData", \.manageTokenData),
+        .string("stateRaw", \.stateRaw),
+        .date("createdAt", \.createdAt),
+        .date("updatedAt", \.updatedAt),
+        .date("expiresAt", \.expiresAt),
+        .string("timeModeRaw", \.timeModeRaw),
+        .bool("includeNotes", \.includeNotes),
+        .bool("includeBackgroundMeds", \.includeBackgroundMeds),
+        .bool("includeHeartRate", \.includeHeartRate),
+        .bool("autoUpdateWhileLive", \.autoUpdateWhileLive),
+        .string("titleModeRaw", \.titleModeRaw),
+        .string("customTitle", \.customTitle),
+        .data("contentDigest", \.contentDigest),
+    ]
+
+    nonisolated static let syncReferences: [SyncReference<PublishedShare>] = []
+
+    nonisolated static func makeForSync(id: UUID) -> PublishedShare {
+        PublishedShare(
+            id: id, sessionID: id, shareID: "", host: "", keyData: Data(), manageTokenData: Data(),
+            createdAt: .distantPast, updatedAt: .distantPast,
+        )
+    }
+
+    nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [PublishedShare] {
+        try context.fetch(FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }))
+    }
+
+    nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [PublishedShare] {
+        try context.fetch(FetchDescriptor())
+    }
+}
+
 extension UserProfileRecord: SyncGenerational {
     nonisolated static let syncType = "userProfile"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []

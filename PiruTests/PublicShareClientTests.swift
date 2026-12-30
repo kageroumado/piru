@@ -1,0 +1,722 @@
+import CryptoKit
+import Foundation
+import os
+import SwiftData
+import Testing
+@testable import Piru
+
+/// A share server at a host of its own, answering from a script: each request takes the next
+/// answer its method and path ask for.
+private final nonisolated class ShareServerStub: Sendable {
+    typealias Answer = RelayStub.Answer
+
+    let host = "shares-\(UUID().uuidString.lowercased()).test"
+    private let script: OSAllocatedUnfairLock<[String: [Answer]]>
+    /// Answers kept back until ``release()``.
+    private let held = OSAllocatedUnfairLock(initialState: [@Sendable () -> Void]())
+
+    /// `answers` by `"<METHOD> <path>"`, where every share's path is `/api/s/{id}`. A request
+    /// whose list has run out gets the list's last answer again. A request whose key is in
+    /// `holding` arrives and is recorded at once, and is answered at ``release()``.
+    init(_ answers: [String: [Answer]], holding: Set<String> = []) {
+        script = OSAllocatedUnfairLock(initialState: answers)
+        RelayStub.register(host: host) { [script, held] request, answer in
+            let path = request.target.hasPrefix("/api/s/") && !["/api/s/health", "/api/s/challenge"].contains(request.target)
+                ? "/api/s/{id}" : request.target
+            let key = "\(request.method) \(path)"
+            let reply = script.withLock { script -> Answer in
+                guard var list = script[key], let first = list.first else { return (599, Data(), [:]) }
+                if list.count > 1 { list.removeFirst() }
+                script[key] = list
+                return first
+            }
+            if holding.contains(key) {
+                held.withLock { $0.append { answer(reply) } }
+            } else {
+                answer(reply)
+            }
+        }
+    }
+
+    /// Answers every request held so far.
+    func release() {
+        let answers = held.withLock { held in
+            defer { held.removeAll() }
+            return held
+        }
+        for answer in answers {
+            answer()
+        }
+    }
+
+    var server: PublicShareServer {
+        PublicShareServer(host: RelayHost(canonicalizing: host)!)
+    }
+
+    var client: PublicShareClient {
+        PublicShareClient(server: server, session: RelayStub.session())
+    }
+
+    var requests: [RelayStub.Recorded] {
+        RelayStub.requests(for: URL(string: "https://\(host)")!)
+    }
+
+    func requests(_ method: String) -> [RelayStub.Recorded] {
+        requests.filter { $0.method == method && $0.target.hasPrefix("/api/s/") && !$0.target.hasSuffix("/challenge") }
+    }
+
+    static func challenge(bits: Int = 0) -> Answer {
+        (200, Data(#"{"challenge":"AAAAAGlPq4D3q0Yb1cJx0G0m3m2q5r7Lk9wZc1hU","bits":\#(bits),"expires":1900000000}"#.utf8), [:])
+    }
+
+    static func refusal(_ status: Int, _ error: String, headers: [String: String] = [:]) -> Answer {
+        (status, Data(#"{"error":"\#(error)"}"#.utf8), headers)
+    }
+}
+
+private extension RelayStub.Recorded {
+    func header(_ name: String) -> String? {
+        headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
+    }
+
+    /// The share id a request named.
+    var shareID: String {
+        String(target.dropFirst("/api/s/".count))
+    }
+}
+
+@Suite("Public links: share server requests")
+struct PublicShareClientTests {
+    /// What a create is handed: the client seals it under each id it tries.
+    private static func frame() throws -> Data {
+        try PublicShareWire.frame(PublicShareWire.deflate(Data(#"{"v":1}"#.utf8)))
+    }
+
+    private static let key = Data(repeating: 7, count: 32)
+    private static let token = Data(repeating: 9, count: 32)
+    /// 2030-01-01T00:00:00Z, a whole hour.
+    private static let end = 1_893_456_000
+
+    // MARK: Create
+
+    @Test
+    func `A create sends the token its id derives from, keeps the end the server names, and seals under its id`() async throws {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [(201, Data(), ["X-Share-Expires": "\(Self.end)", "ETag": "\"x\""])],
+        ])
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: .seconds(7200))
+        #expect(created.receipt.expiresAt == Date(timeIntervalSince1970: TimeInterval(Self.end)))
+        #expect(created.receipt.idleExpiresAt == nil)
+
+        let put = try #require(stub.requests("PUT").first)
+        #expect(put.shareID == created.id)
+        #expect(put.header("If-None-Match") == "*")
+        #expect(created.id == PublicShareLink.shareID(for: created.manageToken))
+        #expect(put.header("Authorization") == "Bearer \(PublicShareLink.bearer(created.manageToken))")
+        #expect(put.header("X-Manage-Token-Hash") == nil)
+        #expect(put.header("X-TTL-Seconds") == "7200")
+        #expect(put.header("X-PoW-Challenge") == nil && put.header("X-PoW-Solution") == nil)
+        #expect(put.body.count == PublicShareWire.wireLengths[0])
+        #expect(try PublicShareWire.open(put.body, id: created.id, key: Self.key) == Data(#"{"v":1}"#.utf8))
+        // Nothing the server is sent carries the key, and only Authorization carries the token.
+        let keyText = PublicShareBase64.encode(Self.key)
+        let tokenText = PublicShareBase64.encode(created.manageToken)
+        for request in stub.requests {
+            #expect(!request.target.contains(keyText) && !request.headers.values.contains { $0.contains(keyText) })
+            #expect(!request.headers.contains { $0.key != "Authorization" && $0.value.contains(tokenText) })
+        }
+    }
+
+    @Test
+    func `A link that ends when idle takes the idle end the server names`() async throws {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [(201, Data(), ["X-Share-Idle-Expires": "1893456000"])],
+        ])
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: .untilIdle)
+        #expect(created.receipt.expiresAt == nil)
+        #expect(created.receipt.idleExpiresAt == Date(timeIntervalSince1970: 1_893_456_000))
+        #expect(stub.requests("PUT").first?.header("X-TTL-Seconds") == "0")
+    }
+
+    @Test
+    func `A lifetime is sent within the server's hour to a year, and none when unchanged`() async throws {
+        let cases: [(PublicShareClient.Lifetime, String?)] = [
+            (.seconds(10), "3600"), (.seconds(100_000_000), "31536000"), (.unchanged, nil),
+        ]
+        for (lifetime, header) in cases {
+            let stub = ShareServerStub([
+                "GET /api/s/challenge": [ShareServerStub.challenge()],
+                "PUT /api/s/{id}": [(201, Data(), [:])],
+            ])
+            _ = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: lifetime)
+            #expect(stub.requests("PUT").first?.header("X-TTL-Seconds") == header)
+        }
+    }
+
+    @Test
+    func `An id the server already holds is replaced by a new one, sealed again`() async throws {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(409, "the id is taken"), (201, Data(), [:])],
+        ])
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key)
+        let puts = stub.requests("PUT")
+        #expect(puts.count == 2)
+        #expect(puts[0].shareID != puts[1].shareID)
+        #expect(puts[0].header("Authorization") != puts[1].header("Authorization"))
+        #expect(created.id == puts[1].shareID)
+        #expect(created.id == PublicShareLink.shareID(for: created.manageToken))
+        #expect(throws: PublicShareWire.WireError.unreadable) { try PublicShareWire.open(puts[1].body, id: puts[0].shareID, key: Self.key) }
+        #expect(try PublicShareWire.open(puts[1].body, id: puts[1].shareID, key: Self.key) == Data(#"{"v":1}"#.utf8))
+    }
+
+    @Test
+    func `A server that holds every id tried gives up after three`() async {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(409, "the id is taken")],
+        ])
+        await #expect(throws: PublicShareError.idTaken) {
+            try await stub.client.create(frame: Self.frame(), key: Self.key)
+        }
+        #expect(stub.requests("PUT").count == 3)
+    }
+
+    @Test
+    func `A proof of work is solved for the id it goes with`() async throws {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge(bits: 8)],
+            "PUT /api/s/{id}": [(201, Data(), [:])],
+        ])
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key)
+        let put = try #require(stub.requests("PUT").first)
+        let challenge = try #require(put.header("X-PoW-Challenge"))
+        let solution = try #require(put.header("X-PoW-Solution"))
+        #expect(PublicShareProofOfWork.isSolved(challenge: challenge, id: created.id, solution: solution, bits: 8))
+    }
+
+    @Test
+    func `A challenge that ran out is solved again once, and a second refusal ends the create`() async throws {
+        let once = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge(bits: 1)],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(400, "challenge"), (201, Data(), [:])],
+        ])
+        _ = try await once.client.create(frame: Self.frame(), key: Self.key)
+        #expect(once.requests("PUT").count == 2)
+
+        let twice = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge(bits: 1)],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(400, "challenge")],
+        ])
+        await #expect(throws: PublicShareError.proofOfWork) {
+            try await twice.client.create(frame: Self.frame(), key: Self.key)
+        }
+        #expect(twice.requests("PUT").count == 2)
+    }
+
+    @Test
+    func `A rate limit carries the wait the server names`() async {
+        let stub = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(429, "rate limited", headers: ["Retry-After": "120"])],
+        ])
+        await #expect(throws: PublicShareError.rateLimited(retryAfterSeconds: 120)) {
+            try await stub.client.create(frame: Self.frame(), key: Self.key)
+        }
+    }
+
+    @Test
+    func `Full storage and a too large blob read as what they are`() async {
+        let full = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(503, "storage is full", headers: ["Retry-After": "300"])],
+        ])
+        await #expect(throws: PublicShareError.unavailable(retryAfterSeconds: 300)) {
+            try await full.client.create(frame: Self.frame(), key: Self.key)
+        }
+        let large = ShareServerStub([
+            "GET /api/s/challenge": [ShareServerStub.challenge()],
+            "PUT /api/s/{id}": [ShareServerStub.refusal(413, "body too large")],
+        ])
+        await #expect(throws: PublicShareError.tooLarge) {
+            try await large.client.create(frame: Self.frame(), key: Self.key)
+        }
+    }
+
+    // MARK: Update and delete
+
+    @Test
+    func `An update carries the token as a bearer and takes the end from the answer`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), ["X-Share-Expires": "\(Self.end)"])]])
+        let id = "AAECAwQFBgcICQoL"
+        let wire = try PublicShareWire.seal(json: Data(#"{"v":1}"#.utf8), id: id, key: Self.key)
+        let receipt = try await stub.client.update(id: id, wire: wire, manageToken: Self.token)
+        #expect(receipt.expiresAt == Date(timeIntervalSince1970: TimeInterval(Self.end)))
+        let put = try #require(stub.requests("PUT").first)
+        #expect(put.shareID == id)
+        #expect(put.header("Authorization") == "Bearer \(PublicShareLink.bearer(Self.token))")
+        #expect(put.header("If-None-Match") == nil)
+        #expect(put.header("X-TTL-Seconds") == nil)
+        #expect(put.body == wire)
+    }
+
+    @Test
+    func `An update or a delete of a share the server no longer holds reads as gone`() async throws {
+        let stub = ShareServerStub([
+            "PUT /api/s/{id}": [ShareServerStub.refusal(404, "not found")],
+            "DELETE /api/s/{id}": [ShareServerStub.refusal(404, "not found")],
+        ])
+        let id = "AAECAwQFBgcICQoL"
+        let wire = try PublicShareWire.seal(json: Data(#"{"v":1}"#.utf8), id: id, key: Self.key)
+        await #expect(throws: PublicShareError.gone) { try await stub.client.update(id: id, wire: wire, manageToken: Self.token) }
+        await #expect(throws: PublicShareError.gone) { try await stub.client.delete(id: id, manageToken: Self.token) }
+    }
+
+    @Test
+    func `A delete answered 204 is done, and a wrong token is unauthorized`() async throws {
+        let done = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        try await done.client.delete(id: "AAECAwQFBgcICQoL", manageToken: Self.token)
+        #expect(done.requests("DELETE").first?.header("Authorization") == "Bearer \(PublicShareLink.bearer(Self.token))")
+
+        let refused = ShareServerStub(["DELETE /api/s/{id}": [ShareServerStub.refusal(401, "unauthorized")]])
+        await #expect(throws: PublicShareError.unauthorized) {
+            try await refused.client.delete(id: "AAECAwQFBgcICQoL", manageToken: Self.token)
+        }
+    }
+
+    // MARK: Health
+
+    @Test
+    func `Health reads a share server of this protocol, and nothing else`() async throws {
+        let body = #"""
+        {"version":1,"release":"1.0.0","maxBytes":65565,"powBits":0,"defaultTTLSeconds":2592000,
+         "maxTTLSeconds":31536000,"allowsIndefinite":true,"inactivityExpirySeconds":7776000}
+        """#
+        let good = ShareServerStub(["GET /api/s/health": [(200, Data(body.utf8), [:])]])
+        let health = try await good.client.health()
+        #expect(health.allowsIndefinite)
+        #expect(health.maxTTLSeconds == 31_536_000)
+
+        let other = ShareServerStub(["GET /api/s/health": [(200, Data(body.replacingOccurrences(of: #""version":1"#, with: #""version":2"#).utf8), [:])]])
+        await #expect(throws: PublicShareError.notShareServer) { try await other.client.health() }
+        let page = ShareServerStub(["GET /api/s/health": [(200, Data("<html></html>".utf8), [:])]])
+        await #expect(throws: PublicShareError.notShareServer) { try await page.client.health() }
+    }
+}
+
+// MARK: - The service
+
+@Suite("Public links: service")
+@MainActor
+struct PublicShareServiceTests {
+    private static func container() throws -> ModelContainer {
+        try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+    }
+
+    private static func settings() -> DeviceOnlyDefaults {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("share-service-\(UUID().uuidString)")
+        return DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder), writes: true)
+    }
+
+    /// A session with one dose of caffeine an hour ago, and a live link to it on `stub`.
+    private static func journal(on stub: ShareServerStub, in context: ModelContext, now: Date) throws -> (Session, PublishedShare) {
+        let session = Session(startDate: now.addingTimeInterval(-3600))
+        context.insert(session)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100, timestamp: now.addingTimeInterval(-3600))
+        dose.session = session
+        context.insert(dose)
+        let share = PublishedShare(
+            sessionID: session.id, shareID: "AAECAwQFBgcICQoL", host: stub.server.name,
+            keyData: Data(repeating: 1, count: 32), manageTokenData: Data(repeating: 2, count: 32),
+            createdAt: now.addingTimeInterval(-60), updatedAt: now.addingTimeInterval(-60),
+            expiresAt: Date(timeIntervalSince1970: 1_800_000_000),
+        )
+        context.insert(share)
+        try context.save()
+        return (session, share)
+    }
+
+    private static func service(_ owed: PublicShareOwedRevocations = .init(storage: InMemorySecretStorage())) -> PublicShareService {
+        PublicShareService(session: RelayStub.session(), owed: owed, choice: { .piru }, settings: settings(), lens: { .real })
+    }
+
+    @Test
+    func `An update the server answers 404 removes the link's row`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [ShareServerStub.refusal(404, "not found")]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (session, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        await #expect(throws: PublicShareFailure.linkGone) { try await service.update(share, in: context) }
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+        #expect(service.link(for: session.id, in: context) == nil)
+    }
+
+    @Test
+    func `An update stores the end the server names and what it sent`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), ["X-Share-Expires": "1893456000"])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        try await Self.service().update(share, lifetime: .seconds(86400), in: context, now: now)
+        #expect(share.expiresAt == Date(timeIntervalSince1970: 1_893_456_000))
+        #expect(share.updatedAt == now)
+        #expect(share.contentDigest?.count == 32)
+        let put = try #require(stub.requests("PUT").first)
+        #expect(put.header("X-TTL-Seconds") == "86400")
+        // What was sent opens with the row's own key and shows the session.
+        let json = try PublicShareWire.open(put.body, id: share.shareID, key: share.keyData)
+        let snapshot = try #require(PublicSessionSnapshot.decode(json))
+        #expect(snapshot.doses.count == 1)
+    }
+
+    /// A service whose share server is `stub`'s, named for a relay of the user's own, so a pass
+    /// over live sessions follows links held there.
+    private static func followingService(
+        on stub: ShareServerStub, lens: @escaping @MainActor () -> JournalLens = { .real },
+    ) -> PublicShareService {
+        let settings = settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        return PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()),
+            choice: { .own(RelayHost(canonicalizing: "relay.example.org")!) }, settings: settings, lens: lens,
+        )
+    }
+
+    @Test
+    func `A pass uploads a link that follows its session`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        _ = await Self.followingService(on: stub).followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        #expect(stub.requests("PUT").count == 1)
+    }
+
+    @Test
+    func `Switching auto-update off sends nothing, then or on the next pass`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        let service = Self.followingService(on: stub)
+        try service.stopAutoUpdate(share, in: context)
+        #expect(!share.autoUpdateWhileLive)
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        #expect(stub.requests.isEmpty)
+        #expect(share.contentDigest == nil)
+    }
+
+    /// Starts `call`, waits for its PUT to reach `stub`, switches auto-update off, then lets the
+    /// server answer.
+    private static func stopWhileSending(
+        _ share: PublishedShare, on stub: ShareServerStub, service: PublicShareService, in context: ModelContext,
+        _ call: @escaping @MainActor () async throws -> Void,
+    ) async throws {
+        let sending = Task { try await call() }
+        try await eventually { stub.requests("PUT").count == 1 }
+        try service.stopAutoUpdate(share, in: context)
+        stub.release()
+        try await sending.value
+    }
+
+    @Test
+    func `Auto-update switched off during Update Link stays off`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        let service = Self.service()
+        try await Self.stopWhileSending(share, on: stub, service: service, in: context) {
+            try await service.update(share, in: context)
+        }
+        #expect(!share.autoUpdateWhileLive)
+        #expect(share.contentDigest != nil)
+    }
+
+    @Test
+    func `Auto-update switched off while it was being switched on stays off`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        try await Self.stopWhileSending(share, on: stub, service: service, in: context) {
+            try await service.startAutoUpdate(share, in: context)
+        }
+        #expect(!share.autoUpdateWhileLive)
+    }
+
+    @Test
+    func `Only switching auto-update on makes a link follow its session`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        var options = PublicSessionSnapshotBuilder.Options(share)
+        options.autoUpdate = true
+        try await service.update(share, options: options, in: context)
+        #expect(!share.autoUpdateWhileLive)
+        try await service.startAutoUpdate(share, in: context)
+        #expect(share.autoUpdateWhileLive)
+        #expect(stub.requests("PUT").count == 2)
+    }
+
+    @Test
+    func `A link in the decoy's journal is neither updated nor deleted`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let fixture = try LensFixture()
+        _ = try fixture.directory.addDecoyProfile()
+        try fixture.show(.decoy)
+        let context = try #require(fixture.directory.openedActiveContainer?.mainContext)
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        #expect(PublicShareAutoUpdater.shownJournal(in: fixture.directory) == nil)
+        let directory = fixture.directory
+        let service = Self.followingService(on: stub, lens: { directory.lens })
+        let pass = await service.followLiveSessions(in: context, afterLocalEdit: true, now: .now)
+        #expect(!pass.isFollowing)
+        await #expect(throws: PublicShareFailure.notOffered) { try await service.update(share, in: context) }
+        await #expect(throws: PublicShareFailure.notOffered) { try await service.startAutoUpdate(share, in: context) }
+        #expect(stub.requests.isEmpty)
+        #expect(share.state == .live)
+        #expect(share.autoUpdateWhileLive)
+    }
+
+    @Test
+    func `A deletion asked for in the real journal waits while the decoy shows`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let shown = LensBox(.decoy)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { .piru }, settings: Self.settings(),
+            lens: { shown.lens },
+        )
+        let revoked = await service.revoke(share, in: context)
+        #expect(!revoked)
+        await service.sweep(in: context)
+        #expect(stub.requests.isEmpty)
+        #expect(share.state == .revoking)
+
+        shown.lens = .real
+        await service.sweep(in: context)
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    /// The lens a test service reads, changed between calls.
+    private final class LensBox {
+        var lens: JournalLens
+        init(_ lens: JournalLens) { self.lens = lens }
+    }
+
+    @Test
+    func `A device that does not know its relay sends nothing`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { nil }, settings: Self.settings(), lens: { .real },
+        )
+        await #expect(throws: PublicShareFailure.noServer(.unknown)) { try await service.update(share, in: context) }
+        let revoked = await service.revoke(share, in: context)
+        #expect(!revoked)
+        #expect(stub.requests.isEmpty)
+        // The link is marked for deletion and waits for a device that may ask.
+        #expect(share.state == .revoking)
+    }
+
+    @Test
+    func `A revoked link's row goes once the server answers that the share is gone`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [ShareServerStub.refusal(404, "not found")]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (session, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        let revoked = await service.revoke(share, in: context)
+        #expect(revoked)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+        #expect(service.link(for: session.id, in: context) == nil)
+        #expect(stub.requests("DELETE").count == 1)
+    }
+
+    @Test
+    func `A deletion owed while the Keychain cannot be read never replaces those already owed`() {
+        let storage = InMemorySecretStorage()
+        let owed = PublicShareOwedRevocations(storage: storage)
+        let first = PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "AAECAwQFBgcICQoL", manageToken: Data(repeating: 1, count: 32))
+        let second = PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "BBECAwQFBgcICQoL", manageToken: Data(repeating: 2, count: 32))
+        #expect(owed.add([first]).isEmpty)
+
+        storage.setDeviceLocked(true)
+        #expect(owed.add([second]) == [second])
+        owed.settle(first)
+        storage.setDeviceLocked(false)
+        #expect(owed.entries() == [first])
+
+        #expect(owed.add([second, first]).isEmpty)
+        #expect(owed.entries() == [first, second])
+        owed.settle(first)
+        #expect(owed.entries() == [second])
+        owed.settle(second)
+        #expect(storage.stored == nil)
+    }
+
+    @Test
+    func `The deletions owed past the most kept are given back, earliest first`() {
+        let owed = PublicShareOwedRevocations(storage: InMemorySecretStorage())
+        let entries = (0 ... PublicShareOwedRevocations.maxCount).map { index in
+            PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "share-\(index)", manageToken: Data(repeating: 1, count: 32))
+        }
+        #expect(owed.add(Array(entries.dropLast())).isEmpty)
+        #expect(owed.add([entries[PublicShareOwedRevocations.maxCount]]) == [entries[0]])
+        #expect(owed.entries() == Array(entries.dropFirst()))
+    }
+
+    @Test
+    func `A journal deleted while its links cannot be recorded asks their servers at once and counts them until they answer`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        _ = try Self.journal(on: stub, in: context, now: .now)
+        let storage = InMemorySecretStorage()
+        storage.setDeviceLocked(true)
+        let service = Self.service(.init(storage: storage))
+
+        #expect(service.journalWillBeDeleted(in: context) == 1)
+        #expect(service.unrevokedLinkCount == 1)
+        try await Self.eventually { service.unrevokedLinkCount == 0 }
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(storage.stored == nil)
+    }
+
+    @Test
+    func `A link that was being revoked stays revoked when a backup that knew it live replaces the journal`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        share.state = .revoking
+        share.autoUpdateWhileLive = false
+        try context.save()
+
+        let storage = InMemorySecretStorage()
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings, lens: { .real },
+        )
+        let held = service.linksHeld(in: context)
+        let shareID = share.shareID
+        #expect(held.revoking == [shareID])
+        context.delete(share)
+        try context.save()
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        service.journalReplaced(holding: held, in: context)
+
+        let restored = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(restored.state == .revoking)
+        #expect(!restored.autoUpdateWhileLive)
+        #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [shareID])
+    }
+
+    @Test
+    func `A restore never brings back a link whose deletion is owed`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        let entry = PublicShareOwedRevocations.Entry(host: stub.server.name, shareID: share.shareID, manageToken: share.manageTokenData)
+        context.delete(share)
+        try context.save()
+
+        let owed = PublicShareOwedRevocations(storage: InMemorySecretStorage())
+        owed.add([entry])
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(session: RelayStub.session(), owed: owed, choice: { nil }, settings: settings, lens: { .real })
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    @Test
+    func `A link made after the restore, or a second live link for a session, is not kept and its deletion is owed`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        var replaced = try #require(try DataExportImport.publishedShareRecords(in: context)?.first)
+        replaced.id = UUID()
+        replaced.shareID = "DAECAwQFBgcICQoL"
+        replaced.manageToken = Data(repeating: 4, count: 32)
+        var future = replaced
+        future.id = UUID()
+        future.sessionID = UUID()
+        future.shareID = "EAECAwQFBgcICQoL"
+        future.manageToken = Data(repeating: 5, count: 32)
+        future.createdAt = now.addingTimeInterval(365 * 86400).msSince1970
+        // A link already being revoked holds no live place, so it is restored to finish its deletion.
+        var revoking = replaced
+        revoking.id = UUID()
+        revoking.shareID = "FAECAwQFBgcICQoL"
+        revoking.state = PublishedShare.State.revoking.rawValue
+
+        let storage = InMemorySecretStorage()
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        // Requests leave only a device that knows its relay; a deletion is asked of the link's own server.
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { .piru }, settings: settings, lens: { .real },
+        )
+        try Self.restore([replaced, future, revoking], policy: service.restorePolicy(now: now), in: context)
+
+        #expect(try Set(context.fetch(FetchDescriptor<PublishedShare>()).map(\.shareID)) == [share.shareID, revoking.shareID])
+        let entries = [replaced, future].map {
+            PublicShareOwedRevocations.Entry(host: stub.server.name, shareID: $0.shareID, manageToken: $0.manageToken)
+        }
+        #expect(Set(PublicShareOwedRevocations(storage: storage).entries()) == Set(entries))
+        try await Self.eventually { Set(stub.requests("DELETE").map(\.shareID)) == Set(entries.map(\.shareID)) }
+        try await Self.eventually { PublicShareOwedRevocations(storage: storage).entries().isEmpty }
+    }
+
+    /// Restores `links` into `context` as a sealed backup's restore takes them.
+    private static func restore(_ links: [PiruPublishedShareData], policy: PublicShareRestorePolicy, in context: ModelContext) throws {
+        var file = try JSONDecoder().decode(PiruFile.self, from: Data(#"{"piruExportVersion":1}"#.utf8))
+        file.publishedShares = links
+        try DataExportImport.importNativeRecords(file, context: context, links: policy)
+        try context.save()
+    }
+
+    /// What ``eventually(_:)`` throws when its condition never holds.
+    private struct TimedOut: Error {}
+
+    private static func eventually(_ condition: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(10)
+        while !condition() {
+            guard ContinuousClock.now < end else { throw TimedOut() }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+}

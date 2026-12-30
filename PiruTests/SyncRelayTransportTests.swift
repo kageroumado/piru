@@ -50,7 +50,12 @@ final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
 
     /// Registers `handler` under a host the test chose, for a caller that dials `https://<host>`.
     static func register(host: String, _ handler: @escaping Handler) {
-        hosts.withLock { $0[host] = Host(responder: { request, answer in answer(handler(request)) }) }
+        register(host: host, responding: { request, answer in answer(handler(request)) })
+    }
+
+    /// Registers `responder` under a host the test chose, for a caller that dials `https://<host>`.
+    static func register(host: String, responding responder: @escaping Responder) {
+        hosts.withLock { $0[host] = Host(responder: responder) }
     }
 
     static func session() -> URLSession {

@@ -155,8 +155,7 @@ extension SessionStateExport {
         // weeks, which must not make a days-old session render as happening now.
         let logged = allEntries.filter { $0.timestamp <= now }
         let active = InteractionChecker.activeEntries(from: logged, at: now)
-        let mostRecentActive = active.map(\.timestamp).max()
-        let isLive = mostRecentActive.map { now.timeIntervalSince($0) < liveWindowHours * 3_600 } ?? false
+        let isLive = Self.isLive(active: active, now: now)
         let working = isLive ? active : logged
         guard !working.isEmpty else { return nil }
         let tintMap = colors.tintMap
@@ -171,41 +170,10 @@ extension SessionStateExport {
         guard !states.isEmpty else { return nil }
         states.sort { $0.doseTimestamp < $1.doseTimestamp }
 
-        // Elimination grouped by canonical substance (so the combined body-load
-        // curve stays correct). A personal relabel outranks both brand and
-        // canonical; otherwise a shared brand titles the group (with crushed
-        // noted when applicable), and mixed forms fall back to the localized
-        // canonical title.
-        var order: [String] = []
-        var groups: [String: (canonical: String, fallback: String, entries: [DoseEntry], products: Set<String>)] = [:]
-        let workingIDs = Set(working.map(\.id))
-        for entry in logged {
-            let substance = SubstanceLibrary.lookup(entry.substance)
-            // A shared pool retains mass from drinks outside their individual
-            // effect windows. Only independent elimination follows that filter.
-            if isLive, !workingIDs.contains(entry.id),
-               SubstanceStore.shared.zeroOrderKinetics(
-                   forSubstanceName: substance?.name ?? entry.substance,
-                   weightKg: UserProfileStore.shared.effectiveWeightKg,
-               ) == nil { continue }
-            let canonical = substance?.name ?? entry.substance
-            let fallback = substance?.displayTitle ?? entry.substance
-            let key = canonical.lowercased()
-            if groups[key] == nil { order.append(key); groups[key] = (canonical, fallback, [], []) }
-            groups[key]?.entries.append(entry)
-            let product = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
-            let labeled = product.isEmpty ? "" : DoseTitle.productTitle(product, releaseForm: entry.releaseForm)
-            groups[key]?.products.insert(labeled)
-        }
-        let eliminations = order.compactMap { key -> EliminationGroup? in
-            guard let group = groups[key] else { return nil }
-            let brand = (group.products.count == 1 && !group.products.contains("")) ? group.products.first : nil
-            let title = CustomSubstanceStore.shared.displayName(
-                for: group.canonical,
-                fallback: brand ?? group.fallback,
-            )
-            return makeEliminationGroup(name: title, entries: group.entries, now: now)
-        }
+        // A shared pool retains mass from drinks outside their individual
+        // effect windows. Only independent elimination follows the live filter.
+        let eliminations = eliminationPools(of: logged, onBoard: isLive ? Set(working.map(\.id)) : nil)
+            .compactMap { eliminationGroup(for: $0, now: now) }
 
         let names = Array(Set(working.map(\.substance)))
         let workingLower = Set(working.map { $0.substance.lowercased() })
@@ -246,6 +214,20 @@ extension SessionStateExport {
             isLive: isLive,
             notes: noteLines,
         )
+    }
+
+    // MARK: Liveness
+
+    /// Whether a session with these doses is happening now: one of them is still inside its
+    /// modeled window and was taken within the last 18 hours. A long-acting compound can read
+    /// as active for weeks, which must not make a days-old session read as live.
+    @MainActor
+    static func isLive(_ entries: [DoseEntry], now: Date) -> Bool {
+        isLive(active: InteractionChecker.activeEntries(from: entries.filter { $0.timestamp <= now }, at: now), now: now)
+    }
+
+    private static func isLive(active: [DoseEntry], now: Date) -> Bool {
+        active.map(\.timestamp).max().map { now.timeIntervalSince($0) < liveWindowHours * 3_600 } ?? false
     }
 
     // MARK: Subjective
@@ -309,6 +291,56 @@ extension SessionStateExport {
     }
 
     // MARK: Elimination (combined per substance)
+
+    /// One substance's doses, cleared together, under the title the session shows for them.
+    struct EliminationPool {
+        let name: String
+        let entries: [DoseEntry]
+    }
+
+    /// `logged` grouped by canonical substance, in first-dose order, so each combined
+    /// body-load curve stays correct. A personal relabel outranks both brand and canonical;
+    /// otherwise a brand every dose shares titles the group (with crushed noted when
+    /// applicable), and mixed forms fall back to the localized canonical title.
+    ///
+    /// With `onBoard`, a dose outside it is left out unless its substance clears at a fixed
+    /// rate: that pool still holds mass from drinks past their own effect windows.
+    @MainActor
+    static func eliminationPools(of logged: [DoseEntry], onBoard: Set<UUID>?) -> [EliminationPool] {
+        var order: [String] = []
+        var groups: [String: (canonical: String, fallback: String, entries: [DoseEntry], products: Set<String>)] = [:]
+        for entry in logged {
+            let substance = SubstanceLibrary.lookup(entry.substance)
+            if let onBoard, !onBoard.contains(entry.id),
+               SubstanceStore.shared.zeroOrderKinetics(
+                   forSubstanceName: substance?.name ?? entry.substance,
+                   weightKg: UserProfileStore.shared.effectiveWeightKg,
+               ) == nil { continue }
+            let canonical = substance?.name ?? entry.substance
+            let fallback = substance?.displayTitle ?? entry.substance
+            let key = canonical.lowercased()
+            if groups[key] == nil { order.append(key); groups[key] = (canonical, fallback, [], []) }
+            groups[key]?.entries.append(entry)
+            let product = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let labeled = product.isEmpty ? "" : DoseTitle.productTitle(product, releaseForm: entry.releaseForm)
+            groups[key]?.products.insert(labeled)
+        }
+        return order.compactMap { key -> EliminationPool? in
+            guard let group = groups[key] else { return nil }
+            let brand = (group.products.count == 1 && !group.products.contains("")) ? group.products.first : nil
+            let title = CustomSubstanceStore.shared.displayName(
+                for: group.canonical,
+                fallback: brand ?? group.fallback,
+            )
+            return EliminationPool(name: title, entries: group.entries)
+        }
+    }
+
+    /// The combined clearance of one pool, `nil` for a pool with no dose.
+    @MainActor
+    static func eliminationGroup(for pool: EliminationPool, now: Date) -> EliminationGroup? {
+        makeEliminationGroup(name: pool.name, entries: pool.entries, now: now)
+    }
 
     /// Per-dose first-order kinetics contributing to a substance's combined curve.
     private struct FirstOrderDose { let offsetMinutes, amount: Double; let kinetics: DoseKinetics }
@@ -506,7 +538,7 @@ extension SessionStateExport {
 
     /// Trim raw CYP/FDA-label fragments from an interaction description, matching
     /// the cleanup the medical PDF does, so exported text stays readable.
-    private static func cleanDescription(_ raw: String) -> String {
+    static func cleanDescription(_ raw: String) -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let end = trimmed.firstIndex(where: { $0 == "." }) {
             let first = String(trimmed[..<end]).trimmingCharacters(in: .whitespaces)

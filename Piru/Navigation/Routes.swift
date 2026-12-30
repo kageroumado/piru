@@ -463,6 +463,12 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case sharePiru
     /// Piru on the Home Screen (`AppIconView`).
     case appIcons
+    /// The changes agents have waiting for the person (`AgentApprovalsSheet`),
+    /// from the Mac menu bar.
+    case agentApprovals
+    /// A remote agent's sign-in waiting for the person's yes
+    /// (`AgentConnectSheet`), raised by the sign-in itself on a Mac.
+    case agentConnect
 
     /// Session / entries
     case sessionDetail

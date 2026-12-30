@@ -136,6 +136,12 @@ final class AppNavigator {
     @ObservationIgnored
     private let layout: TabLayoutStore
 
+    /// Whether Piru is locked, asked by ``present(_:replacingTop:)``: while
+    /// it is, nothing is presented. A route meant for after the unlock waits
+    /// in ``AppLockStore/openWhenUnlocked(_:)``, the one place one waits.
+    @ObservationIgnored
+    var isShut: @MainActor () -> Bool = { false }
+
     // MARK: - Init
 
     init(
@@ -420,6 +426,7 @@ final class AppNavigator {
     ///
     /// Quick log presents only at the root: see ``presentAtRoot(_:)``.
     func present(_ sheet: SheetRoute, replacingTop: Bool = false) {
+        guard !isShut() else { return }
         switch sheet {
         case .syncJoin, .syncAddDevice, .syncAccountMerge:
             // Never open sync sheets inside the Decoy journal or a secondary profile.

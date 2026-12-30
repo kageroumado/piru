@@ -228,6 +228,7 @@ private enum ExportCoverage {
     static let excludedEntities: [String: String] = [
         "ToleranceState": "a cache of the dose-log replay; ToleranceStore rebuilds it from the restored doses",
         "DoseRoutine": "no longer read: each med carries its own reminder times and Quiet tier",
+        "PublishedShare": "holds a public link's key and manage token, so it travels in a sealed backup alone (PiruFile.publishedShares) and in no file written in the clear; PublicShareBackupTests carries every field through one",
     ]
 
     static let derivedFields: [String: [String: String]] = [
@@ -262,6 +263,13 @@ private let excludedSettingKeys: [String: String] = [
     "focusEndsAt": "a focus timer running on this device",
     "focusMinutes": "the focus timer's last length",
     "mascotWidgetStamp": "cache stamp for the widget's rendered Piru images on this device",
+    "menuBar.shown": "whether this Mac shows Piru in its menu bar; kept on the device alone (DeviceOnlyDefaults)",
+    "agentHost.enabled": "whether agents on this Mac may connect; kept on the device alone so a restore never opens it (DeviceOnlyDefaults)",
+    "agentHost.http.enabled": "whether this Mac also answers agents over loopback HTTP; device-only, so a restore never opens a port (DeviceOnlyDefaults)",
+    "agentHost.http.port": "the loopback port agents reach over HTTP; device-only (DeviceOnlyDefaults)",
+    "agentHost.remote.enabled": "whether agents elsewhere may sign in through this Mac's tunnel; device-only, so a restore never opens it (DeviceOnlyDefaults)",
+    "agentHost.remote.origin": "the public https address of this Mac's tunnel; device-only (DeviceOnlyDefaults)",
+    "agentHost.remote.port": "the loopback port the tunnel forwards to; device-only (DeviceOnlyDefaults)",
     "AppleLanguages": "the app's language, which iOS owns and its per-app language page edits too",
     "AppNavigator.selectedTab": "navigation state",
     "backup.autoICloudEnabled": "this device's backup state",
@@ -327,6 +335,7 @@ private let excludedSettingKeys: [String: String] = [
     "interactionCheckerPinnedSubstances": "quick-access pinned substances in the interaction checker",
     "journalResetDate": "reset bookkeeping",
     "journalResetGeneration": "reset bookkeeping",
+    "publicShare.server": "the share server this device publishes to, named beside its own relay's address",
     "sync.enabled": "this device's sync switch",
     "sync.pendingReplacement": "this device's sync state: a journal replacement sync has yet to carry out",
     "sync.activity.heard": "this device's sync state: when it last heard from another device",

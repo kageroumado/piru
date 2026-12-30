@@ -94,6 +94,19 @@ enum AppLaunch {
         for pass in openPasses(linkedProfile: directory.activeLinkedPerson != nil) {
             await run(pass, container: container)
         }
+        followPublicLinks()
+    }
+
+    /// Whether the journal's public links are followed: set once a journal has had its passes.
+    /// Coming forward before then leaves them to the launch, so no link is read from a store
+    /// still being migrated.
+    private static var followsPublicLinks = false
+
+    /// Brings the links that follow a live session up to date and asks again for the link
+    /// deletions a server has not confirmed (``PublicShareAutoUpdater/follow()``).
+    private static func followPublicLinks() {
+        followsPublicLinks = true
+        PublicShareAutoUpdater.shared.follow()
     }
 
     /// What runs over a store as it opens, in order. Each pass is run by
@@ -161,6 +174,9 @@ enum AppLaunch {
             // Restore the active session (accessory pill, Active Now card, Live
             // Activity) after the process was killed, once sessions are populated.
             ActiveSessionManager.shared.recoverSession(container: container)
+            // A launch that recovers nothing changes no tracked dose, and the
+            // file an earlier launch wrote may still hold a session.
+            TimelineWidgetCacheWriter.shared.sync()
         case .inventory:
             runInventoryPasses(container: container)
         case .sync:
@@ -236,6 +252,7 @@ enum AppLaunch {
         // A share whose end passed while Piru was closed: the sweep from coming forward ran
         // before sync could read it, so sweep again now that it can.
         ShareLimitSweeper.refresh()
+        followPublicLinks()
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
@@ -448,6 +465,7 @@ enum AppLaunch {
         FriendCheckInScheduler.follow()
         // Shares set to end by themselves whose time passed while away end now.
         ShareLimitSweeper.refresh()
+        if followsPublicLinks { followPublicLinks() }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
@@ -486,6 +504,9 @@ enum AppLaunch {
     /// SQLite WAL/SHM sidecars those passes wrote. The upload to the user's backup server comes after
     /// that seal: it can outlast the time iOS gives.
     static func enteredBackground(container: ModelContainer) async {
+        // Before the seal: Combine Repeated Entries and the body weight change
+        // what the Live Timeline widget draws without changing a tracked dose.
+        TimelineWidgetCacheWriter.shared.sync()
         await PrivacyEffects.applySealNow()
         // A journal sealed shut has nothing to back up from, or to sync.
         guard !StoreLaunchState.shared.sealedUntilUnlock else { return }

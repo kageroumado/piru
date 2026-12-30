@@ -10,15 +10,15 @@ extension UsageAnalyticsTests {
 
         @Test
         func `The dose-level index matches DoseLevel's declaration order`() {
-            #expect(UsageAnalyticsModel.index(of: .sub) == 0)
-            #expect(UsageAnalyticsModel.index(of: .threshold) == 1)
-            #expect(UsageAnalyticsModel.index(of: .light) == 2)
-            #expect(UsageAnalyticsModel.index(of: .common) == UsageAnalytics.commonLevelIndex)
-            #expect(UsageAnalyticsModel.index(of: .strong) == 4)
-            #expect(UsageAnalyticsModel.index(of: .heavy) == UsageAnalytics.heavyLevelIndex)
+            #expect(UsageJournalSnapshot.index(of: .sub) == 0)
+            #expect(UsageJournalSnapshot.index(of: .threshold) == 1)
+            #expect(UsageJournalSnapshot.index(of: .light) == 2)
+            #expect(UsageJournalSnapshot.index(of: .common) == UsageAnalytics.commonLevelIndex)
+            #expect(UsageJournalSnapshot.index(of: .strong) == 4)
+            #expect(UsageJournalSnapshot.index(of: .heavy) == UsageAnalytics.heavyLevelIndex)
             // The UI maps back through the same table.
             for level in DoseLevel.allCases {
-                #expect(UsageAxes.doseLevel(UsageAnalyticsModel.index(of: level)) == level)
+                #expect(UsageAxes.doseLevel(UsageJournalSnapshot.index(of: level)) == level)
             }
         }
 
@@ -31,12 +31,12 @@ extension UsageAnalyticsTests {
             func level(_ amount: Double) -> Int? {
                 levelIndex(mdmaLadder, "mg", amount, "mg")
             }
-            #expect(level(10) == UsageAnalyticsModel.index(of: .sub))
-            #expect(level(25) == UsageAnalyticsModel.index(of: .threshold))
-            #expect(level(50) == UsageAnalyticsModel.index(of: .light))
-            #expect(level(90) == UsageAnalyticsModel.index(of: .common))
-            #expect(level(120) == UsageAnalyticsModel.index(of: .strong))
-            #expect(level(200) == UsageAnalyticsModel.index(of: .heavy))
+            #expect(level(10) == UsageJournalSnapshot.index(of: .sub))
+            #expect(level(25) == UsageJournalSnapshot.index(of: .threshold))
+            #expect(level(50) == UsageJournalSnapshot.index(of: .light))
+            #expect(level(90) == UsageJournalSnapshot.index(of: .common))
+            #expect(level(120) == UsageJournalSnapshot.index(of: .strong))
+            #expect(level(200) == UsageJournalSnapshot.index(of: .heavy))
         }
 
         @Test
@@ -44,13 +44,13 @@ extension UsageAnalyticsTests {
             // 0.09 g is 90 mg — common, not sub-threshold.
             #expect(
                 levelIndex(mdmaLadder, "mg", 0.09, "g")
-                    == UsageAnalyticsModel.index(of: .common),
+                    == UsageJournalSnapshot.index(of: .common),
             )
             // Both spellings of micro must work; only one of them is MICRO SIGN.
             let microgram = DoseRange(threshold: 20, light: 50 ... 100, common: 100 ... 150, strong: 150 ... 200, heavy: 200)
             #expect(
                 levelIndex(microgram, "µg", 0.12, "mg")
-                    == UsageAnalyticsModel.index(of: .common),
+                    == UsageJournalSnapshot.index(of: .common),
             )
         }
 
@@ -138,7 +138,7 @@ extension UsageAnalyticsTests {
 /// A dose of `amount` `unit` placed on `range` written in `ladderUnit`, as the
 /// Dose-level tier index.
 private func levelIndex(_ range: DoseRange, _ ladderUnit: String, _ amount: Double, _ unit: String) -> Int? {
-    DoseLadder(range: range, unit: ladderUnit).level(of: DoseQuantity(amount, unit: unit)).map(UsageAnalyticsModel.index(of:))
+    DoseLadder(range: range, unit: ladderUnit).level(of: DoseQuantity(amount, unit: unit)).map(UsageJournalSnapshot.index(of:))
 }
 
 /// A dose of `amount` `unit` as a multiple of `range`'s common dose.

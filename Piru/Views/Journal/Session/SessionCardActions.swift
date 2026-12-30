@@ -126,6 +126,7 @@ private struct SessionCardActionsModifier: ViewModifier {
                     entries: session.orderedDoses,
                     colors: colors,
                     stackRedoses: stackRedoses,
+                    session: session,
                     onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
                         model.sendTarget = session.id
                         model.shareTarget = nil

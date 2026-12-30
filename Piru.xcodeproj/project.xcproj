@@ -48,6 +48,12 @@
           "exclusions": [
             "Info.plist",
           ],
+        }, {
+          "target": "piru-mcp",
+          "inclusions": [
+            "Agent/Host/AgentClientConfig+macOS.swift",
+            "Agent/Host/AgentSocketAddress+macOS.swift",
+          ],
         },
       ],
     }, {
@@ -108,6 +114,22 @@
       ],
     },
     { "kind": "folder", "path": "PiruTests", "target-membership": [ "PiruTests" ] },
+    {
+      "kind": "folder",
+      "path": "Helpers/piru-mcp",
+      "target-membership": [
+        "piru-mcp",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "piru-mcp",
+          "exclusions": [
+            "Info.plist",
+            "piru-mcp.entitlements",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "PiruWatch Watch App", "target-membership": [ "PiruWatch Watch App" ] },
     {
       "kind": "folder",
@@ -150,6 +172,7 @@
         { "path": "<PRODUCTS>/PiruTests.xctest", "id": "0B793F292F55448700FB3EE1", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/PiruWidget.appex", "id": "51DE9CFA11C848FCA878214C", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Piru/copy/Embed Foundation Extensions", "platforms": [ "ios" ], "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/PiruWatch Watch App.app", "id": "0B3399093025398800182A68", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "Piru/copy/Embed Watch Content", "platforms": [ "ios" ], "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/piru-mcp", "id": "89AE842DDC07D9A8DDACC2DE", "type": "compiled.mach-o.executable", "index": false, "target-membership": [ { "build-phase": "Piru/copy/Embed Helpers", "platforms": [ "macos" ] } ] },
         { "path": "<PRODUCTS>/PiruComplicationExtension.appex", "id": "0B33C3983025783600182A68", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "PiruWatch Watch App/copy/Embed Foundation Extensions", "platforms": [ "ios" ], "header-preservation": "remove-on-copy" } ] },
       ],
     },
@@ -164,6 +187,7 @@
         { "target": "PiruLiveActivityExtensionExtension", "platforms": [ "ios" ] },
         { "target": "PiruWidget", "platforms": [ "ios" ] },
         { "target": "PiruWatch Watch App", "platforms": [ "ios" ] },
+        { "target": "piru-mcp", "platforms": [ "macos" ] },
       ],
       "build-phases": [
         "compile-sources",
@@ -178,6 +202,11 @@
           "name": "Embed Watch Content",
           "bundle-base-path": "build-products-directory",
           "relative-path": "$(CONTENTS_FOLDER_PATH)/Watch",
+        }, {
+          "kind": "copy",
+          "name": "Embed Helpers",
+          "bundle-base-path": "build-products-directory",
+          "relative-path": "$(CONTENTS_FOLDER_PATH)/Helpers",
         },
       ],
       "package-product-members": [
@@ -202,6 +231,7 @@
         "CURRENT_PROJECT_VERSION": "105",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
+        "ENABLE_INCOMING_NETWORK_CONNECTIONS": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_RESOURCE_ACCESS_CAMERA": "YES",
@@ -432,6 +462,37 @@
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "TARGETED_DEVICE_FAMILY": "4",
       },
+    }, {
+      "name": "piru-mcp",
+      "id": "3A17FBBF6E5AE3D13EC4A515",
+      "product": "Products/piru-mcp",
+      "product-type": "tool",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+      ],
+      "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS": "Helpers/piru-mcp/piru-mcp.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CREATE_INFOPLIST_SECTION_IN_BINARY": "YES",
+        "CURRENT_PROJECT_VERSION": "105",
+        "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Helpers/piru-mcp/Info.plist",
+        "MACOSX_DEPLOYMENT_TARGET": "26.0",
+        "MARKETING_VERSION": "1.19",
+        "PRODUCT_BUNDLE_IDENTIFIER": "$(PIRU_BUNDLE_ID).mcp",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "macosx",
+        "SKIP_INSTALL": "YES",
+        "SUPPORTED_PLATFORMS": "macosx",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_OBJC_BRIDGING_HEADER": "",
+        "SWIFT_STRICT_CONCURRENCY": "complete",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+      },
     },
   ],
   "build-settings": {
@@ -503,6 +564,7 @@
       "-enable-upcoming-feature",
       "ImmutableWeakCaptures",
     ],
+    "PIRU_AGENT_GROUP": "52K336H235.piru",
     "PIRU_APP_GROUP": "group.$(PIRU_BUNDLE_ID)",
     "PIRU_BUNDLE_ID": "glass.kagerou.piru",
     "SDKROOT": "iphoneos",

@@ -49,6 +49,10 @@ final class DataStorageModel {
     /// The decrypted payload the merge-or-replace choice will restore, filled
     /// by whichever route the user took.
     private var pendingRestore: Data?
+    /// Whether a key this device holds sealed ``pendingRestore``
+    /// (``BackupCrypto/opensWithOwnKey(_:)``): only then does the restore
+    /// take the public links it carries.
+    private var pendingRestoreSealedWithOwnKey = false
 
     /// True while the latest iCloud backup downloads and opens for a restore.
     private(set) var isOpeningICloudBackup = false
@@ -142,6 +146,7 @@ final class DataStorageModel {
             return .overridesLibrary(overrides)
         case let .asksStrategy(data):
             pendingRestore = data
+            pendingRestoreSealedWithOwnKey = false
             return .asksStrategy
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
@@ -194,8 +199,9 @@ final class DataStorageModel {
     // MARK: - Restore
 
     /// Holds an unlocked backup's payload for the merge-or-replace choice.
-    func prepareRestore(plaintext: Data) {
-        pendingRestore = plaintext
+    func prepareRestore(_ unlocked: BackupFileImport.Unlocked) {
+        pendingRestore = unlocked.plaintext
+        pendingRestoreSealedWithOwnKey = unlocked.sealedWithOwnKey
     }
 
     /// Downloads and opens the latest automatic iCloud backup for the
@@ -213,7 +219,8 @@ final class DataStorageModel {
         }
         do {
             let opened = BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false)
-            pendingRestore = try await BackupFileImport.unlock(opened, passphrase: nil)
+            let unlocked = try await BackupFileImport.unlock(opened, passphrase: nil)
+            prepareRestore(unlocked)
             return .ready
         } catch BackupCrypto.BackupError.deviceKeyUnavailable {
             return .locked(BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false))
@@ -235,10 +242,12 @@ final class DataStorageModel {
     /// off on this device first.
     func executeRestore(_ strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
-        pendingRestore = nil
+        let ownKey = pendingRestoreSealedWithOwnKey
+        clearPending()
         do {
             guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+                sealedWithOwnKey: ownKey,
             ) else { return }
             if turningSyncOff {
                 await SyncDevicesModel.shared.load()
@@ -256,6 +265,7 @@ final class DataStorageModel {
 
     func clearPending() {
         pendingRestore = nil
+        pendingRestoreSealedWithOwnKey = false
     }
 
     // MARK: - Saved copies
@@ -305,8 +315,14 @@ final class DataStorageModel {
         recoverable = []
         let cleanupErrors = await AllDataDeletion.resetEverythingElse(context: context)
         await loadRecoverable()
+        let unrevoked = PublicShareService.shared.unrevokedLinkCount
         if !cleanupErrors.isEmpty {
             notice = Notice(title: String(localized: "Delete Failed"), message: cleanupErrors.joined(separator: "\n"))
+        } else if unrevoked > 0 {
+            notice = Notice(
+                title: String(localized: "Public Links Still Up"),
+                message: String(inflecting: "^[\(unrevoked) public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open."),
+            )
         }
     }
 }

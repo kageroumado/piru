@@ -77,6 +77,9 @@ enum ProfileSwitcher {
         DoseLogService.shared.storeSwitched()
         AppNavigator.shared.dismissAll()
         AppNavigator.shared.resetAllPaths()
+        // The previous journal's session goes from the Live Timeline widget's
+        // file before the widgets reload.
+        TimelineWidgetCacheWriter.shared.profileSwitched()
         WidgetCenter.shared.reloadAllTimelines()
         return container
     }
@@ -107,11 +110,14 @@ enum ProfileSwitcher {
     }
 
     /// What this device keeps for deleted journal `id` outside its store: its
-    /// sharing identity, its place in shared inventory, and its notifications,
-    /// pending and delivered. A deleted profile and the decoy journal both go
-    /// through here.
+    /// sharing identity, its place in shared inventory, its notifications,
+    /// pending and delivered, and, when it owned a lens, that lens's agent
+    /// grants. A deleted profile and the decoy journal both go through here.
     static func forgetDeletedJournal(_ id: UUID) async {
         ShareIdentityStore.shared.forget(profileID: id)
+        #if !os(Android)
+            AgentPolicyEnforcer.shared.forgetJournal(owner: id)
+        #endif
         await SharedInventory.shared.profileDeleted(id)
         let prefix = "piru.notif.\(ProfileScope.notificationNamespace(for: id))"
         let center = UNUserNotificationCenter.current()

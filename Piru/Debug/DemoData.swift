@@ -224,6 +224,7 @@ import SwiftData
             try? context.delete(model: LabMeasurement.self)
             try? context.delete(model: DiaryPage.self)
             try? context.delete(model: Appointment.self)
+            try? context.delete(model: PublishedShare.self)
         }
 
         // MARK: - Diary
@@ -670,7 +671,7 @@ import SwiftData
 
         // MARK: - Trip journal
 
-        private static func seedTripJournal(context: ModelContext, now: Date) {
+        static func seedTripJournal(context: ModelContext, now: Date) {
             let cal = Calendar.current
             let today = cal.startOfDay(for: now)
             func at(_ daysAgo: Int, _ hour: Int, _ minute: Int = 0) -> Date {

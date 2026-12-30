@@ -6,6 +6,7 @@ nonisolated enum SettingsSearchTarget: Hashable, Sendable {
     case detailLevel
     case libraryMode
     case englishSubstanceNames
+    case menuBar
     case screen(SettingsScreen)
     case skins
     case community
@@ -36,6 +37,8 @@ nonisolated enum SettingsSearchIndex {
         showsLanguage: Bool = true,
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
+        showsMenuBar: Bool = false,
+        showsAgents: Bool = false,
         usesSharingInsteadOfProfiles: Bool = false,
         showsOwnRecords: Bool = true,
     ) -> [SettingsSearchEntry] {
@@ -81,6 +84,18 @@ nonisolated enum SettingsSearchIndex {
                 subtitle: "Show substances by their English names",
                 systemImage: "character.book.closed",
                 keywords: ["english", "substance", "names", "localized", "translation"],
+                ownRecordsOnly: false,
+            ))
+        }
+
+        if showsMenuBar {
+            list.append(.init(
+                target: .menuBar,
+                baseTitle: "Show Piru in Menu Bar",
+                title: "Show Piru in Menu Bar",
+                subtitle: "The session's phase in the menu bar, and opening at login",
+                systemImage: "menubar.rectangle",
+                keywords: ["menu bar", "menubar", "status", "login", "open at login", "startup", "launch", "background", "quit"],
                 ownRecordsOnly: false,
             ))
         }
@@ -188,7 +203,7 @@ nonisolated enum SettingsSearchIndex {
                 keywords: [
                     "devices", "backup", "icloud", "sync", "relay", "server", "webdav", "nextcloud", "nas", "own server",
                     "export", "import", "json", "csv", "spreadsheet", "pdf", "psylog", "restore", "recovery", "snapshots",
-                    "storage", "delete",
+                    "storage", "delete", "share server", "public link", "web link", "piruapp", "piru-shares",
                 ],
                 ownRecordsOnly: true,
             ),
@@ -242,6 +257,21 @@ nonisolated enum SettingsSearchIndex {
                 ownRecordsOnly: false,
             ),
         ])
+
+        if showsAgents {
+            list.append(.init(
+                target: .screen(.agents),
+                baseTitle: "AI & Agents",
+                title: "AI & Agents",
+                subtitle: "What agents and Shortcuts may read, changes waiting for you, and activity",
+                systemImage: "point.3.connected.trianglepath.dotted",
+                keywords: [
+                    "ai", "agents", "agent", "mcp", "claude", "chatgpt", "llm", "assistant", "token", "shortcuts",
+                    "automation", "pause", "approve", "activity", "log", "access",
+                ],
+                ownRecordsOnly: false,
+            ))
+        }
 
         return showsOwnRecords ? list : list.filter { !$0.ownRecordsOnly }
     }
