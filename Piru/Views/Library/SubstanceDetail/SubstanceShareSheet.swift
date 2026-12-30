@@ -11,7 +11,9 @@ import SwiftUI
 /// image with a **detail-level** segmented picker (Minimal / Standard / Rich)
 /// that re-renders the preview live, plus Copy and Share actions. Reuses the
 /// same ``ShareSheetPresenter`` / ``ImageQuickLook`` infrastructure as
-/// ``SessionShareSheet``.
+/// ``SessionShareSheet``. Where the card cannot be drawn as a picture (Android
+/// has no offscreen renderer), the sheet shows, copies and shares the card as
+/// ``SubstanceShareText``.
 struct SubstanceShareSheet: View {
     let substance: Substance
     let route: SubstanceRoute?
@@ -23,6 +25,7 @@ struct SubstanceShareSheet: View {
     @State private var monoamineProfile: MonoamineProfile?
     @State private var moleculeLoaded = false
     @State private var images: [ShareDetailLevel: PlatformImage] = [:]
+    @State private var texts: [ShareDetailLevel: String] = [:]
     @State private var imageFileURL: URL?
     @State private var imageSourceView: PlatformView?
     @State private var justCopied = false
@@ -30,6 +33,14 @@ struct SubstanceShareSheet: View {
 
     private var currentImage: PlatformImage? {
         images[detail]
+    }
+
+    private var currentText: String? {
+        texts[detail]
+    }
+
+    private var hasContent: Bool {
+        currentImage != nil || currentText != nil
     }
 
     var body: some View {
@@ -66,7 +77,7 @@ struct SubstanceShareSheet: View {
                 if let currentImage {
                     Image(platformImage: currentImage)
                         .resizable()
-                        .aspectRatio(contentMode: .fit)
+                        .scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                         .padding(Spacing.lg)
                         .overlay { ZoomSourceView { imageSourceView = $0 } }
@@ -77,6 +88,13 @@ struct SubstanceShareSheet: View {
                         .onTapGesture { openViewer() }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityLabel(Text("View substance card"))
+                } else if let currentText {
+                    ScrollView {
+                        Text(verbatim: currentText)
+                            .font(.footnote.monospacedDigit())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(Spacing.xl)
+                    }
                 } else {
                     ProgressView().tint(Theme.accent)
                 }
@@ -97,7 +115,7 @@ struct SubstanceShareSheet: View {
             .buttonStyle(.bordered)
             .buttonBorderShape(.roundedRectangle(radius: 12))
             .tint(Theme.secondaryLabel)
-            .disabled(currentImage == nil)
+            .disabled(!hasContent)
 
             Button { share() } label: {
                 Label("Share", systemImage: "square.and.arrow.up")
@@ -107,7 +125,7 @@ struct SubstanceShareSheet: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 12))
             .tint(Theme.accent)
-            .disabled(currentImage == nil)
+            .disabled(!hasContent)
         }
     }
 
@@ -135,7 +153,7 @@ struct SubstanceShareSheet: View {
     }
 
     private func renderIfNeeded() {
-        guard moleculeLoaded, images[detail] == nil else {
+        guard moleculeLoaded, images[detail] == nil, texts[detail] == nil else {
             refreshFileURL()
             return
         }
@@ -148,6 +166,8 @@ struct SubstanceShareSheet: View {
         renderer.scale = 3
         if let image = renderer.platformImage {
             images[detail] = image
+        } else {
+            texts[detail] = SubstanceShareText(card).text
         }
         refreshFileURL()
     }
@@ -170,8 +190,13 @@ struct SubstanceShareSheet: View {
     }
 
     private func copy() {
-        guard let currentImage else { return }
-        PlatformPasteboard.copy(image: currentImage)
+        if let currentImage {
+            PlatformPasteboard.copy(image: currentImage)
+        } else if let currentText {
+            PlatformPasteboard.copy(currentText)
+        } else {
+            return
+        }
         justCopied = true
         copiedResetTask?.cancel()
         copiedResetTask = Task(name: "Reset copied flash") {
@@ -182,7 +207,10 @@ struct SubstanceShareSheet: View {
     }
 
     private func share() {
-        guard let currentImage else { return }
+        guard let currentImage else {
+            if let currentText { ShareSheetPresenter.present([currentText]) }
+            return
+        }
         // Include the app link so recipients get a tappable piruapp.com
         // alongside the image (where Piru's info lives).
         var items: [Any] = [currentImage]
