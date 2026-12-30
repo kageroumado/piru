@@ -57,10 +57,10 @@ struct ContentView: View {
                 // cold `SubstanceStore.all` asserts in DEBUG.
                 if let i = args.firstIndex(of: "-piruRoute"), args.indices.contains(i + 1),
                    let url = URL(string: args[i + 1]) {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     handleDeepLink(url)
                 } else if let tour = RouteTour(arguments: args) {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     await tour.run(navigator: navigator) { url in
                         handleDeepLink(url.resolvingLatestSession(in: modelContext))
                     }
@@ -83,7 +83,7 @@ struct ContentView: View {
             // name again.
             .onChange(of: titleSettings) {
                 Task(name: "Retitle the active doses") {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     ActiveSessionManager.shared.retitle(in: ProfileDirectory.shared.activeContainer.mainContext)
                 }
             }
@@ -127,7 +127,7 @@ struct ContentView: View {
     /// lands exactly where the matching `piru://` link would.
     private func handleWebLink(_ link: DosewikiLink) {
         Task(name: "Open dose.wiki link") {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let name = link.slug.flatMap(SubstanceLibrary.name(forDosewikiSlug:))
             guard let outcome = link.outcome(substanceName: name) else { return }
             navigator.apply(outcome)

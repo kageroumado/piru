@@ -118,7 +118,7 @@ struct SessionNoteEditor: View {
             DescriptorPickerSheet(selection: $draft.descriptors)
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             form = CheckInForm.build(for: session)
             await draft.loadHeartRate(showSessionVitals: showSessionVitals, provided: vitals)
         }

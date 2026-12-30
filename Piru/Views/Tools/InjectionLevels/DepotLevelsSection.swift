@@ -80,7 +80,7 @@ struct DepotLevelsSection: View {
             Text("Injection Levels")
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.analyte = analyte
             model.personalMultiplier = storedMultiplier
             model.autoCalibrateFromLabs = storedAutoCalibrate

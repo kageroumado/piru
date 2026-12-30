@@ -42,10 +42,10 @@ struct HalfLifeCalculatorView: View {
             .padding()
         }
         .skinBackdrop()
-        .task { await SubstanceStore.shared.ensureAllLoaded() }
+        .task { await SubstanceStore.loaded() }
         #if DEBUG
             .task {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 if let name = ScreenshotTour.takeStagedChart(\.calculatorSubstance), let substance = SubstanceLibrary.lookup(name) {
                     model.select(substance)
                 }

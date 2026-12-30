@@ -73,7 +73,7 @@ enum BoxIdentifier {
     /// Awaits the batch cache first: the name index and the Library rows the
     /// result screen shows both read it, and a cold cache asserts.
     static func identify(_ reading: BoxReading) async -> BoxIdentification {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         var chips: [ReadChip] = []
         var name: String?
         var psid: String?

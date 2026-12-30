@@ -35,7 +35,7 @@ struct OpioidReferenceView: View {
         .skinBackdrop()
         .appNavigationBar("Opioid Equivalence")
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             entries = SubstanceStore.shared.opioidEquivalences()
                 .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
         }

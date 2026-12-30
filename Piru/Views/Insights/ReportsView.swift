@@ -43,7 +43,7 @@ struct ReportsView: View {
         }
         .skinBackdrop()
         .task(id: scopeToken) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.recompute(sessions: sessions, entries: allEntries)
         }
     }

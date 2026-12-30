@@ -80,7 +80,7 @@ enum BackupFileImport {
             let data = picked.data
             // A file named as an encrypted backup opens as one or not at all.
             if url.pathExtension.lowercased() == BackupManager.fileExtension { return await locked(data) }
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let overrides = LibraryOverrides(
                 data: data, people: picked.people, isPiruNative: picked.isPiruNative,
                 substances: DataExportImport.librarySubstances(personalizedBy: picked.customs),

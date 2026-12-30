@@ -36,7 +36,7 @@ struct FeltPatternsView: View {
         .insetGroupedListStyle()
         .themedPage()
         .task(id: DoseLogService.shared.shownRevision) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.recompute(sessions: sessions, entries: entries)
         }
     }

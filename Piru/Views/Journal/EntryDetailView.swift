@@ -168,7 +168,7 @@ struct EntryDetailView: View {
                 // pays the full record's per-substance SQL. The `substanceInfo == nil`
                 // guard skips re-resolving when the screen reappears (e.g. after a
                 // pushed child pops).
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 if substanceInfo == nil {
                     substanceInfo = SubstanceLibrary.lookup(entry.substance)
                 }

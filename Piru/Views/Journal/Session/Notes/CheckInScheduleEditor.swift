@@ -33,7 +33,7 @@ struct CheckInScheduleEditor: View {
             }
             .insetGroupedListStyle()
             .task {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 suggested = CheckInLadder.suggestedOffsets(for: session)
             }
             .navigationTitle("Check-in times")

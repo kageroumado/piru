@@ -87,7 +87,7 @@ struct HormoneLevelsInsightCard: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.personalMultiplier = storedMultiplier
             model.autoCalibrateFromLabs = storedAutoCalibrate
             model.fitRates = storedFitRates

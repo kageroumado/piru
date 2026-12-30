@@ -66,7 +66,7 @@ nonisolated extension TimelineWidgetCache {
             Task(name: "Write the timeline widget cache") {
                 while self.isStale {
                     self.isStale = false
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     if self.update() { self.reload() }
                 }
                 self.isDraining = false

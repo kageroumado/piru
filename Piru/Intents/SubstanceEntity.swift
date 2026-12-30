@@ -134,14 +134,14 @@ nonisolated struct SubstanceEntity: AppEntity, Hashable {
 nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [String]) async throws -> [SubstanceEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let customs = Self.customs()
         return identifiers.compactMap { SubstanceEntity.resolve(id: $0, customs: customs) }
     }
 
     @MainActor
     func entities(matching string: String) async throws -> [SubstanceEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         return await SubstanceEntity.matches(string, customs: Self.customs())
     }
 
@@ -160,7 +160,7 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     @MainActor
     func suggestedEntities() async throws -> [SubstanceEntity] {
         guard DoseIntentLogger.journalIsOpen() else { return [] }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         // Checked again after the wait, and the container read only now:
         // Piru can lock, or switch to another journal, while the catalog loads.
         guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.readableJournal() else { return [] }

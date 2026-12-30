@@ -114,7 +114,7 @@ final class DecoyJournal {
         choices[.decoySeed] = String(generator.next())
         choices.remove(.decoyFilledThrough)
         choices.remove(.decoySlotCleared)
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         if let container = directory.decoyContainer() {
             fillRoutine(in: container, profile: profile)
         }

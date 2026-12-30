@@ -200,8 +200,7 @@ enum AppLaunch {
         // Sealed, on a locked phone: there is no journal to run a pass over.
         // They run from ``becameActive(container:)`` once it opens.
         guard !StoreLaunchState.shared.sealedUntilUnlock else {
-            _ = SubstanceStore.shared.count
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             // The notification center needs no store: what the decoy journal
             // hides, and what Hide Details hides, is hidden on this launch too.
             PrivacyEffects.reconcileNotifications()
@@ -210,14 +209,11 @@ enum AppLaunch {
         // After a device restore the journal comes back from the sealed
         // backup, before any pass reads it.
         await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
-        // Touch the store so its singleton init runs (opens the SQLite, seeds
-        // preferences) before the first view query — then await the batch
-        // prefill it kicked off. Everything below (session backfill's per-dose
-        // duration resolve, the PSID backfill, demo seeding) resolves
-        // substances, and a resolve against a cold batch builds it
+        // Open the store and await its batch catalog: everything below (session
+        // backfill's per-dose duration resolve, the PSID backfill, demo seeding)
+        // resolves substances, and a resolve against a cold batch builds it
         // synchronously on the main actor.
-        _ = SubstanceStore.shared.count
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         Signposts.event("catalogWarm")
         // Building the product-med map publishes its mirror, which the widgets
         // and the off-main adherence scans read.
@@ -396,7 +392,7 @@ enum AppLaunch {
                     // Source prefs load after launch and republish
                     // the cache; wait them out, then warm it.
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     AppNavigator.shared.open(.tool(.identify), home: .tools)
                 }
             }
@@ -405,7 +401,7 @@ enum AppLaunch {
             if SpreadsheetImportModel.debugPreloadPath != nil {
                 Task(name: "Spreadsheet import fixture") {
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     AppNavigator.shared.present(.spreadsheetImport)
                 }
             }
@@ -443,7 +439,7 @@ enum AppLaunch {
             // whole catalog on the main actor (and asserts in DEBUG). Wait for
             // the prefill, then run the pass.
             Task(name: "Inventory recompute") {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
                     InventoryService.recomputeAll(in: container.mainContext)
                 }
@@ -472,7 +468,7 @@ enum AppLaunch {
         // the launch task has warmed it, and a cold `SubstanceStore.all`
         // asserts in DEBUG.
         Task(name: "Sync med reminders") {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             if !linked {
                 await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
             }
@@ -551,7 +547,7 @@ enum AppLaunch {
         return await DatabaseSuspension.withResumed {
             // A launch into the background runs no launch passes, and a merge resolves substances
             // (the active session's recovery among them) against the catalog.
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             return await SyncCoordinator.shared.runBackgroundPushPass(
                 container: journal, eligible: true, stateDirectory: stateDirectory,
             )

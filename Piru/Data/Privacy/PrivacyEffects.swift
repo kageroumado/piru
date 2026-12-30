@@ -80,7 +80,7 @@ enum PrivacyEffects {
         StoreBinding.bindAll(to: container)
         DoseLogService.shared.storeSwitched()
         WidgetCenter.shared.reloadAllTimelines()
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         await AppLaunch.profileOpened(container: container)
         // The steps a sealed launch could not take: App Lock and the decoy
         // slot settled against the Keychain and the registry, which read only
@@ -132,7 +132,7 @@ enum PrivacyEffects {
             // Reminders that could not be rewritten in place are scheduled
             // again, in the form the choice asks for.
             if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 // A linked profile's store is the sharer's mirror; the owner's
                 // reminders are rolled with every other profile's below.
                 if !ProfileDirectory.shared.showsLinkedProfile {

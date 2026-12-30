@@ -86,7 +86,7 @@ enum ProfileSwitcher {
 
     /// Step 4, for the store ``open(_:directory:)`` bound.
     private static func finish(_ container: ModelContainer) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         // The mirrors the widgets read are this journal's from here on: the
         // display names were rewritten on bind, and the product-med map is
         // built, and published, on its first read. A linked profile publishes

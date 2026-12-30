@@ -431,7 +431,7 @@ enum CheckInScheduler {
             ids.compactMap { context.registeredModel(for: $0) as Session? }.filter { !$0.isDeleted }
         }
         Task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             var running: [PersistentIdentifier] = []
             var started = false
             for session in live(ids) {

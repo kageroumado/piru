@@ -367,7 +367,7 @@ final class PublicShareService {
         guard shows(journal), JournalEditor.of().canEdit(sessionID) else { throw PublicShareFailure.notOffered }
         let resolution = self.resolution
         guard case let .server(server) = resolution else { throw PublicShareFailure.noServer(resolution) }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard shows(journal) else { throw PublicShareFailure.notOffered }
         guard let session = Self.session(sessionID, in: context),
               let snapshot = PublicSessionSnapshotBuilder.build(
@@ -429,7 +429,7 @@ final class PublicShareService {
         // switches it on.
         var options = options ?? .init(share)
         options.autoUpdate = share.autoUpdateWhileLive
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         try await upload(
             share, options: options, lifetime: lifetime, always: true, mark: mark, journal: journal, in: context, now: now,
         )
@@ -443,7 +443,7 @@ final class PublicShareService {
         let mark = followMark(share, enables: true)
         var options = PublicSessionSnapshotBuilder.Options(share)
         options.autoUpdate = true
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         try await upload(
             share, options: options, lifetime: .unchanged, always: true, mark: mark, journal: journal, in: context, now: now,
         )
@@ -803,7 +803,7 @@ final class PublicShareService {
         guard shows(journal) else { return pass }
         let following = links(in: context).values.filter(\.autoUpdateWhileLive)
         guard !following.isEmpty, let server = resolution.server else { return pass }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         for share in following.sorted(by: { $0.createdAt < $1.createdAt }) where share.host == server.name {
             let rowID = share.id
             do {

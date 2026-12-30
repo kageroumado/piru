@@ -278,7 +278,7 @@ final class BodyLevelsManager {
         range: UsageTimeRange, key: BodyLevelsTrailCache.Key, now: Date,
     ) async -> BodyLoadTrail {
         // The plan resolves substances on the main actor; a cold store traps there.
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard let plan = Plan.build(entries: entries, colorMap: colorMap, range: range, now: now) else {
             let empty = BodyLoadTrail.empty
             store(empty, for: key)

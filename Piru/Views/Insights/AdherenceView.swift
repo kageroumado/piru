@@ -106,7 +106,7 @@ struct AdherenceView: View {
         }
         .skinBackdrop()
         .task(id: refreshKey) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.recompute(entries: allEntries, dailyItems: dailyItems, occurrences: skippedOccurrences)
         }
         .sheet(isPresented: $showInteractionSheet) {

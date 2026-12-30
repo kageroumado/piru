@@ -127,7 +127,7 @@ final class QuickLogContentModel {
     func loadBrowseFamilies() async {
         let mode = UserProfileStore.shared.libraryMode
         guard browseFamilies.isEmpty || loadedLibraryMode != mode else { return }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         if loadedLibraryMode != mode {
             clearBrowseSelection()
         }

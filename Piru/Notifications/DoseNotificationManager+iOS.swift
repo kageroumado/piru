@@ -62,7 +62,7 @@ extension DoseNotificationManager {
                 await DatabaseSuspension.withResumedInWake {
                     // A launch into the background runs no launch passes, so the catalog the
                     // reminders resolve names against is still cold here.
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     await syncMedRemindersIfNeeded(container: container)
                     await pendingReplacement?.value
                 }

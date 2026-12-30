@@ -124,7 +124,7 @@ struct FriendCheckInSection: View {
             footer
         }
         .task(id: NextKey(friends: friends, isOn: isOn)) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             next = isOn ? FriendCheckInScheduler.moments(for: friends).first?.date : nil
             isMuted = CheckInScheduler.isMutedByPreferences
         }

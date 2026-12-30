@@ -261,7 +261,7 @@ private struct AppointmentPageSheet: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await model.load(days: DiaryReviewRange.appointment.days(since: since), container: modelContext.container)
             write()
         }

@@ -132,7 +132,7 @@ struct MoveToSessionView: View {
             .navigationTitle("Move \(doseName)")
             .inlineNavigationTitle()
             .task(id: dose.persistentModelID) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 resolvedName = DoseTitle.resolve(for: dose)
             }
             .navigationDestination(item: $retimeTarget) { session in

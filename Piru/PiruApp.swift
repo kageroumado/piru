@@ -65,6 +65,7 @@ struct PiruApp: App {
         // connection opens (the store probe in `openStore` is one): a lock held
         // into suspension is a 0xdead10cc kill. See DatabaseSuspension.
         DatabaseSuspension.install()
+        SubstanceStore.beginLoading()
 
         // The lock screen and the app-switcher blur, over every scene from
         // its first frame.
@@ -204,7 +205,7 @@ struct PiruApp: App {
         if Self.isRunningUnitTests {
             Color.clear
                 .task {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                 }
         } else {
             ProfileRoot {

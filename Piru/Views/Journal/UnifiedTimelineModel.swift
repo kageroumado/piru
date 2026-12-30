@@ -113,7 +113,7 @@ final class UnifiedTimelineModel {
         let now = DebugClock.now
         let entryCount = entries.count
         let newestTimestamp = entries.map(\.timestamp).max()
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !logMoved() else { return }
         // Read with the store loaded, as the resolve below reads it.
         let cacheKey = TimelineStripCache.key(

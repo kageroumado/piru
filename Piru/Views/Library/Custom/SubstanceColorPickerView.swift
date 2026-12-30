@@ -61,7 +61,7 @@ struct SubstanceColorPickerView: View {
         .presentationDetents([.height(contentHeight + Self.chromeAllowance + safeAreaBottom)])
         .task {
             // `load` resolves every row's category through the batch cache.
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             load()
         }
     }

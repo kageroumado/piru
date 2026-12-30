@@ -11,7 +11,7 @@ import SwiftData
         static let argument = "-piruShareDemo"
 
         static func run(directory: ProfileDirectory = .shared) async {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             guard let me = try? ShareIdentityStore.shared.identity(for: directory.activeProfileID) else { return }
             let bob = ShareIdentity.make()
 

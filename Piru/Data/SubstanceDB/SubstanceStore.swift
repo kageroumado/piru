@@ -544,7 +544,7 @@ final class SubstanceStore {
         // so a body reading `all` would otherwise not re-render on a source reorder.
         let order = enabledSourceOrder
         if let cached = projection.rows { return cached }
-        // Every production path must `await ensureAllLoaded()` before anything
+        // Every production path must `await SubstanceStore.loaded()` before anything
         // that reads `all` — the cold arm below builds the whole batch
         // synchronously on the main actor (~500 ms) on the FOREGROUND
         // connection, blocking every other read behind it. The assertion turns
