@@ -347,9 +347,11 @@ struct SyncHelloTests {
         let log = DoseLogService.shared
         var gate = SyncLocalChangeGate(revision: log.revision, announced: SyncLocalChangeGate.announced)
         log.storeSwitched()
-        #expect(!gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced))
+        let local1 = gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced)
+        #expect(!local1)
         log.changed()
-        #expect(gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced))
+        let local2 = gate.takeLocalChange(revision: log.revision, announced: SyncLocalChangeGate.announced)
+        #expect(local2)
     }
 
     @Test

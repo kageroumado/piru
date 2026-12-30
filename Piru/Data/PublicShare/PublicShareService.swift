@@ -1081,9 +1081,9 @@ final class PublicShareService {
             // A journal's main context saves on the main thread.
             MainActor.assumeIsolated {
                 guard let self, let saved,
-                      let context = watched.first(where: { $0.context.value.map(ObjectIdentifier.init) == saved })?.context.value
+                      let context = self.watched.first(where: { $0.context.value.map(ObjectIdentifier.init) == saved })?.context.value
                 else { return }
-                markLinks(beforeSaving: context)
+                self.markLinks(beforeSaving: context)
             }
         }
         watched.append((WeakContext(value: context), token))
