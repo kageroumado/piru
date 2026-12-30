@@ -220,12 +220,18 @@ final class PublicShareService {
     /// they are lost when the app quits.
     private var unrecorded: [PublicShareOwedRevocations.Entry] = []
 
-    /// How many public links lost their rows without a recorded deletion and have not been
-    /// confirmed gone. While it is above zero after Delete Everything or a profile's deletion,
-    /// the person is told that this many public links could not be revoked yet. It falls as
-    /// their servers answer.
+    /// How many public links lost their rows and are still owed a deletion, kept in the Keychain
+    /// or, when it would not take them, in memory. When it is above zero after Delete Everything
+    /// or a profile's deletion has asked their servers (``askOwed(waitingAtMost:)``), the person
+    /// is told that this many links are still up. It falls as their servers answer.
     var unrevokedLinkCount: Int {
-        unrecorded.count
+        Set((owed.entries() + unrecorded).map(\.shareID)).count
+    }
+
+    /// Whether some of ``unrevokedLinkCount`` are kept in memory alone: they are asked for only
+    /// while the app stays open.
+    var holdsUnrecordedLinks: Bool {
+        !unrecorded.isEmpty
     }
 
     @ObservationIgnored private let session: URLSession
@@ -605,8 +611,8 @@ final class PublicShareService {
     /// owed a deletion from here on, kept outside the journal, and the servers are asked now.
     ///
     /// Answers how many of its links could not be recorded as owed. Those are asked for from
-    /// memory until their servers answer (``unrevokedLinkCount``), and a caller tells the
-    /// person when it is above zero.
+    /// memory until their servers answer. Every link still owed counts in
+    /// ``unrevokedLinkCount``, which the caller tells the person about.
     @discardableResult
     func journalWillBeDeleted(in context: ModelContext) -> Int {
         let held = linksHeld(in: context).entries
@@ -732,6 +738,18 @@ final class PublicShareService {
                 await sweep(in: container.mainContext)
             }
             await sweepOwed()
+        }
+    }
+
+    /// Asks now for every deletion owed outside a journal, and returns once each server has
+    /// answered or `limit` has passed, whichever is first. Asking goes on past `limit`.
+    func askOwed(waitingAtMost limit: Duration) async {
+        let asking = Task(name: "Revoke owed public links") { await sweepOwed() }
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await asking.value }
+            group.addTask { try? await Task.sleep(for: limit) }
+            await group.next()
+            group.cancelAll()
         }
     }
 

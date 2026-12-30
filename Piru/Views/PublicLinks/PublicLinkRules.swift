@@ -186,3 +186,27 @@ nonisolated struct PublicLinkOffer: Equatable, Sendable {
         )
     }
 }
+
+/// What the person is told when public links outlive the journal they were deleted with: Delete
+/// Everything, or a profile's deletion.
+@MainActor
+enum PublicLinksStillUp {
+    /// How long the deletion waits for the servers before it counts what is still up.
+    static let wait: Duration = .seconds(5)
+
+    struct Notice: Equatable {
+        let title: String
+        let message: String
+    }
+
+    /// The notice for the links still owed a deletion once their servers have been asked,
+    /// `nil` when none is.
+    static func notice(service: PublicShareService = .shared) -> Notice? {
+        let count = service.unrevokedLinkCount
+        guard count > 0 else { return nil }
+        let message = service.holdsUnrecordedLinks
+            ? String(inflecting: "^[\(count) public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.")
+            : String(inflecting: "^[\(count) public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.")
+        return Notice(title: String(localized: "Public Links Still Up"), message: message)
+    }
+}

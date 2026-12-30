@@ -5779,6 +5779,7 @@ TR: dict[str, str] = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "Açılmamaları için sunucudan da silinir. Şu an ulaşılamayan bir sunucudan daha sonra yeniden istenir.",
     "Public Links Still Up": "Hâlâ açık bağlantılar var",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "%lld herkese açık web bağlantısı henüz sunucudan silinemedi. Piru açık kaldığı sürece istemeye devam eder.",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "%lld herkese açık web bağlantısı henüz sunucudan silinemedi. Piru bir sonraki kez bağlantıyla açıldığında yeniden ister.",
     "AI & Agents": "Yapay zekâ ve ajanlar",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "Ajanların ve Kestirmeler’in okuyabilecekleri, onayını bekleyen değişiklikler ve etkinlik",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "Piru bu cihazın ajan dosyasını okuyamadı; bu yüzden tüm ajanlar duraklatıldı ve Kestirmeler günlüğünü okuyamıyor.",

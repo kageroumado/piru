@@ -5824,6 +5824,7 @@ ES = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "También se eliminan del servidor, así que dejan de abrirse. Si ahora no se puede contactar con un servidor, se le vuelve a pedir más tarde.",
     "Public Links Still Up": "Enlaces públicos aún activos",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "^[%lld enlace web público](inflect: true) aún sin eliminar del servidor. Piru lo sigue intentando mientras siga abierto.",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "^[%lld enlace web público](inflect: true) aún sin eliminar del servidor. Piru lo vuelve a intentar la próxima vez que se abra con conexión.",
     "AI & Agents": "IA y agentes",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "Qué pueden leer los agentes y Atajos, cambios pendientes y actividad",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "Piru no pudo leer el archivo de agentes de este dispositivo, así que todos los agentes están en pausa y Atajos no puede leer tu diario.",

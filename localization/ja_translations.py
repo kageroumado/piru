@@ -5767,6 +5767,7 @@ JA: dict[str, str] = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "サーバーからも削除されるため、開けなくなります。今接続できないサーバーには、後でもう一度依頼します。",
     "Public Links Still Up": "公開中のリンクが残っています",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "公開Webリンク%lld件を、まだサーバーから削除できていません。Piruを開いている間、削除の依頼を続けます。",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "公開Webリンク%lld件を、まだサーバーから削除できていません。次にネットにつながった状態でPiruを開いたとき、もう一度依頼します。",
     "AI & Agents": "AIとエージェント",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "エージェントとショートカットが読み取れる内容、承認待ちの変更、アクティビティ",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "このデバイスのエージェントのファイルを読み込めなかったため、すべてのエージェントを一時停止し、ショートカットからは記録を読み取れないようにしています。",

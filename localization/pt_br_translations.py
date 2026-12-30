@@ -5783,6 +5783,7 @@ PT_BR: dict[str, str] = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "Também são apagados do servidor e deixam de abrir. Um servidor que não responder agora recebe o pedido de novo mais tarde.",
     "Public Links Still Up": "Links públicos ainda no ar",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "Ainda não foi possível apagar ^[%lld link público](inflect: true) do servidor. O Piru continua pedindo enquanto estiver aberto.",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "Ainda não foi possível apagar ^[%lld link público](inflect: true) do servidor. O Piru pede de novo na próxima vez que abrir com conexão.",
     "AI & Agents": "IA e agentes",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "O que os agentes e o app Atalhos podem ler, alterações pendentes e atividade",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "O Piru não conseguiu ler o arquivo de agentes deste dispositivo, então todos os agentes estão em pausa e o app Atalhos não pode ler seu diário.",

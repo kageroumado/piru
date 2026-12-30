@@ -12229,6 +12229,10 @@ T = {
         "有 %lld 个公开网页链接尚未从服务器删除。Piru 保持打开期间会继续请求。",
         "有 %lld 個公開網頁連結尚未從伺服器刪除。Piru 保持開啟期間會繼續請求。",
     ),
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": (
+        "有 %lld 个公开网页链接尚未从服务器删除。Piru 下次在联网状态下打开时会再次请求。",
+        "有 %lld 個公開網頁連結尚未從伺服器刪除。Piru 下次在連網狀態下開啟時會再次請求。",
+    ),
     "AI & Agents": ("AI 与智能体", "AI 與代理程式"),
     "What agents and Shortcuts may read, changes waiting for you, and activity": (
         "智能体和快捷指令可读取的内容、待你确认的更改及活动",
@@ -17271,6 +17275,7 @@ def fill(project_root: Path) -> None:
             "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.",
             "Public Links Still Up",
             "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.",
+            "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.",
             "AI & Agents",
             "What agents and Shortcuts may read, changes waiting for you, and activity",
             "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.",

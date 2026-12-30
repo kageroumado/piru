@@ -5825,6 +5825,7 @@ KO = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "서버에서도 삭제되어 더 이상 열리지 않습니다. 지금 연결할 수 없는 서버에는 나중에 다시 요청합니다.",
     "Public Links Still Up": "아직 남아 있는 공개 링크",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "공개 웹 링크 %lld개를 아직 서버에서 삭제하지 못했습니다. Piru가 열려 있는 동안 계속 요청합니다.",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "공개 웹 링크 %lld개를 아직 서버에서 삭제하지 못했습니다. 다음에 인터넷에 연결된 상태로 Piru를 열 때 다시 요청합니다.",
     "AI & Agents": "AI 및 에이전트",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "에이전트와 단축어가 읽을 수 있는 항목, 승인을 기다리는 변경 사항, 활동",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "Piru가 이 기기의 에이전트 파일을 읽지 못해 모든 에이전트가 일시 정지되었고, 단축어가 저널을 읽을 수 없습니다.",

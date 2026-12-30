@@ -5785,6 +5785,7 @@ FR: dict[str, str] = {
     "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.": "Supprimés aussi du serveur, pour qu’ils ne s’ouvrent plus. Un serveur injoignable pour l’instant sera relancé plus tard.",
     "Public Links Still Up": "Liens publics toujours en ligne",
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open.": "Pas encore supprimé du serveur\u00a0: ^[%lld lien web public](inflect: true). Piru redemande tant qu’il reste ouvert.",
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection.": "Pas encore supprimé du serveur\u00a0: ^[%lld lien web public](inflect: true). Piru redemande à sa prochaine ouverture avec une connexion.",
     "AI & Agents": "IA et agents",
     "What agents and Shortcuts may read, changes waiting for you, and activity": "Ce que les agents et Raccourcis peuvent lire, les modifications en attente et l’activité",
     "Piru couldn't read this device's agents file, so every agent is paused and Shortcuts can't read your journal.": "Piru n’a pas pu lire le fichier des agents de cet appareil\u00a0: tous les agents sont en pause et Raccourcis ne peut pas lire ton journal.",

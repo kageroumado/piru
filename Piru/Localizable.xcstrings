@@ -26853,6 +26853,94 @@
         }
       }
     },
+    "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru asks again the next time it opens with a connection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld enlace web público](inflect: true) aún sin eliminar del servidor. Piru lo vuelve a intentar la próxima vez que se abra con conexión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld enlace web público](inflect: true) aún sin eliminar del servidor. Piru lo vuelve a intentar la próxima vez que se abra con conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore supprimé du serveur : ^[%lld lien web public](inflect: true). Piru redemande à sa prochaine ouverture avec une connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開Webリンク%lld件を、まだサーバーから削除できていません。次にネットにつながった状態でPiruを開いたとき、もう一度依頼します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개 웹 링크 %lld개를 아직 서버에서 삭제하지 못했습니다. 다음에 인터넷에 연결된 상태로 Piru를 열 때 다시 요청합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi possível apagar ^[%lld link público](inflect: true) do servidor. O Piru pede de novo na próxima vez que abrir com conexão."
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld публичные веб-ссылки пока не удалось удалить с сервера. Piru попробует снова, когда в следующий раз откроется с подключением к сети."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld публичных веб-ссылок пока не удалось удалить с сервера. Piru попробует снова, когда в следующий раз откроется с подключением к сети."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld публичную веб-ссылку пока не удалось удалить с сервера. Piru попробует снова, когда в следующий раз откроется с подключением к сети."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld публичные веб-ссылки пока не удалось удалить с сервера. Piru попробует снова, когда в следующий раз откроется с подключением к сети."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld herkese açık web bağlantısı henüz sunucudan silinemedi. Piru bir sonraki kez bağlantıyla açıldığında yeniden ister."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个公开网页链接尚未从服务器删除。Piru 下次在联网状态下打开时会再次请求。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 個公開網頁連結尚未從伺服器刪除。Piru 下次在連網狀態下開啟時會再次請求。"
+          }
+        }
+      }
+    },
     "^[%lld public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open." : {
       "localizations" : {
         "es" : {
