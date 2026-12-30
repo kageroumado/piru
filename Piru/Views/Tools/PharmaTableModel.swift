@@ -127,7 +127,7 @@ final class PharmaTableModel {
         var rows = scopeFilteredRows
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if !query.isEmpty {
-            rows = rows.filter { $0.name.localizedCaseInsensitiveContains(query) }
+            rows = rows.filter { $0.matches(query) }
         }
         if halfLifeOnly {
             rows = rows.filter { $0.halfLifeMin != nil }
@@ -155,7 +155,7 @@ final class PharmaTableModel {
         switch sortKey {
         case .name:
             rows.sorted { lhs, rhs in
-                let order = lhs.name.localizedCaseInsensitiveCompare(rhs.name)
+                let order = lhs.title.localizedCaseInsensitiveCompare(rhs.title)
                 return sortAscending ? order == .orderedAscending : order == .orderedDescending
             }
         case let .column(column) where column.isText:
@@ -166,12 +166,12 @@ final class PharmaTableModel {
                 case let (leftValue?, rightValue?):
                     let order = leftValue.localizedCaseInsensitiveCompare(rightValue)
                     if order == .orderedSame {
-                        return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+                        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
                     }
                     return sortAscending ? order == .orderedAscending : order == .orderedDescending
                 case (nil, _?): return false
                 case (_?, nil): return true
-                case (nil, nil): return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+                case (nil, nil): return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
                 }
             }
         case let .column(column):
@@ -181,12 +181,12 @@ final class PharmaTableModel {
                 switch (left, right) {
                 case let (leftValue?, rightValue?):
                     if leftValue == rightValue {
-                        return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+                        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
                     }
                     return sortAscending ? leftValue < rightValue : leftValue > rightValue
                 case (nil, _?): return false // missing values sort last regardless of direction
                 case (_?, nil): return true
-                case (nil, nil): return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+                case (nil, nil): return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
                 }
             }
         }

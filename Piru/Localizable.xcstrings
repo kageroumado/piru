@@ -1868,7 +1868,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「マザーシップ墜落」"
+            "value" : "「母艦墜落」"
           }
         },
         "ko" : {
@@ -3657,7 +3657,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 谷値からピークまで"
+            "value" : "%@ · 最低値〜ピーク値"
           }
         },
         "ko" : {
@@ -10783,7 +10783,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が抑制"
+            "value" : "%@が抑える代謝酵素"
           }
         },
         "ko" : {
@@ -10912,7 +10912,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が誘導"
+            "value" : "%@が働きを強める代謝酵素"
           }
         },
         "ko" : {
@@ -269565,7 +269565,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらの血中濃度が上がる"
+            "value" : "以下の物質の血中濃度が上がる"
           }
         },
         "ko" : {

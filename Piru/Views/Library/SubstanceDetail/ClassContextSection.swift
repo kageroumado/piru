@@ -17,7 +17,7 @@ struct ClassContextSection: View {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         // `verbatim`: the class name is data, read from the
                         // research write-up, not a catalog key.
-                        Text(verbatim: context.title)
+                        Text(verbatim: ReferenceProse.localized(context.title))
                             .font(.body)
                         if context.siblings.count > 1 {
                             Text("^[\(context.siblings.count) other substance](inflect: true)")

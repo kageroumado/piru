@@ -12,9 +12,18 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      bridge_run:
+        description: A run ID whose compiled bridge to package again, skipping the compile.
+        default: ""
+      clean:
+        description: Build from nothing, ignoring what earlier runs cached.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   apk:
@@ -63,12 +72,12 @@ jobs:
       - name: Host tools
         run: |
           brew install librsvg trash
-          # Gradle 9.4.1, the version the Android plugin 9.2 asks for; brew's current
+          # Gradle 9.5.0, the version the Android plugin 9.3 asks for; brew's current
           # Gradle may be past what it accepts.
           curl -fsSL -o "$RUNNER_TEMP/gradle.zip" \
-            "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip"
+            "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip"
           unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-9.4.1/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/gradle-9.5.0/bin" >> "$GITHUB_PATH"
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
@@ -76,13 +85,13 @@ jobs:
       # setup.sh checks the CLI's version against the vendored skip/skipstone tag, so the
       # CLI has to be that tag and not whatever brew serves today. skiptools publishes
       # the CLI as a release binary.
-      - name: skip CLI 1.9.13
+      - name: skip CLI 1.9.29
         run: |
           curl -fsSL -o "$RUNNER_TEMP/skip-macos.zip" \
-            "https://github.com/skiptools/skip/releases/download/1.9.13/skip-macos.zip"
+            "https://github.com/skiptools/skip/releases/download/1.9.29/skip-macos.zip"
           mkdir -p "$RUNNER_TEMP/skip-cli"
           unzip -q "$RUNNER_TEMP/skip-macos.zip" -d "$RUNNER_TEMP/skip-cli"
-          SKIP_BIN=$(find "$RUNNER_TEMP/skip-cli" -type f -name skip | head -1)
+          SKIP_BIN=$(find "$RUNNER_TEMP/skip-cli" -type f -path '*/macos/skip' | head -1)
           if [ -z "$SKIP_BIN" ]; then
             echo "no skip binary in the archive:"; find "$RUNNER_TEMP/skip-cli" -maxdepth 3; exit 1
           fi
@@ -119,22 +128,79 @@ jobs:
           df -h "$GITHUB_WORKSPACE"
 
       - name: Substance database
+        if: inputs.bridge_run == ''
         run: pipeline/fetch-db.sh
+
+      # The cache action refuses a path holding "..", so it gets the folder's real name. The
+      # compiler's version is in the key: modules another Xcode built do not load.
+      - name: Cache keys
+        run: |
+          echo "PIRU_CACHE=$(cd "$PIRU_ANDROID" && pwd -P)" >> "$GITHUB_ENV"
+          echo "STAGE_KEY=stage-$(xcodebuild -version | tail -1 | awk '{print $NF}')-$INPUTS" >> "$GITHUB_ENV"
+        env:
+          # Taken once: running the tools leaves files beside them that would change it.
+          INPUTS: ${{ hashFiles('android/vendor/**', 'android/tools/**', 'android/app/Package.*') }}
+
+      # The stage holds the compiled dependencies, and stage.py touches only the files whose
+      # content changed, so the build that follows is an incremental one. Anything that moves a
+      # dependency changes the key and starts over: its stale outputs are not reliably rebuilt.
+      - name: Restore the last stage
+        id: stage
+        if: inputs.bridge_run == '' && !inputs.clean
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.PIRU_CACHE }}/stage
+          key: ${{ env.STAGE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.STAGE_KEY }}-
+
+      # android/Compat is compiled where it lies, and a checkout dates every file now, which
+      # would recompile it and all that imports it. Its dates come from its content instead.
+      - name: Date android/Compat by content
+        if: inputs.bridge_run == ''
+        run: |
+          python3 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          for path in Path("android/Compat").rglob("*"):
+              if path.is_file():
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  when = 1_000_000_000 + int(digest[:7], 16)
+                  os.utime(path, (when, when))
+          PY
 
       # staging clones six vendored repositories, and a runner's network drops one of
       # them often enough to fail the whole build on a clone that would work a minute
       # later. The cache keeps whatever did clone, so a retry is quick.
       - name: Build the Android bridge
+        if: inputs.bridge_run == ''
         run: |
+          # build-app.sh fails when the plugin reports nothing for Piru, as it would for a
+          # restored stage with no changes: without its report the plugin runs again.
+          rm -f "$PIRU_ANDROID_STAGE/.build/plugins/outputs/stage/Piru/destination/skipstone/Piru.skipcode.json"
           for attempt in 1 2 3; do
             echo "=== build attempt $attempt ==="
             if android/tools/build-app.sh; then exit 0; fi
             echo "=== attempt $attempt failed ==="
+            # A compiler error fails the same way every time.
+            if [ -s "$PIRU_ANDROID_BUILD/app.errors" ]; then cat "$PIRU_ANDROID_BUILD/app.errors"; exit 1; fi
+            if [ "$attempt" = 1 ] && [ -n "$RESTORED" ]; then
+              echo "=== discarding the restored stage ==="
+              rm -rf "$PIRU_ANDROID_STAGE"
+            fi
             sleep 20
           done
           exit 1
         env:
           PIRU_CONFIG: release
+          RESTORED: ${{ steps.stage.outputs.cache-matched-key }}
+
+      - name: Save the stage for the next run
+        if: inputs.bridge_run == ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.PIRU_CACHE }}/stage
+          key: ${{ env.STAGE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       # build-app.sh writes the compiler's output to a file, so a failure says nothing
       # without it.
@@ -155,20 +221,78 @@ jobs:
           path: build-logs
           if-no-files-found: ignore
 
+      # What Gradle needs of the stage, so a packaging failure costs no second compile.
+      - name: Keep the compiled bridge
+        if: inputs.bridge_run == ''
+        run: |
+          tar -C "$PIRU_ANDROID_STAGE" --exclude ./.build/Android/Piru/swift --exclude ./.build/arm64-apple-ios \
+            --exclude ./.build/repositories -czf "$RUNNER_TEMP/bridge.tgz" .
+          ls -lh "$RUNNER_TEMP/bridge.tgz"
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.bridge_run == ''
+        with:
+          name: bridge
+          path: ${{ runner.temp }}/bridge.tgz
+          compression-level: 0
+          retention-days: 7
+
+      - uses: actions/download-artifact@v4
+        if: inputs.bridge_run != ''
+        with:
+          name: bridge
+          path: ${{ runner.temp }}
+          run-id: ${{ inputs.bridge_run }}
+          github-token: ${{ github.token }}
+
+      - name: Restore the compiled bridge
+        if: inputs.bridge_run != ''
+        run: |
+          mkdir -p "$PIRU_ANDROID_STAGE"
+          tar -C "$PIRU_ANDROID_STAGE" -xzf "$RUNNER_TEMP/bridge.tgz"
+
+      # Gradle's downloads, and its build cache: a Kotlin compile is keyed by the content of its
+      # inputs, so one whose sources did not change is copied out instead of run.
+      - name: Restore Gradle's caches
+        if: ${{ !inputs.clean }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.PIRU_CACHE }}/gradle-home/caches/modules-2
+            ${{ env.PIRU_CACHE }}/gradle-home/caches/build-cache-1
+          key: gradle-9.5.0-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gradle-9.5.0-
+
       # The Kotlin compile of this module does not fit in a daemon heap next to the
       # Gradle one: it wants the whole machine. So the compiler runs inside the Gradle
       # daemon, which then owns the memory alone.
       - name: Package the APK
+        id: package
         run: |
+          sysctl -n hw.ncpu hw.memsize
           sed -i '' -e 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx11g/' \
                      -e 's/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx11g/' \
             "$PIRU_ANDROID_STAGE/Android/gradle.properties" || true
-          printf '\nkotlin.compiler.execution.strategy=in-process\n' \
+          printf '\nkotlin.compiler.execution.strategy=in-process\norg.gradle.caching=true\n' \
             >> "$PIRU_ANDROID_STAGE/Android/gradle.properties"
           android/tools/package-apk.sh
         env:
           PIRU_CONFIG: release
           PIRU_UNSIGNED: 1
+
+      - name: Save Gradle's caches
+        if: always() && steps.package.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.PIRU_CACHE }}/gradle-home/caches/modules-2
+            ${{ env.PIRU_CACHE }}/gradle-home/caches/build-cache-1
+          key: gradle-9.5.0-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Gradle's log
+        if: failure()
+        run: grep -vE '^> Task .*(UP-TO-DATE|NO-SOURCE)?$' "$PIRU_ANDROID/build/gradle.log" | head -c 60000 || true
 
       - name: Sign with a throwaway key
         run: |

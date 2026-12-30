@@ -102,7 +102,7 @@ struct HowItWorksSection: View {
             )
         }
 
-        if let headline = composedMechanism?.summary, !headline.isEmpty {
+        if let headline = composedMechanism?.displaySummary, !headline.isEmpty {
             mechanismHeadline(headline)
         }
 
@@ -136,13 +136,13 @@ struct HowItWorksSection: View {
                 }
                 .buttonStyle(.plain)
             }
-        } else if let description = composedMechanism?.description, !description.isEmpty {
+        } else if let description = composedMechanism?.displayDescription, !description.isEmpty {
             Text(verbatim: description)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(expandProse ? nil : 4)
                 .fixedSize(horizontal: false, vertical: true)
-            if description.count > 220 {
+            if ProseLength.exceeds(220, description) {
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { expandProse.toggle() }
                 } label: {
@@ -173,7 +173,7 @@ struct HowItWorksSection: View {
                     }
                 }
                 if let cascade = model.signalingCascade {
-                    Text(verbatim: cascade.summary)
+                    Text(verbatim: ReferenceProse.localized(cascade.summary))
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,11 +198,27 @@ struct HowItWorksSection: View {
         }
     }
 
+    /// A long headline's lead clause and the rest of it: English breaks at its first
+    /// semicolon, Japanese after its first sentence. `nil` keeps the headline whole.
+    static func splitHeadline(_ headline: String) -> (lead: String, rest: String)? {
+        guard ProseLength.exceeds(65, headline) else { return nil }
+        let lead: Substring
+        let rest: Substring
+        if let semi = headline.firstIndex(of: ";") {
+            lead = headline[..<semi]
+            rest = headline[headline.index(after: semi)...]
+        } else if let stop = headline.firstIndex(of: "。"), headline.index(after: stop) < headline.endIndex {
+            lead = headline[...stop]
+            rest = headline[headline.index(after: stop)...]
+        } else {
+            return nil
+        }
+        return (lead.trimmingCharacters(in: .whitespaces), rest.trimmingCharacters(in: .whitespaces))
+    }
+
     @ViewBuilder
     private func mechanismHeadline(_ headline: String) -> some View {
-        if let semi = headline.firstIndex(of: ";"), headline.count > 65 {
-            let lead = String(headline[..<semi]).trimmingCharacters(in: .whitespaces)
-            let rest = String(headline[headline.index(after: semi)...]).trimmingCharacters(in: .whitespaces)
+        if let (lead, rest) = Self.splitHeadline(headline) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: lead)
                     .font(.subheadline.weight(.semibold))

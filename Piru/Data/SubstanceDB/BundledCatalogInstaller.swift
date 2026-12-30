@@ -447,7 +447,7 @@ enum BundledCatalogInstaller {
 
     /// The whole `localized_names` table, keyed by lowercased canonical name then app language tag.
     /// Read once at index build; see ``LocalizedSubstanceName``. A DB built before the table existed
-    /// fails the query and yields an empty map, so every title keeps its canonical name.
+    /// fails the query and yields only ``JapaneseSubstanceNames``, which win over the table's rows.
     private nonisolated static func localizedNames(db queue: DatabaseQueue) -> [String: [String: String]] {
         let rows = (try? queue.read { db in
             try Row.fetchAll(db, sql: """
@@ -462,6 +462,9 @@ enum BundledCatalogInstaller {
                   let lang: String = row["lang"],
                   let localized: String = row["localized"] else { continue }
             out[name.lowercased(), default: [:]][lang] = localized
+        }
+        for (name, japanese) in JapaneseSubstanceNames.names {
+            out[name, default: [:]]["ja"] = japanese
         }
         return out
     }

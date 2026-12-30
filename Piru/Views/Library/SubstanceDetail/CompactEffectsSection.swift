@@ -66,7 +66,7 @@ struct CompactEffectsSection: View {
                 }
 
                 if !band.summary.isEmpty {
-                    Text(verbatim: band.summary)
+                    Text(verbatim: ReferenceProse.localized(band.summary))
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
@@ -75,7 +75,7 @@ struct CompactEffectsSection: View {
                 VStack(spacing: Spacing.sm) {
                     ForEach(band.topEffects.prefix(4), id: \.name) { effect in
                         HStack(spacing: Spacing.sm) {
-                            Text(verbatim: effect.name)
+                            Text(verbatim: ReferenceProse.localized(effect.name))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(Color.primary)
                                 .lineLimit(1)
@@ -168,10 +168,10 @@ struct CompactEffectsSection: View {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
                             ForEach(mainEffects, id: \.name) { effect in
                                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                                    Text(verbatim: effect.name)
+                                    Text(verbatim: ReferenceProse.localized(effect.name))
                                         .font(.subheadline.weight(.medium))
                                     if !effect.description.isEmpty {
-                                        Text(verbatim: effect.description)
+                                        Text(verbatim: ReferenceProse.localized(effect.description))
                                             .captionSecondary()
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -183,7 +183,7 @@ struct CompactEffectsSection: View {
                         let chips = !mainEffects.isEmpty ? mainEffects.map(\.name) : Array(substance.effects.prefix(8))
                         FlowLayout(spacing: Spacing.sm) {
                             ForEach(chips, id: \.self) { effect in
-                                Text(verbatim: effect)
+                                Text(verbatim: ReferenceProse.localized(effect))
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(Color.primary)
                                     .padding(.horizontal, 9)

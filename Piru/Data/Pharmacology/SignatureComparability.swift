@@ -109,9 +109,10 @@ nonisolated struct SignatureLeg: Identifiable, Hashable, Sendable {
     /// naming, never which are comparable.
     let popularity: Double
 
-    /// Curated display title when present (e.g. `MDEA`, `4-FA`), falling back to canonical name.
+    /// Curated display title when present (e.g. `MDEA`, `4-FA`), then the name in the app's
+    /// language, then the canonical name.
     var labelName: String {
-        displayName ?? substanceName
+        displayName ?? LocalizedSubstanceName.resolve(canonicalName: substanceName) ?? substanceName
     }
 
     init(

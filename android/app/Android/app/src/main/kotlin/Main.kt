@@ -57,6 +57,7 @@ open class AndroidAppMain: Application, androidx.work.Configuration.Provider {
         AndroidPlatform.installSystemTimeZoneData(applicationContext)
         AndroidDiagnostics.install(applicationContext)
         ProcessInfo.launch(applicationContext)
+        AppDelegate.shared.onLanguagesChanged(AndroidPlatform.languageTags())
         AppDelegate.shared.onInit()
         AndroidPlatform.watchTimeZone(applicationContext)
     }
@@ -162,6 +163,12 @@ open class MainActivity: AppCompatActivity {
     override fun onResume() {
         super.onResume()
         AppDelegate.shared.onResume()
+    }
+
+    /// The manifest keeps this activity through a language change, so the Swift side is told of it.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppDelegate.shared.onLanguagesChanged(AndroidPlatform.languageTags())
     }
 
     override fun onPause() {

@@ -54,10 +54,12 @@ extension PKInteractionHit {
     @MainActor var counterpartTitle: String {
         var titles: [String] = []
         for name in counterpartNames {
-            guard let title = SubstanceLibrary.lookup(name)?.displayTitle else { return withSubstance }
+            guard let title = SubstanceLibrary.lookup(name)?.displayTitle else {
+                return ReferenceProse.localized(withSubstance)
+            }
             if !titles.contains(title) { titles.append(title) }
         }
-        return titles.isEmpty ? withSubstance : titles.joined(separator: " / ")
+        return titles.isEmpty ? ReferenceProse.localized(withSubstance) : titles.joined(separator: " / ")
     }
 }
 

@@ -367,7 +367,7 @@ private struct PharmaNameCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(row.name)
+            Text(verbatim: row.title)
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -515,7 +515,7 @@ private enum PharmaCellFormat {
         columns: [PharmaColumn],
         params: PharmacologyParameters?,
     ) -> Text {
-        var parts: [String] = [row.name]
+        var parts: [String] = [row.title]
         if let category = row.category {
             parts.append(String(localized: category.displayName))
         }

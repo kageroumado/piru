@@ -90,7 +90,7 @@ private struct WikiDoseReferenceGroupView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             routeTitle.font(.headline)
             if let formulation = group.formulation {
-                Text(verbatim: formulation).captionSecondary()
+                Text(verbatim: ReferenceProse.localized(formulation)).captionSecondary()
             }
             if group.kind == "provisional_human" {
                 Text("Provisional human reference · editorial hypotheses")
@@ -107,7 +107,7 @@ private struct WikiDoseReferenceGroupView: View {
     private var routeTitle: Text {
         guard !group.route.isEmpty else { return Text("Route unknown") }
         let parsed = RouteOfAdministration.from(string: group.route)
-        return parsed != .other ? Text(parsed.localizedName) : Text(verbatim: group.route)
+        return parsed != .other ? Text(parsed.localizedName) : Text(verbatim: ReferenceProse.localized(group.route))
     }
 }
 
@@ -133,7 +133,7 @@ struct WikiDoseReferenceGroupContent: View {
                 if band.id != group.bands.last?.id { Divider() }
             }
             if !group.sources.isEmpty || !group.observations.isEmpty {
-                DisclosureGroup("All evidence and source context") {
+                DisclosureGroup {
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         ForEach(group.sources) { source in
                             WikiDoseReferenceSourceView(source: source)
@@ -143,6 +143,8 @@ struct WikiDoseReferenceGroupContent: View {
                         }
                     }
                     .padding(.vertical, Spacing.xs)
+                } label: {
+                    Text("All evidence and source context")
                 }
                 .font(.caption)
             }
@@ -164,10 +166,10 @@ private struct WikiDoseReferenceBandView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(verbatim: band.label).font(.subheadline.bold())
+            Text(verbatim: ReferenceProse.localized(band.label)).font(.subheadline.bold())
             // Source text retains inequalities, units and prose without inventing
             // a scale or a missing endpoint for an open-ended amount.
-            Text(verbatim: band.text).font(.body.monospacedDigit())
+            Text(verbatim: ReferenceProse.localized(band.text)).font(.body.monospacedDigit())
             Text(WikiDoseReferenceLabels.status(band.status)).font(.caption.bold())
             Text("Confidence: \(WikiDoseReferenceLabels.confidence(band.confidence))")
                 .font(.caption)
@@ -175,7 +177,7 @@ private struct WikiDoseReferenceBandView: View {
                 Text("Excluded from calculations by the source.").captionSecondary()
             }
             WikiDoseReferenceNotes(notes: band.notes, warnings: [])
-            DisclosureGroup("Evidence and caveats") {
+            DisclosureGroup {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     WikiDoseReferenceField("Mass basis", value: band.provenance?["analyte_basis"]?.stringValue)
                     WikiDoseReferenceField("Source explanation", value: band.provenance?["basis"]?.stringValue)
@@ -195,6 +197,8 @@ private struct WikiDoseReferenceBandView: View {
                     }
                 }
                 .padding(.vertical, Spacing.xs)
+            } label: {
+                Text("Evidence and caveats")
             }
             .font(.caption)
         }
@@ -292,7 +296,7 @@ private struct WikiDoseReferenceField: View {
         if let value, !value.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title).font(.caption.bold())
-                Text(verbatim: value).captionSecondary()
+                Text(verbatim: ReferenceProse.localized(value)).captionSecondary()
             }
         }
     }
@@ -317,7 +321,7 @@ private struct WikiDoseReferenceProse: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(title).font(.caption.bold())
                 ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    Text(verbatim: paragraph).captionSecondary()
+                    Text(verbatim: ReferenceProse.localized(paragraph)).captionSecondary()
                 }
             }
         }
@@ -331,12 +335,12 @@ private struct WikiDoseReferenceNotes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
-                Text(verbatim: note).captionSecondary()
+                Text(verbatim: ReferenceProse.localized(note)).captionSecondary()
             }
             if !warnings.isEmpty {
                 Text("Warnings").font(.caption.bold())
                 ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
-                    Text(verbatim: warning).captionSecondary()
+                    Text(verbatim: ReferenceProse.localized(warning)).captionSecondary()
                 }
             }
         }
@@ -356,7 +360,7 @@ private struct WikiDoseReferenceAdditionalContext: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Additional source context").font(.caption.bold())
                 ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    Text(verbatim: paragraph).captionSecondary()
+                    Text(verbatim: ReferenceProse.localized(paragraph)).captionSecondary()
                 }
             }
         }
@@ -433,6 +437,6 @@ enum WikiDoseReferenceLabels {
 
     private static func provided(_ token: String?) -> String? {
         guard let token, !token.isEmpty else { return nil }
-        return token
+        return ReferenceProse.localized(token)
     }
 }

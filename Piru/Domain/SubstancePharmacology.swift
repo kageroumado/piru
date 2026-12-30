@@ -109,6 +109,15 @@ struct SubstanceOverview: Codable, Hashable {
     /// The work the text is cited to, when its row carries one. The attribution
     /// row links here ahead of the source's own page.
     var citation: Citation?
+
+    /// The text to show: the Japanese from `localization/ja_overview_translations.py`
+    /// where it has one, otherwise the source's own wording.
+    var displayText: String {
+        guard ContentLanguage.current == .ja, !text.isEmpty else { return text }
+        // Keyed by the complete source text, so an edited overview or one from
+        // another source never shows a translation of different wording.
+        return Bundle.main.localizedString(forKey: text, value: text, table: "SubstanceOverview")
+    }
 }
 
 struct MechanismOfAction: Codable {
@@ -121,14 +130,14 @@ struct MechanismOfAction: Codable {
     var summaryLanguage: String?
 
     var displaySummary: String {
-        localizedMechanismText(summary)
+        Self.localized(summary)
     }
 
     var displayDescription: String {
-        localizedMechanismText(description)
+        Self.localized(description)
     }
 
-    private func localizedMechanismText(_ text: String) -> String {
+    nonisolated static func localized(_ text: String) -> String {
         guard ContentLanguage.current == .ja || ContentLanguage.current == .ko, !text.isEmpty else { return text }
         // The complete resolved source text is the key, so an edited
         // or differently sourced claim falls back to its own wording.

@@ -25,14 +25,14 @@ struct PKInteractionRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if let mechanism = hit.mechanism {
-                    Text(verbatim: mechanism)
+                    Text(verbatim: ReferenceProse.localized(mechanism))
                         .font(.caption2)
                         .foregroundStyle(Theme.secondaryLabel)
                         .multilineTextAlignment(.trailing)
                 }
             }
             if let effect = hit.labeledEffect {
-                Text(verbatim: effect)
+                Text(verbatim: ReferenceProse.localized(effect))
                     .captionSecondary()
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
