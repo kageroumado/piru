@@ -664,49 +664,129 @@ struct PublicShareServiceTests {
         #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [shareID])
     }
 
+    /// A link to `sessionID` on `stub` with its own id and token.
+    private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
+        PublishedShare(
+            sessionID: sessionID, shareID: shareID, host: stub.server.name, keyData: Data(repeating: 1, count: 32),
+            manageTokenData: Data(repeating: token, count: 32),
+        )
+    }
+
+    /// A saved copy holding `rows`, and where a restore puts it.
+    private static func savedCopy(holding rows: () -> [PublishedShare]) throws -> (copy: URL, canonical: URL) {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "share-copy-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appending(path: "default.store.before-1")
+        try autoreleasepool {
+            let saved = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true))
+            for row in rows() {
+                saved.mainContext.insert(row)
+            }
+            try saved.mainContext.save()
+        }
+        return (copy, folder.appending(path: "default.store"))
+    }
+
+    /// The links the store at `url` holds, by share id.
+    private static func states(at url: URL) throws -> [String: PublishedShare.State] {
+        let container = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: url))
+        let rows = try container.mainContext.fetch(FetchDescriptor<PublishedShare>())
+        #expect(rows.allSatisfy { !$0.autoUpdateWhileLive })
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.shareID, $0.state) })
+    }
+
+    private static func offlineService(_ storage: InMemorySecretStorage) -> PublicShareService {
+        PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings(), lens: { .real },
+        )
+    }
+
     @Test
     func `Restoring a saved copy owes the links made after it and keeps revoking those being revoked`() throws {
         let stub = ShareServerStub([:])
         let container = try Self.container()
         let context = container.mainContext
         let (session, kept) = try Self.journal(on: stub, in: context, now: .now)
-        let link = { (shareID: String, token: UInt8) in
-            PublishedShare(
-                sessionID: session.id, shareID: shareID, host: stub.server.name, keyData: Data(repeating: 1, count: 32),
-                manageTokenData: Data(repeating: token, count: 32),
-            )
-        }
         // The copy was taken while the first two links were up.
-        let folder = FileManager.default.temporaryDirectory.appending(path: "share-copy-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let copy = folder.appending(path: "default.store.before-1")
-        let canonical = folder.appending(path: "default.store")
-        try autoreleasepool {
-            let saved = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true))
-            saved.mainContext.insert(link(kept.shareID, 2))
-            saved.mainContext.insert(link("BAECAwQFBgcICQoL", 3))
-            try saved.mainContext.save()
+        let (copy, canonical) = try Self.savedCopy {
+            [Self.link(kept.shareID, token: 2, sessionID: session.id, on: stub), Self.link("BAECAwQFBgcICQoL", token: 3, sessionID: session.id, on: stub)]
         }
         // Since then the second was deleted while offline, and a third was made.
-        let revoking = link("BAECAwQFBgcICQoL", 3)
+        let revoking = Self.link("BAECAwQFBgcICQoL", token: 3, sessionID: session.id, on: stub)
         revoking.state = .revoking
         context.insert(revoking)
-        let newer = link("CAECAwQFBgcICQoL", 4)
+        let newer = Self.link("CAECAwQFBgcICQoL", token: 4, sessionID: session.id, on: stub)
         context.insert(newer)
         try context.save()
 
         let storage = InMemorySecretStorage()
-        let service = PublicShareService(
-            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: Self.settings(), lens: { .real },
-        )
-        try service.restoreSavedCopy(at: copy, replacing: context) {
+        let service = Self.offlineService(storage)
+        let missed = try service.restoreSavedCopy(at: copy, replacing: context) {
             try StoreRecovery.restore(from: copy, to: canonical)
         }
 
+        #expect(missed == 0)
         #expect(Set(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID)) == [revoking.shareID, newer.shareID])
-        let restored = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical))
-        let rows = try restored.mainContext.fetch(FetchDescriptor<PublishedShare>())
-        #expect(Dictionary(uniqueKeysWithValues: rows.map { ($0.shareID, $0.state) }) == [kept.shareID: .live, revoking.shareID: .revoking])
+        #expect(try Self.states(at: canonical) == [kept.shareID: .live, revoking.shareID: .revoking])
+    }
+
+    @Test
+    func `A saved copy never brings back live a link whose deletion is already owed`() throws {
+        let stub = ShareServerStub([:])
+        let sessionID = UUID()
+        let (copy, canonical) = try Self.savedCopy {
+            [Self.link("DAECAwQFBgcICQoL", token: 5, sessionID: sessionID, on: stub)]
+        }
+        let storage = InMemorySecretStorage()
+        PublicShareOwedRevocations(storage: storage).add([
+            .init(host: stub.server.name, shareID: "DAECAwQFBgcICQoL", manageToken: Data(repeating: 5, count: 32)),
+        ])
+        // The journal in place holds no link at all.
+        let container = try Self.container()
+        try Self.offlineService(storage).restoreSavedCopy(at: copy, replacing: container.mainContext) {
+            try StoreRecovery.restore(from: copy, to: canonical)
+        }
+        #expect(try Self.states(at: canonical) == ["DAECAwQFBgcICQoL": .revoking])
+    }
+
+    @Test
+    func `A saved copy restored while the Keychain is locked counts the deletions it could not record`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        _ = try Self.journal(on: stub, in: context, now: .now)
+        let (copy, canonical) = try Self.savedCopy { [] }
+        let storage = InMemorySecretStorage()
+        storage.setDeviceLocked(true)
+        let service = Self.offlineService(storage)
+
+        let missed = try service.restoreSavedCopy(at: copy, replacing: context) {
+            try StoreRecovery.restore(from: copy, to: canonical)
+        }
+        #expect(missed == 1)
+        #expect(service.unrevokedLinkCount == 1)
+        #expect(service.holdsUnrecordedLinks)
+    }
+
+    @Test
+    func `A saved copy whose restore fails owes nothing it did not owe before`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        _ = try Self.journal(on: stub, in: context, now: .now)
+        let (copy, _) = try Self.savedCopy { [] }
+        let storage = InMemorySecretStorage()
+        let earlier = PublicShareOwedRevocations.Entry(host: stub.server.name, shareID: "EAECAwQFBgcICQoL", manageToken: Data(repeating: 6, count: 32))
+        PublicShareOwedRevocations(storage: storage).add([earlier])
+        let service = Self.offlineService(storage)
+
+        struct Refused: Error {}
+        #expect(throws: Refused.self) {
+            try service.restoreSavedCopy(at: copy, replacing: context) { throw Refused() }
+        }
+        #expect(PublicShareOwedRevocations(storage: storage).entries() == [earlier])
+        #expect(service.unrevokedLinkCount == 1)
+        #expect(!service.holdsUnrecordedLinks)
     }
 
     @Test

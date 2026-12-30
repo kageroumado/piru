@@ -279,23 +279,31 @@ final class DataStorageModel {
         loadingRecoverable = false
     }
 
+    /// Public links still up after the last saved copy's restore, told with the restart.
+    private(set) var restoredLinksUp: PublicLinksStillUp.Notice?
+
     /// Swaps one saved copy into place. `true` means the caller should
-    /// raise the "restart Piru" confirmation. A public link made after the
-    /// copy loses its row and is deleted from its server.
-    func restoreRecoverable(_ store: RecoverableStore) -> Bool {
+    /// raise the "restart Piru" confirmation, with ``restoredLinksUp`` when
+    /// it is set. A public link made after the copy loses its row and is
+    /// deleted from its server.
+    func restoreRecoverable(_ store: RecoverableStore) async -> Bool {
         let directory = ProfileDirectory.shared
         guard directory.lens == .real else { return false }
+        let service = PublicShareService.shared
+        restoredLinksUp = nil
         do {
-            try PublicShareService.shared.restoreSavedCopy(
+            try service.restoreSavedCopy(
                 at: store.url, replacing: directory.container(for: directory.owner.id, writable: false)?.mainContext,
             ) {
                 try StoreRecovery.restore(from: store.url)
             }
-            return true
         } catch {
             notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)
             return false
         }
+        await service.askOwed(waitingAtMost: PublicLinksStillUp.wait)
+        restoredLinksUp = PublicLinksStillUp.notice(service: service)
+        return true
     }
 
     // MARK: - Delete

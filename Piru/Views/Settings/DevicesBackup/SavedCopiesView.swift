@@ -29,7 +29,12 @@ struct SavedCopiesView: View {
         .alert("Restored", isPresented: $restoreComplete) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Your data was restored. Restart Piru to load it.")
+            if let linksUp = model.restoredLinksUp {
+                let message = "\(String(localized: "Your data was restored. Restart Piru to load it.")) \(linksUp.message)"
+                Text(message)
+            } else {
+                Text("Your data was restored. Restart Piru to load it.")
+            }
         }
     }
 
@@ -39,7 +44,9 @@ struct SavedCopiesView: View {
 
     private func restore(_ store: RecoverableStore) {
         pendingRestore = nil
-        restoreComplete = model.restoreRecoverable(store)
+        Task(name: "Restore saved copy") {
+            restoreComplete = await model.restoreRecoverable(store)
+        }
     }
 }
 

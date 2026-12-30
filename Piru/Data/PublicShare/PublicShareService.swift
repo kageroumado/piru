@@ -652,32 +652,52 @@ final class PublicShareService {
 
     /// Puts the saved copy at `copy` in place of the journal in `journal` by `restore`
     /// (``StoreRecovery/restore(from:to:settingAsideAs:)``), carrying its links over as
-    /// ``journalReplaced(holding:in:)`` does for a backup: the copy's row of a link that was being
-    /// revoked is marked again before the copy moves, and once it has, each link the copy lacks
-    /// or that was being revoked is owed a deletion. A copy that cannot be read holds no link.
-    func restoreSavedCopy(at copy: URL, replacing journal: ModelContext?, restore: () throws -> Void) throws {
-        let held = journal.map(linksHeld(in:))
-        var lost = held?.entries ?? []
-        if let held, !held.entries.isEmpty, FileManager.default.fileExists(atPath: copy.path), StoreHealth.isReadable(at: copy),
+    /// ``journalReplaced(holding:in:)`` does for a backup.
+    ///
+    /// Before the copy moves, its row of every link whose deletion is owed, or that was being
+    /// revoked, is marked for deletion, so no such link comes back live; the copy's bytes are
+    /// the restored journal's. Each link the copy lacks, or that was being revoked, is owed its
+    /// deletion before the journal is replaced too, and given back if `restore` throws. A copy
+    /// that cannot be read holds no link. The servers are asked by the caller
+    /// (``askOwed(waitingAtMost:)``).
+    ///
+    /// Answers how many deletions could not be recorded: those are asked for from memory, and
+    /// are lost when the app quits.
+    @discardableResult
+    func restoreSavedCopy(at copy: URL, replacing journal: ModelContext?, restore: () throws -> Void) throws -> Int {
+        let held = journal.map(linksHeld(in:)) ?? PublicShareHeldLinks(entries: [], revoking: [])
+        let before = Set(owed.entries() + unrecorded)
+        var lost = held.entries
+        if FileManager.default.fileExists(atPath: copy.path), StoreHealth.isReadable(at: copy),
            let container = try? ModelContainer(
                for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true),
            ) {
             // Released before the copy moves, so its files are closed when they are copied.
-            lost = carry(held, into: container.mainContext)
+            lost = carry(held, into: container.mainContext, alsoRevoking: Set(before.map(\.shareID)))
         }
-        try restore()
+        let missed = owe(lost)
+        do {
+            try restore()
+        } catch {
+            for entry in lost where !before.contains(entry) {
+                owed.settle(entry)
+                unrecorded.removeAll { $0 == entry }
+            }
+            throw error
+        }
         revision += 1
-        guard !lost.isEmpty else { return }
-        owe(lost)
-        sweepSoon(in: nil)
+        return missed
     }
 
-    /// Marks `context`'s row of each link `held` was revoking, and answers the links owed a
-    /// deletion: those `context` lacks, and those that were being revoked.
-    private func carry(_ held: PublicShareHeldLinks, into context: ModelContext) -> [PublicShareOwedRevocations.Entry] {
+    /// Marks `context`'s row of each link `held` was revoking, and of each in `alsoRevoking`, and
+    /// answers the links owed a deletion: those `context` lacks, and those that were being revoked.
+    private func carry(
+        _ held: PublicShareHeldLinks, into context: ModelContext, alsoRevoking: Set<String> = [],
+    ) -> [PublicShareOwedRevocations.Entry] {
         let rows = Self.rows(in: context)
+        let revoking = held.revoking.union(alsoRevoking)
         var marked = false
-        for row in rows where held.revoking.contains(row.shareID) && (row.state != .revoking || row.autoUpdateWhileLive) {
+        for row in rows where revoking.contains(row.shareID) && (row.state != .revoking || row.autoUpdateWhileLive) {
             row.state = .revoking
             row.autoUpdateWhileLive = false
             marked = true
