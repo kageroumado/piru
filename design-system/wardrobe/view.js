@@ -10,7 +10,7 @@ const SEATS = {ribbon:"clip", sprout:"top", beanie:"top", beret:"top", cap:"top"
 /* the pieces everyone earns; the rest of the Diary's track belongs to Club */
 const FREE = ["ribbon","glasses","bowtie","sprout","beanie","star","scarf","catears","heartcheeks","cap","cattail","headphones","grad","angel","crown"];
 /* pairs kept apart by hand: they move, or are flat sprites, so the surface test cannot judge them */
-const CLASH = [["balloon","notes"],["balloon","butterfly"],["notes","headphones"]].slice(0,2);
+const CLASH = [["balloon","notes"],["balloon","butterfly"]];
 const P = {}; SLOTS.forEach(s=>Object.values(W[s]).forEach(d=>{ d.seat=SEATS[d.id]; P[d.id]=d; }));
 /* complete looks, so a set can be put on in one tap */
 const LOOKS = [
