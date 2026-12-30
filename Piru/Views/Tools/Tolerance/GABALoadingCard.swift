@@ -8,7 +8,7 @@ import SwiftUI
 /// per-session and interaction views can't — that several benzodiazepines (plus alcohol, plus a
 /// lingering metabolite) load *one* receptor, and how loaded it is right now. Relative, not absolute
 /// occupancy: benzodiazepine occupancy saturates, so an absolute curve would be a flat ~100% plateau.
-/// Reads ``ToleranceStore/loadTrail(for:from:now:pastHorizon:horizon:step:)``; renders nothing when
+/// Reads ``ToleranceLoadTrails/loadTrail(for:from:store:now:pastHorizon:horizon:step:)``; renders nothing when
 /// there is no meaningful current or recent load.
 struct GABALoadingCard: View {
     let entries: [DoseEntry]
@@ -67,7 +67,7 @@ struct GABALoadingCard: View {
         // Keyed on the log revision so editing an existing dose (same count)
         // also refreshes the trail.
         .task(id: "\(DoseLogService.shared.shownRevision)|\(entries.count)") {
-            let raw = await ToleranceStore.shared.loadTrail(
+            let raw = await ToleranceLoadTrails.loadTrail(
                 for: .gaba, from: entries, pastHorizon: Self.pastHorizon, horizon: Self.horizon, step: Self.step,
             )
             trail = raw.map { LoadPoint(date: $0.date, load: $0.load) }

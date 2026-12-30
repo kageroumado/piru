@@ -47,10 +47,10 @@ struct ToleranceStoreTests {
 
     @Test
     func `Higher daily caffeine builds a larger adenosine right-shift than a lower dose`() throws {
-        let high = ToleranceStore.simulate(
+        let high = ToleranceReplay.simulate(
             entries: Self.dailyDoses("Caffeine", mg: 200, days: 10), now: Self.now, weightKg: 70, resolve: Self.resolve,
         )
-        let low = ToleranceStore.simulate(
+        let low = ToleranceReplay.simulate(
             entries: Self.dailyDoses("Caffeine", mg: 50, days: 10), now: Self.now, weightKg: 70, resolve: Self.resolve,
         )
         let highA2A = try #require(high[.adenosine])
@@ -67,7 +67,7 @@ struct ToleranceStoreTests {
     @Test
     func `Therapeutic amphetamine: acute layer engaged, deep layer stays off`() throws {
         // Recent last dose (1 h ago) so the acute layer is engaged at `now`.
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             entries: Self.dailyDoses("Amphetamine", mg: 10, days: 7, lastDoseHoursAgo: 1),
             now: Self.now, weightKg: 70, resolve: Self.resolve,
         )
@@ -84,7 +84,7 @@ struct ToleranceStoreTests {
         // Same substance, different *pattern*: heavy sustained escalation well above the heavy ceiling
         // (Amphetamine's heavy dose is ~50–75 mg, so 250 mg ×4/day is escalation factor ≳ 3–5, opening
         // the dose-relative deep gate) vs a light occasional dose that never escalates.
-        let heavy = ToleranceStore.simulate(
+        let heavy = ToleranceReplay.simulate(
             entries: Self.clusteredDoses("Amphetamine", mg: 250, days: 30, perDay: 4),
             now: Self.now, weightKg: 70, resolve: Self.resolve,
         )
@@ -96,7 +96,7 @@ struct ToleranceStoreTests {
                 timestamp: Self.now.addingTimeInterval(-Double(index) * 4 * 86_400 - 86_400),
             )
         }
-        let occasional = ToleranceStore.simulate(
+        let occasional = ToleranceReplay.simulate(
             entries: occasionalEntries, now: Self.now, weightKg: 70, resolve: Self.resolve,
         )
         let heavyDat = try #require(heavy[.catecholamineStimulant])
@@ -149,7 +149,7 @@ struct ToleranceStoreTests {
         func replay(unit: String) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
             let entries = Self.dailyDoses("Cannabis", mg: 15, days: 14)
             for entry in entries { entry.unit = unit }
-            return ToleranceStore.simulate(entries: entries, now: Self.now, weightKg: 70, resolve: Self.resolve)
+            return ToleranceReplay.simulate(entries: entries, now: Self.now, weightKg: 70, resolve: Self.resolve)
         }
 
         let plain = try #require(replay(unit: "mg")[.cannabinoidCB1])
@@ -176,7 +176,7 @@ struct ToleranceStoreTests {
 
     @Test
     func `Empty log yields no tolerance state`() {
-        let states = ToleranceStore.simulate(entries: [], now: Self.now, weightKg: 70, resolve: Self.resolve)
+        let states = ToleranceReplay.simulate(entries: [], now: Self.now, weightKg: 70, resolve: Self.resolve)
         #expect(states.isEmpty)
     }
 
@@ -186,7 +186,7 @@ struct ToleranceStoreTests {
             substance: "Caffeine", amount: 200, unit: "mg", route: .oral,
             timestamp: Self.now.addingTimeInterval(-1_000 * 86_400),
         )]
-        let states = ToleranceStore.simulate(entries: old, now: Self.now, weightKg: 70, resolve: Self.resolve)
+        let states = ToleranceReplay.simulate(entries: old, now: Self.now, weightKg: 70, resolve: Self.resolve)
         #expect(states.isEmpty)
     }
 }

@@ -22,8 +22,8 @@ struct BenzoToleranceScenarioTests {
     /// Presence threshold: below this combined occupancy the drug is treated as essentially cleared.
     static let presenceFloor = 0.05
 
-    private func gaba(_ doses: [ToleranceStore.SimDose], _ params: [String: PharmacologyParameters]) -> ClassTolerance? {
-        ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: Self.weightKg)[.gaba]
+    private func gaba(_ doses: [ToleranceReplay.SimDose], _ params: [String: PharmacologyParameters]) -> ClassTolerance? {
+        ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: Self.weightKg)[.gaba]
     }
 
     // MARK: - Contributor relevance (the noise fix)
@@ -33,7 +33,7 @@ struct BenzoToleranceScenarioTests {
         // The export-shaped case: an intermediate benzo dosed until ~7.5 days ago (cleared, but recent
         // enough to carry residual tolerance) alongside a long benzo last taken ~318 days ago.
         let recent = Cal.dailyDoses("Alprazolam", mg: 1, days: 100, endingHoursBeforeNow: 7.5 * 24, relativeTo: Self.now)
-        let yearOld = [ToleranceStore.SimDose(substance: "Diazepam", amountMg: 10, timestamp: Self.now.addingTimeInterval(-318 * 86_400))]
+        let yearOld = [ToleranceReplay.SimDose(substance: "Diazepam", amountMg: 10, timestamp: Self.now.addingTimeInterval(-318 * 86_400))]
         let params = ["Alprazolam": Cal.alprazolam(referenceDoseMg: 1), "Diazepam": Cal.diazepam(referenceDoseMg: 30)]
 
         let state = try #require(gaba(recent + yearOld, params))
@@ -43,7 +43,7 @@ struct BenzoToleranceScenarioTests {
 
     @Test
     func `A single dose long ago leaves the class rested with no contributors and nothing on board`() throws {
-        let single = [ToleranceStore.SimDose(substance: "Alprazolam", amountMg: 1, timestamp: Self.now.addingTimeInterval(-200 * 86_400))]
+        let single = [ToleranceReplay.SimDose(substance: "Alprazolam", amountMg: 1, timestamp: Self.now.addingTimeInterval(-200 * 86_400))]
         let state = try #require(gaba(single, ["Alprazolam": Cal.alprazolam(referenceDoseMg: 1)]))
         #expect(state.responseFraction > 0.98) // fully recovered
         #expect(state.contributors.isEmpty) // 200 d ago → below the relevance floor
@@ -90,7 +90,7 @@ struct BenzoToleranceScenarioTests {
     @Test
     func `The forward load trail peaks once then decays below the presence floor`() throws {
         let doses = Cal.dailyDoses("Alprazolam", mg: 1, days: 14, endingHoursBeforeNow: 1, relativeTo: Self.now)
-        let trail = ToleranceStore.loadTrail(
+        let trail = ToleranceLoadTrails.loadTrail(
             doses: doses, params: ["Alprazolam": Cal.alprazolam(referenceDoseMg: 1)],
             now: Self.now, weightKg: Self.weightKg, receptorClass: .gaba,
             horizonMinutes: 21 * 24 * 60, stepMinutes: 6 * 60,
@@ -131,7 +131,7 @@ struct BenzoToleranceScenarioTests {
         // the user's recent peak drive — decays cleanly and reads as cleared.
         let doses = Cal.dailyDoses("TightBenzo", mg: 1, days: 30, endingHoursBeforeNow: 7 * 24, relativeTo: Self.now)
         let params = ["TightBenzo": saturatingBenzo()]
-        let trail = ToleranceStore.loadTrail(
+        let trail = ToleranceLoadTrails.loadTrail(
             doses: doses, params: params, now: Self.now, weightKg: Self.weightKg,
             receptorClass: .gaba, horizonMinutes: 60, stepMinutes: 60, pastHorizonMinutes: 0,
         )
@@ -168,7 +168,7 @@ struct BenzoToleranceScenarioTests {
     @Test
     func `Non-ladder classes expose no per-effect breakdown`() throws {
         // A stimulant has one undifferentiated gauge — effectShifts is empty and per-effect queries nil.
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 20, days: 14, relativeTo: Self.now),
             params: ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)], now: Self.now, weightKg: Self.weightKg,
         )
@@ -197,7 +197,7 @@ struct BenzoToleranceScenarioTests {
         // for a graded ladder, so α2δ carries no effect endpoints. The gauge must still SHOW the real
         // sedative tolerance — occupancy saturates (rep occ ≈ 1), so without the half-sat cap a 3× shift
         // read as ~100% (the "Sleep 100%" bug).
-        let a2d = try #require(ToleranceStore.simulate(
+        let a2d = try #require(ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Pregabalin", mg: 300, days: 90, relativeTo: Self.now),
             params: ["Pregabalin": pregabalin()], now: Self.now, weightKg: Self.weightKg,
         )[.alpha2Delta])

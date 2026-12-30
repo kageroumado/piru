@@ -114,7 +114,7 @@ struct AlcoholSaturableToleranceTests {
     // MARK: - Replay
 
     private func nmda(_ entries: [DoseEntry], at now: Date = AlcoholSaturableToleranceTests.now) -> ClassTolerance? {
-        ToleranceStore.simulate(entries: entries, now: now, weightKg: Self.weightKg) {
+        ToleranceReplay.simulate(entries: entries, now: now, weightKg: Self.weightKg) {
             SubstanceStore.shared.pharmacologyParameters(forSubstanceName: $0)
         }[.nmdaAntagonist]
     }

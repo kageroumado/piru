@@ -344,11 +344,11 @@ enum ToleranceCalibrationFixtures {
     /// the supplied reference instant.
     static func dailyDoses(
         _ substance: String, mg: Double, days: Int, endingHoursBeforeNow: Double = 1, relativeTo reference: Date = now,
-    ) -> [ToleranceStore.SimDose] {
+    ) -> [ToleranceReplay.SimDose] {
         (0 ..< days).map { dayIndex in
             let daysBack = Double(days - 1 - dayIndex)
             let timestamp = reference.addingTimeInterval(-daysBack * 86_400 - endingHoursBeforeNow * 3_600)
-            return ToleranceStore.SimDose(substance: substance, amountMg: mg, timestamp: timestamp)
+            return ToleranceReplay.SimDose(substance: substance, amountMg: mg, timestamp: timestamp)
         }
     }
 }

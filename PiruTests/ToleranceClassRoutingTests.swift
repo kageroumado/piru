@@ -23,7 +23,7 @@ struct ToleranceClassRoutingTests {
         let params = ["TestClonidine": Cal.adrenergic(
             name: "TestClonidine", target: "α2A adrenergic", action: .agonist, referenceDoseMg: 0.3,
         )]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestClonidine", mg: 0.2, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -43,7 +43,7 @@ struct ToleranceClassRoutingTests {
         let params = ["TestPropranolol": Cal.adrenergic(
             name: "TestPropranolol", target: "β1 / β2 adrenergic", action: .antagonist, referenceDoseMg: 40,
         )]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestPropranolol", mg: 40, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -98,11 +98,11 @@ struct ToleranceClassRoutingTests {
             targets: [.init(target: "α2A adrenergic", action: .agonist, halfMaxNanomolar: 20, kind: .ki, confidence: .low)],
         )]
         let doses = Cal.dailyDoses("TestClonidine", mg: 0.2, days: 14)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         #expect(states[.alpha2Agonist] == nil) // no PK, no representative → no card
         #expect(states.isEmpty)
 
-        let incomplete = ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now)
+        let incomplete = SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now)
         #expect(!incomplete.contains("TestClonidine")) // hosts a rebound warning, not a missing prediction
     }
 }

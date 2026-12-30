@@ -365,7 +365,7 @@ nonisolated enum Insight: String, Hashable, Codable, CaseIterable, Identifiable 
     /// `BodyLevelsManager`.
     case bodyLoad
     /// The historic counterpart to `tolerance`: per-mechanism receptor load
-    /// traced across a time range, off `ToleranceStore.loadTrail`.
+    /// traced across a time range, off `ToleranceLoadTrails.loadTrail`.
     case receptorLoad
     /// Where a regularly-dosed substance settles: steady-state plateau projected
     /// from the log's own inferred median dose + interval, off `SteadyStateModel`.

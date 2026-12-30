@@ -23,7 +23,7 @@ struct ToleranceRepresentativeFallbackTests {
             "RC-Benzo": Cal.pkLessBenzo(referenceDoseMg: 5),
             "Diazepam": Cal.diazepam(referenceDoseMg: 30),
         ]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("RC-Benzo", mg: 10, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -34,7 +34,7 @@ struct ToleranceRepresentativeFallbackTests {
         #expect(gaba.contributors == ["RC-Benzo"]) // the user's logged name, not the representative's
 
         // And it is not reported as incomplete data: the fallback can model it.
-        let incomplete = ToleranceStore.incompleteData(
+        let incomplete = SubstanceMechanisms.incompleteData(
             doses: Cal.dailyDoses("RC-Benzo", mg: 10, days: 14), params: params, now: Self.now,
         )
         #expect(!incomplete.contains("RC-Benzo"))
@@ -49,13 +49,13 @@ struct ToleranceRepresentativeFallbackTests {
             "Psilocin": Cal.psilocin(referenceDoseMg: 20),
         ]
         let doses = Cal.dailyDoses("RC-Psychedelic", mg: 30, days: 5)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         let psychedelic = try #require(states[.psychedelic5HT2A])
         #expect(psychedelic.responseFraction < 1)
         #expect(psychedelic.shiftFactor > 1)
         #expect(psychedelic.confidence == .unverified)
         #expect(psychedelic.contributors == ["RC-Psychedelic"])
-        #expect(!ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-Psychedelic"))
+        #expect(!SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-Psychedelic"))
     }
 
     @Test
@@ -65,12 +65,12 @@ struct ToleranceRepresentativeFallbackTests {
             "Ketamine": Cal.ketamine(referenceDoseMg: 150),
         ]
         let doses = Cal.dailyDoses("RC-Dissociative", mg: 100, days: 5)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         let nmda = try #require(states[.nmdaAntagonist])
         #expect(nmda.responseFraction < 1)
         #expect(nmda.confidence == .unverified)
         #expect(nmda.contributors == ["RC-Dissociative"])
-        #expect(!ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-Dissociative"))
+        #expect(!SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-Dissociative"))
     }
 
     // MARK: - No representative ⇒ stays incomplete, builds nothing
@@ -80,11 +80,11 @@ struct ToleranceRepresentativeFallbackTests {
         // CB1 has no class representative, so the fallback can't model it.
         let params = ["RC-Cannabinoid": Cal.pkLessCannabinoid(referenceDoseMg: 10)]
         let doses = Cal.dailyDoses("RC-Cannabinoid", mg: 20, days: 14)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         #expect(states[.cannabinoidCB1] == nil) // no surrogate contributors → no card
         #expect(states.isEmpty)
 
-        let incomplete = ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now)
+        let incomplete = SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now)
         #expect(incomplete.contains("RC-Cannabinoid")) // honestly surfaced as "can't predict yet"
     }
 
@@ -104,13 +104,13 @@ struct ToleranceRepresentativeFallbackTests {
         )
         let params = ["RC-CategoryBenzo": noTargetBenzo, "Diazepam": Cal.diazepam(referenceDoseMg: 30)]
         let doses = Cal.dailyDoses("RC-CategoryBenzo", mg: 12, days: 14)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         let gaba = try #require(states[.gaba]) // previously silently dropped entirely
         #expect(gaba.shiftFactor > 1)
         #expect(gaba.contributors == ["RC-CategoryBenzo"]) // keeps the logged name
         #expect(gaba.confidence == .unverified) // dose-fraction surrogate floor
         // Not surfaced as incomplete, because the category fallback models it.
-        #expect(!ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-CategoryBenzo"))
+        #expect(!SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-CategoryBenzo"))
     }
 
     @Test
@@ -125,8 +125,8 @@ struct ToleranceRepresentativeFallbackTests {
         )
         let params = ["RC-CategoryCannabinoid": noTargetCannabinoid]
         let doses = Cal.dailyDoses("RC-CategoryCannabinoid", mg: 10, days: 14)
-        let states = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let states = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         #expect(states[.cannabinoidCB1] == nil)
-        #expect(ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-CategoryCannabinoid"))
+        #expect(SubstanceMechanisms.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-CategoryCannabinoid"))
     }
 }

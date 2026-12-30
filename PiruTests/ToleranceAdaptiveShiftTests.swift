@@ -17,12 +17,12 @@ struct ToleranceAdaptiveShiftTests {
         let params = ["TestOpioid": Cal.opioid(referenceDoseMg: 30)]
         // Heavy opioid daily for 20 d, then stop. Compare the adaptive shift at cessation vs 14 d later.
         let dosesAtCessation = Cal.dailyDoses("TestOpioid", mg: 150, days: 20, relativeTo: Self.now)
-        let atCessation = ToleranceStore.simulate(
+        let atCessation = ToleranceReplay.simulate(
             doses: dosesAtCessation, params: params, now: Self.now, weightKg: 70,
         )
         // Same dose history, but read 14 d later with no further doses — a pure idle decay span.
         let twoWeeksLater = Self.now.addingTimeInterval(14 * 86_400)
-        let afterBreak = ToleranceStore.simulate(
+        let afterBreak = ToleranceReplay.simulate(
             doses: dosesAtCessation, params: params, now: twoWeeksLater, weightKg: 70,
         )
         let cessation = try #require(atCessation[.muOpioid])
@@ -53,10 +53,10 @@ struct ToleranceAdaptiveShiftTests {
             targets: [.init(target: "MOR", action: .agonist, halfMaxNanomolar: 50, kind: .ki, confidence: .high)],
             intrinsicEfficacy: 0.4,
         )
-        let full = ToleranceStore.simulate(
+        let full = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestOpioid", mg: 60, days: 14), params: partialParams, now: Self.now, weightKg: 70,
         )
-        let partial = ToleranceStore.simulate(
+        let partial = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("PartialOpioid", mg: 60, days: 14), params: partialParams, now: Self.now, weightKg: 70,
         )
         let fullAdaptive = try #require(full[.muOpioid]).sAdaptive

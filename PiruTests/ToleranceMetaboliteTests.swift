@@ -15,15 +15,15 @@ struct ToleranceMetaboliteTests {
     /// strictly larger than the parent-only one.
     @Test
     func `Metabolite simulation extends a single dose's tolerance tail (K.5, test 30)`() throws {
-        let dose = [ToleranceStore.SimDose(
+        let dose = [ToleranceReplay.SimDose(
             substance: "Diazepam", amountMg: 10,
             timestamp: Self.now.addingTimeInterval(-5 * 86_400),
         )]
-        let without = ToleranceStore.simulate(
+        let without = ToleranceReplay.simulate(
             doses: dose, params: ["Diazepam": Cal.diazepam(referenceDoseMg: 30)],
             now: Self.now, weightKg: 70,
         )
-        let with = ToleranceStore.simulate(
+        let with = ToleranceReplay.simulate(
             doses: dose,
             params: ["Diazepam": Cal.diazepam(referenceDoseMg: 30, metabolites: [Cal.nordazepamMetabolite()])],
             now: Self.now, weightKg: 70,
@@ -45,15 +45,15 @@ struct ToleranceMetaboliteTests {
         let plainParams = ["Diazepam": Cal.diazepam(referenceDoseMg: 30)]
         let metaParams = ["Diazepam": Cal.diazepam(referenceDoseMg: 30, metabolites: [Cal.nordazepamMetabolite()])]
 
-        let without = try #require(ToleranceStore.simulate(doses: doses, params: plainParams, now: Self.now, weightKg: 70)[.gaba])
-        let with = try #require(ToleranceStore.simulate(doses: doses, params: metaParams, now: Self.now, weightKg: 70)[.gaba])
+        let without = try #require(ToleranceReplay.simulate(doses: doses, params: plainParams, now: Self.now, weightKg: 70)[.gaba])
+        let with = try #require(ToleranceReplay.simulate(doses: doses, params: metaParams, now: Self.now, weightKg: 70)[.gaba])
         #expect(with.shiftFactor > without.shiftFactor)
 
         // Ten days after the last dose the parent-only shift has recovered further than the
         // metabolite-aware one — nordazepam's long tail is still holding GABA tolerance up.
         let later = Self.now.addingTimeInterval(10 * 86_400)
-        let withoutLater = try #require(ToleranceStore.simulate(doses: doses, params: plainParams, now: later, weightKg: 70)[.gaba])
-        let withLater = try #require(ToleranceStore.simulate(doses: doses, params: metaParams, now: later, weightKg: 70)[.gaba])
+        let withoutLater = try #require(ToleranceReplay.simulate(doses: doses, params: plainParams, now: later, weightKg: 70)[.gaba])
+        let withLater = try #require(ToleranceReplay.simulate(doses: doses, params: metaParams, now: later, weightKg: 70)[.gaba])
         #expect(withLater.shiftFactor > withoutLater.shiftFactor)
         // The recovery gap widens rather than closes: the metabolite-aware shift stays a larger multiple
         // of naïve at +10 d than the parent-only one does.
@@ -67,11 +67,11 @@ struct ToleranceMetaboliteTests {
     @Test
     func `A divergent metabolite is never folded into the parent's curve (K.5, test 32)`() throws {
         let doses = Cal.dailyDoses("Diazepam", mg: 10, days: 14)
-        let without = try #require(ToleranceStore.simulate(
+        let without = try #require(ToleranceReplay.simulate(
             doses: doses, params: ["Diazepam": Cal.diazepam(referenceDoseMg: 30)],
             now: Self.now, weightKg: 70,
         )[.gaba])
-        let withDivergent = try #require(ToleranceStore.simulate(
+        let withDivergent = try #require(ToleranceReplay.simulate(
             doses: doses,
             params: ["Diazepam": Cal.diazepam(
                 referenceDoseMg: 30,
@@ -88,11 +88,11 @@ struct ToleranceMetaboliteTests {
     @Test
     func `A scaled metabolite folds regardless of potency basis (K.5)`() throws {
         let doses = Cal.dailyDoses("Diazepam", mg: 10, days: 14)
-        let plain = try #require(ToleranceStore.simulate(
+        let plain = try #require(ToleranceReplay.simulate(
             doses: doses, params: ["Diazepam": Cal.diazepam(referenceDoseMg: 30)],
             now: Self.now, weightKg: 70,
         )[.gaba])
-        let affinity = try #require(ToleranceStore.simulate(
+        let affinity = try #require(ToleranceReplay.simulate(
             doses: doses,
             params: ["Diazepam": Cal.diazepam(
                 referenceDoseMg: 30,

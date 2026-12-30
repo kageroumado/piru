@@ -24,8 +24,8 @@ struct ToleranceSynthesisPoolTests {
         // 10 d later (pure idle decay), so the only thing that diverges is the slow synthesis pool.
         let mdmaDose = Cal.dailyDoses("TestMDMA", mg: 100, days: 1)
         let mephedroneDose = Cal.dailyDoses("TestMephedrone", mg: 100, days: 1)
-        func shift(_ doses: [ToleranceStore.SimDose], at now: Date) throws -> Double {
-            let states = ToleranceStore.simulate(doses: doses, params: params, now: now, weightKg: 70)
+        func shift(_ doses: [ToleranceReplay.SimDose], at now: Date) throws -> Double {
+            let states = ToleranceReplay.simulate(doses: doses, params: params, now: now, weightKg: 70)
             return try #require(states[.serotonergicReleaser]).shiftFactor
         }
         let oneDay = Self.now.addingTimeInterval(86_400)
@@ -56,10 +56,10 @@ struct ToleranceSynthesisPoolTests {
             "TestMDMA": Cal.serotoninReleaser(name: "TestMDMA", referenceDoseMg: 120, suppressesSynthesis: true),
             "TestMephedrone": Cal.serotoninReleaser(name: "TestMephedrone", referenceDoseMg: 150, suppressesSynthesis: false),
         ]
-        let mdma = ToleranceStore.simulate(
+        let mdma = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestMDMA", mg: 100, days: 3), params: params, now: Self.now, weightKg: 70,
         )
-        let mephedrone = ToleranceStore.simulate(
+        let mephedrone = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestMephedrone", mg: 100, days: 3), params: params, now: Self.now, weightKg: 70,
         )
         let mdmaState = try #require(mdma[.serotonergicReleaser])
@@ -77,7 +77,7 @@ struct ToleranceSynthesisPoolTests {
     func `A non-SERT class never accrues the synthesis pool`() throws {
         // The stimulant class has `synthesisShiftMax == 0`, so its synthesis layer is inert regardless.
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 40, days: 10), params: params, now: Self.now, weightKg: 70,
         )
         let stim = try #require(states[.catecholamineStimulant])
