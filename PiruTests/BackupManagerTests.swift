@@ -137,7 +137,7 @@ struct BackupManagerRoundTripTests {
 
         let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
         await #expect(throws: (any Error).self) {
-            try await BackupManager.shared.restore(
+            try await BackupRestore.restore(
                 plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true, syncSwitch: syncSwitch,
             )
         }
