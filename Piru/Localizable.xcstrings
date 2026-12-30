@@ -182844,66 +182844,66 @@
         }
       }
     },
-    "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing." : {
+    "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Profiles." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Compartir."
+            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Perfiles."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Compartir."
+            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Perfiles."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interactions, stock, demi-vies et plus encore. Les amis avec qui tu partages des sessions sont dans Réglages ▸ Partage."
+            "value" : "Interactions, stock, demi-vies et plus encore. Les amis avec qui tu partages des sessions sont dans Réglages ▸ Profils."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相互作用、残量、半減期など。セッションを共有している友達は「設定」▸「共有」に表示されます。"
+            "value" : "相互作用、残量、半減期など。セッションを共有している友達は「設定」▸「プロフィール」に表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "상호작용, 재고, 반감기 등이 있습니다. 세션을 공유하는 친구는 설정 ▸ 공유에 있습니다."
+            "value" : "상호작용, 재고, 반감기 등이 있습니다. 세션을 공유하는 친구는 설정 ▸ 프로필에 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interações, estoque, meias-vidas e mais. Os amigos com quem você compartilha sessões ficam em Ajustes ▸ Compartilhamento."
+            "value" : "Interações, estoque, meias-vidas e mais. Os amigos com quem você compartilha sessões ficam em Ajustes ▸ Perfis."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Взаимодействия, запасы, периоды полувыведения и многое другое. Друзья, с которыми ты делишься сессиями, — в «Настройки ▸ Общий доступ»."
+            "value" : "Взаимодействия, запасы, периоды полувыведения и многое другое. Друзья, с которыми ты делишься сессиями, — в «Настройки ▸ Профили»."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etkileşimler, envanter, yarı ömürler ve daha fazlası. Seans paylaştığın arkadaşlar Ayarlar ▸ Paylaşım bölümünde."
+            "value" : "Etkileşimler, envanter, yarı ömürler ve daha fazlası. Seans paylaştığın arkadaşlar Ayarlar ▸ Profiller bölümünde."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相互作用、库存、半衰期等。与你分享场次的朋友在“设置 ▸ 共享”中。"
+            "value" : "相互作用、库存、半衰期等。与你分享场次的朋友在“设置 ▸ 个人资料”中。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "交互作用、庫存、半衰期等。與你分享場次的朋友在「設定 ▸ 共享」中。"
+            "value" : "交互作用、庫存、半衰期等。與你分享場次的朋友在「設定 ▸ 個人檔案」中。"
           }
         }
       }

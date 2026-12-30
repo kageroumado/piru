@@ -357,7 +357,7 @@ extension GuidedTour.Step {
             "Show it as a timeline, by day or grouped by substance, and jump to any date."
         case .tools:
             if profile.sharesSessions {
-                "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing."
+                "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Profiles."
             } else {
                 "Interactions, inventory, half-lives and more, all working from your own journal."
             }
