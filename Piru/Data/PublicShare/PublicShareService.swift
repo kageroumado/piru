@@ -1194,7 +1194,7 @@ final class PublicShareService {
         for share in Self.rows(in: context) where share.state == .live {
             // Every record of the session counts, not only those of the stored page: a page on
             // its way holds records the stored one does not.
-            let shown = shownRecords(of: share).union(sending[share.id] ?? []).union(Self.attempted(of: share))
+            let shown = everyRecord(of: share)
             let touched = records.intersection(shown).union(bySession[share.sessionID] ?? [])
             guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
             removalMarks[share.id, default: 0] += 1
@@ -1205,31 +1205,44 @@ final class PublicShareService {
         }
     }
 
-    /// The dose and note ids every live link of the journal in `container` shows.
-    static func shownRecords(in container: ModelContainer) -> Set<UUID> {
-        rows(in: container.mainContext).filter { $0.state == .live }.reduce(into: []) { ids, share in
-            guard let shown = PublicShareShown(stored: share.shownSnapshot) else { return }
-            ids.formUnion(shown.doseIDs + shown.noteIDs)
-        }
+    /// The dose and note ids every live link of the journal in `container` shows, a page on its
+    /// way and one the server may hold included, and the sessions they are of.
+    func linkedRecords(in container: ModelContainer) -> (records: Set<UUID>, sessions: Set<UUID>) {
+        let rows = Self.rows(in: container.mainContext).filter { $0.state == .live }
+        return (rows.reduce(into: []) { $0.formUnion(everyRecord(of: $1)) }, Set(rows.map(\.sessionID)))
     }
 
-    /// Sync deleted `ids` in the journal `container` holds, as another device's tombstones say:
-    /// each live link that shows one is compared with its session on the next pass, and loses
-    /// them, or is revoked once nothing it showed is left.
-    func syncDeleted(_ ids: Set<UUID>, in container: ModelContainer) {
+    /// Sync deleted `ids` and `sessions` in the journal `container` holds, as tombstones say:
+    /// each link of a deleted session is revoked; each live link that shows a deleted record is
+    /// compared with its session on the next pass, and loses it then, or is revoked once nothing
+    /// it showed is left. A link already marked for every one of them is left as it is.
+    func syncDeleted(_ ids: Set<UUID>, sessions: Set<UUID> = [], in container: ModelContainer) {
         let context = container.mainContext
+        var revoked = false
         var marked = false
+        for sessionID in sessions where Self.rows(in: context).contains(where: { $0.sessionID == sessionID && $0.state == .live }) {
+            sessionRemoved(sessionID, in: context)
+            revoked = true
+        }
         for share in Self.rows(in: context) where share.state == .live {
-            let gone = shownRecords(of: share).intersection(ids)
-            guard !gone.isEmpty else { continue }
-            share.localChanges = Self.encode(Self.localChanges(of: share).union(gone))
+            let gone = everyRecord(of: share).intersection(ids)
+            let known = Self.localChanges(of: share)
+            guard !gone.isEmpty, !gone.isSubset(of: known) || !share.removalCheckOwed else { continue }
+            share.localChanges = Self.encode(known.union(gone))
             share.removalCheckOwed = true
+            // An upload on its way finishes stale, and the pass after it sends the removal.
             removalMarks[share.id, default: 0] += 1
             marked = true
         }
-        guard marked else { return }
+        guard revoked || marked else { return }
         try? save(context)
-        removalFound?()
+        if marked { removalFound?() }
+    }
+
+    /// The dose and note ids the server of `share` may show: the stored page, one on its way,
+    /// and one sent without an answer.
+    private func everyRecord(of share: PublishedShare) -> Set<UUID> {
+        shownRecords(of: share).union(sending[share.id] ?? []).union(Self.attempted(of: share))
     }
 
     /// The dose and note ids `share` shows.
@@ -1287,9 +1300,9 @@ final class PublicShareService {
                 if Self.row(rowID, in: context)?.autoUpdateWhileLive == true { pass.isFollowing = true }
             } catch PublicShareFailure.nothingToPublish {
                 // The session lost every dose the link shows while the link promised to follow
-                // it. Only a deletion on this device says so: a session sync is still filling in
-                // looks empty too.
-                if afterLocalEdit, Self.session(share.sessionID, in: context) != nil, Self.deletedHere(everyDoseOf: share) {
+                // it, or lost the session with them. Only a deletion says so, here or by sync's
+                // tombstone: a session sync is still filling in looks empty too.
+                if afterLocalEdit, Self.deletedHere(everyDoseOf: share) {
                     await revoke(share, in: context)
                 } else {
                     pass.isFollowing = true
@@ -1327,10 +1340,20 @@ final class PublicShareService {
         var emptied: [PublishedShare] = []
         var owed: [PublishedShare] = []
         for share in marked where share.state == .live {
+            guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot) else {
+                share.removalCheckOwed = false
+                continue
+            }
+            guard let session = Self.session(share.sessionID, in: context) else {
+                // Gone with every dose the link showed: deleted. Otherwise the session may be
+                // one sync has not brought yet, and the check waits for it.
+                if Self.deletedHere(everyDoseOf: share) {
+                    share.removalCheckOwed = false
+                    emptied.append(share)
+                }
+                continue
+            }
             share.removalCheckOwed = false
-            guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot),
-                  let session = Self.session(share.sessionID, in: context)
-            else { continue }
             let removal = shown.taken(by: session, options: .init(share), gone: Self.localChanges(of: share))
             guard !removal.isEmpty || !Self.attempted(of: share).isEmpty else {
                 share.removalOwed = false
@@ -1362,8 +1385,8 @@ final class PublicShareService {
             } catch PublicShareFailure.nothingToPublish {
                 // A link that follows its session is sent the session, which looks empty while
                 // sync fills it in: only a deletion on this device empties it.
-                if Self.session(share.sessionID, in: context) != nil,
-                   !share.autoUpdateWhileLive || Self.deletedHere(everyDoseOf: share) {
+                if Self.deletedHere(everyDoseOf: share)
+                    || !share.autoUpdateWhileLive && Self.session(share.sessionID, in: context) != nil {
                     await revoke(share, in: context)
                 }
             } catch PublicShareFailure.linkGone {

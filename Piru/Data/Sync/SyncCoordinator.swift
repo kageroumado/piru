@@ -269,6 +269,8 @@ final class SyncCoordinator {
             token = generation
             await announce(engine)
             guard token == generation else { return }
+            await checkPublicLinks(engine)
+            guard token == generation else { return }
         }
         // A launch in the background for a push built the engine without the watchers.
         if !changeWatch.isWatching { watch() }
@@ -316,6 +318,7 @@ final class SyncCoordinator {
                 else { return nil }
                 watch()
                 await announce(engine)
+                await checkPublicLinks(engine)
             }
         }
         await wantPush()
@@ -936,17 +939,26 @@ final class SyncCoordinator {
         lastPassMergedChanges = true
         let container = lastStart?.container
         await SyncMergeAnnouncement.announce(changes, container: container)
-        guard let container else { return }
-        // A record another device deleted leaves the public links that show it, whichever
-        // device holds the link's row: the deletions this merge brought, and, for a link row it
-        // brought, every tombstone of what the link shows.
-        var deleted = changes.deleted
-        if changes.types.contains(PublishedShare.syncType) {
-            let shown = await PublicShareService.shownRecords(in: container)
-            deleted.formUnion(engine.replica.ledger.gone(shown, of: [DoseEntry.syncType, SessionNote.syncType]))
+        if !changes.deleted.isEmpty || changes.types.contains(PublishedShare.syncType) {
+            await checkPublicLinks(engine, merged: changes.deleted)
         }
-        guard !deleted.isEmpty else { return }
-        await PublicShareService.shared.syncDeleted(deleted, in: container)
+    }
+
+    /// Takes what another device deleted off every public link of the owner's journal, whichever
+    /// device holds the link's row: each link is compared with the ledger's tombstones for the
+    /// records it shows and for its session, and with the deletions a merge just brought. Run
+    /// when sync starts as well as after a merge, so a check the app did not live to save is
+    /// made again from what is kept.
+    func checkPublicLinks(_ engine: SyncEngine, merged: Set<UUID> = []) async {
+        guard let container = lastStart?.container else { return }
+        let linked = await PublicShareService.shared.linkedRecords(in: container)
+        guard !linked.records.isEmpty || !linked.sessions.isEmpty else { return }
+        let ledger = engine.replica.ledger
+        let records = ledger.gone(linked.records, of: [DoseEntry.syncType, SessionNote.syncType])
+            .union(merged.intersection(linked.records))
+        let sessions = ledger.gone(linked.sessions, of: [Session.syncType]).union(merged.intersection(linked.sessions))
+        guard !records.isEmpty || !sessions.isEmpty else { return }
+        await PublicShareService.shared.syncDeleted(records, sessions: sessions, in: container)
     }
 
     /// Watches for local changes across all 16 synced models (``SyncLocalChangeWatch``),

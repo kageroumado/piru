@@ -1833,6 +1833,74 @@ struct PublicShareServiceTests {
         #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
     }
 
+    @Test
+    func `A session deleted on another device revokes its link, and a session not here yet waits`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, _) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let sessionID = share.sessionID
+
+        // The session is missing with no tombstone: it may be one sync has not brought yet.
+        let sync = ModelContext(container)
+        try sync.delete(model: DoseEntry.self, where: #Predicate { $0.session?.id == sessionID })
+        try sync.delete(model: Session.self, where: #Predicate { $0.id == sessionID })
+        try sync.save()
+        share.removalCheckOwed = true
+        try context.save()
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        #expect(share.state == .live && share.removalCheckOwed)
+
+        // Its tombstone arrives.
+        service.syncDeleted([], sessions: [sessionID], in: container)
+        #expect(share.state == .revoking && !share.autoUpdateWhileLive)
+    }
+
+    @Test
+    func `A tombstone that arrives while a page is sent is kept for the page sent`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        let made = Task { try await service.update(share, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        stub.release()
+        try await made.value
+        let added = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-900))
+        added.session = session
+        context.insert(added)
+        try context.save()
+        let addedID = added.id
+
+        // Only the page on its way shows the dose another device deleted.
+        let sending = Task { try await service.update(share, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 2 }
+        service.syncDeleted([addedID], in: container)
+        stub.release()
+        try await sending.value
+
+        #expect(PublicShareService.localChanges(of: share).contains(addedID))
+        #expect(share.removalCheckOwed)
+    }
+
+    @Test
+    func `The ledger names the tombstoned records among those asked for, of the types asked for`() {
+        let stamp = HybridTimestamp(millis: 1_800_000_000_000, counter: 0, device: SyncDeviceID())
+        let (deletedDose, liveDose, deletedSession) = (UUID(), UUID(), UUID())
+        let ledger = SyncLedger(records: [
+            SyncRecordKey(type: DoseEntry.syncType, id: deletedDose): SyncLedger.Entry(deleted: stamp),
+            SyncRecordKey(type: DoseEntry.syncType, id: liveDose): SyncLedger.Entry(created: stamp),
+            SyncRecordKey(type: Session.syncType, id: deletedSession): SyncLedger.Entry(deleted: stamp),
+        ])
+        let asked = [deletedDose, liveDose, deletedSession, UUID()]
+        #expect(ledger.gone(asked, of: [DoseEntry.syncType, SessionNote.syncType]) == [deletedDose])
+        #expect(ledger.gone(asked, of: [Session.syncType]) == [deletedSession])
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
