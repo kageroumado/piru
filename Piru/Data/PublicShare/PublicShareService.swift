@@ -157,7 +157,6 @@ nonisolated struct PublicShareHeldLinks: Sendable {
         let snapshot: Data?
         let digest: Data?
         let expiresAt: Date?
-        let autoUpdateWhileLive: Bool
         let timeModeRaw: String
         let includeNotes: Bool
         let includeBackgroundMeds: Bool
@@ -215,7 +214,7 @@ extension PublishedShare {
 
     fileprivate var held: PublicShareHeldLinks.Shown {
         PublicShareHeldLinks.Shown(
-            snapshot: shownSnapshot, digest: contentDigest, expiresAt: expiresAt, autoUpdateWhileLive: autoUpdateWhileLive,
+            snapshot: shownSnapshot, digest: contentDigest, expiresAt: expiresAt,
             timeModeRaw: timeModeRaw, includeNotes: includeNotes, includeBackgroundMeds: includeBackgroundMeds,
             includeHeartRate: includeHeartRate, titleModeRaw: titleModeRaw, customTitle: customTitle,
         )
@@ -226,7 +225,9 @@ extension PublishedShare {
         shownSnapshot = held.snapshot
         contentDigest = held.digest
         expiresAt = held.expiresAt
-        autoUpdateWhileLive = held.autoUpdateWhileLive && state == .live
+        // Never carried: following would rebuild the link from the restored journal, which can
+        // still hold what the owner deleted after the backup.
+        autoUpdateWhileLive = false
         timeModeRaw = held.timeModeRaw
         includeNotes = held.includeNotes
         includeBackgroundMeds = held.includeBackgroundMeds
@@ -805,7 +806,7 @@ final class PublicShareService {
     /// A row of a link `held` knows takes what its server shows and the owner's options for it
     /// from `held`, never from the backup, so neither a removal sent nor an option narrowed
     /// since the backup is taken back, and is compared with the restored session on the next
-    /// pass. A row `held` does not know follows no session until the owner says so again.
+    /// pass. No restored row follows its session until the owner turns it on again.
     private func carry(
         _ held: PublicShareHeldLinks, into context: ModelContext, alsoRevoking: Set<String> = [],
     ) -> [PublicShareOwedRevocations.Entry] {

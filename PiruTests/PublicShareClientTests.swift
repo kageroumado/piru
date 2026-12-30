@@ -1576,6 +1576,34 @@ struct PublicShareServiceTests {
         #expect(stub.requests("PUT").isEmpty)
     }
 
+    @Test
+    func `A restored link stops following its session, so a dose deleted since the backup never goes up`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.followingService(on: stub)
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        let held = service.linksHeld(in: context)
+
+        // The restored journal still holds a dose the owner deleted after the backup was made.
+        context.delete(share)
+        let deleted = DoseEntry(substance: "Caffeine", amount: 50, timestamp: now.addingTimeInterval(-1800))
+        deleted.session = session
+        context.insert(deleted)
+        try context.save()
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        service.journalReplaced(holding: held, in: context)
+
+        let restored = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(!restored.autoUpdateWhileLive)
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(stub.requests("PUT").isEmpty)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
