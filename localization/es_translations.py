@@ -5777,6 +5777,7 @@ ES = {
     "7 Days": "7 días",
     "30 Days": "30 días",
     "Removed ^[%lld day](inflect: true) after the last time someone opens it.": "Se elimina ^[%lld día](inflect: true) después de la última vez que alguien lo abra.",
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "Un enlace que se abre más a menudo sigue activo hasta que lo elimines. Eliminar Piru no lo elimina.",
     "Create Link": "Crear enlace",
     "Creating…": "Creando…",
     "Encrypted on your device · hosted at %@": "Cifrado en tu dispositivo · alojado en %@",

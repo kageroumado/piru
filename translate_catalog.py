@@ -12092,6 +12092,10 @@ T = {
         "最后一次有人打开后 %lld 天移除。",
         "最後一次有人開啟後 %lld 天移除。",
     ),
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": (
+        "打开得比这更频繁的链接会一直保留，直到你删除它。删除 Piru 不会删除链接。",
+        "開啟得比這更頻繁的連結會一直保留，直到你刪除它。刪除 Piru 不會刪除連結。",
+    ),
     "Create Link": ("创建链接", "建立連結"),
     "Creating…": ("正在创建…", "正在建立…"),
     "Encrypted on your device · hosted at %@": (
@@ -17228,6 +17232,7 @@ def fill(project_root: Path) -> None:
             "7 Days",
             "30 Days",
             "Removed ^[%lld day](inflect: true) after the last time someone opens it.",
+            "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.",
             "Create Link",
             "Creating…",
             "Encrypted on your device · hosted at %@",

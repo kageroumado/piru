@@ -5732,6 +5732,7 @@ TR: dict[str, str] = {
     "7 Days": "7 gün",
     "30 Days": "30 gün",
     "Removed ^[%lld day](inflect: true) after the last time someone opens it.": "Biri onu son açtıktan %lld gün sonra kaldırılır.",
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "Daha sık açılan bir bağlantı sen silene kadar kalır. Piru'yu silmek onu silmez.",
     "Create Link": "Bağlantı oluştur",
     "Creating…": "Oluşturuluyor…",
     "Encrypted on your device · hosted at %@": "Cihazında şifrelenir · sunucu: %@",

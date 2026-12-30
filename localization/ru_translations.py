@@ -6187,6 +6187,7 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
         "Удаляется через %lld дня после последнего открытия.",
         "Удаляется через %lld дней после последнего открытия.",
     ),
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "Ссылка, которую открывают чаще, остаётся, пока ты её не удалишь. Удаление Piru её не удаляет.",
     "Too many links from this network. Try again in ^[%lld minute](inflect: true).": (
         "Слишком много ссылок из этой сети. Попробуй снова через %lld минуту.",
         "Слишком много ссылок из этой сети. Попробуй снова через %lld минуты.",

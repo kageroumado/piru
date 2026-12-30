@@ -5738,6 +5738,7 @@ FR: dict[str, str] = {
     "7 Days": "7 jours",
     "30 Days": "30 jours",
     "Removed ^[%lld day](inflect: true) after the last time someone opens it.": "Supprimé ^[%lld jour](inflect: true) après sa dernière ouverture.",
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "Un lien ouvert plus souvent reste en ligne jusqu’à ce que tu le supprimes. Supprimer Piru ne le supprime pas.",
     "Create Link": "Créer le lien",
     "Creating…": "Création…",
     "Encrypted on your device · hosted at %@": "Chiffré sur ton appareil · hébergé sur %@",

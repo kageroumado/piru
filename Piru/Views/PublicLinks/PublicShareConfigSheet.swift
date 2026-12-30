@@ -125,7 +125,10 @@ private struct PublicShareLifetimeSection: View {
             }
         } footer: {
             if draft.lifetime == .untilIdle {
-                Text("Removed ^[\(PublicLinkExpiry.idleDays) day](inflect: true) after the last time someone opens it.")
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("Removed ^[\(PublicLinkExpiry.idleDays) day](inflect: true) after the last time someone opens it.")
+                    Text("A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.")
+                }
             }
         }
         .listRowBackground(CardBackground())

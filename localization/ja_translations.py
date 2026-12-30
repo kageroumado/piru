@@ -5720,6 +5720,7 @@ JA: dict[str, str] = {
     "7 Days": "7日間",
     "30 Days": "30日間",
     "Removed ^[%lld day](inflect: true) after the last time someone opens it.": "最後に誰かが開いてから%lld日後に削除されます。",
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "それより頻繁に開かれるリンクは、削除するまで残ります。Piruを削除してもリンクは削除されません。",
     "Create Link": "リンクを作成",
     "Creating…": "作成中…",
     "Encrypted on your device · hosted at %@": "デバイス上で暗号化 · %@でホスト",

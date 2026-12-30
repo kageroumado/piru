@@ -35558,6 +35558,70 @@
         }
       }
     },
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace que se abre más a menudo sigue activo hasta que lo elimines. Eliminar Piru no lo elimina."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace que se abre más a menudo sigue activo hasta que lo elimines. Eliminar Piru no lo elimina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lien ouvert plus souvent reste en ligne jusqu’à ce que tu le supprimes. Supprimer Piru ne le supprime pas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それより頻繁に開かれるリンクは、削除するまで残ります。Piruを削除してもリンクは削除されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그보다 자주 열리는 링크는 직접 삭제할 때까지 남아 있습니다. Piru를 삭제해도 링크는 삭제되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um link aberto com mais frequência fica no ar até você apagá-lo. Apagar o Piru não apaga o link."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка, которую открывают чаще, остаётся, пока ты её не удалишь. Удаление Piru её не удаляет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sık açılan bir bağlantı sen silene kadar kalır. Piru'yu silmek onu silmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开得比这更频繁的链接会一直保留，直到你删除它。删除 Piru 不会删除链接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟得比這更頻繁的連結會一直保留，直到你刪除它。刪除 Piru 不會刪除連結。"
+          }
+        }
+      }
+    },
     "A little" : {
       "localizations" : {
         "es" : {

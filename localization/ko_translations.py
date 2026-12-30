@@ -5778,6 +5778,7 @@ KO = {
     "7 Days": "7일",
     "30 Days": "30일",
     "Removed ^[%lld day](inflect: true) after the last time someone opens it.": "마지막으로 누군가 연 지 %lld일이 지나면 삭제됩니다.",
+    "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it.": "그보다 자주 열리는 링크는 직접 삭제할 때까지 남아 있습니다. Piru를 삭제해도 링크는 삭제되지 않습니다.",
     "Create Link": "링크 만들기",
     "Creating…": "만드는 중…",
     "Encrypted on your device · hosted at %@": "기기에서 암호화 · %@에서 호스팅",
