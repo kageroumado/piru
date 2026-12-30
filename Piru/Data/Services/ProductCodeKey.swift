@@ -69,22 +69,14 @@ nonisolated enum ProductCodeKey {
         return out
     }
 
-    /// `NDC 50458-586-01` / `NDC: 0093-5211-58` — a package NDC printed on a US
-    /// box. Only the three-segment package form is a product code; a two-segment
-    /// product NDC names every pack size at once and has no barcode.
-    private static let ndcRegex = try? NSRegularExpression(
-        pattern: #"\bNDC\s*:?\s*(\d{4,5}-\d{3,4}-\d{1,2})\b"#,
-        options: [.caseInsensitive],
-    )
-
-    /// The GTIN-14 of a package NDC printed in OCR text, when one is.
+    /// The GTIN-14 of a package NDC printed in OCR text, when one is:
+    /// `NDC 50458-586-01` / `NDC: 0093-5211-58` on a US box. Only the
+    /// three-segment package form is a product code; a two-segment product NDC
+    /// names every pack size at once and has no barcode.
     static func gtin14(fromText text: String) -> String? {
-        guard let regex = ndcRegex else { return nil }
-        let range = NSRange(text.startIndex..., in: text)
-        guard let match = regex.firstMatch(in: text, range: range),
-              let ndcRange = Range(match.range(at: 1), in: text)
-        else { return nil }
-        return gtin14(fromNDC: String(text[ndcRange]))
+        let ndc = #/\bNDC\s*:?\s*(\d{4,5}-\d{3,4}-\d{1,2})\b/#.ignoresCase().wordBoundaryKind(.simple)
+        guard let match = text.firstMatch(of: ndc) else { return nil }
+        return gtin14(fromNDC: String(match.output.1))
     }
 
     /// The GS1 company-prefix country of a GTIN — the first three digits after
