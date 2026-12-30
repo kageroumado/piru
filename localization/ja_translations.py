@@ -6032,10 +6032,6 @@ JA: dict[str, str] = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "ソケットの場所に、Piruのものではないファイルがあります。Piruはこのファイルを変更しません。続けるには削除してください。",
     "Port %@ is in use by another app. Choose another port.": "ポート%@は別のアプリが使用しています。別のポートを選んでください。",
     "Agents could not start: %@": "エージェントを起動できませんでした：%@",
-    "Logged entries": "記録した件数",
-    "Modeling effects…": "効果をモデル化しています…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "いつもの就寝時刻と比べた推定入眠時刻（時間）",
-    "≥%@ h": "≥%@時間",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "他のコンピュータのエージェントのサインインを許可",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "エージェントは、Cloudflare TunnelやTailscale Funnelなど、自分で運用するhttpsトンネルを通じてPiruに接続します。サインインのたびに、Piruで承認するまで待機します。",

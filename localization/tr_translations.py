@@ -6044,10 +6044,6 @@ TR: dict[str, str] = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "Soketin olması gereken yerde Piru’ya ait olmayan bir dosya var. Piru ona dokunmaz; devam etmek için onu kaldır.",
     "Port %@ is in use by another app. Choose another port.": "Bu port başka bir uygulama tarafından kullanılıyor: %@. Başka bir port seç.",
     "Agents could not start: %@": "Ajanlar başlatılamadı: %@",
-    "Logged entries": "Kaydedilen girişler",
-    "Modeling effects…": "Etkiler modelleniyor…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "Tahmini uykuya dalma ile olağan yatış saati farkı (saat)",
-    "≥%@ h": "≥%@ sa",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "Başka yerlerdeki ajanlar giriş yapabilsin",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "Ajanlar Piru’ya, senin çalıştırdığın bir https tüneliyle (örneğin Cloudflare Tunnel veya Tailscale Funnel) ulaşır. Her giriş, Piru’da senin onayını bekler.",

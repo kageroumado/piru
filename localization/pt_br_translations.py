@@ -6048,10 +6048,6 @@ PT_BR: dict[str, str] = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "Há um arquivo que não é do Piru onde o socket deve ficar. O Piru não mexe nele; remova-o para continuar.",
     "Port %@ is in use by another app. Choose another port.": "A porta %@ está em uso por outro app. Escolha outra porta.",
     "Agents could not start: %@": "Não foi possível iniciar os agentes: %@",
-    "Logged entries": "Registros feitos",
-    "Modeling effects…": "Modelando efeitos…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "Início estimado do sono em relação ao seu horário habitual de dormir (horas)",
-    "≥%@ h": "≥%@ h",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "Permitir login de agentes remotos",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "Os agentes acessam o Piru por um túnel https que você roda, como o Cloudflare Tunnel ou o Tailscale Funnel. Cada login espera seu sim no Piru.",

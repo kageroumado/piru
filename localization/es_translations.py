@@ -6089,10 +6089,6 @@ ES = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "Hay un archivo que no es de Piru donde va el socket. Piru no lo toca; quítalo para continuar.",
     "Port %@ is in use by another app. Choose another port.": "Otra app está usando el puerto %@. Elige otro puerto.",
     "Agents could not start: %@": "No se pudo iniciar el servidor de agentes: %@",
-    "Logged entries": "Registros anotados",
-    "Modeling effects…": "Modelando efectos…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "Inicio estimado del sueño frente a tu hora habitual de dormir (horas)",
-    "≥%@ h": "≥%@ h",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "Permitir que agentes remotos inicien sesión",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "Los agentes llegan a Piru a través de un túnel https que tú gestionas, como Cloudflare Tunnel o Tailscale Funnel. Cada inicio de sesión espera tu aprobación en Piru.",

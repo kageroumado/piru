@@ -6004,10 +6004,6 @@ RU = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "На месте сокета лежит чужой файл. Piru его не трогает; удали его, чтобы продолжить.",
     "Port %@ is in use by another app. Choose another port.": "Порт %@ занят другим приложением. Выбери другой порт.",
     "Agents could not start: %@": "Не удалось запустить агентов: %@",
-    "Logged entries": "Записанные приёмы",
-    "Modeling effects…": "Моделируем эффекты…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "Расчётное засыпание относительно обычного отхода ко сну (часы)",
-    "≥%@ h": "≥%@ ч",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "Разрешить вход агентам с других компьютеров",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "Агенты подключаются к Piru через твой https-туннель, например Cloudflare Tunnel или Tailscale Funnel. Каждый вход ждёт твоего согласия в Piru.",

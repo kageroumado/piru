@@ -12851,13 +12851,6 @@ T = {
         "連接埠 %@ 已被另一個 App 佔用。請選擇其他連接埠。",
     ),
     "Agents could not start: %@": ("智能体服务无法启动：%@", "代理程式服務無法啟動：%@"),
-    "Logged entries": ("已记录的条目", "已記錄的條目"),
-    "Modeling effects…": ("正在建模效应…", "正在建模效應…"),
-    "Estimated sleep onset vs. usual bedtime (hours)": (
-        "预计入睡时间与平时就寝时间之差（小时）",
-        "預計入睡時間與平時就寢時間之差（小時）",
-    ),
-    "≥%@ h": ("≥%@ 小时", "≥%@ 小時"),
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": ("允许其他电脑上的智能体登录", "允許其他電腦上的代理程式登入"),
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": (

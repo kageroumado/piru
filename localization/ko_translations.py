@@ -6090,10 +6090,6 @@ KO = {
     "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.": "소켓이 놓일 자리에 Piru의 것이 아닌 파일이 있습니다. Piru는 그 파일을 건드리지 않으니, 계속하려면 직접 제거하세요.",
     "Port %@ is in use by another app. Choose another port.": "포트 %@을(를) 다른 앱이 사용 중입니다. 다른 포트를 선택하세요.",
     "Agents could not start: %@": "에이전트를 시작할 수 없음: %@",
-    "Logged entries": "기록한 항목",
-    "Modeling effects…": "효과 모델링 중…",
-    "Estimated sleep onset vs. usual bedtime (hours)": "평소 취침 시각 대비 예상 잠드는 시각 (시간)",
-    "≥%@ h": "≥%@시간",
     # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
     "Let Agents Elsewhere Sign In": "다른 컴퓨터의 에이전트 로그인 허용",
     "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": "에이전트는 Cloudflare Tunnel이나 Tailscale Funnel처럼 직접 운영하는 https 터널을 통해 Piru에 연결합니다. 모든 로그인은 Piru에서 승인할 때까지 대기합니다.",
