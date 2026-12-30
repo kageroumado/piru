@@ -16,6 +16,10 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
     var noteIDs: [UUID]
     /// What each shown field was written from, `nil` for a copy kept by a build that recorded none.
     var fields: Fields?
+    /// How far the curves are stretched past the drawn amplitude, every removal's rescaling
+    /// included: never past the builder's cap. `nil` for a copy that recorded none, which is
+    /// stretched no further.
+    var stretch: Double?
 
     /// The journal value behind each field the snapshot shows, as a ``digest(_:)``: a field whose
     /// value is no longer this was cleared or rewritten.
@@ -47,11 +51,14 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
         }
     }
 
-    init(snapshot: PublicSessionSnapshot, doseIDs: [UUID], noteIDs: [UUID], fields: Fields? = nil) {
+    init(
+        snapshot: PublicSessionSnapshot, doseIDs: [UUID], noteIDs: [UUID], fields: Fields? = nil, stretch: Double? = nil,
+    ) {
         self.snapshot = snapshot
         self.doseIDs = doseIDs
         self.noteIDs = noteIDs
         self.fields = fields
+        self.stretch = stretch
     }
 
     /// A journal value as ``Fields`` keeps it: never the value, only a hash that tells it apart.
@@ -227,11 +234,12 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
             finding.with = with
             return finding
         }
+        var stretch = stretch
         if lost {
-            next.rescale()
+            stretch = next.rescale(from: stretch ?? CurveScale.maxStretch)
             next.shift(by: first.0.tSec)
         }
-        return Self(snapshot: next, doseIDs: kept.map(\.1), noteIDs: notes.map(\.id), fields: fields)
+        return Self(snapshot: next, doseIDs: kept.map(\.1), noteIDs: notes.map(\.id), fields: fields, stretch: stretch)
     }
 
     /// Each name a dose was shown under, to the one every dose under it takes now.
@@ -266,11 +274,15 @@ private nonisolated enum CurveScale {
 }
 
 private nonisolated extension PublicSessionSnapshot {
-    /// Stretches every curve by one factor so the tallest left reaches the top again.
-    mutating func rescale() {
+    /// Stretches every curve by one factor so the tallest left reaches the top again, as far as
+    /// the builder would have stretched it.
+    /// Answers the stretch after it, from `stretch` before it: the product stays within
+    /// ``CurveScale/maxStretch``.
+    mutating func rescale(from stretch: Double) -> Double {
         let tallest = (doses.compactMap { $0.curve?.samples.max() } + lanes.compactMap { $0.samples.max() }).max() ?? 0
-        guard tallest > 0, Double(tallest) < CurveScale.top else { return }
-        let factor = min(CurveScale.top / Double(tallest), CurveScale.maxStretch)
+        guard tallest > 0, Double(tallest) < CurveScale.top, stretch > 0, stretch < CurveScale.maxStretch else { return stretch }
+        let factor = min(CurveScale.top / Double(tallest), CurveScale.maxStretch / stretch)
+        guard factor > 1 else { return stretch }
         let scaled = { (samples: [Int]) in samples.map { min(Int((Double($0) * factor).rounded()), Int(CurveScale.top)) } }
         for index in doses.indices {
             if let samples = doses[index].curve?.samples {
@@ -280,6 +292,7 @@ private nonisolated extension PublicSessionSnapshot {
         for index in lanes.indices {
             lanes[index].samples = scaled(lanes[index].samples)
         }
+        return stretch * factor
     }
 
     /// Moves the start to `seconds` after the old one, so times count from the first dose left.

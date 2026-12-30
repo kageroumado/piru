@@ -67,9 +67,11 @@ enum PublicSessionSnapshotBuilder {
         /// One per ``PublicSessionSnapshot/notes``, in order.
         let noteIDs: [UUID]
         let fields: PublicShareShown.Fields
+        /// How far the curves are stretched to fill the graph.
+        let stretch: Double
 
         var shown: PublicShareShown {
-            PublicShareShown(snapshot: snapshot, doseIDs: doseIDs, noteIDs: noteIDs, fields: fields)
+            PublicShareShown(snapshot: snapshot, doseIDs: doseIDs, noteIDs: noteIDs, fields: fields, stretch: stretch)
         }
     }
 
@@ -122,7 +124,10 @@ enum PublicSessionSnapshotBuilder {
             notes: notes.map(\.fields),
             doses: entries.map(PublicShareShown.identity(of:)),
         )
-        return Built(snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id), fields: fields)
+        return Built(
+            snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id), fields: fields,
+            stretch: graph.normalization,
+        )
     }
 
     /// The start of the UTC hour `date` falls in, in seconds since 1970.

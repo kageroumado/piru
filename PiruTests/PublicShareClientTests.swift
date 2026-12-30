@@ -709,6 +709,37 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `Curves are stretched no further than a fresh build would, however many removals`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let session = Session(startDate: now.addingTimeInterval(-10800))
+        context.insert(session)
+        var doses: [DoseEntry] = []
+        for (offset, amount) in [(-10800.0, 100.0), (-7200, 2), (-3600, 2)] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(offset))
+            dose.session = session
+            context.insert(dose)
+            doses.append(dose)
+        }
+        try context.save()
+        let built = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: .init(), colors: [], now: now, relabeled: { _ in false }),
+        )
+        let tallest = { (shown: PublicShareShown) in shown.snapshot.doses.compactMap { $0.curve?.samples.max() }.max() ?? 0 }
+
+        let once = try #require(built.shown.removing(.init(doses: [doses[0].id])))
+        let twice = try #require(once.removing(.init(doses: [doses[1].id])))
+        let stretch = try #require(twice.stretch)
+        #expect(stretch <= 20.000_001)
+        // The second removal finds the cap reached and leaves the curve as the first drew it.
+        #expect(tallest(twice) == tallest(once))
+        let small = try #require(built.snapshot.doses[2].curve?.samples.max())
+        #expect(Double(tallest(twice)) <= Double(small) * 20 / built.stretch + 1)
+    }
+
+    @Test
     func `A cleared summary leaves a snapshot link`() async throws {
         let container = try Self.container()
         let context = container.mainContext
