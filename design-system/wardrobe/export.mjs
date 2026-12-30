@@ -9,6 +9,8 @@
 //   Piru/Resources/Wardrobe/wardrobe.json   the catalog: pieces, colors, nodes, motion, pairs
 //   Piru/Resources/Wardrobe/wardrobe.bin    the meshes
 // WARDROBE_OUT=<folder> writes them somewhere else. Nothing here ships in the app but the two files.
+// Every color is written as linear Display P3, which the renderer lights; a swatch is P3 under its transfer
+// curve, as Color(.displayP3, …) takes it.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -71,6 +73,9 @@ function collect() {
 
   const PROPS = ['rx', 'ry', 'rz', 'px', 'py', 'pz', 's', 'sx', 'sy', 'vis']; const waves = Object.keys(WAVES); const reacts = Object.keys(REACTS);
   const linear = (c) => [round(c.r), round(c.g), round(c.b)];
+  // ok() gives P3 under its transfer curve; a material is lit in linear light. A marker keeps its numbers,
+  // so the app can find it and paint it the capsule's color.
+  const linearize = (g) => { const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !marked.has(m.color.getHex()) && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
   // What a built piece looks like as data: its nodes parents first, what each draws, how each moves.
   function describe(root, roles) {
     const nodes = []; const id = new Map(); const materials = []; const materialID = new Map(); const draws = [];
@@ -99,7 +104,7 @@ function collect() {
     if (m.transparent) p.opacity = round(m.opacity, 3); if (m.side === T.DoubleSide) p.twoSided = true; return p;
   });
   // Rest pose: nothing may have been moved by a tick before it is written down.
-  const built = (id, color, style) => { const d = P[id]; const K = MARK; const pill = buildPill(K, 'mauve'); const g = new T.Group(); d.build(g, K, pill, color, style); const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
+  const built = (id, color, style) => { const d = P[id]; const K = MARK; const pill = buildPill(K, 'mauve'); const g = new T.Group(); d.build(g, K, pill, color, style); return linearize(g); };
 
   const pieces = Object.values(P).map((d) => ({
     id: d.id, slot: d.slot, name: d.name, pages: d.at, club: !FREE.includes(d.id), hides: d.hides || [], colors: d.colors.map((c) => ({ name: c[0], swatch: swatch(c[1]) })),
@@ -110,16 +115,16 @@ function collect() {
       return { id: sid || 'standard', name, nodes: base.nodes, draws: base.draws, motion: base.motion, paints, bounds: [...lo, ...hi].map((v) => round(v, 3)) };
     }),
   }));
-  function swatch(k) { const hex = (x) => '#' + [x.r, x.g, x.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [hex(a), hex(b)]; }
+  function swatch(k) { const p3 = (x) => [x.r, x.g, x.b].map((v) => round(v)); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [p3(a), p3(b)]; }
 
   // The pill itself, with the parts of the face the app shows and hides by name.
   const pill = buildPill(MARK, 'mauve'); const roles = new Map(); pill.traverse((o) => { if (o.material) o.material.userData.pill = true; }); const f = pill.userData.face;
   f.open.forEach((o) => roles.set(o, 'open')); f.happy.forEach((o) => roles.set(o, 'happy')); f.sleepy.forEach((o) => roles.set(o, 'sleepy')); pill.userData.blush.forEach((o) => roles.set(o, 'blush'));
-  const plainPart = (id, make) => { const versions = make.map((fn) => { const g = fn(); return describe(g, id === 'pill' ? roles : undefined); }); return { id, nodes: versions[0].nodes, draws: versions[0].draws, motion: versions[0].motion, paints: versions.map((v) => paint(v.materials)) }; };
+  const plainPart = (id, make) => { const versions = make.map((fn) => { const g = linearize(fn()); return describe(g, id === 'pill' ? roles : undefined); }); return { id, nodes: versions[0].nodes, draws: versions[0].draws, motion: versions[0].motion, paints: versions.map((v) => paint(v.materials)) }; };
   const parts = [plainPart('pill', [() => pill]), plainPart('zzz', [() => buildProps(false).zzz, () => buildProps(true).zzz]), plainPart('cup', [() => buildProps(false).cup, () => buildProps(true).cup]), plainPart('desk', [() => buildProps(false).desk])];
 
   const ids = Object.keys(P); const pairs = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (Fit.why(ids[i], ids[j])) pairs.push([ids[i], ids[j]]);
-  const { export: _, ...skins } = SKINS; const sk = Object.entries(skins).map(([id, k]) => ({ id, ...Object.fromEntries(Object.entries(k).map(([n, v]) => [n, linear(new T.Color(v))])) }));
+  const { export: _, ...skins } = SKINS; const sk = Object.entries(skins).map(([id, k]) => ({ id, ...Object.fromEntries(Object.entries(k).map(([n, v]) => [n, linear(new T.Color(v).convertSRGBToLinear())])) }));
   const looks = LOOKS.map(([name, list, colors]) => ({ name, pieces: list, colors: colors || {} }));
   const bytes = new Uint8Array(size); let at = 0; chunks.forEach((c) => { bytes.set(c, at); at += c.length; });
   RESULT = { catalog: { version: 1, waves, reactions: reacts, properties: PROPS, moods: MOODS, slots: SLOTS, skins: sk, pieces, parts, looks, pairs, meshes }, bytes, vertices, triangles };

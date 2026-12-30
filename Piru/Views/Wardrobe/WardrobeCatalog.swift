@@ -19,7 +19,7 @@ nonisolated struct WardrobeCatalog: Decodable {
     let pairs: [[String]]
     let meshes: [Mesh]
 
-    /// A capsule color. A material that names one of these roles takes its color from here.
+    /// A capsule's colors, as linear Display P3. A material that names one of these roles takes its color from here.
     struct Capsule: Decodable, Identifiable {
         let id: String
         let top, bot, seam, heart, outline, line: SIMD3<Float>
@@ -64,8 +64,24 @@ nonisolated struct WardrobeCatalog: Decodable {
 
     struct Tint: Decodable {
         let name: String
-        /// Two colors for the swatch: `#rrggbb`, or a capsule role.
-        let swatch: [String]
+        /// The swatch's two halves.
+        let swatch: [Half]
+
+        enum Half: Decodable {
+            /// Display P3 components under P3's transfer curve, as `Color(.displayP3, …)` takes them.
+            case color(P3Color)
+            /// A color of the capsule Piru has on.
+            case role(String)
+
+            init(from decoder: any Decoder) throws {
+                let value = try decoder.singleValueContainer()
+                if let role = try? value.decode(String.self) {
+                    self = .role(role)
+                } else {
+                    self = try .color(value.decode(P3Color.self))
+                }
+            }
+        }
     }
 
     struct Style: Decodable, Identifiable {
@@ -108,6 +124,7 @@ nonisolated struct WardrobeCatalog: Decodable {
         let order: Int?
     }
 
+    /// A material. Its colors are linear Display P3, the space the renderer lights in.
     struct Paint: Decodable {
         let color: SIMD3<Float>
         let skin: String?

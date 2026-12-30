@@ -221,6 +221,7 @@ private struct MascotCanvas: PlatformRepresentable {
     private func make() -> MTKView {
         let view = MTKView(frame: .zero, device: MascotRenderer.shared?.device)
         view.colorPixelFormat = MascotRenderer.colorFormat
+        view.colorspace = MascotRenderer.colorSpace
         view.depthStencilPixelFormat = MascotRenderer.depthFormat
         view.sampleCount = MascotRenderer.samples
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
