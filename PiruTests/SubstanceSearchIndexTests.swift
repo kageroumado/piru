@@ -5,7 +5,7 @@ import Testing
 /// The ranked search over a held ``SubstanceSearchIndex`` against the search it replaced, which
 /// derived every key's compact form, flags and affix count on each call. The replaced search is kept
 /// here, verbatim, as the oracle.
-@Suite("Substance search index")
+@Suite("Substance search index", .serialized)
 @MainActor
 struct SubstanceSearchIndexTests {
     private struct Hit: Equatable {
@@ -40,10 +40,12 @@ struct SubstanceSearchIndexTests {
         return queries
     }
 
-    // About 300 queries through the replaced search, which reads every catalog key per call: past the
-    // default minute while the other test hosts share the machine.
-    @Test(.timeLimit(.minutes(3)))
-    func `The held index ranks every query as the search it replaced`() async {
+    // About 300 searches through the replaced search, which reads every catalog key per call: 80 s on
+    // a simulator alone, past CI's two-minute cap on a test. Each case takes every fourth search; the
+    // limit applies to each case, and the suite runs them one after another so a case's clock starts
+    // with its own work rather than behind the others on the main actor.
+    @Test(.timeLimit(.minutes(2)), arguments: 0 ..< 4)
+    func `The held index ranks every query as the search it replaced`(quarter: Int) async {
         let store = SubstanceStore.shared
         await store.ensureAllLoaded()
         let byID = store.batchByIDIndex()
@@ -56,22 +58,24 @@ struct SubstanceSearchIndexTests {
         if let custom {
             personal.substances = [-1: custom, -2: custom, -3: custom]
         }
-        for (position, query) in queries(store).enumerated() {
-            // Both searches answer nothing once cancelled; past that every comparison would be noise.
-            guard !Task.isCancelled else { return }
-            // The personal and Medical variants run on the hand-picked queries, which lead the list.
+        // The personal and Medical variants run on the hand-picked queries, which lead the list.
+        let searches = queries(store).enumerated().flatMap { position, query in
             let variants = position < 41
                 ? [(PersonalSearchKeys.empty, false), (personal, false), (personal, true)]
                 : [(PersonalSearchKeys.empty, false)]
-            for (keys, medicalOnly) in variants {
-                let held = SubstanceStore.rankedSearch(query, index: index, limit: 50, personal: keys, medicalOnly: medicalOnly)
-                let replaced = LegacySearch.rankedSearch(
-                    query, nameIndex: store.nameIndex, aliasIndex: store.aliasIndex,
-                    aliasDisplayIndex: store.aliasDisplayIndex, idToSubstance: byID, limit: 50,
-                    personal: keys, exactMatchOnlyAliases: exactOnly, medicalOnly: medicalOnly,
-                )
-                #expect(hits(held) == hits(replaced), "\(query) personal: \(!keys.names.isEmpty) medical: \(medicalOnly)")
-            }
+            return variants.map { (query, $0.0, $0.1) }
+        }
+        for (number, (query, keys, medicalOnly)) in searches.enumerated() where number % 4 == quarter {
+            let held = SubstanceStore.rankedSearch(query, index: index, limit: 50, personal: keys, medicalOnly: medicalOnly)
+            let replaced = LegacySearch.rankedSearch(
+                query, nameIndex: store.nameIndex, aliasIndex: store.aliasIndex,
+                aliasDisplayIndex: store.aliasDisplayIndex, idToSubstance: byID, limit: 50,
+                personal: keys, exactMatchOnlyAliases: exactOnly, medicalOnly: medicalOnly,
+            )
+            // Both searches answer nothing once cancelled, so a cancellation between the two would
+            // read as a mismatch: past it no comparison means anything.
+            guard !Task.isCancelled else { return }
+            #expect(hits(held) == hits(replaced), "\(query) personal: \(!keys.names.isEmpty) medical: \(medicalOnly)")
         }
     }
 
