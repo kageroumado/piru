@@ -38,6 +38,12 @@ private final nonisolated class ShareServerStub: Sendable {
         }
     }
 
+    /// A request still held when the test lets go of its stub is answered then, so no request
+    /// outlives its test.
+    deinit {
+        release()
+    }
+
     /// Answers every request held so far.
     func release() {
         let answers = held.withLock { held in
@@ -1214,14 +1220,40 @@ struct PublicShareServiceTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: "share-copy-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let copy = folder.appending(path: "default.store.before-1")
+        try store(at: copy, holding: rows)
+        return (copy, folder.appending(path: "default.store"))
+    }
+
+    /// Writes a store at `url` holding `rows`, and closes it before returning, so nothing has
+    /// it open when a restore moves its files.
+    private static func store(at url: URL, holding rows: () -> [PublishedShare]) throws {
         try autoreleasepool {
-            let saved = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true))
+            let saved = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: url, allowsSave: true))
             for row in rows() {
                 saved.mainContext.insert(row)
             }
             try saved.mainContext.save()
         }
-        return (copy, folder.appending(path: "default.store"))
+    }
+
+    /// The journal a failed restore is asked to replace: its store at `canonical`, closed, and an
+    /// open copy of its rows to read the links from. SQLite refuses a store whose files were
+    /// moved while this process had it open, so the store itself is never open while a
+    /// restore moves it.
+    private static func closedJournal(at canonical: URL, on stub: ShareServerStub) throws -> ModelContainer {
+        let sessionID = UUID()
+        let rows = {
+            let revoking = Self.link("FAECAwQFBgcICQoL", token: 7, sessionID: sessionID, on: stub)
+            revoking.state = .revoking
+            return [revoking, Self.link("GAECAwQFBgcICQoL", token: 8, sessionID: sessionID, on: stub)]
+        }
+        try store(at: canonical, holding: rows)
+        let open = try container()
+        for row in rows() {
+            open.mainContext.insert(row)
+        }
+        try open.mainContext.save()
+        return open
     }
 
     /// The links the store at `url` holds, by share id.
@@ -1330,20 +1362,13 @@ struct PublicShareServiceTests {
     func `A saved copy that cannot be moved in puts the journal back and keeps the deletions asked for`() throws {
         let stub = ShareServerStub([:])
         let (copy, canonical) = try Self.savedCopy { [] }
-        let sessionID = UUID()
-        let journal = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical, allowsSave: true))
-        let context = journal.mainContext
-        let revoking = Self.link("FAECAwQFBgcICQoL", token: 7, sessionID: sessionID, on: stub)
-        revoking.state = .revoking
-        context.insert(revoking)
-        context.insert(Self.link("GAECAwQFBgcICQoL", token: 8, sessionID: sessionID, on: stub))
-        try context.save()
+        let journal = try Self.closedJournal(at: canonical, on: stub)
         let storage = InMemorySecretStorage()
         let service = Self.offlineService(storage)
 
         struct Refused: Error {}
         #expect(throws: Refused.self) {
-            try service.restoreSavedCopy(at: copy, replacing: context) {
+            try service.restoreSavedCopy(at: copy, replacing: journal.mainContext) {
                 // The journal moves aside; nothing moves into its slot.
                 try StoreRecovery.restore(from: copy, to: canonical) { source, destination in
                     guard source.deletingLastPathComponent().path == canonical.deletingLastPathComponent().path else { throw Refused() }
@@ -1352,32 +1377,24 @@ struct PublicShareServiceTests {
             }
         }
         // The journal is back in its slot, and nothing was left beside it.
-        #expect(try Self.states(at: canonical) == [revoking.shareID: .revoking, "GAECAwQFBgcICQoL": .live])
+        #expect(try Self.states(at: canonical) == ["FAECAwQFBgcICQoL": .revoking, "GAECAwQFBgcICQoL": .live])
         let folder = try FileManager.default.contentsOfDirectory(atPath: canonical.deletingLastPathComponent().path)
         #expect(!folder.contains { StoreRecovery.sidecarReason($0) == "before-manual-restore" })
-        #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [revoking.shareID])
+        #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == ["FAECAwQFBgcICQoL"])
     }
 
     @Test
     func `A saved copy whose journal cannot be put back keeps every deletion owed`() throws {
         let stub = ShareServerStub([:])
         let (copy, canonical) = try Self.savedCopy { [] }
-        let sessionID = UUID()
-        let journal = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical, allowsSave: true))
-        let context = journal.mainContext
-        let revoking = Self.link("FAECAwQFBgcICQoL", token: 7, sessionID: sessionID, on: stub)
-        revoking.state = .revoking
-        context.insert(revoking)
-        let live = Self.link("GAECAwQFBgcICQoL", token: 8, sessionID: sessionID, on: stub)
-        context.insert(live)
-        try context.save()
+        let journal = try Self.closedJournal(at: canonical, on: stub)
         let storage = InMemorySecretStorage()
         let service = Self.offlineService(storage)
 
         struct Refused: Error {}
         // The journal moves aside; neither the copy nor the journal moves back into its slot.
         #expect(throws: StoreRecovery.RestoreLeftStoreAside.self) {
-            try service.restoreSavedCopy(at: copy, replacing: context) {
+            try service.restoreSavedCopy(at: copy, replacing: journal.mainContext) {
                 try StoreRecovery.restore(from: copy, to: canonical) { source, destination in
                     guard source.deletingLastPathComponent().path == canonical.deletingLastPathComponent().path,
                           !source.lastPathComponent.contains(".before-manual-restore-")
@@ -1386,7 +1403,7 @@ struct PublicShareServiceTests {
                 }
             }
         }
-        #expect(Set(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID)) == [revoking.shareID, live.shareID])
+        #expect(Set(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID)) == ["FAECAwQFBgcICQoL", "GAECAwQFBgcICQoL"])
     }
 
     @Test
