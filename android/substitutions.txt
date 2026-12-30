@@ -83,6 +83,13 @@
 \bsymbolEffect\(	androidSymbolEffect(
 \.transaction\(value:	.androidTransaction(value:
 \.presentationDetents\(([^()\n]+), selection:	.androidPresentationDetents(\1, selection:
+
+# semantic: a sheet that offers half height opens at full height. SkipUI draws a sheet at its
+# smallest detent and cannot drag it taller, so [.medium, .large] leaves every such sheet stuck
+# at half the screen -- and at half height the keyboard leaves a search field and its results no
+# room. The detents a size decides ([.height(_), .large]) are left alone: their smallest is the
+# size the content asked for.
+\.presentationDetents\(\[\.medium, \.large\]\)	.presentationDetents([.large])
 \bpresentationBackgroundInteraction\(	androidPresentationBackgroundInteraction(
 \bpresentationContentInteraction\(	androidPresentationContentInteraction(
 \.dynamicTypeSize\(	.androidDynamicTypeSize(
