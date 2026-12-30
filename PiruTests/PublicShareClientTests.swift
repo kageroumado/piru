@@ -1447,6 +1447,66 @@ struct PublicShareServiceTests {
         #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [shareID])
     }
 
+    @Test
+    func `A restored link keeps what its server shows, and is compared with the restored session`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.shownSnapshot = Data("before the removal".utf8)
+        share.contentDigest = Data("digest before".utf8)
+        try context.save()
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        // A removal went out after the backup was made.
+        share.shownSnapshot = Data("after the removal".utf8)
+        share.contentDigest = Data("digest after".utf8)
+        try context.save()
+
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { nil }, settings: settings,
+            lens: { .real },
+        )
+        let held = service.linksHeld(in: context)
+        context.delete(share)
+        try context.save()
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        service.journalReplaced(holding: held, in: context)
+
+        let restored = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(restored.shownSnapshot == Data("after the removal".utf8))
+        #expect(restored.contentDigest == Data("digest after".utf8))
+        #expect(restored.removalCheckOwed)
+    }
+
+    @Test
+    func `A saved copy restored keeps what each link's server shows`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (session, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.shownSnapshot = Data("after the removal".utf8)
+        share.contentDigest = Data("digest after".utf8)
+        try context.save()
+        let (copy, canonical) = try Self.savedCopy {
+            let old = Self.link(share.shareID, token: 2, sessionID: session.id, on: stub)
+            old.shownSnapshot = Data("before the removal".utf8)
+            old.contentDigest = Data("digest before".utf8)
+            return [old]
+        }
+
+        try Self.offlineService(InMemorySecretStorage()).restoreSavedCopy(at: copy, replacing: context) {
+            try StoreRecovery.restore(from: copy, to: canonical)
+        }
+
+        let restored = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical))
+        let row = try #require(try restored.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(row.shownSnapshot == Data("after the removal".utf8))
+        #expect(row.contentDigest == Data("digest after".utf8))
+        #expect(row.removalCheckOwed)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(

@@ -148,6 +148,15 @@ nonisolated struct PublicShareHeldLinks: Sendable {
     let entries: [PublicShareOwedRevocations.Entry]
     /// The share ids of the links that were being revoked.
     let revoking: Set<String>
+    /// What each link's server holds, by share id: a restored row of it takes this in place of
+    /// what the backup kept.
+    var shown: [String: Shown] = [:]
+
+    /// What a row records of what its server shows.
+    nonisolated struct Shown: Sendable {
+        let snapshot: Data?
+        let digest: Data?
+    }
 }
 
 /// Which public links a restore takes from a backup sealed with a key this device holds
@@ -669,6 +678,10 @@ final class PublicShareService {
         let rows = Self.rows(in: context).filter(\.isWellFormed)
         return PublicShareHeldLinks(
             entries: rows.map(\.owed), revoking: Set(rows.filter { $0.state == .revoking }.map(\.shareID)),
+            shown: Dictionary(
+                rows.map { ($0.shareID, .init(snapshot: $0.shownSnapshot, digest: $0.contentDigest)) },
+                uniquingKeysWith: { first, _ in first },
+            ),
         )
     }
 
@@ -762,6 +775,9 @@ final class PublicShareService {
 
     /// Marks `context`'s row of each link `held` was revoking, and of each in `alsoRevoking`, and
     /// answers the links owed a deletion: those `context` lacks, and those that were being revoked.
+    /// A row of a link `held` knows takes what its server shows from `held`, never from the
+    /// backup, so a removal sent since the backup is never taken back, and is compared with the
+    /// restored session on the next pass.
     private func carry(
         _ held: PublicShareHeldLinks, into context: ModelContext, alsoRevoking: Set<String> = [],
     ) -> [PublicShareOwedRevocations.Entry] {
@@ -772,6 +788,16 @@ final class PublicShareService {
             row.state = .revoking
             row.autoUpdateWhileLive = false
             marked = true
+        }
+        for row in rows {
+            guard let shown = held.shown[row.shareID] else { continue }
+            if row.shownSnapshot != shown.snapshot || row.contentDigest != shown.digest || !row.removalCheckOwed {
+                row.shownSnapshot = shown.snapshot
+                row.contentDigest = shown.digest
+                row.removalCheckOwed = true
+                removalMarks[row.id, default: 0] += 1
+                marked = true
+            }
         }
         if marked {
             try? context.save()
