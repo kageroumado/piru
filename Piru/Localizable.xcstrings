@@ -46208,6 +46208,70 @@
         }
       }
     },
+    "Adjust if your levels run higher or lower than average, or add a blood test instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajústalo si tus niveles suelen estar por encima o por debajo del promedio, o agrega un análisis de sangre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajústalo si tus niveles suelen estar por encima o por debajo del promedio, o agrega un análisis de sangre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuste si tes taux sont plutôt au-dessus ou en dessous de la moyenne, ou ajoute plutôt une prise de sang."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均より高め・低めの傾向があれば調整するか、代わりに血液検査の結果を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수치가 평균보다 높거나 낮게 나오는 편이라면 조정하거나, 대신 혈액 검사를 추가하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuste se seus níveis costumam ficar acima ou abaixo da média, ou adicione um exame de sangue."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректируй, если твои уровни обычно выше или ниже средних, или добавь анализ крови."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düzeylerin ortalamadan yüksek ya da düşük seyrediyorsa ayarla ya da bunun yerine bir kan testi ekle."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的水平通常高于或低于平均，可在此调整，或改为添加血检结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的濃度通常高於或低於平均，可在此調整，或改為新增抽血檢驗結果。"
+          }
+        }
+      }
+    },
     "Adjust if your levels tend to be higher or lower than average. Adding a blood test replaces this manual adjustment." : {
       "localizations" : {
         "es" : {
@@ -53723,6 +53787,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是基於人群資料的估計，不是測量值。它不說明何時再服一劑是安全的。"
+          }
+        }
+      }
+    },
+    "An estimate from your logged injections, not a lab result. Piru never suggests a dose or target." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación a partir de tus inyecciones registradas, no un resultado de laboratorio. Piru nunca sugiere una dosis ni un objetivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación a partir de tus inyecciones registradas, no un resultado de laboratorio. Piru nunca sugiere una dosis ni un objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation tirée de tes injections notées, pas un résultat d’analyse. Piru ne suggère jamais de dose ni de cible."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録した注射からの推定値であり、検査結果ではありません。Piruが用量や目標値を提案することはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록한 주사로 계산한 추정치이며 검사 결과가 아닙니다. Piru는 복용량이나 목표를 제시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa a partir das suas injeções registradas, não um resultado de exame. O Piru nunca sugere uma dose ou meta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка по записанным инъекциям, а не результат анализа. Piru никогда не предлагает дозу или целевое значение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiğin enjeksiyonlardan bir tahmin, laboratuvar sonucu değil. Piru asla doz ya da hedef önermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你记录的注射得出的估算，而非化验结果。Piru 从不建议剂量或目标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你記錄的注射得出的估算，而非檢驗結果。Piru 從不建議劑量或目標。"
           }
         }
       }
@@ -112833,6 +112961,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "抽取量"
+          }
+        }
+      }
+    },
+    "Draw blood midway between injections, or just before the next one for undecanoate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazte la extracción a mitad entre inyecciones o, para undecanoato, justo antes de la siguiente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazte la extracción a mitad entre inyecciones o, para undecanoato, justo antes de la siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais la prise de sang à mi-chemin entre deux injections, ou juste avant la suivante pour l’undécanoate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採血は注射と注射の中間に、ウンデカン酸エステルは次の注射の直前に行ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주사 간격의 중간에 채혈하고, 운데카노에이트는 다음 주사 직전에 채혈하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colete o sangue na metade do intervalo entre as injeções ou, para undecilato, logo antes da próxima."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сдавай кровь посередине между инъекциями, а для ундеканоата — прямо перед следующей."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan tahlilini iki enjeksiyonun ortasında, undekanoat için ise bir sonrakinden hemen önce yaptır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在两次注射的中点采血；十一酸酯则在下一次注射前采血。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在兩次注射的中點抽血；十一酸酯則在下一次注射前抽血。"
           }
         }
       }
@@ -216225,6 +216417,70 @@
         }
       }
     },
+    "Note the time since your last injection when blood is drawn: peak and trough levels differ widely." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota el tiempo desde tu última inyección cuando te extraigan sangre: los niveles en pico y en valle difieren mucho."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota el tiempo desde tu última inyección cuando te extraigan sangre: los niveles en pico y en valle difieren mucho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note le temps écoulé depuis ta dernière injection au moment de la prise de sang : les taux au pic et au creux diffèrent nettement."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採血時には前回の注射からの経過時間を記録してください。ピーク値とトラフ値は大きく異なります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "채혈할 때 마지막 주사 후 경과 시간을 기록해 두세요. 정점과 최저점 수치는 크게 다릅니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anote o tempo desde a última injeção quando o sangue for coletado: os níveis de pico e de vale diferem bastante."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фиксируй время с последней инъекции в момент забора крови: пиковые и минимальные уровни сильно различаются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan alındığında son enjeksiyonundan bu yana geçen süreyi kaydet: zirve ve çukur düzeyleri belirgin biçimde farklıdır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采血时记下距上次注射的时间：峰值与谷值水平差异很大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抽血時記下距上次注射的時間：峰值與谷值濃度差異很大。"
+          }
+        }
+      }
+    },
     "Notes" : {
       "localizations" : {
         "es" : {
@@ -220709,6 +220965,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        }
+      }
+    },
+    "Older studies used radioimmunoassay, which reads higher than modern LC-MS/MS." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estudios antiguos usaban radioinmunoensayo, que da lecturas más altas que la LC-MS/MS moderna."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estudios antiguos usaban radioinmunoensayo, que da lecturas más altas que la LC-MS/MS moderna."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les études anciennes utilisaient le dosage radio-immunologique, qui donne des valeurs plus hautes que la LC-MS/MS moderne."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "古い研究では放射免疫測定法が使われており、最新のLC-MS/MSより値が高めに出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오래된 연구는 방사면역측정법을 썼으며, 이는 현대 LC-MS/MS보다 높게 읽습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estudos antigos usavam radioimunoensaio, que dá valores mais altos que o LC-MS/MS moderno."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старые исследования использовали радиоиммунный анализ, который показывает выше, чем современный LC-MS/MS."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski çalışmalar radyoimmünoassay kullandı; bu yöntem modern LC-MS/MS’ten daha yüksek okur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早期研究使用放射免疫法，其读数高于现代 LC-MS/MS。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早期研究使用放射免疫法，其讀數高於現代 LC-MS/MS。"
           }
         }
       }
@@ -314352,6 +314672,70 @@
         }
       }
     },
+    "Testosterone curves are fit from label and primary-literature half-lives; the band stays wide until your lab results calibrate it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas de testosterona se ajustan a partir de las vidas medias de la ficha técnica y de la literatura primaria; la banda se mantiene ancha hasta que tus resultados de laboratorio la calibren."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas de testosterona se ajustan a partir de las vidas medias de la ficha técnica y de la literatura primaria; la banda se mantiene ancha hasta que tus resultados de laboratorio la calibren."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courbes de testostérone sont ajustées à partir des demi-vies de la notice et de la littérature primaire ; la bande reste large jusqu’à ce que tes résultats d’analyse la calibrent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テストステロンの曲線は、添付文書と一次文献の半減期から当てはめています。検査結果で調整されるまで、帯の幅は広いままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테스토스테론 곡선은 허가사항과 1차 문헌의 반감기로 맞춥니다. 검사 결과로 보정하기 전까지 범위는 넓게 유지됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As curvas de testosterona são ajustadas a partir das meias-vidas da bula e da literatura primária; a faixa fica larga até seus exames a calibrarem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые тестостерона подогнаны по периодам полувыведения из инструкций и первичной литературы; полоса остаётся широкой, пока твои анализы её не откалибруют."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testosteron eğrileri prospektüs ve birincil literatürdeki yarı ömürlerden uydurulur; laboratuvar sonuçların kalibre edene kadar bant geniş kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睾酮曲线根据说明书和原始文献中的半衰期拟合而成；在用你的化验结果校准前，误差带会较宽。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睪固酮曲線根據藥品仿單和原始文獻中的半衰期擬合而成；在用你的檢驗結果校準前，誤差帶會較寬。"
+          }
+        }
+      }
+    },
     "Testosterone ester curves are fit from label and primary-literature half-lives. There is no community PK simulator for them, so the band stays wide until your lab results calibrate the model." : {
       "localizations" : {
         "es" : {
@@ -317233,6 +317617,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "內分泌學會 / WPATH SOC8 針對接受男性化睪固酮治療的成人的監測範圍，繪製為參考線。以你的臨床醫生或化驗報告給出的範圍為準。"
+          }
+        }
+      }
+    },
+    "The Endocrine Society and WPATH SOC8 range for masculinizing testosterone. Your clinician's or lab's range comes first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango de la Endocrine Society y la WPATH SOC8 para testosterona masculinizante. Tiene prioridad el rango de quien te atiende o de tu laboratorio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango de la Endocrine Society y la WPATH SOC8 para testosterona masculinizante. Tiene prioridad el rango de quien te atiende o de tu laboratorio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage de l’Endocrine Society et de la WPATH SOC8 pour la testostérone masculinisante. La plage de ton médecin ou de ton laboratoire prévaut."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "男性化のためのテストステロンに対する内分泌学会およびWPATH SOC8の範囲です。主治医または検査機関の範囲が優先されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남성화 테스토스테론에 대한 내분비학회 및 WPATH SOC8 범위입니다. 담당 의료진이나 검사 기관의 범위가 우선합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa da Endocrine Society e da WPATH SOC8 para testosterona masculinizante. A faixa de quem acompanha você ou do seu laboratório tem prioridade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диапазон Endocrine Society и WPATH SOC8 для маскулинизирующего тестостерона. Диапазон твоего врача или лаборатории имеет приоритет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maskülinleştirici testosteron için Endocrine Society ve WPATH SOC8 aralığı. Klinisyeninin veya laboratuvarının aralığı önceliklidir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内分泌学会和 WPATH SOC8 针对男性化睾酮的范围。以你的临床医生或化验报告给出的范围为准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內分泌學會和 WPATH SOC8 針對男性化睪固酮的範圍。以你的臨床醫生或檢驗報告給出的範圍為準。"
           }
         }
       }

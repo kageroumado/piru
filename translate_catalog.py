@@ -737,9 +737,9 @@ T = {
         "陰影部分：300–1000 ng/dL 的男性參考範圍（FDA 仿單；Wang 2010）。這是參考，不是目標。",
     ),
     "Testosterone (suppression)": ("睾酮（抑制）", "睪固酮（抑制）"),
-    "Testosterone ester curves are fit from label and primary-literature half-lives. There is no community PK simulator for them, so the band stays wide until your lab results calibrate the model.": (
-        "睾酮酯曲线根据说明书和原始文献中的半衰期拟合而成。由于没有适用的社区药代动力学模拟器，在用你的化验结果校准模型前，误差带会较宽。",
-        "睪固酮酯曲線根據藥品仿單和原始文獻中的半衰期擬合而成。由於沒有適用的社群藥物動力學模擬器，在用你的檢驗結果校準模型前，誤差帶會較寬。",
+    "Testosterone curves are fit from label and primary-literature half-lives; the band stays wide until your lab results calibrate it.": (
+        "睾酮曲线根据说明书和原始文献中的半衰期拟合而成；在用你的化验结果校准前，误差带会较宽。",
+        "睪固酮曲線根據藥品仿單和原始文獻中的半衰期擬合而成；在用你的檢驗結果校準前，誤差帶會較寬。",
     ),
     # Curve milestones, the word-state glance, the late-dose sleep clause, and
     # the adherence surfaces.
@@ -912,9 +912,9 @@ T = {
         "你自己的参考线。Piru 不设目标。",
         "你自己的參考線。Piru 不設目標。",
     ),
-    "Older studies used radioimmunoassay; modern LC-MS/MS reads lower. Calibrating to your own results absorbs the difference.": (
-        "早期研究使用放射免疫法，现代 LC-MS/MS 读数偏低。按你的结果校准可消除差异。",
-        "早期研究使用放射免疫法，現代 LC-MS/MS 讀數偏低。按你的結果校準可消除差異。",
+    "Older studies used radioimmunoassay, which reads higher than modern LC-MS/MS.": (
+        "早期研究使用放射免疫法，其读数高于现代 LC-MS/MS。",
+        "早期研究使用放射免疫法，其讀數高於現代 LC-MS/MS。",
     ),
     "Subcutaneous and intramuscular reach similar levels (196 vs 190 pg/mL head-to-head), so one curve serves both (Herndon 2023; Misakian 2025).": (
         "皮下与肌肉注射水平相近（直接对比 196 对 190 pg/mL），因此共用一条曲线（Herndon 2023；Misakian 2025）。",
@@ -4894,9 +4894,9 @@ T = {
         "这是基于人群数据的估计，不是测量值。它不说明何时再服一剂是安全的。",
         "這是基於人群資料的估計，不是測量值。它不說明何時再服一劑是安全的。",
     ),
-    "An injected ester releases slowly from the oil depot, splits into the free hormone, and clears. This curve sums your logged esters into an illustrative serum estimate, not a lab result.": (
-        "注射的酯从油性储库中缓慢释放，分解为游离激素，然后被清除。这条曲线把你记录的各种酯汇总为一个示意性的血清估计值，而非化验结果。",
-        "注射的酯從油性儲庫中緩慢釋放，分解為游離荷爾蒙，然後被清除。這條曲線把你記錄的各種酯彙總為一個示意性的血清估計值，而非檢驗結果。",
+    "An estimate from your logged injections, not a lab result. Piru never suggests a dose or target.": (
+        "根据你记录的注射得出的估算，而非化验结果。Piru 从不建议剂量或目标。",
+        "根據你記錄的注射得出的估算，而非檢驗結果。Piru 從不建議劑量或目標。",
     ),
     "Any": ("任意", "任意"),
     "You may need food and rest after several hours without them.": (
@@ -5426,9 +5426,9 @@ T = {
         "在同一場次中再服，會疊加到仍在起效的部分上。",
     ),
     "Target dose": ("目标剂量", "目標劑量"),
-    "The Endocrine Society / WPATH SOC8 monitoring range for adults on masculinizing testosterone, drawn as reference lines. The range from your clinician or laboratory report takes precedence.": (
-        "内分泌学会 / WPATH SOC8 针对接受男性化睾酮治疗的成人的监测范围，绘制为参考线。以你的临床医生或化验报告给出的范围为准。",
-        "內分泌學會 / WPATH SOC8 針對接受男性化睪固酮治療的成人的監測範圍，繪製為參考線。以你的臨床醫生或化驗報告給出的範圍為準。",
+    "The Endocrine Society and WPATH SOC8 range for masculinizing testosterone. Your clinician's or lab's range comes first.": (
+        "内分泌学会和 WPATH SOC8 针对男性化睾酮的范围。以你的临床医生或化验报告给出的范围为准。",
+        "內分泌學會和 WPATH SOC8 針對男性化睪固酮的範圍。以你的臨床醫生或檢驗報告給出的範圍為準。",
     ),
     "The fog is reported to clear over hours. If it doesn't, seek medical help.": (
         "有人报告这种迷糊感会在数小时内消退。如果没有消退，请就医。",
@@ -8717,9 +8717,9 @@ T = {
     ),
     "%lld ready": ("已选 %lld 项", "已選 %lld 項"),
     "^[%lld dose](inflect: true) ready": ("已选 %lld 份剂量", "已選 %lld 份劑量"),
-    "A lab level can only be interpreted with its draw time: for cypionate and enanthate, measure midway between injections; for undecanoate, measure at trough, just before the next dose.": (
-        "化验水平必须结合采血时间来解读：环戊丙酸酯和庚酸酯应在两次注射的中点检测；十一酸酯应在谷值检测，即下一次给药之前。",
-        "檢驗濃度必須配合抽血時間來判讀：環戊丙酸酯和庚酸酯應在兩次注射的中點檢測；十一酸酯應在谷值檢測，即下一次注射之前。",
+    "Draw blood midway between injections, or just before the next one for undecanoate.": (
+        "在两次注射的中点采血；十一酸酯则在下一次注射前采血。",
+        "在兩次注射的中點抽血；十一酸酯則在下一次注射前抽血。",
     ),
     "A model estimate, not a measurement. Estimated body levels do not always match how you feel.": (
         "模型估算，并非实测。估算的体内水平与你的实际感受并不总是一致。",
@@ -8795,9 +8795,9 @@ T = {
         "依从性追踪你按计划服药的稳定程度。添加一项用药即可开始追踪。",
         "依從性追蹤你按排程服藥的穩定程度。新增一項用藥即可開始追蹤。",
     ),
-    "Adjust if your levels tend to be higher or lower than average. Adding a blood test replaces this manual adjustment.": (
-        "如果你的水平通常高于或低于平均，可在此调整。添加血检结果后将取代这项手动调整。",
-        "如果你的濃度通常高於或低於平均，可在此調整。新增抽血檢驗結果後將取代這項手動調整。",
+    "Adjust if your levels run higher or lower than average, or add a blood test instead.": (
+        "如果你的水平通常高于或低于平均，可在此调整，或改为添加血检结果。",
+        "如果你的濃度通常高於或低於平均，可在此調整，或改為新增抽血檢驗結果。",
     ),
     "Agonists at the 5-HT2A receptor, altering perception, thought, and sense of self. The class divides chemically into phenethylamines, tryptamines, and ergolines (such as LSD).": (
         "5-HT2A 受体的激动剂，会改变知觉、思维与自我感。按化学结构可分为苯乙胺类、色胺类和麦角灵类（如 LSD）。",
@@ -9526,10 +9526,6 @@ T = {
         "个体间水平差异很大，因此未校准的曲线只是粗略估算，并非化验结果。一次血检可拟合高度，不同日期的两次还能拟合形状。更改剂量、酯类、间隔或注射部位后请重新检测。",
         "個體間濃度差異很大，因此未校準的曲線只是粗略估算，並非檢驗結果。一次抽血可擬合高度，不同日期的兩次還能擬合形狀。更改劑量、酯類、間隔或注射部位後請重新檢測。",
     ),
-    "Levels vary widely between people, so an uncalibrated curve is a rough estimate, not a lab measurement. Retest after any change in dose, ester, interval, or site.": (
-        "个体间水平差异很大，因此未校准的曲线只是粗略估算，并非化验结果。更改剂量、酯类、间隔或注射部位后请重新检测。",
-        "個體間濃度差異很大，因此未校準的曲線只是粗略估算，並非檢驗結果。更改劑量、酯類、間隔或注射部位後請重新檢測。",
-    ),
     "Library Match": ("物质库匹配", "物質庫符合項目"),
     "Library Mode": ("物质库模式", "物質庫模式"),
     "License:": ("许可：", "授權："),
@@ -9998,9 +9994,9 @@ T = {
         "受體和酵素會逐漸適應，降低對藥物的敏感度。這就是人們通常所說的耐受，也是每張卡片長條所顯示的內容。停用後敏感度會逐步恢復，快慢取決於對應的受體系統。",
     ),
     "Record is accurate": ("今日记录无误", "今日記錄無誤"),
-    "Record the time since your last injection when your blood is drawn. Peak and trough levels differ substantially, and the model compares each result against your logged dose times.": (
-        "采血时记下距上次注射的时间。峰值与谷值水平差异很大，模型会将每次结果与你记录的注射时间对照。",
-        "抽血時記下距上次注射的時間。峰值與谷值濃度差異很大，模型會將每次結果與你記錄的注射時間對照。",
+    "Note the time since your last injection when blood is drawn: peak and trough levels differ widely.": (
+        "采血时记下距上次注射的时间：峰值与谷值水平差异很大。",
+        "抽血時記下距上次注射的時間：峰值與谷值濃度差異很大。",
     ),
     "Recovers in about a week": ("约一周内恢复", "約一週內恢復"),
     "Recovers over a month or more": ("需一个月以上恢复", "需一個月以上恢復"),
@@ -10356,10 +10352,6 @@ T = {
     "This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws.": (
         "此模型仅估算激素水平，从不建议剂量或目标。化验结果会让模型拟合你的实测值，但不代表两次采血之间的估算同样准确。",
         "此模型僅估算荷爾蒙濃度，從不建議劑量或目標。檢驗結果會讓模型擬合你的實測值，但不代表兩次抽血之間的估算同樣準確。",
-    ),
-    "This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws. The reference lines are set by you.": (
-        "此模型仅估算激素水平，从不建议剂量或目标。化验结果会让模型拟合你的实测值，但不代表两次采血之间的估算同样准确。参考线由你自己设定。",
-        "此模型僅估算荷爾蒙濃度，從不建議劑量或目標。檢驗結果會讓模型擬合你的實測值，但不代表兩次抽血之間的估算同樣準確。參考線由你自己設定。",
     ),
     "This photo contains no Piru invite.": (
         "这张照片中没有 Piru 邀请。",
@@ -13490,7 +13482,13 @@ def fill(project_root: Path) -> None:
         "%@× slower than average",
         "Your own lines. Piru sets no target.",
         "Sources",
-        "Older studies used radioimmunoassay; modern LC-MS/MS reads lower. Calibrating to your own results absorbs the difference.",
+        "An estimate from your logged injections, not a lab result. Piru never suggests a dose or target.",
+        "Adjust if your levels run higher or lower than average, or add a blood test instead.",
+        "Draw blood midway between injections, or just before the next one for undecanoate.",
+        "Note the time since your last injection when blood is drawn: peak and trough levels differ widely.",
+        "The Endocrine Society and WPATH SOC8 range for masculinizing testosterone. Your clinician's or lab's range comes first.",
+        "Older studies used radioimmunoassay, which reads higher than modern LC-MS/MS.",
+        "Testosterone curves are fit from label and primary-literature half-lives; the band stays wide until your lab results calibrate it.",
         "Subcutaneous and intramuscular reach similar levels (196 vs 190 pg/mL head-to-head), so one curve serves both (Herndon 2023; Misakian 2025).",
         "Parameters from estrannaise.js (MIT), checked against the literature",
         "Enter it in your lab's unit. Stored in %@.",
