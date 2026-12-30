@@ -7,6 +7,9 @@ extension DoseNotificationManager {
     /// back without the app being opened. Listed in `BGTaskSchedulerPermittedIdentifiers`.
     static let reminderResyncTaskIdentifier = "com.piru.app.med-reminder-resync"
 
+    /// How long a resync that found the journal sealed waits before it asks again.
+    private static let sealedResyncRetry: TimeInterval = 30 * 60
+
     /// The latest resync submission, which the next one waits for.
     private static var resyncSubmission: Task<Void, Never>?
 
@@ -40,6 +43,13 @@ extension DoseNotificationManager {
     }
 
     private static func handleReminderResync(_ task: BGAppRefreshTask) {
+        // A sealed journal on a locked phone can't be read (StoreSeal.isShutNow): ask again later,
+        // and the next return to the foreground resyncs in any case.
+        guard !StoreSeal.isShutNow else {
+            requestReminderResync(after: .now.addingTimeInterval(sealedResyncRetry))
+            task.setTaskCompleted(success: true)
+            return
+        }
         let work = Task {
             if let container = modelContainer {
                 await DatabaseSuspension.withResumedInWake {
