@@ -709,6 +709,32 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A copy that recorded no dose identities drops a dose it would have to rename`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, tea) = try Self.teaSession(in: context, now: now)
+        let options = PublicSessionSnapshotBuilder.Options()
+        var shown = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        ).shown
+        shown.fields?.doses = nil
+
+        tea.substance = "Modafinil"
+        try context.save()
+        let canonical = SubstanceLibrary.lookup("Modafinil")?.name ?? "Modafinil"
+        let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Moda" : nil }
+        let removal = shown.taken(by: session, options: options, relabel: relabel)
+        #expect(removal.doses == [tea.id])
+        #expect(removal.renamed.isEmpty)
+        let sent = try #require(shown.removing(removal)).snapshot
+        #expect(sent.doses.map(\.amount) == [100])
+        let published = try #require(String(bytes: sent.encoded(), encoding: .utf8))
+        #expect(!published.contains("Moda"))
+    }
+
+    @Test
     func `Curves are stretched no further than a fresh build would, however many removals`() async throws {
         let container = try Self.container()
         let context = container.mainContext

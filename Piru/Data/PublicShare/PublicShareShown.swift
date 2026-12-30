@@ -354,7 +354,8 @@ extension PublicShareShown {
                 removal.doses.insert(id)
                 continue
             }
-            same[id] = (entry, identities.map { $0[index].form == now.form } ?? true)
+            // Unknown without the identities: a dose that would need a new title goes.
+            same[id] = (entry, identities.map { $0[index].form == now.form } ?? false)
             if !isLeft(entry) { published.append((entry, titled(entry))) }
         }
         let catalog = PublicShareHiddenNames.of(
