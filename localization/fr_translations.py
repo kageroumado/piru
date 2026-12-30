@@ -8,6 +8,18 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Standard joint": "Joint standard",
+    "Standard THC unit": "Unité standard de THC",
+    "Edit Presets…": "Modifier les préréglages…",
+    "Edit Preset": "Modifier le préréglage",
+    "Preset name (e.g. cart session)": "Nom du préréglage (p. ex. séance de cartouche)",
+    "There’s already a preset named “%@”.": "Un préréglage nommé « %@ » existe déjà.",
+    "Amounts are milligrams of THC, not the weight of the flower.": "Les quantités sont des milligrammes de THC, pas le poids de la fleur.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "Un joint standard fait 7 mg, proche de la médiane de THC mesurée dans des joints donnés par des personnes à Barcelone. Une unité standard de THC fait 5 mg, une unité proposée pour tous les produits et toutes les façons de consommer.",
+    "Built In": "Intégrés",
+    "Preset: %@": "Préréglage : %@",
+    "Choose preset": "Choisir un préréglage",
+    "Opens your presets": "Ouvre tes préréglages",
     "That didn't work. Check your connection and try again.": "Ça n’a pas fonctionné. Vérifie ta connexion et réessaie.",
     "Leave %@'s Journal?": "Quitter le journal de %@\u00a0?",
     "Everything": "Tout",

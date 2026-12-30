@@ -13,6 +13,18 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    "Standard joint": "Стандартный косяк",
+    "Standard THC unit": "Стандартная единица ТГК",
+    "Edit Presets…": "Изменить пресеты…",
+    "Edit Preset": "Изменить пресет",
+    "Preset name (e.g. cart session)": "Название пресета (напр. сеанс с картриджем)",
+    "There’s already a preset named “%@”.": "Пресет «%@» уже есть.",
+    "Amounts are milligrams of THC, not the weight of the flower.": "Количество — это миллиграммы ТГК, а не вес соцветий.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "Стандартный косяк — 7 мг, близко к медиане ТГК, измеренной в косяках, которые люди сдали в Барселоне. Стандартная единица ТГК — 5 мг, единица, предложенная для любого продукта и способа употребления.",
+    "Built In": "Встроенные",
+    "Preset: %@": "Пресет: %@",
+    "Choose preset": "Выбрать пресет",
+    "Opens your presets": "Открывает твои пресеты",
     "That didn't work. Check your connection and try again.": "Не получилось. Проверь подключение и попробуй ещё раз.",
     "Leave %@'s Journal?": "Выйти из журнала %@?",
     "Everything": "Всё",

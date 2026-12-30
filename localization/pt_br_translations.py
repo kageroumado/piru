@@ -7,6 +7,18 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "Standard joint": "Baseado padrão",
+    "Standard THC unit": "Unidade padrão de THC",
+    "Edit Presets…": "Editar predefinições…",
+    "Edit Preset": "Editar predefinição",
+    "Preset name (e.g. cart session)": "Nome da predefinição (ex.: sessão de cartucho)",
+    "There’s already a preset named “%@”.": "Já existe uma predefinição chamada “%@”.",
+    "Amounts are milligrams of THC, not the weight of the flower.": "As quantidades são miligramas de THC, não o peso da flor.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "Um baseado padrão tem 7 mg, perto da mediana de THC medida em baseados doados por pessoas em Barcelona. Uma unidade padrão de THC tem 5 mg, uma unidade proposta para qualquer produto e forma de uso.",
+    "Built In": "Incluídas",
+    "Preset: %@": "Predefinição: %@",
+    "Choose preset": "Escolher predefinição",
+    "Opens your presets": "Abre suas predefinições",
     "That didn't work. Check your connection and try again.": "Não funcionou. Verifique sua conexão e tente de novo.",
     "Leave %@'s Journal?": "Sair do diário de %@?",
     "Everything": "Tudo",
