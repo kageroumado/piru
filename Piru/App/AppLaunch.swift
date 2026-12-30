@@ -74,6 +74,12 @@ enum AppLaunch {
         // protection from the first open, a paired person's opened later too.
         BackupManager.shared.deviceBackups.refreshExclusion()
         ProfileDirectory.storeOpened = { BackupManager.shared.deviceBackups.refreshExclusion() }
+        // A deletion marks the public links it reaches in its own save, from whichever path it
+        // comes: a screen, the watch, an intent, a background launch.
+        ProfileDirectory.journalOpened = { PublicShareService.shared.watch($0) }
+        if ProfileDirectory.shared.lens == .real, let opened = ProfileDirectory.shared.openedActiveContainer {
+            PublicShareService.shared.watch(opened.mainContext)
+        }
         PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side

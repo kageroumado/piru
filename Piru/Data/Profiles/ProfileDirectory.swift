@@ -384,6 +384,11 @@ final class ProfileDirectory {
     /// rather than at the next exclusion pass (``AppLaunch``).
     static var storeOpened: (@MainActor () -> Void)?
 
+    /// Runs with the main context of each journal of this device's opened for writing, the
+    /// decoy's aside, so whatever saves through it is seen by what follows its saves
+    /// (``AppLaunch``).
+    static var journalOpened: (@MainActor (ModelContext) -> Void)?
+
     /// The store files of the people paired with the user's own journals.
     /// Device backups carry them unless the user leaves everything out of
     /// those backups (``DeviceBackups/Choice/nothing``).
@@ -518,6 +523,7 @@ final class ProfileDirectory {
             excludeDecoyStores()
         } else {
             Self.storeOpened?()
+            Self.journalOpened?(container.mainContext)
         }
         return container
     }

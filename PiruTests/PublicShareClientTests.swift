@@ -1739,6 +1739,24 @@ struct PublicShareServiceTests {
         #expect(stub.requests("DELETE").count == 1)
     }
 
+    @Test
+    func `A dose deleted through the shared delete path marks a link from a journal only opened`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: Self.service(), in: context, now: now)
+        let secondID = second.id
+
+        // A launch in the background, for the watch: the journal opened, nothing else followed.
+        let opened = Self.service()
+        opened.watch(context)
+        SessionEditingService.shared.delete(second, in: context)
+
+        #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [secondID])
+        #expect(!context.hasChanges)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
