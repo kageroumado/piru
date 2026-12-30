@@ -2,6 +2,7 @@ import CryptoKit
 import Foundation
 import os
 import SwiftData
+import Synchronization
 
 /// Why a public link was not created or changed.
 nonisolated enum PublicShareFailure: Error, Equatable, Sendable {
@@ -224,14 +225,17 @@ final class PublicShareService {
     /// or, when it would not take them, in memory. When it is above zero after Delete Everything
     /// or a profile's deletion has asked their servers (``askOwed(waitingAtMost:)``), the person
     /// is told that this many links are still up. It falls as their servers answer.
+    /// While the decoy shows it is zero: the decoy's journal has no link, and a count would
+    /// tell that the real one has.
     var unrevokedLinkCount: Int {
-        Set((owed.entries() + unrecorded).map(\.shareID)).count
+        guard lens() == .real else { return 0 }
+        return Set((owed.entries() + unrecorded).map(\.shareID)).count
     }
 
     /// Whether some of ``unrevokedLinkCount`` are kept in memory alone: they are asked for only
     /// while the app stays open.
     var holdsUnrecordedLinks: Bool {
-        !unrecorded.isEmpty
+        lens() == .real && !unrecorded.isEmpty
     }
 
     @ObservationIgnored private let session: URLSession
@@ -762,14 +766,35 @@ final class PublicShareService {
     }
 
     /// Asks now for every deletion owed outside a journal, and returns once each server has
-    /// answered or `limit` has passed, whichever is first. Asking goes on past `limit`.
+    /// answered or `limit` has passed, whichever is first. Asking goes on past `limit`. While
+    /// the decoy shows nothing is asked.
     func askOwed(waitingAtMost limit: Duration) async {
+        guard lens() == .real else { return }
         let asking = Task(name: "Revoke owed public links") { await sweepOwed() }
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await asking.value }
-            group.addTask { try? await Task.sleep(for: limit) }
-            await group.next()
-            group.cancelAll()
+        let once = Once()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let timer = Task(name: "Owed public links wait") {
+                try? await Task.sleep(for: limit)
+                if once.claim() { continuation.resume() }
+            }
+            Task(name: "Owed public links answered") {
+                await asking.value
+                timer.cancel()
+                if once.claim() { continuation.resume() }
+            }
+        }
+    }
+
+    /// Lets the first of several callers through.
+    private final nonisolated class Once: Sendable {
+        private let claimed = Mutex(false)
+
+        /// `true` for the first call alone.
+        func claim() -> Bool {
+            claimed.withLock { claimed in
+                defer { claimed = true }
+                return !claimed
+            }
         }
     }
 

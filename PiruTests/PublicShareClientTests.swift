@@ -634,6 +634,64 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A journal deleted while no server can be asked counts its links as still up`() async throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        _ = try Self.journal(on: stub, in: context, now: .now)
+        let storage = InMemorySecretStorage()
+        let service = Self.offlineService(storage)
+
+        #expect(service.journalWillBeDeleted(in: context) == 0)
+        await service.askOwed(waitingAtMost: .seconds(1))
+        #expect(service.unrevokedLinkCount == 1)
+        #expect(!service.holdsUnrecordedLinks)
+        #expect(PublicLinksStillUp.notice(service: service) != nil)
+        #expect(stub.requests.isEmpty)
+    }
+
+    @Test
+    func `While the decoy shows, no link of the real journal is counted or asked for`() async {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let storage = InMemorySecretStorage()
+        PublicShareOwedRevocations(storage: storage).add([
+            .init(host: stub.server.name, shareID: "AAECAwQFBgcICQoL", manageToken: Data(repeating: 2, count: 32)),
+        ])
+        let shown = LensBox(.decoy)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { .piru }, settings: Self.settings(),
+            lens: { shown.lens },
+        )
+        await service.askOwed(waitingAtMost: .seconds(1))
+        #expect(service.unrevokedLinkCount == 0)
+        #expect(PublicLinksStillUp.notice(service: service) == nil)
+        #expect(stub.requests.isEmpty)
+
+        shown.lens = .real
+        #expect(service.unrevokedLinkCount == 1)
+    }
+
+    @Test
+    func `Asking for owed deletions stops waiting at its limit when a server never answers`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]], holding: ["DELETE /api/s/{id}"])
+        let storage = InMemorySecretStorage()
+        PublicShareOwedRevocations(storage: storage).add([
+            .init(host: stub.server.name, shareID: "AAECAwQFBgcICQoL", manageToken: Data(repeating: 2, count: 32)),
+        ])
+        let service = Self.service(.init(storage: storage))
+        let start = ContinuousClock.now
+        await service.askOwed(waitingAtMost: .milliseconds(300))
+        let waited = ContinuousClock.now - start
+        #expect(waited >= .milliseconds(300) && waited < .seconds(3))
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(service.unrevokedLinkCount == 1)
+
+        // The deletion goes on after the wait, and lands once the server answers.
+        stub.release()
+        try await Self.eventually { service.unrevokedLinkCount == 0 }
+    }
+
+    @Test
     func `A link that was being revoked stays revoked when a backup that knew it live replaces the journal`() throws {
         let stub = ShareServerStub([:])
         let container = try Self.container()
