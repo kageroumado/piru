@@ -221,6 +221,146 @@ nonisolated enum EffectToleranceEngine {
         return order.compactMap { groups[$0] }
     }
 
+    /// One `Double` per receptor channel, as a fixed eight-slot value so the replay's step loop
+    /// builds no dictionary.
+    private struct ChannelValues {
+        var dat = 0.0
+        var net = 0.0
+        var sert = 0.0
+        var autonomic = 0.0
+        var opioid = 0.0
+        var gaba = 0.0
+        var serotonin2A = 0.0
+        var nmda = 0.0
+
+        subscript(channel: Channel) -> Double {
+            switch channel {
+            case .dat: dat
+            case .net: net
+            case .sert: sert
+            case .autonomic: autonomic
+            case .opioid: opioid
+            case .gaba: gaba
+            case .serotonin2A: serotonin2A
+            case .nmda: nmda
+            }
+        }
+    }
+
+    /// One ``LayerState`` per receptor channel, as a fixed eight-slot value so the replay's step
+    /// loop neither hashes nor reallocates.
+    private struct ChannelLayers {
+        var dat = LayerState()
+        var net = LayerState()
+        var sert = LayerState()
+        var autonomic = LayerState()
+        var opioid = LayerState()
+        var gaba = LayerState()
+        var serotonin2A = LayerState()
+        var nmda = LayerState()
+
+        subscript(channel: Channel) -> LayerState {
+            get {
+                switch channel {
+                case .dat: dat
+                case .net: net
+                case .sert: sert
+                case .autonomic: autonomic
+                case .opioid: opioid
+                case .gaba: gaba
+                case .serotonin2A: serotonin2A
+                case .nmda: nmda
+                }
+            }
+            set {
+                switch channel {
+                case .dat: dat = newValue
+                case .net: net = newValue
+                case .sert: sert = newValue
+                case .autonomic: autonomic = newValue
+                case .opioid: opioid = newValue
+                case .gaba: gaba = newValue
+                case .serotonin2A: serotonin2A = newValue
+                case .nmda: nmda = newValue
+                }
+            }
+        }
+
+        /// Each channel's combined adaptive and deep shift, as the engine's tolerance input.
+        var toleranceInput: EffectToleranceInput {
+            EffectToleranceInput(
+                sDAT: exp(dat.sAdaptive + dat.sDeep),
+                sNET: exp(net.sAdaptive + net.sDeep),
+                sSERT: exp(sert.sAdaptive + sert.sDeep),
+                sAutonomic: exp(autonomic.sAdaptive + autonomic.sDeep),
+                sOpioid: exp(opioid.sAdaptive + opioid.sDeep),
+                sGaba: exp(gaba.sAdaptive + gaba.sDeep),
+                s5HT2A: exp(serotonin2A.sAdaptive + serotonin2A.sDeep),
+                sNMDA: exp(nmda.sAdaptive + nmda.sDeep),
+            )
+        }
+
+        /// The same state keyed by channel, for ``ReplayResult/layers``.
+        var dictionary: [Channel: LayerState] {
+            [
+                .dat: dat,
+                .net: net,
+                .sert: sert,
+                .autonomic: autonomic,
+                .opioid: opioid,
+                .gaba: gaba,
+                .serotonin2A: serotonin2A,
+                .nmda: nmda,
+            ]
+        }
+    }
+
+    /// A channel with its parameters, resolved once so the step loop neither hashes nor unwraps.
+    private struct ChannelSetup: Sendable {
+        let channel: Channel
+        let params: ChannelParams
+        /// 5-HT2A up-regulates on a 6 h time constant rather than on its adaptive one.
+        let fastUpRegulation: Bool
+    }
+
+    private static let channelSetups: [ChannelSetup] = Channel.allCases.compactMap { channel in
+        channelParams[channel].map {
+            ChannelSetup(channel: channel, params: $0, fastUpRegulation: channel == .serotonin2A)
+        }
+    }
+
+    /// The 24 h escalation window over one group's doses, carried across the step loop.
+    ///
+    /// Both bounds only ever advance: a dose's age rises with the step, so once the step has
+    /// reached a dose it stays reached, and once a dose has aged out it stays out. The milligram
+    /// sum is re-added over `tail ..< head` whenever a bound moves, in dose order — the order of
+    /// the full rescan it replaces, so it carries the same rounding.
+    private struct EscalationWindow {
+        var head = 0
+        var tail = 0
+        var mg = 0.0
+        var stale = false
+    }
+
+    /// Advance one channel's three tolerance layers by one step.
+    @inline(__always)
+    private static func advance(
+        _ st: inout LayerState,
+        cfg: ChannelParams,
+        occupancy o: Double,
+        escalation esc: Double,
+        dt: Double,
+        fastUpRegulation: Bool,
+    ) {
+        st.chronic = stepLeaky(st.chronic, target: o, dtHours: dt, tauHours: cfg.tauChronicDays * 24.0)
+        let adaptiveTarget = cfg.adaptiveMax * o
+        let tauUp = (fastUpRegulation && adaptiveTarget > st.sAdaptive) ? 6.0 : cfg.tauAdaptiveDays * 24.0
+        st.sAdaptive = stepLeaky(st.sAdaptive, target: adaptiveTarget, dtHours: dt, tauHours: tauUp)
+        let escGate = EffectEngine.smoothstep(esc, edge0: cfg.escalationDoseThresholdRatio, width: 1.0)
+        let chrGate = EffectEngine.smoothstep(st.chronic, edge0: 0.20, width: 0.25)
+        st.sDeep = stepLeaky(st.sDeep, target: cfg.deepMax * o * escGate * chrGate, dtHours: dt, tauHours: cfg.tauDeepDays * 24.0)
+    }
+
     /// One resolved group's pharmacology, unbound-concentration trajectory and dose list over a
     /// replay span.
     private struct PKEntry {
@@ -308,23 +448,6 @@ nonisolated enum EffectToleranceEngine {
         return true
     }
 
-    private static func toleranceInput(from layers: [Channel: LayerState]) -> EffectToleranceInput {
-        func shift(_ ch: Channel) -> Double {
-            guard let st = layers[ch] else { return 1.0 }
-            return exp(st.sAdaptive + st.sDeep)
-        }
-        return EffectToleranceInput(
-            sDAT: shift(.dat),
-            sNET: shift(.net),
-            sSERT: shift(.sert),
-            sAutonomic: shift(.autonomic),
-            sOpioid: shift(.opioid),
-            sGaba: shift(.gaba),
-            s5HT2A: shift(.serotonin2A),
-            sNMDA: shift(.nmda),
-        )
-    }
-
     /// Integrate the eight receptor channels forward, returning the layer state reached after each
     /// step count in `snapshotSteps`.
     ///
@@ -334,11 +457,11 @@ nonisolated enum EffectToleranceEngine {
         entries: [PKEntry],
         dt: Double,
         snapshotSteps: [Int],
-    ) -> [[Channel: LayerState]] {
-        var layers: [Channel: LayerState] = [:]
-        for c in Channel.allCases { layers[c] = LayerState() }
+    ) -> [ChannelLayers] {
+        var layers = ChannelLayers()
+        var windows = [EscalationWindow](repeating: EscalationWindow(), count: entries.count)
 
-        var snapshots: [[Channel: LayerState]] = []
+        var snapshots: [ChannelLayers] = []
         snapshots.reserveCapacity(snapshotSteps.count)
         var next = 0
         let total = snapshotSteps.max() ?? 0
@@ -352,22 +475,31 @@ nonisolated enum EffectToleranceEngine {
             var sumDAT = 0.0, sumNET = 0.0, sumSERT = 0.0, sumOp = 0.0, sumGaba = 0.0, sum2A = 0.0, sumNMDA = 0.0
             var escDAT = 0.0, escNET = 0.0, escSERT = 0.0, escAUT = 0.0, escOp = 0.0, escGaba = 0.0, esc2A = 0.0, escNMDA = 0.0
 
-            for entry in entries {
-                guard i < entry.cUnboundNm.count else { continue }
-                let cu = entry.cUnboundNm[i]
+            for k in entries.indices {
+                let entry = entries[k]
+                var window = windows[k]
+                while window.head < entry.doses.count, tCur - entry.doses[window.head].t >= 0 {
+                    window.head += 1
+                    window.stale = true
+                }
+                while window.tail < window.head, tCur - entry.doses[window.tail].t > 24.0 {
+                    window.tail += 1
+                    window.stale = true
+                }
+                let cu = i < entry.cUnboundNm.count ? entry.cUnboundNm[i] : 0.0
+                var esc = 0.0
+                if cu > 0 {
+                    if window.stale {
+                        var mg = 0.0
+                        for j in window.tail ..< window.head { mg += entry.doses[j].mg }
+                        window.mg = mg
+                        window.stale = false
+                    }
+                    esc = window.mg / entry.ceilingMg
+                }
+                windows[k] = window
                 guard cu > 0 else { continue }
                 let sp = entry.spec
-
-                var dose24 = 0.0
-                for d in entry.doses {
-                    let dtD = tCur - d.t
-                    if dtD >= 0, dtD <= 24.0 {
-                        dose24 += d.mg
-                    } else if dtD < 0 {
-                        break
-                    }
-                }
-                let esc = dose24 / entry.ceilingMg
 
                 if entry.hasMono {
                     if sp.wDAT > 0 {
@@ -403,39 +535,36 @@ nonisolated enum EffectToleranceEngine {
             }
 
             let autDrive = sumNET + 0.3 * sumDAT
-            let occByChannel: [Channel: Double] = [
-                .dat: sumDAT / (1.0 + sumDAT),
-                .net: sumNET / (1.0 + sumNET),
-                .sert: sumSERT / (1.0 + sumSERT),
-                .autonomic: autDrive / (1.0 + autDrive),
-                .opioid: sumOp / (1.0 + sumOp),
-                .gaba: sumGaba / (1.0 + sumGaba),
-                .serotonin2A: sum2A / (1.0 + sum2A),
-                .nmda: sumNMDA / (1.0 + sumNMDA),
-            ]
-            let escByChannel: [Channel: Double] = [
-                .dat: escDAT,
-                .net: escNET,
-                .sert: escSERT,
-                .autonomic: escAUT,
-                .opioid: escOp,
-                .gaba: escGaba,
-                .serotonin2A: esc2A,
-                .nmda: escNMDA,
-            ]
+            let occupancy = ChannelValues(
+                dat: sumDAT / (1.0 + sumDAT),
+                net: sumNET / (1.0 + sumNET),
+                sert: sumSERT / (1.0 + sumSERT),
+                autonomic: autDrive / (1.0 + autDrive),
+                opioid: sumOp / (1.0 + sumOp),
+                gaba: sumGaba / (1.0 + sumGaba),
+                serotonin2A: sum2A / (1.0 + sum2A),
+                nmda: sumNMDA / (1.0 + sumNMDA),
+            )
+            let escalation = ChannelValues(
+                dat: escDAT,
+                net: escNET,
+                sert: escSERT,
+                autonomic: escAUT,
+                opioid: escOp,
+                gaba: escGaba,
+                serotonin2A: esc2A,
+                nmda: escNMDA,
+            )
 
-            for ch in Channel.allCases {
-                guard let cfg = channelParams[ch], var st = layers[ch] else { continue }
-                let o = occByChannel[ch] ?? 0.0
-                let esc = escByChannel[ch] ?? 0.0
-                st.chronic = stepLeaky(st.chronic, target: o, dtHours: dt, tauHours: cfg.tauChronicDays * 24.0)
-                let adaptiveTarget = cfg.adaptiveMax * o
-                let tauUp = (ch == .serotonin2A && adaptiveTarget > st.sAdaptive) ? 6.0 : cfg.tauAdaptiveDays * 24.0
-                st.sAdaptive = stepLeaky(st.sAdaptive, target: adaptiveTarget, dtHours: dt, tauHours: tauUp)
-                let escGate = EffectEngine.smoothstep(esc, edge0: cfg.escalationDoseThresholdRatio, width: 1.0)
-                let chrGate = EffectEngine.smoothstep(st.chronic, edge0: 0.20, width: 0.25)
-                st.sDeep = stepLeaky(st.sDeep, target: cfg.deepMax * o * escGate * chrGate, dtHours: dt, tauHours: cfg.tauDeepDays * 24.0)
-                layers[ch] = st
+            for setup in channelSetups {
+                advance(
+                    &layers[setup.channel],
+                    cfg: setup.params,
+                    occupancy: occupancy[setup.channel],
+                    escalation: escalation[setup.channel],
+                    dt: dt,
+                    fastUpRegulation: setup.fastUpRegulation,
+                )
             }
         }
 
@@ -516,7 +645,7 @@ nonisolated enum EffectToleranceEngine {
                     snapshotSteps: Array(steps[first ... last]),
                 )
                 for (offset, layers) in snapshots.enumerated() {
-                    results[first + offset] = ReplayResult(tolerance: toleranceInput(from: layers), layers: layers)
+                    results[first + offset] = ReplayResult(tolerance: layers.toleranceInput, layers: layers.dictionary)
                 }
             }
             first = last + 1
