@@ -66,9 +66,10 @@ enum PublicSessionSnapshotBuilder {
         let doseIDs: [UUID]
         /// One per ``PublicSessionSnapshot/notes``, in order.
         let noteIDs: [UUID]
+        let fields: PublicShareShown.Fields
 
         var shown: PublicShareShown {
-            PublicShareShown(snapshot: snapshot, doseIDs: doseIDs, noteIDs: noteIDs)
+            PublicShareShown(snapshot: snapshot, doseIDs: doseIDs, noteIDs: noteIDs, fields: fields)
         }
     }
 
@@ -115,7 +116,12 @@ enum PublicSessionSnapshotBuilder {
             pkFindings: pkFindings(of: doses, hiding: hidden),
             notes: notes.map(\.note),
         )
-        return Built(snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id))
+        let fields = PublicShareShown.Fields(
+            title: snapshot.title != nil && options.title == .session ? PublicShareShown.digest(session.title) : nil,
+            summary: snapshot.summary == nil ? nil : PublicShareShown.digest(session.note),
+            notes: notes.map(\.fields),
+        )
+        return Built(snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id), fields: fields)
     }
 
     /// The start of the UTC hour `date` falls in, in seconds since 1970.
@@ -416,18 +422,20 @@ enum PublicSessionSnapshotBuilder {
 
     // MARK: Notes
 
-    /// The notes to publish, each with its record's id.
+    /// The notes to publish, each with its record's id and what its fields were written from.
     private static func notes(
         of session: Session, start: Date, includeHeartRate: Bool, hiding hidden: PublicShareHiddenNames,
-    ) -> [(note: PublicSessionSnapshot.Note, id: UUID)] {
+    ) -> [(note: PublicSessionSnapshot.Note, id: UUID, fields: PublicShareShown.Fields.Note)] {
         let ontology = SubjectiveEffectOntology.shared
         let notes = session.orderedNotes
             .filter { $0.kind != .summary }
-            .compactMap { note -> (note: PublicSessionSnapshot.Note, id: UUID)? in
+            .compactMap { note -> (note: PublicSessionSnapshot.Note, id: UUID, fields: PublicShareShown.Fields.Note)? in
                 let heartRate = includeHeartRate ? note.heartRate.map(\.roundedForDisplay) : nil
-                let descriptors = note.descriptors.compactMap(ontology.concept(id:))
+                let concepts = note.descriptors.compactMap { id in ontology.concept(id: id).map { (id: id, concept: $0) } }
                     .prefix(PublicSessionSnapshot.Limit.descriptorsPerNote)
-                    .map { PublicSessionSnapshot.Note.Descriptor(name: $0.localizedName, domain: $0.localizedDomain) }
+                let descriptors = concepts.map {
+                    PublicSessionSnapshot.Note.Descriptor(name: $0.concept.localizedName, domain: $0.concept.localizedDomain)
+                }
                 let text = cut(note.text, hiding: hidden)
                 let ratings = [note.shulgin, note.mood, note.energy, note.social, note.worked]
                 // A note that held only a heart rate has nothing left to show without it.
@@ -439,7 +447,8 @@ enum PublicSessionSnapshotBuilder {
                     shulgin: note.shulgin, mood: note.mood, energy: note.energy, social: note.social, worked: note.worked,
                     descriptors: descriptors, heartRate: heartRate,
                 )
-                return (published, note.id)
+                let fields = PublicShareShown.fields(of: published, from: note, descriptors: concepts.map(\.id))
+                return (published, note.id, fields)
             }
         return Array(notes.prefix(PublicSessionSnapshot.Limit.notes))
     }

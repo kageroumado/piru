@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// What a public link last showed, kept on its row (``PublishedShare/shownSnapshot``): the
@@ -13,11 +14,40 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
     var doseIDs: [UUID]
     /// One per ``PublicSessionSnapshot/notes``, in order.
     var noteIDs: [UUID]
+    /// What each shown field was written from, `nil` for a copy kept by a build that recorded none.
+    var fields: Fields?
 
-    init(snapshot: PublicSessionSnapshot, doseIDs: [UUID], noteIDs: [UUID]) {
+    /// The journal value behind each field the snapshot shows, as a ``digest(_:)``: a field whose
+    /// value is no longer this was cleared or rewritten.
+    nonisolated struct Fields: Codable, Equatable, Sendable {
+        /// The session's title, when the link shows it.
+        var title: String?
+        /// The session's note, when the link shows it as the summary.
+        var summary: String?
+        /// One per ``PublicShareShown/noteIDs``.
+        var notes: [Note]
+
+        nonisolated struct Note: Codable, Equatable, Sendable {
+            var text: String?
+            var heartRate: String?
+            /// Shulgin, mood, energy, social and worked, in that order.
+            var ratings: [String?]
+            /// The id of each descriptor shown, in order.
+            var descriptors: [String]
+        }
+    }
+
+    init(snapshot: PublicSessionSnapshot, doseIDs: [UUID], noteIDs: [UUID], fields: Fields? = nil) {
         self.snapshot = snapshot
         self.doseIDs = doseIDs
         self.noteIDs = noteIDs
+        self.fields = fields
+    }
+
+    /// A journal value as ``Fields`` keeps it: never the value, only a hash that tells it apart.
+    static func digest(_ value: (some CustomStringConvertible)?) -> String {
+        let tagged = value.map { "v\($0.description)" } ?? "-"
+        return Data(SHA256.hash(data: Data(tagged.utf8)).prefix(16)).base64EncodedString()
     }
 
     /// What ``stored()`` wrote, `nil` for bytes this build cannot read.
@@ -28,6 +58,13 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
               shown.doseIDs.count == shown.snapshot.doses.count, shown.noteIDs.count == shown.snapshot.notes.count
         else { return nil }
         self = shown
+        if let fields, !Self.fits(fields, snapshot) { self.fields = nil }
+    }
+
+    private static func fits(_ fields: Fields, _ snapshot: PublicSessionSnapshot) -> Bool {
+        fields.notes.count == snapshot.notes.count && zip(fields.notes, snapshot.notes).allSatisfy {
+            $0.ratings.count == Rating.count && $0.descriptors.count == $1.descriptors.count
+        }
     }
 
     /// The bytes a row keeps: the JSON, deflated as a link's is.
@@ -44,13 +81,47 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
     struct Removal: Equatable, Sendable {
         var doses: Set<UUID> = []
         var notes: Set<UUID> = []
+        /// What was cleared or rewritten in a note that is still there.
+        var noteParts: [UUID: Set<NotePart>] = [:]
+        var title = false
+        var summary = false
         /// The name each dose that showed a hidden name is shown under now.
         var renamed: [UUID: String] = [:]
         /// The hidden names the link shows, to be replaced as a fresh build would.
         var hidden = PublicShareHiddenNames([String]())
 
         var isEmpty: Bool {
-            doses.isEmpty && notes.isEmpty && renamed.isEmpty && hidden.names.isEmpty
+            doses.isEmpty && notes.isEmpty && noteParts.isEmpty && !title && !summary && renamed.isEmpty
+                && hidden.names.isEmpty
+        }
+    }
+
+    /// A field of a note.
+    enum NotePart: Hashable, Sendable {
+        case text
+        case heartRate
+        /// A rating, by its place in ``Fields/Note/ratings``.
+        case rating(Int)
+        /// A descriptor, by its place on the note.
+        case descriptor(Int)
+    }
+
+    /// The ratings of a note, in the order ``Fields/Note/ratings`` keeps them.
+    nonisolated enum Rating {
+        static let count = 5
+
+        static func of(_ note: PublicSessionSnapshot.Note) -> [Int?] {
+            [note.shulgin, note.mood, note.energy, note.social, note.worked]
+        }
+
+        static func clear(_ index: Int, of note: inout PublicSessionSnapshot.Note) {
+            switch index {
+            case 0: note.shulgin = nil
+            case 1: note.mood = nil
+            case 2: note.energy = nil
+            case 3: note.social = nil
+            default: note.worked = nil
+            }
         }
     }
 
@@ -83,17 +154,37 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
         // A snapshot rewritten for a removal no longer follows its session.
         next.autoUpdate = false
         next.doses = kept.map(\.0)
-        next.title = Self.text(next.title, hiding: hidden, unnamed: unnamed)
-        next.summary = Self.text(next.summary, hiding: hidden, unnamed: unnamed)
-        var notes: [(PublicSessionSnapshot.Note, UUID)] = []
-        for (note, id) in zip(snapshot.notes, noteIDs) where !removal.notes.contains(id) {
+        var fields = self.fields
+        // A cleared title is published as an untitled session's is: with none.
+        next.title = removal.title ? nil : Self.text(next.title, hiding: hidden, unnamed: unnamed)
+        next.summary = removal.summary ? nil : Self.text(next.summary, hiding: hidden, unnamed: unnamed)
+        if next.title == nil { fields?.title = nil }
+        if next.summary == nil { fields?.summary = nil }
+        var notes: [(note: PublicSessionSnapshot.Note, id: UUID, fields: Fields.Note?)] = []
+        for (index, (note, id)) in zip(snapshot.notes, noteIDs).enumerated() where !removal.notes.contains(id) {
             var note = note
+            var digests = fields?.notes[index]
+            let parts = removal.noteParts[id] ?? []
+            if parts.contains(.text) { note.text = nil }
             note.text = Self.text(note.text, hiding: hidden, unnamed: unnamed)
-            let rated = [note.shulgin, note.mood, note.energy, note.social, note.worked].contains { $0 != nil }
+            if note.text == nil { digests?.text = nil }
+            if parts.contains(.heartRate) {
+                note.heartRate = nil
+                digests?.heartRate = nil
+            }
+            for rating in 0 ..< Rating.count where parts.contains(.rating(rating)) {
+                Rating.clear(rating, of: &note)
+                digests?.ratings[rating] = nil
+            }
+            let cleared = Set(note.descriptors.indices.filter { parts.contains(.descriptor($0)) })
+            note.descriptors = note.descriptors.enumerated().filter { !cleared.contains($0.offset) }.map(\.element)
+            digests?.descriptors = (digests?.descriptors ?? []).enumerated().filter { !cleared.contains($0.offset) }.map(\.element)
+            let rated = Rating.of(note).contains { $0 != nil }
             guard note.text != nil || note.heartRate != nil || !note.descriptors.isEmpty || rated else { continue }
-            notes.append((note, id))
+            notes.append((note, id, digests))
         }
-        next.notes = notes.map(\.0)
+        next.notes = notes.map(\.note)
+        fields?.notes = notes.compactMap(\.fields)
 
         let counts = Dictionary(names.map { ($0, 1) }, uniquingKeysWith: +)
         let lost = !removal.doses.isEmpty
@@ -125,7 +216,7 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
             next.rescale()
             next.shift(by: first.0.tSec)
         }
-        return Self(snapshot: next, doseIDs: kept.map(\.1), noteIDs: notes.map(\.1))
+        return Self(snapshot: next, doseIDs: kept.map(\.1), noteIDs: notes.map(\.id), fields: fields)
     }
 
     /// Each name a dose was shown under, to the one every dose under it takes now.
@@ -226,9 +317,20 @@ extension PublicShareShown {
             }
             if !isLeft(entry) { published.append((entry, titled(entry))) }
         }
-        let hidden = PublicShareHiddenNames.of(
+        let catalog = PublicShareHiddenNames.of(
             published: published, left: session.orderedDoses.filter(isLeft), relabel: relabel,
         )
+        // A title the link showed for a dose since relabeled is hidden too, whatever form it
+        // took: a product, an ester, another language.
+        var renamedTitles: [String] = []
+        for (dose, id) in zip(snapshot.doses, doseIDs) {
+            guard let entry = doses[id], !isLeft(entry),
+                  let word = relabel(SubstanceLibrary.lookup(entry.substance)?.name ?? entry.substance),
+                  dose.name.caseInsensitiveCompare(word) != .orderedSame
+            else { continue }
+            renamedTitles.append(dose.name)
+        }
+        let hidden = PublicShareHiddenNames(catalog.names + renamedTitles)
         for (dose, id) in zip(snapshot.doses, doseIDs) {
             guard let entry = doses[id], hidden.mentions(dose.name) else { continue }
             let title = titled(entry)
@@ -238,16 +340,58 @@ extension PublicShareShown {
                 removal.renamed[id] = title
             }
         }
-        let notes = Set(session.orderedNotes.filter { $0.kind != .summary }.map(\.id))
-        removal.notes = Set(noteIDs.filter { !notes.contains($0) })
+        let notes = Dictionary(
+            session.orderedNotes.filter { $0.kind != .summary }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first },
+        )
+        for (index, id) in noteIDs.enumerated() {
+            guard let note = notes[id] else {
+                removal.notes.insert(id)
+                continue
+            }
+            guard let shown = fields?.notes[index] else { continue }
+            let parts = Self.changed(shown, from: note)
+            if !parts.isEmpty { removal.noteParts[id] = parts }
+        }
+        if let title = fields?.title, Self.digest(session.title) != title { removal.title = true }
+        if let summary = fields?.summary, Self.digest(session.note) != summary { removal.summary = true }
         if snapshot.mentions(hidden) { removal.hidden = hidden }
         return removal
+    }
+
+    /// The digests a note's shown fields are written from (``Fields``): each field `shown` holds,
+    /// from the journal's `note`. A field the snapshot does not show has none.
+    static func fields(of shown: PublicSessionSnapshot.Note, from note: SessionNote, descriptors: [String]) -> Fields.Note {
+        let ratings = [note.shulgin, note.mood, note.energy, note.social, note.worked]
+        return Fields.Note(
+            text: shown.text == nil ? nil : digest(note.text),
+            heartRate: shown.heartRate == nil ? nil : digest(note.heartRate),
+            ratings: zip(Rating.of(shown), ratings).map { $0 == nil ? nil : digest($1) },
+            descriptors: descriptors.map { digest($0) },
+        )
+    }
+
+    /// The fields of `shown` whose journal value `note` no longer holds.
+    private static func changed(_ shown: Fields.Note, from note: SessionNote) -> Set<NotePart> {
+        var parts: Set<NotePart> = []
+        if let text = shown.text, digest(note.text) != text { parts.insert(.text) }
+        if let heartRate = shown.heartRate, digest(note.heartRate) != heartRate { parts.insert(.heartRate) }
+        let ratings = [note.shulgin, note.mood, note.energy, note.social, note.worked]
+        for (index, (was, now)) in zip(shown.ratings, ratings).enumerated() {
+            if let was, digest(now) != was { parts.insert(.rating(index)) }
+        }
+        let present = Set(note.descriptors.map { digest($0) })
+        for (index, descriptor) in shown.descriptors.enumerated() where !present.contains(descriptor) {
+            parts.insert(.descriptor(index))
+        }
+        return parts
     }
 
     /// Everything of `session` that ``taken(by:options:relabel:)`` reads, hashed for this run of the
     /// app: two sessions with the same fingerprint lost the same things.
     static func fingerprint(of session: Session) -> Int {
         var hasher = Hasher()
+        hasher.combine(session.title)
+        hasher.combine(session.note)
         for dose in session.orderedDoses {
             hasher.combine(dose.id)
             hasher.combine(dose.substance)
@@ -256,6 +400,12 @@ extension PublicShareShown {
         for note in session.orderedNotes {
             hasher.combine(note.id)
             hasher.combine(note.kindRaw)
+            hasher.combine(note.text)
+            hasher.combine(note.heartRate)
+            hasher.combine(note.descriptors)
+            for rating in [note.shulgin, note.mood, note.energy, note.social, note.worked] {
+                hasher.combine(rating)
+            }
         }
         return hasher.finalize()
     }

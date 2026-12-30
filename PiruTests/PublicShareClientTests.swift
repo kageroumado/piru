@@ -566,7 +566,7 @@ struct PublicShareServiceTests {
     }
 
     @Test
-    func `A removal never brings a summary or note text written since onto a snapshot link`() async throws {
+    func `A rewritten note loses its text on a snapshot link, and the new text never reaches it`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
         let container = try Self.container()
         let context = container.mainContext
@@ -574,9 +574,6 @@ struct PublicShareServiceTests {
         let service = Self.service()
         let (session, share) = try Self.journal(on: stub, in: context, now: now)
         share.includeNotes = true
-        let second = DoseEntry(substance: "Caffeine", amount: 50, timestamp: now.addingTimeInterval(-1800))
-        second.session = session
-        context.insert(second)
         let note = SessionNote(timestamp: now.addingTimeInterval(-1200), text: "first words", mood: 4, session: session)
         context.insert(note)
         try context.save()
@@ -585,8 +582,7 @@ struct PublicShareServiceTests {
         #expect(first.notes.map(\.text) == ["first words"])
         #expect(first.summary == nil)
 
-        // Edits alone leave the snapshot as it was.
-        note.text = "changed words"
+        // What is added leaves the snapshot as it was.
         let added = SessionNote(timestamp: now.addingTimeInterval(-600), text: "added later", session: session)
         context.insert(added)
         session.note = "written later"
@@ -594,16 +590,17 @@ struct PublicShareServiceTests {
         await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
 
-        // A removal sends what the link showed less the dose.
-        context.delete(second)
+        // A rewrite takes the text off; the rating nobody touched stays.
+        note.text = "words with Sam in them"
         try context.save()
         await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 2)
         let sent = try Self.snapshot(sentBy: stub, at: 1, for: share)
-        #expect(sent.doses.map(\.amount) == [100])
-        #expect(sent.summary == nil)
-        #expect(sent.notes.map(\.text) == ["first words"])
+        #expect(sent.notes.map(\.text) == [nil])
         #expect(sent.notes.map(\.mood) == [4])
+        #expect(sent.summary == nil)
+        let published = try #require(String(bytes: sent.encoded(), encoding: .utf8))
+        #expect(!published.contains("Sam") && !published.contains("added later") && !published.contains("written later"))
     }
 
     @Test
@@ -683,6 +680,60 @@ struct PublicShareServiceTests {
         }
         #expect(shown.snapshot.doses.map(\.name).contains("Cafeína"))
         #expect(shown.taken(by: session, options: options, relabel: { _ in nil }).isEmpty)
+    }
+
+    @Test
+    func `A cleared summary leaves a snapshot link`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, _) = try Self.teaSession(in: context, now: now)
+        var options = PublicSessionSnapshotBuilder.Options()
+        options.includeNotes = true
+        let built = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        )
+        #expect(built.snapshot.summary == "Caffeine and theanine")
+
+        session.note = nil
+        try context.save()
+        let removal = built.shown.taken(by: session, options: options, relabel: { _ in nil })
+        #expect(removal.summary && removal.noteParts.isEmpty && removal.notes.isEmpty)
+        let sent = try #require(built.shown.removing(removal)).snapshot
+        #expect(sent.summary == nil)
+        #expect(sent.notes == built.snapshot.notes)
+        #expect(sent.doses == built.snapshot.doses)
+    }
+
+    @Test
+    func `A relabel made after a link hides the title the link showed`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, tea) = try Self.teaSession(in: context, now: now)
+        tea.productName = "Sencha"
+        session.note = "Sencha and caffeine"
+        try context.save()
+        var options = PublicSessionSnapshotBuilder.Options()
+        options.includeNotes = true
+        let built = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        )
+        #expect(built.snapshot.doses.map(\.name).contains("Sencha"))
+
+        // The owner relabels theanine: the product title the link showed is hidden with it.
+        let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
+        let relabel = { (name: String) -> String? in name == canonical ? "Vitamins" : nil }
+        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        #expect(removal.renamed == [tea.id: "Vitamins"])
+        let next = try #require(built.shown.removing(removal))
+        let published = try #require(String(bytes: next.snapshot.encoded(), encoding: .utf8))
+        #expect(!published.contains("Sencha"))
+        #expect(next.snapshot.summary == "\(PublicShareHiddenNames.placeholder) and caffeine")
+        #expect(next.snapshot.doses.map(\.amount) == built.snapshot.doses.map(\.amount))
+        #expect(next.taken(by: session, options: options, relabel: relabel).isEmpty)
     }
 
     @Test
