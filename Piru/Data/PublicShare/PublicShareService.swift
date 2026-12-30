@@ -150,61 +150,6 @@ nonisolated struct PublicShareHeldLinks: Sendable {
     let revoking: Set<String>
 }
 
-/// What a link last showed, as the facts a later build of it is compared with
-/// (``PublicSessionSnapshotBuilder/Built/facts``). A build that lacks one of them took something
-/// away; one that only adds facts, or changes what a fact holds, is an addition or an edit.
-/// Each fact is kept as the first bytes of an HMAC under a key derived from the link's own, so
-/// the row names no dose, note or substance.
-nonisolated struct PublicShareShownFacts: Equatable, Sendable {
-    private static let width = 8
-
-    private let hashes: Set<Data>
-
-    init(_ facts: Set<String>, key: Data) {
-        let factKey = Self.factKey(key)
-        hashes = Set(facts.map { Self.hash($0, key: factKey) })
-    }
-
-    /// What ``stored`` wrote, `nil` for no facts or bytes that are not whole hashes.
-    init?(stored: Data?) {
-        guard let stored, !stored.isEmpty, stored.count.isMultiple(of: Self.width) else { return nil }
-        let start = stored.startIndex
-        hashes = Set(stride(from: 0, to: stored.count, by: Self.width).map { Data(stored[start + $0 ..< start + $0 + Self.width]) })
-    }
-
-    /// The hashes in one run, in a fixed order.
-    var stored: Data {
-        Data(hashes.sorted { $0.lexicographicallyPrecedes($1) }.joined())
-    }
-
-    /// Whether `fact` is among these, for a link whose key is `key`.
-    func contains(_ fact: String, key: Data) -> Bool {
-        hashes.contains(Self.hash(fact, key: Self.factKey(key)))
-    }
-
-    /// A matcher of facts for a link whose key is `key`, deriving its key once.
-    func matcher(key: Data) -> (String) -> Bool {
-        let factKey = Self.factKey(key)
-        return { [hashes] in hashes.contains(Self.hash($0, key: factKey)) }
-    }
-
-    /// Whether `later` lacks something this showed.
-    func isTakenFrom(by later: Self) -> Bool {
-        !hashes.isSubset(of: later.hashes)
-    }
-
-    /// Never the link's key itself: that one seals the snapshot.
-    private static func factKey(_ key: Data) -> SymmetricKey {
-        HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: SymmetricKey(data: key), info: Data("piru-public-share-shown-facts".utf8), outputByteCount: 32,
-        )
-    }
-
-    private static func hash(_ fact: String, key: SymmetricKey) -> Data {
-        Data(HMAC<SHA256>.authenticationCode(for: Data(fact.utf8), using: key).prefix(width))
-    }
-}
-
 /// Which public links a restore takes from a backup sealed with a key this device holds
 /// (``BackupCrypto/opensWithOwnKey(_:)``). Any other bytes have no policy and restore no link.
 nonisolated struct PublicShareRestorePolicy: Sendable {
@@ -454,7 +399,7 @@ final class PublicShareService {
         let share = PublishedShare(
             sessionID: sessionID, shareID: created.id, host: server.name, keyData: key, manageTokenData: created.manageToken,
             createdAt: now, updatedAt: now, expiresAt: created.receipt.expiresAt,
-            contentDigest: prepared.digest, shownFacts: PublicShareShownFacts(built.facts, key: key).stored,
+            contentDigest: prepared.digest, shownSnapshot: try? built.shown.stored(),
         )
         Self.write(options, to: share)
         share.autoUpdateWhileLive = options.autoUpdate && snapshot.isLive
@@ -536,13 +481,13 @@ final class PublicShareService {
     }
 
     /// Seals and sends the session's snapshot for `share`, then records what was sent. With
-    /// `always` off, a snapshot whose digest the row already holds is not sent. With `removal`,
-    /// what the link last showed, only what of it is still in the session is sent, whether or
-    /// not the link follows its session.
+    /// `always` off, a snapshot whose digest the row already holds is not sent. With `removed`,
+    /// what the link showed less what was taken away (``PublicShareShown/removing(_:)``), that is
+    /// sent in place of the session, whether or not the link follows its session.
     @discardableResult
     private func upload(
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options, lifetime: PublicShareClient.Lifetime,
-        always: Bool, removal: PublicShareShownFacts? = nil, mark: FollowMark, journal: UUID, in context: ModelContext,
+        always: Bool, removed: PublicShareShown? = nil, mark: FollowMark, journal: UUID, in context: ModelContext,
         now: Date,
     ) async throws -> Upload {
         // Checked right before the snapshot is built: the awaits before it can have switched the
@@ -552,32 +497,35 @@ final class PublicShareService {
         guard allowsRequests, let server = PublicShareServer(stored: share.host) else {
             throw PublicShareFailure.noServer(.unknown)
         }
-        guard let session = Self.session(share.sessionID, in: context),
-              let built = PublicSessionSnapshotBuilder.make(
-                  session: session, options: options, colors: Self.colors(in: context), now: now,
-                  keeping: removal?.matcher(key: share.keyData),
-              )
-        else { throw PublicShareFailure.nothingToPublish }
-        let snapshot = built.snapshot
-        let shown = PublicShareShownFacts(built.facts, key: share.keyData).stored
+        let next: PublicShareShown
         let prepared: Prepared
-        do {
-            prepared = try Self.prepare(snapshot)
-        } catch let PublicShareFailure.tooLarge(detail) {
-            throw PublicShareFailure.tooLarge(Self.detail(detail, session: session, options: options, in: context, now: now))
+        if let removed {
+            next = removed
+            prepared = try Self.prepare(removed.snapshot)
+        } else {
+            guard let session = Self.session(share.sessionID, in: context),
+                  let built = PublicSessionSnapshotBuilder.make(
+                      session: session, options: options, colors: Self.colors(in: context), now: now,
+                  )
+            else { throw PublicShareFailure.nothingToPublish }
+            next = built.shown
+            do {
+                prepared = try Self.prepare(built.snapshot)
+            } catch let PublicShareFailure.tooLarge(detail) {
+                throw PublicShareFailure.tooLarge(Self.detail(detail, session: session, options: options, in: context, now: now))
+            }
         }
-        let autoUpdates = options.autoUpdate && snapshot.isLive
+        let shown = try? next.stored()
+        let autoUpdates = removed == nil && options.autoUpdate && next.snapshot.isLive
         // An automatic upload goes only while the row still follows its session: one switched
         // off since the pass began sends nothing, not even a last snapshot. A removal reaches
         // every link.
-        guard always || removal != nil || share.autoUpdateWhileLive else { return .unchanged }
+        guard always || removed != nil || share.autoUpdateWhileLive else { return .unchanged }
         if !always, prepared.digest == share.contentDigest {
-            if share.autoUpdateWhileLive != autoUpdates || (removal != nil && (share.removalOwed || share.shownFacts != shown)) {
+            if share.autoUpdateWhileLive != autoUpdates || (removed != nil && share.removalOwed) || share.shownSnapshot == nil {
                 share.autoUpdateWhileLive = autoUpdates
-                if removal != nil {
-                    share.shownFacts = shown
-                    share.removalOwed = false
-                }
+                share.shownSnapshot = shown
+                if removed != nil { share.removalOwed = false }
                 try save(context)
             }
             return .unchanged
@@ -624,7 +572,7 @@ final class PublicShareService {
             row.expiresAt = receipt.expiresAt
         }
         row.contentDigest = prepared.digest
-        row.shownFacts = shown
+        row.shownSnapshot = shown
         row.removalOwed = false
         try save(context)
         return .sent
@@ -976,7 +924,8 @@ final class PublicShareService {
         let server = resolution.server
         let following = links(in: context).values.filter { $0.autoUpdateWhileLive && $0.host == server?.name }
         await followSessions(following, in: context, afterLocalEdit: afterLocalEdit, journal: journal, now: now, pass: &pass)
-        let others = links(in: context).values.filter { share in !following.contains { $0 === share } }
+        // A link that follows its session is rebuilt from it by the device that follows it.
+        let others = links(in: context).values.filter { !$0.autoUpdateWhileLive }
         await passRemovals(others, in: context, journal: journal, afterLocalEdit: afterLocalEdit, now: now, pass: &pass)
         return pass
     }
@@ -1014,11 +963,10 @@ final class PublicShareService {
         }
     }
 
-    /// Re-seals each of `links` that lost something it shows: a dose or note deleted or moved out
-    /// of its session, a part of a note cleared, a name it showed hidden or changed, a title or
-    /// summary removed. What the link sends is what it showed less what was taken away: a dose
-    /// added since stays off it, so an addition alone never changes a snapshot. Each keeps its
-    /// own options and lifetime. A link left with no dose it showed is revoked.
+    /// Re-seals each of `links` that lost something it shows (``PublicShareShown/taken(by:options:)``)
+    /// with what it showed less what was taken away (``PublicShareShown/removing(_:)``): nothing is
+    /// read from the session but what is gone, so nothing added or changed since reaches a
+    /// snapshot. Each keeps its own options and lifetime. A link left with no dose is revoked.
     ///
     /// Only an edit made on this device is looked for, since what sync has not yet brought would
     /// look taken away; the device that made the edit sends it. A removal that could not be sent
@@ -1028,31 +976,34 @@ final class PublicShareService {
         pass: inout LivePass,
     ) async {
         let candidates = links.filter { share in
-            (afterLocalEdit || share.removalOwed) && !share.hasEnded(by: now) && share.shownFacts != nil
+            (afterLocalEdit || share.removalOwed) && !share.hasEnded(by: now) && share.shownSnapshot != nil
         }
         guard !candidates.isEmpty else { return }
         await SubstanceStore.loaded()
         for share in candidates.sorted(by: { $0.createdAt < $1.createdAt }) {
-            guard shows(journal), share.state == .live, let shown = PublicShareShownFacts(stored: share.shownFacts),
+            guard shows(journal), share.state == .live, let shown = PublicShareShown(stored: share.shownSnapshot),
                   let session = Self.session(share.sessionID, in: context)
             else { continue }
-            let options = PublicSessionSnapshotBuilder.Options(share)
-            guard let built = PublicSessionSnapshotBuilder.make(
-                session: session, options: options, colors: Self.colors(in: context), now: now,
-                keeping: shown.matcher(key: share.keyData),
-            ) else {
-                // Nothing the link showed is left in the session.
-                if afterLocalEdit { await revoke(share, in: context) }
+            let removal = shown.taken(by: session, options: .init(share))
+            guard !removal.isEmpty else {
+                if share.removalOwed {
+                    share.removalOwed = false
+                    try? save(context)
+                }
                 continue
             }
-            guard share.removalOwed || shown.isTakenFrom(by: PublicShareShownFacts(built.facts, key: share.keyData)) else { continue }
+            guard let removed = shown.removing(removal) else {
+                // Nothing the link showed is left in the session.
+                if afterLocalEdit || share.removalOwed { await revoke(share, in: context) }
+                continue
+            }
             if !share.removalOwed {
                 share.removalOwed = true
                 try? save(context)
             }
             do {
                 try await upload(
-                    share, options: options, lifetime: .unchanged, always: false, removal: shown, mark: followMark(share),
+                    share, options: .init(share), lifetime: .unchanged, always: false, removed: removed, mark: followMark(share),
                     journal: journal, in: context, now: now,
                 )
             } catch PublicShareFailure.linkGone {

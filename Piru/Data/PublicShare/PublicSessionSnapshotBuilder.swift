@@ -58,37 +58,29 @@ enum PublicSessionSnapshotBuilder {
         make(session: session, options: options, colors: colors, now: now, relabeled: relabeled)?.snapshot
     }
 
-    /// A snapshot with the facts of what it shows, which a later build is compared with to tell
-    /// a removal from an edit (``PublicShareShownFacts``).
+    /// A snapshot with the record behind each dose and note it shows, which never leave the
+    /// device (``PublicShareShown``).
     struct Built {
         let snapshot: PublicSessionSnapshot
-        /// One line per thing shown that can be taken away: each dose and note by its record id,
-        /// each part of a note that holds something, each name a dose is shown under, and the
-        /// title and summary when there is one. Never published.
-        let facts: Set<String>
-    }
+        /// One per ``PublicSessionSnapshot/doses``, in order.
+        let doseIDs: [UUID]
+        /// One per ``PublicSessionSnapshot/notes``, in order.
+        let noteIDs: [UUID]
 
-    /// What ``Built/facts`` names a dose and a note by.
-    enum Fact {
-        static func dose(_ id: UUID) -> String {
-            "dose:\(id.uuidString)"
-        }
-
-        static func note(_ id: UUID) -> String {
-            "note:\(id.uuidString)"
+        var shown: PublicShareShown {
+            PublicShareShown(snapshot: snapshot, doseIDs: doseIDs, noteIDs: noteIDs)
         }
     }
 
-    /// ``build(session:options:colors:now:relabeled:)`` with what the snapshot shows. With
-    /// `keeping`, only the doses and notes whose ``Fact`` it answers `true` for are published.
+    /// ``build(session:options:colors:now:relabeled:)`` with the records behind what it shows.
     static func make(
         session: Session, options: Options, colors: [SubstanceColor], now: Date = .now,
-        relabeled: (String) -> Bool = { isRelabeled($0) }, keeping: ((String) -> Bool)? = nil,
+        relabeled: (String) -> Bool = { isRelabeled($0) },
     ) -> Built? {
         let left = session.orderedDoses.filter { !options.includeBackgroundMeds && $0.isBackgroundMed }
         let entries = Array(
             session.orderedDoses
-                .filter { (options.includeBackgroundMeds || !$0.isBackgroundMed) && (keeping?(Fact.dose($0.id)) ?? true) }
+                .filter { options.includeBackgroundMeds || !$0.isBackgroundMed }
                 .prefix(PublicSessionSnapshot.Limit.doses),
         )
         guard let start = entries.first?.timestamp else { return nil }
@@ -105,7 +97,7 @@ enum PublicSessionSnapshotBuilder {
         let hidden = PublicShareHiddenNames.of(published: doses.map { (entry: $0.entry, title: $0.title) }, left: left)
 
         let notes = options.includeNotes
-            ? notes(of: session, start: start, includeHeartRate: options.includeHeartRate, hiding: hidden, keeping: keeping) : []
+            ? notes(of: session, start: start, includeHeartRate: options.includeHeartRate, hiding: hidden) : []
         let snapshot = PublicSessionSnapshot(
             app: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
             lang: AppLanguageRuntime.localization,
@@ -123,20 +115,7 @@ enum PublicSessionSnapshotBuilder {
             pkFindings: pkFindings(of: doses, hiding: hidden),
             notes: notes.map(\.note),
         )
-        var facts = Set(entries.map { Fact.dose($0.id) }).union(doses.map { "name:\($0.title)" })
-        if snapshot.title != nil { facts.insert("title") }
-        if snapshot.summary != nil { facts.insert("summary") }
-        for (note, id) in notes {
-            let fact = Fact.note(id)
-            facts.insert(fact)
-            if note.text != nil { facts.insert("\(fact):text") }
-            if note.heartRate != nil { facts.insert("\(fact):heartRate") }
-            if !note.descriptors.isEmpty { facts.insert("\(fact):descriptors") }
-            if [note.shulgin, note.mood, note.energy, note.social, note.worked].contains(where: { $0 != nil }) {
-                facts.insert("\(fact):ratings")
-            }
-        }
-        return Built(snapshot: snapshot, facts: facts)
+        return Built(snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id))
     }
 
     /// The start of the UTC hour `date` falls in, in seconds since 1970.
@@ -440,11 +419,10 @@ enum PublicSessionSnapshotBuilder {
     /// The notes to publish, each with its record's id.
     private static func notes(
         of session: Session, start: Date, includeHeartRate: Bool, hiding hidden: PublicShareHiddenNames,
-        keeping: ((String) -> Bool)?,
     ) -> [(note: PublicSessionSnapshot.Note, id: UUID)] {
         let ontology = SubjectiveEffectOntology.shared
         let notes = session.orderedNotes
-            .filter { $0.kind != .summary && (keeping?(Fact.note($0.id)) ?? true) }
+            .filter { $0.kind != .summary }
             .compactMap { note -> (note: PublicSessionSnapshot.Note, id: UUID)? in
                 let heartRate = includeHeartRate ? note.heartRate.map(\.roundedForDisplay) : nil
                 let descriptors = note.descriptors.compactMap(ontology.concept(id:))

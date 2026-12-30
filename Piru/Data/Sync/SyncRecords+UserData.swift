@@ -396,7 +396,7 @@ extension PublishedShare: SyncRecord {
         .string("titleModeRaw", \.titleModeRaw),
         .string("customTitle", \.customTitle),
         .data("contentDigest", \.contentDigest),
-        .data("shownFacts", \.shownFacts),
+        .data("shownSnapshot", \.shownSnapshot),
     ]
 
     /// Which removal is still to be uploaded is the business of the device that made it.

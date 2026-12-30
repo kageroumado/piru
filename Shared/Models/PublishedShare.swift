@@ -68,9 +68,10 @@ final class PublishedShare {
     /// SHA-256 of the snapshot the server holds, with its publication hour left out, so an
     /// update with nothing new to show is not uploaded.
     var contentDigest: Data?
-    /// What the snapshot the server holds shows, as keyed hashes (``PublicShareShownFacts``): a
-    /// later build that lacks one of them took something away, which reaches every link.
-    var shownFacts: Data?
+    /// The snapshot the server holds, as it was sealed, with the record behind each dose and
+    /// note (``PublicShareShown``). A removal is taken out of this, never rebuilt from the
+    /// session, so nothing added or changed since reaches a snapshot link.
+    var shownSnapshot: Data?
     /// A removal this device found is still to be uploaded. Kept on this device alone; the
     /// device that made the removal sends it.
     var removalOwed: Bool = false
@@ -112,7 +113,7 @@ final class PublishedShare {
         titleMode: TitleMode = .session,
         customTitle: String? = nil,
         contentDigest: Data? = nil,
-        shownFacts: Data? = nil,
+        shownSnapshot: Data? = nil,
     ) {
         self.id = id
         self.sessionID = sessionID
@@ -132,6 +133,6 @@ final class PublishedShare {
         titleModeRaw = titleMode.rawValue
         self.customTitle = customTitle
         self.contentDigest = contentDigest
-        self.shownFacts = shownFacts
+        self.shownSnapshot = shownSnapshot
     }
 }

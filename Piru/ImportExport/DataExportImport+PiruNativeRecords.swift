@@ -62,7 +62,7 @@ nonisolated struct PiruPublishedShareData: Codable {
     var titleMode: String
     var customTitle: String?
     var contentDigest: Data?
-    var shownFacts: Data?
+    var shownSnapshot: Data?
 }
 
 /// One user-defined colloquial unit (``CustomUnitPreset``). Keyed by
@@ -434,7 +434,7 @@ extension DataExportImport {
                 includeNotes: $0.includeNotes, includeBackgroundMeds: $0.includeBackgroundMeds,
                 includeHeartRate: $0.includeHeartRate, autoUpdateWhileLive: $0.autoUpdateWhileLive,
                 titleMode: $0.titleModeRaw, customTitle: $0.customTitle, contentDigest: $0.contentDigest,
-                shownFacts: $0.shownFacts,
+                shownSnapshot: $0.shownSnapshot,
             )
         }
     }
@@ -484,7 +484,7 @@ extension DataExportImport {
                 timeMode: timeMode,
                 includeNotes: data.includeNotes, includeBackgroundMeds: data.includeBackgroundMeds,
                 includeHeartRate: data.includeHeartRate, autoUpdateWhileLive: false, titleMode: titleMode,
-                customTitle: data.customTitle, contentDigest: data.contentDigest, shownFacts: data.shownFacts,
+                customTitle: data.customTitle, contentDigest: data.contentDigest, shownSnapshot: data.shownSnapshot,
             ))
         }
         if foreign > 0 {

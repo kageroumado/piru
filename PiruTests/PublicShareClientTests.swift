@@ -431,15 +431,26 @@ struct PublicShareServiceTests {
         try context.save()
         try await service.update(share, in: context, now: now)
         #expect(!share.autoUpdateWhileLive)
-        #expect(share.shownFacts != nil)
+        #expect(PublicShareShown(stored: share.shownSnapshot)?.doseIDs.count == 2)
         return (share, second)
+    }
+
+    /// The snapshot the `index`th PUT to `stub` showed.
+    private static func snapshot(sentBy stub: ShareServerStub, at index: Int, for share: PublishedShare) throws -> PublicSessionSnapshot {
+        let put = stub.requests("PUT")[index]
+        let json = try PublicShareWire.open(put.body, id: share.shareID, key: share.keyData)
+        return try #require(PublicSessionSnapshot.decode(json))
     }
 
     /// The doses the `index`th PUT to `stub` showed, by amount.
     private static func amounts(sentBy stub: ShareServerStub, at index: Int, for share: PublishedShare) throws -> [Double?] {
-        let put = stub.requests("PUT")[index]
-        let json = try PublicShareWire.open(put.body, id: share.shareID, key: share.keyData)
-        return try #require(PublicSessionSnapshot.decode(json)).doses.map(\.amount)
+        try snapshot(sentBy: stub, at: index, for: share).doses.map(\.amount)
+    }
+
+    /// A pass after an edit made on this device.
+    @discardableResult
+    private static func passAfterEdit(_ service: PublicShareService, in context: ModelContext, now: Date) async -> PublicShareService.LivePass {
+        await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
     }
 
     @Test
@@ -454,14 +465,14 @@ struct PublicShareServiceTests {
 
         context.delete(second)
         try context.save()
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await Self.passAfterEdit(service, in: context, now: now)
 
         #expect(stub.requests("PUT").count == 2)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
         #expect(!share.removalOwed)
         #expect(!share.autoUpdateWhileLive)
         // The removal has been sent; nothing more goes until something else is taken away.
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 2)
     }
 
@@ -480,14 +491,166 @@ struct PublicShareServiceTests {
         context.insert(third)
         second.amount = 75
         try context.save()
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
 
         // A later removal sends what the link showed less the dose taken away: the dose added
         // since stays off it.
         context.delete(second)
         try context.save()
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("PUT").count == 2)
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+    }
+
+    @Test
+    func `A removal never sends what was edited on a dose the link keeps`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let session = try #require(second.session)
+        let third = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-900))
+        third.session = session
+        context.insert(third)
+        try context.save()
+        try await service.update(share, in: context, now: now)
+        let shown = try Self.snapshot(sentBy: stub, at: 1, for: share)
+
+        second.amount = 75
+        second.route = .sublingual
+        second.timestamp = now.addingTimeInterval(-1200)
+        context.delete(third)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("PUT").count == 3)
+        let sent = try Self.snapshot(sentBy: stub, at: 2, for: share)
+        let readout = { (dose: PublicSessionSnapshot.Dose) in [dose.name, dose.amountText, dose.route, "\(dose.tSec)"] }
+        #expect(sent.doses.map(readout) == shown.doses.prefix(2).map(readout))
+    }
+
+    @Test
+    func `A deleted dose leaves with what was drawn from it, and times count from the first dose left`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let shown = try Self.snapshot(sentBy: stub, at: 0, for: share)
+        #expect(shown.eliminations.contains { $0.name == "Caffeine" && $0.doseCount == 2 })
+        let first = try #require(second.session?.orderedDoses.first { $0 !== second })
+
+        context.delete(first)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+
+        let sent = try Self.snapshot(sentBy: stub, at: 1, for: share)
+        #expect(sent.doses.map(\.amount) == [50])
+        #expect(sent.doses.map(\.tSec) == [0])
+        // The clearance and the stacked curve counted the dose taken away.
+        #expect(sent.eliminations.isEmpty)
+        #expect(sent.lanes.isEmpty)
+        #expect(sent.classWarnings.isEmpty && sent.pkFindings.isEmpty)
+        #expect(sent.doses.compactMap { $0.curve?.samples.max() }.max() == 255)
+    }
+
+    @Test
+    func `A removal never brings a summary or note text written since onto a snapshot link`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        share.includeNotes = true
+        let second = DoseEntry(substance: "Caffeine", amount: 50, timestamp: now.addingTimeInterval(-1800))
+        second.session = session
+        context.insert(second)
+        let note = SessionNote(timestamp: now.addingTimeInterval(-1200), text: "first words", mood: 4, session: session)
+        context.insert(note)
+        try context.save()
+        try await service.update(share, in: context, now: now)
+        let first = try Self.snapshot(sentBy: stub, at: 0, for: share)
+        #expect(first.notes.map(\.text) == ["first words"])
+        #expect(first.summary == nil)
+
+        // Edits alone leave the snapshot as it was.
+        note.text = "changed words"
+        let added = SessionNote(timestamp: now.addingTimeInterval(-600), text: "added later", session: session)
+        context.insert(added)
+        session.note = "written later"
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("PUT").count == 1)
+
+        // A removal sends what the link showed less the dose.
+        context.delete(second)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("PUT").count == 2)
+        let sent = try Self.snapshot(sentBy: stub, at: 1, for: share)
+        #expect(sent.doses.map(\.amount) == [100])
+        #expect(sent.summary == nil)
+        #expect(sent.notes.map(\.text) == ["first words"])
+        #expect(sent.notes.map(\.mood) == [4])
+    }
+
+    @Test
+    func `A dose shown under the owner's own word leaves the link when the word is taken away`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        let named = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-1800))
+        named.productName = "Morning tea"
+        named.session = session
+        context.insert(named)
+        try context.save()
+        try await service.update(share, in: context, now: now)
+        #expect(try Self.snapshot(sentBy: stub, at: 0, for: share).doses.map(\.name).contains("Morning tea"))
+
+        // The title under it is one the link never showed.
+        named.productName = nil
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("PUT").count == 2)
+        let sent = try Self.snapshot(sentBy: stub, at: 1, for: share)
+        #expect(sent.doses.map(\.amount) == [100])
+        #expect(!sent.publishedNames.contains { $0.localizedCaseInsensitiveContains("theanine") || $0 == "Morning tea" })
+    }
+
+    @Test
+    func `A dose whose ester changed leaves a snapshot link`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        let ester = DoseEntry(
+            substance: "Estradiol", amount: 5, unit: "mg", route: .intramuscular, saltForm: "Valerate",
+            timestamp: now.addingTimeInterval(-1800),
+        )
+        ester.session = session
+        context.insert(ester)
+        try context.save()
+        try await service.update(share, in: context, now: now)
+        let shown = try Self.snapshot(sentBy: stub, at: 0, for: share).doses.map(\.name)
+        #expect(shown.count == 2)
+
+        // The title names the ester whether or not the dose records a form of its own.
+        ester.saltForm = "Cypionate"
+        try context.save()
+        #expect(!shown.contains(DoseTitle.resolve(for: ester)))
+        await Self.passAfterEdit(service, in: context, now: now)
+
         #expect(stub.requests("PUT").count == 2)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
     }
@@ -508,7 +671,7 @@ struct PublicShareServiceTests {
         relay.choice = nil
         context.delete(second)
         try context.save()
-        let offline = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        let offline = await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
         #expect(share.removalOwed)
         #expect(offline.isFollowing)
@@ -538,7 +701,7 @@ struct PublicShareServiceTests {
         }
         try context.save()
 
-        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
         #expect(stub.requests("DELETE").count == 1)
         #expect(service.link(for: share.sessionID, in: context) == nil)
