@@ -10,9 +10,15 @@ extension DoseNotificationManager {
     /// The latest resync submission, which the next one waits for.
     private static var resyncSubmission: Task<Void, Never>?
 
+    /// Whether ``registerReminderResync()`` ran in this process. iOS raises an
+    /// Objective-C exception, which `try?` does not catch, for a request whose
+    /// identifier has no launch handler, as in the unit-test host.
+    private static var resyncRegistered = false
+
     /// Registers the resync's launch handler; called once at launch, before
     /// the app finishes launching.
     static func registerReminderResync() {
+        resyncRegistered = true
         BGTaskScheduler.shared.register(forTaskWithIdentifier: reminderResyncTaskIdentifier, using: .main) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             MainActor.assumeIsolated {
@@ -25,6 +31,7 @@ extension DoseNotificationManager {
     /// replaces this one; iOS runs it when it sees fit, or not at all, so a
     /// foreground sync still does the same work.
     static func requestReminderResync(after date: Date) {
+        guard resyncRegistered else { return }
         let request = BGAppRefreshTaskRequest(identifier: reminderResyncTaskIdentifier)
         request.earliestBeginDate = date
         // Submission blocks, so it runs off the main actor, after the one before it: the last
