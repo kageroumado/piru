@@ -415,15 +415,18 @@ struct PublicShareServiceTests {
         let container = try Self.container()
         let context = container.mainContext
         let now = Date.now
-        let (_, share) = try Self.journal(on: stub, in: context, now: now)
-        share.autoUpdateWhileLive = true
-        try context.save()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
         let service = Self.followingService(on: stub)
+        try await service.startAutoUpdate(share, in: context, now: now)
+        let sent = stub.requests.count
         try service.stopAutoUpdate(share, in: context)
         #expect(!share.autoUpdateWhileLive)
+        let added = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-900))
+        added.session = session
+        context.insert(added)
+        try context.save()
         _ = await service.followLiveSessions(in: context, now: now)
-        #expect(stub.requests.isEmpty)
-        #expect(share.contentDigest == nil)
+        #expect(stub.requests.count == sent)
     }
 
     /// A snapshot link to a session of two doses, uploaded once, and the second dose.

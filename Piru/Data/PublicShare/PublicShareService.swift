@@ -983,12 +983,13 @@ final class PublicShareService {
     }
 
     private func sweepSoon(in context: ModelContext?) {
-        // Held weakly: a journal closed before the task runs frees its container, and a fetch
-        // through a context whose container is gone traps in SwiftData.
-        Task(name: "Revoke public links after an edit") { [weak context, weak container = context?.container] in
-            if let context, container != nil {
+        // The container is held until the sweep ends: a fetch through a context whose container
+        // was freed, as a journal closed mid-request frees it, traps in SwiftData.
+        Task(name: "Revoke public links after an edit") { [container = context?.container] in
+            if let context {
                 await sweep(in: context)
             }
+            withExtendedLifetime(container) {}
             await sweepOwed()
         }
     }
