@@ -138,7 +138,7 @@ struct PublicShareBackupTests {
 
         let (target, _) = try makeScratchProfileDirectory()
         let journal = target.activeContainer.mainContext
-        try BackupManager.shared.apply(plaintext: data, strategy: .merge, context: journal, directory: target)
+        try BackupRestore.apply(plaintext: data, strategy: .merge, context: journal, directory: target)
         try BackupFileImport.importJSON(data, context: journal, directory: target)
         #expect(try journal.fetchCount(FetchDescriptor<Session>()) == 1)
         #expect(try journal.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
@@ -172,7 +172,7 @@ struct PublicShareBackupTests {
 
     /// Restores `data` as the bytes this device's own backup key opened.
     private static func restoreSealed(_ data: Data, into directory: ProfileDirectory) throws {
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: directory.activeContainer.mainContext, directory: directory,
             sealedWithOwnKey: true,
         )
