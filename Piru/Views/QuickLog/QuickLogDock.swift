@@ -258,10 +258,11 @@ struct QuickLogDock: View {
                 if newHeight > oldHeight { scheduleFitCheck() }
             }
             .scrollDismissesKeyboard(.interactively)
-            // Hard bottom edge keeps scrolled editor pills cleanly clipped
-            // above the commit bar instead of bleeding blurred shapes behind
-            // tray warnings and meta chips.
-            .scrollEdgeEffectStyle(.hard, for: .bottom)
+            // Soft, never hard: the hard style backs the bar with its own
+            // darker band and a dividing line even at rest, so the chips and
+            // the Log button read as sitting on a second surface. The soft
+            // effect blurs only content that has actually scrolled beneath.
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
             // The bar is mounted always but shown only with doses staged and
             // no search running; its edge effect goes with it, or the rows
             // behind the invisible bar read as blurred and cut off.
