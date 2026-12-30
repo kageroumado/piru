@@ -57,7 +57,7 @@ extension SyncCoordinator {
         // Read first, so nothing below awaits: the question and its answer are taken and the
         // journal joined in one turn, and a `foundRecord` cannot run between finding no record
         // and installing one, which would found a second journal on the account.
-        let name = await MainActor.run { SyncDeviceInfo.name }
+        let name = await SyncDeviceInfo.name
         let asked = accountMerge
         accountMerge = nil
         // The person's yes holds for this start alone: a start that does not join the journal
@@ -170,7 +170,7 @@ extension SyncCoordinator {
     /// turned out to be another, sync starts again and joins that one.
     func foundForAccount(_ running: Running) async {
         guard Self.joinsByAccount else { return }
-        let name = await MainActor.run { SyncDeviceInfo.name }
+        let name = await SyncDeviceInfo.name
         guard let context = joinContext, context.identity.device == running.identity.device else { return }
         do {
             guard try running.members.record(for: context.journal) == nil else { return }

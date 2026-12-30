@@ -58,7 +58,7 @@ extension SyncCoordinator {
                 engines[link.journal] = existing
                 continue
             }
-            guard let container = await MainActor.run(body: { SyncLinkedMirror.container(for: link) }) else { continue }
+            guard let container = await SyncLinkedMirror.container(for: link) else { continue }
             do {
                 let state = try SyncStateStore(url: Self.stateFile("state.sqlite", journal: link.journal, in: stateDirectory))
                 let engine = SyncEngine(
@@ -230,7 +230,7 @@ extension SyncCoordinator {
         }
         do {
             guard try running.members.installLinked(link, record: record, links: links) else { return false }
-            try await MainActor.run { try SyncLinkedMirror.startMirror(link) }
+            try await SyncLinkedMirror.startMirror(link)
             return true
         } catch {
             log.error("Linked journal not installed: \(String(describing: error), privacy: .public)")
@@ -454,7 +454,7 @@ extension SyncCoordinator {
     private func sharePairings(_ running: Running, own: SyncMembershipRecord.Resolved) async {
         let others = own.active.map(\.device).filter { $0 != running.identity.device }.sorted()
         guard !others.isEmpty else { return }
-        guard let pairings = await MainActor.run(body: { SyncLinkedMirror.ownPairings() }) else { return }
+        guard let pairings = await SyncLinkedMirror.ownPairings() else { return }
         do {
             let digest = try SyncMembershipStore.pairingsDigest(pairings)
             let owed = running.members.pairingsOwed(digest, to: others)
@@ -501,7 +501,7 @@ extension SyncCoordinator {
             else { continue }
             self.running?.linked[link.journal] = nil
             do {
-                try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
+                _ = try await SyncLinkedMirror.endMirror(link)
                 try running.members.removeLinked(link.journal, stateDirectory: stateDirectory)
                 passes.again = true
             } catch {
@@ -521,7 +521,7 @@ extension SyncCoordinator {
     /// mailbox one last time, then deletes it. While the acknowledgments cannot be read none is
     /// taken. Anything that opens lets announcements to them start over.
     private func readLinkMailboxes(_ running: Running, relay: SyncRelayTransport, own: SyncMembershipRecord.Resolved) async {
-        let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
+        let peers = await SyncLinkedMirror.pairedPeers()
         let rotator = self.rotator(running)
         let invites = SyncLinkInvites(members: running.members, relay: relay)
         let owing = (try? rotator.owingAcknowledgment(peers)) ?? []
@@ -851,7 +851,7 @@ extension SyncCoordinator {
         guard let state = try sharingState() else { throw LinkingError.notRunning }
         for link in state.members.linkedJournals where link.sharer == sharer {
             running?.linked[link.journal] = nil
-            try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
+            _ = try await SyncLinkedMirror.endMirror(link)
             try state.members.leave(link, stateDirectory: state.stateDirectory)
         }
         await pass()

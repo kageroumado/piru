@@ -400,7 +400,7 @@ extension SyncCoordinator {
     func readHellos() async -> HelloRead {
         var read = HelloRead()
         guard let base = helloRelay, running != nil || SyncHelloStore.shared.awaitsHellos() else { return read }
-        guard let identity = await MainActor.run(body: { SyncHelloIntake.ownerIdentity() }) else { return read }
+        guard let identity = await SyncHelloIntake.ownerIdentity() else { return read }
         do {
             let inbox = try Self.helloInbox(base: base, identity: identity)
             let items = try await inbox.inbox(after: nil, wait: 0)
@@ -409,7 +409,7 @@ extension SyncCoordinator {
             for item in items {
                 guard let blob = Data(base64URLEncoded: item.blob), let hello = try? SyncPersonLink.openHello(blob, with: identity)
                 else { continue }
-                switch await MainActor.run(body: { SyncHelloIntake.take(hello, openedWith: identity) }) {
+                switch await SyncHelloIntake.take(hello, openedWith: identity) {
                 case .known: read.known.insert(hello.person)
                 case let .introduced(isNew):
                     read.introduced = true
@@ -461,7 +461,7 @@ extension SyncCoordinator {
         var failures = 0
         await takeHellosOutsideAPass()
         while !Task.isCancelled {
-            guard let base = helloRelay, let identity = await MainActor.run(body: { SyncHelloIntake.ownerIdentity() }),
+            guard let base = helloRelay, let identity = await SyncHelloIntake.ownerIdentity(),
                   var inbox = try? Self.helloInbox(base: base, identity: identity)
             else { return }
             inbox.wait = 25
