@@ -38,6 +38,7 @@ struct AgentSettingsView: View {
                     }
                 } footer: {
                     Text("Every call an agent or a shortcut made, and what Piru answered. The log keeps no values: no substance, amount or note.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())
@@ -146,6 +147,7 @@ private struct AgentPauseSection: View {
             .disabled(isUnreadable)
         } footer: {
             Text("While paused, every agent's call is refused. Shortcuts follow their own switch.")
+                .wrappingFooter()
         }
     }
 }
@@ -183,6 +185,7 @@ private struct AgentGrantListSection: View {
         } footer: {
             if grants.isEmpty {
                 Text("An agent reads only what you allow it, and its token works on this Mac alone.")
+                    .wrappingFooter()
             }
         }
     }
@@ -249,6 +252,7 @@ private struct AgentShortcutsSummarySection: View {
             Text(AgentShortcutsApp.name)
         } footer: {
             Text("Piru's Shortcuts actions, such as Get Piru Brief, read only what you allow here. Logging a dose from a shortcut is not affected.")
+                .wrappingFooter()
         }
     }
 }

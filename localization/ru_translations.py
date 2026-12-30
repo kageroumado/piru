@@ -5974,7 +5974,7 @@ RU = {
     "Let Agents on This Mac Connect": "Разрешить подключение агентов на этом Mac",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "Claude, Codex и другие клиенты MCP подключаются к Piru через piru-mcp, встроенный в приложение.",
     "Helper": "Помощник",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "Каждый агент подключается с токеном одного из агентов выше и читает только то, что этому агенту разрешено.",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "Каждый агент подключается с токеном, который Piru показывает, когда ты добавляешь его в разделе «Агенты», и читает только то, что ты разрешил.",
     "Also Answer over HTTP": "Также отвечать по HTTP",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "Для клиентов, которые не могут запустить piru-mcp. Доступно только приложениям на этом Mac.",
     "Port": "Порт",

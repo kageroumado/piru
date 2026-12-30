@@ -12785,9 +12785,9 @@ T = {
         "Claude、Codex 等 MCP 用戶端透過 App 內建的 piru-mcp 連接 Piru。",
     ),
     "Helper": ("辅助程序", "輔助程式"),
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": (
-        "每个智能体都用上方所列某个智能体的令牌连接，且只能读取该智能体获准的内容。",
-        "每個代理程式都用上方所列某個代理程式的權杖連線，且只能讀取該代理程式獲准的內容。",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": (
+        "每个智能体都用你在下方“智能体”中添加它时 Piru 显示的令牌连接，且只能读取你允许的内容。",
+        "每個代理程式都用你在下方「代理程式」中加入它時 Piru 顯示的權杖連線，且只能讀取你允許的內容。",
     ),
     "Also Answer over HTTP": ("同时通过 HTTP 应答", "同時透過 HTTP 回應"),
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": (
@@ -17489,7 +17489,7 @@ def fill(project_root: Path) -> None:
             "Let Agents on This Mac Connect",
             "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.",
             "Helper",
-            "Each agent connects with a token from one of the grants above, and reads only what that grant allows.",
+            "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.",
             "Also Answer over HTTP",
             "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.",
             "Port",

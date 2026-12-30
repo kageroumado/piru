@@ -34,6 +34,7 @@ struct AgentActivityLogView: View {
             } footer: {
                 if !entries.isEmpty {
                     Text("Piru keeps the last ^[\(AgentAuditLog.capacity) call](inflect: true), on this device alone.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

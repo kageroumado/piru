@@ -86,6 +86,7 @@ private struct AgentTokenSection: View {
             Text("Token")
         } footer: {
             Text("Piru keeps only a fingerprint of this token, so it won't be shown again. Give it to the agent now.")
+                .wrappingFooter()
         }
         .onChange(of: token) { copied = false }
     }
@@ -133,6 +134,7 @@ private struct AgentReadsSection: View {
         } footer: {
             if form.inventoryFollowsRestock {
                 Text("Stock & Routine is on because this agent may restock: it can't add to stock it can't read.")
+                    .wrappingFooter()
             }
         }
         Section {
@@ -147,6 +149,7 @@ private struct AgentReadsSection: View {
             Text("Private Details")
         } footer: {
             Text("While Piru is locked, an agent allowed to answer can read but never change anything.")
+                .wrappingFooter()
         }
     }
 }
@@ -212,6 +215,7 @@ private struct AgentWriteModeSection: View {
             Text("What It Changes")
         } footer: {
             Text(mode.detail)
+                .wrappingFooter()
         }
     }
 }
@@ -234,6 +238,7 @@ private struct AgentWritePermissionsSection: View {
             }
         } footer: {
             Text("An agent only adds to your journal. It can't edit or delete anything in it.")
+                .wrappingFooter()
         }
     }
 }
@@ -272,6 +277,7 @@ private struct AgentWriteLimitsSection: View {
             Text("Limits")
         } footer: {
             Text("Changes waiting for your approval count toward the daily limit.")
+                .wrappingFooter()
         }
     }
 }
@@ -310,6 +316,7 @@ private struct AgentGrantManageSection: View {
         } footer: {
             if let remoteClientHost {
                 Text("Signed in from \(remoteClientHost). Remove it to sign it out; it can sign in again only when you approve it in Piru.")
+                    .wrappingFooter()
             }
         }
     }

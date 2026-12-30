@@ -6018,7 +6018,7 @@ PT_BR: dict[str, str] = {
     "Let Agents on This Mac Connect": "Permitir que agentes deste Mac se conectem",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "O Claude, o Codex e outros clientes MCP acessam o Piru pelo piru-mcp, que vem dentro do app.",
     "Helper": "Auxiliar",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "Cada agente se conecta com o token de um dos acessos acima e lê só o que esse acesso permite.",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "Cada agente se conecta com o token que o Piru mostra quando você o adiciona em Agentes e lê só o que você permite.",
     "Also Answer over HTTP": "Responder também por HTTP",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "Para clientes que não conseguem iniciar o piru-mcp. Só apps deste Mac conseguem acessá-lo.",
     "Port": "Porta",

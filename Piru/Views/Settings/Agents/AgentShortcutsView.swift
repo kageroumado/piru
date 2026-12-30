@@ -26,6 +26,7 @@ struct AgentShortcutsView: View {
                     Text("Private Details")
                 } footer: {
                     Text("A shortcut can pass what it reads to any app or service it uses.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

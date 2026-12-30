@@ -6002,7 +6002,7 @@ JA: dict[str, str] = {
     "Let Agents on This Mac Connect": "このMacのエージェントの接続を許可",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "Claude、CodexなどのMCPクライアントは、アプリに同梱されたpiru-mcpを通じてPiruに接続します。",
     "Helper": "ヘルパー",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "各エージェントは上のいずれかのエージェントのトークンで接続し、そのエージェントに許可された内容だけを読み取ります。",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "各エージェントは、下の「エージェント」で追加したときに Piru が表示するトークンで接続し、許可した内容だけを読み取ります。",
     "Also Answer over HTTP": "HTTPでも応答",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "piru-mcpを起動できないクライアント向けです。接続できるのはこのMac上のアプリだけです。",
     "Port": "ポート",

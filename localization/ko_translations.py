@@ -6060,7 +6060,7 @@ KO = {
     "Let Agents on This Mac Connect": "이 Mac의 에이전트 연결 허용",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "Claude, Codex 및 기타 MCP 클라이언트는 앱에 포함된 piru-mcp를 통해 Piru에 연결합니다.",
     "Helper": "도우미",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "각 에이전트는 위에 추가한 에이전트 중 하나의 토큰으로 연결하며, 그 에이전트에 허용된 것만 읽습니다.",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "각 에이전트는 아래 에이전트 항목에서 추가할 때 Piru가 보여 주는 토큰으로 연결하며, 허용한 것만 읽습니다.",
     "Also Answer over HTTP": "HTTP로도 응답",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "piru-mcp를 실행할 수 없는 클라이언트용입니다. 이 Mac의 앱만 연결할 수 있습니다.",
     "Port": "포트",

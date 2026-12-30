@@ -6059,7 +6059,7 @@ ES = {
     "Let Agents on This Mac Connect": "Permitir que se conecten agentes de esta Mac",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "Claude, Codex y otros clientes MCP llegan a Piru a través de piru-mcp, que viene dentro de la app.",
     "Helper": "Auxiliar",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "Cada agente se conecta con el token de uno de los agentes de arriba y solo lee lo que ese agente tiene permitido.",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "Cada agente se conecta con el token que Piru muestra al añadirlo en Agentes y solo lee lo que le permites.",
     "Also Answer over HTTP": "Responder también por HTTP",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "Para clientes que no pueden iniciar piru-mcp. Solo las apps de esta Mac pueden acceder.",
     "Port": "Puerto",

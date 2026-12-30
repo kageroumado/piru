@@ -150,12 +150,16 @@ private struct AgentCodeEntry: View {
                     switch (feedback, notice) {
                     case let (.wrong(attemptsLeft), _):
                         Text("That code matches no sign-in. ^[\(attemptsLeft) try](inflect: true) left.")
+                            .wrappingFooter()
                     case (.locked, _):
                         Text("Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes.")
+                            .wrappingFooter()
                     case let (nil, notice?):
                         Text(notice)
+                            .wrappingFooter()
                     case (nil, nil):
                         Text("An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't.")
+                            .wrappingFooter()
                     }
                 }
             }
@@ -220,8 +224,10 @@ private struct AgentConnectForm: View {
                 } footer: {
                     if consent.redirectIsLoopback {
                         Text("Its answer goes to an app on the computer that started the sign-in. Approve only if you started it yourself, just now.")
+                            .wrappingFooter()
                     } else {
                         Text("Approve only if you started this sign-in yourself, just now, from \(consent.clientHost).")
+                            .wrappingFooter()
                     }
                 }
 
@@ -238,6 +244,7 @@ private struct AgentConnectForm: View {
                     Text("What It Reads")
                 } footer: {
                     Text("It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents.")
+                        .wrappingFooter()
                 }
 
                 Section("Private Details") {

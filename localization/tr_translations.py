@@ -6014,7 +6014,7 @@ TR: dict[str, str] = {
     "Let Agents on This Mac Connect": "Bu Mac’teki ajanlar bağlanabilsin",
     "Claude, Codex and other MCP clients reach Piru through piru-mcp, which comes inside the app.": "Claude, Codex ve diğer MCP istemcileri Piru’ya, uygulamanın içinde gelen piru-mcp aracılığıyla ulaşır.",
     "Helper": "Yardımcı",
-    "Each agent connects with a token from one of the grants above, and reads only what that grant allows.": "Her ajan yukarıdaki izinlerden birinin token’ıyla bağlanır ve yalnızca o iznin verdiğini okur.",
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.": "Her ajan, Ajanlar bölümünde eklediğinde Piru’nun gösterdiği token’la bağlanır ve yalnızca izin verdiğin şeyleri okur.",
     "Also Answer over HTTP": "HTTP üzerinden de yanıtla",
     "For clients that cannot start piru-mcp. Only apps on this Mac can reach it.": "piru-mcp’yi başlatamayan istemciler için. Ona yalnızca bu Mac’teki uygulamalar ulaşabilir.",
     "Port": "Port",

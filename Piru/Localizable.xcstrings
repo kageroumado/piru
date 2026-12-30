@@ -123214,6 +123214,70 @@
         }
       }
     },
+    "Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada agente se conecta con el token que Piru muestra al añadirlo en Agentes y solo lee lo que le permites."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada agente se conecta con el token que Piru muestra al añadirlo en Agentes y solo lee lo que le permites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque agent se connecte avec le jeton que Piru affiche quand tu l’ajoutes dans Agents, et ne lit que ce que tu lui permets."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各エージェントは、下の「エージェント」で追加したときに Piru が表示するトークンで接続し、許可した内容だけを読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 에이전트는 아래 에이전트 항목에서 추가할 때 Piru가 보여 주는 토큰으로 연결하며, 허용한 것만 읽습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada agente se conecta com o token que o Piru mostra quando você o adiciona em Agentes e lê só o que você permite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый агент подключается с токеном, который Piru показывает, когда ты добавляешь его в разделе «Агенты», и читает только то, что ты разрешил."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ajan, Ajanlar bölümünde eklediğinde Piru’nun gösterdiği token’la bağlanır ve yalnızca izin verdiğin şeyleri okur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个智能体都用你在下方“智能体”中添加它时 Piru 显示的令牌连接，且只能读取你允许的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個代理程式都用你在下方「代理程式」中加入它時 Piru 顯示的權杖連線，且只能讀取你允許的內容。"
+          }
+        }
+      }
+    },
     "Each card is that substance's own contribution. Mechanisms are shared, so your overall level (the chart above, or By mechanism) can be higher." : {
       "localizations" : {
         "es" : {

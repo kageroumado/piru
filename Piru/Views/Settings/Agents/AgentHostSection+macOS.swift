@@ -28,7 +28,8 @@ struct AgentHostSection: View {
         } header: {
             Text("MCP Server")
         } footer: {
-            Text("Each agent connects with a token from one of the grants above, and reads only what that grant allows.")
+            Text("Each agent connects with the token Piru shows when you add it under Agents, and reads only what you allow it.")
+                .wrappingFooter()
         }
 
         if host.isEnabled {
@@ -146,6 +147,7 @@ private struct AgentHostRemoteSection: View {
         } footer: {
             if host.isRemoteEnabled {
                 Text("Point the tunnel at http://127.0.0.1:\(String(host.remotePort)). Piru answers only requests made to the tunnel's address.")
+                    .wrappingFooter()
             }
         }
     }
@@ -202,6 +204,7 @@ private struct AgentHostClientsSection: View {
             Text("Connect a Client")
         } footer: {
             Text("Replace PASTE_YOUR_PIRU_TOKEN with the token Piru showed when you made the grant.")
+                .wrappingFooter()
         }
         .task(id: copied) {
             guard copied != nil else { return }
