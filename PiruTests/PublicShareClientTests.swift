@@ -1533,6 +1533,49 @@ struct PublicShareServiceTests {
         #expect(row.removalCheckOwed)
     }
 
+    @Test
+    func `A saved copy restored never turns back on an auto-update the owner turned off`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        #expect(!share.autoUpdateWhileLive)
+        // The copy was taken while the link followed its session.
+        let folder = FileManager.default.temporaryDirectory.appending(path: "share-copy-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appending(path: "default.store.before-1")
+        let canonical = folder.appending(path: "default.store")
+        try autoreleasepool {
+            let saved = try ModelContainer(
+                for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true),
+            )
+            let copied = Session(id: session.id, startDate: session.startDate)
+            saved.mainContext.insert(copied)
+            let dose = DoseEntry(substance: "Caffeine", amount: 100, timestamp: now.addingTimeInterval(-3600))
+            dose.session = copied
+            saved.mainContext.insert(dose)
+            let row = Self.link(share.shareID, token: 2, sessionID: session.id, on: stub)
+            row.autoUpdateWhileLive = true
+            row.includeNotes = true
+            row.expiresAt = now.addingTimeInterval(7 * 86400)
+            saved.mainContext.insert(row)
+            try saved.mainContext.save()
+        }
+
+        let service = Self.followingService(on: stub)
+        try service.restoreSavedCopy(at: copy, replacing: context) {
+            try StoreRecovery.restore(from: copy, to: canonical)
+        }
+        let restored = try ModelContainer(
+            for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical, allowsSave: true),
+        )
+        let row = try #require(try restored.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(!row.autoUpdateWhileLive && !row.includeNotes)
+        _ = await service.followLiveSessions(in: restored.mainContext, afterLocalEdit: false, now: now)
+        #expect(stub.requests("PUT").isEmpty)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(

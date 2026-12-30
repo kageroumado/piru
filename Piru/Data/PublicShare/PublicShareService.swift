@@ -148,14 +148,22 @@ nonisolated struct PublicShareHeldLinks: Sendable {
     let entries: [PublicShareOwedRevocations.Entry]
     /// The share ids of the links that were being revoked.
     let revoking: Set<String>
-    /// What each link's server holds, by share id: a restored row of it takes this in place of
-    /// what the backup kept.
+    /// What each link's server holds and the options the owner chose for it, by share id: a
+    /// restored row of it takes these in place of what the backup kept.
     var shown: [String: Shown] = [:]
 
-    /// What a row records of what its server shows.
+    /// What a row records of what its server shows, and of the owner's choices for it.
     nonisolated struct Shown: Sendable {
         let snapshot: Data?
         let digest: Data?
+        let expiresAt: Date?
+        let autoUpdateWhileLive: Bool
+        let timeModeRaw: String
+        let includeNotes: Bool
+        let includeBackgroundMeds: Bool
+        let includeHeartRate: Bool
+        let titleModeRaw: String
+        let customTitle: String?
     }
 }
 
@@ -203,6 +211,28 @@ extension PublishedShare {
 
     fileprivate var owed: PublicShareOwedRevocations.Entry {
         PublicShareOwedRevocations.Entry(host: host, shareID: shareID, manageToken: manageTokenData)
+    }
+
+    fileprivate var held: PublicShareHeldLinks.Shown {
+        PublicShareHeldLinks.Shown(
+            snapshot: shownSnapshot, digest: contentDigest, expiresAt: expiresAt, autoUpdateWhileLive: autoUpdateWhileLive,
+            timeModeRaw: timeModeRaw, includeNotes: includeNotes, includeBackgroundMeds: includeBackgroundMeds,
+            includeHeartRate: includeHeartRate, titleModeRaw: titleModeRaw, customTitle: customTitle,
+        )
+    }
+
+    /// Takes the options `held` records and what its server shows.
+    fileprivate func take(_ held: PublicShareHeldLinks.Shown) {
+        shownSnapshot = held.snapshot
+        contentDigest = held.digest
+        expiresAt = held.expiresAt
+        autoUpdateWhileLive = held.autoUpdateWhileLive && state == .live
+        timeModeRaw = held.timeModeRaw
+        includeNotes = held.includeNotes
+        includeBackgroundMeds = held.includeBackgroundMeds
+        includeHeartRate = held.includeHeartRate
+        titleModeRaw = held.titleModeRaw
+        customTitle = held.customTitle
     }
 }
 
@@ -678,10 +708,7 @@ final class PublicShareService {
         let rows = Self.rows(in: context).filter(\.isWellFormed)
         return PublicShareHeldLinks(
             entries: rows.map(\.owed), revoking: Set(rows.filter { $0.state == .revoking }.map(\.shareID)),
-            shown: Dictionary(
-                rows.map { ($0.shareID, .init(snapshot: $0.shownSnapshot, digest: $0.contentDigest)) },
-                uniquingKeysWith: { first, _ in first },
-            ),
+            shown: Dictionary(rows.map { ($0.shareID, $0.held) }, uniquingKeysWith: { first, _ in first }),
         )
     }
 
@@ -775,9 +802,10 @@ final class PublicShareService {
 
     /// Marks `context`'s row of each link `held` was revoking, and of each in `alsoRevoking`, and
     /// answers the links owed a deletion: those `context` lacks, and those that were being revoked.
-    /// A row of a link `held` knows takes what its server shows from `held`, never from the
-    /// backup, so a removal sent since the backup is never taken back, and is compared with the
-    /// restored session on the next pass.
+    /// A row of a link `held` knows takes what its server shows and the owner's options for it
+    /// from `held`, never from the backup, so neither a removal sent nor an option narrowed
+    /// since the backup is taken back, and is compared with the restored session on the next
+    /// pass. A row `held` does not know follows no session until the owner says so again.
     private func carry(
         _ held: PublicShareHeldLinks, into context: ModelContext, alsoRevoking: Set<String> = [],
     ) -> [PublicShareOwedRevocations.Entry] {
@@ -790,15 +818,15 @@ final class PublicShareService {
             marked = true
         }
         for row in rows {
-            guard let shown = held.shown[row.shareID] else { continue }
-            if row.shownSnapshot != shown.snapshot || row.contentDigest != shown.digest || !row.removalCheckOwed {
-                row.shownSnapshot = shown.snapshot
-                row.contentDigest = shown.digest
-                row.removalCheckOwed = true
-                removalMarks[row.id, default: 0] += 1
-                marked = true
+            guard let shown = held.shown[row.shareID] else {
+                row.autoUpdateWhileLive = false
+                continue
             }
+            row.take(shown)
+            row.removalCheckOwed = true
+            removalMarks[row.id, default: 0] += 1
         }
+        if !rows.isEmpty { marked = true }
         if marked {
             try? context.save()
         }
