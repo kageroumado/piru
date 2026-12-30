@@ -420,8 +420,16 @@ enum AppLaunch {
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
         if !linked {
-            LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
-                InventoryService.recomputeAll(in: container.mainContext)
+            // The replay resolves every substance the log names, and a scene
+            // becomes active before the launch has awaited the batch prefill:
+            // reaching the cold arm of `SubstanceStore.all` here builds the
+            // whole catalog on the main actor (and asserts in DEBUG). Wait for
+            // the prefill, then run the pass.
+            Task(name: "Inventory recompute") {
+                await SubstanceStore.shared.ensureAllLoaded()
+                LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
+                    InventoryService.recomputeAll(in: container.mainContext)
+                }
             }
         }
         // SQLite made its sidecar files again while away; they get the flag.
