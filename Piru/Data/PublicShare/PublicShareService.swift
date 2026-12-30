@@ -637,6 +637,38 @@ final class PublicShareService {
     /// revoked: both are owed a deletion, and a restored row of one that was being revoked is
     /// marked again.
     func journalReplaced(holding held: PublicShareHeldLinks, in context: ModelContext) {
+        let lost = carry(held, into: context)
+        revision += 1
+        guard !lost.isEmpty else { return }
+        owe(lost)
+        sweepSoon(in: nil)
+    }
+
+    /// Puts the saved copy at `copy` in place of the journal in `journal` by `restore`
+    /// (``StoreRecovery/restore(from:to:settingAsideAs:)``), carrying its links over as
+    /// ``journalReplaced(holding:in:)`` does for a backup: the copy's row of a link that was being
+    /// revoked is marked again before the copy moves, and once it has, each link the copy lacks
+    /// or that was being revoked is owed a deletion. A copy that cannot be read holds no link.
+    func restoreSavedCopy(at copy: URL, replacing journal: ModelContext?, restore: () throws -> Void) throws {
+        let held = journal.map(linksHeld(in:))
+        var lost = held?.entries ?? []
+        if let held, !held.entries.isEmpty, FileManager.default.fileExists(atPath: copy.path), StoreHealth.isReadable(at: copy),
+           let container = try? ModelContainer(
+               for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: copy, allowsSave: true),
+           ) {
+            // Released before the copy moves, so its files are closed when they are copied.
+            lost = carry(held, into: container.mainContext)
+        }
+        try restore()
+        revision += 1
+        guard !lost.isEmpty else { return }
+        owe(lost)
+        sweepSoon(in: nil)
+    }
+
+    /// Marks `context`'s row of each link `held` was revoking, and answers the links owed a
+    /// deletion: those `context` lacks, and those that were being revoked.
+    private func carry(_ held: PublicShareHeldLinks, into context: ModelContext) -> [PublicShareOwedRevocations.Entry] {
         let rows = Self.rows(in: context)
         var marked = false
         for row in rows where held.revoking.contains(row.shareID) && (row.state != .revoking || row.autoUpdateWhileLive) {
@@ -648,11 +680,7 @@ final class PublicShareService {
             try? context.save()
         }
         let kept = Set(rows.map(\.shareID))
-        let lost = held.entries.filter { !kept.contains($0.shareID) || held.revoking.contains($0.shareID) }
-        revision += 1
-        guard !lost.isEmpty else { return }
-        owe(lost)
-        sweepSoon(in: nil)
+        return held.entries.filter { !kept.contains($0.shareID) || held.revoking.contains($0.shareID) }
     }
 
     /// What a restore from a backup sealed with this device's own key may take: links on Piru's

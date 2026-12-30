@@ -280,11 +280,17 @@ final class DataStorageModel {
     }
 
     /// Swaps one saved copy into place. `true` means the caller should
-    /// raise the "restart Piru" confirmation.
+    /// raise the "restart Piru" confirmation. A public link made after the
+    /// copy loses its row and is deleted from its server.
     func restoreRecoverable(_ store: RecoverableStore) -> Bool {
-        guard ProfileDirectory.shared.lens == .real else { return false }
+        let directory = ProfileDirectory.shared
+        guard directory.lens == .real else { return false }
         do {
-            try StoreRecovery.restore(from: store.url)
+            try PublicShareService.shared.restoreSavedCopy(
+                at: store.url, replacing: directory.container(for: directory.owner.id, writable: false)?.mainContext,
+            ) {
+                try StoreRecovery.restore(from: store.url)
+            }
             return true
         } catch {
             notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)
