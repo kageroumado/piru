@@ -297,6 +297,8 @@ final class PublicShareService {
     @ObservationIgnored private var watched: [(context: WeakContext, token: any NSObjectProtocol)] = []
     /// Each row's shown dose and note ids, read from the bytes they came from.
     @ObservationIgnored private var shownIDs: [UUID: (stored: Data, ids: Set<UUID>)] = [:]
+    /// The dose and note ids of each page on its way to its server, by row.
+    @ObservationIgnored private var sending: [UUID: Set<UUID>] = [:]
     /// The rows written by a build that kept no snapshot, tried once this run
     /// (``adoptShownSnapshots(_:in:now:)``).
     @ObservationIgnored private var adoptionTried: Set<UUID> = []
@@ -611,8 +613,10 @@ final class PublicShareService {
         }
         let rowID = share.id
         guard busy.insert(rowID).inserted else { throw PublicShareFailure.busy }
+        sending[rowID] = Set(next.doseIDs + next.noteIDs)
         defer {
             busy.remove(rowID)
+            sending[rowID] = nil
             // A sweep while the request ran skipped the row: a deletion asked for meanwhile goes
             // out now rather than at the next foreground.
             if Self.row(rowID, in: context)?.state == .revoking { sweepSoon(in: context) }
@@ -661,8 +665,10 @@ final class PublicShareService {
             row.removalOwed = false
             row.removalCheckOwed = false
             row.localChanges = nil
-        } else if removal {
-            row.removalOwed = true
+        } else {
+            // Kept for the page stored: a record deleted while it was sent is on it.
+            row.localChanges = Self.encode(Self.localChanges(of: row).intersection(shownRecords(of: row)))
+            if removal { row.removalOwed = true }
         }
         try save(context)
         return current ? .sent : .stale
@@ -1108,16 +1114,23 @@ final class PublicShareService {
 
     private func markLinks(beforeSaving context: ModelContext) {
         var records: Set<UUID> = []
+        var bySession: [UUID: Set<UUID>] = [:]
         var sessions: Set<UUID> = []
         var everyLink = false
         for model in context.deletedModelsArray + context.changedModelsArray {
             switch model {
             case let dose as DoseEntry:
                 records.insert(dose.id)
-                if let session = dose.session?.id { sessions.insert(session) }
+                if let session = dose.session?.id {
+                    sessions.insert(session)
+                    bySession[session, default: []].insert(dose.id)
+                }
             case let note as SessionNote:
                 records.insert(note.id)
-                if let session = note.session?.id { sessions.insert(session) }
+                if let session = note.session?.id {
+                    sessions.insert(session)
+                    bySession[session, default: []].insert(note.id)
+                }
             case let session as Session:
                 sessions.insert(session.id)
             case is CustomSubstanceRecord:
@@ -1129,8 +1142,10 @@ final class PublicShareService {
         if context.insertedModelsArray.contains(where: { $0 is CustomSubstanceRecord }) { everyLink = true }
         guard everyLink || !records.isEmpty || !sessions.isEmpty else { return }
         for share in Self.rows(in: context) where share.state == .live {
-            let shown = shownRecords(of: share)
-            let touched = records.intersection(shown)
+            // Every record of the session counts, not only those of the stored page: a page on
+            // its way holds records the stored one does not.
+            let shown = shownRecords(of: share).union(sending[share.id] ?? [])
+            let touched = records.intersection(shown).union(bySession[share.sessionID] ?? [])
             guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
             removalMarks[share.id, default: 0] += 1
             share.removalCheckOwed = true

@@ -79,10 +79,10 @@ final class PublishedShare {
     /// compared with it on the next pass. Set in the save that made the edit. Kept on this
     /// device alone.
     var removalCheckOwed: Bool = false
-    /// The doses and notes the link shows that this device deleted or changed since the link was
-    /// last sent, by id (JSON): only these can be taken off it as gone, since a record sync has
-    /// not brought yet looks gone too. Set in the save that made the edit. Kept on this device
-    /// alone.
+    /// The doses and notes of the link's session that this device deleted or changed since the
+    /// link was last sent, by id (JSON): only these can be taken off it as gone, since a record
+    /// sync has not brought yet looks gone too. Set in the save that made the edit, and cut to
+    /// what the stored page shows after each send. Kept on this device alone.
     var localChanges: Data?
 
     /// An unreadable state reads as ``State/revoking``: a row this build cannot place is never

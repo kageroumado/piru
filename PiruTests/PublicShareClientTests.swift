@@ -1639,6 +1639,34 @@ struct PublicShareServiceTests {
         #expect(stub.requests("PUT").isEmpty)
     }
 
+    @Test
+    func `A dose deleted while a page that shows it is on its way is named for the page stored`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.followingService(on: stub)
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        let added = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-900))
+        added.session = session
+        context.insert(added)
+        try context.save()
+        let addedID = added.id
+
+        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        // The stored page does not show it yet; the page on its way does.
+        context.delete(added)
+        try context.save()
+        stub.release()
+        #expect(await pass.value.passAgain)
+
+        #expect(PublicShareShown(stored: share.shownSnapshot)?.doseIDs.contains(addedID) == true)
+        #expect(PublicShareService.localChanges(of: share).contains(addedID))
+        #expect(share.removalCheckOwed)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
