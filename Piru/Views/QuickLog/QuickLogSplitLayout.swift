@@ -258,7 +258,9 @@ private struct QuickLogSplitTray: View {
             .contentMargins(Spacing.xl, for: .scrollContent)
             .contentMargins(.bottom, Spacing.xxxl, for: .scrollContent)
             .scrollDismissesKeyboard(.interactively)
-            .scrollEdgeEffectStyle(.hard, for: .bottom)
+            // Soft, as in QuickLogDock: the hard style draws a darker band and
+            // a dividing line behind the commit bar even at rest.
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
             .safeAreaBar(edge: .bottom) {
                 TrayCommitBar(model: tray, content: content, onCommit: onCommit)
                 #if os(macOS)

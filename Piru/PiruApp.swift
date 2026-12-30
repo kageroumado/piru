@@ -245,7 +245,10 @@ struct PiruApp: App {
         guard !Self.isRunningUnitTests else { return }
         // Only an unlocked device brings the app forward, so this is also
         // where a missed availability notification is caught up on.
-        if phase == .active { ProtectedData.shared.refresh() }
+        if phase == .active {
+            ProtectedData.shared.refresh()
+            StoreSeal.runWaitingWork()
+        }
         if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
         if phase == .active, let container = profiles.openedActiveContainer {
             AppLaunch.becameActive(container: container)

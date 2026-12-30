@@ -79,6 +79,8 @@ nonisolated struct PublicShareClient: Sendable {
 
     nonisolated struct Created: Equatable, Sendable {
         let id: String
+        /// The token the share's id derives from, which replaces and deletes it.
+        let manageToken: Data
         let receipt: Receipt
     }
 
@@ -101,7 +103,6 @@ nonisolated struct PublicShareClient: Sendable {
 
     private enum Header {
         static let ifNoneMatch = "If-None-Match"
-        static let manageTokenHash = "X-Manage-Token-Hash"
         static let ttl = "X-TTL-Seconds"
         static let challenge = "X-PoW-Challenge"
         static let solution = "X-PoW-Solution"
@@ -139,20 +140,21 @@ nonisolated struct PublicShareClient: Sendable {
 
     // MARK: Create
 
-    /// Stores a new share and answers with the id it got. `frame` is the padded snapshot
+    /// Stores a new share and answers with its id and the manage token the id derives from
+    /// (``PublicShareLink/shareID(for:)``). `frame` is the padded snapshot
     /// (``PublicShareWire/frame(_:)``); it is sealed here because the id is part of what the
-    /// seal authenticates, and an id the server already holds is replaced by a new one. The
-    /// proof of work is searched off the caller's actor and stops when the task is cancelled.
-    func create(frame: Data, key: Data, manageToken: Data, lifetime: Lifetime = .unchanged) async throws -> Created {
-        var headers = [
-            Header.ifNoneMatch: "*",
-            Header.manageTokenHash: PublicShareLink.manageTokenHash(manageToken),
-        ]
+    /// seal authenticates, and an id the server already holds is replaced by a new token's.
+    /// The proof of work is searched off the caller's actor and stops when the task is
+    /// cancelled.
+    func create(frame: Data, key: Data, lifetime: Lifetime = .unchanged) async throws -> Created {
+        var headers = [Header.ifNoneMatch: "*"]
         headers[Header.ttl] = lifetime.header
         var staleChallenges = 0
         var idsTried = 0
+        var manageToken = PublicShareLink.newManageToken()
         while true {
-            let id = PublicShareLink.newShareID()
+            let id = PublicShareLink.shareID(for: manageToken)
+            headers[Header.authorization] = "Bearer \(PublicShareLink.bearer(manageToken))"
             let wire = try PublicShareWire.seal(frame: frame, id: id, key: key, nonce: AES.GCM.Nonce())
             let challenge = try await challenge()
             if challenge.bits > 0 {
@@ -162,10 +164,11 @@ nonisolated struct PublicShareClient: Sendable {
             let answer = try await send("PUT", Path.share + id, headers: headers, body: wire)
             switch answer.status {
             case 201:
-                return Created(id: id, receipt: answer.receipt)
+                return Created(id: id, manageToken: manageToken, receipt: answer.receipt)
             case 409:
                 idsTried += 1
                 guard idsTried < Limit.ids else { throw PublicShareError.idTaken }
+                manageToken = PublicShareLink.newManageToken()
             case 400 where answer.problem == Refusal.challenge && staleChallenges == 0:
                 // The challenge ran out while it was being solved. A new one is solved once.
                 staleChallenges += 1

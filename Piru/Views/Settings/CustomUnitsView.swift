@@ -78,8 +78,14 @@ struct CustomUnitsView: View {
 
 /// Add or edit one custom unit. Adding starts with a substance search; editing
 /// locks the substance (a unit is scoped to it) and pre-fills the fields.
+///
+/// Quick Log's Cannabis presets are custom units of Cannabis, edited here as
+/// *presets* (``init(presetFor:editing:)``): the substance is fixed, and the
+/// copy names a preset and says the amount is THC.
 struct CustomUnitEditorView: View {
     private let editing: CustomUnitPreset?
+    /// The substance a preset belongs to; `nil` for a unit from Settings.
+    private let presetSubstance: String?
 
     @State private var store = CustomUnitStore.shared
     @Environment(\.dismiss) private var dismiss
@@ -94,6 +100,17 @@ struct CustomUnitEditorView: View {
 
     init(editing: CustomUnitPreset? = nil) {
         self.editing = editing
+        presetSubstance = nil
+    }
+
+    init(presetFor substanceName: String, editing: CustomUnitPreset? = nil) {
+        self.editing = editing
+        presetSubstance = substanceName
+        _canonicalName = State(initialValue: substanceName)
+    }
+
+    private var isPreset: Bool {
+        presetSubstance != nil
     }
 
     private var parsedAmount: Double? {
@@ -120,7 +137,7 @@ struct CustomUnitEditorView: View {
         Form {
             Group {
                 Section("Substance") {
-                    if let canonicalName, editing != nil {
+                    if let canonicalName, editing != nil || isPreset {
                         Text(CustomSubstanceStore.shared.displayName(for: canonicalName))
                             .foregroundStyle(Theme.secondaryLabel)
                     } else if let canonicalName {
@@ -138,8 +155,11 @@ struct CustomUnitEditorView: View {
                 }
 
                 Section {
-                    TextField("Unit label (e.g. capsule)", text: $label)
-                        .autocorrectionDisabled()
+                    TextField(
+                        isPreset ? String(localized: "Preset name (e.g. cart session)") : String(localized: "Unit label (e.g. capsule)"),
+                        text: $label,
+                    )
+                    .autocorrectionDisabled()
                     HStack {
                         Text("1 \(trimmedLabel.isEmpty ? String(localized: "unit") : trimmedLabel) =")
                             .foregroundStyle(Theme.secondaryLabel)
@@ -152,8 +172,17 @@ struct CustomUnitEditorView: View {
                     }
                 } footer: {
                     if duplicateLabel {
-                        Text("This substance already has a \"\(trimmedLabel)\" unit.")
-                            .foregroundStyle(Color.Semantic.Danger.text)
+                        Group {
+                            if isPreset {
+                                Text("There’s already a preset named “\(trimmedLabel)”.")
+                            } else {
+                                Text("This substance already has a \"\(trimmedLabel)\" unit.")
+                            }
+                        }
+                        .foregroundStyle(Color.Semantic.Danger.text)
+                        .wrappingFooter()
+                    } else if isPreset {
+                        Text("Amounts are milligrams of THC, not the weight of the flower.")
                             .wrappingFooter()
                     } else {
                         Text("Logs in this unit convert to the mass automatically.")
@@ -164,7 +193,7 @@ struct CustomUnitEditorView: View {
             .listRowBackground(CardBackground())
         }
         .themedPage()
-        .navigationTitle(editing == nil ? "Add Custom Unit" : "Edit Custom Unit")
+        .navigationTitle(title)
         .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -172,6 +201,15 @@ struct CustomUnitEditorView: View {
             }
         }
         .onAppear(perform: seed)
+    }
+
+    private var title: LocalizedStringKey {
+        switch (isPreset, editing == nil) {
+        case (true, true): "Add Preset"
+        case (true, false): "Edit Preset"
+        case (false, true): "Add Custom Unit"
+        case (false, false): "Edit Custom Unit"
+        }
     }
 
     private func seed() {

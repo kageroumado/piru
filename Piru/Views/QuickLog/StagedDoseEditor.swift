@@ -24,6 +24,8 @@ struct StagedDoseEditor: View {
     /// Presents the drink-preset manager (add / edit / reorder / delete) as a
     /// proper sheet — the drink chip's menu opens it.
     @State private var showDrinkManager = false
+    /// Presents the Cannabis preset manager — the presets pill's menu opens it.
+    @State private var showCannabisPresets = false
     @State private var profileStore = UserProfileStore.shared
 
     /// The volume-vs-mass choice persists across doses, separately per kind:
@@ -99,7 +101,7 @@ struct StagedDoseEditor: View {
             inputBlock
 
             // Pills wrap onto further rows as they run out of width — ten of
-            // them can be live at once (drink, route, salt, ester, brand,
+            // them can be live at once (drink or preset, route, salt, ester, brand,
             // isomer, approximate, note, not from stock, grapefruit), and at
             // accessibility sizes even two won't share a row without truncating each other.
             let saltForms = item.librarySubstance?.saltForms(for: item.route) ?? []
@@ -108,6 +110,18 @@ struct StagedDoseEditor: View {
                 if let capability = byVolumeCapability, !isSolution,
                    byDrinkPreferred || capability.massDoseIsNoDrink {
                     drinkTypeChip(capability)
+                }
+                if CannabisPreset.applies(to: item.substanceName) {
+                    CannabisPresetMenu(
+                        amount: item.totalAmount,
+                        unit: item.unit,
+                        isMeasured: !item.isUnknownAmount && item.everydayForm == nil,
+                        pillHeight: pillHeight,
+                        onSelect: { preset in
+                            withAnimation(.snappy) { model.apply(cannabisPreset: preset, item: &item) }
+                        },
+                        onManage: { showCannabisPresets = true },
+                    )
                 }
                 StagedDoseRouteMenu(item: $item, pillHeight: pillHeight, namespace: namespace)
                 if InjectionSite.applies(to: item.route) {
@@ -268,6 +282,9 @@ struct StagedDoseEditor: View {
         }
         .sheet(isPresented: $showDrinkManager) {
             DrinkPresetManagerView(substanceName: item.substanceName)
+        }
+        .sheet(isPresented: $showCannabisPresets) {
+            CannabisPresetManagerView()
         }
         #if os(iOS)
         .toolbar {

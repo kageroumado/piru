@@ -256,6 +256,7 @@ struct EntryRowView: View {
 
     /// The dose figure and route ("2.5 g oral") in one baseline-aligned phrase:
     /// primary rounded numeral, secondary unit, and plain secondary route text.
+    /// A form that already says its route ("Usual vape") prints none.
     /// Strength stays in ``strengthChip`` below so only level and tags wear pills.
     private var doseText: some View {
         Group {
@@ -295,12 +296,15 @@ struct EntryRowView: View {
         .accessibilityLabel(doseAccessibilityLabel)
     }
 
+    @ViewBuilder
     private var routeText: some View {
-        Text(display.core.route.localizedName)
-            .font(.subheadline)
-            .foregroundStyle(Theme.secondaryLabel)
-            .textCase(.lowercase)
-            .lineLimit(1)
+        if !EverydayForm.impliesRoute(unit: display.core.unit, route: display.core.route) {
+            Text(display.core.route.localizedName)
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryLabel)
+                .textCase(.lowercase)
+                .lineLimit(1)
+        }
     }
 
     @ViewBuilder

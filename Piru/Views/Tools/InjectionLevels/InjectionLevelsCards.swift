@@ -180,7 +180,7 @@ struct CalibrationControl<Model: DepotCalibrating>: View {
                     .tint(Theme.accent)
                     .accessibilityLabel(Text("Personal calibration"))
                     .accessibilityValue(Text(verbatim: multiplierText))
-                Text("Adjust if your levels tend to be higher or lower than average. Adding a blood test replaces this manual adjustment.")
+                Text("Adjust if your levels run higher or lower than average, or add a blood test instead.")
                     .font(.caption2)
                     .foregroundStyle(Theme.secondaryLabel)
             }
@@ -282,7 +282,7 @@ struct DepotProvenanceCard: View {
                     }
                 }
             }
-            Text("Older studies used radioimmunoassay; modern LC-MS/MS reads lower. Calibrating to your own results absorbs the difference.")
+            Text("Older studies used radioimmunoassay, which reads higher than modern LC-MS/MS.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
             analyteSources
@@ -312,7 +312,7 @@ struct DepotProvenanceCard: View {
             }
             .tint(Theme.accent)
         case .testosterone:
-            Text("Testosterone ester curves are fit from label and primary-literature half-lives. There is no community PK simulator for them, so the band stays wide until your lab results calibrate the model.")
+            Text("Testosterone curves are fit from label and primary-literature half-lives; the band stays wide until your lab results calibrate it.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         }

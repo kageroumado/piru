@@ -100,29 +100,31 @@ struct PublicShareClientTests {
     // MARK: Create
 
     @Test
-    func `A create sends the token's hash, keeps the end the server names, and seals under its id`() async throws {
+    func `A create sends the token its id derives from, keeps the end the server names, and seals under its id`() async throws {
         let stub = ShareServerStub([
             "GET /api/s/challenge": [ShareServerStub.challenge()],
             "PUT /api/s/{id}": [(201, Data(), ["X-Share-Expires": "\(Self.end)", "ETag": "\"x\""])],
         ])
-        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token, lifetime: .seconds(7200))
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: .seconds(7200))
         #expect(created.receipt.expiresAt == Date(timeIntervalSince1970: TimeInterval(Self.end)))
         #expect(created.receipt.idleExpiresAt == nil)
 
         let put = try #require(stub.requests("PUT").first)
         #expect(put.shareID == created.id)
         #expect(put.header("If-None-Match") == "*")
-        #expect(put.header("Authorization") == nil)
-        #expect(put.header("X-Manage-Token-Hash") == PublicShareLink.manageTokenHash(Self.token))
+        #expect(created.id == PublicShareLink.shareID(for: created.manageToken))
+        #expect(put.header("Authorization") == "Bearer \(PublicShareLink.bearer(created.manageToken))")
+        #expect(put.header("X-Manage-Token-Hash") == nil)
         #expect(put.header("X-TTL-Seconds") == "7200")
         #expect(put.header("X-PoW-Challenge") == nil && put.header("X-PoW-Solution") == nil)
         #expect(put.body.count == PublicShareWire.wireLengths[0])
         #expect(try PublicShareWire.open(put.body, id: created.id, key: Self.key) == Data(#"{"v":1}"#.utf8))
-        // Nothing the server is sent carries the key or the token itself.
+        // Nothing the server is sent carries the key, and only Authorization carries the token.
         let keyText = PublicShareBase64.encode(Self.key)
-        let tokenText = PublicShareBase64.encode(Self.token)
+        let tokenText = PublicShareBase64.encode(created.manageToken)
         for request in stub.requests {
-            #expect(!request.target.contains(keyText) && !request.headers.values.contains { $0.contains(keyText) || $0.contains(tokenText) })
+            #expect(!request.target.contains(keyText) && !request.headers.values.contains { $0.contains(keyText) })
+            #expect(!request.headers.contains { $0.key != "Authorization" && $0.value.contains(tokenText) })
         }
     }
 
@@ -132,7 +134,7 @@ struct PublicShareClientTests {
             "GET /api/s/challenge": [ShareServerStub.challenge()],
             "PUT /api/s/{id}": [(201, Data(), ["X-Share-Idle-Expires": "1893456000"])],
         ])
-        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token, lifetime: .untilIdle)
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: .untilIdle)
         #expect(created.receipt.expiresAt == nil)
         #expect(created.receipt.idleExpiresAt == Date(timeIntervalSince1970: 1_893_456_000))
         #expect(stub.requests("PUT").first?.header("X-TTL-Seconds") == "0")
@@ -148,7 +150,7 @@ struct PublicShareClientTests {
                 "GET /api/s/challenge": [ShareServerStub.challenge()],
                 "PUT /api/s/{id}": [(201, Data(), [:])],
             ])
-            _ = try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token, lifetime: lifetime)
+            _ = try await stub.client.create(frame: Self.frame(), key: Self.key, lifetime: lifetime)
             #expect(stub.requests("PUT").first?.header("X-TTL-Seconds") == header)
         }
     }
@@ -159,11 +161,13 @@ struct PublicShareClientTests {
             "GET /api/s/challenge": [ShareServerStub.challenge()],
             "PUT /api/s/{id}": [ShareServerStub.refusal(409, "the id is taken"), (201, Data(), [:])],
         ])
-        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key)
         let puts = stub.requests("PUT")
         #expect(puts.count == 2)
         #expect(puts[0].shareID != puts[1].shareID)
+        #expect(puts[0].header("Authorization") != puts[1].header("Authorization"))
         #expect(created.id == puts[1].shareID)
+        #expect(created.id == PublicShareLink.shareID(for: created.manageToken))
         #expect(throws: PublicShareWire.WireError.unreadable) { try PublicShareWire.open(puts[1].body, id: puts[0].shareID, key: Self.key) }
         #expect(try PublicShareWire.open(puts[1].body, id: puts[1].shareID, key: Self.key) == Data(#"{"v":1}"#.utf8))
     }
@@ -175,7 +179,7 @@ struct PublicShareClientTests {
             "PUT /api/s/{id}": [ShareServerStub.refusal(409, "the id is taken")],
         ])
         await #expect(throws: PublicShareError.idTaken) {
-            try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+            try await stub.client.create(frame: Self.frame(), key: Self.key)
         }
         #expect(stub.requests("PUT").count == 3)
     }
@@ -186,7 +190,7 @@ struct PublicShareClientTests {
             "GET /api/s/challenge": [ShareServerStub.challenge(bits: 8)],
             "PUT /api/s/{id}": [(201, Data(), [:])],
         ])
-        let created = try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+        let created = try await stub.client.create(frame: Self.frame(), key: Self.key)
         let put = try #require(stub.requests("PUT").first)
         let challenge = try #require(put.header("X-PoW-Challenge"))
         let solution = try #require(put.header("X-PoW-Solution"))
@@ -199,7 +203,7 @@ struct PublicShareClientTests {
             "GET /api/s/challenge": [ShareServerStub.challenge(bits: 1)],
             "PUT /api/s/{id}": [ShareServerStub.refusal(400, "challenge"), (201, Data(), [:])],
         ])
-        _ = try await once.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+        _ = try await once.client.create(frame: Self.frame(), key: Self.key)
         #expect(once.requests("PUT").count == 2)
 
         let twice = ShareServerStub([
@@ -207,7 +211,7 @@ struct PublicShareClientTests {
             "PUT /api/s/{id}": [ShareServerStub.refusal(400, "challenge")],
         ])
         await #expect(throws: PublicShareError.proofOfWork) {
-            try await twice.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+            try await twice.client.create(frame: Self.frame(), key: Self.key)
         }
         #expect(twice.requests("PUT").count == 2)
     }
@@ -219,7 +223,7 @@ struct PublicShareClientTests {
             "PUT /api/s/{id}": [ShareServerStub.refusal(429, "rate limited", headers: ["Retry-After": "120"])],
         ])
         await #expect(throws: PublicShareError.rateLimited(retryAfterSeconds: 120)) {
-            try await stub.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+            try await stub.client.create(frame: Self.frame(), key: Self.key)
         }
     }
 
@@ -230,14 +234,14 @@ struct PublicShareClientTests {
             "PUT /api/s/{id}": [ShareServerStub.refusal(503, "storage is full", headers: ["Retry-After": "300"])],
         ])
         await #expect(throws: PublicShareError.unavailable(retryAfterSeconds: 300)) {
-            try await full.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+            try await full.client.create(frame: Self.frame(), key: Self.key)
         }
         let large = ShareServerStub([
             "GET /api/s/challenge": [ShareServerStub.challenge()],
             "PUT /api/s/{id}": [ShareServerStub.refusal(413, "body too large")],
         ])
         await #expect(throws: PublicShareError.tooLarge) {
-            try await large.client.create(frame: Self.frame(), key: Self.key, manageToken: Self.token)
+            try await large.client.create(frame: Self.frame(), key: Self.key)
         }
     }
 

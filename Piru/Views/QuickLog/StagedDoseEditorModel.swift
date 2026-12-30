@@ -175,6 +175,16 @@ final class StagedDoseEditorModel {
         showAmount(item.amount)
     }
 
+    /// Weigh the dose as `preset`: its amount, in the unit a weighed dose uses,
+    /// on its route when it names one. Whatever form or level the dose was
+    /// measured by goes, since the preset is the measurement now.
+    func apply(cannabisPreset preset: CannabisPreset, item: inout StagedDose) {
+        if let route = preset.route { item.route = route }
+        let staged = preset.stagingUnit(substance: item.librarySubstance, route: item.route)
+        item.measure(inMass: staged.unit)
+        setAmount(staged.amount, item: &item)
+    }
+
     /// The unit menu's pick. Between weights the number stays, since the person
     /// is correcting its unit; a piece count or a level says nothing about
     /// milligrams, so leaving one empties the field.

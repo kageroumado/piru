@@ -381,13 +381,12 @@ final class PublicShareService {
             throw PublicShareFailure.tooLarge(Self.detail(detail, session: session, options: options, in: context, now: now))
         }
         let key = PublicShareLink.newKey()
-        let token = PublicShareLink.newManageToken()
         let created = try await Self.mapped {
-            try await self.client(server).create(frame: prepared.frame, key: key, manageToken: token, lifetime: lifetime)
+            try await self.client(server).create(frame: prepared.frame, key: key, lifetime: lifetime)
         }
 
         let share = PublishedShare(
-            sessionID: sessionID, shareID: created.id, host: server.name, keyData: key, manageTokenData: token,
+            sessionID: sessionID, shareID: created.id, host: server.name, keyData: key, manageTokenData: created.manageToken,
             createdAt: now, updatedAt: now, expiresAt: created.receipt.expiresAt,
             contentDigest: prepared.digest,
         )

@@ -1,5 +1,8 @@
 import Foundation
 import os
+#if os(iOS)
+    import UIKit
+#endif
 
 /// Seal When iPhone Locks: every journal file is `NSFileProtectionComplete`,
 /// so iOS discards its key about ten seconds after the phone locks and a
@@ -113,5 +116,66 @@ nonisolated enum StoreSeal {
     /// nothing about it may be concluded.
     static func isSealedShut(_ url: URL, defaults: UserDefaults = PrivacySettings.defaults) -> Bool {
         PrivacySettings.sealsWhenLocked(defaults: defaults) && !canRead(url)
+    }
+
+    /// Whether the open journal must not be touched now: it is sealed and iOS
+    /// reports protected data unavailable, which it does once the class key
+    /// is gone, about ten seconds after the phone locks (not at the move to
+    /// the background). SQLite maps the store's `-shm` sidecar into memory,
+    /// and a read of a mapped page whose key is gone stops the app with
+    /// SIGBUS ("the inode's protection class does not allow pagein") rather
+    /// than failing. Work that starts on a locked phone (background tasks,
+    /// Lock Screen notification actions) checks this before it reads the
+    /// journal; work already running when the key goes is not covered.
+    @MainActor static var isShutNow: Bool {
+        #if os(iOS)
+            PrivacySettings.sealsWhenLocked() && !UIApplication.shared.isProtectedDataAvailable
+        #else
+            false
+        #endif
+    }
+
+    @MainActor private static var waitingForUnlock: [() -> Void] = []
+    #if os(iOS)
+        /// The center removes an observer once its token is released.
+        @MainActor private static var unlockObserver: NotificationCenter.ObservationToken?
+    #endif
+
+    /// Runs `work` now, or at the next unlock while ``isShutNow``. Work
+    /// held for the unlock lives only in memory: a process that ends
+    /// before it drops it.
+    @MainActor
+    static func whenOpen(_ work: @escaping () -> Void) {
+        guard isShutNow else {
+            work()
+            return
+        }
+        waitingForUnlock.append(work)
+        #if os(iOS)
+            if unlockObserver == nil {
+                unlockObserver = NotificationCenter.default.addObserver(
+                    of: UIApplication.self, for: .protectedDataDidBecomeAvailable,
+                ) { _ in
+                    StoreSeal.runWaitingWork()
+                }
+            }
+        #endif
+    }
+
+    /// Runs the work ``whenOpen(_:)`` held, once the journal can be read.
+    /// Also called on every return to the foreground, which only an
+    /// unlocked phone makes, in case the availability notice arrived
+    /// while the app was suspended.
+    @MainActor
+    static func runWaitingWork() {
+        guard !waitingForUnlock.isEmpty, !isShutNow else { return }
+        let work = waitingForUnlock
+        waitingForUnlock = []
+        #if os(iOS)
+            unlockObserver = nil
+        #endif
+        for item in work {
+            item()
+        }
     }
 }

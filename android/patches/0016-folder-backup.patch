@@ -3,10 +3,12 @@ Android's automatic backup is FolderBackupManager's (Android/Backup/FolderBackup
 diff --git a/Piru/App/AppLaunch.swift b/Piru/App/AppLaunch.swift
 --- a/Piru/App/AppLaunch.swift
 +++ b/Piru/App/AppLaunch.swift
-@@ -474,9 +474,15 @@ enum AppLaunch {
-                 await SyncCoordinator.shared.passBeforeBackground()
-             }
+@@ -478,10 +478,16 @@ enum AppLaunch {
+             await PrivacyEffects.applySealNow()
          }
+         // A sync pass that outlasted the lock finds the sealed journal's key gone, and the backup's
+         // read of it would stop the app (StoreSeal.isShutNow); it runs at the next move instead.
+         guard !StoreSeal.isShutNow else { return }
 +        #if os(Android)
 +            await FolderBackupManager.shared.run(context: container.mainContext) {
 +                await PrivacyEffects.applySealNow()

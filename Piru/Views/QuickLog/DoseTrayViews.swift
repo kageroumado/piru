@@ -383,15 +383,18 @@ struct TrayWarningBanner: View {
                         }
                     }
                 }
-                .padding(.horizontal, Spacing.lg)
-                .padding(.vertical, Spacing.md)
+                // The staged list card's inset and shape, so the warning reads
+                // as part of the same stack as the rows above it: the larger
+                // radius needs the row's wider inset to keep text off the curve.
+                .padding(.horizontal, Spacing.xxl)
+                .padding(.vertical, Spacing.xl)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     Color.platformSecondarySystemGroupedBackground,
-                    in: RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous),
+                    in: RoundedRectangle(cornerRadius: DoseTrayMetrics.cardCornerRadius, style: .continuous),
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
+                    RoundedRectangle(cornerRadius: DoseTrayMetrics.cardCornerRadius, style: .continuous)
                         .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5),
                 )
                 .padding(.bottom, Spacing.md)

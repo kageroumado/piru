@@ -79,6 +79,13 @@ struct TimelineDoseBubble: View {
         )
     }
 
+    /// At accessibility sizes the route pill would squeeze the dose to "90…",
+    /// so the dose and the readout keep the row; a form that already says its
+    /// route ("Usual vape") needs no pill.
+    private var showsRoutePill: Bool {
+        !dynamicTypeSize.isAccessibilitySize && !EverydayForm.impliesRoute(unit: item.unit, route: item.route)
+    }
+
     private var durationSpan: TimeInterval? {
         guard let endTime = item.endTime, endTime > item.timestamp else { return nil }
         return endTime.timeIntervalSince(item.timestamp)
@@ -150,7 +157,7 @@ struct TimelineDoseBubble: View {
             return TimelineDrawnBubble(
                 name: displayName,
                 dose: durationSpan.map { "\(doseText) · \($0.durationHM)" } ?? doseText,
-                route: dynamicTypeSize.isAccessibilitySize ? nil : item.route,
+                route: showsRoutePill ? item.route : nil,
                 dotColor: isActive ? item.color : item.color.opacity(Theme.Opacity.muted),
                 style: style,
                 width: stripWidth,
@@ -243,9 +250,7 @@ struct TimelineDoseBubble: View {
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryLabel)
                         .lineLimit(1)
-                    // At accessibility sizes the route pill would squeeze the
-                    // dose to "90…"; the dose and the readout keep the row.
-                    if !dynamicTypeSize.isAccessibilitySize {
+                    if showsRoutePill {
                         ROAPill(route: item.route, size: .compact)
                     }
                     Spacer(minLength: 4)

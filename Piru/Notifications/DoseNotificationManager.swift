@@ -955,6 +955,16 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             }
             return
         }
+        // Seal When iPhone Locks: an action taken on the Lock Screen finds the journal's key
+        // discarded, and reading it then stops the app. The action is answered at once and the
+        // skip waits for the unlock.
+        guard !StoreSeal.isShutNow else {
+            answer()
+            StoreSeal.whenOpen {
+                Task(name: "Skip Today after the unlock") { await skip(target, profile: profile) }
+            }
+            return
+        }
         Task(name: "Skip Today") {
             await skip(target, profile: profile)
             answer()
