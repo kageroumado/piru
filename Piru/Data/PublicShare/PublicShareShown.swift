@@ -178,7 +178,8 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
             }
             let cleared = Set(note.descriptors.indices.filter { parts.contains(.descriptor($0)) })
             note.descriptors = note.descriptors.enumerated().filter { !cleared.contains($0.offset) }.map(\.element)
-            digests?.descriptors = (digests?.descriptors ?? []).enumerated().filter { !cleared.contains($0.offset) }.map(\.element)
+            let keptDescriptors = (digests?.descriptors ?? []).enumerated().filter { !cleared.contains($0.offset) }.map(\.element)
+            digests?.descriptors = keptDescriptors
             let rated = Rating.of(note).contains { $0 != nil }
             guard note.text != nil || note.heartRate != nil || !note.descriptors.isEmpty || rated else { continue }
             notes.append((note, id, digests))
@@ -258,7 +259,9 @@ private nonisolated extension PublicSessionSnapshot {
         let factor = min(CurveScale.top / Double(tallest), CurveScale.maxStretch)
         let scaled = { (samples: [Int]) in samples.map { min(Int((Double($0) * factor).rounded()), Int(CurveScale.top)) } }
         for index in doses.indices {
-            doses[index].curve?.samples = scaled(doses[index].curve?.samples ?? [])
+            if let samples = doses[index].curve?.samples {
+                doses[index].curve?.samples = scaled(samples)
+            }
         }
         for index in lanes.indices {
             lanes[index].samples = scaled(lanes[index].samples)
