@@ -221,38 +221,32 @@ nonisolated enum EffectToleranceEngine {
         return order.compactMap { groups[$0] }
     }
 
-    /// Replay 8-channel receptor tolerance strictly causally up to `evalAtHours`.
-    static func replayTolerance(
-        history: [HistoricalDose],
-        evalAtHours: Double,
-        stepHours: Double = 0.5,
-        bodyWeightKg: Double? = nil,
-    ) -> ReplayResult {
-        let prior = history.filter { $0.hours < evalAtHours && $0.mg > 0 }
-        guard !prior.isEmpty else { return .naive }
+    /// One resolved group's pharmacology, unbound-concentration trajectory and dose list over a
+    /// replay span.
+    private struct PKEntry {
+        let spec: SubstanceModelParams
+        let cUnboundNm: [Double]
+        let ceilingMg: Double
+        let doses: [EffectDose]
+        let hasMono: Bool
+        let hasOp: Bool
+        let hasGaba: Bool
+        let has5HT2A: Bool
+        let hasNMDA: Bool
+    }
 
-        let originHours = min(0.0, prior.map(\.hours).min() ?? 0.0)
-        let spanHours = evalAtHours - originHours
-        guard spanHours > 0 else { return .naive }
-
-        let dt = min(0.25, max(1.0 / 60.0, stepHours))
-        let groups = resolveGroups(from: prior, shiftBy: originHours)
-
-        struct PKEntry {
-            let spec: SubstanceModelParams
-            let cUnboundNm: [Double]
-            let ceilingMg: Double
-            let doses: [EffectDose]
-            let hasMono: Bool
-            let hasOp: Bool
-            let hasGaba: Bool
-            let has5HT2A: Bool
-            let hasNMDA: Bool
-        }
-
-        var pkEntries: [PKEntry] = []
-        pkEntries.reserveCapacity(groups.count)
-        for var g in groups {
+    /// Simulate every receptor-active group's unbound concentration over `spanHours`, carrying only
+    /// the doses before `doseCutoff` in shifted dose time.
+    private static func pkEntries(
+        groups: [ResolvedGroup],
+        doseCutoff: Double,
+        spanHours: Double,
+        dt: Double,
+        bodyWeightKg: Double?,
+    ) -> [PKEntry] {
+        var entries: [PKEntry] = []
+        entries.reserveCapacity(groups.count)
+        for g in groups {
             let sp = g.params
             let hasMono = sp.c50DaNm < 1e8 && (sp.wDAT > 0 || sp.wNET > 0 || (sp.wSERT > 0 && sp.releaser))
             let hasOp = sp.mu > 0 && sp.c50MuNm < 1e8
@@ -260,17 +254,19 @@ nonisolated enum EffectToleranceEngine {
             let has5HT2A = (sp.rec?.c2AAgonist ?? 0) > 0
             let hasNMDA = (sp.rec?.nmda ?? 0) > 0
             guard hasMono || hasOp || hasGaba || has5HT2A || hasNMDA else { continue }
-            g.doses.sort { $0.t < $1.t }
+            var doses = g.doses.filter { $0.t < doseCutoff }
+            guard !doses.isEmpty else { continue }
+            doses.sort { $0.t < $1.t }
             let pk = EffectEngine.simulatePK(
                 spec: sp,
-                doses: g.doses,
+                doses: doses,
                 options: EffectSimulationOptions(tMax: spanHours, dt: dt, bodyWeightKg: bodyWeightKg),
             )
-            pkEntries.append(PKEntry(
+            entries.append(PKEntry(
                 spec: sp,
                 cUnboundNm: pk.cUnboundNm,
                 ceilingMg: g.ceilingMg,
-                doses: g.doses,
+                doses: doses,
                 hasMono: hasMono,
                 hasOp: hasOp,
                 hasGaba: hasGaba,
@@ -278,19 +274,85 @@ nonisolated enum EffectToleranceEngine {
                 hasNMDA: hasNMDA,
             ))
         }
+        return entries
+    }
 
-        guard !pkEntries.isEmpty else { return .naive }
+    /// The shifted dose times at which some group first uses a route it has not used before.
+    ///
+    /// `EffectEngine.simulatePK` splits one group's doses into per-route compartment groups and
+    /// takes its adaptive sub-step count from the fastest of them, so a pass carrying a route that
+    /// a shorter prefix lacks integrates every earlier step differently as well. A series restarts
+    /// at each of these times, which keeps each snapshot equal to replaying that prefix alone.
+    private static func routeEpochBoundaries(_ groups: [ResolvedGroup]) -> [Double] {
+        var times: Set<Double> = []
+        for g in groups {
+            var seen: Set<EffectRouteProfile> = []
+            for dose in g.doses.sorted(by: { $0.t < $1.t }) where seen.insert(dose.route).inserted {
+                if seen.count > 1 { times.insert(dose.t) }
+            }
+        }
+        return times.sorted()
+    }
 
+    /// Whether one forward pass can stand in for replaying each evaluation time on its own.
+    ///
+    /// It can when the times rise and the history rises with them. `resolveGroups` takes a group's
+    /// parameters and ceiling from the first dose of that group in array order, so a history
+    /// ordered by time hands every prefix the same representative dose, and the shared pass the
+    /// same groups.
+    private static func canShareOnePass(evalAtHours: [Double], prior: [HistoricalDose]) -> Bool {
+        guard evalAtHours.count > 1 else { return true }
+        for i in 1 ..< evalAtHours.count where evalAtHours[i] < evalAtHours[i - 1] { return false }
+        guard prior.count > 1 else { return true }
+        for i in 1 ..< prior.count where prior[i].hours < prior[i - 1].hours { return false }
+        return true
+    }
+
+    private static func toleranceInput(from layers: [Channel: LayerState]) -> EffectToleranceInput {
+        func shift(_ ch: Channel) -> Double {
+            guard let st = layers[ch] else { return 1.0 }
+            return exp(st.sAdaptive + st.sDeep)
+        }
+        return EffectToleranceInput(
+            sDAT: shift(.dat),
+            sNET: shift(.net),
+            sSERT: shift(.sert),
+            sAutonomic: shift(.autonomic),
+            sOpioid: shift(.opioid),
+            sGaba: shift(.gaba),
+            s5HT2A: shift(.serotonin2A),
+            sNMDA: shift(.nmda),
+        )
+    }
+
+    /// Integrate the eight receptor channels forward, returning the layer state reached after each
+    /// step count in `snapshotSteps`.
+    ///
+    /// `snapshotSteps` rises, and a snapshot is taken before the step it names, so step count `n`
+    /// is the state after steps `0 ..< n`.
+    private static func integrateLayers(
+        entries: [PKEntry],
+        dt: Double,
+        snapshotSteps: [Int],
+    ) -> [[Channel: LayerState]] {
         var layers: [Channel: LayerState] = [:]
         for c in Channel.allCases { layers[c] = LayerState() }
 
-        let n = Int((spanHours / dt).rounded())
-        for i in 0 ..< n {
+        var snapshots: [[Channel: LayerState]] = []
+        snapshots.reserveCapacity(snapshotSteps.count)
+        var next = 0
+        let total = snapshotSteps.max() ?? 0
+
+        for i in 0 ..< max(0, total) {
+            while next < snapshotSteps.count, snapshotSteps[next] <= i {
+                snapshots.append(layers)
+                next += 1
+            }
             let tCur = Double(i) * dt
             var sumDAT = 0.0, sumNET = 0.0, sumSERT = 0.0, sumOp = 0.0, sumGaba = 0.0, sum2A = 0.0, sumNMDA = 0.0
             var escDAT = 0.0, escNET = 0.0, escSERT = 0.0, escAUT = 0.0, escOp = 0.0, escGaba = 0.0, esc2A = 0.0, escNMDA = 0.0
 
-            for entry in pkEntries {
+            for entry in entries {
                 guard i < entry.cUnboundNm.count else { continue }
                 let cu = entry.cUnboundNm[i]
                 guard cu > 0 else { continue }
@@ -377,24 +439,89 @@ nonisolated enum EffectToleranceEngine {
             }
         }
 
-        func shift(_ ch: Channel) -> Double {
-            guard let st = layers[ch] else { return 1.0 }
-            return exp(st.sAdaptive + st.sDeep)
+        while next < snapshotSteps.count {
+            snapshots.append(layers)
+            next += 1
+        }
+        return snapshots
+    }
+
+    /// Replay 8-channel receptor tolerance strictly causally up to `evalAtHours`.
+    static func replayTolerance(
+        history: [HistoricalDose],
+        evalAtHours: Double,
+        stepHours: Double = 0.5,
+        bodyWeightKg: Double? = nil,
+    ) -> ReplayResult {
+        replayToleranceSeries(
+            history: history,
+            evalAtHours: [evalAtHours],
+            stepHours: stepHours,
+            bodyWeightKg: bodyWeightKg,
+        ).first ?? .naive
+    }
+
+    /// Replay 8-channel receptor tolerance strictly causally at every time in `evalAtHours`, in one
+    /// forward pass that snapshots the layer state at each of them.
+    ///
+    /// Element `i` of the result is what ``replayTolerance(history:evalAtHours:stepHours:bodyWeightKg:)``
+    /// returns for `evalAtHours[i]`. Every time shares one origin — the earliest prior dose, or 0 —
+    /// and therefore one step grid, so each snapshot lands on the step at which that time's own
+    /// replay stops. Times out of ascending order, or a history out of ascending dose order, are
+    /// replayed one at a time instead.
+    static func replayToleranceSeries(
+        history: [HistoricalDose],
+        evalAtHours: [Double],
+        stepHours: Double = 0.5,
+        bodyWeightKg: Double? = nil,
+    ) -> [ReplayResult] {
+        guard let lastEval = evalAtHours.max() else { return [] }
+        let prior = history.filter { $0.hours < lastEval && $0.mg > 0 }
+        guard canShareOnePass(evalAtHours: evalAtHours, prior: prior) else {
+            return evalAtHours.map {
+                replayTolerance(history: history, evalAtHours: $0, stepHours: stepHours, bodyWeightKg: bodyWeightKg)
+            }
+        }
+        guard let earliest = prior.map(\.hours).min() else {
+            return [ReplayResult](repeating: .naive, count: evalAtHours.count)
         }
 
-        return ReplayResult(
-            tolerance: EffectToleranceInput(
-                sDAT: shift(.dat),
-                sNET: shift(.net),
-                sSERT: shift(.sert),
-                sAutonomic: shift(.autonomic),
-                sOpioid: shift(.opioid),
-                sGaba: shift(.gaba),
-                s5HT2A: shift(.serotonin2A),
-                sNMDA: shift(.nmda),
-            ),
-            layers: layers,
-        )
+        let originHours = min(0.0, earliest)
+        let dt = min(0.25, max(1.0 / 60.0, stepHours))
+        let groups = resolveGroups(from: prior, shiftBy: originHours)
+        let cutoffs = evalAtHours.map { $0 - originHours }
+        let steps = cutoffs.map { max(0, Int(($0 / dt).rounded())) }
+        let boundaries = routeEpochBoundaries(groups)
+
+        var results = [ReplayResult](repeating: .naive, count: evalAtHours.count)
+        var first = 0
+        while first < evalAtHours.count {
+            var epoch = 0
+            while epoch < boundaries.count, boundaries[epoch] < cutoffs[first] { epoch += 1 }
+            let doseCutoff = epoch < boundaries.count ? boundaries[epoch] : Double.infinity
+            var last = first
+            while last + 1 < evalAtHours.count, cutoffs[last + 1] <= doseCutoff { last += 1 }
+
+            if steps[last] > 0 {
+                let entries = pkEntries(
+                    groups: groups,
+                    doseCutoff: doseCutoff,
+                    spanHours: cutoffs[last],
+                    dt: dt,
+                    bodyWeightKg: bodyWeightKg,
+                )
+                let snapshots = integrateLayers(
+                    entries: entries,
+                    dt: dt,
+                    snapshotSteps: Array(steps[first ... last]),
+                )
+                for (offset, layers) in snapshots.enumerated() {
+                    results[first + offset] = ReplayResult(tolerance: toleranceInput(from: layers), layers: layers)
+                }
+            }
+            first = last + 1
+        }
+        return results
     }
 
     // MARK: - Multi-day rolling Insights simulation
@@ -466,13 +593,11 @@ nonisolated enum EffectToleranceEngine {
         let knotOrigin = -24.0
         let knotStep = 3.0
         let nKnots = Int(ceil((tSimMax - knotOrigin) / knotStep)) + 1
-        var knots: [EffectToleranceInput] = []
-        knots.reserveCapacity(nKnots)
-        for k in 0 ..< nKnots {
-            let h = knotOrigin + Double(k) * knotStep
-            let prior = history.filter { $0.hours < h }
-            knots.append(replayTolerance(history: prior, evalAtHours: h, bodyWeightKg: bodyWeightKg).tolerance)
-        }
+        let knots = replayToleranceSeries(
+            history: history,
+            evalAtHours: (0 ..< nKnots).map { knotOrigin + Double($0) * knotStep },
+            bodyWeightKg: bodyWeightKg,
+        ).map(\.tolerance)
         let toleranceAtHour: (Double) -> EffectToleranceInput = { h in
             let idx = max(0, min(nKnots - 1, Int(floor((h - knotOrigin) / knotStep))))
             return knots[idx]
