@@ -908,8 +908,16 @@ final class ToleranceStore {
     private nonisolated static func fallbackClasses(
         for substanceParams: PharmacologyParameters, params: [String: PharmacologyParameters],
     ) -> Set<ReceptorClasses.ReceptorClass> {
+        fallbackClasses(for: substanceParams, representatives: representativeIndex(params))
+    }
+
+    /// ``fallbackClasses(for:params:)`` over an index a caller already built, so a replay walking a
+    /// log does not rebuild it per dose.
+    private nonisolated static func fallbackClasses(
+        for substanceParams: PharmacologyParameters,
+        representatives: [ReceptorClasses.ReceptorClass: PharmacologyParameters],
+    ) -> Set<ReceptorClasses.ReceptorClass> {
         guard substanceParams.referenceDoseMg != nil else { return [] }
-        let representatives = representativeIndex(params)
         func hasRepresentative(_ cls: ReceptorClasses.ReceptorClass) -> Bool {
             guard let rep = representatives[cls] else { return false }
             return rep.canComputeOccupancy && rep.referenceDoseMg != nil
@@ -1159,6 +1167,11 @@ final class ToleranceStore {
             .sorted { $0.timestamp < $1.timestamp }
         guard let start = relevant.first?.timestamp, weightKg > 0 else { return nil }
 
+        // Both of these are fixed for one replay and were recomputed per dose: the index walks every
+        // resolved substance, and a fallback substance's classes walk its targets and the index again.
+        let representatives = representativeIndex(params)
+        var fallbacksByName: [String: Set<ReceptorClasses.ReceptorClass>] = [:]
+
         var builder = ClassWorkBuilder(weightKg: weightKg)
         for dose in relevant {
             guard let p = params[dose.substance], let doseMg = dose.amountMg else { continue }
@@ -1172,7 +1185,8 @@ final class ToleranceStore {
                 let deliveredMg = doseMg * (dose.release?.relativeBioavailability ?? 1)
                 let escalation = (p.referenceDoseMg ?? 0) > 0 ? deliveredMg / p.referenceDoseMg! : 0
                 guard let exposure = builder.appendContributors(
-                    sourceParams: p, doseMg: deliveredMg, escalation: escalation, onset: onset,
+                    sourceParams: p, sourceKey: dose.substance, doseMg: deliveredMg,
+                    escalation: escalation, onset: onset,
                     loggedName: dose.substance, restrictToClass: nil, confidenceFloor: .high,
                     release: dose.release,
                 ) else { continue }
@@ -1188,8 +1202,10 @@ final class ToleranceStore {
                 // equivalent dose, so an RC benzo with only a dose ladder still accrues GABA tolerance.
                 // The deep gate still uses the *substance's own* escalation (dose ÷ its heavy ceiling).
                 let escalation = doseMg / refSub
-                let representatives = Self.representativeIndex(params)
-                for cls in fallbackClasses(for: p, params: params) {
+                let classes = fallbacksByName[dose.substance]
+                    ?? fallbackClasses(for: p, representatives: representatives)
+                fallbacksByName[dose.substance] = classes
+                for cls in classes {
                     guard let rep = representatives[cls],
                           let refRep = rep.referenceDoseMg, refRep > 0 else { continue }
                     let equivalentDoseMg: Double
@@ -1207,7 +1223,8 @@ final class ToleranceStore {
                         confidenceFloor = .unverified
                     }
                     _ = builder.appendContributors(
-                        sourceParams: rep, doseMg: equivalentDoseMg, escalation: escalation, onset: onset,
+                        sourceParams: rep, sourceKey: "representative|\(cls.rawValue)",
+                        doseMg: equivalentDoseMg, escalation: escalation, onset: onset,
                         loggedName: dose.substance, restrictToClass: cls, confidenceFloor: confidenceFloor,
                         release: dose.release,
                     )
@@ -1255,8 +1272,127 @@ final class ToleranceStore {
             let bestTargetByClass: [ReceptorClasses.ReceptorClass: PharmacologyParameters.TargetEngagement]
         }
 
+        /// What one substance's pharmacology resolves to whatever the dose, under this replay's body
+        /// weight: its PK constants and the engagements that survive the mechanism, selectivity and
+        /// per-receptor gates, in tightest-first order. Built once per source substance — the gates walk
+        /// ``ToleranceStore/toleranceTargets(_:)`` three times and `ka` costs a Newton solve, and a
+        /// year's log doses one substance hundreds of times.
+        ///
+        /// Everything downstream of the dose itself (the nM prefactor, the peak, the active window) stays
+        /// per dose, and is computed from exactly the expression it was before, so no replay value moves.
+        struct SubstancePlan {
+            /// One engagement with its class and canonical name resolved, the per-receptor duplicates
+            /// already dropped.
+            struct Engagement {
+                let receptorClass: ReceptorClasses.ReceptorClass
+                let engagement: PharmacologyParameters.TargetEngagement
+                let canonicalTarget: String
+            }
+
+            let vd: Double
+            let molarMassGramsPerMole: Double
+            let bioavailabilityFraction: Double
+            let ke: Double
+            let ka: Double
+            let hasSaturableElimination: Bool
+            /// ``ConfidenceTier/min`` of everything the substance itself contributes to a contributor's
+            /// confidence: its Vd, bioavailability and dose-scale grades, and the onset grade above.
+            let pkConfidence: ConfidenceTier
+            let engagements: [Engagement]
+        }
+
+        /// One ``SubstancePlan`` per source substance, keyed as the caller names it: the logged
+        /// substance on the direct path, the class representative on the fallback path.
+        private var plans: [String: SubstancePlan?] = [:]
+
         var isEmpty: Bool {
             contributorsByClass.isEmpty
+        }
+
+        /// The source's plan, resolving it on first sight. `nil` when the pharmacology cannot carry an
+        /// occupancy curve at all — the same guards ``appendContributors`` used to run per dose.
+        private mutating func plan(for sourceParams: PharmacologyParameters, key: String) -> SubstancePlan? {
+            if let cached = plans[key] { return cached }
+            let built = Self.buildPlan(for: sourceParams, weightKg: weightKg)
+            plans[key] = built
+            return built
+        }
+
+        private static func buildPlan(
+            for sourceParams: PharmacologyParameters, weightKg: Double,
+        ) -> SubstancePlan? {
+            guard sourceParams.canComputeOccupancy,
+                  let vdPerKg = sourceParams.vdLPerKg, let mw = sourceParams.molarMassGramsPerMole,
+                  let f = sourceParams.bioavailabilityFraction
+            else { return nil }
+            let vd = vdPerKg * weightKg
+            guard vd > 0, mw > 0 else { return nil }
+            // Capacity-limited elimination (ethanol) is a property of the substance; only the curve it
+            // integrates is per dose.
+            let hasSaturable = sourceParams.saturableElimination != nil
+            guard hasSaturable || (sourceParams.halfLifeMinutes ?? 0) > 0 else { return nil }
+            let halfLife = sourceParams.halfLifeMinutes ?? 0
+            let ke = hasSaturable ? 0 : PKModel.ke(fromHalfLifeMinutes: halfLife)
+            // Real absorption rate from onset/Tmax where the substance carries one, else the
+            // `4·ke` elimination-derived default. `peakOccupancy`, `decayWindowMinutes`, and the per-cell
+            // integration all read this same `ka`, so timing/amplitude stay internally consistent.
+            let ka = if let saturable = sourceParams.saturableElimination {
+                saturable.kaPerMin
+            } else {
+                sourceParams.tmaxMinutes.map { PKModel.estimateKa(timeToPeak: $0, ke: ke) }
+                    ?? PKModel.defaultKa(ke: ke)
+            }
+            // Only badge the prediction down for a *guessed onset*: with no Tmax we fall back to `4·ke`
+            // (unchanged behavior), so the onset contributes no uncertainty (`.high` = min no-op). A
+            // saturable dose rides the absorption rate its own parameter set states, graded with it.
+            let onsetConfidence: ConfidenceTier = if let saturable = sourceParams.saturableElimination {
+                saturable.confidence
+            } else {
+                sourceParams.tmaxMinutes == nil ? .high : sourceParams.tmaxConfidence
+            }
+
+            // One engagement per receptor per class: the bindings table holds a row per
+            // *measurement*, so a substance measured at one receptor by several assays (ketamine's
+            // seven NMDA rows, pregabalin's two α2δ-1 rows) arrives as several engagements sharing a
+            // `targetBase`. The Gaddum sum in the integrator is for several ligands competing at one
+            // site; the same ligand counted N times is N× its real drive. Tightest-first order makes
+            // the first engagement per base the one to keep.
+            var seenReceptors = Set<String>()
+            var engagements: [SubstancePlan.Engagement] = []
+            let yardstick = ToleranceStore.mechanismYardstickNanomolar(sourceParams)
+            let netYardstick = ToleranceStore.netReuptakeYardstickNanomolar(sourceParams)
+            for engagement in ToleranceStore.toleranceTargets(sourceParams) {
+                // Mechanism-direction gate: off-mechanism engagements (a 5-HT2A antagonist, an α7
+                // antagonist) classify to `.unknown` and are skipped — no card.
+                let cls = ReceptorClasses.classify(target: engagement.target, action: engagement.action)
+                guard cls != .unknown else { continue }
+                // Selectivity gate: a target two orders of magnitude weaker than this substance's own
+                // primary mechanism is not one of its mechanisms (ketamine's 42 µM μ-opioid against its
+                // 300 nM NMDA), whatever the dose makes of it. Selective NRIs (atomoxetine: 5 nM NET vs
+                // 1,451 nM DAT) apply the same ratio against their NET potency for stimulant DAT rows.
+                guard ToleranceStore.withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
+                if cls == .catecholamineStimulant,
+                   !ToleranceStore.withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
+                guard seenReceptors.insert("\(cls)|\(engagement.targetBase)").inserted else { continue }
+                engagements.append(SubstancePlan.Engagement(
+                    receptorClass: cls,
+                    engagement: engagement,
+                    canonicalTarget: ReceptorClasses.canonicalTarget(engagement.target),
+                ))
+            }
+            return SubstancePlan(
+                vd: vd,
+                molarMassGramsPerMole: mw,
+                bioavailabilityFraction: f,
+                ke: ke,
+                ka: ka,
+                hasSaturableElimination: hasSaturable,
+                pkConfidence: Swift.min(
+                    sourceParams.vdConfidence, sourceParams.bioavailabilityConfidence,
+                    sourceParams.doseScaleConfidence, onsetConfidence,
+                ),
+                engagements: engagements,
+            )
         }
 
         /// Build per-target ``Contributor``s for one dose from `sourceParams`' PK + targets, grouping
@@ -1273,42 +1409,28 @@ final class ToleranceStore {
         /// "driven by" chips keep their name. Returns the dose's ``DoseExposure`` (for the direct
         /// path's modulators), or `nil` when the source PK is insufficient.
         mutating func appendContributors(
-            sourceParams: PharmacologyParameters, doseMg: Double, escalation: Double, onset: Double,
+            sourceParams: PharmacologyParameters, sourceKey: String, doseMg: Double,
+            escalation: Double, onset: Double,
             loggedName: String, restrictToClass: ReceptorClasses.ReceptorClass?,
             confidenceFloor: ConfidenceTier,
             release: ProductRelease? = nil,
         ) -> DoseExposure? {
-            guard sourceParams.canComputeOccupancy,
-                  let vdPerKg = sourceParams.vdLPerKg, let mw = sourceParams.molarMassGramsPerMole,
-                  let f = sourceParams.bioavailabilityFraction
-            else { return nil }
-            let vd = vdPerKg * weightKg
-            guard vd > 0, mw > 0 else { return nil }
+            guard let plan = plan(for: sourceParams, key: sourceKey) else { return nil }
+            let vd = plan.vd
+            let mw = plan.molarMassGramsPerMole
+            let f = plan.bioavailabilityFraction
             // Capacity-limited elimination (ethanol): the dose's whole concentration curve is
             // integrated once here from Vmax/Km/Vd/ka and carried on the contributor, because no
             // (ke, ka) pair describes a decline that is linear rather than exponential. A substance
             // with a half-life never reaches this branch — see `PharmacologyParameters.saturableElimination`.
-            let track = sourceParams.saturableTrackNanomolar(doseMg: doseMg, weightKg: weightKg)
-            guard track != nil || (sourceParams.halfLifeMinutes ?? 0) > 0 else { return nil }
-            let halfLife = sourceParams.halfLifeMinutes ?? 0
-            let ke = track == nil ? PKModel.ke(fromHalfLifeMinutes: halfLife) : 0
-            // Real absorption rate from onset/Tmax where the substance carries one, else the
-            // `4·ke` elimination-derived default. `peakOccupancy`, `decayWindowMinutes`, and the per-cell
-            // integration all read this same `ka`, so timing/amplitude stay internally consistent.
-            let ka = if let saturable = sourceParams.saturableElimination, track != nil {
-                saturable.kaPerMin
-            } else {
-                sourceParams.tmaxMinutes.map { PKModel.estimateKa(timeToPeak: $0, ke: ke) }
-                    ?? PKModel.defaultKa(ke: ke)
-            }
-            // Only badge the prediction down for a *guessed onset*: with no Tmax we fall back to `4·ke`
-            // (unchanged behavior), so the onset contributes no uncertainty (`.high` = min no-op). A
-            // saturable dose rides the absorption rate its own parameter set states, graded with it.
-            let onsetConfidence: ConfidenceTier = if let saturable = sourceParams.saturableElimination, track != nil {
-                saturable.confidence
-            } else {
-                sourceParams.tmaxMinutes == nil ? .high : sourceParams.tmaxConfidence
-            }
+            let track = plan.hasSaturableElimination
+                ? sourceParams.saturableTrackNanomolar(doseMg: doseMg, weightKg: weightKg)
+                : nil
+            // A capacity-limited substance ships no half-life, so a dose its track cannot describe
+            // (a zero amount) has no elimination shape at all.
+            guard track != nil || !plan.hasSaturableElimination else { return nil }
+            let ke = plan.ke
+            let ka = plan.ka
             // free molar = fu·(F·dose·scale/Vd)·shape /1000 /MW ; ×1e9 → nM. One concentration()
             // call per contributor per step then multiplies this prefactor. `fractionUnbound` corrects
             // total→free plasma concentration so occupancy matches the assay conditions (Kᵢ is measured
@@ -1342,31 +1464,12 @@ final class ToleranceStore {
             // Most-potent *surviving* target per class (targets are tightest-first, so the first per
             // class wins) — drives any modulation edge's presence curve.
             var bestTargetByClass: [ReceptorClasses.ReceptorClass: PharmacologyParameters.TargetEngagement] = [:]
-            // One contributor per receptor per class: the bindings table holds a row per
-            // *measurement*, so a substance measured at one receptor by several assays (ketamine's
-            // seven NMDA rows, pregabalin's two α2δ-1 rows) arrives as several engagements sharing a
-            // `targetBase`. The Gaddum sum below is for several ligands competing at one site; the
-            // same ligand counted N times is N× its real drive. Tightest-first order makes the first
-            // engagement per base the one to keep.
-            var seenReceptors = Set<String>()
-            let yardstick = ToleranceStore.mechanismYardstickNanomolar(sourceParams)
-            let netYardstick = ToleranceStore.netReuptakeYardstickNanomolar(sourceParams)
-            for engagement in ToleranceStore.toleranceTargets(sourceParams) {
-                // Mechanism-direction gate: off-mechanism engagements (a 5-HT2A antagonist, an α7
-                // antagonist) classify to `.unknown` and are skipped — no card.
-                let cls = ReceptorClasses.classify(target: engagement.target, action: engagement.action)
-                guard cls != .unknown else { continue }
-                // Selectivity gate: a target two orders of magnitude weaker than this substance's own
-                // primary mechanism is not one of its mechanisms (ketamine's 42 µM μ-opioid against its
-                // 300 nM NMDA), whatever the dose makes of it. Selective NRIs (atomoxetine: 5 nM NET vs
-                // 1,451 nM DAT) apply the same ratio against their NET potency for stimulant DAT rows.
-                guard ToleranceStore.withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
-                if cls == .catecholamineStimulant,
-                   !ToleranceStore.withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
+            for planned in plan.engagements {
+                let cls = planned.receptorClass
+                let engagement = planned.engagement
                 // Fallback path: only build the representative's targets that fall in the one class
                 // being surrogate-modeled.
                 if let restrictToClass, cls != restrictToClass { continue }
-                guard seenReceptors.insert("\(cls)|\(engagement.targetBase)").inserted else { continue }
                 // Meaningfulness gate: skip engagements barely occupied at this dose (weak off-targets).
                 let peak = if let track {
                     PKModel.occupancy(concentration: track.peakValue, halfMax: engagement.halfMaxNanomolar)
@@ -1396,15 +1499,14 @@ final class ToleranceStore {
                         track: track,
                         kinetics: kinetics,
                         halfMaxNanomolar: engagement.halfMaxNanomolar,
-                        confidence: Swift.min(sourceParams.vdConfidence, sourceParams.bioavailabilityConfidence, sourceParams.doseScaleConfidence, onsetConfidence, engagement.confidence, confidenceFloor),
+                        confidence: Swift.min(plan.pkConfidence, engagement.confidence, confidenceFloor),
                         escalation: escalation,
                         suppressesSynthesis: sourceParams.suppressesSerotoninSynthesis,
                         intrinsicEfficacy: sourceParams.intrinsicEfficacy,
                     ),
                 )
-                let canonical = ReceptorClasses.canonicalTarget(engagement.target)
-                if seenSubTarget[cls, default: []].insert(canonical).inserted {
-                    subTargetsByClass[cls, default: []].append(canonical)
+                if seenSubTarget[cls, default: []].insert(planned.canonicalTarget).inserted {
+                    subTargetsByClass[cls, default: []].append(planned.canonicalTarget)
                 }
                 substanceRecency[cls, default: [:]][loggedName] = onset
             }
