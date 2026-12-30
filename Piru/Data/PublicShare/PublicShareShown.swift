@@ -227,7 +227,7 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
         next.pkFindings = next.pkFindings.compactMap { finding in
             guard let subject = shown(finding.subject), let with = shown(finding.with),
                   !lost || (left.contains(subject) && left.contains(with)),
-                  !hidden.mentions(finding.mechanism, finding.effect, finding.source?.label, finding.source?.url)
+                  !hidden.mentions(finding.mechanism, finding.effect, finding.source?.label, finding.source?.readableURL)
             else { return nil }
             var finding = finding
             finding.subject = subject
@@ -450,10 +450,11 @@ private nonisolated extension PublicSessionSnapshot {
         texts += eliminations.map(\.name)
         texts += classWarnings.flatMap { [$0.a, $0.b, $0.detail] }
         for finding in pkFindings {
-            // The link is read decoded, as the viewer shows it: a name spelled %20 is still the name.
-            let url = finding.source?.url.map { $0.removingPercentEncoding ?? $0 }
-            texts += [finding.subject, finding.with, finding.mechanism, finding.effect, finding.source?.label, url]
-                .compactMap(\.self)
+            texts += [
+                finding.subject, finding.with, finding.mechanism, finding.effect, finding.source?.label,
+                finding.source?.readableURL,
+            ]
+            .compactMap(\.self)
         }
         texts += notes.compactMap(\.text)
         return texts.contains { hidden.mentions($0) }

@@ -1227,7 +1227,9 @@ final class PublicShareService {
             revoked = true
         }
         for share in Self.rows(in: context) where share.state == .live {
-            let gone = everyRecord(of: share).intersection(ids)
+            // A link with no page can't say which records it shows: any deletion may be one.
+            let pageless = PublicShareShown(stored: share.shownSnapshot) == nil && !ids.isEmpty
+            let gone = pageless ? ids : everyRecord(of: share).intersection(ids)
             guard !gone.isEmpty else { continue }
             // An upload on its way finishes stale, and the pass after it sends the removal, even
             // when this device had already marked the record: that mark was taken before the
@@ -1257,6 +1259,17 @@ final class PublicShareService {
         let ids = PublicShareShown(stored: stored).map { Set($0.doseIDs + $0.noteIDs) } ?? []
         shownIDs[share.id] = (stored, ids)
         return ids
+    }
+
+    /// Whether `share` is to be deleted because nothing it may show can be kept: every dose its
+    /// page shows is known deleted, or it keeps no page to subtract from and a removal was asked
+    /// of it. A removal can't be worked out without the page, so such a link is deleted rather
+    /// than left showing what was taken.
+    private static func mustRevoke(_ share: PublishedShare) -> Bool {
+        guard PublicShareShown(stored: share.shownSnapshot) != nil else {
+            return share.removalCheckOwed || share.removalOwed || !localChanges(of: share).isEmpty
+        }
+        return deletedHere(everyDoseOf: share)
     }
 
     /// Whether every dose `share` shows is known deleted: here, or by sync's tombstone.
@@ -1307,7 +1320,7 @@ final class PublicShareService {
                 // The session lost every dose the link shows while the link promised to follow
                 // it, or lost the session with them. Only a deletion says so, here or by sync's
                 // tombstone: a session sync is still filling in looks empty too.
-                if Self.deletedHere(everyDoseOf: share) {
+                if Self.mustRevoke(share) {
                     await revoke(share, in: context)
                 } else {
                     pass.isFollowing = true
@@ -1350,10 +1363,8 @@ final class PublicShareService {
                 continue
             }
             guard let shown = PublicShareShown(stored: share.shownSnapshot) else {
-                // No page to subtract from: a removal can't be worked out, so a link whose session
-                // changed here is deleted rather than left showing what was taken.
+                if Self.mustRevoke(share) { emptied.append(share) }
                 share.removalCheckOwed = false
-                if !Self.localChanges(of: share).isEmpty { emptied.append(share) }
                 continue
             }
             guard let session = Self.session(share.sessionID, in: context) else {

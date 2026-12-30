@@ -162,6 +162,12 @@ nonisolated struct PublicSessionSnapshot: Codable, Equatable, Sendable {
         nonisolated struct Source: Codable, Equatable, Sendable {
             var label: String
             var url: String?
+
+            /// The link as a reader sees it, its escapes undone, so a name it carries reads as
+            /// the name. Every check for a hidden name reads this, never ``url``.
+            var readableURL: String? {
+                url.map { $0.removingPercentEncoding ?? $0 }
+            }
         }
 
         var subject: String

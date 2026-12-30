@@ -389,6 +389,16 @@ struct PublicSessionSnapshotBuilderTests {
     }
 
     @Test
+    func `A hidden name escaped in a source link is found in the link as read`() {
+        let source = PublicSessionSnapshot.PKFinding.Source(
+            label: "pmid:1", url: "https://example.org/search?q=%E3%82%B1%E3%82%BF%E3%83%9F%E3%83%B3",
+        )
+        let hidden = PublicShareHiddenNames(["ケタミン"])
+        #expect(!hidden.mentions(source.url))
+        #expect(hidden.mentions(source.readableURL))
+    }
+
+    @Test
     func `A short hidden name is found in Chinese, Japanese and Korean text`() {
         let hidden = PublicShareHiddenNames(["THC", "MET"])
         #expect(hidden.redacted("我昨天吃了THC") == "我昨天吃了•••")

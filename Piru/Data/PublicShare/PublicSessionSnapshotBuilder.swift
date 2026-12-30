@@ -396,7 +396,7 @@ enum PublicSessionSnapshotBuilder {
                       seen.insert(hit.id).inserted
                 else { continue }
                 let source = source(of: hit)
-                guard !hidden.mentions(hit.mechanism, hit.labeledEffect, source?.label, source?.url.map(Self.readable))
+                guard !hidden.mentions(hit.mechanism, hit.labeledEffect, source?.label, source?.readableURL)
                 else { continue }
                 findings.append(PublicSessionSnapshot.PKFinding(
                     subject: subject, with: counterpartTitle, mechanism: cut(hit.mechanism), effect: effect, source: source,
@@ -404,11 +404,6 @@ enum PublicSessionSnapshotBuilder {
             }
         }
         return Array(findings.prefix(PublicSessionSnapshot.Limit.pkFindings))
-    }
-
-    /// A link as text, its escapes undone, so a name it carries reads as the name.
-    private static func readable(_ url: String) -> String {
-        url.removingPercentEncoding ?? url
     }
 
     /// The row's citation: its identifier as the label, and a link only over https.

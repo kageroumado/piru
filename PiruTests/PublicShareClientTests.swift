@@ -1854,6 +1854,25 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A deletion sync brings to a link with no page to subtract from deletes the link`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.shownSnapshot = nil
+        share.contentDigest = nil
+        try context.save()
+
+        service.syncDeleted([second.id], in: container)
+        #expect(share.removalCheckOwed)
+        _ = await service.followLiveSessions(in: context, now: now)
+
+        #expect(stub.requests("DELETE").count == 1)
+    }
+
+    @Test
     func `A session deleted on another device revokes its link, and a session not here yet waits`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()
