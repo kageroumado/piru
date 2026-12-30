@@ -30,14 +30,14 @@ const node = (parent, pos, rot) => { const g=new T.Group(); if(pos) g.position.s
 const SLOTS = ["head","face","neck","back","tail","extra"];
 /* a skin recolors the capsule only; accessories keep their own colors, except the few whose first color is "Match Piru" */
 const SKINS = {
-  classic:  {top:ok(0.7666, 0.1542, 357.26), bot:ok(0.9788, 0.0118, 51.32), seam:ok(0.6822, 0.1828, 359.65), heart:ok(1, 0, 0), outline:ok(0.7843, 0.0834, 351.27), line:ok(0.2881, 0.043, 344.24)},
-  coral:    {top:ok(0.7756, 0.1339, 35.18), bot:ok(0.9818, 0.0152, 77.07), seam:ok(0.687, 0.1505, 33.4), heart:ok(1, 0, 0), outline:ok(0.821, 0.0739, 35.45), line:ok(0.2775, 0.044, 292.87)},
-  mint:     {top:ok(0.8118, 0.0974, 167.63), bot:ok(0.9916, 0.0123, 157.01), seam:ok(0.7029, 0.1091, 167.81), heart:ok(1, 0, 0), outline:ok(0.8533, 0.0597, 168.88), line:ok(0.3493, 0.0383, 177.28)},
-  lilac:    {top:ok(0.7779, 0.1102, 301.41), bot:ok(0.9815, 0.0113, 308.33), seam:ok(0.6786, 0.1272, 299.05), heart:ok(1, 0, 0), outline:ok(0.8426, 0.0644, 302.26), line:ok(0.3061, 0.061, 297.59)},
-  sky:      {top:ok(0.8071, 0.0858, 239.7), bot:ok(0.9855, 0.0075, 241.66), seam:ok(0.6988, 0.1028, 241.04), heart:ok(1, 0, 0), outline:ok(0.8592, 0.0492, 238.92), line:ok(0.3177, 0.045, 256.51)},
-  honey:    {top:ok(0.8611, 0.1307, 79.28), bot:ok(0.986, 0.0154, 86.42), seam:ok(0.7614, 0.1392, 74.6), heart:ok(1, 0, 0), outline:ok(0.8691, 0.0832, 81.3), line:ok(0.301, 0.0346, 60.42)},
-  berry:    {top:ok(0.6068, 0.193, 1.61), bot:ok(0.9683, 0.0174, 355.1), seam:ok(0.4964, 0.17, 1.23), heart:ok(1, 0, 0), outline:ok(0.7763, 0.0946, 355.16), line:ok(0.2762, 0.0505, 348.6)},
-  midnight: {top:ok(0.4685, 0.124, 290.09), bot:ok(0.9284, 0.026, 297.92), seam:ok(0.3641, 0.103, 289.15), heart:ok(1, 0, 0), outline:ok(0.7641, 0.0761, 295.8), line:ok(0.2521, 0.0558, 294.33)}};
+  classic:  {top:ok(0.8718, 0.0798, 351.5), bot:ok(0.9905, 0.0051, 51.2), seam:ok(0.8114, 0.1077, 351.59), heart:ok(1, 0, 0), outline:ok(0.8935, 0.0418, 348.26), line:ok(0.5455, 0.0452, 340.96)},
+  coral:    {top:ok(0.8792, 0.0661, 38.35), bot:ok(0.9919, 0.0067, 77.57), seam:ok(0.8232, 0.0814, 36.53), heart:ok(1, 0, 0), outline:ok(0.9125, 0.0351, 37.16), line:ok(0.5371, 0.0443, 295.59)},
+  mint:     {top:ok(0.9045, 0.0553, 172.08), bot:ok(0.9963, 0.0054, 158.53), seam:ok(0.8409, 0.0743, 174.25), heart:ok(1, 0, 0), outline:ok(0.93, 0.0306, 171.36), line:ok(0.6057, 0.0403, 181.06)},
+  lilac:    {top:ok(0.8912, 0.0544, 303.74), bot:ok(0.9918, 0.0051, 307.45), seam:ok(0.8354, 0.0681, 302.35), heart:ok(1, 0, 0), outline:ok(0.9261, 0.0307, 303.39), line:ok(0.565, 0.0573, 301.23)},
+  sky:      {top:ok(0.9043, 0.0449, 234.34), bot:ok(0.9936, 0.0035, 241.98), seam:ok(0.8425, 0.061, 232.95), heart:ok(1, 0, 0), outline:ok(0.9337, 0.0242, 236.28), line:ok(0.5769, 0.0417, 251.26)},
+  honey:    {top:ok(0.9285, 0.0804, 86.62), bot:ok(0.9937, 0.0068, 86.87), seam:ok(0.8736, 0.1031, 86.53), heart:ok(1, 0, 0), outline:ok(0.9373, 0.0447, 84.73), line:ok(0.5609, 0.0379, 67.52)},
+  berry:    {top:ok(0.7504, 0.1327, 351.28), bot:ok(0.9858, 0.0077, 353.66), seam:ok(0.67, 0.1431, 349.72), heart:ok(1, 0, 0), outline:ok(0.8877, 0.0475, 351.63), line:ok(0.529, 0.0557, 344.11)},
+  midnight: {top:ok(0.6974, 0.0829, 295.15), bot:ok(0.9677, 0.0119, 298.04), seam:ok(0.6134, 0.0824, 294.6), heart:ok(1, 0, 0), outline:ok(0.8859, 0.0379, 297.44), line:ok(0.505, 0.0609, 298.45)}};
 
 /* ---------- smooth shapes ---------- */
 /* a smooth value along 0..1 through [u,value] pairs, without overshoot (monotone cubic) */
@@ -169,7 +169,7 @@ function buildPill(K){
   [-1,1].forEach((s,i)=>{ [eO[i],eH[i],eS[i]].forEach(e=>{ onFront(e, s*0.17, -0.16, 0.012); holder.add(e); }); });
   face.open.push(...eO); face.happy.push(...eH); face.sleepy.push(...eS);
   const mouth = new T.Mesh(new T.TorusGeometry(0.045,0.014,8,20,PI), mat(K.line)); onFront(mouth,0,-0.29,0.012); mouth.rotation.z = PI; holder.add(mouth);
-  const blush = [-1,1].map(s=>{ const b=new T.Mesh(new T.SphereGeometry(0.07,16,12), mat(C.blush,{transparent:true,opacity:0.65})); b.scale.set(1.35,0.8,0.3); onFront(b, s*0.3, -0.3, 0.005); holder.add(b); return b; });
+  const blush = [-1,1].map(s=>{ const b=new T.Mesh(new T.SphereGeometry(0.07,16,12), mat(ok(0.8615, 0.0834, 356.13),{transparent:true,opacity:0.65})); b.scale.set(1.35,0.8,0.3); onFront(b, s*0.3, -0.3, 0.005); holder.add(b); return b; });
   const h = new T.Mesh(HEART, mat(K.heart,{roughness:0.3})); onFront(h,0,0.3,0.01); holder.add(h);
   root.traverse(o=>{ o.userData.pill = true; });
   root.userData.face = face; root.userData.blush = blush;

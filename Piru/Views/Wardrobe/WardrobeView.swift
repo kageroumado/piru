@@ -567,10 +567,17 @@ private struct WardrobeSwatch: View {
     private func color(_ index: Int) -> Color {
         let name = tint.swatch[index]
         if let role = WardrobeCatalog.shared.capsule(OutfitStore.shared.outfit.capsule).color(name) {
-            return Color(.sRGB, red: Double(role.x), green: Double(role.y), blue: Double(role.z))
+            // The capsule's colors are linear light, for the renderer; SwiftUI takes them encoded.
+            return Color(.sRGB, red: Self.encoded(role.x), green: Self.encoded(role.y), blue: Self.encoded(role.z))
         }
         let value = Int(name.dropFirst(), radix: 16) ?? 0
         return Color(.sRGB, red: Double(value >> 16 & 255) / 255, green: Double(value >> 8 & 255) / 255, blue: Double(value & 255) / 255)
+    }
+
+    /// The sRGB transfer curve.
+    private static func encoded(_ linear: Float) -> Double {
+        let v = Double(min(max(linear, 0), 1))
+        return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4) - 0.055
     }
 }
 

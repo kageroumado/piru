@@ -19,7 +19,7 @@ nonisolated struct WardrobeCatalog: Decodable {
     let pairs: [[String]]
     let meshes: [Mesh]
 
-    /// A capsule color. A material that names one of these roles takes its color from here.
+    /// A capsule's colors, in linear light. A material that names one of these roles takes its color from here.
     struct Capsule: Decodable, Identifiable {
         let id: String
         let top, bot, seam, heart, outline, line: SIMD3<Float>
