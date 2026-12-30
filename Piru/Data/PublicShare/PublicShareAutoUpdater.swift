@@ -77,6 +77,7 @@ final class PublicShareAutoUpdater {
     /// ``Timing/debounce``.
     func edited() {
         editPending = true
+        if let context = context() { service.editMade(in: context) }
         waiting?.cancel()
         waiting = Task(name: "Public link upload debounce") {
             try? await Task.sleep(for: Timing.debounce)

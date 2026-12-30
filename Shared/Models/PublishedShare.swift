@@ -75,6 +75,9 @@ final class PublishedShare {
     /// A removal this device found is still to be uploaded. Kept on this device alone; the
     /// device that made the removal sends it.
     var removalOwed: Bool = false
+    /// An edit made on this device may have taken something from the session: the link is
+    /// compared with it on the next pass. Kept on this device alone.
+    var removalCheckOwed: Bool = false
 
     /// An unreadable state reads as ``State/revoking``: a row this build cannot place is never
     /// shown as a working link.

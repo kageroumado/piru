@@ -399,8 +399,9 @@ extension PublishedShare: SyncRecord {
         .data("shownSnapshot", \.shownSnapshot),
     ]
 
-    /// Which removal is still to be uploaded is the business of the device that made it.
-    nonisolated static let syncLocalAttributeNames: Set<String> = ["removalOwed"]
+    /// Which removal is still to be looked for or uploaded is the business of the device that
+    /// made it.
+    nonisolated static let syncLocalAttributeNames: Set<String> = ["removalOwed", "removalCheckOwed"]
 
     nonisolated static let syncReferences: [SyncReference<PublishedShare>] = []
 

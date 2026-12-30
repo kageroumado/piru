@@ -450,7 +450,8 @@ struct PublicShareServiceTests {
     /// A pass after an edit made on this device.
     @discardableResult
     private static func passAfterEdit(_ service: PublicShareService, in context: ModelContext, now: Date) async -> PublicShareService.LivePass {
-        await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        service.editMade(in: context)
+        return await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
     }
 
     @Test
@@ -682,6 +683,69 @@ struct PublicShareServiceTests {
         #expect(stub.requests("PUT").count == 2)
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
         #expect(!share.removalOwed)
+    }
+
+    @Test
+    func `A server that holds a pass back leaves every link that lost something owed`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [
+            (200, Data(), [:]), (200, Data(), [:]), ShareServerStub.refusal(429, "rate_limited"), (200, Data(), [:]),
+        ]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (first, firstDose) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let session = Session(startDate: now.addingTimeInterval(-7200))
+        context.insert(session)
+        var later: [DoseEntry] = []
+        for amount in [30.0, 20] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(-7200 + amount))
+            dose.session = session
+            context.insert(dose)
+            later.append(dose)
+        }
+        let second = Self.link("BAECAwQFBgcICQoL", token: 3, sessionID: session.id, on: stub)
+        second.createdAt = now.addingTimeInterval(-30)
+        second.expiresAt = now.addingTimeInterval(7 * 86400)
+        context.insert(second)
+        try context.save()
+        try await service.update(second, in: context, now: now)
+
+        context.delete(firstDose)
+        context.delete(later[1])
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+        // The first link's re-seal was held back, and the second was never tried.
+        #expect(stub.requests("PUT").count == 3)
+        #expect(first.removalOwed)
+        #expect(second.removalOwed)
+
+        // Not an edit: the pass that comes with the app coming forward.
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(stub.requests("PUT").count == 5)
+        #expect(try Self.amounts(sentBy: stub, at: 3, for: first) == [100])
+        #expect(try Self.amounts(sentBy: stub, at: 4, for: second) == [30])
+        #expect(!first.removalOwed && !second.removalOwed)
+    }
+
+    @Test
+    func `An edit's check outlasts a quit before its pass`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: Self.service(), in: context, now: now)
+
+        context.delete(second)
+        try context.save()
+        Self.service().editMade(in: context)
+        #expect(share.removalCheckOwed)
+
+        // The next launch's service, on its first pass, which no edit asked for.
+        _ = await Self.service().followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(stub.requests("PUT").count == 2)
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+        #expect(!share.removalCheckOwed && !share.removalOwed)
     }
 
     @Test

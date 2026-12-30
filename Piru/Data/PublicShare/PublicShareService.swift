@@ -522,9 +522,12 @@ final class PublicShareService {
         // every link.
         guard always || removed != nil || share.autoUpdateWhileLive else { return .unchanged }
         if !always, prepared.digest == share.contentDigest {
-            if share.autoUpdateWhileLive != autoUpdates || (removed != nil && share.removalOwed) || share.shownSnapshot == nil {
+            if share.autoUpdateWhileLive != autoUpdates || share.removalCheckOwed || (removed != nil && share.removalOwed)
+                || share.shownSnapshot == nil {
                 share.autoUpdateWhileLive = autoUpdates
                 share.shownSnapshot = shown
+                // The server already shows what this would send.
+                share.removalCheckOwed = false
                 if removed != nil { share.removalOwed = false }
                 try save(context)
             }
@@ -573,7 +576,9 @@ final class PublicShareService {
         }
         row.contentDigest = prepared.digest
         row.shownSnapshot = shown
+        // What was sent is the session as it is, or what the link showed less what was taken.
         row.removalOwed = false
+        row.removalCheckOwed = false
         try save(context)
         return .sent
     }
@@ -926,8 +931,22 @@ final class PublicShareService {
         await followSessions(following, in: context, afterLocalEdit: afterLocalEdit, journal: journal, now: now, pass: &pass)
         // A link that follows its session is rebuilt from it by the device that follows it.
         let others = links(in: context).values.filter { !$0.autoUpdateWhileLive }
-        await passRemovals(others, in: context, journal: journal, afterLocalEdit: afterLocalEdit, now: now, pass: &pass)
+        await passRemovals(others, in: context, journal: journal, now: now, pass: &pass)
         return pass
+    }
+
+    /// An edit was made on this device in the journal in `context`: each of its links is to be
+    /// compared with its session on the next pass, before anything of it is uploaded. Kept in
+    /// the journal's store, so a pass cut short, a switch of journal or a quit before the pass
+    /// leaves the check owed.
+    func editMade(in context: ModelContext) {
+        guard shows(ProfileScope.activeID) else { return }
+        var marked = false
+        for share in links(in: context).values where !share.removalCheckOwed {
+            share.removalCheckOwed = true
+            marked = true
+        }
+        if marked { try? save(context) }
     }
 
     private func followSessions(
@@ -968,39 +987,42 @@ final class PublicShareService {
     /// read from the session but what is gone, so nothing added or changed since reaches a
     /// snapshot. Each keeps its own options and lifetime. A link left with no dose is revoked.
     ///
-    /// Only an edit made on this device is looked for, since what sync has not yet brought would
-    /// look taken away; the device that made the edit sends it. A removal that could not be sent
-    /// stays owed on the row and goes out on a later pass.
+    /// Only a link an edit on this device marked is compared (``editMade(in:)``), since what sync
+    /// has not yet brought would look taken away; the device that made the edit sends it. Every
+    /// marked link is compared, and each removal recorded on its row, before the first is sent,
+    /// so one the server holds back stays owed and goes out on a later pass.
     private func passRemovals(
-        _ links: [PublishedShare], in context: ModelContext, journal: UUID, afterLocalEdit: Bool, now: Date,
-        pass: inout LivePass,
+        _ links: [PublishedShare], in context: ModelContext, journal: UUID, now: Date, pass: inout LivePass,
     ) async {
-        let candidates = links.filter { share in
-            (afterLocalEdit || share.removalOwed) && !share.hasEnded(by: now) && share.shownSnapshot != nil
-        }
-        guard !candidates.isEmpty else { return }
+        let marked = links.filter { $0.removalCheckOwed || $0.removalOwed }.sorted { $0.createdAt < $1.createdAt }
+        guard !marked.isEmpty else { return }
         await SubstanceStore.loaded()
-        for share in candidates.sorted(by: { $0.createdAt < $1.createdAt }) {
-            guard shows(journal), share.state == .live, let shown = PublicShareShown(stored: share.shownSnapshot),
+        guard shows(journal) else { return }
+        var emptied: [PublishedShare] = []
+        var owed: [(share: PublishedShare, removed: PublicShareShown)] = []
+        for share in marked where share.state == .live {
+            share.removalCheckOwed = false
+            guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot),
                   let session = Self.session(share.sessionID, in: context)
             else { continue }
             let removal = shown.taken(by: session, options: .init(share))
             guard !removal.isEmpty else {
-                if share.removalOwed {
-                    share.removalOwed = false
-                    try? save(context)
-                }
+                share.removalOwed = false
                 continue
             }
             guard let removed = shown.removing(removal) else {
                 // Nothing the link showed is left in the session.
-                if afterLocalEdit || share.removalOwed { await revoke(share, in: context) }
+                emptied.append(share)
                 continue
             }
-            if !share.removalOwed {
-                share.removalOwed = true
-                try? save(context)
-            }
+            share.removalOwed = true
+            owed.append((share, removed))
+        }
+        try? save(context)
+        for share in emptied {
+            await revoke(share, in: context)
+        }
+        for (share, removed) in owed {
             do {
                 try await upload(
                     share, options: .init(share), lifetime: .unchanged, always: false, removed: removed, mark: followMark(share),
