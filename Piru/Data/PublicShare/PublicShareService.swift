@@ -1178,6 +1178,33 @@ final class PublicShareService {
         }
     }
 
+    /// The dose and note ids every live link of the journal in `container` shows.
+    static func shownRecords(in container: ModelContainer) -> Set<UUID> {
+        rows(in: container.mainContext).filter { $0.state == .live }.reduce(into: []) { ids, share in
+            guard let shown = PublicShareShown(stored: share.shownSnapshot) else { return }
+            ids.formUnion(shown.doseIDs + shown.noteIDs)
+        }
+    }
+
+    /// Sync deleted `ids` in the journal `container` holds, as another device's tombstones say:
+    /// each live link that shows one is compared with its session on the next pass, and loses
+    /// them, or is revoked once nothing it showed is left.
+    func syncDeleted(_ ids: Set<UUID>, in container: ModelContainer) {
+        let context = container.mainContext
+        var marked = false
+        for share in Self.rows(in: context) where share.state == .live {
+            let gone = shownRecords(of: share).intersection(ids)
+            guard !gone.isEmpty else { continue }
+            share.localChanges = Self.encode(Self.localChanges(of: share).union(gone))
+            share.removalCheckOwed = true
+            removalMarks[share.id, default: 0] += 1
+            marked = true
+        }
+        guard marked else { return }
+        try? save(context)
+        removalFound?()
+    }
+
     /// The dose and note ids `share` shows.
     private func shownRecords(of share: PublishedShare) -> Set<UUID> {
         guard let stored = share.shownSnapshot else { return [] }
@@ -1187,7 +1214,7 @@ final class PublicShareService {
         return ids
     }
 
-    /// Whether this device deleted or changed every dose `share` shows.
+    /// Whether every dose `share` shows is known deleted: here, or by sync's tombstone.
     private static func deletedHere(everyDoseOf share: PublishedShare) -> Bool {
         guard let doses = PublicShareShown(stored: share.shownSnapshot)?.doseIDs, !doses.isEmpty else { return false }
         return Set(doses).isSubset(of: localChanges(of: share))

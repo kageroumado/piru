@@ -126,6 +126,12 @@ nonisolated struct SyncLedger: Hashable, Codable, Sendable {
         records[key]
     }
 
+    /// The ids among `ids` whose record of one of `types` was deleted: a tombstone, which
+    /// outlasts the record and every later write to it.
+    func gone(_ ids: some Sequence<UUID>, of types: [String]) -> Set<UUID> {
+        Set(ids.filter { id in types.contains { records[SyncRecordKey(type: $0, id: id)]?.isGone == true } })
+    }
+
     /// The records changed since the last call, each with its entry now.
     mutating func takeChanged() -> [SyncRecordKey: Entry] {
         defer { changed = [] }

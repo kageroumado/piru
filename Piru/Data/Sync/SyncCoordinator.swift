@@ -936,6 +936,17 @@ final class SyncCoordinator {
         lastPassMergedChanges = true
         let container = lastStart?.container
         await SyncMergeAnnouncement.announce(changes, container: container)
+        guard let container else { return }
+        // A record another device deleted leaves the public links that show it, whichever
+        // device holds the link's row: the deletions this merge brought, and, for a link row it
+        // brought, every tombstone of what the link shows.
+        var deleted = changes.deleted
+        if changes.types.contains(PublishedShare.syncType) {
+            let shown = await PublicShareService.shownRecords(in: container)
+            deleted.formUnion(engine.replica.ledger.gone(shown, of: [DoseEntry.syncType, SessionNote.syncType]))
+        }
+        guard !deleted.isEmpty else { return }
+        await PublicShareService.shared.syncDeleted(deleted, in: container)
     }
 
     /// Watches for local changes across all 16 synced models (``SyncLocalChangeWatch``),

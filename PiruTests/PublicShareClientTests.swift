@@ -1710,6 +1710,35 @@ struct PublicShareServiceTests {
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
     }
 
+    @Test
+    func `Deletions split between two devices take doses off a link, then revoke it`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let first = try #require(second.session?.orderedDoses.first { $0 !== second })
+        let firstID = first.id
+
+        // Deleted on a device that has no row for the link: here it is only a missing record
+        // until sync's tombstone for it arrives.
+        let sync = ModelContext(container)
+        try sync.delete(model: DoseEntry.self, where: #Predicate { $0.id == firstID })
+        try sync.save()
+        #expect(!share.removalCheckOwed)
+        service.syncDeleted([firstID], in: container)
+        #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [firstID])
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: false, now: now)
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [50])
+
+        // The last dose goes here.
+        context.delete(second)
+        try context.save()
+        _ = await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("DELETE").count == 1)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(
