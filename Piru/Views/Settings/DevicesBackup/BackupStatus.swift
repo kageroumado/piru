@@ -152,9 +152,6 @@ struct BackupRowValue: View {
     @State private var backups = BackupManager.shared
     @AppStorage(.syncEnabled) private var syncOn
 
-    /// Reading the status also redraws the value when a backup run ends: the
-    /// dates and the iCloud Drive switch live in the defaults, which
-    /// Observation does not see.
     var body: some View {
         if backups.status == .running {
             Text("Backing up…")

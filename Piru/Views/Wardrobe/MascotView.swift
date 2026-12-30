@@ -1,4 +1,5 @@
 import MetalKit
+import QuartzCore
 import SwiftUI
 
 /// Piru, moving: the state between frames, and the taps and drags that reach them.
@@ -221,7 +222,12 @@ private struct MascotCanvas: PlatformRepresentable {
     private func make() -> MTKView {
         let view = MTKView(frame: .zero, device: MascotRenderer.shared?.device)
         view.colorPixelFormat = MascotRenderer.colorFormat
-        view.colorspace = MascotRenderer.colorSpace
+        #if os(macOS)
+            view.colorspace = MascotRenderer.colorSpace
+        #else
+            // `MTKView.colorspace` is macOS-only; on iOS the drawable's layer carries the tag.
+            (view.layer as? CAMetalLayer)?.colorspace = MascotRenderer.colorSpace
+        #endif
         view.depthStencilPixelFormat = MascotRenderer.depthFormat
         view.sampleCount = MascotRenderer.samples
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)

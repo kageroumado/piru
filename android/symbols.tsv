@@ -306,6 +306,7 @@ text.book.closed	menu_book	0
 text.viewfinder	document_scanner	0
 textformat	text_fields	0
 thermometer.medium	thermometer	0
+timeline.selection	view_timeline	0
 timer	timer	0
 tornado	cyclone	0
 touchid	fingerprint	0

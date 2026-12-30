@@ -165,7 +165,7 @@ Piru/
 ├── Data/            # per-concern subfolders (all filesystem-synchronized groups):
 │   ├── SubstanceDB/     # SubstanceStore (GRDB over bundled SQLite) + extensions, SubstanceLibrary façade, AppSources, search history
 │   ├── Persistence/     # SwiftData store lifecycle: StoreRecovery, StoreHealth, StoreDiagnostics, backfill migrations
-│   ├── Backup/          # BackupManager, BackupCrypto (AES-256-GCM encrypted backups)
+│   ├── Backup/          # BackupManager (the automatic run) over a type per copy (ICloudBackupCopy, FolderBackupCopy, LocalBackupCopy), DeviceBackups, BackupRestore, BackupCrypto (AES-256-GCM)
 │   ├── Pharmacology/    # the science: MechanismOfActionDatabase, receptor/metabolism/effect models
 │   ├── Tolerance/       # ToleranceStore, ToleranceModulation
 │   └── Services/        # Dose/session/usage services, Interactions, Benzo/OpioidEquivalence, InventoryService, UserProfile(+Store)
