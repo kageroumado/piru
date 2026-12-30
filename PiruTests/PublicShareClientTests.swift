@@ -1757,6 +1757,38 @@ struct PublicShareServiceTests {
         #expect(!context.hasChanges)
     }
 
+    @Test
+    func `A page sent with no answer counts as public until a send is confirmed`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:]), (500, Data(), [:]), (200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let session = try #require(second.session)
+        let added = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-900))
+        added.session = session
+        context.insert(added)
+        try context.save()
+        let addedID = added.id
+
+        // The server may hold this page; the stored one does not show the dose it added.
+        await #expect(throws: PublicShareFailure.server(.refused(status: 500))) {
+            try await service.update(share, in: context, now: now)
+        }
+        #expect(PublicShareService.attempted(of: share).contains(addedID))
+        #expect(share.contentDigest == nil)
+
+        context.delete(added)
+        try context.save()
+        _ = await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("PUT").count == 3)
+        #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100, 50])
+        #expect(PublicShareService.attempted(of: share).isEmpty)
+        #expect(!share.removalCheckOwed && !share.removalOwed)
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(

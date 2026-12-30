@@ -85,6 +85,10 @@ final class PublishedShare {
     /// gone too. Set in the save that made the edit or the merge that brought the tombstone, and
     /// cut to what the server may show after each send. Kept on this device alone.
     var localChanges: Data?
+    /// The dose and note ids of pages sent without an answer that proves the server refused
+    /// them (a timeout, a lost connection, a server error), by id (JSON): the server may show
+    /// any of them. Cleared by the next send the server confirms. Kept on this device alone.
+    var attemptedRecords: Data?
 
     /// An unreadable state reads as ``State/revoking``: a row this build cannot place is never
     /// shown as a working link.

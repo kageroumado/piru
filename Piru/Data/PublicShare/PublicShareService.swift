@@ -163,6 +163,7 @@ nonisolated struct PublicShareHeldLinks: Sendable {
         let includeHeartRate: Bool
         let titleModeRaw: String
         let customTitle: String?
+        let attempted: Data?
     }
 }
 
@@ -217,6 +218,7 @@ extension PublishedShare {
             snapshot: shownSnapshot, digest: contentDigest, expiresAt: expiresAt,
             timeModeRaw: timeModeRaw, includeNotes: includeNotes, includeBackgroundMeds: includeBackgroundMeds,
             includeHeartRate: includeHeartRate, titleModeRaw: titleModeRaw, customTitle: customTitle,
+            attempted: attemptedRecords,
         )
     }
 
@@ -234,6 +236,7 @@ extension PublishedShare {
         includeHeartRate = held.includeHeartRate
         titleModeRaw = held.titleModeRaw
         customTitle = held.customTitle
+        attemptedRecords = held.attempted
     }
 }
 
@@ -588,14 +591,19 @@ final class PublicShareService {
                   let shown = PublicShareShown(stored: share.shownSnapshot)
             else { throw PublicShareFailure.linkGone }
             let taken = shown.taken(by: session, options: options, gone: Self.localChanges(of: share))
-            guard !taken.isEmpty else {
+            // A page the server may hold from a send nobody confirmed is replaced whatever was
+            // taken: it can show what the stored page does not.
+            let unconfirmed = !Self.attempted(of: share).isEmpty
+            guard !taken.isEmpty || unconfirmed else {
                 share.removalCheckOwed = false
                 share.removalOwed = false
                 share.localChanges = nil
                 try save(context)
                 return .unchanged
             }
-            guard let removed = shown.removing(taken) else { throw PublicShareFailure.nothingToPublish }
+            guard let removed = taken.isEmpty ? shown : shown.removing(taken) else {
+                throw PublicShareFailure.nothingToPublish
+            }
             next = removed
             prepared = try Self.prepare(removed.snapshot)
         } else {
@@ -656,6 +664,12 @@ final class PublicShareService {
             receipt = try await Self.mapped {
                 try await self.client(server).update(id: id, wire: wire, manageToken: token, lifetime: lifetime)
             }
+        } catch let PublicShareFailure.server(error) where error.mayHaveStored {
+            attempted(next, by: rowID, in: context)
+            throw PublicShareFailure.server(error)
+        } catch is CancellationError {
+            attempted(next, by: rowID, in: context)
+            throw CancellationError()
         } catch PublicShareFailure.server(.gone) {
             // Expired, or revoked from another device: nothing is left to manage.
             if let row = Self.row(rowID, in: context) {
@@ -678,6 +692,7 @@ final class PublicShareService {
             row.expiresAt = receipt.expiresAt
         }
         row.contentDigest = prepared.digest
+        row.attemptedRecords = nil
         // What was sent is the session as it is, or what the link showed less what was taken,
         // as of the moment it was built. A removal marked while it was sent stays owed, and a
         // snapshot another device recorded meanwhile stays the one the next removal starts from.
@@ -1167,7 +1182,7 @@ final class PublicShareService {
         for share in Self.rows(in: context) where share.state == .live {
             // Every record of the session counts, not only those of the stored page: a page on
             // its way holds records the stored one does not.
-            let shown = shownRecords(of: share).union(sending[share.id] ?? [])
+            let shown = shownRecords(of: share).union(sending[share.id] ?? []).union(Self.attempted(of: share))
             let touched = records.intersection(shown).union(bySession[share.sessionID] ?? [])
             guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
             removalMarks[share.id, default: 0] += 1
@@ -1218,6 +1233,20 @@ final class PublicShareService {
     private static func deletedHere(everyDoseOf share: PublishedShare) -> Bool {
         guard let doses = PublicShareShown(stored: share.shownSnapshot)?.doseIDs, !doses.isEmpty else { return false }
         return Set(doses).isSubset(of: localChanges(of: share))
+    }
+
+    /// Records that `page` may be what the server of row `rowID` shows, after a send with no
+    /// answer either way. The digest goes with it, so the next pass sends again.
+    private func attempted(_ page: PublicShareShown, by rowID: UUID, in context: ModelContext) {
+        guard let row = Self.row(rowID, in: context), row.state == .live else { return }
+        row.attemptedRecords = Self.encode(Self.attempted(of: row).union(page.doseIDs + page.noteIDs))
+        row.contentDigest = nil
+        try? save(context)
+    }
+
+    /// ``PublishedShare/attemptedRecords`` of `share`.
+    static func attempted(of share: PublishedShare) -> Set<UUID> {
+        share.attemptedRecords.flatMap { try? JSONDecoder().decode(Set<UUID>.self, from: $0) } ?? []
     }
 
     /// ``PublishedShare/localChanges`` of `share`.
@@ -1291,7 +1320,7 @@ final class PublicShareService {
                   let session = Self.session(share.sessionID, in: context)
             else { continue }
             let removal = shown.taken(by: session, options: .init(share), gone: Self.localChanges(of: share))
-            guard !removal.isEmpty else {
+            guard !removal.isEmpty || !Self.attempted(of: share).isEmpty else {
                 share.removalOwed = false
                 share.localChanges = nil
                 continue
@@ -1462,4 +1491,16 @@ final class PublicShareService {
 /// A journal whose saves are watched, held without keeping it open.
 private struct WeakContext {
     weak var value: ModelContext?
+}
+
+private nonisolated extension PublicShareError {
+    /// Whether the server may have taken the request though it did not say so: no answer came,
+    /// or one that proves nothing was refused.
+    var mayHaveStored: Bool {
+        switch self {
+        case .noAnswer, .unavailable, .notShareServer: true
+        case let .refused(status): status >= 500
+        case .gone, .unauthorized, .tooLarge, .rateLimited, .idTaken, .proofOfWork, .certificate: false
+        }
+    }
 }
