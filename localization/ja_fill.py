@@ -3,11 +3,14 @@
 
     python localization/ja_fill.py
 
-Adds each text the app shows in English to `ja_overview_translations.py` (overviews),
-`ja_moa_translations.py` (mechanisms) or `ja_name_translations.py` (substance names) with an
-empty translation. Entries already there are
+Adds each text the app shows in English to `ja_overview_translations.py` (overviews) or
+`ja_moa_translations.py` (mechanisms) with an empty translation. Entries already there are
 never touched, so it is safe to run again after the database changes. Then write the
 Japanese and run `python translate_catalog.py`.
+
+Also prints the substances with no Japanese title. A title goes in
+`data/curated/localized-names.json` as the entry's "ja", and reaches the app with the next
+database build.
 
 Needs Piru/Data/piru-substances.sqlite (pipeline/fetch-db.sh). Standard library only.
 """
@@ -23,7 +26,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "Piru/Data/piru-substances.sqlite"
 OVERVIEWS = ROOT / "localization/ja_overview_translations.py"
 MECHANISMS = ROOT / "localization/ja_moa_translations.py"
-NAMES = ROOT / "localization/ja_name_translations.py"
 
 # The overview the app picks with every source at its default: SubstanceReadModel.fieldRankSQL.
 OVERVIEW_SQL = """
@@ -62,15 +64,6 @@ SELECT s.canonical_name,
  WHERE NOT EXISTS (SELECT 1 FROM localized_names n WHERE n.substance_id = s.id AND n.lang = 'ja')
    AND (s.display_name IS NULL OR s.display_name = s.canonical_name)
  ORDER BY s.popularity DESC, s.canonical_name
-"""
-
-
-# Titles the database already has, listed as comments so every substance can be found in the table.
-TITLED_SQL = """
-SELECT s.canonical_name, n.name
-  FROM substances s
-  JOIN localized_names n ON n.substance_id = s.id AND n.lang = 'ja'
- ORDER BY s.canonical_name COLLATE NOCASE
 """
 
 
@@ -114,34 +107,6 @@ def fill(path: Path, wanted: dict[str, list[str]]) -> tuple[int, int, int]:
     return len(after) - len(table), empty, sum(1 for text in after if text not in wanted)
 
 
-def fill_names(names: list[str], titled: list[tuple[str, str]]) -> tuple[int, int]:
-    """Append the names the table lacks, one per line. Returns added and empty."""
-    lines = NAMES.read_bytes().decode("utf-8").split("\n")
-    node = table_node("\n".join(lines))
-    table = ast.literal_eval(node)
-    added = [name for name in names if name not in table]
-    if lines[node.end_lineno - 1] != "}":
-        raise ValueError(f"{NAMES.name}: expected the table to close with a lone brace")
-    at = node.end_lineno - 1
-    rows = [f'    {json.dumps(name, ensure_ascii=False)}: "",' for name in added]
-    listed = set(lines)
-    known = []
-    for name, japanese in titled:
-        key, text = (json.dumps(part, ensure_ascii=False) for part in (name, japanese))
-        if name not in table and f"    # {key}: {text}," not in listed:
-            known.append(f"    # {key}: {text},")
-    if known:
-        rows += [
-            "",
-            "    # データベースにある日本語名。直すときは行頭の「# 」を消して書き換える。",
-            *known,
-        ]
-    lines[at:at] = rows
-    if rows:
-        NAMES.write_bytes("\n".join(lines).encode("utf-8"))
-    return len(added), len(added) + sum(1 for text in table.values() if not text)
-
-
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if not DB.exists():
@@ -177,15 +142,10 @@ def main() -> None:
             f"{title}: 追加{added}件、未翻訳{empty}件、今のDBで使われない英文{unused}件（{path.name}）"
         )
 
-    added, empty = fill_names(
-        [name for name, established in db.execute(NAME_SQL) if established or is_word(name)],
-        db.execute(TITLED_SQL).fetchall(),
-    )
-    print(f"物質名: 追加{added}件、未翻訳{empty}件（{NAMES.name}）")
-    canonical = {name.lower() for (name,) in db.execute("SELECT canonical_name FROM substances")}
-    for name in ast.literal_eval(table_node(NAMES.read_bytes().decode("utf-8"))):
-        if name.lower() not in canonical:
-            print(f"  DBにない物質名です（表示されません）: {name}")
+    missing = [name for name, established in db.execute(NAME_SQL) if established or is_word(name)]
+    print(f"物質名: 日本語名のない物質{len(missing)}件（data/curated/localized-names.json に書く）")
+    for name in missing:
+        print(f"  {name}")
 
 
 if __name__ == "__main__":

@@ -102,9 +102,8 @@ drugs and 物質使用症, the health ministry's overdose pages, and Japanese me
   `data/curated/localized-names.json`. Check medicinal names against the [Japanese
   Accepted Names database](https://jpdb.nihs.go.jp/jan/) or a Japanese package
   insert. Keep salts, stereoisomers, and products distinct.
-- `ja_name_translations.py` gives a title to a substance the published database has none
-  for, or corrects its title, without a database rebuild. `ja_fill.py` lists the missing
-  names; an empty one stays English.
+- `ja_fill.py` lists the substances that have no Japanese title yet; write each one's
+  title into `localized-names.json` and rebuild the database (`pipeline/build.sh`).
 - `ja_moa_translations.py` keys mechanism translations by the complete source
   string. Review each translation against the source, including the strength
   of the evidence. Update the key if the source text changes. A source with
