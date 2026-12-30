@@ -1694,12 +1694,13 @@ struct PublicShareServiceTests {
         try context.save()
         let deletedID = doses[1].id
 
-        let made = Task { try await service.publish(session: session, options: .init(), in: context, now: now) }
+        let made = Task { _ = try await service.publish(session: session, options: .init(), in: context, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 1 }
         context.delete(doses[1])
         try context.save()
         stub.release()
-        let share = try await made.value
+        try await made.value
+        let share = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
 
         #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [deletedID])
         #expect(found == 1)
