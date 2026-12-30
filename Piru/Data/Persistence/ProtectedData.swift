@@ -31,6 +31,23 @@ import Observation
 @Observable
 final class ProtectedData {
     static let shared: ProtectedData = {
+        #if DEBUG
+            // `-piruLockedLaunch`: the first probe answers locked, the way a launch iOS made
+            // before the first unlock after a restart (a prewarm) does; the next return to the
+            // foreground opens the journal on the after-unlock path.
+            if ProcessInfo.processInfo.arguments.contains("-piruLockedLaunch") {
+                var answeredLocked = false
+                let shared = ProtectedData {
+                    guard answeredLocked else {
+                        answeredLocked = true
+                        return false
+                    }
+                    return ProtectedData.journalFilesAreReadable()
+                }
+                shared.observeSystem()
+                return shared
+            }
+        #endif
         let shared = ProtectedData()
         shared.observeSystem()
         return shared
