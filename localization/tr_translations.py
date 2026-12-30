@@ -6,6 +6,18 @@ Register, typography, format rules and glossary: TR_STYLE.md.
 """
 
 TR: dict[str, str] = {
+    "Standard joint": "Standart joint",
+    "Standard THC unit": "Standart THC birimi",
+    "Edit Presets…": "Ön ayarları düzenle…",
+    "Edit Preset": "Ön ayarı düzenle",
+    "Preset name (e.g. cart session)": "Ön ayar adı (ör. kartuş seansı)",
+    "There’s already a preset named “%@”.": "“%@” adlı bir ön ayar zaten var.",
+    "Amounts are milligrams of THC, not the weight of the flower.": "Miktarlar çiçeğin ağırlığı değil, miligram THC’dir.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "Standart joint 7 mg’dır; Barselona’da insanların bağışladığı jointlerde ölçülen medyan THC’ye yakındır. Standart THC birimi 5 mg’dır; her ürün ve kullanım şekli için önerilen bir birimdir.",
+    "Built In": "Yerleşik",
+    "Preset: %@": "Ön ayar: %@",
+    "Choose preset": "Ön ayar seç",
+    "Opens your presets": "Ön ayarlarını açar",
     "--": "--",
     "–": "–",
     "—": "—",

@@ -40,6 +40,18 @@ Live Activity→실시간 현황 (Apple's Korean name, as in iOS Settings).
 """
 
 KO = {
+    "Standard joint": "표준 조인트",
+    "Standard THC unit": "표준 THC 단위",
+    "Edit Presets…": "프리셋 수정…",
+    "Edit Preset": "프리셋 수정",
+    "Preset name (e.g. cart session)": "프리셋 이름 (예: 카트리지 한 번)",
+    "There’s already a preset named “%@”.": "‘%@’ 프리셋이 이미 있습니다.",
+    "Amounts are milligrams of THC, not the weight of the flower.": "양은 꽃의 무게가 아니라 THC의 밀리그램입니다.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "표준 조인트는 7 mg으로, 바르셀로나에서 사람들이 기증한 조인트에서 측정한 THC 중앙값에 가깝습니다. 표준 THC 단위는 5 mg으로, 모든 제품과 섭취 방법에 쓰도록 제안된 단위입니다.",
+    "Built In": "기본 제공",
+    "Preset: %@": "프리셋: %@",
+    "Choose preset": "프리셋 선택",
+    "Opens your presets": "프리셋을 엽니다",
     "That didn't work. Check your connection and try again.": "실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "Leave %@'s Journal?": "%@의 저널에서 나갈까요?",
     "Everything": "전체",

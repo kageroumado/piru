@@ -1,6 +1,18 @@
 """Japanese (ja) translations for the Apple catalogs. See JA_STYLE.md."""
 
 JA: dict[str, str] = {
+    "Standard joint": "標準ジョイント",
+    "Standard THC unit": "標準THC単位",
+    "Edit Presets…": "プリセットを編集…",
+    "Edit Preset": "プリセットを編集",
+    "Preset name (e.g. cart session)": "プリセットの名前（例：カートリッジ1回）",
+    "There’s already a preset named “%@”.": "「%@」というプリセットはすでにあります。",
+    "Amounts are milligrams of THC, not the weight of the flower.": "量は花の重さではなく、THCのミリグラム数です。",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "標準ジョイントは7 mgで、バルセロナで提供されたジョイントから測定されたTHCの中央値に近い値です。標準THC単位は5 mgで、あらゆる製品と摂り方に使えるよう提案された単位です。",
+    "Built In": "組み込み",
+    "Preset: %@": "プリセット：%@",
+    "Choose preset": "プリセットを選択",
+    "Opens your presets": "プリセットを開きます",
     "": "",
     "#": "#",
     "#%@": "#%@",

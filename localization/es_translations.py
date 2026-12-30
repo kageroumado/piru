@@ -24,6 +24,18 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Standard joint": "Porro estándar",
+    "Standard THC unit": "Unidad estándar de THC",
+    "Edit Presets…": "Editar preajustes…",
+    "Edit Preset": "Editar preajuste",
+    "Preset name (e.g. cart session)": "Nombre del preajuste (p. ej. sesión de cartucho)",
+    "There’s already a preset named “%@”.": "Ya hay un preajuste llamado «%@».",
+    "Amounts are milligrams of THC, not the weight of the flower.": "Las cantidades son miligramos de THC, no el peso de la flor.",
+    "A standard joint is 7 mg, close to the median THC measured in joints people donated in Barcelona. A standard THC unit is 5 mg, a unit proposed for every product and way of taking it.": "Un porro estándar son 7 mg, cerca de la mediana de THC medida en porros que donaron personas en Barcelona. Una unidad estándar de THC son 5 mg, una unidad propuesta para cualquier producto y forma de consumo.",
+    "Built In": "Incluidos",
+    "Preset: %@": "Preajuste: %@",
+    "Choose preset": "Elegir preajuste",
+    "Opens your presets": "Abre tus preajustes",
     "That didn't work. Check your connection and try again.": "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
     "Leave %@'s Journal?": "¿Salir del diario de %@?",
     "Everything": "Todo",
