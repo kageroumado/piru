@@ -305,9 +305,6 @@ final class PublicShareService {
     @ObservationIgnored var removalFound: (@MainActor () -> Void)?
     /// The dose and note ids of each page on its way to its server, by row.
     @ObservationIgnored private var sending: [UUID: Set<UUID>] = [:]
-    /// The rows written by a build that kept no snapshot, tried once this run
-    /// (``adoptShownSnapshots(_:in:now:)``).
-    @ObservationIgnored private var adoptionTried: Set<UUID> = []
     @ObservationIgnored private var sweeping: Task<Void, Never>?
 
     private static let log = PublicShareLog.logger
@@ -1100,27 +1097,36 @@ final class PublicShareService {
         return pass
     }
 
-    /// Gives a row written by a build that kept no snapshot (``PublishedShare/shownSnapshot``)
-    /// the one this build makes of its session, when that is what the server holds: the same
-    /// digest. Any other row is left as it is, and a removal never reaches it.
+    /// Gives a row with no readable page (``PublishedShare/shownSnapshot``, written by a test
+    /// build) the one this build makes of its session, when that is what the server holds: the
+    /// same digest. Every other such row is deleted: without its page no removal can be worked
+    /// out, so keeping it would leave whatever is later deleted public.
     private func adoptShownSnapshots(_ links: [PublishedShare], in context: ModelContext, now: Date) async {
-        let rows = links.filter { $0.shownSnapshot == nil && $0.contentDigest != nil && !adoptionTried.contains($0.id) }
+        let rows = links.filter { $0.state == .live && PublicShareShown(stored: $0.shownSnapshot) == nil }
         guard !rows.isEmpty else { return }
         await SubstanceStore.loaded()
-        var adopted = false
-        for share in rows where share.state == .live && share.shownSnapshot == nil {
-            adoptionTried.insert(share.id)
-            guard let session = Self.session(share.sessionID, in: context),
+        var unmatched: [PublishedShare] = []
+        for share in rows where share.state == .live && PublicShareShown(stored: share.shownSnapshot) == nil {
+            guard let digest = share.contentDigest,
+                  let session = Self.session(share.sessionID, in: context),
                   let built = PublicSessionSnapshotBuilder.make(
                       session: session, options: .init(share), colors: Self.colors(in: context), now: now,
                   ),
-                  (try? Self.prepare(built.snapshot))?.digest == share.contentDigest,
+                  (try? Self.prepare(built.snapshot))?.digest == digest,
                   let shown = try? built.shown.stored()
-            else { continue }
+            else {
+                share.state = .revoking
+                share.autoUpdateWhileLive = false
+                unmatched.append(share)
+                continue
+            }
             share.shownSnapshot = shown
-            adopted = true
         }
-        if adopted { try? save(context) }
+        if !unmatched.isEmpty { revision += 1 }
+        try? save(context)
+        for share in unmatched {
+            await revoke(share, in: context)
+        }
     }
 
     /// Marks, in each save of `context`, the links the save may take something from: a link
@@ -1209,12 +1215,9 @@ final class PublicShareService {
 
     /// The dose and note ids every live link of the journal in `container` shows, a page on its
     /// way and one the server may hold included, and the sessions they are of.
-    func linkedRecords(in container: ModelContainer) -> (records: Set<UUID>, sessions: Set<UUID>, pageless: Bool) {
+    func linkedRecords(in container: ModelContainer) -> (records: Set<UUID>, sessions: Set<UUID>) {
         let rows = Self.rows(in: container.mainContext).filter { $0.state == .live }
-        return (
-            rows.reduce(into: []) { $0.formUnion(everyRecord(of: $1)) }, Set(rows.map(\.sessionID)),
-            rows.contains { PublicShareShown(stored: $0.shownSnapshot) == nil },
-        )
+        return (rows.reduce(into: []) { $0.formUnion(everyRecord(of: $1)) }, Set(rows.map(\.sessionID)))
     }
 
     /// Sync deleted `ids` and `sessions` in the journal `container` holds, as tombstones say:
@@ -1230,9 +1233,7 @@ final class PublicShareService {
             revoked = true
         }
         for share in Self.rows(in: context) where share.state == .live {
-            // A link with no page can't say which records it shows: any deletion may be one.
-            let pageless = PublicShareShown(stored: share.shownSnapshot) == nil && !ids.isEmpty
-            let gone = pageless ? ids : everyRecord(of: share).intersection(ids)
+            let gone = everyRecord(of: share).intersection(ids)
             guard !gone.isEmpty else { continue }
             // An upload on its way finishes stale, and the pass after it sends the removal, even
             // when this device had already marked the record: that mark was taken before the

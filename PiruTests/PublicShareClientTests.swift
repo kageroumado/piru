@@ -1157,8 +1157,8 @@ struct PublicShareServiceTests {
     }
 
     @Test
-    func `A link written without a kept snapshot that shows something else is left as it is`() async throws {
-        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+    func `A link written without a kept snapshot that shows something else is deleted`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()
         let context = container.mainContext
         let now = Date.now
@@ -1169,11 +1169,9 @@ struct PublicShareServiceTests {
         try context.save()
 
         _ = await service.followLiveSessions(in: context, now: now)
-        #expect(share.shownSnapshot == nil)
-        context.delete(second)
-        try context.save()
-        await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 1)
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(try context.fetch(FetchDescriptor<PublishedShare>()).allSatisfy { $0.state == .revoking })
     }
 
     @Test
@@ -1834,45 +1832,6 @@ struct PublicShareServiceTests {
     }
 
     @Test
-    func `A link with no page to subtract from is deleted once its session changes here`() async throws {
-        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
-        let container = try Self.container()
-        let context = container.mainContext
-        let now = Date.now
-        let service = Self.service()
-        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
-        share.shownSnapshot = nil
-        share.contentDigest = nil
-        share.localChanges = try JSONEncoder().encode([second.id])
-        share.removalCheckOwed = true
-        try context.save()
-
-        _ = await service.followLiveSessions(in: context, now: now)
-
-        #expect(stub.requests("DELETE").count == 1)
-        #expect(try context.fetch(FetchDescriptor<PublishedShare>()).allSatisfy { $0.state == .revoking })
-    }
-
-    @Test
-    func `A deletion sync brings to a link with no page to subtract from deletes the link`() async throws {
-        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
-        let container = try Self.container()
-        let context = container.mainContext
-        let now = Date.now
-        let service = Self.service()
-        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
-        share.shownSnapshot = nil
-        share.contentDigest = nil
-        try context.save()
-
-        service.syncDeleted([second.id], in: container)
-        #expect(share.removalCheckOwed)
-        _ = await service.followLiveSessions(in: context, now: now)
-
-        #expect(stub.requests("DELETE").count == 1)
-    }
-
-    @Test
     func `A link a pass deletes is saved as deleting before the server is asked`() async throws {
         let stub = ShareServerStub(
             ["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]],
@@ -1883,10 +1842,9 @@ struct PublicShareServiceTests {
         let now = Date.now
         let service = Self.service()
         let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
-        share.shownSnapshot = nil
-        share.contentDigest = nil
-        share.localChanges = try JSONEncoder().encode([second.id])
-        share.removalCheckOwed = true
+        let first = try #require(second.session?.orderedDoses.first { $0.id != second.id })
+        context.delete(first)
+        context.delete(second)
         try context.save()
 
         let pass = Task { await service.followLiveSessions(in: context, now: now) }
