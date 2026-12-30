@@ -27,6 +27,7 @@ struct ReceptorSearchView: View {
         }
         .navigationTitle(Text(Tool.receptorSearch.name))
         .task {
+            await SubstanceStore.shared.ensureAllLoaded()
             reloadTargets()
             #if DEBUG
                 if let target = ScreenshotTour.takeStagedReceptorTarget() {
@@ -112,6 +113,19 @@ struct ReceptorSearchView: View {
         }
     }
 
+    /// The canonical names of the substances whose shown title contains `query`: the
+    /// database only knows the canonical one, so "ケタミン" would find nothing.
+    private static func canonicalNames(titled query: String) -> [String] {
+        guard !query.isEmpty, SubstanceStore.shared.isBatchCacheWarm else { return [] }
+        return SubstanceLibrary.all
+            .filter { $0.displayTitle != $0.name && $0.displayTitle.localizedCaseInsensitiveContains(query) }
+            .prefix(maxTitleMatches)
+            .map(\.name)
+    }
+
+    /// Keeps the query's `IN` list far below SQLite's limit on bound values.
+    private static let maxTitleMatches = 200
+
     private func reloadTargets() {
         availableTargets = SubstanceStore.shared.availableBindingTargets()
     }
@@ -125,6 +139,7 @@ struct ReceptorSearchView: View {
             target: p.target,
             kiNmAtMost: p.kiAtMost,
             substanceContains: p.contains.isEmpty ? nil : p.contains,
+            orNamed: Self.canonicalNames(titled: p.contains),
         )
     }
 }
@@ -135,7 +150,7 @@ private struct BindingHitRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack {
-                Text(hit.substanceName)
+                Text(verbatim: MutedInteractionPairsStore.displayTitle(for: hit.substanceName))
                     .substanceTitle()
                 Spacer()
                 if let ki = hit.kiNm {

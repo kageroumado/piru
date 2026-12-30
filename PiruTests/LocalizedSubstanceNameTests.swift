@@ -80,6 +80,16 @@ struct LocalizedSubstanceNameTests {
     }
 
     @Test
+    func `Every Japanese name in the app's own table titles a substance and finds it`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        for (key, japanese) in JapaneseSubstanceNames.names {
+            #expect(SubstanceStore.shared.nameIndex[key] != nil, "\(key) is not a canonical name")
+            #expect(LocalizedSubstanceName.resolve(canonicalName: key, language: "ja") == japanese)
+            #expect(SubstanceStore.shared.aliasIndex[SubstanceStore.searchKey(japanese)] != nil)
+        }
+    }
+
+    @Test
     func `Korean titles join the search index and still resolve to the canonical name`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let hit = try #require(SubstanceLibrary.searchMatches("디펜히드라민", limit: 5).first)

@@ -166,13 +166,13 @@ struct WaterHeatDetailSection: View {
                         .foregroundStyle(Color.primary)
                     Spacer(minLength: 6)
                     EditorialPill(
-                        label: Text(verbatim: guidance.headline),
+                        label: Text(verbatim: SafetyProse.localized(guidance.headline)),
                         foreground: labelColor,
                         background: accent.opacity(Theme.Opacity.tint),
                     )
-                    .accessibilityLabel(Text("Guideline: \(guidance.headline)"))
+                    .accessibilityLabel(Text("Guideline: \(SafetyProse.localized(guidance.headline))"))
                 }
-                Text(AttributedString(markdownOrPlain: guidance.body))
+                Text(AttributedString(markdownOrPlain: SafetyProse.localized(guidance.body)))
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -236,12 +236,12 @@ private struct CollisionInsightRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                Text(verbatim: item.title)
+                Text(verbatim: SafetyProse.title(item.title))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.primary)
                 Spacer(minLength: 8)
                 if !item.reasonTag.isEmpty {
-                    Text(verbatim: item.reasonTag)
+                    Text(verbatim: SafetyProse.localized(item.reasonTag))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Theme.secondaryLabel)
                 }
@@ -264,7 +264,7 @@ private struct CollisionInsightRow: View {
                     }
                 }
             } else if !item.shortNote.isEmpty {
-                Text(AttributedString(markdownOrPlain: item.shortNote))
+                Text(AttributedString(markdownOrPlain: SafetyProse.localized(item.shortNote)))
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -278,21 +278,17 @@ private struct CollisionDrugPill: View {
     let isAvoid: Bool
     let onTap: (String) -> Void
 
-    private var isKnownSubstance: Bool {
-        SubstanceLibrary.lookup(name) != nil
-    }
-
     var body: some View {
-        if isKnownSubstance {
-            Button { onTap(name) } label: { pillContent }
+        if let substance = SubstanceLibrary.lookup(name) {
+            Button { onTap(name) } label: { pillContent(substance.displayTitle) }
                 .buttonStyle(.plain)
-                .accessibilityHint(Text("Opens \(name)"))
+                .accessibilityHint(Text("Opens \(substance.displayTitle)"))
         } else {
-            pillContent
+            pillContent(SafetyProse.title(name))
         }
     }
 
-    private var pillContent: some View {
+    private func pillContent(_ title: String) -> some View {
         HStack(spacing: Spacing.xs) {
             if isAvoid {
                 Image(systemName: "xmark")
@@ -300,7 +296,7 @@ private struct CollisionDrugPill: View {
                     .foregroundStyle(Color.dangerText)
                     .accessibilityHidden(true)
             }
-            Text(verbatim: name)
+            Text(verbatim: title)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Color.primary)
                 .lineLimit(1)
@@ -317,11 +313,11 @@ private struct OffTargetHighlightRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(verbatim: offTarget.target)
+            Text(verbatim: SafetyProse.localized(offTarget.target))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.primary)
             if !offTarget.consequence.isEmpty {
-                Text(verbatim: offTarget.consequence)
+                Text(verbatim: SafetyProse.localized(offTarget.consequence))
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)

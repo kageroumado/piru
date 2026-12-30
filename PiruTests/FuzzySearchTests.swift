@@ -69,6 +69,18 @@ struct FuzzySearchTests {
         #expect(ranked.map(\.substance.name) == ["Diazepam"])
     }
 
+    @Test(arguments: ["ボルズィ", "ぼるずぃ", "ボルズイ", "ぼるずい", "ﾎﾞﾙｽﾞｨ", "ルズイ"])
+    func `A small kana typed full size still finds the name`(query: String) {
+        let substance = Substance(name: "Vornorexant", aliases: [], category: .depressant, defaultRoute: .oral, routes: [], effects: [])
+        let alias = "ボルズィ"
+        let ranked = SubstanceStore.rankedSearch(
+            query, nameIndex: ["vornorexant": 1], aliasIndex: [alias: 1], aliasDisplayIndex: [alias: alias],
+            idToSubstance: [1: substance], limit: 5,
+        )
+        #expect(ranked.map(\.substance.name) == ["Vornorexant"])
+        #expect(KanaQuery.looseKey(for: "diazepam") == nil)
+    }
+
     @Test
     func `KanaQuery folds hiragana, katakana, halfwidth, and NFD combining marks via pure scalar math`() {
         #expect(KanaQuery.alternatives(for: "じあぜ") == ["ジアゼ"])

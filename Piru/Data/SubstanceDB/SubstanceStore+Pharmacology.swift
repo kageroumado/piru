@@ -24,14 +24,17 @@ extension SubstanceStore {
     }
 
     /// Advanced-search binding query — pure delegation to
-    /// ``SubstanceReadModel/bindings(target:kiNmAtMost:substanceContains:limit:)``.
+    /// ``SubstanceReadModel/bindings(target:kiNmAtMost:substanceContains:orNamed:limit:)``.
     func bindings(
         target: String? = nil,
         kiNmAtMost: Double? = nil,
         substanceContains: String? = nil,
+        orNamed names: [String] = [],
         limit: Int = 200,
     ) -> [BindingHit] {
-        reader.bindings(target: target, kiNmAtMost: kiNmAtMost, substanceContains: substanceContains, limit: limit)
+        reader.bindings(
+            target: target, kiNmAtMost: kiNmAtMost, substanceContains: substanceContains, orNamed: names, limit: limit,
+        )
     }
 
     /// One route's PK for display: the best-evidenced study row, plus how many
@@ -750,7 +753,7 @@ extension SubstanceStore {
             let categoryLabel = MechanismOfActionDatabase.categoryFallback(for: substance.category)
                 .map(\.summary).flatMap { $0.isEmpty ? nil : $0 }
             return PharmaSubstanceSeed(
-                id: id, name: substance.name, category: substance.category,
+                id: id, name: substance.name, title: substance.displayTitle, category: substance.category,
                 mechanismLabel: categoryLabel, halfLifeMin: substance.halfLifeMinutes,
             )
         }
@@ -767,6 +770,7 @@ extension SubstanceStore {
     private struct PharmaSubstanceSeed {
         let id: Int64
         let name: String
+        let title: String
         let category: SubstanceCategory
         let mechanismLabel: String?
         let halfLifeMin: Double?
@@ -791,8 +795,9 @@ extension SubstanceStore {
             let halfLife: Double? = pk.flatMap { $0["half_life_min"] } ?? substance.halfLifeMin
             let row = PharmaTableRow(
                 name: substance.name,
+                title: substance.title,
                 category: substance.category,
-                mechanismLabel: labelByID[substance.id] ?? substance.mechanismLabel,
+                mechanismLabel: labelByID[substance.id].map(MechanismOfAction.localized) ?? substance.mechanismLabel,
                 halfLifeMin: halfLife,
                 tmaxMin: pk.flatMap { $0["tmax_min"] },
                 bioavailabilityPct: pk.flatMap { $0["bioavailability_pct"] },

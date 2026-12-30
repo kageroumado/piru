@@ -49,10 +49,10 @@ struct ClassRow: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 // `verbatim`: a class name is data, read from the research
                 // write-up, not a catalog key.
-                Text(verbatim: item.title)
+                Text(verbatim: ReferenceProse.localized(item.title))
                     .font(.body)
                 if let subtitle = item.subtitle {
-                    Text(verbatim: subtitle)
+                    Text(verbatim: ReferenceProse.localized(subtitle))
                         .captionSecondary()
                         .lineLimit(2)
                 }
@@ -94,7 +94,7 @@ struct DrugClassDetailView: View {
         }
         .insetGroupedListStyle()
         .themedPage()
-        .navigationTitle(Text(verbatim: context?.title ?? ""))
+        .navigationTitle(Text(verbatim: ReferenceProse.localized(context?.title ?? "")))
         .inlineNavigationTitle()
         .task {
             if context == nil { context = SubstanceStore.shared.classContext(slug: slug) }
@@ -106,7 +106,7 @@ struct DrugClassDetailView: View {
     private func header(_ context: SubstanceStore.ClassContext) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text(verbatim: context.title)
+                Text(verbatim: ReferenceProse.localized(context.title))
                     .font(.piru(.title2, weight: .bold))
                     .fixedSize(horizontal: false, vertical: true)
                 if let category = context.category {
@@ -116,7 +116,7 @@ struct DrugClassDetailView: View {
                         .foregroundStyle(accent)
                 }
                 if let subtitle = context.subtitle {
-                    Text(verbatim: subtitle)
+                    Text(verbatim: ReferenceProse.localized(subtitle))
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
@@ -132,10 +132,9 @@ struct DrugClassDetailView: View {
     private func paragraph(_ title: LocalizedStringResource, _ text: String?) -> some View {
         if let text, !text.isEmpty {
             Section {
-                // Authored per class in the curated research data, so it ships
-                // in English regardless of locale — `verbatim` keeps it out of
-                // the catalog rather than minting untranslatable keys.
-                Text(verbatim: text)
+                // Authored per class in the curated research data and translated
+                // through ``ReferenceProse``, not through the string catalog.
+                Text(verbatim: ReferenceProse.localized(text))
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -153,7 +152,7 @@ struct DrugClassDetailView: View {
             Section {
                 ForEach(names, id: \.self) { name in
                     RouteLink(PushRoute.substance(name: name), disclosure: true) {
-                        Text(verbatim: name)
+                        Text(verbatim: SubstanceLibrary.lookup(name)?.displayTitle ?? name)
                     }
                 }
             } header: {

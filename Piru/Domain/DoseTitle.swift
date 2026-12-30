@@ -142,7 +142,8 @@ enum DoseTitle {
                 .compactMap { $0.map(Substance.aliasKey) },
         )
         if !genericKeys.contains(displayedKey) {
-            return regionalGeneric
+            let shown = LocalizedSubstanceName.usesEnglishNames ? nil : localizedGeneric
+            return shown ?? regionalGeneric
         }
         if let localBrand = LocalBrandName.resolve(
             canonicalName: canonical,

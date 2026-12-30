@@ -496,7 +496,7 @@ private struct TernaryPlot: View {
     /// The span the text itself covers inside a 92pt label frame — collisions are
     /// judged on this, since a frame is mostly empty around a short name.
     private func textBounds(_ name: String, in frame: CGRect) -> CGRect {
-        let width = min(frame.width, CGFloat(name.count) * 5.6 + 6)
+        let width = min(frame.width, CGFloat(ProseLength.width(name)) * 5.6 + 6)
         return CGRect(x: frame.midX - width / 2, y: frame.minY, width: width, height: frame.height)
     }
 

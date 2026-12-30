@@ -1,0 +1,4505 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "≈ 1 glass / hour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1時間にコップ約1杯"
+          }
+        }
+      }
+    },
+    "4-CMC produces more cytotoxicity than 4-MMC in SH-SY5Y neuroblastoma; oxidative-stress mechanism distinct from classical 5-HT terminal damage but raises long-term neurotoxicity concern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SH-SY5Y神経芽腫細胞では、4-CMCは4-MMCよりも強い細胞毒性を示します。この酸化ストレスの機序は、典型的なセロトニン神経終末の損傷とは異なりますが、長期的な神経毒性への懸念を高めます。"
+          }
+        }
+      }
+    },
+    "5-HT2B (indirect via SERT release)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2B（SERTからの放出を介した間接作用）"
+          }
+        }
+      }
+    },
+    "5-HT2B (via norfenfluramine)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2B（ノルフェンフルラミンを介する）"
+          }
+        }
+      }
+    },
+    "5-HT3 antagonists" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT3拮抗薬"
+          }
+        }
+      }
+    },
+    "12-week randomized trial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12週間のランダム化試験"
+          }
+        }
+      }
+    },
+    "A normal B12 blood test means nitrous oxide has done no damage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血液検査でB12が正常なら、亜酸化窒素による障害はない"
+          }
+        }
+      }
+    },
+    "A normal result is expected and does not rule it out. The deficiency is **functional**: serum B12 was normal or raised in 133 of 243 case-series subjects, and across 574 users total B12 was low in only 42.2% (n=486) while homocysteine was raised in 79.7% (n=429) and methylmalonic acid in 79.6% of the 98 tested. European laboratory medicine's committee calls B12 levels **falsely reassuring** and puts homocysteine and methylmalonic acid at the center of the diagnosis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常値が出ることは珍しくなく、障害がないとは言い切れません。これは**機能的な**欠乏です。症例集積では、対象者243人中133人で血清B12が正常または高値でした。また、使用者574人のうち、総B12が低かったのは42.2%（n=486）にとどまる一方、ホモシステインは79.7%（n=429）で、メチルマロン酸は検査を受けた98人の79.6%で上昇していました。欧州の臨床検査医学の委員会は、B12値は**誤った安心感を与える**とし、ホモシステインとメチルマロン酸を診断の中心に据えています。"
+          }
+        }
+      }
+    },
+    "A stimulant hides ketamine's sedation, so a heavy dose can feel manageable until the stimulant fades first and the full dose lands at once." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬はケタミンの鎮静を隠すため、高用量でも平気だと感じることがありますが、刺激薬の作用が先に切れると、ケタミンの作用が一度に現れます。"
+          }
+        }
+      }
+    },
+    "A well-documented seizure trigger: reports of seizures and blackouts on lithium are consistent enough to take seriously." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん発作の引き金としてよく知られています。リチウム使用中の発作や意識消失の報告は一貫しており、深刻に受け止めるべきです。"
+          }
+        }
+      }
+    },
+    "Absorption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "吸収の低下"
+          }
+        }
+      }
+    },
+    "Acei" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ACE阻害薬"
+          }
+        }
+      }
+    },
+    "Added drowsiness and next-day grogginess, with more fall and coordination risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "眠気や翌日のぼんやり感が強まり、転倒や協調運動障害のリスクが高まります。"
+          }
+        }
+      }
+    },
+    "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "α遮断薬とPDE5阻害薬の血管拡張作用が重なり、症状を伴う起立性低血圧が起こることがあります。"
+          }
+        }
+      }
+    },
+    "Additive AV-nodal suppression risks severe bradycardia, heart block, and hypotension." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "房室結節の抑制が相加的に強まり、重度の徐脈、心ブロック、低血圧のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Additive CNS and respiratory depression." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢神経と呼吸の抑制が相加的に強まります。"
+          }
+        }
+      }
+    },
+    "Additive CNS depression. More sedation and impairment." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢神経抑制が相加的に強まります。鎮静と機能低下が強まります。"
+          }
+        }
+      }
+    },
+    "Additive CNS depression. Sedation and respiratory depression risk may rise." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢神経抑制が相加的に強まります。鎮静と呼吸抑制のリスクが高まる可能性があります。"
+          }
+        }
+      }
+    },
+    "Additive depression with no ceiling, and the margin between a sedating dose and a fatal dose is already narrow." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量を重ねても頭打ちにならずに作用が強まり、鎮静量と致死量の差はもともと小さいです。"
+          }
+        }
+      }
+    },
+    "Additive effects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作用が重なる"
+          }
+        }
+      }
+    },
+    "Additive impairment. More dizziness, drowsiness, and slower reactions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機能低下が相加的に強まります。めまい、眠気、反応の遅れが強まります。"
+          }
+        }
+      }
+    },
+    "Additive increases in heart rate and blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数と血圧への作用が重なります。"
+          }
+        }
+      }
+    },
+    "Additive lowering of seizure threshold; avoid combining high-risk agents." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん閾値の低下が相加的に強まります。リスクの高い薬どうしの併用は避けてください。"
+          }
+        }
+      }
+    },
+    "Additive QTc prolongation with high risk of Torsades de Pointes arrhythmia." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QTc延長が相加的に強まり、トルサード・ド・ポワント（不整脈）のリスクが高くなります。"
+          }
+        }
+      }
+    },
+    "Additive QTc prolongation; avoid combining or monitor ECG and electrolytes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QTc延長が相加的に強まります。併用を避けるか、心電図と電解質を確認してください。"
+          }
+        }
+      }
+    },
+    "Additive sedation and further drops in blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静が重なり、血圧がさらに下がります。"
+          }
+        }
+      }
+    },
+    "Additive serotonergic activity increases serotonin syndrome risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン作用が相加的に強まり、セロトニン症候群のリスクが高まります。"
+          }
+        }
+      }
+    },
+    "Adds dehydration and a rougher comedown." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脱水が加わり、作用が切れたあとの不調もつらくなります。"
+          }
+        }
+      }
+    },
+    "Adds heart rate and jitter, not function." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数と神経の高ぶりが増すだけで、能力は上がりません。"
+          }
+        }
+      }
+    },
+    "Adds to serotonin syndrome risk when combined with SERT release" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SERTからの放出と組み合わさると、セロトニン症候群のリスクを高めます。"
+          }
+        }
+      }
+    },
+    "Agranulocytosis caused FDA withdrawal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無顆粒球症のため、FDAの承認が取り消されました。"
+          }
+        }
+      }
+    },
+    "Alcohol & CNS depressants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコール・中枢神経抑制薬"
+          }
+        }
+      }
+    },
+    "Alcohol compounds psychomotor and memory impairment with dual orexin receptor antagonists (and raises lemborexant blood levels), increasing next-day drowsiness and unsteadiness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコールは睡眠薬による精神運動機能と記憶の低下をさらに強めます（また、レンボレキサントの血中濃度を上げます）。"
+          }
+        }
+      }
+    },
+    "Alcohol, benzodiazepines, opioids: sedation adds up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコール、ベンゾジアゼピン系薬、オピオイドとの併用では、鎮静作用が重なります。"
+          }
+        }
+      }
+    },
+    "Alcohol, opioids & sedatives" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコール・オピオイド・鎮静薬"
+          }
+        }
+      }
+    },
+    "Alpha2agonist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "α2作動薬"
+          }
+        }
+      }
+    },
+    "Amphetamine floods norepinephrine and dopamine; an MAOI removes the main way to clear them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンフェタミンはノルアドレナリンとドパミンを大量に放出させ、MAOIはそれらを除去する主な経路を断ちます。"
+          }
+        }
+      }
+    },
+    "Amphetamines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンフェタミン類"
+          }
+        }
+      }
+    },
+    "Amplifies unpredictably" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予測できない増強"
+          }
+        }
+      }
+    },
+    "An MAOI leaves cocaine's catecholamine surge nowhere to go." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOIがあると、コカインによって急増したカテコールアミンの行き場がなくなります。"
+          }
+        }
+      }
+    },
+    "An MAOI removes the main way your body clears released monoamines, so blood pressure can spike into a crisis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOIは、放出されたモノアミンを体が除去する主な経路を断つため、血圧が危険な水準まで急上昇することがあります。"
+          }
+        }
+      }
+    },
+    "An uncited community rule of thumb. No reliable data supports a fixed recovery clock. What **is** measured is same-session tolerance: a second dose the same night gives diminished returns and a worse comedown, not a better peak." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典のない、コミュニティの経験則です。決まった回復期間を裏づける信頼できるデータはありません。実際に**測定されている**のは、同じセッション内での耐性です。同じ夜に2回目を摂取しても、ピークが良くなることはなく、得られる効果は減り、作用が切れたあとの不調がひどくなります。"
+          }
+        }
+      }
+    },
+    "Antihistamine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗ヒスタミン薬"
+          }
+        }
+      }
+    },
+    "Antiplatelets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板薬"
+          }
+        }
+      }
+    },
+    "Antipsychotic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗精神病薬"
+          }
+        }
+      }
+    },
+    "Any serotonergic agent or sympathomimetic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのセロトニン作用薬・交感神経刺激薬"
+          }
+        }
+      }
+    },
+    "Arb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ARB"
+          }
+        }
+      }
+    },
+    "AUC ~4×, contraindicated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUCが約4倍になります。禁忌です。"
+          }
+        }
+      }
+    },
+    "AUC increased >20×; contraindicated combination" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUCが20倍超に上昇します。併用は禁忌です。"
+          }
+        }
+      }
+    },
+    "auditory hair cells (mechanism unclear, possibly NMDA-related)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聴覚の有毛細胞（機序は不明、NMDA関連の可能性）"
+          }
+        }
+      }
+    },
+    "Barbiturate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バルビツール酸系薬"
+          }
+        }
+      }
+    },
+    "Benzodiazepine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベンゾジアゼピン系薬"
+          }
+        }
+      }
+    },
+    "Benzodiazepines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベンゾジアゼピン系薬"
+          }
+        }
+      }
+    },
+    "Beta Blocker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "β遮断薬"
+          }
+        }
+      }
+    },
+    "Beta-blockers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "β遮断薬"
+          }
+        }
+      }
+    },
+    "Betablocker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "β遮断薬"
+          }
+        }
+      }
+    },
+    "Bilateral sensorineural hearing loss reported in MT-45 users in Sweden 2014 cluster: distinctive of this compound, not shared with other opioids." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2014年にスウェーデンで集中的に発生した事例で、MT-45使用者に両側性の感音難聴が報告されました。この化合物に特有のもので、他のオピオイドにはみられません。"
+          }
+        }
+      }
+    },
+    "Bladder damage (heavy use)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "膀胱障害（多量・長期使用）"
+          }
+        }
+      }
+    },
+    "Bleeding risk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出血のリスク"
+          }
+        }
+      }
+    },
+    "Blood pressure spike" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血圧の急上昇"
+          }
+        }
+      }
+    },
+    "Blood thinners" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝固薬（血液を固まりにくくする薬）"
+          }
+        }
+      }
+    },
+    "Blunts effects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作用が弱まる"
+          }
+        }
+      }
+    },
+    "Both can lower blood pressure and add to dizziness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらも血圧を下げ、めまいを悪化させることがあります。"
+          }
+        }
+      }
+    },
+    "Both slow your breathing, by different routes, and the pairing causes a large share of opioid deaths." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらも異なる仕組みで呼吸を遅くするため、この組み合わせはオピオイドによる死亡の大きな割合を占めています。"
+          }
+        }
+      }
+    },
+    "Bradycardia, nausea, cholinergic crisis at supratherapeutic combined exposure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "治療域を超える量の併用により、徐脈、吐き気、コリン作動性クリーゼが起こります。"
+          }
+        }
+      }
+    },
+    "Breathing / sedation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸低下・鎮静"
+          }
+        }
+      }
+    },
+    "Breathing suppression" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制"
+          }
+        }
+      }
+    },
+    "Built-in MAO-A inhibition while releasing 5-HT: fatal interaction with own pharmacology and any other serotonergic input." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニンを放出させながら、自らMAO-Aも阻害します。それ自体の薬理作用どうしが致命的に作用し合い、他のセロトニン作用薬との併用も命に関わります。"
+          }
+        }
+      }
+    },
+    "Burt 2019 · 4,000 and 10,000 IU/day for 3 years vs 400 IU/day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burt 2019 · 1日4,000 IUおよび10,000 IUを3年間、1日400 IUと比較"
+          }
+        }
+      }
+    },
+    "Caffeine makes you feel less drunk without being less drunk (the 'wide-awake drunk' effect)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カフェインは、実際の酔いを軽くすることなく、酔いの感覚だけを弱めます（いわゆる「目の冴えた酔っぱらい」の状態）。"
+          }
+        }
+      }
+    },
+    "Calcium binds levothyroxine in the gut; separate doses by at least 4 hours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カルシウムは腸内でレボチロキシンと結合します。少なくとも4時間の間隔を空けてください。"
+          }
+        }
+      }
+    },
+    "Cannabinoid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カンナビノイド"
+          }
+        }
+      }
+    },
+    "Cannabis reliably strengthens LSD and psilocybin, and a normal dose mid-trip can restart the peak." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大麻はLSDやシロシビンの作用を確実に強めます。トリップの途中では、普段どおりの量でもピークが再び始まることがあります。"
+          }
+        }
+      }
+    },
+    "cardiac Na+ channel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心筋Na⁺チャネル"
+          }
+        }
+      }
+    },
+    "Cardiac valvulopathy and primary pulmonary hypertension on chronic dosing: basis for 1997 market withdrawal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期投与で心臓弁膜症と原発性肺高血圧症が起こり、1997年に市場から回収される根拠となりました。"
+          }
+        }
+      }
+    },
+    "Cardiotoxicity / valvulopathy potential; multiple NBOMe deaths reported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心毒性や心臓弁膜症の可能性があります。NBOMeによる死亡例が複数報告されています。"
+          }
+        }
+      }
+    },
+    "cardiovascular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心血管系"
+          }
+        }
+      }
+    },
+    "Cardiovascular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心血管系"
+          }
+        }
+      }
+    },
+    "Cardiovascular strain and serotonin risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心血管系への負担とセロトニン関連のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Cardiovascular strain. Combined stimulants raise heart rate and blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心血管系への負担があります。刺激薬を併用すると、心拍数と血圧が上がります。"
+          }
+        }
+      }
+    },
+    "Cheese" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チーズ"
+          }
+        }
+      }
+    },
+    "Chelating Antibiotic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キレートを形成する抗菌薬"
+          }
+        }
+      }
+    },
+    "chest wall" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸壁"
+          }
+        }
+      }
+    },
+    "Chronic neurotoxicity risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期的な神経毒性のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Class caution (limited data)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統としての注意（データは限定的）"
+          }
+        }
+      }
+    },
+    "CNS depressants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢神経抑制薬"
+          }
+        }
+      }
+    },
+    "Cocaine, MDMA, heavy caffeine: heart rate and blood pressure add together." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コカイン、MDMA、大量のカフェインとの併用では、心拍数と血圧への作用が重なります。"
+          }
+        }
+      }
+    },
+    "Cocaine, MDMA, more amphetamine: heart rate and blood pressure add together, and meth already sits near the top." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コカイン、MDMA、他のアンフェタミン類との併用では、心拍数と血圧への作用が重なります。メタンフェタミンは、単独でもすでに上限に近い水準です。"
+          }
+        }
+      }
+    },
+    "Cochrane review, 2012" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コクランレビュー、2012年"
+          }
+        }
+      }
+    },
+    "Combined respiratory depression with no ceiling." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制が重なり、その作用に上限がありません。"
+          }
+        }
+      }
+    },
+    "Combined respiratory depression." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制が重なります。"
+          }
+        }
+      }
+    },
+    "Common and usually uneventful, since amphetamine releases little serotonin." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よくある組み合わせで、アンフェタミンはセロトニンをほとんど放出させないため、通常は問題が起こりません。"
+          }
+        }
+      }
+    },
+    "Compounded drowsiness and impaired coordination." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "眠気が重なり、協調運動が損なわれます。"
+          }
+        }
+      }
+    },
+    "Compounded sedation and impaired coordination." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "眠気とふらつきが重なります。"
+          }
+        }
+      }
+    },
+    "connexin-43, adenosine A2A" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コネキシン43、アデノシンA2A"
+          }
+        }
+      }
+    },
+    "Contraindicated; 2-5 week washout required." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁忌です。2〜5週間の休薬期間が必要です。"
+          }
+        }
+      }
+    },
+    "Contraindicated: risk of hypertensive crisis and opioid potentiation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁忌：高血圧クリーゼとオピオイドの作用増強のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Contraindicated: serotonin syndrome risk identical to MDMA." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "禁忌：セロトニン症候群のリスクはMDMAと同じです。"
+          }
+        }
+      }
+    },
+    "convulsant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん誘発"
+          }
+        }
+      }
+    },
+    "DDCT/DCT metabolite shows greater hERG potency than parent; contributes to QTc effect." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DDCT・DCT代謝物は、親化合物よりもhERGに対する効力が高く、QTcへの作用に寄与します。"
+          }
+        }
+      }
+    },
+    "Deep sedation and slowed breathing on top of GHB's steep curve, with no way to titrate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量に対して作用が急激に強まるGHBに、深い鎮静と呼吸の低下が加わり、用量を調整する余地がありません。"
+          }
+        }
+      }
+    },
+    "Dehydration & heat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脱水・体温上昇"
+          }
+        }
+      }
+    },
+    "Devastating necrotising soft-tissue lesions in krokodil users are caused by reactive impurities (phosphorus, iodine, hydrochloric acid) from clandestine codeine→desomorphine synthesis: NOT desomorphine itself." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クロコダイル使用者にみられる重度の壊死性軟部組織病変は、コデインからデソモルヒネを密造する際に生じる反応性の不純物（リン、ヨウ素、塩酸）によるもので、デソモルヒネ自体によるものではありません。"
+          }
+        }
+      }
+    },
+    "diaphragm / chest wall (rigid chest)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横隔膜・胸壁（胸壁硬直）"
+          }
+        }
+      }
+    },
+    "diaphragm / chest wall musculature (chest wall rigidity)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横隔膜・胸壁の筋肉（胸壁硬直）"
+          }
+        }
+      }
+    },
+    "Direct hERG and KCNQ1 block at low-μM concentrations in zebrafish hearts produces conduction delay and bradyarrhythmia: distinct from sympathomimetic tachycardia; documented MDPV cardiac deaths often show conduction abnormalities" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゼブラフィッシュの心臓では、低μM濃度でhERGとKCNQ1を直接遮断し、伝導遅延と徐脈性不整脈を起こします。これは交感神経刺激による頻脈とは異なります。記録されているMDPVによる心臓死では、しばしば伝導異常がみられます。"
+          }
+        }
+      }
+    },
+    "Dissociative" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解離性薬物"
+          }
+        }
+      }
+    },
+    "Dose-dependent seizure risk: 0.4% at ≤450 mg/day; markedly higher in eating-disorder patients, bulimia, or with concurrent stimulants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量依存的なけいれん発作のリスク：1日450 mg以下では0.4%です。摂食障害や過食症の患者、刺激薬の併用時には著しく高くなります。"
+          }
+        }
+      }
+    },
+    "Doxycycline FDA labels name aluminum, calcium, magnesium, and iron antacids/preparations for chelation but do not list zinc as a clinically significant chelation restriction." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドキシサイクリンのFDA添付文書では、キレート形成に関してアルミニウム、カルシウム、マグネシウム、鉄を含む制酸薬・製剤が挙げられていますが、亜鉛は臨床的に重要な制限の対象として記載されていません。"
+          }
+        }
+      }
+    },
+    "Draft beer can spike blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "樽から注ぐビールで血圧が急上昇することがあります。"
+          }
+        }
+      }
+    },
+    "Dual RAAS blockade increases risks of hypotension, hyperkalemia, and acute kidney injury." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAASを二重に遮断すると、低血圧、高カリウム血症、急性腎障害のリスクが高まります。"
+          }
+        }
+      }
+    },
+    "Efficacyloss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効果の低下"
+          }
+        }
+      }
+    },
+    "Enhanced respiratory depression." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制が強まります。"
+          }
+        }
+      }
+    },
+    "Erythromycin / clarithromycin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エリスロマイシン・クラリスロマイシン"
+          }
+        }
+      }
+    },
+    "Especially codeine + promethazine 'lean'" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特にコデイン＋プロメタジンの「リーン」"
+          }
+        }
+      }
+    },
+    "Even more potent 5-HT2B agonism than 5-APB." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2B作動作用は、5-APBよりもさらに強力です。"
+          }
+        }
+      }
+    },
+    "Farré 2015 · repeated doses 4 h apart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farré 2015 · 4時間間隔での反復投与"
+          }
+        }
+      }
+    },
+    "Fatal in combination: four UK deaths reported with 5-IT at 0.4-1.2 mg/L femoral blood, three of them alongside other serotonergic drugs (MDMA, methylone, 6-APB, MDA, BZP) and attributed to the combined 'cocktail effect'." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "併用により死亡例があります。英国では、大腿静脈血中の5-IT濃度が0.4〜1.2 mg/Lだった死亡例が4件報告されています。そのうち3件では他のセロトニン作用薬（MDMA、メチロン、6-APB、MDA、BZP）も併用されており、複合的な「カクテル効果」によるものとされました。"
+          }
+        }
+      }
+    },
+    "Fatal serotonin syndrome: multiple deaths reported in 2003-2004 US cluster." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "致死的なセロトニン症候群：2003〜2004年に米国で集中的に発生した事例で、複数の死亡が報告されています。"
+          }
+        }
+      }
+    },
+    "FDA Boxed/Label Warning: omeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDAの枠組み警告・添付文書の警告：オメプラゾールはCYP2C19によるクロピドグレルの活性化を阻害します。パントプラゾールが推奨されます。"
+          }
+        }
+      }
+    },
+    "FDA label caps simvastatin at 20 mg/day with amiodarone due to elevated myopathy/rhabdomyolysis risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミオパチーや横紋筋融解症のリスクが高まるため、FDAの添付文書では、アミオダロン併用時のシンバスタチンの上限を1日20 mgとしています。"
+          }
+        }
+      }
+    },
+    "FDA Label Warning: esomeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDAの添付文書の警告：エソメプラゾールはCYP2C19によるクロピドグレルの活性化を阻害します。パントプラゾールが推奨されます。"
+          }
+        }
+      }
+    },
+    "FDA-preferred PPI with minimal CYP2C19 inhibition on clopidogrel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDAが推奨するPPIで、クロピドグレルに関わるCYP2C19をほとんど阻害しません。"
+          }
+        }
+      }
+    },
+    "FDA/SmPC warning: disulfiram-like flushing, nausea, vomiting, and tachycardia during and 48-72h after metronidazole." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDA・SmPCの警告：メトロニダゾールの使用中と使用後48〜72時間は、ジスルフィラム様の反応（紅潮、吐き気、嘔吐、頻脈）が起こることがあります。"
+          }
+        }
+      }
+    },
+    "Fermented foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発酵食品"
+          }
+        }
+      }
+    },
+    "Flippo 1993 · the oxidation that inactivates cobalamin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flippo 1993 · コバラミンを失活させる酸化反応"
+          }
+        }
+      }
+    },
+    "Fluoroquinolones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルオロキノロン系抗菌薬"
+          }
+        }
+      }
+    },
+    "Forms ethylphenidate · masks drink" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エチルフェニデートを生成 · 酔いを隠す"
+          }
+        }
+      }
+    },
+    "Gabapentin and pregabalin add their own sedation and slowed breathing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガバペンチンとプレガバリンは、それ自体の鎮静と呼吸の低下を上乗せします。"
+          }
+        }
+      }
+    },
+    "Gabapentin and pregabalin add their own slowed breathing, a pairing rising in overdose data because each half seems mild alone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガバペンチンとプレガバリンは、それ自体の呼吸の低下を上乗せします。それぞれ単独では穏やかに思えるため、この組み合わせは過剰摂取のデータで増加しています。"
+          }
+        }
+      }
+    },
+    "Gabapentinoid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガバペンチノイド"
+          }
+        }
+      }
+    },
+    "Gabapentinoids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガバペンチノイド"
+          }
+        }
+      }
+    },
+    "Gabapentinoids, sedating antihistamines, sleep aids: anything sedating narrows GHB's already-thin margin." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ガバペンチノイド、鎮静性の抗ヒスタミン薬、睡眠薬など、鎮静作用のあるものはすべて、もともと狭いGHBの安全域をさらに狭めます。"
+          }
+        }
+      }
+    },
+    "GI motility / cardiovascular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消化管運動・心血管系"
+          }
+        }
+      }
+    },
+    "Graves 2025 · toxicity with an elevated serum B12 from prophylactic self-supplementation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graves 2025 · 予防目的の自己補充で血清B12が高値だったにもかかわらず起きた中毒"
+          }
+        }
+      }
+    },
+    "Green tea extract is an effective weight-loss supplement." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緑茶抽出物は、減量に有効なサプリメントである"
+          }
+        }
+      }
+    },
+    "Grzych 2025 (EFLM position paper) · B12 may be falsely reassuring; HCY and MMA central" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grzych 2025（EFLMの見解書）· B12は誤った安心感を与えることがあり、HCYとMMAが診断の中心"
+          }
+        }
+      }
+    },
+    "Heart rhythm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不整脈"
+          }
+        }
+      }
+    },
+    "Heart strain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心臓への負担"
+          }
+        }
+      }
+    },
+    "Heavy sedation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い鎮静"
+          }
+        }
+      }
+    },
+    "Heavy sedation / confusion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い鎮静・混乱"
+          }
+        }
+      }
+    },
+    "Heavy sedation and blackout risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い眠気や記憶の抜けが起こるおそれがあります。"
+          }
+        }
+      }
+    },
+    "Heavy sedation with dangerously slow heart rate and breathing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い鎮静とともに、心拍数や呼吸が危険なほど遅くなります。"
+          }
+        }
+      }
+    },
+    "hepatocytes (flavokavain B)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肝細胞（フラボカバインB）"
+          }
+        }
+      }
+    },
+    "hepatocytes (idiosyncratic)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肝細胞（特異体質性）"
+          }
+        }
+      }
+    },
+    "hERG (DCT metabolite)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hERG（DCT代謝物）"
+          }
+        }
+      }
+    },
+    "hERG (Kv11.1)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hERG（Kv11.1）"
+          }
+        }
+      }
+    },
+    "hERG / Na+ channel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hERG・Na⁺チャネル"
+          }
+        }
+      }
+    },
+    "hERG / Na+ channels" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hERG・Na⁺チャネル"
+          }
+        }
+      }
+    },
+    "HGF/c-Met → mitogenic effects on tumors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HGF/c-Met → 腫瘍への増殖促進作用"
+          }
+        }
+      }
+    },
+    "High cumulative anticholinergic burden (delirium, confusion, urinary retention, tachycardia)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗コリン作用の総負荷が高くなります（せん妄、混乱、尿閉、頻脈）。"
+          }
+        }
+      }
+    },
+    "High risk of major gastrointestinal and systemic bleeding when combining anticoagulants with NSAIDs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝固薬とNSAIDの併用では、消化管や全身の重大な出血のリスクが高くなります。"
+          }
+        }
+      }
+    },
+    "Hypertension, tachycardia; banned in some markets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧、頻脈。一部の市場では禁止されています。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis risk lower than irreversible MAOIs due to RIMA character, but cautious avoidance still wise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可逆的なMAO-A阻害薬（RIMA）であるため、高血圧クリーゼのリスクは不可逆的なMAOIより低いものの、念のため避けるのが賢明です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis with MAOIs (contraindicated)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOIとの併用で高血圧クリーゼが起こります（禁忌）。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis, hyperthermia, fatal serotonin syndrome: absolute contraindication" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼ、高体温、致死的なセロトニン症候群：絶対禁忌です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis: classic 'cheese reaction'." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼ：典型的な「チーズ反応」です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis: contraindicated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼ：禁忌です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis. 'Cheese reaction': defining safety issue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼ。「チーズ反応」と呼ばれ、安全性における最大の問題です。"
+          }
+        }
+      }
+    },
+    "Hypertensive crisis. A potentially fatal spike in blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高血圧クリーゼです。命に関わるおそれのある血圧の急上昇が起こります。"
+          }
+        }
+      }
+    },
+    "Hypothyroidism in 5-35% of chronic users; goiter possible." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期使用者の5〜35%に甲状腺機能低下症が起こります。甲状腺腫がみられることもあります。"
+          }
+        }
+      }
+    },
+    "Hysek 2012 · duloxetine blocks MDMA effects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hysek 2012 · デュロキセチンがMDMAの作用を遮断"
+          }
+        }
+      }
+    },
+    "IC50 0.13 µM at hERG: would prohibit clinical development without medchem reduction of this liability" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hERGに対するIC50は0.13 µMで、構造の改良によってこの問題を軽減しない限り、臨床開発は困難です。"
+          }
+        }
+      }
+    },
+    "IC50 1.46 µM (HEK293, 36°C, +20 mV); APD90 prolongation in guinea pig ventricular myocytes IC50 0.73 µM. Clinical exposure at therapeutic doses (peak free conc ~1-2 nM) is well below this, but supratherapeutic / 'lean' culture doses (often 240-480 mL syrup = 240-480 mg promethazine) drive plasma concentrations into the µM range. Multiple reports of QT prolongation and torsades; FDA labeling carries QT warning. Despite hERG block, transmural dispersion of repolarization is preserved → clinical torsades risk lower than expected from in vitro data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IC50は1.46 µM（HEK293、36°C、+20 mV）で、モルモットの心室筋細胞におけるAPD90延長のIC50は0.73 µMです。治療用量での臨床曝露（遊離型の最高濃度約1〜2 nM）はこれを大きく下回りますが、治療域を超える量や「リーン」文化での量（多くはシロップ240〜480 mL＝プロメタジン240〜480 mg）では、血漿中濃度がµMの範囲に達します。QT延長とトルサードの報告が複数あり、FDAの添付文書にはQTに関する警告が記載されています。hERGを遮断しても、再分極の貫壁性のばらつきは保たれるため、臨床でのトルサードのリスクは、in vitroのデータから予想されるよりも低くなります。"
+          }
+        }
+      }
+    },
+    "Idiosyncratic fatal hepatic failure (21+ documented cases, 13 deaths/transplants), withdrawn from US market 2005 (FDA black box 1999)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特異体質性の致死的な肝不全（記録された症例21件以上、うち死亡・移植13件）が起こり、2005年に米国市場から回収されました（1999年にFDAの枠組み警告）。"
+          }
+        }
+      }
+    },
+    "In 62 reports of this combination, 47% described a seizure and 39% involved medical attention, compared with 0 of 34 reports for lamotrigine." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この併用に関する62件の報告のうち、47%でけいれん発作が、39%で医療機関の受診が報告されています。"
+          }
+        }
+      }
+    },
+    "In trials it does **not produce clinically meaningful weight loss**. A Cochrane review found a pooled difference of 0.04 kg across six trials outside Japan, judged not clinically important; eight trials in Japan, too different to pool, favored green tea by 0.2 to 3.5 kg. An earlier meta-analysis estimated a 1.3 kg loss, which its authors called a small effect, and over 12 weeks an extract changed neither resting energy expenditure nor body composition." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "臨床試験では、**臨床的に意味のある体重減少はみられていません**。コクランレビューでは、日本国外の6件の試験を統合した差は0.04 kgで、臨床的に重要ではないと判断されました。日本国内の8件は、ばらつきが大きいため統合できず、緑茶群のほうが0.2〜3.5 kg多く減少していました。それ以前のメタ解析では1.3 kgの減少と推定されましたが、著者らはこれを小さな効果としています。また、12週間の試験では、抽出物は安静時のエネルギー消費量も体組成も変化させませんでした。"
+          }
+        }
+      }
+    },
+    "Increased anxiety and vasoconstriction." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不安が強まり、血管収縮が起こります。"
+          }
+        }
+      }
+    },
+    "Increased heart rate and blood pressure: cardiovascular strain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数と血圧が上昇し、心血管系に負担がかかります。"
+          }
+        }
+      }
+    },
+    "Increased risk of upper gastrointestinal bleeding; SSRIs/SNRIs impair platelet aggregation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上部消化管出血のリスクが高まります。SSRI・SNRIは血小板の凝集を妨げます。"
+          }
+        }
+      }
+    },
+    "Inherits 5-HT2B agonism of 5-APB scaffold." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-APB骨格の5-HT2B作動作用を受け継いでいます。"
+          }
+        }
+      }
+    },
+    "Inherits 5-HT2B agonism." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2B作動作用を受け継いでいます。"
+          }
+        }
+      }
+    },
+    "Insulin secretion impairment → type 2 diabetes (independent of weight gain)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インスリン分泌が障害され、2型糖尿病につながります（体重増加とは無関係）。"
+          }
+        }
+      }
+    },
+    "IOM 2011 · upper limit of 4,000 IU/day and its NOAEL basis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IOM 2011 · 上限1日4,000 IUと、その根拠となるNOAEL"
+          }
+        }
+      }
+    },
+    "It burns holes in your brain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脳に穴が開く"
+          }
+        }
+      }
+    },
+    "It does not. Nitrous oxide does not use up a store of B12 — it **oxidizes the cobalt ion** of whatever cobalamin is present, including a supplement, so the vitamin is still there and no longer works as the cofactor of methionine synthase. Spinal cord degeneration has been reported in heavy users who were taking B12 on their own, with normal serum B12 and raised methylmalonic acid and homocysteine. **No controlled study has tested whether supplementing prevents this** — B12 is the usual treatment after stopping, not cover for continuing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なりません。亜酸化窒素は、蓄えられたB12を使い果たすのではなく、サプリメントを含め、そこにあるコバラミンの**コバルトイオンを酸化します**。そのため、ビタミンは残っていても、メチオニン合成酵素の補因子としては働かなくなります。自分でB12を摂取していた多量使用者でも、血清B12が正常で、メチルマロン酸とホモシステインが上昇した状態で脊髄の変性が報告されています。**補充によって予防できるかを検証した対照試験はありません**。B12は使用をやめたあとの通常の治療であり、使い続けるための備えにはなりません。"
+          }
+        }
+      }
+    },
+    "It's an outrageous scandal… another example of a certain breed of scientist who appear to do research on illegal drugs mainly to show what the governments want them to show." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とんでもないスキャンダルだ……政府が示してほしいことを示すためだけに違法薬物の研究をしているように見える、ある種の科学者たちの新たな一例だ。"
+          }
+        }
+      }
+    },
+    "Kidney buildup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腎排泄の低下で蓄積"
+          }
+        }
+      }
+    },
+    "Lactic acidosis, rhabdomyolysis, cardiac failure with prolonged high-dose (>4 mg/kg/h >48 h) infusion." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長時間の高用量投与（4 mg/kg/時超を48時間超）により、乳酸アシドーシス、横紋筋融解症、心不全が起こります。"
+          }
+        }
+      }
+    },
+    "Large reviews do not support the traditional contraindication for this pairing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昔からの「併用してはいけない」という警告には、ほとんど根拠がありません。"
+          }
+        }
+      }
+    },
+    "Leslie Iversen, pharmacologist, to The Scientist on the retraction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬理学者レスリー・アイバーセン、撤回について『The Scientist』誌に語った言葉"
+          }
+        }
+      }
+    },
+    "Lethal serotonin syndrome with hyperthermia and delayed onset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高体温を伴い、遅れて発症する致死的なセロトニン症候群"
+          }
+        }
+      }
+    },
+    "Lethal serotonin syndrome: multiple confirmed fatalities." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "致死的なセロトニン症候群：死亡例が複数確認されています。"
+          }
+        }
+      }
+    },
+    "Liechti 2000 · citalopram attenuates MDMA" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liechti 2000 · シタロプラムがMDMAの作用を減弱"
+          }
+        }
+      }
+    },
+    "Life-threatening respiratory depression and loss of consciousness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命に関わる呼吸抑制と意識消失が起こります。"
+          }
+        }
+      }
+    },
+    "Life-threatening respiratory depression." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命を脅かす呼吸抑制のおそれがあります。"
+          }
+        }
+      }
+    },
+    "Life-threatening serotonin syndrome risk (FDA Contraindication)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命を脅かすセロトニン症候群のリスクがあります（FDAで禁忌）。"
+          }
+        }
+      }
+    },
+    "Life-threatening serotonin toxicity." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命を脅かすセロトニン毒性が起こります。"
+          }
+        }
+      }
+    },
+    "Lithium Renal Raiser" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腎排泄を妨げてリチウム濃度を上げる薬"
+          }
+        }
+      }
+    },
+    "Long-term SSRI use tends to weaken or shorten the LSD experience." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRIを長期間使用していると、LSDの体験が弱まったり短くなったりする傾向があります。"
+          }
+        }
+      }
+    },
+    "Long-term SSRI use tends to weaken or shorten the psilocybin experience." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRIを長期間使用していると、シロシビンの体験が弱まったり短くなったりする傾向があります。"
+          }
+        }
+      }
+    },
+    "Low-frequency serotonin syndrome warning; monitor for tremor, agitation, or autonomic symptoms." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻度は低いものの、セロトニン症候群への警告があります。震え、興奮、自律神経症状に注意してください。"
+          }
+        }
+      }
+    },
+    "M3 (pancreatic)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M3（膵臓）"
+          }
+        }
+      }
+    },
+    "Malignant hyperthermia in susceptible individuals." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "素因のある人では、悪性高熱症が起こります。"
+          }
+        }
+      }
+    },
+    "Manganese (synthesis contaminant)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マンガン（合成時の混入物）"
+          }
+        }
+      }
+    },
+    "MAO inhibitors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAO阻害薬"
+          }
+        }
+      }
+    },
+    "MAOIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI"
+          }
+        }
+      }
+    },
+    "MAOIs / SSRIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI・SSRI"
+          }
+        }
+      }
+    },
+    "MAOIs / strong serotonergics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI・強いセロトニン作用薬"
+          }
+        }
+      }
+    },
+    "Markedly elevated GHB AUC and prolonged half-life; contraindicated with Xyrem." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GHBのAUCが著しく上昇し、半減期も延びます。Xyremとの併用は禁忌です。"
+          }
+        }
+      }
+    },
+    "Marketed as 'bladder friendly' but unsubstantiated: 3 months of dosing in mice produced bladder inflammation and fibrosis plus tubular and glomerular renal damage, similar to comparable chronic-ketamine models." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「膀胱にやさしい」と宣伝されましたが、根拠はありません。マウスに3か月間投与すると、膀胱の炎症と線維化に加え、尿細管と糸球体の障害が生じ、同等のケタミン長期投与モデルと同様の結果でした。"
+          }
+        }
+      }
+    },
+    "Marsden 2022 · B12 replacement the treatment of choice, after stopping" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marsden 2022 · 使用中止後のB12補充が第一選択の治療"
+          }
+        }
+      }
+    },
+    "Marsden 2022 · serum B12 normal or raised in 133/243 case-series subjects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marsden 2022 · 症例集積の243人中133人で血清B12が正常または高値"
+          }
+        }
+      }
+    },
+    "Masks impairment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酔いを隠す"
+          }
+        }
+      }
+    },
+    "Masks sedation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静を隠す"
+          }
+        }
+      }
+    },
+    "Massive AUC increase reported in case reports; fatalities documented in HIV patients combining MDMA with protease inhibitors." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "症例報告でAUCの大幅な上昇が報告されています。HIV患者がMDMAとプロテアーゼ阻害薬を併用した死亡例も記録されています。"
+          }
+        }
+      }
+    },
+    "Massive buildup (fatal cases)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大幅な蓄積（死亡例あり）"
+          }
+        }
+      }
+    },
+    "MDMA / empathogens" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA・エンパソーゲン"
+          }
+        }
+      }
+    },
+    "MDMA heats you up on its own, so sip water while active: about a glass (250 mL) an hour, less at rest. **More is not safer:** too much plain water drops your sodium dangerously low. Favor electrolytes over gulping water." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMAはそれ自体が体温を上げるため、体を動かしている間は水を少しずつ飲んでください。目安は1時間にコップ約1杯（250 mL）で、安静時はそれより少なめにします。**多いほど安全というわけではありません**。水だけを飲みすぎると、体内のナトリウムが危険なほど低下します。水をがぶ飲みするより、電解質を含む飲み物を選んでください。"
+          }
+        }
+      }
+    },
+    "MDMA plus an SSRI is dangerous" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMAとSSRIの併用は危険である"
+          }
+        }
+      }
+    },
+    "MDMA releases large amounts of serotonin and lithium adds serotonergic load, making serotonin syndrome the primary risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMAはセロトニンを大量に放出し、リチウムがそれに加わるため、主なリスクはセロトニン症候群です。"
+          }
+        }
+      }
+    },
+    "Ménétrier 2023 · 23 case series, 574 users: tHcy 79.7%, MMA 79.6% abnormal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ménétrier 2023 · 症例集積23件、使用者574人：tHcyは79.7%、MMAは79.6%で異常"
+          }
+        }
+      }
+    },
+    "meta-analysis, −1.31 kg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メタ解析、−1.31 kg"
+          }
+        }
+      }
+    },
+    "Microgram-active → extreme overdose risk; naloxone reversible but may require multiple doses." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクログラム単位で作用するため、過剰摂取のリスクが極めて高くなります。ナロキソンで回復しますが、複数回の投与が必要になることがあります。"
+          }
+        }
+      }
+    },
+    "Migraine triptans" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片頭痛薬（トリプタン）"
+          }
+        }
+      }
+    },
+    "Mitochondrial/oxidative stress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミトコンドリア障害・酸化ストレス"
+          }
+        }
+      }
+    },
+    "Mitochondrial/oxidative stress (SH-SY5Y)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミトコンドリア障害・酸化ストレス（SH-SY5Y）"
+          }
+        }
+      }
+    },
+    "Moclobemide / other MAOIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モクロベミド・その他のMAOI"
+          }
+        }
+      }
+    },
+    "Modestly increased bleeding risk when combining SSRIs/SNRIs with antiplatelet agents." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・SNRIと抗血小板薬の併用では、出血のリスクがやや高まります。"
+          }
+        }
+      }
+    },
+    "MOR agonism means overdoses produce opioid-type respiratory depression: UNLIKE pure NMDA antagonists like ketamine. Naloxone-reversible respiratory depression has been reported in fatalities." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOR作動作用があるため、過剰摂取ではオピオイド型の呼吸抑制が起こります。この点は、ケタミンのような純粋なNMDA受容体拮抗薬とは異なります。死亡例では、ナロキソンで回復する型の呼吸抑制が報告されています。"
+          }
+        }
+      }
+    },
+    "More vitamin D is better, and megadoses are safe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビタミンDは多いほど良く、大量に摂っても安全である"
+          }
+        }
+      }
+    },
+    "Most kratom-related fatalities involve polypharmacy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラトムに関連する死亡のほとんどは、複数の薬物の併用によるものです。"
+          }
+        }
+      }
+    },
+    "Mostly a myth. Serotonin reuptake inhibitors occupy SERT and **blunt** MDMA's effects: you feel *less*, not more. Serotonin syndrome from MDMA is real, but it overwhelmingly involves **MAOIs** or several serotonergic drugs together, not an SSRI on its own." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほとんどは誤解です。セロトニン再取り込み阻害薬はSERTを占有し、MDMAの作用を**弱めます**。感じる作用は強くなるのではなく、弱くなります。MDMAによるセロトニン症候群は実在しますが、その圧倒的多数は、SSRI単独ではなく、**MAOI**や複数のセロトニン作用薬との併用によるものです。"
+          }
+        }
+      }
+    },
+    "myeloid progenitors (mechanism unclear)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "骨髄系前駆細胞（機序は不明）"
+          }
+        }
+      }
+    },
+    "myocardial Na+/Ca2+: catecholamine sensitization" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心筋のNa⁺/Ca²⁺：カテコールアミンへの感受性増大"
+          }
+        }
+      }
+    },
+    "Myopathy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミオパチー"
+          }
+        }
+      }
+    },
+    "N-desmethyl metabolite AUC 1.5–3×: coadmin contraindicated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N-脱メチル代謝物のAUCが1.5〜3倍になります。併用は禁忌です。"
+          }
+        }
+      }
+    },
+    "Na+ channels (membrane-stabilizing at high conc)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na⁺チャネル（高濃度で膜安定化作用）"
+          }
+        }
+      }
+    },
+    "Nav1.5 (cardiac sodium channel)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nav1.5（心筋ナトリウムチャネル）"
+          }
+        }
+      }
+    },
+    "Nephrogenic diabetes insipidus (impairs vasopressin signaling); chronic kidney disease with long-term use." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腎性尿崩症（バソプレシンのシグナルを障害）が起こります。長期使用では慢性腎臓病もみられます。"
+          }
+        }
+      }
+    },
+    "Neuropsychiatric AEs (psychosis, suicidality): FDA black-box 2013." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精神神経系の有害事象（精神病、自殺傾向）：2013年にFDAの枠組み警告が付されました。"
+          }
+        }
+      }
+    },
+    "NIH ODS fact sheet · no depression benefit shown in trials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NIH ODSファクトシート · 臨床試験でうつ病への効果は示されず"
+          }
+        }
+      }
+    },
+    "Nitrate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "硝酸薬"
+          }
+        }
+      }
+    },
+    "Nitricoxidedonor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一酸化窒素供与体"
+          }
+        }
+      }
+    },
+    "No. Human imaging shows a reduced serotonin-transporter (SERT) binding **association**: a surrogate marker, not holes or lesions, and probably a reversible downregulation; long-abstinent users show no lasting deficit. The frightening picture came from primate studies dosing far higher and more often than people ever do, and the notorious 2002 paper claiming dopamine-neuron death was **retracted** after the animals turned out to have been given **methamphetamine, not MDMA**." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いいえ。ヒトの画像研究が示しているのは、セロトニントランスポーター（SERT）への結合の低下との**関連**です。これは代替指標であって、穴や病変ではなく、おそらく可逆的な発現低下です。長期間使用をやめている人には、持続的な低下はみられません。恐ろしいイメージのもとになったのは、人が実際に使うよりもはるかに高用量かつ高頻度で投与した霊長類の研究です。ドパミン神経の死を主張した悪名高い2002年の論文は、動物に投与されていたのが**MDMAではなくメタンフェタミン**だったと判明し、**撤回**されました。"
+          }
+        }
+      }
+    },
+    "Non Dhp Ccb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非ジヒドロピリジン系カルシウム拮抗薬"
+          }
+        }
+      }
+    },
+    "None" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
+        }
+      }
+    },
+    "Norpropoxyphene blocks cardiac Na+ channels more potently than lidocaine, quinidine, procainamide → QRS widening, arrhythmias." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノルプロポキシフェンは、リドカイン、キニジン、プロカインアミドよりも強力に心筋Na⁺チャネルを遮断し、QRS幅の延長と不整脈を引き起こします。"
+          }
+        }
+      }
+    },
+    "Not shown. In VITAL-DEP, 18,353 adults aged 50 and over took 2,000 IU of vitamin D3 a day or placebo for a median of 5.3 years: vitamin D3 made **no statistically significant difference** in the incidence or recurrence of depression, in clinically relevant depressive symptoms, or in the change in mood scores. The NIH Office of Dietary Supplements likewise notes that supplementation has not been shown to prevent depression or treat depressive symptoms in clinical trials." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示されていません。VITAL-DEP試験では、50歳以上の成人18,353人が、1日2,000 IUのビタミンD3またはプラセボを中央値5.3年間摂取しました。ビタミンD3は、うつ病の発症や再発、臨床的に意味のある抑うつ症状、気分スコアの変化のいずれにも、**統計学的に有意な差をもたらしませんでした**。米国国立衛生研究所（NIH）のダイエタリーサプリメント局も、臨床試験において、補充がうつ病を予防したり抑うつ症状を治療したりすることは示されていないとしています。"
+          }
+        }
+      }
+    },
+    "Not supported. In a trial of 2,256 women aged 70 and over, a single **500,000 IU** dose each year for 3 to 5 years **increased** falls (incidence rate ratio 1.15, 95% CI 1.02–1.30) and fractures (rate ratio 1.26, 95% CI 1.00–1.59). In 311 healthy adults aged 55 to 70, 3 years of 4,000 or 10,000 IU a day gave statistically significant **lower** radial bone density than 400 IU a day, and tibial density was lower with 10,000 IU a day; bone strength did not differ significantly. The National Academies set the adult upper limit at **4,000 IU a day**, from a no-adverse-effect intake of 10,000 IU a day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根拠はありません。70歳以上の女性2,256人を対象とした試験では、年1回**500,000 IU**を3〜5年間投与したところ、転倒（発生率比1.15、95%信頼区間1.02〜1.30）と骨折（率比1.26、95%信頼区間1.00〜1.59）が**増加しました**。55〜70歳の健康な成人311人では、1日4,000 IUまたは10,000 IUを3年間摂取した群で、1日400 IUの群よりも橈骨の骨密度が統計学的に有意に**低く**なりました。脛骨の骨密度も1日10,000 IUの群で低くなりましたが、骨強度に有意な差はありませんでした。全米アカデミーズは、有害な影響がみられなかった1日10,000 IUという摂取量をもとに、成人の上限を**1日4,000 IU**と定めています。"
+          }
+        }
+      }
+    },
+    "Not the danger it's rumored to be." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うわさされているほど危険ではありません。"
+          }
+        }
+      }
+    },
+    "NSAIDs (pain relievers)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NSAID（鎮痛薬）"
+          }
+        }
+      }
+    },
+    "NSAIDs reduce renal clearance of methotrexate, risking severe hematologic and GI toxicity." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NSAIDはメトトレキサートの腎クリアランスを低下させ、重度の血液毒性や消化管毒性を招くおそれがあります。"
+          }
+        }
+      }
+    },
+    "NSAIDs reduce renal clearance of methotrexate, risking severe toxicity." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NSAIDはメトトレキサートの腎クリアランスを低下させ、重度の毒性を招くおそれがあります。"
+          }
+        }
+      }
+    },
+    "Okereke 2020 · VITAL-DEP, 2,000 IU/day for a median of 5.3 years" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okereke 2020 · VITAL-DEP、1日2,000 IUを中央値5.3年間"
+          }
+        }
+      }
+    },
+    "Opioid–MAOI reactions range from serotonin toxicity to unpredictable sedation and blood-pressure swings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オピオイドとMAOIの反応は、セロトニン毒性から、予測できない鎮静や血圧の変動まで多岐にわたります。"
+          }
+        }
+      }
+    },
+    "Opioids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オピオイド"
+          }
+        }
+      }
+    },
+    "Orexinantagonist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オレキシン受容体拮抗薬"
+          }
+        }
+      }
+    },
+    "Other AChE inhibitors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のアセチルコリンエステラーゼ阻害薬"
+          }
+        }
+      }
+    },
+    "Other anticholinergics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の抗コリン薬"
+          }
+        }
+      }
+    },
+    "Other depressants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の中枢神経抑制薬"
+          }
+        }
+      }
+    },
+    "Other opioids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のオピオイド"
+          }
+        }
+      }
+    },
+    "Other serotonin drugs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のセロトニン作用薬"
+          }
+        }
+      }
+    },
+    "Other stimulants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の刺激薬"
+          }
+        }
+      }
+    },
+    "Oussalah 2019 · calls for evaluation of whether correcting B12 would prevent toxicity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oussalah 2019 · B12の補正が毒性を防ぐかどうかの評価を求める"
+          }
+        }
+      }
+    },
+    "Overdose: QRS widening, bradyarrhythmia, hypoglycaemia, seizures." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過剰摂取：QRS幅の延長、徐脈性不整脈、低血糖、けいれん発作。"
+          }
+        }
+      }
+    },
+    "Overdose: QRS widening, QT prolongation, ventricular arrhythmia; TCA-like cardiotoxicity profile." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過剰摂取：QRS幅の延長、QT延長、心室性不整脈が起こり、TCAに似た心毒性を示します。"
+          }
+        }
+      }
+    },
+    "Parent aminorex causes pulmonary arterial hypertension (1960s clinical disaster)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "親化合物のアミノレクスは、肺動脈性肺高血圧症を引き起こします（1960年代の薬害）。"
+          }
+        }
+      }
+    },
+    "Pde5 Inhibitor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDE5阻害薬"
+          }
+        }
+      }
+    },
+    "Pde5inhibitor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDE5阻害薬"
+          }
+        }
+      }
+    },
+    "Peiró 2013 · single vs. repeated dose PK/PD" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peiró 2013 · 単回投与と反復投与のPK/PDの比較"
+          }
+        }
+      }
+    },
+    "Phase 3 in Alzheimer disease was halted in 2015 due to rare but severe GI AEs (gut motility, intussusception in animal toxicology); cognitive impairment in schizophrenia Phase 3 failed primary endpoint." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルツハイマー病の第3相試験は、まれながら重度の消化管有害事象（消化管運動の障害。動物の毒性試験では腸重積）のため、2015年に中止されました。統合失調症の認知機能障害を対象とした第3相試験は、主要評価項目を達成できませんでした。"
+          }
+        }
+      }
+    },
+    "Polyvalent Cation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多価の金属イオン"
+          }
+        }
+      }
+    },
+    "Polyvalent metal cations (zinc, calcium, magnesium, iron, aluminum) chelate fluoroquinolones, tetracyclines, and penicillamine in the gut and substantially reduce absorption; separate doses by at least 2 to 6 hours per the antibiotic label." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多価の金属イオン（亜鉛、カルシウム、マグネシウム、鉄、アルミニウム）は、腸内でフルオロキノロン系、テトラサイクリン系、ペニシラミンとキレートを形成し、吸収を大幅に低下させます。抗菌薬の添付文書に従い、少なくとも2〜6時間の間隔を空けてください。"
+          }
+        }
+      }
+    },
+    "Potassium Sparing Or K" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カリウム保持性利尿薬・カリウム製剤"
+          }
+        }
+      }
+    },
+    "Potent 5-HT2B agonist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強力な5-HT2B作動薬です。"
+          }
+        }
+      }
+    },
+    "Potent full agonist at nM concentrations: substantial cardiac valvulopathy risk. Fenfluramine-class flag." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nM濃度で作用する強力な完全作動薬で、心臓弁膜症のリスクが相当にあります。フェンフルラミンと同種の警告対象です。"
+          }
+        }
+      }
+    },
+    "Potentially fatal: washout 5 weeks recommended for fluoxetine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "死に至るおそれがあります。フルオキセチンでは5週間の休薬期間が推奨されます。"
+          }
+        }
+      }
+    },
+    "Potentiation; risk of hypertensive crisis and serotonin toxicity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作用が強まり、高血圧クリーゼとセロトニン毒性のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Primary pulmonary hypertension: caused European PPH epidemic 1965–1972 (582 cases), withdrawn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原発性肺高血圧症：1965〜1972年に欧州で流行（582例）を引き起こし、市場から回収されました。"
+          }
+        }
+      }
+    },
+    "PRIS: propofol infusion syndrome (mitochondrial fatty acid oxidation impairment)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRIS：プロポフォール注入症候群（ミトコンドリアの脂肪酸酸化の障害）"
+          }
+        }
+      }
+    },
+    "Profound hypotension/syncope reported: CONTRAINDICATED." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "著しい低血圧と失神が報告されています。禁忌です。"
+          }
+        }
+      }
+    },
+    "Proposed primary mediator of ketamine cystitis in chronic users" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期使用者のケタミン性膀胱炎を引き起こす主な要因と考えられています。"
+          }
+        }
+      }
+    },
+    "Psychedelic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイケデリック"
+          }
+        }
+      }
+    },
+    "Psychedelics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイケデリック"
+          }
+        }
+      }
+    },
+    "pulmonary vasculature (aminorex-class)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肺血管（アミノレクス系）"
+          }
+        }
+      }
+    },
+    "QT prolongation, TdP, sudden cardiac death. ECG before initiation and at steady state recommended; risk ↑ above 100 mg/d." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QT延長、TdP、心臓突然死。開始前と定常状態で心電図検査が推奨されます。1日100 mgを超えるとリスクが高まります。"
+          }
+        }
+      }
+    },
+    "QT prolongation, TdP. Drug withdrawn from US (2010), EU (2009), UK (2005) primarily for this reason." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QT延長、TdP。主にこの理由で、米国（2010年）、EU（2009年）、英国（2005年）で市場から回収されました。"
+          }
+        }
+      }
+    },
+    "QT-prolonging drugs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QT延長を起こす薬"
+          }
+        }
+      }
+    },
+    "QTc prolongation, torsade de pointes; FDA black-box restriction limits dose to 40 mg (20 mg in elderly/CYP2C19 PMs)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QTc延長、トルサード・ド・ポワント。FDAの枠組み警告により、用量は40 mg（高齢者とCYP2C19の低代謝者では20 mg）に制限されています。"
+          }
+        }
+      }
+    },
+    "QTc prolongation, torsades-de-pointes, sudden cardiac death. The dominant lethal hazard. Documented at standard anti-addictive doses (8-10 mg/kg) in healthy individuals without pre-existing cardiac disease." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QTc延長、トルサード・ド・ポワント、心臓突然死。最も主要な致死的リスクです。心疾患の既往がない健康な人でも、依存症治療の標準用量（8〜10 mg/kg）で記録されています。"
+          }
+        }
+      }
+    },
+    "Raas Blocker" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAAS阻害薬"
+          }
+        }
+      }
+    },
+    "Rapid IV bolus or high-dose smoked / IV illicit use causes 'wooden chest syndrome': laryngeal closure + thoracic skeletal muscle hypertonia via central MOR-dopaminergic pathway. Sudden ventilatory failure within seconds-minutes of dose; reversible with naloxone OR neuromuscular blockade." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急速な静脈内ボーラス投与、高用量の喫煙、違法な静脈内使用は、「wooden chest syndrome」（胸壁硬直）を引き起こします。これは、中枢のMOR・ドパミン経路を介した喉頭の閉鎖と胸部骨格筋の過緊張です。投与から数秒〜数分以内に突然換気ができなくなります。ナロキソンまたは筋弛緩薬で回復します。"
+          }
+        }
+      }
+    },
+    "Rare fulminant hepatitis; 60+ case reports: leaf/stem-derived preparations and ethanol extraction implicated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まれに劇症肝炎が起こります。症例報告は60件以上あり、葉や茎を原料とする製品やエタノール抽出の関与が示唆されています。"
+          }
+        }
+      }
+    },
+    "Reduced renal clearance raises serum lithium into the toxic range (monitor levels closely or avoid)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腎クリアランスの低下により、血清リチウム濃度が中毒域まで上昇します（濃度を注意深く確認するか、併用を避けてください）。"
+          }
+        }
+      }
+    },
+    "Renal (collecting duct AQP2)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腎臓（集合管AQP2）"
+          }
+        }
+      }
+    },
+    "Repeated dosing → normeperidine accumulation → tremor, myoclonus, generalized seizures: naloxone does NOT reverse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返し投与するとノルメペリジンが蓄積し、震え、ミオクローヌス、全般発作につながります。ナロキソンでは回復しません。"
+          }
+        }
+      }
+    },
+    "Reported pro-convulsant in animals." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動物でけいれんを促す作用が報告されています。"
+          }
+        }
+      }
+    },
+    "respiratory depression" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制"
+          }
+        }
+      }
+    },
+    "Respiratory depression and CNS shutdown." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制や中枢神経機能の停止が起こることがあります。"
+          }
+        }
+      }
+    },
+    "Respiratory depression and loss of consciousness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制や意識喪失が起こることがあります。"
+          }
+        }
+      }
+    },
+    "Respiratory depression risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Risk of clinically significant hyperkalemia; monitor serum potassium and renal function." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "臨床的に重要な高カリウム血症のリスクがあります。血清カリウムと腎機能を確認してください。"
+          }
+        }
+      }
+    },
+    "Risk of fatal serotonin syndrome." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命に関わるセロトニン症候群のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Risk of respiratory depression, aspiration, and loss of consciousness." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制、誤嚥、意識喪失のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Risk of serotonin syndrome and elevated blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群と血圧上昇のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Risk of serotonin syndrome and hypertensive crisis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群や高血圧クリーゼのリスクがあります。"
+          }
+        }
+      }
+    },
+    "Risk of serotonin syndrome, especially with meperidine/pethidine, tramadol, and tapentadol." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスクがあります。特にメペリジン／ペチジン、トラマドール、タペンタドールとの併用で注意が必要です。"
+          }
+        }
+      }
+    },
+    "Risk of serotonin toxicity and elevated triptan exposure with MAO inhibitors." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAO阻害薬との併用では、セロトニン毒性と、トリプタンの血中曝露量の上昇のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Roberts 2016 · SERT-imaging meta-analysis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roberts 2016 · SERT画像研究のメタ解析"
+          }
+        }
+      }
+    },
+    "ryanodine receptor (RYR1): MH trigger" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リアノジン受容体（RYR1）：悪性高熱症の誘因"
+          }
+        }
+      }
+    },
+    "Same cardiotoxicity profile as dextropropoxyphene: withdrawn from market." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デキストロプロポキシフェンと同じ心毒性の特徴を持ち、市場から回収されました。"
+          }
+        }
+      }
+    },
+    "Same receptor, different names: doses stack directly." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前が違っても受容体は同じで、用量がそのまま積み重なります。"
+          }
+        }
+      }
+    },
+    "Sanders 2010 · annual 500,000 IU, falls and fractures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sanders 2010 · 年1回500,000 IU、転倒と骨折"
+          }
+        }
+      }
+    },
+    "Sedation and slowed breathing add up, and ketamine's dissociation hides both." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静と呼吸の低下が重なり、ケタミンの解離作用がその両方を隠します。"
+          }
+        }
+      }
+    },
+    "Sedatives & opioids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静薬・オピオイド"
+          }
+        }
+      }
+    },
+    "Seizure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん発作"
+          }
+        }
+      }
+    },
+    "Seizure risk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん発作のリスク"
+          }
+        }
+      }
+    },
+    "Seizure risk at heavy doses." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高用量ではけいれん発作のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Seizure threshold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん閾値"
+          }
+        }
+      }
+    },
+    "seizure threshold (normeperidine)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん閾値（ノルメペリジン）"
+          }
+        }
+      }
+    },
+    "Seizure Threshold Lowering" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "けいれん閾値を下げる薬"
+          }
+        }
+      }
+    },
+    "Selegiline >10 mg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セレギリン（10 mg超）"
+          }
+        }
+      }
+    },
+    "Selvaraj 2009 · no deficit in former users" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selvaraj 2009 · 過去の使用者に低下なし"
+          }
+        }
+      }
+    },
+    "Serotonergics, tramadol, fentanyl, alcohol, benzodiazepines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン作用薬、トラマドール、フェンタニル、アルコール、ベンゾジアゼピン系薬"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスク"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk; contraindicated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスクがあります。禁忌です。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk: combinations contraindicated despite reversibility." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスク：可逆的な阻害薬であっても、併用は禁忌です。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk: multiple fatalities reported from MDAI + serotonergic combinations." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスク：MDAIとセロトニン作用薬の併用による死亡例が複数報告されています。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスクがあります。セロトニンを増やす薬と精神刺激薬の併用です。アンフェタミンの添付文書には、この組み合わせについての警告があります。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome risk. These drugs add serotonin on top of an empathogen's surge. Some (tramadol, meperidine) can also trigger seizures." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群のリスクがあります。これらの薬は、エンパソーゲンによるセロトニンの急増にさらにセロトニンを上乗せします。一部（トラマドール、メペリジン）はけいれんを誘発することもあります。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome, potentially fatal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群が起こり、命に関わるおそれがあります。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome; contraindicated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群が起こります。禁忌です。"
+          }
+        }
+      }
+    },
+    "Serotonin syndrome: multiple fatalities documented in 5-APB users with concurrent serotonergic agents." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン症候群：セロトニン作用薬を併用した5-APB使用者の死亡例が複数記録されています。"
+          }
+        }
+      }
+    },
+    "Serotonin toxicity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セロトニン毒性"
+          }
+        }
+      }
+    },
+    "Sertraline and escitalopram showed no added impairment in trials." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験では、セルトラリンとエスシタロプラムによる機能低下の上乗せは見られませんでした。"
+          }
+        }
+      }
+    },
+    "Severe drop in blood pressure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血圧が大きく下がるおそれがあります。"
+          }
+        }
+      }
+    },
+    "Severe hypertension, cerebral hemorrhage, MI: ≥5 deaths attributed; banned by FDA from supplements 2013" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度の高血圧、脳出血、心筋梗塞が起こり、5人以上の死亡との関連が指摘されています。2013年にFDAがサプリメントへの使用を禁止しました。"
+          }
+        }
+      }
+    },
+    "Severe hypertension. Contraindicated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度の高血圧が起こります。禁忌です。"
+          }
+        }
+      }
+    },
+    "Severe hypotension from additive cGMP accumulation (FDA Contraindication for riociguat with PDE5 inhibitors; avoid concomitant vericiguat + PDE5 inhibitors)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cGMPの蓄積が相加的に強まり、重度の低血圧が起こります（リオシグアトとPDE5阻害薬の併用はFDAで禁忌。ベルイシグアトとPDE5阻害薬の併用も避けてください）。"
+          }
+        }
+      }
+    },
+    "Severe peripheral vasoconstriction: limb necrosis and amputation cases (Sweden 2007)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度の末梢血管収縮：四肢の壊死と切断の症例があります（2007年、スウェーデン）。"
+          }
+        }
+      }
+    },
+    "Severe QTc prolongation, torsades risk: absolutely contraindicated combinations." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度のQTc延長とトルサード・ド・ポワントのリスクがあります。併用は絶対禁忌です。"
+          }
+        }
+      }
+    },
+    "Severe reaction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度の反応"
+          }
+        }
+      }
+    },
+    "Severe respiratory depression." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度の呼吸抑制が起こることがあります。"
+          }
+        }
+      }
+    },
+    "Severe risk: massive 5-HT accumulation → serotonin syndrome, hyperthermia, fatality." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重大なリスク：セロトニンが大量に蓄積し、セロトニン症候群、高体温、死亡につながります。"
+          }
+        }
+      }
+    },
+    "Severe serotonin syndrome + hyperthermia; multiple deaths attributed to 4-MTA + co-ingestion with serotonergics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度のセロトニン症候群と高体温が起こります。4-MTAとセロトニン作用薬の同時摂取による死亡例が複数あります。"
+          }
+        }
+      }
+    },
+    "Severe serotonin syndrome and hyperpyrexia; contraindicated combination." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重度のセロトニン症候群と異常高熱が起こります。併用は禁忌です。"
+          }
+        }
+      }
+    },
+    "Severe, potentially fatal hypotension from synergistic cGMP vasodilation (FDA Contraindication)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cGMPを介した血管拡張が相乗的に強まり、死に至るおそれのある重度の低血圧が起こります（FDAで禁忌）。"
+          }
+        }
+      }
+    },
+    "Severe, potentially fatal hypotension from synergistic soluble guanylate cyclase / cGMP vasodilation (FDA Contraindication for riociguat and vericiguat with nitrates or nitric oxide donors)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可溶性グアニル酸シクラーゼとcGMPを介した血管拡張が相乗的に強まり、死に至るおそれのある重度の低血圧が起こります（リオシグアトおよびベルイシグアトと、硝酸薬または一酸化窒素供与体との併用はFDAで禁忌）。"
+          }
+        }
+      }
+    },
+    "Sgc Stimulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sGC刺激薬"
+          }
+        }
+      }
+    },
+    "SH-SY5Y cytotoxicity with delayed onset (>24h incubation), suggesting indirect mechanism not mediated by transporter binding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SH-SY5Y細胞への毒性が遅れて現れる（培養24時間超）ことから、トランスポーターへの結合を介さない間接的な機序が示唆されます。"
+          }
+        }
+      }
+    },
+    "Sip to thirst" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "のどの渇きに合わせて少しずつ"
+          }
+        }
+      }
+    },
+    "skin (immune-mediated)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮膚（免疫介在性）"
+          }
+        }
+      }
+    },
+    "Sleep aids, sedating antihistamines, other benzos: all of it stacks, and alprazolam blurs the memory of redosing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠薬、鎮静性の抗ヒスタミン薬、他のベンゾジアゼピン系薬は、すべて作用が重なります。さらに、アルプラゾラムは追加で摂取した記憶をあいまいにします。"
+          }
+        }
+      }
+    },
+    "Slowed breathing adds up, and alcohol blunts the reflex that would wake you when breathing drops." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸の低下が重なり、さらにアルコールは、呼吸が弱まったときに目を覚まさせる反射を鈍らせます。"
+          }
+        }
+      }
+    },
+    "Snri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SNRI"
+          }
+        }
+      }
+    },
+    "Some combinations increase serotonin or seizure risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組み合わせによっては、セロトニン症候群やけいれんのリスクが高まります。"
+          }
+        }
+      }
+    },
+    "Ssri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI"
+          }
+        }
+      }
+    },
+    "SSRIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI"
+          }
+        }
+      }
+    },
+    "SSRIs / SNRIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・SNRI"
+          }
+        }
+      }
+    },
+    "SSRIs / SNRIs / tramadol / meperidine / dextromethorphan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・SNRI・トラマドール・メペリジン・デキストロメトルファン"
+          }
+        }
+      }
+    },
+    "SSRIs / triptans / meperidine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・トリプタン・メペリジン"
+          }
+        }
+      }
+    },
+    "SSRIs & SNRIs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI・SNRI"
+          }
+        }
+      }
+    },
+    "SSRIs, SNRIs, tramadol, meperidine, dextromethorphan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSRI、SNRI、トラマドール、メペリジン、デキストロメトルファン"
+          }
+        }
+      }
+    },
+    "Stacking opioids is unpredictable." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オピオイドを重ねて使うと、効き方を予測しにくくなります。"
+          }
+        }
+      }
+    },
+    "Stevens-Johnson syndrome / toxic epidermal necrolysis in ~1/1000 (epilepsy) to ~1/2500 (bipolar). Slow titration (25 mg×2 wk, 50 mg×2 wk, then up to 100-200 mg) reduces risk roughly 10-fold. Risk amplified by valproate co-administration." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スティーブンス・ジョンソン症候群／中毒性表皮壊死融解症が、約1000人に1人（てんかん）から約2500人に1人（双極性障害）に起こります。ゆっくり増量すると（25 mgを2週間、50 mgを2週間、その後100〜200 mgまで）、リスクは約10分の1に下がります。バルプロ酸の併用でリスクが高まります。"
+          }
+        }
+      }
+    },
+    "Stimulants" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬"
+          }
+        }
+      }
+    },
+    "Stimulants blunt thirst without changing how much fluid you need: not much more than usual unless you're dancing or in the heat. Sip to thirst; don't force water. A dry mouth is low saliva, not dehydration." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬は、必要な水分量を変えずに、のどの渇きを感じにくくします。踊っているときや暑い場所にいるときを除けば、必要な量は普段とあまり変わりません。のどの渇きに合わせて少しずつ飲み、無理に水を飲まないでください。口の渇きは唾液が減っているためで、脱水ではありません。"
+          }
+        }
+      }
+    },
+    "Stimulants blunt thirst without changing how much fluid you need: not much more than usual unless you're moving hard or in the heat. Sip to thirst; don't force water. On a long session, remember to eat." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬は、必要な水分量を変えずに、のどの渇きを感じにくくします。激しく動いているときや暑い場所にいるときを除けば、必要な量は普段とあまり変わりません。のどの渇きに合わせて少しずつ飲み、無理に水を飲まないでください。長時間に及ぶときは、食事も忘れないでください。"
+          }
+        }
+      }
+    },
+    "Stimulants mask alcohol impairment, so it is easy to drink too much." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬はアルコールによる酔いを感じにくくするため、飲みすぎやすくなります。"
+          }
+        }
+      }
+    },
+    "Stimulants mask overdose signs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬は過剰摂取の兆候を隠します。"
+          }
+        }
+      }
+    },
+    "Street methcathinone from KMnO4-mediated synthesis is contaminated with Mn²⁺, causing irreversible extrapyramidal syndrome (manganese parkinsonism) in chronic users" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過マンガン酸カリウムを用いて合成された密売品のメトカチノンにはMn²⁺が混入しており、長期使用者に不可逆的な錐体外路症候群（マンガン性パーキンソニズム）を引き起こします。"
+          }
+        }
+      }
+    },
+    "Strengthens the trip unpredictably." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トリップを予測できない形で強めます。"
+          }
+        }
+      }
+    },
+    "Sub-nanomolar 5-HT2B: valvulopathy with chronic use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2Bにサブナノモル濃度で作用し、長期使用で弁膜症が起こります。"
+          }
+        }
+      }
+    },
+    "Subnanomolar 5-HT2B affinity → cardiac valvulopathy concern with repeated use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-HT2Bへの親和性がサブナノモル級のため、繰り返しの使用では心臓弁膜症の懸念があります。"
+          }
+        }
+      }
+    },
+    "Substantially increased risk of major bleeding with combined anticoagulant and antiplatelet therapy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝固薬と抗血小板薬の併用では、重大な出血のリスクが大幅に高まります。"
+          }
+        }
+      }
+    },
+    "Sudden cardiac death from VF with even minor adrenergic stress." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わずかなアドレナリン性のストレスでも、心室細動による心臓突然死が起こります。"
+          }
+        }
+      }
+    },
+    "Sudden unconsciousness and slowed breathing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急に意識を失ったり、呼吸が遅くなったりするおそれがあります。"
+          }
+        }
+      }
+    },
+    "Sympathomimetics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交感神経刺激薬"
+          }
+        }
+      }
+    },
+    "Synergistic respiratory depression; the 'purple drank' / 'lean' (promethazine-codeine syrup) culture is associated with multiple fatalities largely from respiratory arrest." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸抑制が相乗的に強まります。「パープルドランク」や「リーン」（プロメタジンとコデインのシロップ）をめぐる文化では多数の死亡例があり、その多くは呼吸停止によるものです。"
+          }
+        }
+      }
+    },
+    "Taking vitamin B12 makes nitrous oxide safe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビタミンB12を摂れば、亜酸化窒素は安全になる"
+          }
+        }
+      }
+    },
+    "Tca" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCA"
+          }
+        }
+      }
+    },
+    "Temple 2022 · four cases of subacute combined degeneration despite self-administered B12" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temple 2022 · B12を自己投与していたにもかかわらず起きた亜急性連合性脊髄変性症4例"
+          }
+        }
+      }
+    },
+    "the 2002 Science paper, retracted in 2003" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2002年の『Science』誌の論文、2003年に撤回"
+          }
+        }
+      }
+    },
+    "The most common factor in GHB emergencies." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GHBによる救急搬送で最も多くみられる要因です。"
+          }
+        }
+      }
+    },
+    "The stimulant hides how drunk and how tired you are, so both get redosed too far." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬は酔いと疲れの程度を隠すため、どちらも追加で摂取しすぎてしまいます。"
+          }
+        }
+      }
+    },
+    "The stimulant hides how drunk you are, so alcohol gets redosed too far, and meth's long duration outlasts most drinking." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬が酔いの程度を隠すため、アルコールを追加で飲みすぎてしまいます。また、メタンフェタミンの作用は、多くの場合、飲酒が終わったあとも長く続きます。"
+          }
+        }
+      }
+    },
+    "The stimulant hides opioid drowsiness, the usual warning of too much, so a heavy opioid dose can feel manageable until the meth wears off first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刺激薬は、過量の警告となるオピオイドの眠気を隠すため、高用量のオピオイドでも平気だと感じることがあります。しかし、メタンフェタミンの作用が先に切れると、そうではなくなります。"
+          }
+        }
+      }
+    },
+    "Theoretical oncogenic risk: HGF/c-Met signaling drives many cancers (hepatocellular, gastric, lung). Chronic supraphysiological activation is plausibly procarcinogenic. NO long-term human safety data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "理論上の発がんリスク：HGF/c-Metシグナルは多くのがん（肝細胞がん、胃がん、肺がん）を促進します。生理的な水準を超える長期の活性化は、発がんを促す可能性があります。ヒトでの長期安全性データはありません。"
+          }
+        }
+      }
+    },
+    "Thyroid (TSH)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "甲状腺（TSH）"
+          }
+        }
+      }
+    },
+    "tissue toxicity (illicit krokodil preparation)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組織毒性（違法に作られたクロコダイル）"
+          }
+        }
+      }
+    },
+    "Tizanidine AUC ↑ 33×, Cmax ↑ 12×; severe hypotension/sedation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チザニジンのAUCが33倍、Cmaxが12倍に上昇し、重度の低血圧と鎮静が起こります。"
+          }
+        }
+      }
+    },
+    "Tizanidine AUC +33x, severe hypotension and sedation; FDA-contraindicated." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チザニジンのAUCが33倍に上昇し、重度の低血圧と鎮静が起こります。FDAで禁忌とされています。"
+          }
+        }
+      }
+    },
+    "Tizanidine AUC increased 10-fold (range 6-24x) and Cmax 7-fold; markedly potentiated hypotension (systolic -35 vs -15 mm Hg) and sedation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チザニジンのAUCが10倍（範囲6〜24倍）、Cmaxが7倍に上昇し、低血圧（収縮期血圧の低下が15 mmHgに対して35 mmHg）と鎮静が著しく強まりました。"
+          }
+        }
+      }
+    },
+    "Toxicity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毒性"
+          }
+        }
+      }
+    },
+    "Trials found no added motor or cognitive impairment with alcohol." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験ではアルコール併用による運動機能や認知機能の追加低下は認められませんでした。"
+          }
+        }
+      }
+    },
+    "Two nervous-system depressants stacking without warning: blackouts, deep sedation, stopped breathing at doses that would be fine apart." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つの中枢神経抑制薬の作用が前触れなく重なり、単独なら問題のない用量でも、記憶の欠落、深い鎮静、呼吸停止が起こります。"
+          }
+        }
+      }
+    },
+    "Two separate brakes on breathing, pressed at once." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "呼吸に対する2つの別々のブレーキが、同時にかかります。"
+          }
+        }
+      }
+    },
+    "Tyramine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チラミン"
+          }
+        }
+      }
+    },
+    "Tyramine-rich foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チラミンを多く含む食品"
+          }
+        }
+      }
+    },
+    "Ulcerative cystitis in chronic high-dose users (>1 g/day); norketamine implicated as direct urothelial toxin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長期にわたる高用量使用者（1日1 g超）に潰瘍性膀胱炎が起こります。尿路上皮を直接傷害する物質として、ノルケタミンの関与が示唆されています。"
+          }
+        }
+      }
+    },
+    "Unstudied dissociative — avoid mixing with CNS depressants, stimulants, or MAOIs." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "研究されていない解離性薬物です。中枢神経抑制薬、刺激薬、MAOIとの併用は避けてください。"
+          }
+        }
+      }
+    },
+    "Use-dependent Na block; QRS widening, arrhythmia, sudden cardiac death; treatment of cocaine wide-QRS is sodium bicarbonate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用依存的なNa遮断により、QRS幅の延長、不整脈、心臓突然死が起こります。コカインによるQRS幅の延長は、炭酸水素ナトリウムで治療します。"
+          }
+        }
+      }
+    },
+    "Usually just weakens MDMA: the SSRI blocks the serotonin transporter, so less is released." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常はMDMAの作用が弱まるだけです。SSRIがセロトニントランスポーターを遮断するため、セロトニンの放出が減ります。"
+          }
+        }
+      }
+    },
+    "Usually uneventful" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常は問題なし"
+          }
+        }
+      }
+    },
+    "Valproate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バルプロ酸"
+          }
+        }
+      }
+    },
+    "Valvulopathy 30%, PPH 23-fold relative risk: basis for 1997 withdrawal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弁膜症が30%、原発性肺高血圧症の相対リスクが23倍で、1997年の回収の根拠となりました。"
+          }
+        }
+      }
+    },
+    "vasculature" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血管系"
+          }
+        }
+      }
+    },
+    "Vitamin D lifts mood or prevents depression" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビタミンDは気分を高める、またはうつ病を予防する"
+          }
+        }
+      }
+    },
+    "Vomiting, nausea, severe somatic discomfort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘔吐、吐き気、重度の身体的不快感"
+          }
+        }
+      }
+    },
+    "Wine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワイン"
+          }
+        }
+      }
+    },
+    "Wooden chest syndrome class risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この系統に共通する、胸壁硬直（wooden chest syndrome）のリスクがあります。"
+          }
+        }
+      }
+    },
+    "Wooden chest syndrome more frequent and severe than with fentanyl due to extreme potency and rapid onset." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極めて高い効力と速い作用発現のため、胸壁硬直（wooden chest syndrome）はフェンタニルよりも頻度が高く、重度です。"
+          }
+        }
+      }
+    },
+    "Wooden chest syndrome: class-shared; rapid IV / smoked / IV illicit exposure." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸壁硬直（wooden chest syndrome）：この系統に共通し、急速な静脈内投与、喫煙、違法な静脈内使用で起こります。"
+          }
+        }
+      }
+    },
+    "Wooden chest syndrome." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "胸壁硬直（wooden chest syndrome）が起こります。"
+          }
+        }
+      }
+    },
+    "Xanthine oxidase inhibition causes severe, potentially fatal myelosuppression unless azathioprine is cut by 67-75%." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キサンチンオキシダーゼの阻害により、アザチオプリンを67〜75%減量しない限り、死に至るおそれのある重度の骨髄抑制が起こります。"
+          }
+        }
+      }
+    },
+    "You must wait 3 months between uses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用の間隔は3か月空けなければならない"
+          }
+        }
+      }
+    },
+    "Your liver combines the two into **cocaethylene**, a longer-lasting stimulant that strains the heart more than cocaine alone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肝臓では、この2つから**コカエチレン**が作られます。これはコカイン単独よりも作用が長く、心臓への負担も大きい刺激物質です。"
+          }
+        }
+      }
+    },
+    "α1 adrenergic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "α1アドレナリン受容体"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

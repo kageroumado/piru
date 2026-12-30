@@ -50,7 +50,7 @@ struct OffTargetRow: View {
             HStack(spacing: Spacing.sm) {
                 // `verbatim`: targets are proper nouns and lab shorthand ("hERG",
                 // "nAChR α3β4"), authored in the DB and not catalog keys.
-                Text(verbatim: hit.target)
+                Text(verbatim: ReferenceProse.localized(hit.target))
                     .sectionLabel()
                     .fixedSize(horizontal: false, vertical: true)
                 if let value = hit.valueNm {
@@ -64,10 +64,9 @@ struct OffTargetRow: View {
                 ConcernMark(concern: hit.concern)
             }
             if let consequence = hit.labeledConsequence, !consequence.isEmpty {
-                // Authored per row in the curated data, so it ships in English
-                // regardless of locale — `verbatim` keeps it out of the catalog
-                // rather than minting ~200 untranslatable keys.
-                Text(verbatim: consequence)
+                // Authored per row in the curated data and translated through
+                // ``ReferenceProse``, not through the string catalog.
+                Text(verbatim: ReferenceProse.localized(consequence))
                     .captionSecondary()
                     .fixedSize(horizontal: false, vertical: true)
             }

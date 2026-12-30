@@ -57,7 +57,10 @@ nonisolated struct FoodEffectTable: Equatable, Sendable {
 /// half-life falls back to the substance's own top-level ``Substance/halfLifeMinutes`` when no
 /// `pk_routes` row exists, so half-life-only substances still appear.
 nonisolated struct PharmaTableRow: Identifiable {
+    /// The canonical name: the row's identity and the key its receptor parameters resolve by.
     let name: String
+    /// The name the table shows and sorts by, in the app's language.
+    let title: String
     let category: SubstanceCategory?
     /// The substance's mechanism/class one-liner (e.g. "Selective Serotonin Reuptake Inhibitor (SSRI)"),
     /// resolved cheaply from ``MechanismOfActionDatabase`` (per-substance class template, else category
@@ -74,6 +77,11 @@ nonisolated struct PharmaTableRow: Identifiable {
 
     var id: String {
         name
+    }
+
+    /// Whether a search for `query` finds this row, by the name it shows or its canonical one.
+    func matches(_ query: String) -> Bool {
+        title.localizedCaseInsensitiveContains(query) || name.localizedCaseInsensitiveContains(query)
     }
 
     /// True when at least one PK figure is present.

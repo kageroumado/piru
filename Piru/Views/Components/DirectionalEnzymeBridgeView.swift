@@ -283,7 +283,7 @@ private struct CausePartnerPill: View {
         if isInteractive {
             Button { onTap(peer.name) } label: { pillLabel }
                 .buttonStyle(.plain)
-                .accessibilityHint(Text("Opens \(peer.name)"))
+                .accessibilityHint(Text("Opens \(peer.title)"))
         } else {
             pillLabel
         }
@@ -297,7 +297,7 @@ private struct CausePartnerPill: View {
                     .foregroundStyle(Color.cautionText)
                     .accessibilityHidden(true)
             }
-            Text(verbatim: peer.name)
+            Text(verbatim: peer.title)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Color.primary)
                 .lineLimit(1)
@@ -333,7 +333,7 @@ private struct AffectedPartnerPill: View {
         if isInteractive {
             Button { onTap(peer.name) } label: { pillLabel }
                 .buttonStyle(.plain)
-                .accessibilityHint(Text("Opens \(peer.name)"))
+                .accessibilityHint(Text("Opens \(peer.title)"))
         } else {
             pillLabel
         }
@@ -341,7 +341,7 @@ private struct AffectedPartnerPill: View {
 
     private var pillLabel: some View {
         HStack(spacing: Spacing.xs) {
-            Text(verbatim: peer.name)
+            Text(verbatim: peer.title)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Color.primary)
                 .lineLimit(1)
@@ -363,6 +363,13 @@ private struct AffectedPartnerPill: View {
         .padding(.vertical, 5)
         .background(Color.platformTertiarySystemFill, in: skinChipShape())
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension EnzymePeerDrug {
+    /// The name on the pill; `name` stays the canonical key that opens the substance.
+    var title: String {
+        SubstanceLibrary.lookup(name)?.displayTitle ?? name
     }
 }
 

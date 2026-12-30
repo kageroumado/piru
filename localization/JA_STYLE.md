@@ -4,6 +4,14 @@
 context. Use short labels for tabs and buttons, and 丁寧体 (です・ます) for
 instructions, explanations, and warnings.
 
+Database text has its own tables, keyed by the complete English text:
+`ja_overview_translations.py` (substance overviews), `ja_moa_translations.py`
+(mechanisms of action), `ja_safety_translations.py` (the Mix With Care rows, off-target
+warnings, myths, and water & heat) and `ja_reference_translations.py` (dose-band descriptions,
+reported effects, dose and timing references, genetics, drug classes). An empty string is awaiting its translation and shows in English.
+`ja_fill.py` adds the texts the database gained; `translate_catalog.py` writes the
+finished ones to the app's catalogs.
+
 ## Register
 
 Neutral, the way Apple's own Japanese Health app and the くすりのしおり patient leaflets
@@ -94,6 +102,9 @@ drugs and 物質使用症, the health ministry's overdose pages, and Japanese me
   `data/curated/localized-names.json`. Check medicinal names against the [Japanese
   Accepted Names database](https://jpdb.nihs.go.jp/jan/) or a Japanese package
   insert. Keep salts, stereoisomers, and products distinct.
+- `ja_name_translations.py` gives a title to a substance the published database has none
+  for, or corrects its title, without a database rebuild. `ja_fill.py` lists the missing
+  names; an empty one stays English.
 - `ja_moa_translations.py` keys mechanism translations by the complete source
   string. Review each translation against the source, including the strength
   of the evidence. Update the key if the source text changes. A source with

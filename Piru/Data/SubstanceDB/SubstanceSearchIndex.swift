@@ -23,6 +23,8 @@ nonisolated struct SubstanceSearchIndex: Sendable {
         let isChemicalCode: Bool
         /// The key's ASCII digits in order.
         let digits: String
+        /// The key with its kana folded by ``KanaQuery/looseKey(for:)``, or `nil` when it holds none.
+        let looseKana: String?
 
         init(_ key: String, id: Int64) {
             self.key = key
@@ -32,6 +34,7 @@ nonisolated struct SubstanceSearchIndex: Sendable {
             hasIntraWordPunctuation = SubstanceStore.hasIntraWordPunctuation(key)
             isChemicalCode = SubstanceStore.isChemicalCodeQuery(key)
             digits = SubstanceStore.digitSequence(key)
+            looseKana = KanaQuery.looseKey(for: key)
         }
     }
 

@@ -12966,6 +12966,7 @@ T = {
         "要让 %@（%@）登录，请在你 Mac 上的 Piru 中输入此验证码。你作出回应后，此页面会自动继续。",
         "要讓 %@（%@）登入，請在你 Mac 上的 Piru 中輸入此驗證碼。你回應後，此頁面會自動繼續。",
     ),
+    "Approve in Piru": ("在 Piru 中批准", "在 Piru 中核准"),
     "Not Ready for a Sign-In": ("尚未准备好接受登录", "尚未準備好接受登入"),
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": (
         "在你 Mac 上的 Piru 中打开“设置 ▸ AI 与智能体”，选择“连接智能体”，然后重新发起登录。",
@@ -13234,7 +13235,7 @@ def apply_translations(
     for lang, table in (extra_languages or {}).items():
         for key, entry in strings.items():
             value = table.get(key)
-            if value is None:
+            if not value:  # absent, or an empty string still awaiting its translation
                 continue
             locs = entry.setdefault("localizations", {})
             if isinstance(value, tuple):
@@ -13254,11 +13255,44 @@ def apply_translations(
     # Written only when it changed, so a run that fills nothing leaves the file's date alone.
     filled = serialize_catalog(data)
     if filled != original:
-        catalog_path.write_text(filled, encoding="utf-8")
+        catalog_path.write_text(filled, encoding="utf-8", newline="\n")
     return translated_count, added, missing
 
 
 CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "ja", "fr", "pt-BR", "ru", "tr")
+
+
+def japanese_names_swift(names: dict[str, str]) -> str:
+    """The Swift table of the Japanese substance names in `ja_name_translations.py`."""
+    rows = sorted((name.lower(), text.strip()) for name, text in names.items() if text.strip())
+    if len({name for name, _ in rows}) != len(rows):
+        raise ValueError("ja_name_translations.py: two keys differ only in case")
+
+    def literal(text: str) -> str:
+        if any(ord(character) < 32 for character in text):
+            raise ValueError(f"ja_name_translations.py: control character in {text!r}")
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    body = "".join(f"        {literal(name)}: {literal(text)},\n" for name, text in rows)
+    return (
+        "/// Japanese substance titles the bundled database lacks or that correct its own, by lowercased\n"
+        "/// canonical name. Written by `translate_catalog.py` from\n"
+        "/// `localization/ja_name_translations.py`; edit that table, not this file.\n"
+        "nonisolated enum JapaneseSubstanceNames {\n"
+        + (
+            f"    static let names: [String: String] = [\n{body}    ]\n"
+            if body
+            else "    static let names: [String: String] = [:]\n"
+        )
+        + "}\n"
+    )
+
+
+def write_catalog_if_changed(path: Path, catalog: dict) -> None:
+    """Write `catalog` only when its content differs, so the key order on disk stands."""
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) == catalog:
+        return
+    path.write_text(serialize_catalog(catalog), encoding="utf-8", newline="\n")
 
 
 def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -13288,13 +13322,28 @@ def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> boo
     # folder's modules and packages; without it xcodebuild starts a cold folder keyed to the
     # checkout's path, and each import rebuilds it.
     # xcodebuild takes -derivedDataPath only beside a scheme.
-    shared: list[str] = []
+    # The export's build never writes the Processed-Info.plist that a tool target embedding its
+    # Info.plist (piru-mcp) links, so the section is left out of a build that ships nothing.
+    shared: list[str] = ["CREATE_INFOPLIST_SECTION_IN_BINARY=NO"]
     if derived := os.environ.get("DERIVED_DATA"):
         shared += ["-scheme", "Piru", "-derivedDataPath", derived]
         packages = Path(derived).parent / "SourcePackages"
         if packages.is_dir():
             shared += ["-clonedSourcePackagesDirPath", str(packages)]
 
+    # The import rewrites the project in its own form, which drops piru-mcp's exclusions of its
+    # Info.plist and entitlements; only the catalogs are the round trip's to change.
+    project_files = {path: path.read_bytes() for path in project_path.glob("*.xcproj")}
+    try:
+        return _round_trip(project_path, languages, shared)
+    finally:
+        for path, content in project_files.items():
+            if path.read_bytes() != content:
+                path.write_bytes(content)
+
+
+def _round_trip(project_path: Path, languages, shared: list[str]) -> bool:
+    """The export and import steps of ``extract_with_xcode``."""
     with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
         tmp_path = Path(tmp)
         export = [
@@ -13316,7 +13365,9 @@ def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> boo
             return False
         if result.returncode != 0:
             print("  (the Xcode export failed — catalogs left as filled)")
-            print(result.stderr.strip()[-500:])
+            # The build's own errors are on stdout; stderr holds only xcodebuild's summary.
+            errors = [line for line in result.stdout.splitlines() if line.startswith("error:")]
+            print("\n".join(dict.fromkeys(errors)) or result.stderr.strip()[-500:])
             return False
 
         for lang in languages:
@@ -13427,6 +13478,10 @@ def reorder_catalogs(catalogs: list[Path]) -> bool:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
 from ja_moa_translations import JA_MOA  # noqa: E402
+from ja_name_translations import JA_NAMES  # noqa: E402
+from ja_overview_translations import JA_OVERVIEW  # noqa: E402
+from ja_reference_translations import JA_REFERENCE  # noqa: E402
+from ja_safety_translations import JA_SAFETY  # noqa: E402
 from ja_translations import JA  # noqa: E402
 
 try:
@@ -13508,6 +13563,13 @@ INSERT_LISTS = {
 
 #: Keyed by text the database supplies at runtime, so no Swift literal names its keys.
 MECHANISM_CATALOG = "Piru/MechanismOfAction.xcstrings"
+
+#: Catalogs of database prose in Japanese only, each keyed by the complete English text.
+JA_PROSE_CATALOGS = {
+    "Piru/SubstanceOverview.xcstrings": JA_OVERVIEW,
+    "Piru/SubstanceSafety.xcstrings": JA_SAFETY,
+    "Piru/SubstanceReference.xcstrings": JA_REFERENCE,
+}
 
 #: Stands for one argument: `\(count)` in a Swift literal, `%lld` or `${count}` in a key.
 _ARGUMENT = "\x00"
@@ -17591,6 +17653,7 @@ def fill(project_root: Path) -> None:
             "Decline",
             "An Agent Is Signing In",
             "Open it from Piru in the menu bar, then type the code its page shows.",
+            "Approve in Piru",
             "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.",
             "Not Ready for a Sign-In",
             "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.",
@@ -17720,21 +17783,42 @@ def fill(project_root: Path) -> None:
                 },
             }
             for source, text in sorted(JA_MOA.items(), key=lambda pair: pair[0].casefold())
+            if text
         },
         "version": "1.0",
     }
-    # Written only when its content differs, so the key order on disk stands.
-    mechanism_path = project_root / MECHANISM_CATALOG
-    if (
-        not mechanism_path.exists()
-        or json.loads(mechanism_path.read_text(encoding="utf-8")) != mechanism_catalog
-    ):
-        mechanism_path.write_text(serialize_catalog(mechanism_catalog), encoding="utf-8")
-    print(f"Japanese mechanism strings: {len(JA_MOA)}")
+    write_catalog_if_changed(project_root / MECHANISM_CATALOG, mechanism_catalog)
+    print(
+        f"Japanese mechanism strings: {sum(1 for text in JA_MOA.values() if text)} of {len(JA_MOA)}"
+    )
     print(f"Korean mechanism strings: {sum(1 for source in JA_MOA if source in KO_MOA)}")
+
+    for name, table in JA_PROSE_CATALOGS.items():
+        catalog = {
+            "sourceLanguage": "en",
+            "strings": {
+                source: {
+                    "extractionState": "manual",
+                    "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+                }
+                for source, text in sorted(table.items(), key=lambda pair: pair[0].casefold())
+                if text
+            },
+            "version": "1.0",
+        }
+        write_catalog_if_changed(project_root / name, catalog)
+        print(f"{name}: {len(catalog['strings'])} of {len(table)}")
+
+    (project_root / "Piru/Data/Services/JapaneseSubstanceNames.swift").write_text(
+        japanese_names_swift(JA_NAMES), encoding="utf-8", newline="\n"
+    )
+    print(
+        f"Japanese substance names: {sum(1 for t in JA_NAMES.values() if t.strip())} of {len(JA_NAMES)}"
+    )
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console defaults to a legacy code page
     parser = argparse.ArgumentParser(
         description="Fill the string catalogs from the translation tables, put their keys in"
         " Xcode's order, and fail on a translated string a catalog lacks."
@@ -17767,7 +17851,10 @@ def main() -> int:
         if sync_orders:
             print("--- Putting keys in Xcode's order (xcstringstool sync) ---")
             if reorder_catalogs(
-                [project_root / name for name in (*INSERT_LISTS, MECHANISM_CATALOG)]
+                [
+                    project_root / name
+                    for name in (*INSERT_LISTS, MECHANISM_CATALOG, *JA_PROSE_CATALOGS)
+                ]
             ):
                 print("Done.")
         elif not shutil.which("xcodebuild"):

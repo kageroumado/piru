@@ -76,13 +76,13 @@ struct DoseIntensityCard: View {
             // children, so the tallest wins); the visible summary sits on top.
             ZStack {
                 ForEach(bands) { band in
-                    Text(band.summary)
+                    Text(verbatim: ReferenceProse.localized(band.summary))
                         .font(.subheadline)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .hidden()
                 }
-                Text(current.summary)
+                Text(verbatim: ReferenceProse.localized(current.summary))
                     .font(.subheadline)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: .infinity)
@@ -185,7 +185,7 @@ struct DoseIntensityCard: View {
                 .padding(.bottom, Spacing.xxs)
             ForEach(band.topEffects.prefix(3), id: \.name) { eff in
                 HStack(spacing: Spacing.lg) {
-                    Text(eff.name)
+                    Text(verbatim: ReferenceProse.localized(eff.name))
                         .font(.subheadline)
                         .lineLimit(1)
                     Spacer(minLength: 8)

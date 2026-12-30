@@ -93,14 +93,14 @@ struct EffectsAndIntensityView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(model.fallbackGroups) { group in
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(group.category)
+                    Text(verbatim: ReferenceProse.localized(group.category))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Theme.secondaryLabel)
                         .padding(.bottom, Spacing.sm)
                     VStack(spacing: 0) {
                         ForEach(group.effects, id: \.self) { effect in
                             HStack {
-                                Text(effect).font(.body)
+                                Text(verbatim: ReferenceProse.localized(effect)).font(.body)
                                 Spacer()
                             }
                             .padding(.vertical, 11)
@@ -173,7 +173,7 @@ private struct EffectRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: Spacing.lg) {
-                Text(effect.name)
+                Text(verbatim: ReferenceProse.localized(effect.name))
                     .font(.body)
                     .lineLimit(1)
                 Spacer(minLength: 8)
@@ -192,7 +192,7 @@ private struct EffectRow: View {
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(effect.name)
+        .accessibilityLabel(ReferenceProse.localized(effect.name))
         .accessibilityValue(Text("\(effect.reportCount) reports"))
     }
 }

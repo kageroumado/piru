@@ -1868,7 +1868,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「マザーシップ墜落」"
+            "value" : "「母艦墜落」"
           }
         },
         "ko" : {
@@ -2910,6 +2910,7 @@
       }
     },
     "%@ · active until %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3657,7 +3658,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · 谷値からピークまで"
+            "value" : "%@ · 最低値〜ピーク値"
           }
         },
         "ko" : {
@@ -10783,7 +10784,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が抑制"
+            "value" : "%@が抑える代謝酵素"
           }
         },
         "ko" : {
@@ -10912,7 +10913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が誘導"
+            "value" : "%@が働きを強める代謝酵素"
           }
         },
         "ko" : {
@@ -11761,6 +11762,7 @@
       }
     },
     "%@ took too long to send its metadata." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14671,6 +14673,7 @@
       }
     },
     "%@'s Meds" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15510,6 +15513,7 @@
       }
     },
     "%lld / %lld rated days for %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -15714,6 +15718,7 @@
       }
     },
     "%lld agent changes waiting for you" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16226,6 +16231,7 @@
       }
     },
     "%lld Days" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16559,6 +16565,7 @@
       }
     },
     "%lld doses active: %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16623,6 +16630,7 @@
       }
     },
     "%lld doses on %lld days, %lld substances." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17993,6 +18001,7 @@
       }
     },
     "%lld interaction warnings with %@; the strongest is %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -18384,6 +18393,7 @@
       }
     },
     "%lld measured pharmacokinetic interactions with %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20742,6 +20752,7 @@
       }
     },
     "%lld rated days for %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21191,6 +21202,7 @@
       }
     },
     "%lld selected" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -21319,6 +21331,7 @@
       }
     },
     "%lld sessions in the last %lld days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -22948,6 +22961,7 @@
       }
     },
     "%lld%% of %@ %@ left" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27838,9 +27852,6 @@
         }
       }
     },
-    "+%@" : {
-
-    },
     "+%@ later" : {
       "localizations" : {
         "es" : {
@@ -32545,9 +32556,6 @@
           }
         }
       }
-    },
-    "06:00+" : {
-
     },
     "6M" : {
       "localizations" : {
@@ -51740,7 +51748,15 @@
       }
     },
     "agents.shortcutsApp" : {
+      "comment" : "AI & Agents: Apple's Shortcuts app, as a section header, a page title and a caller in the activity log",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shortcuts"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63292,6 +63308,70 @@
         }
       }
     },
+    "Approve in Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar en Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar en Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver dans Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruで承認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru에서 승인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar no Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтверди в Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’da onayla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中批准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中核准"
+          }
+        }
+      }
+    },
     "Approve only if you started this sign-in yourself, just now, from %@." : {
       "localizations" : {
         "es" : {
@@ -66116,6 +66196,7 @@
       }
     },
     "Auto-update while active" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -67141,6 +67222,7 @@
       }
     },
     "Axis" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70858,6 +70940,7 @@
       }
     },
     "Before your schedule started. Tap any row to log a dose for this day." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -75730,6 +75813,7 @@
       }
     },
     "Body load (PK)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -96825,6 +96909,7 @@
       }
     },
     "Compare your rated days" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -104899,6 +104984,7 @@
       }
     },
     "Curve Scale" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -108618,6 +108704,7 @@
       }
     },
     "Day start hour, entry times, timeline curves, hidden classes, and adherence" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115665,6 +115752,7 @@
       }
     },
     "Distinct rated days" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -118294,6 +118382,7 @@
       }
     },
     "Dose Strength" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -123751,6 +123840,7 @@
       }
     },
     "Each agent connects with a token from one of the grants above, and reads only what that grant allows." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -124136,6 +124226,7 @@
       }
     },
     "Each comparison runs per substance over distinct rated days, grouping by one factor at a time and counting how often you rated the dose \"about right\" or more. These describe your entries; they don't show that a substance, dose, or timing caused a difference." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -127145,6 +127236,7 @@
       }
     },
     "Effect curves" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -141092,6 +141184,7 @@
       }
     },
     "Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -151775,6 +151868,7 @@
       }
     },
     "From %@, %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -155113,6 +155207,7 @@
       }
     },
     "Get a Piru brief of ${preset}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -193328,6 +193423,7 @@
       }
     },
     "Log a dose" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -193456,6 +193552,7 @@
       }
     },
     "Log a few days in the Diary to compare your periods side by side." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -194224,6 +194321,7 @@
       }
     },
     "Log Medication" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -195314,6 +195412,7 @@
       }
     },
     "Logs the medication dose from an alarm." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -198902,6 +199001,7 @@
       }
     },
     "Marks today's medication reminder skipped." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -201738,6 +201838,7 @@
       }
     },
     "Medication ID" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -211647,6 +211748,7 @@
       }
     },
     "Most rated" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -215242,6 +215344,7 @@
       }
     },
     "Names appear as they do in your journal, renamed ones included." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -219921,6 +220024,7 @@
       }
     },
     "next phase in %@" : {
+      "comment" : "Menu bar item, read by VoiceOver: the time until the session's next phase change, as \"1h 40m\"",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -225761,6 +225865,7 @@
       }
     },
     "No sessions in the last %lld days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -228858,6 +228963,7 @@
       }
     },
     "Not enough distinct rated days for one substance yet. Comparisons run per substance and need at least %lld distinct rated days in each group (%lld total for the same substance). With fewer days, one bad week can skew the results." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -232194,6 +232300,7 @@
       }
     },
     "Nothing rated yet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -236557,6 +236664,7 @@
       }
     },
     "On time" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -239642,6 +239750,7 @@
       }
     },
     "Open in TestFlight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -240794,6 +240903,7 @@
       }
     },
     "Open View Options (the filter menu) in Timeline view to draw modeled body-load curves beside each dose." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -251050,6 +251160,7 @@
       }
     },
     "Peak states and Sleep Horizon shift" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -251576,7 +251687,6 @@
       }
     },
     "People" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -252859,7 +252969,15 @@
       }
     },
     "person.name" : {
+      "comment" : "Sharing: the label of a person's name, what they are called on this device",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Name"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -256517,6 +256635,7 @@
       }
     },
     "Piru could not read a valid metadata document from %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -257740,6 +257859,7 @@
       }
     },
     "Piru has moved" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -257804,6 +257924,7 @@
       }
     },
     "Piru has moved to a new app. Install it on this device, and your journal, medications, and settings transfer automatically the first time you open it. Nothing here is deleted." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -257932,6 +258053,7 @@
       }
     },
     "Piru is checking other sign-ins. Try again in a moment." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -258917,6 +259039,7 @@
       }
     },
     "Piru opens at login once it is allowed in System Settings ▸ General ▸ Login Items." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -265334,6 +265457,7 @@
       }
     },
     "Profile ID" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -270613,7 +270737,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらの血中濃度が上がる"
+            "value" : "以下の物質の血中濃度が上がる"
           }
         },
         "ko" : {
@@ -271367,6 +271491,7 @@
       }
     },
     "Rate whether a dose worked as usual during a check-in. After a few ratings, compare results by dose, time of day, weekday, and prior caffeine." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -288923,6 +289048,7 @@
       }
     },
     "Rolling tolerance and carryover" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -298405,6 +298531,7 @@
       }
     },
     "Select sessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -298469,6 +298596,7 @@
       }
     },
     "Select Sessions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -308034,6 +308162,7 @@
       }
     },
     "Shortcuts may read only the last %lld days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -309018,6 +309147,7 @@
       }
     },
     "Show body-load curves on the timeline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -310107,6 +310237,7 @@
       }
     },
     "Show Timeline Axis" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -314925,6 +315056,7 @@
       }
     },
     "Skip Target" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -316210,6 +316342,7 @@
       }
     },
     "Slot Minutes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -324750,6 +324883,7 @@
       }
     },
     "Stays up while people view it — removed ^[%lld day](inflect: true) after the last view" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -342441,6 +342575,7 @@
       }
     },
     "The last %lld calls are kept, on this device alone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -343473,6 +343608,7 @@
       }
     },
     "The new Piru app already has your journal. Open it there to keep logging." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -345165,6 +345301,7 @@
       }
     },
     "The server takes smaller links than this session needs." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -347369,6 +347506,7 @@
       }
     },
     "These comparisons use only your own recorded days, with no control group. A difference does not establish a cause." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -349163,6 +349301,7 @@
       }
     },
     "This device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -349227,6 +349366,7 @@
       }
     },
     "This device · Apple Health" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -357816,6 +357956,7 @@
       }
     },
     "Toggles this mechanism's line" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -362968,6 +363109,7 @@
       }
     },
     "Turn On Curves" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -375121,6 +375263,7 @@
       }
     },
     "Waiting for You" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -378900,6 +379043,7 @@
       }
     },
     "when it was asked for" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -387738,6 +387882,7 @@
       }
     },
     "Your history, up to %lld days back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -388082,6 +388227,7 @@
       }
     },
     "Your journal has moved" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -389078,6 +389224,7 @@
       }
     },
     "Your journal transferred" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -390230,6 +390377,7 @@
       }
     },
     "Your Piru brief covers %lld doses in the last %lld days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

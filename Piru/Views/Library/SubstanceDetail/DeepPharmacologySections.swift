@@ -80,7 +80,7 @@ struct PharmacogeneticRow: View {
                     }
                 }
             }
-            Text(verbatim: hit.phenotypeEffects)
+            Text(verbatim: ReferenceProse.localized(hit.phenotypeEffects))
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,14 +138,14 @@ struct TargetEvidenceRow: View {
             HStack(spacing: Spacing.sm) {
                 // `verbatim`: a target, a complex or a scan modality — lab
                 // nomenclature authored in the DB, not catalog keys.
-                Text(verbatim: item.subject)
+                Text(verbatim: ReferenceProse.localized(item.subject))
                     .sectionLabel()
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
                 Text(item.kind.label)
                     .capsuleChip(text: Theme.secondaryLabel, fill: accent)
             }
-            Text(verbatim: item.finding)
+            Text(verbatim: ReferenceProse.localized(item.finding))
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -178,7 +178,7 @@ struct SignalingCascadeRow: View {
             // Authored as an arrow chain ("NMDA block -> glutamate surge -> AMPA
             // -> BDNF/TrkB -> mTORC1"), which is the notation the field uses and
             // reads far denser than the same claim as prose.
-            Text(verbatim: cascade.summary)
+            Text(verbatim: ReferenceProse.localized(cascade.summary))
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -204,7 +204,7 @@ struct ConcentrationThresholdRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                Text(verbatim: hit.effect)
+                Text(verbatim: ReferenceProse.localized(hit.effect))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)

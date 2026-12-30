@@ -6101,6 +6101,7 @@ PT_BR: dict[str, str] = {
     "Decline": "Recusar",
     "An Agent Is Signing In": "Um agente está fazendo login",
     "Open it from Piru in the menu bar, then type the code its page shows.": "Abra o login pelo Piru na barra de menus e digite o código que a página dele mostra.",
+    "Approve in Piru": "Aprovar no Piru",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "Para deixar %@ (%@) entrar, digite este código no Piru no seu Mac. Esta página avança sozinha quando você responder.",
     "Not Ready for a Sign-In": "Não está pronto para um login",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "No Piru no seu Mac, abra Ajustes ▸ IA e agentes, escolha Conectar um agente e comece o login de novo.",

@@ -324,7 +324,7 @@ nonisolated extension ClassSignature {
 
         let ratio = twoValue / oneValue
         let focusTick = ticks.first { $0.isFocus } ?? TargetBalanceModel.Tick(
-            id: "focus", name: substanceName, ratio: ratio, isFocus: true, isGated: true,
+            id: "focus", name: two.labelName, ratio: ratio, isFocus: true, isGated: true,
         )
         return .balance(TargetBalanceModel(
             focus: focusTick,

@@ -6142,6 +6142,7 @@ ES = {
     "Decline": "Rechazar",
     "An Agent Is Signing In": "Un agente está iniciando sesión",
     "Open it from Piru in the menu bar, then type the code its page shows.": "Ábrelo desde Piru en la barra de menús y escribe el código que muestra su página.",
+    "Approve in Piru": "Aprobar en Piru",
     "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": "Para dejar entrar a %@ (%@), escribe este código en Piru en tu Mac. Esta página avanzará sola cuando respondas.",
     "Not Ready for a Sign-In": "No está listo para un inicio de sesión",
     "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": "En Piru, en tu Mac, abre Configuración ▸ IA y agentes, elige Conectar un agente y vuelve a empezar el inicio de sesión.",

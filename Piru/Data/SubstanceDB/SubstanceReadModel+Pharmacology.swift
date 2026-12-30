@@ -87,6 +87,7 @@ extension SubstanceReadModel {
         target: String? = nil,
         kiNmAtMost: Double? = nil,
         substanceContains: String? = nil,
+        orNamed names: [String] = [],
         limit: Int = 200,
     ) -> [BindingHit] {
         do {
@@ -113,8 +114,13 @@ extension SubstanceReadModel {
                     args.append(kiNmAtMost)
                 }
                 if let substanceContains, !substanceContains.isEmpty {
-                    sql += " AND s.canonical_name LIKE ?"
+                    var clauses = ["s.canonical_name LIKE ?"]
                     args.append("%\(substanceContains)%")
+                    if !names.isEmpty {
+                        clauses.append("s.canonical_name IN (\(names.map { _ in "?" }.joined(separator: ", ")))")
+                        args.append(contentsOf: names.map { $0 as (any DatabaseValueConvertible)? })
+                    }
+                    sql += " AND (\(clauses.joined(separator: " OR ")))"
                 }
                 sql += " ORDER BY b.ki_nm ASC NULLS LAST LIMIT ?"
                 args.append(limit)

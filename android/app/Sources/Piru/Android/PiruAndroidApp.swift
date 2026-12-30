@@ -74,6 +74,11 @@ private struct JournalRoot: View {
         }
     }
 
+    /// The user's languages, handed over before ``onInit()`` and whenever they change.
+    /* SKIP @bridge */ public func onLanguagesChanged(_ tags: String) {
+        AndroidPlatform.adoptDeviceLanguages(tags)
+    }
+
     /* SKIP @bridge */ public func onTimeZoneChanged(_ identifier: String) {
         AndroidPlatform.adoptDeviceTimeZone(identifier)
     }

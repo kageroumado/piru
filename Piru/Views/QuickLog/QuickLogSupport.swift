@@ -381,7 +381,7 @@ struct QuickLogCardList: View {
                     .foregroundStyle(Theme.secondaryLabel)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(substance.name)
+                    Text(substance.displayTitle)
                         .font(.body.weight(.medium))
                         .foregroundStyle(.primary)
                     Text("\(substance.defaultRoute.displayName) · \(substance.defaultUnit)")

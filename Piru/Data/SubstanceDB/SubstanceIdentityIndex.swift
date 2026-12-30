@@ -184,10 +184,16 @@ struct SubstanceIdentityIndex {
             // which is what the header lists under the title. A DB built before
             // `localized_names` existed fails this query and adds nothing.
             let localizedRows = (try? Row.fetchAll(db, sql: "SELECT substance_id, name, name_normalized FROM localized_names")) ?? []
+            let japaneseNames = names.compactMap { row -> (key: String, name: String, id: Int64)? in
+                guard let japanese = JapaneseSubstanceNames.names[row.2] else { return nil }
+                return (SubstanceStore.searchKey(japanese), japanese, row.1)
+            }
             aliases = aliasRows.map { ($0["alias_normalized"] as String, $0["substance_id"] as Int64) }
                 + localizedRows.map { ($0["name_normalized"] as String, $0["substance_id"] as Int64) }
+                + japaneseNames.map { ($0.key, $0.id) }
             aliasDisplay = aliasRows.map { ($0["alias_normalized"] as String, $0["alias"] as String) }
                 + localizedRows.map { ($0["name_normalized"] as String, $0["name"] as String) }
+                + japaneseNames.map { ($0.key, $0.name) }
             // Only the facet-bearing rows — the vast majority of aliases name
             // the plain/unspecified form and would just bloat both indexes.
             aliasFacets = aliasRows.compactMap { row -> (String, String?, String?, String?)? in
