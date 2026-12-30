@@ -354,7 +354,7 @@
   },
   {
     "name": "1Cp-LSD",
-    "display_name": "",
+    "display_name": "1cP-LSD",
     "aliases": [
       "1-(cyclopropanoyl)-LSD",
       "1-CPA-LSD",
@@ -2470,7 +2470,7 @@
   },
   {
     "name": "25Ip-NBOMe",
-    "display_name": "",
+    "display_name": "25iP-NBOMe",
     "aliases": [
       "25iP-NBMe",
       "25ip",
@@ -5243,7 +5243,7 @@
   },
   {
     "name": "3-Meomc",
-    "display_name": "",
+    "display_name": "3-MeOMC",
     "aliases": [
       "3-methoxymethcathinone"
     ],
@@ -9080,7 +9080,7 @@
   },
   {
     "name": "5-Dbfpv",
-    "display_name": "",
+    "display_name": "5-DBFPV",
     "aliases": [
       "3-desoxy-MDPV",
       "5-DBF-PV"
@@ -9330,7 +9330,7 @@
   },
   {
     "name": "5-Mapdb",
-    "display_name": "",
+    "display_name": "5-MAPDB",
     "aliases": [
       "5mapdb",
       "N-methyl-5-APDB"
@@ -10190,7 +10190,7 @@
   },
   {
     "name": "5F-Akb48",
-    "display_name": "",
+    "display_name": "5F-AKB48",
     "aliases": [
       "5F-AKB-48",
       "5F-APINACA",
@@ -10802,7 +10802,7 @@
   },
   {
     "name": "A-pvp",
-    "display_name": "",
+    "display_name": "A-PVP",
     "aliases": [
       "Flak",
       "Flakka",
@@ -10895,7 +10895,7 @@
   },
   {
     "name": "Ab-chminaca",
-    "display_name": "",
+    "display_name": "AB-CHMINACA",
     "aliases": [],
     "category": "Cannabinoid",
     "display_class": "recreational",
@@ -10930,7 +10930,7 @@
   },
   {
     "name": "Ab-fubinaca",
-    "display_name": "",
+    "display_name": "AB-FUBINACA",
     "aliases": [
       "Ab-fubi",
       "ab-fub",
@@ -21194,7 +21194,7 @@
   },
   {
     "name": "Bromo-dragonfly",
-    "display_name": "",
+    "display_name": "Bromo-DragonFLY",
     "aliases": [
       "3C-Bromo-DragonFLY",
       "ABDF",
@@ -29907,7 +29907,7 @@
   },
   {
     "name": "D2pm",
-    "display_name": "",
+    "display_name": "D2PM",
     "aliases": [
       "diphenylprolinol"
     ],
@@ -35060,7 +35060,7 @@
   },
   {
     "name": "Doip",
-    "display_name": "",
+    "display_name": "DOIP",
     "aliases": [],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -66711,7 +66711,7 @@
   },
   {
     "name": "O-pce",
-    "display_name": "",
+    "display_name": "O-PCE",
     "aliases": [
       "2'-oxo-PCE",
       "2'-氧代-PCE",
@@ -75040,7 +75040,7 @@
   },
   {
     "name": "Pst",
-    "display_name": "",
+    "display_name": "PST",
     "aliases": [
       "poppy seed tea",
       "poppy tea",
@@ -84018,7 +84018,7 @@
   },
   {
     "name": "Th-pvp",
-    "display_name": "",
+    "display_name": "TH-PVP",
     "aliases": [
       "tetrahydronaphthyl-PVP"
     ],

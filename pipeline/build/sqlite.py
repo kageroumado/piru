@@ -286,6 +286,9 @@ MEDTAP_PK = REPO / "data/sources/medtap-pk.json"
 # The build drops citations this proved dead (HTTP 404/410) so no broken link ships.
 LINK_CACHE = REPO / "data/sources/link-cache.json"
 PSYCHONAUTWIKI = REPO / "data/sources/psychonautwiki.json"
+# TripSit's drugs.json, verbatim. Read only for its `pretty_name` casing; its
+# records reach the build through the collector's sourced-substances.json.
+TRIPSIT_SNAPSHOT = REPO / "data/sources/tripsit.json"
 # SubFxOnEx ontology release, verbatim — see pipeline/fetch/subfxonex.py.
 SUBFXONEX = REPO / "data/sources/subfxonex.json"
 EFFECT_GLOSSARY_OVERRIDES = REPO / "data/curated/effect-glossary-overrides.json"
@@ -5065,6 +5068,45 @@ def smart_title_case(name: str) -> str:
     return "".join(out)
 
 
+# Display titles for canonical names that title-casing took the acronym out of
+# and that no source spells in a casing `display_casing_from_sources` accepts:
+# TripSit's all-caps words are refused there because TripSit also shouts plain
+# words (YOPO, YERBA-MATE). Keyed on normalise(canonical name).
+_DISPLAY_CASE: dict[str, str] = {
+    "doip": "DOIP",
+    "5-dbfpv": "5-DBFPV",
+    "5-mapdb": "5-MAPDB",
+    "ab-chminaca": "AB-CHMINACA",
+}
+
+_CASE_SEGMENT_RE = re.compile(r"([^A-Za-z0-9]+)")
+
+
+def _has_interior_capital(segment: str) -> bool:
+    letters = segment.lstrip("0123456789")
+    return any(c.isupper() for c in letters[1:])
+
+
+def restores_acronym_casing(canonical: str, spelling: str, *, shouts: bool) -> bool:
+    """Whether `spelling` is `canonical` with the capitals title-casing removed:
+    "O-PCE" for "O-pce", "Bromo-DragonFLY" for "Bromo-dragonfly", "1cP-LSD" for
+    "1Cp-LSD". Every segment that differs must gain an interior capital its
+    canonical form lacks, so a deliberate camel name (mCPP, DiPT) and a mere
+    Title-Case variant ("Methoxyacetyl-Fentanyl") are refused. With `shouts`,
+    a source that writes plain words in capitals, an all-caps word of four or
+    more letters is refused too (YOPO, YERBA-MATE)."""
+    if spelling == canonical or spelling.lower() != canonical.lower():
+        return False
+    pairs = zip(_CASE_SEGMENT_RE.split(canonical), _CASE_SEGMENT_RE.split(spelling), strict=True)
+    changed = [(a, b) for a, b in pairs if a != b]
+    for was, now in changed:
+        if _has_interior_capital(was) or not _has_interior_capital(now):
+            return False
+        if shouts and now.isalpha() and now.isupper() and len(now) >= 4:
+            return False
+    return bool(changed)
+
+
 # Names that leaked from an LLM enrichment prompt into the data (e.g. the
 # row "AMB-FUBINACA (AMB) — augmentation plan and justifications BEFORE JSON
 # changes"). Never a real substance.
@@ -6254,6 +6296,9 @@ _DO_NOT_MERGE: set[frozenset[str]] = {
 # Force a specific canonical display casing for names that arrive mis-cased and
 # that smart_title_case can't fix (all-caps like "MELATONIN", or mixed-case
 # chemistry conventions like AcO / NBOMe). Keyed on normalise(name).
+# A pin that keeps a mis-cased shipped name ("O-pce", "A-pvp") holds the
+# journal identity only; the title people read comes from `_DISPLAY_CASE` or
+# `display_casing_from_sources`.
 _CANONICAL_CASE: dict[str, str] = {
     "lsa": "LSA",  # was Lsa
     # 2C = phenethylamine class, uppercase C (the fused "2c" segment carries a
@@ -10272,6 +10317,64 @@ class Build:
             self.cur.execute("UPDATE substances SET display_name = ? WHERE id = ?", (dn, sid))
             n += 1
         return n
+
+    def display_casing_from_sources(self) -> dict[str, int]:
+        """Title a substance whose canonical name lost its acronyms to
+        title-casing ("O-pce", from TripSit's lowercase key) with the casing a
+        source writes ("O-PCE"), as display_name. canonical_name stays as it
+        is: shipped journals logged it, and `_CANONICAL_CASE` pins it.
+
+        Sources in order: `_DISPLAY_CASE`, PsychonautWiki, dose.wiki, TripSit's
+        `pretty_name`, each spelling checked by `restores_acronym_casing`. A row
+        with a display_name, a localized name or a regional spelling is left
+        alone, since display_name would outrank those in the app."""
+        spellings: dict[str, list[tuple[str, bool]]] = {}
+
+        def offer(name: object, *, shouts: bool) -> None:
+            if isinstance(name, str) and name.strip():
+                spellings.setdefault(normalise(name), []).append((name.strip(), shouts))
+
+        if PSYCHONAUTWIKI.exists():
+            for rec in json.loads(PSYCHONAUTWIKI.read_text()):
+                offer((rec.get("substance") or {}).get("name"), shouts=False)
+        if DOSEWIKI.exists():
+            for rec in json.loads(DOSEWIKI.read_text()).get("records", []):
+                offer(rec.get("title"), shouts=False)
+        if TRIPSIT_SNAPSHOT.exists():
+            for rec in json.loads(TRIPSIT_SNAPSHOT.read_text()).values():
+                if isinstance(rec, dict):
+                    offer(rec.get("pretty_name"), shouts=True)
+
+        named_elsewhere = {
+            sid
+            for (sid,) in self.cur.execute(
+                "SELECT substance_id FROM localized_names UNION SELECT substance_id FROM regional_names"
+            )
+        }
+        stats = {"titled": 0, "skipped_named": 0}
+        rows = self.cur.execute(
+            "SELECT id, canonical_name FROM substances WHERE display_name IS NULL"
+        ).fetchall()
+        for sid, canonical in rows:
+            key = normalise(canonical)
+            title = _DISPLAY_CASE.get(key)
+            if title is None:
+                title = next(
+                    (
+                        name
+                        for name, shouts in spellings.get(key, [])
+                        if restores_acronym_casing(canonical, name, shouts=shouts)
+                    ),
+                    None,
+                )
+            if title is None or title == canonical:
+                continue
+            if sid in named_elsewhere:
+                stats["skipped_named"] += 1
+                continue
+            self.cur.execute("UPDATE substances SET display_name = ? WHERE id = ?", (title, sid))
+            stats["titled"] += 1
+        return stats
 
     def ingest_freeodwiki(self, path: Path) -> None:
         """FreeOD Wiki (CC BY-SA 4.0) Chinese harm-reduction data.
@@ -17126,6 +17229,10 @@ def main() -> int:
 
     localized_names = build.populate_localized_names()
     print(f"Localized names: {localized_names}", file=sys.stderr)
+
+    # After the localized and regional names, which a display_name would hide,
+    # and before substance_forms, which composes its titles from display_name.
+    print(f"Display casing from sources: {build.display_casing_from_sources()}", file=sys.stderr)
 
     opioid_mme = build.ingest_opioid_mme()
     intrinsic_efficacy = build.ingest_intrinsic_efficacy()

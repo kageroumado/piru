@@ -30,6 +30,7 @@ canonical_salt_form = _mod.canonical_salt_form
 psid = _mod.psid
 smart_title_case = _mod.smart_title_case
 chem_caps = _mod.chem_caps
+restores_acronym_casing = _mod.restores_acronym_casing
 is_identifier_citation = _mod.is_identifier_citation
 parse_reference = _mod.parse_reference
 build_misconceptions_json = _mod.build_misconceptions_json
@@ -292,6 +293,30 @@ class TestSmartTitleCase(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(smart_title_case(""), "")
         self.assertEqual(smart_title_case(None), None)
+
+
+class TestRestoresAcronymCasing(unittest.TestCase):
+    """A source's spelling titles a canonical name only when it puts back the
+    capitals title-casing took out of a lowercase key."""
+
+    def test_restores_acronyms(self):
+        self.assertTrue(restores_acronym_casing("O-pce", "O-PCE", shouts=True))
+        self.assertTrue(restores_acronym_casing("1Cp-LSD", "1cP-LSD", shouts=False))
+        self.assertTrue(restores_acronym_casing("Bromo-dragonfly", "Bromo-DragonFLY", shouts=False))
+        self.assertTrue(restores_acronym_casing("D2pm", "D2PM", shouts=True))
+
+    def test_keeps_deliberate_casing(self):
+        self.assertFalse(restores_acronym_casing("mCPP", "MCPP", shouts=False))
+        self.assertFalse(restores_acronym_casing("DIPT", "DiPT", shouts=False))
+        self.assertFalse(
+            restores_acronym_casing("Methoxyacetyl-fentanyl", "Methoxyacetyl-Fentanyl", shouts=True)
+        )
+        self.assertFalse(restores_acronym_casing("MDMA", "MDMA", shouts=False))
+
+    def test_refuses_shouted_words(self):
+        self.assertFalse(restores_acronym_casing("Yopo", "YOPO", shouts=True))
+        self.assertFalse(restores_acronym_casing("Yerba-mate", "YERBA-MATE", shouts=True))
+        self.assertTrue(restores_acronym_casing("Ab-fubinaca", "AB-FUBINACA", shouts=False))
 
 
 class TestChemCaps(unittest.TestCase):
@@ -642,6 +667,19 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
     def tearDownClass(cls):
         if hasattr(cls, "db"):
             cls.db.close()
+
+    def test_acronym_names_are_titled_in_capitals(self):
+        """O-PCE's canonical name is the title-cased TripSit key "O-pce", kept
+        for shipped journals; the title the app shows must read O-PCE."""
+        titles = dict(
+            self.db.execute(
+                "select canonical_name, coalesce(display_name, canonical_name) from substances"
+                " where canonical_name in ('O-pce', 'Th-pvp', 'Ab-chminaca')"
+            ).fetchall()
+        )
+        self.assertEqual(
+            titles, {"O-pce": "O-PCE", "Th-pvp": "TH-PVP", "Ab-chminaca": "AB-CHMINACA"}
+        )
 
     def test_every_enrichment_file_parses(self):
         """A malformed enrichment file drops every substance in it. The build now
