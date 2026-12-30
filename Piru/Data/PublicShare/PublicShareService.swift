@@ -986,8 +986,10 @@ final class PublicShareService {
     }
 
     private func sweepSoon(in context: ModelContext?) {
-        Task(name: "Revoke public links after an edit") {
-            if let context {
+        // Held weakly: a journal closed before the task runs frees its container, and a fetch
+        // through a context whose container is gone traps in SwiftData.
+        Task(name: "Revoke public links after an edit") { [weak context, weak container = context?.container] in
+            if let context, container != nil {
                 await sweep(in: context)
             }
             await sweepOwed()
@@ -1226,12 +1228,15 @@ final class PublicShareService {
         }
         for share in Self.rows(in: context) where share.state == .live {
             let gone = everyRecord(of: share).intersection(ids)
+            guard !gone.isEmpty else { continue }
+            // An upload on its way finishes stale, and the pass after it sends the removal, even
+            // when this device had already marked the record: that mark was taken before the
+            // upload began, and the upload would clear it.
+            removalMarks[share.id, default: 0] += 1
             let known = Self.localChanges(of: share)
-            guard !gone.isEmpty, !gone.isSubset(of: known) || !share.removalCheckOwed else { continue }
+            guard !gone.isSubset(of: known) || !share.removalCheckOwed else { continue }
             share.localChanges = Self.encode(known.union(gone))
             share.removalCheckOwed = true
-            // An upload on its way finishes stale, and the pass after it sends the removal.
-            removalMarks[share.id, default: 0] += 1
             marked = true
         }
         guard revoked || marked else { return }
