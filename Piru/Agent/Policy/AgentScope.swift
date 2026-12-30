@@ -85,7 +85,7 @@ nonisolated struct AgentWritePolicy: Codable, Equatable, Sendable {
 
     /// A stored policy is read through the same clamps as a new one, so a file
     /// edited by hand cannot widen a limit past its range.
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(
             allowedTools: values.decodeIfPresent(Set<AgentWriteTool>.self, forKey: .allowedTools) ?? [],

@@ -81,7 +81,7 @@ final class AgentOAuthServer {
     /// Sign-ins refused because none was armed, counted and nothing more.
     private(set) var refusedUnarmed = 0
 
-    @ObservationIgnored private let issuer: AgentRemoteGrantIssuer
+    @ObservationIgnored private let issuer: any AgentRemoteGrantIssuer
     @ObservationIgnored private let metadata: MetadataSource
     @ObservationIgnored private let raiseConsent: @MainActor () -> Void
     @ObservationIgnored private let now: @MainActor () -> Date
@@ -144,7 +144,7 @@ final class AgentOAuthServer {
 
     init(
         origin: AgentRemoteOrigin,
-        issuer: AgentRemoteGrantIssuer,
+        issuer: any AgentRemoteGrantIssuer,
         metadata: @escaping MetadataSource,
         raiseConsent: @escaping @MainActor () -> Void,
         now: @escaping @MainActor () -> Date = { .now },

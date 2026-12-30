@@ -54,7 +54,7 @@ nonisolated enum AgentJSON: Hashable, Sendable {
 }
 
 nonisolated extension AgentJSON: Codable {
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
         if container.decodeNil() {
             self = .null
@@ -73,7 +73,7 @@ nonisolated extension AgentJSON: Codable {
         }
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         switch self {
         case .null: try container.encodeNil()

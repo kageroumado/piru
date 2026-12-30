@@ -75,7 +75,7 @@ final class AgentHost {
     @ObservationIgnored private var socketServer: AgentSocketServer?
     @ObservationIgnored private var httpServer: AgentHTTPServer?
     @ObservationIgnored private var remoteServer: AgentHTTPServer?
-    @ObservationIgnored private let makeIssuer: @MainActor () -> AgentRemoteGrantIssuer
+    @ObservationIgnored private let makeIssuer: @MainActor () -> any AgentRemoteGrantIssuer
     @ObservationIgnored private let raiseConsent: @MainActor () -> Void
     @ObservationIgnored private let metadataFetcher = AgentClientMetadataFetcher()
     @ObservationIgnored private var applying: Task<Void, Never>?
@@ -87,7 +87,7 @@ final class AgentHost {
         makeHandler: @escaping @MainActor () -> AgentTransportHandler = {
             AgentTransportHandler(dispatcher: MCPDispatcher(backend: AgentPolicyEnforcer.shared))
         },
-        makeIssuer: @escaping @MainActor () -> AgentRemoteGrantIssuer = { AgentPolicyEnforcer.shared },
+        makeIssuer: @escaping @MainActor () -> any AgentRemoteGrantIssuer = { AgentPolicyEnforcer.shared },
         raiseConsent: @escaping @MainActor () -> Void = { AgentConnectPresenter.raise() },
     ) {
         self.store = store

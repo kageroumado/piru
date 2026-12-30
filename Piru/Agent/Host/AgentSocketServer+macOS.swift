@@ -45,7 +45,7 @@ actor AgentSocketServer {
         queue.asUnownedSerialExecutor()
     }
 
-    private var listener: DispatchSourceRead?
+    private var listener: any DispatchSourceRead?
     private var listenFD: Int32 = -1
     /// The device and inode of the socket file this server made, so a stop
     /// removes that file and never one another process put there since. Held
@@ -221,8 +221,8 @@ actor AgentSocketServer {
 
         let id: Int
         let fd: Int32
-        let reader: DispatchSourceRead
-        let writer: DispatchSourceWrite
+        let reader: any DispatchSourceRead
+        let writer: any DispatchSourceWrite
         var phase = Phase.awaitingToken
         var token = ""
         var inbound = Data()
@@ -233,7 +233,7 @@ actor AgentSocketServer {
         var ended = false
         var inFlight: [MCPRequestID: Task<Void, Never>] = [:]
 
-        init(id: Int, fd: Int32, reader: DispatchSourceRead, writer: DispatchSourceWrite) {
+        init(id: Int, fd: Int32, reader: any DispatchSourceRead, writer: any DispatchSourceWrite) {
             self.id = id
             self.fd = fd
             self.reader = reader

@@ -95,7 +95,7 @@ struct PrivacyShield: View {
     /// The menu bar item reads the journal with every window closed, so
     /// neither may hang off a window.
     enum MacAppLock {
-        private static var observers: [NSObjectProtocol] = []
+        private static var observers: [any NSObjectProtocol] = []
 
         static func install() {
             guard observers.isEmpty else { return }

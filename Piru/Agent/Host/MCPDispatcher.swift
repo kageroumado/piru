@@ -69,10 +69,10 @@ final class MCPDispatcher {
     not medical advice.
     """
 
-    let backend: AgentHostBackend
+    let backend: any AgentHostBackend
     let serverInfo: ServerInfo
 
-    init(backend: AgentHostBackend, serverInfo: ServerInfo = .app) {
+    init(backend: any AgentHostBackend, serverInfo: ServerInfo = .app) {
         self.backend = backend
         self.serverInfo = serverInfo
     }

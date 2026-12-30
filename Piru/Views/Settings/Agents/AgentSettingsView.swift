@@ -141,7 +141,7 @@ private struct AgentPauseSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: Binding(get: { isPaused }, set: setPaused)) {
+            Toggle(isOn: Binding(get: { isPaused }, set: { setPaused($0) })) {
                 Label("Pause All Agents", systemImage: "pause.circle")
             }
             .disabled(isUnreadable)
@@ -236,7 +236,7 @@ private struct AgentShortcutsSummarySection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: Binding(get: { policy.isEnabled }, set: setEnabled)) {
+            Toggle(isOn: Binding(get: { policy.isEnabled }, set: { setEnabled($0) })) {
                 Label("Shortcuts Can Read Your Journal", systemImage: "square.2.layers.3d")
             }
             if policy.isEnabled {

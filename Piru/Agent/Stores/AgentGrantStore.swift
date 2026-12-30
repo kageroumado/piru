@@ -28,7 +28,7 @@ nonisolated struct AgentShortcutsPolicy: Codable, Equatable, Sendable {
 
     /// A member a stored policy lacks takes its default, so a file written
     /// before the member existed still reads.
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let fallback = AgentShortcutsPolicy()
         isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? fallback.isEnabled
@@ -42,7 +42,7 @@ nonisolated struct AgentShortcutsPolicy: Codable, Equatable, Sendable {
 
     /// "All time" is written as an explicit null, so it reads back as all
     /// time and never as the default a missing member takes.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(isEnabled, forKey: .isEnabled)
         try values.encode(scopes, forKey: .scopes)
@@ -98,12 +98,12 @@ final class AgentGrantStore {
         private struct Lenient: Decodable {
             let grant: AgentGrant?
 
-            init(from decoder: Decoder) throws {
+            init(from decoder: any Decoder) throws {
                 grant = try? AgentGrant(from: decoder)
             }
         }
 
-        init(from decoder: Decoder) throws {
+        init(from decoder: any Decoder) throws {
             let values = try decoder.container(keyedBy: CodingKeys.self)
             let read = try values.decodeIfPresent([Lenient].self, forKey: .grants) ?? []
             grants = read.compactMap(\.grant)
