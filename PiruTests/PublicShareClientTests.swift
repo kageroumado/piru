@@ -725,7 +725,7 @@ struct PublicShareServiceTests {
 
         // The owner relabels theanine: the product title the link showed is hidden with it.
         let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
-        let relabel = { (name: String) -> String? in name == canonical ? "Vitamins" : nil }
+        let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Vitamins" : nil }
         let removal = built.shown.taken(by: session, options: options, relabel: relabel)
         #expect(removal.renamed == [tea.id: "Vitamins"])
         let next = try #require(built.shown.removing(removal))
@@ -753,7 +753,7 @@ struct PublicShareServiceTests {
 
         // The owner renames theanine.
         let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
-        let relabel = { (name: String) -> String? in name == canonical ? "my tea" : nil }
+        let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "my tea" : nil }
         let removal = built.shown.taken(by: session, options: options, relabel: relabel)
         #expect(removal.doses.isEmpty && removal.notes.isEmpty)
         #expect(removal.renamed == [tea.id: "my tea"])
