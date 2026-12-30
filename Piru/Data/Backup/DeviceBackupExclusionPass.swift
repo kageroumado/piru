@@ -26,7 +26,7 @@ nonisolated enum DeviceBackupExclusionPass {
     /// last automatic run failed or none ran.
     @concurrent
     static func applyExclusion(
-        choice: BackupManager.DeviceBackupChoice, copyTaken: Date?, sealedWith: String?, iCloudSignedIn: Bool, files: JournalFiles,
+        choice: DeviceBackups.Choice, copyTaken: Date?, sealedWith: String?, iCloudSignedIn: Bool, files: JournalFiles,
         sealer: BackupManager.AutomaticSealer,
     ) async -> ExclusionResult {
         let (stores, pairedStores, container, sealedFile) = (files.stores, files.pairedStores, files.container, files.sealedFile)

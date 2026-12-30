@@ -379,7 +379,7 @@ final class ProfileDirectory {
 
     /// The store files of the people paired with the user's own journals.
     /// Device backups carry them unless the user leaves everything out of
-    /// those backups (``BackupManager/DeviceBackupChoice/nothing``).
+    /// those backups (``DeviceBackups/Choice/nothing``).
     var pairedStoreFileNames: [String] {
         pairedPeople.map(\.profile).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }

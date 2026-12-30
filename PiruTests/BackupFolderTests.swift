@@ -47,10 +47,10 @@ struct BackupFolderTests {
         let folder = try Self.temporaryFolder()
 
         try await manager.setBackupFolder(
-            bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
+            bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
         )
-        #expect(manager.backupFolderName == "Backups")
-        #expect(manager.lastFolderBackupDate != nil)
+        #expect(manager.folder.name == "Backups")
+        #expect(manager.folder.lastBackupDate != nil)
         #expect(Self.backup(in: folder)?.contains("Ketamine") == true)
 
         try Self.log("Caffeine", in: fixture)
@@ -66,13 +66,13 @@ struct BackupFolderTests {
         let manager = try Self.manager(fixture, sealedFile: sealedFile)
         let folder = try Self.temporaryFolder()
         let context = try Self.context(fixture)
-        try await manager.setBackupFolder(bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: context)
+        try await manager.setBackupFolder(bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: context)
         await manager.setDeviceBackupChoice(.encryptedBackup, context: context)
         try FileManager.default.removeItem(at: folder)
 
         try Self.log("Caffeine", in: fixture)
         await manager.backUpNow(context: context)
-        #expect(manager.folderFailure != nil)
+        #expect(manager.folder.failure != nil)
         #expect(manager.status != .running)
         if case .failed = manager.status { Issue.record("The folder's failure failed the other copies") }
         let local = try String(bytes: Data(contentsOf: sealedFile), encoding: .utf8)
@@ -86,7 +86,7 @@ struct BackupFolderTests {
         let manager = try Self.manager(fixture)
         let folder = try Self.temporaryFolder()
         let context = try Self.context(fixture)
-        try await manager.setBackupFolder(bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: context)
+        try await manager.setBackupFolder(bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: context)
         try FileManager.default.removeItem(at: folder.appendingPathComponent(BackupManager.backupFilename))
 
         await manager.runAutomaticBackup(context: context)
@@ -102,11 +102,11 @@ struct BackupFolderTests {
         let manager = try Self.manager(fixture)
         let folder = try Self.temporaryFolder()
         try await manager.setBackupFolder(
-            bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
+            bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
         )
 
-        manager.forgetBackupFolder()
-        #expect(manager.backupFolderName == nil)
+        manager.folder.forget()
+        #expect(manager.folder.name == nil)
         #expect(Self.backup(in: folder)?.contains("Ketamine") == true)
 
         try Self.log("Caffeine", in: fixture)
@@ -121,7 +121,7 @@ struct BackupFolderTests {
         let manager = try Self.manager(fixture)
         let folder = try Self.temporaryFolder()
         try await manager.setBackupFolder(
-            bookmark: BackupManager.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
+            bookmark: FolderBackupCopy.bookmark(for: folder), name: "Backups", context: Self.context(fixture),
         )
 
         try fixture.show(.decoy)
@@ -145,23 +145,23 @@ struct BackupFolderTests {
     @Test
     func `What a picked folder already holds`() async throws {
         let folder = try Self.temporaryFolder()
-        #expect(await BackupManager.contents(of: folder) == .empty)
+        #expect(await FolderBackupCopy.contents(of: folder) == .empty)
         let foreign = try BackupCrypto.encryptWithPassphrase(
             Data("{}".utf8),
             passphrase: "another passphrase",
             rounds: 100_000,
         )
         try foreign.write(to: folder.appendingPathComponent(BackupManager.backupFilename))
-        #expect(await BackupManager.contents(of: folder) == .otherBackup)
+        #expect(await FolderBackupCopy.contents(of: folder) == .otherBackup)
     }
 
     @Test
     func `Piru's own Documents and the device's storage carry the names Files gives them`() throws {
         let documents = try #require(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-        #expect(BackupManager.folderName(of: documents) == "Piru")
-        #expect(BackupManager.folderName(of: URL(filePath: "/tmp/Nextcloud/Backups")) == "Backups")
+        #expect(FolderBackupCopy.folderName(of: documents) == "Piru")
+        #expect(FolderBackupCopy.folderName(of: URL(filePath: "/tmp/Nextcloud/Backups")) == "Backups")
         #if os(iOS)
-            #expect(BackupManager.folderName(of: URL(filePath: "/tmp/AppGroup/File Provider Storage")) == "On My iPhone")
+            #expect(FolderBackupCopy.folderName(of: URL(filePath: "/tmp/AppGroup/File Provider Storage")) == "On My iPhone")
         #endif
     }
 }

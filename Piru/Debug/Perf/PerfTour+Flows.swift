@@ -282,7 +282,7 @@
             do {
                 let sealed = try Data(contentsOf: driver.directory.appending(path: "backup.piruenc"))
                 let plaintext = try await BackupCrypto.decryptOffMain(sealed, passphrase: passphrase)
-                try BackupManager.shared.apply(journal: plaintext, strategy: .replace, context: driver.activeContext, customStore: .shared)
+                try BackupRestore.apply(journal: plaintext, strategy: .replace, context: driver.activeContext, customStore: .shared)
                 DataExportImport.refreshLiveStores(container: ProfileDirectory.shared.activeContainer)
                 await driver.wait(1.0)
                 return nil

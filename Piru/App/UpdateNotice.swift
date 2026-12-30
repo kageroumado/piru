@@ -93,7 +93,7 @@ enum InstallRecord {
     /// already finished onboarding predates the record and counts as build 0.
     /// A fresh install also starts with ``freshInstallSettings``, and with
     /// device backups that carry its settings and no journal
-    /// (``BackupManager/startFreshInstall()``).
+    /// (``DeviceBackups/startFreshInstall()``).
     static func recordIfNeeded(hasCompletedOnboarding: Bool) {
         guard !Defaults.contains(.installFirstBuild) else { return }
         let current = Int(LaunchCacheInputs.appBuild) ?? 0
@@ -102,7 +102,7 @@ enum InstallRecord {
         for (setting, value) in freshInstallSettings where !Defaults.contains(setting) {
             Defaults[setting] = value
         }
-        BackupManager.shared.startFreshInstall()
+        BackupManager.shared.deviceBackups.startFreshInstall()
     }
 
     /// Settings whose starting value differs between a fresh install and an

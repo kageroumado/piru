@@ -151,7 +151,7 @@ final class SyncCoordinator {
     // MARK: The journal replaced
 
     /// Call before the journal is replaced or deleted as a whole from synchronous callers.
-    /// Async callers (`BackupManager.restore`) should await ``prepareForReplacement(_:)`` so any
+    /// Async callers (`BackupRestore.restore`) should await ``prepareForReplacement(_:)`` so any
     /// in-flight pass stops before the wipe begins.
     nonisolated static func journalWillBeReplaced(_ replacement: Replacement) {
         guard isConfigured else { return }

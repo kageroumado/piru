@@ -90,7 +90,7 @@ final class JournalArrival {
 
     func lookInICloud() async {
         guard FileManager.default.ubiquityIdentityToken != nil else { return }
-        hasICloudBackup = await BackupManager.iCloudBackupExists()
+        hasICloudBackup = await ICloudBackupCopy.backupExists()
     }
 
     /// Restores only. Never turn automatic backup on from here: a restore is no
@@ -130,7 +130,7 @@ final class JournalArrival {
 
     private func merge(_ plaintext: Data, in context: ModelContext) async {
         do {
-            guard let summary = try await BackupManager.shared.restoreWithSummary(
+            guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: plaintext, strategy: .merge, context: context,
             ) else { return }
             DataExportImport.refreshLiveStores(container: context.container)

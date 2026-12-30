@@ -72,8 +72,8 @@ enum AppLaunch {
         PrivacyEffects.install()
         // The journal files carry their device-backup flag and their file
         // protection from the first open, a paired person's opened later too.
-        BackupManager.shared.refreshDeviceBackupExclusion()
-        ProfileDirectory.storeOpened = { BackupManager.shared.refreshDeviceBackupExclusion() }
+        BackupManager.shared.deviceBackups.refreshExclusion()
+        ProfileDirectory.storeOpened = { BackupManager.shared.deviceBackups.refreshExclusion() }
         PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side
@@ -89,7 +89,7 @@ enum AppLaunch {
     /// linked profile's store is the sharer's mirror, so it takes only the
     /// passes ``openPasses(linkedProfile:)`` leaves it.
     static func profileOpened(container: ModelContainer, directory: ProfileDirectory = .shared) async {
-        BackupManager.shared.refreshDeviceBackupExclusion()
+        BackupManager.shared.deviceBackups.refreshExclusion()
         PrivacyEffects.applySeal()
         for pass in openPasses(linkedProfile: directory.activeLinkedPerson != nil) {
             await run(pass, container: container)
@@ -425,7 +425,7 @@ enum AppLaunch {
             }
         }
         // SQLite made its sidecar files again while away; they get the flag.
-        BackupManager.shared.refreshDeviceBackupExclusion()
+        BackupManager.shared.deviceBackups.refreshExclusion()
         if !linked, BackupManager.shared.pendingRestore == .waitingForKey {
             Task(name: "Retry restore after device restore") {
                 await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)

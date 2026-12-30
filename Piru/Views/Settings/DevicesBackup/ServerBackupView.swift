@@ -306,7 +306,7 @@ private struct ServerBackupQuestions: ViewModifier {
         guard let found = merging else { return }
         merging = nil
         do {
-            guard try await BackupManager.shared.restore(plaintext: plaintext, strategy: .merge, context: modelContext)
+            guard try await BackupRestore.restore(plaintext: plaintext, strategy: .merge, context: modelContext)
             else { return }
             DataExportImport.refreshLiveStores(container: modelContext.container)
             setup.settle(found)

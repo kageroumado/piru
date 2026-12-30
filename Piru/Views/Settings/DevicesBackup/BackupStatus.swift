@@ -36,13 +36,13 @@ struct BackupSummary {
     private static func appleSummary(_ backups: BackupManager, syncOn: Bool) -> BackupSummary {
         var places: [String] = []
         var dates: [Date] = []
-        if backups.autoICloudEnabled {
+        if backups.iCloud.isEnabled {
             places.append(String(localized: "iCloud Drive"))
-            if let date = backups.lastBackupDate { dates.append(date) }
+            if let date = backups.iCloud.lastBackupDate { dates.append(date) }
         }
-        if let folder = backups.backupFolderName {
+        if let folder = backups.folder.name {
             places.append(folder)
-            if let date = backups.lastFolderBackupDate { dates.append(date) }
+            if let date = backups.folder.lastBackupDate { dates.append(date) }
         }
         let server = backups.server.server?.name
         if server != nil, let date = backups.server.lastBackupDate { dates.append(date) }
@@ -53,7 +53,7 @@ struct BackupSummary {
         guard !DecoyJournal.shared.isShowing else {
             return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count(syncOn: syncOn)))
         }
-        switch backups.deviceBackupContents {
+        switch backups.deviceBackups.contents {
         case .journal: return BackupSummary(state: .inDeviceBackup(encrypted: false))
         case .encryptedJournal: return BackupSummary(state: .inDeviceBackup(encrypted: true))
         case .nothing, .settingsOnly: return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count(syncOn: syncOn)))
@@ -131,7 +131,7 @@ private enum BackupDay {
 /// stands in for it.
 enum BackupKeyCopy {
     private static var usesPassphrase: Bool {
-        BackupManager.shared.automaticKey == .passphrase
+        BackupManager.shared.deviceBackups.automaticKey == .passphrase
     }
 
     static var opensEncryptedBackups: LocalizedStringKey {

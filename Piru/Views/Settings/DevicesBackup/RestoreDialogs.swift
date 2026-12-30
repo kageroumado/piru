@@ -41,7 +41,7 @@ private struct RestoreStrategyDialog: ViewModifier {
             }
     }
 
-    private func execute(_ strategy: BackupManager.RestoreStrategy, turningSyncOff: Bool = false) {
+    private func execute(_ strategy: BackupRestore.Strategy, turningSyncOff: Bool = false) {
         Task { await model.executeRestore(strategy, context: modelContext, turningSyncOff: turningSyncOff) }
     }
 }

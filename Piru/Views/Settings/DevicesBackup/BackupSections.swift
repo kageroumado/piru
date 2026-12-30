@@ -20,7 +20,7 @@ struct BackupSections: View {
     @AppStorage(.syncEnabled) private var syncOn
 
     var body: some View {
-        let encryptedOn = iCloud.isOn || backups.backupFolderName != nil || backups.server.server != nil
+        let encryptedOn = iCloud.isOn || backups.folder.name != nil || backups.server.server != nil
         // While the decoy journal shows, the screen holds nothing that reaches the real
         // journal's device backup or the key that opens it.
         let showsKey = !decoy.isShowing
@@ -31,7 +31,7 @@ struct BackupSections: View {
                 summary: BackupSummary.current(backups, syncOn: syncOn),
                 status: backups.status,
                 isSending: backups.server.isSending,
-                copyFailures: [backups.folderFailure, backups.server.failure].compactMap(\.self),
+                copyFailures: [backups.folder.failure, backups.server.failure].compactMap(\.self),
             )
             if showsKey, let pending = backups.pendingRestore {
                 PendingRestoreSection(pending: pending, enterKey: { keyFlow.begin(.enter, context: modelContext) })
@@ -41,9 +41,9 @@ struct BackupSections: View {
             if iCloud.existingBackupFound {
                 ExistingICloudBackupSection(model: iCloud)
             }
-            if encryptedOn || iCloud.backupExists || (keyOpens && backups.deviceBackupContents == .encryptedJournal) {
+            if encryptedOn || iCloud.backupExists || (keyOpens && backups.deviceBackups.contents == .encryptedJournal) {
                 BackupActionsSection(
-                    showsKey: keyOpens && (encryptedOn || backups.deviceBackupContents == .encryptedJournal),
+                    showsKey: keyOpens && (encryptedOn || backups.deviceBackups.contents == .encryptedJournal),
                     showsBackUp: encryptedOn,
                     showsRestore: iCloud.backupExists,
                     isRunning: backups.status == .running,
@@ -99,14 +99,14 @@ final class ICloudBackupModel {
     private(set) var existingBackupFound = false
     var mergeFailure: String?
 
-    /// The switch, kept by ``BackupManager``, which keeps it observed.
+    /// The switch, kept by ``ICloudBackupCopy``, which keeps it observed.
     var isOn: Bool {
-        get { BackupManager.shared.autoICloudEnabled }
-        set { BackupManager.shared.autoICloudEnabled = newValue }
+        get { BackupManager.shared.iCloud.isEnabled }
+        set { BackupManager.shared.iCloud.isEnabled = newValue }
     }
 
     var isAvailable: Bool {
-        BackupManager.shared.iCloudAvailable
+        ICloudBackupCopy.isAvailable
     }
 
     /// The Restore Failed alert is up; dismissing it clears ``mergeFailure``.
@@ -117,7 +117,7 @@ final class ICloudBackupModel {
 
     func check() async {
         guard isAvailable else { return }
-        backupExists = await BackupManager.iCloudBackupExists()
+        backupExists = await ICloudBackupCopy.backupExists()
         existingBackupFound = !isOn && backupExists
     }
 
@@ -139,7 +139,7 @@ final class ICloudBackupModel {
         do {
             guard try await BackupManager.shared.restoreFromICloud(passphrase: nil, strategy: .merge, context: context)
             else { return }
-            BackupManager.shared.autoICloudEnabled = true
+            BackupManager.shared.iCloud.isEnabled = true
             existingBackupFound = false
         } catch {
             mergeFailure = error.localizedDescription
@@ -160,7 +160,7 @@ private struct BackupPlacesSection: View {
             // While the decoy journal shows, nothing here may say how the
             // real journal is in device backups.
             if !decoy.isShowing {
-                DeviceBackupRow(contents: backups.deviceBackupContents)
+                DeviceBackupRow(contents: backups.deviceBackups.contents)
             }
             ICloudBackupToggle(model: iCloud)
             FolderBackupRow()
@@ -175,7 +175,7 @@ private struct BackupPlacesSection: View {
 }
 
 private struct DeviceBackupRow: View {
-    let contents: BackupManager.DeviceBackupContents
+    let contents: DeviceBackups.Contents
 
     var body: some View {
         NavigationLink {
@@ -235,7 +235,7 @@ private struct EncryptInDeviceBackupSection: View {
     @State private var decoy = DecoyJournal.shared
 
     var body: some View {
-        if backups.deviceBackupContents == .journal, !decoy.isShowing {
+        if backups.deviceBackups.contents == .journal, !decoy.isShowing {
             Section {
                 Button {
                     Task(name: "Encrypt the journal in device backups") {
@@ -248,7 +248,7 @@ private struct EncryptInDeviceBackupSection: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(backups.pendingRestore != nil || backups.isChangingDeviceBackupChoice)
+                .disabled(backups.pendingRestore != nil || backups.deviceBackups.isChangingChoice)
             }
             .listRowBackground(CardBackground())
         }
