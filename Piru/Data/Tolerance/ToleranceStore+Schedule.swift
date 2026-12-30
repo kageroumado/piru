@@ -211,7 +211,7 @@ extension ToleranceStore {
         let calendar = Calendar.current
         let end = now.addingTimeInterval(horizonMinutes * 60)
         let today = calendar.journalDay(for: now)
-        var out: [SimDose] = []
+        var out: [ToleranceReplay.SimDose] = []
         var day = today
         while calendar.journalDayStart(of: day) <= end {
             for med in meds where MedSchedule.isDue(
