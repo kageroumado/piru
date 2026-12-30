@@ -118,7 +118,7 @@ extension SubstanceReadModel {
                     args.append("%\(substanceContains)%")
                     if !names.isEmpty {
                         clauses.append("s.canonical_name IN (\(names.map { _ in "?" }.joined(separator: ", ")))")
-                        args.append(contentsOf: names.map { $0 as DatabaseValueConvertible? })
+                        args.append(contentsOf: names.map { $0 as (any DatabaseValueConvertible)? })
                     }
                     sql += " AND (\(clauses.joined(separator: " OR ")))"
                 }
