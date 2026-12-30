@@ -922,7 +922,6 @@ nonisolated extension DefaultsKey {
         .init("journalArrivals", default: 0)
     }
 
-
     /// Whether a profile's overlong sessions were repaired once. Per profile.
     static var didRepairOverlongSessionsV2: DefaultsKey<Bool> {
         .init("didRepairOverlongSessionsV2", default: false)

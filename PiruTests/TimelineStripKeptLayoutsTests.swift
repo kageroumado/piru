@@ -435,7 +435,7 @@ struct TimelineStripKeptLayoutsTests {
         let tick = now.addingTimeInterval(5 * 60)
         let later = try #require(await TimelineStripBuilder.resolve(sorted, colors: [], colorMap: [:], sessions: [:], now: tick))
         let kept = try #require(first.reused(for: later))
-        #expect(try strip(kept, at: tick) == strip(await curves(at: tick), at: tick))
+        #expect(try await strip(kept, at: tick) == strip(curves(at: tick), at: tick))
 
         var moved = later
         moved.states[running.persistentModelID] = nil
