@@ -13,4 +13,13 @@ extension Date {
     nonisolated init(ms: Int64) {
         self = min(max(Date(timeIntervalSince1970: Double(ms) / 1_000.0), .distantPast), .distantFuture)
     }
+
+    /// "2026-12-30-0941": the local minute for a shared file's name, in
+    /// Gregorian years and ASCII digits whatever the device's calendar.
+    nonisolated var fileStamp: String {
+        formatted(Date.VerbatimFormatStyle(
+            format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)",
+            locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian),
+        ))
+    }
 }

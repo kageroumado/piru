@@ -144,10 +144,7 @@ struct SessionReportView: View {
     }
 
     private func shortTime(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.timeStyle = .short
-        f.dateStyle = .none
-        return f.string(from: date)
+        date.formatted(date: .omitted, time: .shortened)
     }
 
     private func sectionHeader(_ key: LocalizedStringKey) -> some View {
@@ -360,9 +357,8 @@ struct SessionReportView: View {
     }
 
     private func milestones(_ group: SessionStateExport.EliminationGroup) -> [(String, String)] {
-        let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
         func clock(_ d: Date) -> String {
-            f.string(from: d)
+            d.formatted(date: .omitted, time: .shortened)
         }
         switch group.model {
         case let .firstOrder(_, _, _, t50, t90, cleared):

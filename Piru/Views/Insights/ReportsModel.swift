@@ -351,9 +351,11 @@ final class ReportsModel {
             data.findings = findings
             data.compressedInteractions = compressed
 
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            let filename = "Piru Report \(formatter.string(from: .now)).pdf"
+            let dayStamp = Date.VerbatimFormatStyle(
+                format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)",
+                locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian),
+            )
+            let filename = "Piru Report \(dayStamp.format(.now)).pdf"
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
 
             do {
@@ -494,10 +496,8 @@ final class ReportsModel {
     /// Writes a Markdown export into the temporary directory so both Apple
     /// share sheets and Android's FileProvider share it as a `.md` file.
     static func writeMarkdownFile(_ markdown: String, stem: String) -> URL? {
-        let stamp = DateFormatter()
-        stamp.dateFormat = "yyyy-MM-dd-HHmm"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(stem)-\(stamp.string(from: .now)).md")
+            .appendingPathComponent("\(stem)-\(Date.now.fileStamp).md")
         do {
             try Data(markdown.utf8).write(to: url)
             return url

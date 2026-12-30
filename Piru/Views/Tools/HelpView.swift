@@ -351,12 +351,10 @@ struct HelpView: View {
 
     private func generateSummaryText() -> String {
         var lines: [String] = []
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
+        let formatter = Date.FormatStyle(date: .abbreviated, time: .shortened)
 
         lines.append("SUBSTANCE SUMMARY")
-        lines.append("Generated: \(formatter.string(from: .now))")
+        lines.append("Generated: \(formatter.format(.now))")
         lines.append("")
 
         if !activeSubstances.isEmpty {
@@ -365,7 +363,7 @@ struct HelpView: View {
                 let remaining = Int((1 - substance.eliminatedFraction) * 100)
                 lines.append("- \(substance.displayName): \(substance.totalDosed.doseFormatted) \(substance.unit) total (est. \(remaining)% remaining)")
                 for dose in substance.doses {
-                    lines.append("  \(dose.amount.doseFormatted) \(substance.unit) at \(formatter.string(from: dose.timestamp))")
+                    lines.append("  \(dose.amount.doseFormatted) \(substance.unit) at \(formatter.format(dose.timestamp))")
                 }
             }
             lines.append("")
@@ -386,7 +384,7 @@ struct HelpView: View {
                 let name = logged.caseInsensitiveCompare(canonical) == .orderedSame
                     ? canonical
                     : "\(canonical) (logged as \(logged))"
-                var line = "- \(name) \(entry.amountDisplay) \(entry.unit) \(String(localized: entry.route.localizedName).lowercased()) at \(formatter.string(from: entry.timestamp))"
+                var line = "- \(name) \(entry.amountDisplay) \(entry.unit) \(String(localized: entry.route.localizedName).lowercased()) at \(formatter.format(entry.timestamp))"
                 if let notes = entry.notes, !notes.isEmpty {
                     line += " (\(notes))"
                 }

@@ -5,8 +5,10 @@ import UIKit
 /// (``PDFConcentrationChart``).
 nonisolated enum PDFReportStyle {
     /// The report is written in English, so its dates and numbers take the US
-    /// form ("Jan 5, 2026", "1.5 mg") whatever the device's language and region.
+    /// form ("Jan 5, 2026", "1.5 mg") in the Gregorian calendar, whatever the
+    /// device's language, region and calendar.
     static let locale = Locale(identifier: "en_US")
+    static let calendar = Calendar(identifier: .gregorian)
 
     enum Layout {
         static let pageSize = CGSize(width: 612, height: 792)
