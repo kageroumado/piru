@@ -252,6 +252,9 @@ final class PublicShareService {
     /// How many times each row was marked for a removal check or found to owe a removal, so an
     /// upload that was built before the latest one leaves it owed.
     @ObservationIgnored private var removalMarks: [UUID: Int] = [:]
+    /// Each link's session as this device last saw it (``PublicShareShown/fingerprint(of:)``),
+    /// so a change of this device's own is looked for in the sessions it touched alone.
+    @ObservationIgnored private var seen: [UUID: Int] = [:]
     @ObservationIgnored private var sweeping: Task<Void, Never>?
 
     private static let log = PublicShareLog.logger
@@ -426,6 +429,7 @@ final class PublicShareService {
             throw PublicShareFailure.storage
         }
         revision += 1
+        if let session = Self.session(sessionID, in: context) { seen[share.id] = PublicShareShown.fingerprint(of: session) }
         sweepSoon(in: context)
         return share
     }
@@ -512,6 +516,7 @@ final class PublicShareService {
                   )
             else { throw PublicShareFailure.nothingToPublish }
             next = built.shown
+            if seen[share.id] == nil { seen[share.id] = PublicShareShown.fingerprint(of: session) }
             do {
                 prepared = try Self.prepare(built.snapshot)
             } catch let PublicShareFailure.tooLarge(detail) {
@@ -942,13 +947,41 @@ final class PublicShareService {
         return pass
     }
 
-    /// An edit was made on this device in the journal in `context`: each of its links is to be
-    /// compared with its session on the next pass, before anything of it is uploaded. Kept in
-    /// the journal's store, so a pass cut short, a switch of journal or a quit before the pass
-    /// leaves the check owed.
-    func editMade(in context: ModelContext) {
+    /// The journal in `context` changed. With `byThisDevice`, each link whose session differs
+    /// from how this device last saw it is to be compared with it on the next pass, before
+    /// anything of it is uploaded; a change sync brought only updates how the session was seen,
+    /// since a session sync is still filling in would look as if it lost what has not arrived.
+    /// The mark is kept in the journal's store, so a pass cut short, a switch of journal or a
+    /// quit before the pass leaves the check owed.
+    func sessionsChanged(in context: ModelContext, byThisDevice: Bool) {
         guard shows(ProfileScope.activeID) else { return }
-        let links = links(in: context).values
+        var touched: [PublishedShare] = []
+        for share in links(in: context).values {
+            guard let session = Self.session(share.sessionID, in: context) else { continue }
+            let print = PublicShareShown.fingerprint(of: session)
+            if byThisDevice, let old = seen[share.id], old != print { touched.append(share) }
+            seen[share.id] = print
+        }
+        mark(touched, in: context)
+    }
+
+    /// Notes how each link's session looks now, for links this device has not seen yet.
+    func watchSessions(in context: ModelContext) {
+        guard shows(ProfileScope.activeID) else { return }
+        for share in links(in: context).values where seen[share.id] == nil {
+            guard let session = Self.session(share.sessionID, in: context) else { continue }
+            seen[share.id] = PublicShareShown.fingerprint(of: session)
+        }
+    }
+
+    /// A change on this device that can reach any session (a relabel) was made: every link of
+    /// the journal in `context` is to be compared with its session on the next pass.
+    func checkEveryLink(in context: ModelContext) {
+        guard shows(ProfileScope.activeID) else { return }
+        mark(Array(links(in: context).values), in: context)
+    }
+
+    private func mark(_ links: [PublishedShare], in context: ModelContext) {
         for share in links {
             removalMarks[share.id, default: 0] += 1
         }
@@ -997,8 +1030,9 @@ final class PublicShareService {
     /// read from the session but what is gone, so nothing added or changed since reaches a
     /// snapshot. Each keeps its own options and lifetime. A link left with no dose is revoked.
     ///
-    /// Only a link an edit on this device marked is compared (``editMade(in:)``), since what sync
-    /// has not yet brought would look taken away; the device that made the edit sends it. Every
+    /// Only a link a change on this device marked is compared
+    /// (``sessionsChanged(in:byThisDevice:)``), since what sync has not yet brought would look
+    /// taken away; the device that made the change sends it. Every
     /// marked link is compared, and each removal recorded on its row, before the first is sent,
     /// so one the server holds back stays owed and goes out on a later pass.
     private func passRemovals(

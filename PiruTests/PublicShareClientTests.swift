@@ -450,7 +450,7 @@ struct PublicShareServiceTests {
     /// A pass after an edit made on this device.
     @discardableResult
     private static func passAfterEdit(_ service: PublicShareService, in context: ModelContext, now: Date) async -> PublicShareService.LivePass {
-        service.editMade(in: context)
+        service.sessionsChanged(in: context, byThisDevice: true)
         return await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
     }
 
@@ -738,7 +738,7 @@ struct PublicShareServiceTests {
 
         context.delete(second)
         try context.save()
-        Self.service().editMade(in: context)
+        Self.service().checkEveryLink(in: context)
         #expect(share.removalCheckOwed)
 
         // The next launch's service, on its first pass, which no edit asked for.
@@ -776,7 +776,7 @@ struct PublicShareServiceTests {
         // The second removal comes while the first is on its way.
         context.delete(later[1])
         try context.save()
-        service.editMade(in: context)
+        service.sessionsChanged(in: context, byThisDevice: true)
         stub.release()
         _ = await pass.value
         #expect(share.removalCheckOwed)
@@ -788,6 +788,45 @@ struct PublicShareServiceTests {
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100, 25])
         #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
         #expect(!share.removalCheckOwed && !share.removalOwed)
+    }
+
+    @Test
+    func `An edit is looked for only in the sessions it touched`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (edited, editedDose) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        let session = Session(startDate: now.addingTimeInterval(-7200))
+        context.insert(session)
+        var synced: [DoseEntry] = []
+        for amount in [30.0, 20] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(-7200 + amount))
+            dose.session = session
+            context.insert(dose)
+            synced.append(dose)
+        }
+        let other = Self.link("BAECAwQFBgcICQoL", token: 3, sessionID: session.id, on: stub)
+        other.createdAt = now.addingTimeInterval(-30)
+        other.expiresAt = now.addingTimeInterval(7 * 86400)
+        context.insert(other)
+        try context.save()
+        try await service.update(other, in: context, now: now)
+
+        // A session as a device sees it while sync has not brought all of it.
+        context.delete(synced[1])
+        try context.save()
+        service.sessionsChanged(in: context, byThisDevice: false)
+        #expect(!other.removalCheckOwed)
+
+        context.delete(editedDose)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("PUT").count == 3)
+        #expect(try Self.amounts(sentBy: stub, at: 2, for: edited) == [100])
+        #expect(!other.removalCheckOwed && !other.removalOwed)
     }
 
     @Test

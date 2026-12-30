@@ -227,6 +227,35 @@ extension PublicShareShown {
         return removal
     }
 
+    /// Everything of `session` that ``taken(by:options:)`` reads, hashed for this run of the
+    /// app: two sessions with the same fingerprint lost the same things.
+    static func fingerprint(of session: Session) -> Int {
+        var hasher = Hasher()
+        hasher.combine(session.title)
+        hasher.combine(session.note)
+        for dose in session.orderedDoses {
+            hasher.combine(dose.id)
+            hasher.combine(dose.substance)
+            hasher.combine(dose.productName)
+            hasher.combine(dose.isomer)
+            hasher.combine(dose.releaseForm)
+            hasher.combine(dose.saltForm)
+            hasher.combine(dose.displayNameSnapshot)
+            hasher.combine(dose.isBackgroundMed)
+        }
+        for note in session.orderedNotes {
+            hasher.combine(note.id)
+            hasher.combine(note.kindRaw)
+            hasher.combine(note.text)
+            hasher.combine(note.heartRate)
+            hasher.combine(note.descriptors)
+            for rating in [note.shulgin, note.mood, note.energy, note.social, note.worked] {
+                hasher.combine(rating)
+            }
+        }
+        return hasher.finalize()
+    }
+
     private static func isBlank(_ text: String?) -> Bool {
         text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true
     }

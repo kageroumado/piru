@@ -533,7 +533,7 @@ final class CustomSubstanceStore {
 
     /// An edit of the person's own: a relabel can take a name off what a public link shows.
     private func edited() {
-        PublicShareAutoUpdater.shared.edited()
+        PublicShareAutoUpdater.shared.relabeled()
     }
 
     func add(_ entry: CustomSubstanceEntry) {

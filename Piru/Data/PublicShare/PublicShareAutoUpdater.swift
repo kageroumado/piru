@@ -62,13 +62,16 @@ final class PublicShareAutoUpdater {
                     revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
                 )
                 for await _ in DoseLogService.shared.changeStream() {
-                    guard gate.takeLocalChange(
+                    let local = gate.takeLocalChange(
                         revision: DoseLogService.shared.revision, announced: SyncMergeAnnouncement.count,
-                    ) else { continue }
+                    )
+                    if let context = context() { service.sessionsChanged(in: context, byThisDevice: local) }
+                    guard local else { continue }
                     edited()
                 }
             }
         }
+        if let context = context() { service.watchSessions(in: context) }
         service.resume()
         startPass()
     }
@@ -77,13 +80,19 @@ final class PublicShareAutoUpdater {
     /// ``Timing/debounce``.
     func edited() {
         editPending = true
-        if let context = context() { service.editMade(in: context) }
         waiting?.cancel()
         waiting = Task(name: "Public link upload debounce") {
             try? await Task.sleep(for: Timing.debounce)
             guard !Task.isCancelled else { return }
             startPass()
         }
+    }
+
+    /// A relabel was added, changed or deleted on this device: it can change a name on any
+    /// session, so every link of the journal is compared on the pass that follows.
+    func relabeled() {
+        if let context = context() { service.checkEveryLink(in: context) }
+        edited()
     }
 
     /// Runs a pass, or one more after the pass that is running.
