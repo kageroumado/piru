@@ -607,7 +607,7 @@ struct PublicShareServiceTests {
     }
 
     @Test
-    func `A dose shown under the owner's own word leaves the link when the word is taken away`() async throws {
+    func `A title that changes leaves a snapshot link as it was`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
         let container = try Self.container()
         let context = container.mainContext
@@ -616,50 +616,109 @@ struct PublicShareServiceTests {
         let (session, share) = try Self.journal(on: stub, in: context, now: now)
         let named = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-1800))
         named.productName = "Morning tea"
-        named.session = session
-        context.insert(named)
-        try context.save()
-        try await service.update(share, in: context, now: now)
-        #expect(try Self.snapshot(sentBy: stub, at: 0, for: share).doses.map(\.name).contains("Morning tea"))
-
-        // The title under it is one the link never showed.
-        named.productName = nil
-        try context.save()
-        await Self.passAfterEdit(service, in: context, now: now)
-
-        #expect(stub.requests("PUT").count == 2)
-        let sent = try Self.snapshot(sentBy: stub, at: 1, for: share)
-        #expect(sent.doses.map(\.amount) == [100])
-        #expect(!sent.publishedNames.contains { $0.localizedCaseInsensitiveContains("theanine") || $0 == "Morning tea" })
-    }
-
-    @Test
-    func `A dose whose ester changed leaves a snapshot link`() async throws {
-        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
-        let container = try Self.container()
-        let context = container.mainContext
-        let now = Date.now
-        let service = Self.service()
-        let (session, share) = try Self.journal(on: stub, in: context, now: now)
         let ester = DoseEntry(
             substance: "Estradiol", amount: 5, unit: "mg", route: .intramuscular, saltForm: "Valerate",
-            timestamp: now.addingTimeInterval(-1800),
+            timestamp: now.addingTimeInterval(-1200),
         )
-        ester.session = session
-        context.insert(ester)
+        for dose in [named, ester] {
+            dose.session = session
+            context.insert(dose)
+        }
         try context.save()
         try await service.update(share, in: context, now: now)
         let shown = try Self.snapshot(sentBy: stub, at: 0, for: share).doses.map(\.name)
-        #expect(shown.count == 2)
+        #expect(shown.count == 3 && shown.contains("Morning tea"))
 
-        // The title names the ester whether or not the dose records a form of its own.
+        named.productName = nil
         ester.saltForm = "Cypionate"
         try context.save()
         #expect(!shown.contains(DoseTitle.resolve(for: ester)))
         await Self.passAfterEdit(service, in: context, now: now)
+        #expect(stub.requests("PUT").count == 1)
 
+        // A later removal keeps the names the link showed.
+        let first = try #require(session.orderedDoses.first { $0.substance == "Caffeine" })
+        context.delete(first)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
         #expect(stub.requests("PUT").count == 2)
-        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+        #expect(try Self.snapshot(sentBy: stub, at: 1, for: share).doses.map(\.name) == Array(shown.dropFirst()))
+    }
+
+    /// A session of caffeine an hour ago and theanine half an hour ago, with a note and a
+    /// summary that name the theanine.
+    private static func teaSession(in context: ModelContext, now: Date) throws -> (Session, tea: DoseEntry) {
+        let session = Session(startDate: now.addingTimeInterval(-3600))
+        context.insert(session)
+        let coffee = DoseEntry(substance: "Caffeine", amount: 100, timestamp: now.addingTimeInterval(-3600))
+        let tea = DoseEntry(substance: "Theanine", amount: 200, timestamp: now.addingTimeInterval(-1800))
+        for dose in [coffee, tea] {
+            dose.session = session
+            context.insert(dose)
+        }
+        context.insert(SessionNote(timestamp: now.addingTimeInterval(-1200), text: "the theanine helped", session: session))
+        session.note = "Caffeine and theanine"
+        try context.save()
+        return (session, tea)
+    }
+
+    @Test
+    func `A title in another language takes nothing from a snapshot link`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, _) = try Self.teaSession(in: context, now: now)
+        var options = PublicSessionSnapshotBuilder.Options()
+        options.includeNotes = true
+        var shown = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        ).shown
+        // Written while the app showed another language.
+        for index in shown.snapshot.doses.indices where shown.snapshot.doses[index].name == "Caffeine" {
+            shown.snapshot.doses[index].name = "Cafeína"
+        }
+        for index in shown.snapshot.eliminations.indices where shown.snapshot.eliminations[index].name == "Caffeine" {
+            shown.snapshot.eliminations[index].name = "Cafeína"
+        }
+        #expect(shown.snapshot.doses.map(\.name).contains("Cafeína"))
+        #expect(shown.taken(by: session, options: options, relabel: { _ in nil }).isEmpty)
+    }
+
+    @Test
+    func `A name hidden since is replaced on a snapshot link as a fresh build would`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, tea) = try Self.teaSession(in: context, now: now)
+        var options = PublicSessionSnapshotBuilder.Options()
+        options.includeNotes = true
+        let built = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        )
+        let theanine = { (text: String) in text.localizedCaseInsensitiveContains("theanine") }
+        #expect(built.snapshot.doses.map(\.name).contains(where: theanine))
+
+        // The owner renames theanine.
+        let canonical = SubstanceLibrary.lookup("Theanine")?.name ?? "Theanine"
+        let relabel = { (name: String) -> String? in name == canonical ? "my tea" : nil }
+        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        #expect(removal.doses.isEmpty && removal.notes.isEmpty)
+        #expect(removal.renamed == [tea.id: "my tea"])
+        let next = try #require(built.shown.removing(removal))
+        let sent = next.snapshot
+
+        #expect(sent.doses.map(\.name) == [built.snapshot.doses[0].name, "my tea"])
+        #expect(sent.doses.map(\.amount) == built.snapshot.doses.map(\.amount))
+        #expect(sent.doses.map(\.tSec) == built.snapshot.doses.map(\.tSec))
+        #expect(sent.notes.map(\.text) == ["the \(PublicShareHiddenNames.placeholder) helped"])
+        #expect(sent.summary == "Caffeine and \(PublicShareHiddenNames.placeholder)")
+        let named = sent.publishedNames + sent.classWarnings.flatMap { [$0.a, $0.b, $0.detail] }
+            + sent.pkFindings.flatMap { [$0.subject, $0.with, $0.effect] }
+        #expect(!named.contains(where: theanine))
+        // Once replaced, the name takes nothing more.
+        #expect(next.taken(by: session, options: options, relabel: relabel).isEmpty)
     }
 
     @Test
@@ -784,8 +843,8 @@ struct PublicShareServiceTests {
         try context.save()
         service.sessionsChanged(in: context, byThisDevice: true)
         stub.release()
-        _ = await pass.value
-        #expect(share.removalCheckOwed)
+        #expect(await pass.value.passAgain)
+        #expect(share.removalCheckOwed && share.removalOwed)
 
         let next = Task { await service.followLiveSessions(in: context, afterLocalEdit: false, now: now) }
         try await Self.eventually { stub.requests("PUT").count == 3 }
@@ -794,6 +853,79 @@ struct PublicShareServiceTests {
         #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100, 25])
         #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
         #expect(!share.removalCheckOwed && !share.removalOwed)
+    }
+
+    @Test
+    func `A removal found while an earlier link is sent reaches a later link in full`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (firstSession, first) = try Self.journal(on: stub, in: context, now: now)
+        let firstDose = DoseEntry(substance: "Caffeine", amount: 50, timestamp: now.addingTimeInterval(-1800))
+        firstDose.session = firstSession
+        context.insert(firstDose)
+        let session = Session(startDate: now.addingTimeInterval(-7200))
+        context.insert(session)
+        var later: [DoseEntry] = []
+        for amount in [30.0, 20, 10] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(-7200 + amount))
+            dose.session = session
+            context.insert(dose)
+            later.append(dose)
+        }
+        let second = Self.link("BAECAwQFBgcICQoL", token: 3, sessionID: session.id, on: stub)
+        second.createdAt = now.addingTimeInterval(-30)
+        second.expiresAt = now.addingTimeInterval(7 * 86400)
+        context.insert(second)
+        try context.save()
+        for share in [first, second] {
+            let sent = stub.requests("PUT").count
+            let made = Task { try await service.update(share, in: context, now: now) }
+            try await Self.eventually { stub.requests("PUT").count == sent + 1 }
+            stub.release()
+            try await made.value
+        }
+
+        context.delete(firstDose)
+        context.delete(later[2])
+        try context.save()
+        let pass = Task { await Self.passAfterEdit(service, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 3 }
+        // The later link's session loses another dose while the first link's removal is on its way.
+        context.delete(later[1])
+        try context.save()
+        service.sessionsChanged(in: context, byThisDevice: true)
+        stub.release()
+        try await Self.eventually { stub.requests("PUT").count == 4 }
+        stub.release()
+        _ = await pass.value
+
+        #expect(try Self.amounts(sentBy: stub, at: 2, for: first) == [100])
+        #expect(try Self.amounts(sentBy: stub, at: 3, for: second) == [30])
+        #expect(!second.removalOwed && !second.removalCheckOwed)
+    }
+
+    @Test
+    func `A removal reaches a link that follows its session on a server this device does not use`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        // New links go to Piru's server; this one is held by `stub`.
+        let service = Self.service()
+        let (share, second) = try await Self.snapshotOfTwo(on: stub, service: service, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+
+        context.delete(second)
+        try context.save()
+        await Self.passAfterEdit(service, in: context, now: now)
+
+        #expect(stub.requests("PUT").count == 2)
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+        #expect(!share.removalOwed && !share.removalCheckOwed)
     }
 
     @Test

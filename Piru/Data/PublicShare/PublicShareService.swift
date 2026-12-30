@@ -488,16 +488,20 @@ final class PublicShareService {
         case sent
         /// The server already shows this.
         case unchanged
+        /// What was sent was built before a removal found while it was sent, or before another
+        /// device changed what the row says the link shows: the removal stays owed.
+        case stale
     }
 
     /// Seals and sends the session's snapshot for `share`, then records what was sent. With
-    /// `always` off, a snapshot whose digest the row already holds is not sent. With `removed`,
-    /// what the link showed less what was taken away (``PublicShareShown/removing(_:)``), that is
-    /// sent in place of the session, whether or not the link follows its session.
+    /// `always` off, a snapshot whose digest the row already holds is not sent. With `removal`,
+    /// a link that does not follow its session is sent what it showed less what was taken away
+    /// since (``PublicShareShown/removing(_:)``), worked out from the row as it is when sent;
+    /// one that follows its session is sent the session.
     @discardableResult
     private func upload(
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options, lifetime: PublicShareClient.Lifetime,
-        always: Bool, removed: PublicShareShown? = nil, mark: FollowMark, journal: UUID, in context: ModelContext,
+        always: Bool, removal: Bool = false, mark: FollowMark, journal: UUID, in context: ModelContext,
         now: Date,
     ) async throws -> Upload {
         // Checked right before the snapshot is built: the awaits before it can have switched the
@@ -509,7 +513,19 @@ final class PublicShareService {
         }
         let next: PublicShareShown
         let prepared: Prepared
-        if let removed {
+        let subtracts = removal && !share.autoUpdateWhileLive
+        if subtracts {
+            guard let session = Self.session(share.sessionID, in: context),
+                  let shown = PublicShareShown(stored: share.shownSnapshot)
+            else { throw PublicShareFailure.linkGone }
+            let taken = shown.taken(by: session, options: options)
+            guard !taken.isEmpty else {
+                share.removalCheckOwed = false
+                share.removalOwed = false
+                try save(context)
+                return .unchanged
+            }
+            guard let removed = shown.removing(taken) else { throw PublicShareFailure.nothingToPublish }
             next = removed
             prepared = try Self.prepare(removed.snapshot)
         } else {
@@ -527,20 +543,23 @@ final class PublicShareService {
             }
         }
         let shown = try? next.stored()
+        // Read with what was built, before the first await: a removal found or a row synced
+        // after this is not in what is sent.
         let marks = removalMarks[share.id, default: 0]
-        let autoUpdates = removed == nil && options.autoUpdate && next.snapshot.isLive
+        let before = share.shownSnapshot
+        let autoUpdates = !subtracts && options.autoUpdate && next.snapshot.isLive
         // An automatic upload goes only while the row still follows its session: one switched
         // off since the pass began sends nothing, not even a last snapshot. A removal reaches
         // every link.
-        guard always || removed != nil || share.autoUpdateWhileLive else { return .unchanged }
+        guard always || removal || share.autoUpdateWhileLive else { return .unchanged }
         if !always, prepared.digest == share.contentDigest {
-            if share.autoUpdateWhileLive != autoUpdates || share.removalCheckOwed || (removed != nil && share.removalOwed)
+            if share.autoUpdateWhileLive != autoUpdates || share.removalCheckOwed || (removal && share.removalOwed)
                 || share.shownSnapshot == nil {
                 share.autoUpdateWhileLive = autoUpdates
                 share.shownSnapshot = shown
                 // The server already shows what this would send.
                 share.removalCheckOwed = false
-                if removed != nil { share.removalOwed = false }
+                if removal { share.removalOwed = false }
                 try save(context)
             }
             return .unchanged
@@ -587,15 +606,20 @@ final class PublicShareService {
             row.expiresAt = receipt.expiresAt
         }
         row.contentDigest = prepared.digest
-        row.shownSnapshot = shown
         // What was sent is the session as it is, or what the link showed less what was taken,
-        // as of the moment it was built. A removal marked while it was sent stays owed.
-        if removalMarks[rowID, default: 0] == marks {
+        // as of the moment it was built. A removal marked while it was sent stays owed, and a
+        // snapshot another device recorded meanwhile stays the one the next removal starts from.
+        let synced = row.shownSnapshot != before
+        if !synced { row.shownSnapshot = shown }
+        let current = removalMarks[rowID, default: 0] == marks && !synced
+        if current {
             row.removalOwed = false
             row.removalCheckOwed = false
+        } else if removal {
+            row.removalOwed = true
         }
         try save(context)
-        return .sent
+        return current ? .sent : .stale
     }
 
     /// Stops the link following its session, on this device's word alone. Never upload here:
@@ -924,6 +948,8 @@ final class PublicShareService {
         /// Whether a link still follows a session: one that is live, or one whose last upload
         /// is still to be sent.
         var isFollowing = false
+        /// Whether a removal was found while another was sent: one more pass sends it.
+        var passAgain = false
     }
 
     /// Brings each link that follows a live session up to its session, in the journal in
@@ -944,8 +970,9 @@ final class PublicShareService {
         let server = resolution.server
         let following = links(in: context).values.filter { $0.autoUpdateWhileLive && $0.host == server?.name }
         await followSessions(following, in: context, afterLocalEdit: afterLocalEdit, journal: journal, now: now, pass: &pass)
-        // A link that follows its session is rebuilt from it by the device that follows it.
-        let others = links(in: context).values.filter { !$0.autoUpdateWhileLive }
+        // Every other link loses what was taken, on the server it is held by.
+        let followed = Set(following.map(\.id))
+        let others = links(in: context).values.filter { !followed.contains($0.id) }
         await adoptShownSnapshots(others, in: context, now: now)
         await passRemovals(others, in: context, journal: journal, now: now, pass: &pass)
         return pass
@@ -1029,10 +1056,11 @@ final class PublicShareService {
         for share in following.sorted(by: { $0.createdAt < $1.createdAt }) {
             let rowID = share.id
             do {
-                try await upload(
+                let sent = try await upload(
                     share, options: .init(share), lifetime: .unchanged, always: false, mark: followMark(share),
                     journal: journal, in: context, now: now,
                 )
+                if sent == .stale { pass.passAgain = true }
                 if Self.row(rowID, in: context)?.autoUpdateWhileLive == true { pass.isFollowing = true }
             } catch PublicShareFailure.nothingToPublish {
                 // The session lost every dose the link shows while the link promised to follow it.
@@ -1053,10 +1081,12 @@ final class PublicShareService {
         }
     }
 
-    /// Re-seals each of `links` that lost something it shows (``PublicShareShown/taken(by:options:)``)
-    /// with what it showed less what was taken away (``PublicShareShown/removing(_:)``): nothing is
-    /// read from the session but what is gone, so nothing added or changed since reaches a
-    /// snapshot. Each keeps its own options and lifetime. A link left with no dose is revoked.
+    /// Re-seals each of `links` that lost something it shows (``PublicShareShown/taken(by:options:relabel:)``)
+    /// on the server it is held by. A link that does not follow its session is sent what it showed
+    /// less what was taken away (``PublicShareShown/removing(_:)``): nothing is read from the
+    /// session but what is gone, so nothing added or changed since reaches a snapshot. A link
+    /// that follows its session on a server this device does not use is sent the session. Each
+    /// keeps its own options and lifetime. A link left with no dose is revoked.
     ///
     /// Only a link a change on this device marked is compared
     /// (``sessionsChanged(in:byThisDevice:)``), since what sync has not yet brought would look
@@ -1071,7 +1101,7 @@ final class PublicShareService {
         await SubstanceStore.loaded()
         guard shows(journal) else { return }
         var emptied: [PublishedShare] = []
-        var owed: [(share: PublishedShare, removed: PublicShareShown)] = []
+        var owed: [PublishedShare] = []
         for share in marked where share.state == .live {
             share.removalCheckOwed = false
             guard !share.hasEnded(by: now), let shown = PublicShareShown(stored: share.shownSnapshot),
@@ -1082,25 +1112,30 @@ final class PublicShareService {
                 share.removalOwed = false
                 continue
             }
-            guard let removed = shown.removing(removal) else {
-                // Nothing the link showed is left in the session.
-                emptied.append(share)
-                continue
-            }
             share.removalOwed = true
             removalMarks[share.id, default: 0] += 1
-            owed.append((share, removed))
+            if !share.autoUpdateWhileLive, shown.removing(removal) == nil {
+                // Nothing the link showed is left in the session.
+                emptied.append(share)
+            } else {
+                owed.append(share)
+            }
         }
         try? save(context)
         for share in emptied {
             await revoke(share, in: context)
         }
-        for (share, removed) in owed {
+        // Each is worked out again from its row as it is sent, so a removal found while an
+        // earlier one was sent goes out in full.
+        for share in owed {
             do {
-                try await upload(
-                    share, options: .init(share), lifetime: .unchanged, always: false, removed: removed, mark: followMark(share),
+                let sent = try await upload(
+                    share, options: .init(share), lifetime: .unchanged, always: false, removal: true, mark: followMark(share),
                     journal: journal, in: context, now: now,
                 )
+                if sent == .stale { pass.passAgain = true }
+            } catch PublicShareFailure.nothingToPublish {
+                if Self.session(share.sessionID, in: context) != nil { await revoke(share, in: context) }
             } catch PublicShareFailure.linkGone {
                 continue
             } catch PublicShareFailure.server(.rateLimited), PublicShareFailure.server(.unavailable) {

@@ -39,30 +39,18 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
 
     // MARK: Taking away
 
-    /// A part of a note that can be cleared while the note stays.
-    enum NotePart: Hashable, Sendable {
-        case text
-        case heartRate
-        case shulgin
-        case mood
-        case energy
-        case social
-        case worked
-        /// One descriptor, by the name the link shows.
-        case descriptor(String)
-    }
-
-    /// What was taken from a link's session since the link was written.
+    /// What was taken from a link's session since the link was written: a dose or note deleted,
+    /// or a name the owner hid (a relabel, a medication the link leaves out) that the link shows.
     struct Removal: Equatable, Sendable {
         var doses: Set<UUID> = []
         var notes: Set<UUID> = []
-        /// What was cleared from a note that is still there.
-        var noteParts: [UUID: Set<NotePart>] = [:]
-        var title = false
-        var summary = false
+        /// The name each dose that showed a hidden name is shown under now.
+        var renamed: [UUID: String] = [:]
+        /// The hidden names the link shows, to be replaced as a fresh build would.
+        var hidden = PublicShareHiddenNames([String]())
 
         var isEmpty: Bool {
-            doses.isEmpty && notes.isEmpty && noteParts.isEmpty && !title && !summary
+            doses.isEmpty && notes.isEmpty && renamed.isEmpty && hidden.names.isEmpty
         }
     }
 
@@ -71,65 +59,95 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
     /// times count from the first dose left, and a row that may have counted a dose taken away
     /// (a stacked curve, a clearance, an interaction naming it) is dropped, since it cannot be
     /// drawn again from what is kept. Text that names a dose no longer on the link goes too.
+    /// A hidden name is replaced as the builder replaces it: a dose and its stacked curve take
+    /// the name they show now, free text has the mention replaced, and a clearance or catalog
+    /// sentence that names it is left out.
     func removing(_ removal: Removal) -> Self? {
+        let hidden = removal.hidden
         let pairs = Array(zip(snapshot.doses, doseIDs))
-        let kept = pairs.filter { !removal.doses.contains($0.1) }
+        let kept = pairs.filter { !removal.doses.contains($0.1) }.map { pair in
+            var dose = pair.0
+            if let name = removal.renamed[pair.1] { dose.name = name }
+            return (dose, pair.1)
+        }
         guard let first = kept.min(by: { $0.0.tSec < $1.0.tSec }) else { return nil }
         let gone = Set(pairs.filter { removal.doses.contains($0.1) }.map(\.0.name))
         let names = kept.map(\.0.name)
         let left = Set(names)
         let unnamed = gone.subtracting(left)
+        let renames = Self.renames(pairs, removal.renamed)
+        // The name a row shows once hidden names are replaced, `nil` for a row that cannot keep one.
+        let shown = { (name: String) -> String? in hidden.mentions(name) ? renames[name] : name }
 
         var next = snapshot
         // A snapshot rewritten for a removal no longer follows its session.
         next.autoUpdate = false
         next.doses = kept.map(\.0)
-        if removal.title || Self.names(unnamed, in: next.title) { next.title = nil }
-        if removal.summary || Self.names(unnamed, in: next.summary) { next.summary = nil }
+        next.title = Self.text(next.title, hiding: hidden, unnamed: unnamed)
+        next.summary = Self.text(next.summary, hiding: hidden, unnamed: unnamed)
         var notes: [(PublicSessionSnapshot.Note, UUID)] = []
         for (note, id) in zip(snapshot.notes, noteIDs) where !removal.notes.contains(id) {
             var note = note
-            for part in removal.noteParts[id] ?? [] {
-                Self.clear(part, of: &note)
-            }
-            if Self.names(unnamed, in: note.text) { note.text = nil }
+            note.text = Self.text(note.text, hiding: hidden, unnamed: unnamed)
             let rated = [note.shulgin, note.mood, note.energy, note.social, note.worked].contains { $0 != nil }
             guard note.text != nil || note.heartRate != nil || !note.descriptors.isEmpty || rated else { continue }
             notes.append((note, id))
         }
         next.notes = notes.map(\.0)
 
-        if !removal.doses.isEmpty {
-            let counts = Dictionary(names.map { ($0, 1) }, uniquingKeysWith: +)
-            // A row is kept only when no dose under its name was taken and every dose it
-            // counts is still there.
-            next.lanes = next.lanes.filter { !gone.contains($0.name) && counts[$0.name, default: 0] >= $0.doseCount }
-            next.eliminations = next.eliminations.filter { !gone.contains($0.name) && counts[$0.name, default: 0] >= $0.doseCount }
-            next.classWarnings = next.classWarnings.filter { left.contains($0.a) && left.contains($0.b) }
-            next.pkFindings = next.pkFindings.filter { left.contains($0.subject) && left.contains($0.with) }
+        let counts = Dictionary(names.map { ($0, 1) }, uniquingKeysWith: +)
+        let lost = !removal.doses.isEmpty
+        // After a dose is taken, a row is kept only when no dose under its name was taken and
+        // every dose it counts is still there.
+        let counted = { (name: String, count: Int) in !lost || (!gone.contains(name) && counts[name, default: 0] >= count) }
+        next.lanes = next.lanes.compactMap { lane in
+            guard let name = shown(lane.name), !lost || !gone.contains(lane.name), counted(name, lane.doseCount)
+            else { return nil }
+            var lane = lane
+            lane.name = name
+            return lane
+        }
+        next.eliminations = next.eliminations.filter { !hidden.mentions($0.name) && counted($0.name, $0.doseCount) }
+        next.classWarnings = next.classWarnings.filter {
+            !hidden.mentions($0.a, $0.b, $0.detail) && (!lost || (left.contains($0.a) && left.contains($0.b)))
+        }
+        next.pkFindings = next.pkFindings.compactMap { finding in
+            guard let subject = shown(finding.subject), let with = shown(finding.with),
+                  !lost || (left.contains(subject) && left.contains(with)),
+                  !hidden.mentions(finding.mechanism, finding.effect, finding.source?.label, finding.source?.url)
+            else { return nil }
+            var finding = finding
+            finding.subject = subject
+            finding.with = with
+            return finding
+        }
+        if lost {
             next.rescale()
             next.shift(by: first.0.tSec)
         }
         return Self(snapshot: next, doseIDs: kept.map(\.1), noteIDs: notes.map(\.1))
     }
 
-    /// Whether `text` names one of `names`.
-    private static func names(_ names: Set<String>, in text: String?) -> Bool {
-        guard let text else { return false }
-        return names.contains { !$0.isEmpty && text.localizedCaseInsensitiveContains($0) }
+    /// Each name a dose was shown under, to the one every dose under it takes now.
+    private static func renames(
+        _ pairs: [(PublicSessionSnapshot.Dose, UUID)], _ renamed: [UUID: String],
+    ) -> [String: String] {
+        var renames: [String: String] = [:]
+        var split: Set<String> = []
+        for (dose, id) in pairs {
+            guard let name = renamed[id] else { continue }
+            if let other = renames[dose.name], other != name { split.insert(dose.name) }
+            renames[dose.name] = name
+        }
+        return renames.filter { !split.contains($0.key) }
     }
 
-    private static func clear(_ part: NotePart, of note: inout PublicSessionSnapshot.Note) {
-        switch part {
-        case .text: note.text = nil
-        case .heartRate: note.heartRate = nil
-        case .shulgin: note.shulgin = nil
-        case .mood: note.mood = nil
-        case .energy: note.energy = nil
-        case .social: note.social = nil
-        case .worked: note.worked = nil
-        case let .descriptor(name): note.descriptors.removeAll { $0.name == name }
-        }
+    /// Free text of the link with each hidden name replaced, `nil` when it still names a dose no
+    /// longer on the link.
+    private static func text(_ text: String?, hiding hidden: PublicShareHiddenNames, unnamed: Set<String>) -> String? {
+        guard let text else { return nil }
+        let redacted = hidden.redacted(text)
+        return unnamed.contains { !$0.isEmpty && redacted.localizedCaseInsensitiveContains($0) } ? nil : redacted
     }
 }
 
@@ -182,81 +200,81 @@ private nonisolated extension PublicSessionSnapshot {
 // MARK: - What the session lost
 
 extension PublicShareShown {
-    /// What `session` no longer holds of this, for a link published under `options`: a dose
-    /// deleted, moved out of the session, made a left-out medication or shown under another
-    /// title (a relabel added, renamed or deleted, a product or form changed); a note deleted;
-    /// a part of a note, the title or the summary cleared. An edit that leaves a thing there
-    /// takes nothing away. The substance catalog must be loaded.
-    func taken(by session: Session, options: PublicSessionSnapshotBuilder.Options) -> Removal {
+    /// What `session` no longer holds of this, for a link published under `options`: a dose or
+    /// note deleted or moved out of the session, and each name the owner hid since that the link
+    /// shows (``PublicShareHiddenNames``). A dose under a hidden name takes the title the owner's
+    /// screen gives it now; one with no title left to show (a medication the link leaves out)
+    /// goes. Any other edit, a title in another language included, takes nothing away. The
+    /// substance catalog must be loaded. `relabel` answers the owner's own word for a canonical
+    /// name.
+    func taken(
+        by session: Session, options: PublicSessionSnapshotBuilder.Options,
+        relabel: @MainActor (String) -> String? = { CustomSubstanceStore.shared.relabel(forCanonicalName: $0) },
+    ) -> Removal {
         var removal = Removal()
+        // The title the owner's screen gives a dose, as ``DoseTitle`` resolves it.
+        func titled(_ entry: DoseEntry) -> String {
+            relabel(SubstanceLibrary.lookup(entry.substance)?.name ?? entry.substance) ?? DoseTitle.resolve(for: entry)
+        }
         let doses = Dictionary(session.orderedDoses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        for (dose, id) in zip(snapshot.doses, doseIDs) {
-            guard let entry = doses[id], options.includeBackgroundMeds || !entry.isBackgroundMed,
-                  DoseTitle.resolve(for: entry) == dose.name
-            else {
+        let isLeft = { (entry: DoseEntry) in !options.includeBackgroundMeds && entry.isBackgroundMed }
+        var published: [(entry: DoseEntry, title: String)] = []
+        for id in doseIDs {
+            guard let entry = doses[id] else {
                 removal.doses.insert(id)
                 continue
             }
+            if !isLeft(entry) { published.append((entry, titled(entry))) }
         }
-        let notes = Dictionary(session.orderedNotes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let ontology = SubjectiveEffectOntology.shared
-        for (note, id) in zip(snapshot.notes, noteIDs) {
-            guard let current = notes[id], current.kind != .summary else {
-                removal.notes.insert(id)
-                continue
+        let hidden = PublicShareHiddenNames.of(
+            published: published, left: session.orderedDoses.filter(isLeft), relabel: relabel,
+        )
+        for (dose, id) in zip(snapshot.doses, doseIDs) {
+            guard let entry = doses[id], hidden.mentions(dose.name) else { continue }
+            let title = titled(entry)
+            if isLeft(entry) || hidden.mentions(title) {
+                removal.doses.insert(id)
+            } else {
+                removal.renamed[id] = title
             }
-            var parts: Set<NotePart> = []
-            if note.text != nil, Self.isBlank(current.text) { parts.insert(.text) }
-            if note.heartRate != nil, current.heartRate == nil || !options.includeHeartRate { parts.insert(.heartRate) }
-            let ratings: [(Int?, Int?, NotePart)] = [
-                (note.shulgin, current.shulgin, .shulgin), (note.mood, current.mood, .mood),
-                (note.energy, current.energy, .energy), (note.social, current.social, .social),
-                (note.worked, current.worked, .worked),
-            ]
-            for (shown, now, part) in ratings where shown != nil && now == nil {
-                parts.insert(part)
-            }
-            let named = Set(current.descriptors.compactMap(ontology.concept(id:)).map(\.localizedName))
-            for descriptor in note.descriptors where !named.contains(descriptor.name) {
-                parts.insert(.descriptor(descriptor.name))
-            }
-            if !parts.isEmpty { removal.noteParts[id] = parts }
         }
-        if snapshot.title != nil, case .session = options.title, Self.isBlank(session.title) { removal.title = true }
-        if snapshot.summary != nil, Self.isBlank(session.note) { removal.summary = true }
+        let notes = Set(session.orderedNotes.filter { $0.kind != .summary }.map(\.id))
+        removal.notes = Set(noteIDs.filter { !notes.contains($0) })
+        if snapshot.mentions(hidden) { removal.hidden = hidden }
         return removal
     }
 
-    /// Everything of `session` that ``taken(by:options:)`` reads, hashed for this run of the
+    /// Everything of `session` that ``taken(by:options:relabel:)`` reads, hashed for this run of the
     /// app: two sessions with the same fingerprint lost the same things.
     static func fingerprint(of session: Session) -> Int {
         var hasher = Hasher()
-        hasher.combine(session.title)
-        hasher.combine(session.note)
         for dose in session.orderedDoses {
             hasher.combine(dose.id)
             hasher.combine(dose.substance)
-            hasher.combine(dose.productName)
-            hasher.combine(dose.isomer)
-            hasher.combine(dose.releaseForm)
-            hasher.combine(dose.saltForm)
-            hasher.combine(dose.displayNameSnapshot)
             hasher.combine(dose.isBackgroundMed)
         }
         for note in session.orderedNotes {
             hasher.combine(note.id)
             hasher.combine(note.kindRaw)
-            hasher.combine(note.text)
-            hasher.combine(note.heartRate)
-            hasher.combine(note.descriptors)
-            for rating in [note.shulgin, note.mood, note.energy, note.social, note.worked] {
-                hasher.combine(rating)
-            }
         }
         return hasher.finalize()
     }
+}
 
-    private static func isBlank(_ text: String?) -> Bool {
-        text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true
+private nonisolated extension PublicSessionSnapshot {
+    /// Whether anything the snapshot shows names one of `hidden`.
+    func mentions(_ hidden: PublicShareHiddenNames) -> Bool {
+        guard !hidden.names.isEmpty else { return false }
+        var texts = [title, summary].compactMap(\.self)
+        texts += doses.map(\.name)
+        texts += lanes.map(\.name)
+        texts += eliminations.map(\.name)
+        texts += classWarnings.flatMap { [$0.a, $0.b, $0.detail] }
+        for finding in pkFindings {
+            texts += [finding.subject, finding.with, finding.mechanism, finding.effect, finding.source?.label, finding.source?.url]
+                .compactMap(\.self)
+        }
+        texts += notes.compactMap(\.text)
+        return texts.contains { hidden.mentions($0) }
     }
 }

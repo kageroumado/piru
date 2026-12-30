@@ -117,6 +117,7 @@ final class PublicShareAutoUpdater {
         editPending = false
         guard let context = context() else { return }
         let result = await service.followLiveSessions(in: context, afterLocalEdit: afterEdit)
+        if result.passAgain { again = true }
         guard result.isFollowing else { return }
         liveCheck = Task(name: "Public link live check") {
             try? await Task.sleep(for: Timing.liveCheck)
