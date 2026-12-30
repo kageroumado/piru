@@ -865,7 +865,11 @@ struct PublicShareServiceTests {
         struct Refused: Error {}
         #expect(throws: Refused.self) {
             try service.restoreSavedCopy(at: copy, replacing: context) {
-                try StoreRecovery.restore(from: copy, to: canonical) { _, _ in throw Refused() }
+                // The journal moves aside; nothing moves into its slot.
+                try StoreRecovery.restore(from: copy, to: canonical) { source, destination in
+                    guard source.deletingLastPathComponent().path == canonical.deletingLastPathComponent().path else { throw Refused() }
+                    try FileManager.default.moveItem(at: source, to: destination)
+                }
             }
         }
         // The journal is back in its slot, and nothing was left beside it.
@@ -873,6 +877,37 @@ struct PublicShareServiceTests {
         let folder = try FileManager.default.contentsOfDirectory(atPath: canonical.deletingLastPathComponent().path)
         #expect(!folder.contains { StoreRecovery.sidecarReason($0) == "before-manual-restore" })
         #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [revoking.shareID])
+    }
+
+    @Test
+    func `A saved copy whose journal cannot be put back keeps every deletion owed`() throws {
+        let stub = ShareServerStub([:])
+        let (copy, canonical) = try Self.savedCopy { [] }
+        let sessionID = UUID()
+        let journal = try ModelContainer(for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: canonical, allowsSave: true))
+        let context = journal.mainContext
+        let revoking = Self.link("FAECAwQFBgcICQoL", token: 7, sessionID: sessionID, on: stub)
+        revoking.state = .revoking
+        context.insert(revoking)
+        let live = Self.link("GAECAwQFBgcICQoL", token: 8, sessionID: sessionID, on: stub)
+        context.insert(live)
+        try context.save()
+        let storage = InMemorySecretStorage()
+        let service = Self.offlineService(storage)
+
+        struct Refused: Error {}
+        // The journal moves aside; neither the copy nor the journal moves back into its slot.
+        #expect(throws: StoreRecovery.RestoreLeftStoreAside.self) {
+            try service.restoreSavedCopy(at: copy, replacing: context) {
+                try StoreRecovery.restore(from: copy, to: canonical) { source, destination in
+                    guard source.deletingLastPathComponent().path == canonical.deletingLastPathComponent().path,
+                          !source.lastPathComponent.contains(".before-manual-restore-")
+                    else { throw Refused() }
+                    try FileManager.default.moveItem(at: source, to: destination)
+                }
+            }
+        }
+        #expect(Set(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID)) == [revoking.shareID, live.shareID])
     }
 
     @Test

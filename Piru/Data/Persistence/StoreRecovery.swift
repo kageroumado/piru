@@ -649,11 +649,11 @@ nonisolated enum StoreRecovery {
     ///
     /// All or nothing: the sidecar is copied to a folder beside the canonical slot first, and
     /// only a whole copy is moved in. A failure moves the store that was in place back, and
-    /// only when that fails too does it throw ``RestoreLeftStoreAside``. `installing` moves
-    /// one staged file into the slot.
+    /// only when that fails too does it throw ``RestoreLeftStoreAside``. `moving` makes every
+    /// move of a store file the restore makes.
     static func restore(
         from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore",
-        installing: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) },
+        moving: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) },
     ) throws {
         let fm = FileManager.default
         // Checked before the store in place moves: a copy that is gone must leave it where it is.
@@ -667,14 +667,14 @@ nonisolated enum StoreRecovery {
         if canonical.path == ownerStoreURL().path {
             SyncCoordinator.journalWillBeReplaced(.replace)
         }
-        let setAside = try setAsideForRestore(canonical, reason: reason)
+        let setAside = try setAsideForRestore(canonical, reason: reason, moving: moving)
         var installed: [URL] = []
         do {
             for suffix in storeSuffixes {
                 let file = URL(fileURLWithPath: staged.path + suffix)
                 guard fm.fileExists(atPath: file.path) else { continue }
                 let slot = URL(fileURLWithPath: canonical.path + suffix)
-                try installing(file, slot)
+                try moving(file, slot)
                 installed.append(slot)
             }
         } catch {
@@ -682,7 +682,7 @@ nonisolated enum StoreRecovery {
                 try? fm.removeItem(at: slot)
             }
             do {
-                try putBack(setAside, at: canonical)
+                try putBack(setAside, at: canonical, moving: moving)
             } catch {
                 Logger.storeRecovery.error("A failed restore could not put the store back: \(error.localizedDescription, privacy: .public)")
                 throw RestoreLeftStoreAside(setAside: setAside.base, underlying: error)
@@ -700,27 +700,32 @@ nonisolated enum StoreRecovery {
     }
 
     /// Moves the store at `store` and its siblings to `<name>.<reason>-<timestamp>`, all of
-    /// them or none: a move that fails puts back the files already moved.
-    private static func setAsideForRestore(_ store: URL, reason: String) throws -> SetAside {
+    /// them or none: a move that fails puts back the files already moved, and throws
+    /// ``RestoreLeftStoreAside`` when that fails too.
+    private static func setAsideForRestore(_ store: URL, reason: String, moving: (URL, URL) throws -> Void) throws -> SetAside {
         let fm = FileManager.default
         let stamp = Int(Date().timeIntervalSince1970)
         let base = store.deletingLastPathComponent().appendingPathComponent("\(store.lastPathComponent).\(reason)-\(stamp)")
         var moved: [String] = []
         do {
             for suffix in storeSuffixes where fm.fileExists(atPath: store.path + suffix) {
-                try fm.moveItem(at: URL(fileURLWithPath: store.path + suffix), to: URL(fileURLWithPath: base.path + suffix))
+                try moving(URL(fileURLWithPath: store.path + suffix), URL(fileURLWithPath: base.path + suffix))
                 moved.append(suffix)
             }
         } catch {
-            try? putBack(SetAside(base: base, suffixes: moved), at: store)
+            do {
+                try putBack(SetAside(base: base, suffixes: moved), at: store, moving: moving)
+            } catch {
+                throw RestoreLeftStoreAside(setAside: base, underlying: error)
+            }
             throw error
         }
         return SetAside(base: base, suffixes: moved)
     }
 
-    private static func putBack(_ setAside: SetAside, at store: URL) throws {
+    private static func putBack(_ setAside: SetAside, at store: URL, moving: (URL, URL) throws -> Void) throws {
         for suffix in setAside.suffixes {
-            try FileManager.default.moveItem(at: URL(fileURLWithPath: setAside.base.path + suffix), to: URL(fileURLWithPath: store.path + suffix))
+            try moving(URL(fileURLWithPath: setAside.base.path + suffix), URL(fileURLWithPath: store.path + suffix))
         }
     }
 
