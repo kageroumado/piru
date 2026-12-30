@@ -171,9 +171,17 @@ nonisolated enum EffectToleranceEngine {
         var doses: [EffectDose]
     }
 
-    private static func resolveGroups(from history: [HistoricalDose], shiftBy originHours: Double) -> [ResolvedGroup] {
+    private struct ResolvedHistory {
+        var groups: [ResolvedGroup]
+        /// `false` when two doses of one group resolved to different parameters or ceilings, so
+        /// which of them comes first in the history decides what the whole group is modeled as.
+        var uniform: Bool
+    }
+
+    private static func resolveGroups(from history: [HistoricalDose], shiftBy originHours: Double) -> ResolvedHistory {
         var order: [String] = []
         var groups: [String: ResolvedGroup] = [:]
+        var uniform = true
 
         for d in history where d.mg > 0 {
             let resolvedKey: String
@@ -205,20 +213,22 @@ nonisolated enum EffectToleranceEngine {
                 mealLagHours: d.mealLagHours,
                 durationHours: d.durationHours,
             )
-            if groups[resolvedKey] == nil {
+            let ceiling = max(resolvedCeiling, 1e-6)
+            if let existing = groups[resolvedKey] {
+                if existing.params != resolvedParams || existing.ceilingMg != ceiling { uniform = false }
+                groups[resolvedKey]!.doses.append(dose)
+            } else {
                 order.append(resolvedKey)
                 groups[resolvedKey] = ResolvedGroup(
                     key: resolvedKey,
                     params: resolvedParams,
-                    ceilingMg: max(resolvedCeiling, 1e-6),
+                    ceilingMg: ceiling,
                     doses: [dose],
                 )
-            } else {
-                groups[resolvedKey]!.doses.append(dose)
             }
         }
 
-        return order.compactMap { groups[$0] }
+        return ResolvedHistory(groups: order.compactMap { groups[$0] }, uniform: uniform)
     }
 
     /// One `Double` per receptor channel, as a fixed eight-slot value so the replay's step loop
@@ -434,17 +444,10 @@ nonisolated enum EffectToleranceEngine {
         return times.sorted()
     }
 
-    /// Whether one forward pass can stand in for replaying each evaluation time on its own.
-    ///
-    /// It can when the times rise and the history rises with them. `resolveGroups` takes a group's
-    /// parameters and ceiling from the first dose of that group in array order, so a history
-    /// ordered by time hands every prefix the same representative dose, and the shared pass the
-    /// same groups.
-    private static func canShareOnePass(evalAtHours: [Double], prior: [HistoricalDose]) -> Bool {
-        guard evalAtHours.count > 1 else { return true }
-        for i in 1 ..< evalAtHours.count where evalAtHours[i] < evalAtHours[i - 1] { return false }
-        guard prior.count > 1 else { return true }
-        for i in 1 ..< prior.count where prior[i].hours < prior[i - 1].hours { return false }
+    /// Whether `times` never falls.
+    private static func isAscending(_ times: [Double]) -> Bool {
+        guard times.count > 1 else { return true }
+        for i in 1 ..< times.count where times[i] < times[i - 1] { return false }
         return true
     }
 
@@ -596,28 +599,39 @@ nonisolated enum EffectToleranceEngine {
     /// Element `i` of the result is what ``replayTolerance(history:evalAtHours:stepHours:bodyWeightKg:)``
     /// returns for `evalAtHours[i]`. Every time shares one origin — the earliest prior dose, or 0 —
     /// and therefore one step grid, so each snapshot lands on the step at which that time's own
-    /// replay stops. Times out of ascending order, or a history out of ascending dose order, are
-    /// replayed one at a time instead.
+    /// replay stops. Times out of ascending order, and a history whose doses of one substance
+    /// disagree about that substance's parameters or ceiling, are replayed one at a time instead:
+    /// in the second case which dose comes first decides what the group is, and that differs
+    /// between a prefix and the whole.
+    ///
+    /// Groups keep their first-appearance order in `history`, which for a history not in dose order
+    /// is not the order a prefix of it gives: one step's channel sums are then added up in a
+    /// different order than a per-time replay adds them, which moves the last bits and nothing else.
     static func replayToleranceSeries(
         history: [HistoricalDose],
         evalAtHours: [Double],
         stepHours: Double = 0.5,
         bodyWeightKg: Double? = nil,
     ) -> [ReplayResult] {
-        guard let lastEval = evalAtHours.max() else { return [] }
-        let prior = history.filter { $0.hours < lastEval && $0.mg > 0 }
-        guard canShareOnePass(evalAtHours: evalAtHours, prior: prior) else {
+        guard let lastEval = evalAtHours.max(), isAscending(evalAtHours) else {
             return evalAtHours.map {
                 replayTolerance(history: history, evalAtHours: $0, stepHours: stepHours, bodyWeightKg: bodyWeightKg)
             }
         }
+        let prior = history.filter { $0.hours < lastEval && $0.mg > 0 }
         guard let earliest = prior.map(\.hours).min() else {
             return [ReplayResult](repeating: .naive, count: evalAtHours.count)
         }
 
         let originHours = min(0.0, earliest)
         let dt = min(0.25, max(1.0 / 60.0, stepHours))
-        let groups = resolveGroups(from: prior, shiftBy: originHours)
+        let resolved = resolveGroups(from: prior, shiftBy: originHours)
+        guard resolved.uniform || evalAtHours.count == 1 else {
+            return evalAtHours.map {
+                replayTolerance(history: history, evalAtHours: $0, stepHours: stepHours, bodyWeightKg: bodyWeightKg)
+            }
+        }
+        let groups = resolved.groups
         let cutoffs = evalAtHours.map { $0 - originHours }
         let steps = cutoffs.map { max(0, Int(($0 / dt).rounded())) }
         let boundaries = routeEpochBoundaries(groups)
@@ -657,7 +671,7 @@ nonisolated enum EffectToleranceEngine {
 
     /// Build `EffectAgent`s from a slice of `HistoricalDose`s.
     static func effectAgents(from doses: [HistoricalDose], shiftHours: Double = 0) -> [EffectAgent] {
-        resolveGroups(from: doses, shiftBy: shiftHours).map {
+        resolveGroups(from: doses, shiftBy: shiftHours).groups.map {
             EffectAgent(params: $0.params, doses: $0.doses)
         }
     }

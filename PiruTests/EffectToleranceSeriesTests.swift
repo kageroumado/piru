@@ -83,13 +83,32 @@ nonisolated struct EffectToleranceSeriesTests {
     }
 
     @Test
-    func `A history out of dose order falls back to one replay per time`() {
-        let descending = dailyAmphetamine(count: 5, mg: 30, everyHours: 24.0).reversed()
-        let knots = Array(stride(from: 0.0, through: 96.0, by: 12.0))
-        let series = EffectToleranceEngine.replayToleranceSeries(history: Array(descending), evalAtHours: knots)
+    func `A newest-first history, the order the app fetches in, still matches the replay per time`() {
+        var history = dailyAmphetamine(count: 5, mg: 30, everyHours: 24.0)
+        history.append(Dose(substance: "ketamine", mg: 60, hours: 36.0, route: .insufflation))
+        history.sort { $0.hours > $1.hours }
+
+        expectSeriesMatchesEachReplay(history, knots: Array(stride(from: -24.0, through: 108.0, by: 3.0)))
+    }
+
+    @Test
+    func `Doses that disagree about one substance's ceiling fall back to one replay per time`() throws {
+        let params = try #require(EffectSubstanceCatalog.resolve(name: "amphetamine")?.params)
+        // Same group key, two ceilings: which dose comes first decides the whole group's ceiling, so
+        // a prefix and the whole history do not agree and the pass cannot be shared.
+        let history = [
+            Dose(substance: "amphetamine", mg: 30, hours: 24, params: params, ceilingMg: 80),
+            Dose(substance: "amphetamine", mg: 30, hours: 0, params: params, ceilingMg: 40),
+        ]
+        let knots = Array(stride(from: 0.0, through: 48.0, by: 12.0))
+        let series = EffectToleranceEngine.replayToleranceSeries(history: history, evalAtHours: knots)
         #expect(series.count == knots.count)
+        guard series.count == knots.count else { return }
         for (index, hour) in knots.enumerated() {
-            let single = EffectToleranceEngine.replayTolerance(history: Array(descending), evalAtHours: hour)
+            let single = EffectToleranceEngine.replayTolerance(
+                history: history.filter { $0.hours < hour },
+                evalAtHours: hour,
+            )
             #expect(series[index].tolerance == single.tolerance, "knot \(hour)")
         }
     }
