@@ -90,6 +90,19 @@ nonisolated enum EffectEngine {
         var groups: [RoutePKGroup]
     }
 
+    /// The share of a dose still waiting in the gut (or, for a prodrug, in its blood
+    /// pool) at which that dose's absorption loop stops writing input steps.
+    ///
+    /// Every compartment here decays geometrically and conserves mass, so whatever it
+    /// still holds is exactly what the remaining steps would deposit: stopping leaves
+    /// out that share of the dose and no more. At `1e-12` of the dose that is at or
+    /// below the rounding the same running sum accumulates over a day of half-minute
+    /// steps, and for any dose of a milligram or more it is tighter than the `1e-12`
+    /// milligrams `stepAgentPK` already treats as an empty central compartment. What
+    /// it saves is the thousands of steps an emptied compartment ran through to add
+    /// nothing — the whole tail of a 90-day replay.
+    private static let absorptionResidualFraction = 1e-12
+
     private static func buildAgentPKState(
         spec: SubstanceModelParams,
         doses: [EffectDose],
@@ -113,23 +126,33 @@ nonisolated enum EffectEngine {
             let k12Bits: UInt64
             let k21Bits: UInt64
         }
-        var groupOrder: [RouteGroupKey] = []
-        var groupMap: [RouteGroupKey: RoutePKGroup] = [:]
+        var groups: [RoutePKGroup] = []
+        var groupIndex: [RouteGroupKey: Int] = [:]
 
         for d in doses where d.mg > 0 {
             let k12 = d.route.k12
             let k21 = k12 * d.route.k21Frac
             let distRatio = (k12 > 0 && k21 > 0) ? (1.0 + k12 / k21) : 1.0
             let key = RouteGroupKey(k12Bits: k12.bitPattern, k21Bits: k21.bitPattern)
-            if groupMap[key] == nil {
-                groupOrder.append(key)
-                groupMap[key] = RoutePKGroup(
+            let groupIdx: Int
+            if let existing = groupIndex[key] {
+                groupIdx = existing
+            } else {
+                groupIdx = groups.count
+                groupIndex[key] = groupIdx
+                groups.append(RoutePKGroup(
                     k12: k12,
                     k21: k21,
                     distRatio: distRatio,
                     input: [Double](repeating: 0, count: totalSteps + 1),
-                )
+                ))
             }
+            // This dose's input steps land in a local that holds the only reference to
+            // the group's buffer. Left in `groups`, the array is shared and the first
+            // `+=` of every dose copies all `totalSteps` of it.
+            var inp: [Double] = []
+            swap(&inp, &groups[groupIdx].input)
+            defer { swap(&groups[groupIdx].input, &inp) }
 
             let totalBaseMg = d.mg * spec.freebaseFraction * d.route.fMul
             let mealLag = d.mealLagHours * spec.mealLagScale
@@ -149,14 +172,15 @@ nonisolated enum EffectEngine {
                     var pro = 0.0
                     let sliceMg = totalBaseMg / Double(intakeSteps)
                     let decay = exp(-kConv * dt)
-                    var inp = groupMap[key]!.input
+                    let lastIntakeStep = startIdx + intakeSteps - 1
+                    let residualMg = totalBaseMg * Self.absorptionResidualFraction
                     for i in startIdx ... totalSteps {
                         if i < startIdx + intakeSteps { pro += sliceMg }
                         let pNext = pro * decay
                         inp[i] += (pro - pNext) / dt
                         pro = pNext
+                        if i >= lastIntakeStep, pro <= residualMg { break }
                     }
-                    groupMap[key]!.input = inp
                 }
                 continue
             }
@@ -169,7 +193,6 @@ nonisolated enum EffectEngine {
             }
             let fracSum = releaseInputs.reduce(0.0) { $0 + max(0.0, $1.fraction) }
             let normDenom = fracSum > 0 ? fracSum : 1.0
-            var inp = groupMap[key]!.input
 
             for comp in releaseInputs where comp.fraction > 0 {
                 let compMg = totalBaseMg * (comp.fraction / normDenom)
@@ -231,6 +254,8 @@ nonisolated enum EffectEngine {
                     let i0 = max(0, Int((tStart / dt).rounded()))
                     let decay = exp(-kTr * dt)
                     if i0 <= totalSteps {
+                        let lastIntakeStep = i0 + intakeSteps - 1
+                        let residualMg = compMg * Self.absorptionResidualFraction
                         for i in i0 ... totalSteps {
                             if i < i0 + intakeSteps { g[0] += sliceMg }
                             var flow = 0.0
@@ -241,6 +266,9 @@ nonisolated enum EffectEngine {
                                 g[j] = nxt
                             }
                             inp[i] += flow / dt
+                            // What the transit chain still holds is what the rest of
+                            // the window would deposit.
+                            if i >= lastIntakeStep, g.reduce(0.0, +) <= residualMg { break }
                         }
                     }
 
@@ -251,19 +279,20 @@ nonisolated enum EffectEngine {
                     let i0 = max(0, Int((tStart / dt).rounded()))
                     let decay = exp(-kaComp * dt)
                     if i0 <= totalSteps {
+                        let lastIntakeStep = i0 + intakeSteps - 1
+                        let residualMg = compMg * Self.absorptionResidualFraction
                         for i in i0 ... totalSteps {
                             if i < i0 + intakeSteps { gut += sliceMg }
                             let nxt = gut * decay
                             inp[i] += (gut - nxt) / dt
                             gut = nxt
+                            if i >= lastIntakeStep, gut <= residualMg { break }
                         }
                     }
                 }
             }
-            groupMap[key]!.input = inp
         }
 
-        let groups = groupOrder.compactMap { groupMap[$0] }
         return AgentPKState(keBase: keBase, vdF: vdF, vmaxBase: vmaxBase, groups: groups)
     }
 

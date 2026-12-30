@@ -134,24 +134,50 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     /// reads it in place of `ke` and the inputs.
     let zeroOrder: ZeroOrderElimination?
 
+    /// Minutes after which no input is still rising: past it the central amount only
+    /// falls. A first-order input rises until its own Tmax, a zero-order one until its
+    /// release window closes.
+    let releaseEndMinutes: Double
+
+    /// When the central amount peaks, in minutes after the dose.
+    ///
+    /// A sum of humps can have several local maxima, so for a multi-input release
+    /// this is a 400-sample scan of the rising span plus a ternary refine — about
+    /// 480 ``concentration(at:)`` evaluations. Every figure that needs it reads it
+    /// several times, so it is solved here and kept. Like ``releaseEndMinutes`` it
+    /// is a function of the inputs, so two doses that compare equal on them carry
+    /// the same value and `==` is unaffected.
+    let peakMinutes: Double
+
     /// Inputs are rescaled so their fractions sum to 1 (a 1:1:1 bead split authored
     /// as thirds sums to 0.999); non-positive fractions are dropped.
     init(ke: Double, inputs: [Input], consumptionDurationMinutes: Double = 0) {
         self.ke = ke
         let kept = inputs.filter { $0.fraction > 0 }
         let total = kept.reduce(0) { $0 + $1.fraction }
-        self.inputs = total > 0
+        let scaled: [Input] = total > 0
             ? kept.map { Input(fraction: $0.fraction / total, lagMinutes: max(0, $0.lagMinutes), release: $0.release) }
             : []
-        self.consumptionDurationMinutes = max(0, consumptionDurationMinutes)
+        let consumption = max(0, consumptionDurationMinutes)
+        let releaseEnd = Self.releaseEnd(ke: ke, inputs: scaled, consumption: consumption, zeroOrder: nil)
+        self.inputs = scaled
+        self.consumptionDurationMinutes = consumption
         zeroOrder = nil
+        releaseEndMinutes = releaseEnd
+        peakMinutes = Self.peak(
+            ke: ke, inputs: scaled, consumption: consumption, zeroOrder: nil, releaseEnd: releaseEnd,
+        )
     }
 
     private init(zeroOrder: ZeroOrderElimination) {
         ke = 0
         inputs = []
         consumptionDurationMinutes = zeroOrder.consumptionDurationMinutes
+        // A fixed-rate clearance has one closed-form peak, and nothing rises past it.
+        let peakT = zeroOrder.peakMinutes
         self.zeroOrder = zeroOrder
+        releaseEndMinutes = peakT
+        peakMinutes = peakT
     }
 
     /// One first-order input with no lag: the plain one-compartment oral model.
@@ -181,7 +207,13 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     /// closed forms assume absorption outpaces elimination, so a lone input slower
     /// than `ke` (flip-flop) or a spread consumption takes the general path instead.
     private var immediateKa: Double? {
-        guard consumptionDurationMinutes == 0, inputs.count == 1, let only = inputs.first, only.lagMinutes == 0,
+        Self.immediateKa(ke: ke, inputs: inputs, consumption: consumptionDurationMinutes)
+    }
+
+    /// ``immediateKa``, from the fields alone, so ``init(ke:inputs:consumptionDurationMinutes:)``
+    /// can solve the peak before `self` exists.
+    private static func immediateKa(ke: Double, inputs: [Input], consumption: Double) -> Double? {
+        guard consumption == 0, inputs.count == 1, let only = inputs.first, only.lagMinutes == 0,
               case let .firstOrder(ka) = only.release, ka > ke else { return nil }
         return ka
     }
@@ -190,13 +222,25 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
 
     /// The share of the dose in the central compartment `minutes` after it.
     func concentration(at minutes: Double) -> Double {
+        Self.concentration(
+            at: minutes, ke: ke, inputs: inputs, consumption: consumptionDurationMinutes, zeroOrder: zeroOrder,
+        )
+    }
+
+    /// ``concentration(at:)``, from the fields alone, so
+    /// ``init(ke:inputs:consumptionDurationMinutes:)`` can solve the peak before `self` exists.
+    private static func concentration(
+        at minutes: Double, ke: Double, inputs: [Input], consumption: Double, zeroOrder: ZeroOrderElimination?,
+    ) -> Double {
         if let zeroOrder { return minutes >= 0 ? zeroOrder.central(at: minutes) : 0 }
         guard minutes >= 0, ke > 0 else { return 0 }
-        if let ka = immediateKa { return PKModel.concentration(at: minutes, ke: ke, ka: ka) }
+        if let ka = Self.immediateKa(ke: ke, inputs: inputs, consumption: consumption) {
+            return PKModel.concentration(at: minutes, ke: ke, ka: ka)
+        }
         return inputs.reduce(0) { sum, input in
             let t = minutes - input.lagMinutes
             guard t >= 0 else { return sum }
-            return sum + input.fraction * Self.central(at: t, ke: ke, release: input.release, consumption: consumptionDurationMinutes)
+            return sum + input.fraction * Self.central(at: t, ke: ke, release: input.release, consumption: consumption)
         }
     }
 
@@ -254,10 +298,11 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
 
     // MARK: - Peak and tail
 
-    /// Minutes after which no input is still rising: past it the central amount only
-    /// falls. A first-order input rises until its own Tmax, a zero-order one until its
-    /// release window closes.
-    var releaseEndMinutes: Double {
+    /// ``releaseEndMinutes``, from the fields alone, so
+    /// ``init(ke:inputs:consumptionDurationMinutes:)`` can solve it before `self` exists.
+    private static func releaseEnd(
+        ke: Double, inputs: [Input], consumption: Double, zeroOrder: ZeroOrderElimination?,
+    ) -> Double {
         if let zeroOrder { return zeroOrder.peakMinutes }
         let base = inputs.map { input -> Double in
             switch input.release {
@@ -265,15 +310,22 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
             case let .zeroOrder(minutes): input.lagMinutes + minutes
             }
         }.max() ?? 0
-        return base + consumptionDurationMinutes
+        return base + consumption
     }
 
-    /// When the central amount peaks, in minutes after the dose.
-    var peakMinutes: Double {
+    /// ``peakMinutes``, from the fields alone, so
+    /// ``init(ke:inputs:consumptionDurationMinutes:)`` can solve it before `self` exists.
+    private static func peak(
+        ke: Double, inputs: [Input], consumption: Double, zeroOrder: ZeroOrderElimination?, releaseEnd end: Double,
+    ) -> Double {
         if let zeroOrder { return zeroOrder.peakMinutes }
-        if let ka = immediateKa { return PKModel.tmax(ke: ke, ka: ka) }
-        let end = releaseEndMinutes
+        if let ka = Self.immediateKa(ke: ke, inputs: inputs, consumption: consumption) {
+            return PKModel.tmax(ke: ke, ka: ka)
+        }
         guard end > 0 else { return 0 }
+        func sample(at minutes: Double) -> Double {
+            Self.concentration(at: minutes, ke: ke, inputs: inputs, consumption: consumption, zeroOrder: zeroOrder)
+        }
         // The sum of humps can have several local maxima, so scan the rising span
         // coarsely, then refine around the best sample.
         let steps = 400
@@ -282,13 +334,13 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         var bestValue = -1.0
         for i in 0 ... steps {
             let t = Double(i) * step
-            let value = concentration(at: t)
+            let value = sample(at: t)
             if value > bestValue { best = t; bestValue = value }
         }
         var lo = max(0, best - step), hi = min(end, best + step)
         for _ in 0 ..< 40 where hi - lo > 0.1 {
             let a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3
-            if concentration(at: a) < concentration(at: b) { lo = a } else { hi = b }
+            if sample(at: a) < sample(at: b) { lo = a } else { hi = b }
         }
         return (lo + hi) / 2
     }
