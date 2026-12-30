@@ -749,6 +749,48 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A removal made while another is being sent stays owed`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.service()
+        let (session, share) = try Self.journal(on: stub, in: context, now: now)
+        var later: [DoseEntry] = []
+        for (offset, amount) in [(-1800.0, 50.0), (-900, 25)] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(offset))
+            dose.session = session
+            context.insert(dose)
+            later.append(dose)
+        }
+        try context.save()
+        let made = Task { try await service.update(share, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        stub.release()
+        try await made.value
+
+        context.delete(later[0])
+        try context.save()
+        let pass = Task { await Self.passAfterEdit(service, in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 2 }
+        // The second removal comes while the first is on its way.
+        context.delete(later[1])
+        try context.save()
+        service.editMade(in: context)
+        stub.release()
+        _ = await pass.value
+        #expect(share.removalCheckOwed)
+
+        let next = Task { await service.followLiveSessions(in: context, afterLocalEdit: false, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 3 }
+        stub.release()
+        _ = await next.value
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100, 25])
+        #expect(try Self.amounts(sentBy: stub, at: 2, for: share) == [100])
+        #expect(!share.removalCheckOwed && !share.removalOwed)
+    }
+
+    @Test
     func `A snapshot link left with none of the doses it showed is deleted`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()

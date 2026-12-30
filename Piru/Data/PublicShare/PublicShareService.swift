@@ -249,6 +249,9 @@ final class PublicShareService {
     @ObservationIgnored private var stops: [UUID: Int] = [:]
     /// The rows with a request in flight.
     @ObservationIgnored private var busy: Set<UUID> = []
+    /// How many times each row was marked for a removal check or found to owe a removal, so an
+    /// upload that was built before the latest one leaves it owed.
+    @ObservationIgnored private var removalMarks: [UUID: Int] = [:]
     @ObservationIgnored private var sweeping: Task<Void, Never>?
 
     private static let log = PublicShareLog.logger
@@ -516,6 +519,7 @@ final class PublicShareService {
             }
         }
         let shown = try? next.stored()
+        let marks = removalMarks[share.id, default: 0]
         let autoUpdates = removed == nil && options.autoUpdate && next.snapshot.isLive
         // An automatic upload goes only while the row still follows its session: one switched
         // off since the pass began sends nothing, not even a last snapshot. A removal reaches
@@ -576,9 +580,12 @@ final class PublicShareService {
         }
         row.contentDigest = prepared.digest
         row.shownSnapshot = shown
-        // What was sent is the session as it is, or what the link showed less what was taken.
-        row.removalOwed = false
-        row.removalCheckOwed = false
+        // What was sent is the session as it is, or what the link showed less what was taken,
+        // as of the moment it was built. A removal marked while it was sent stays owed.
+        if removalMarks[rowID, default: 0] == marks {
+            row.removalOwed = false
+            row.removalCheckOwed = false
+        }
         try save(context)
         return .sent
     }
@@ -941,12 +948,15 @@ final class PublicShareService {
     /// leaves the check owed.
     func editMade(in context: ModelContext) {
         guard shows(ProfileScope.activeID) else { return }
-        var marked = false
-        for share in links(in: context).values where !share.removalCheckOwed {
-            share.removalCheckOwed = true
-            marked = true
+        let links = links(in: context).values
+        for share in links {
+            removalMarks[share.id, default: 0] += 1
         }
-        if marked { try? save(context) }
+        guard links.contains(where: { !$0.removalCheckOwed }) else { return }
+        for share in links {
+            share.removalCheckOwed = true
+        }
+        try? save(context)
     }
 
     private func followSessions(
@@ -1016,6 +1026,7 @@ final class PublicShareService {
                 continue
             }
             share.removalOwed = true
+            removalMarks[share.id, default: 0] += 1
             owed.append((share, removed))
         }
         try? save(context)
