@@ -560,6 +560,30 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A link deleted while its upload is in flight is deleted once the upload answers`() async throws {
+        let stub = ShareServerStub(
+            ["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]],
+            holding: ["PUT /api/s/{id}"],
+        )
+        let container = try Self.container()
+        let context = container.mainContext
+        let (session, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        let sending = Task { try await service.update(share, in: context) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        // The upload holds the row, so the sweep Delete Link starts skips it.
+        let revoked = await service.revoke(share, in: context)
+        #expect(!revoked)
+        #expect(stub.requests("DELETE").isEmpty)
+
+        stub.release()
+        try await sending.value
+        try await Self.eventually { stub.requests("DELETE").count == 1 }
+        try await Self.eventually { (try? context.fetchCount(FetchDescriptor<PublishedShare>())) == 0 }
+        #expect(service.link(for: session.id, in: context) == nil)
+    }
+
+    @Test
     func `A deletion owed while the Keychain cannot be read never replaces those already owed`() {
         let storage = InMemorySecretStorage()
         let owed = PublicShareOwedRevocations(storage: storage)

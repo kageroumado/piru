@@ -507,7 +507,12 @@ final class PublicShareService {
         }
         let rowID = share.id
         guard busy.insert(rowID).inserted else { throw PublicShareFailure.busy }
-        defer { busy.remove(rowID) }
+        defer {
+            busy.remove(rowID)
+            // A sweep while the request ran skipped the row: a deletion asked for meanwhile goes
+            // out now rather than at the next foreground.
+            if Self.row(rowID, in: context)?.state == .revoking { sweepSoon(in: context) }
+        }
         let (id, key, token) = (share.shareID, share.keyData, share.manageTokenData)
         let wire: Data
         do {
