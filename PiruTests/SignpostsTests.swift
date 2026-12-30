@@ -27,8 +27,8 @@ struct SignpostsTests {
 
         navigator.markPane(readingList: true, in: tab)
         #expect(navigator.frontScreen == name)
-        navigator.setList([.insightGroup(.inYourBody)], in: tab)
-        #expect(navigator.frontScreen == "\(name) > insightGroup.inYourBody")
+        navigator.setList([.insightGroup(.toleranceReceptors)], in: tab)
+        #expect(navigator.frontScreen == "\(name) > insightGroup.toleranceReceptors")
 
         navigator.openRecord(.insight(.patterns), besideList: true)
         #expect(navigator.frontScreen == "\(name) > insight.patterns")

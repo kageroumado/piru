@@ -73,6 +73,15 @@ struct SplitPathTests {
     }
 
     @Test
+    func `In Your Body opens beside the list while grouped tolerance stays in the list`() {
+        #expect(PushRoute.insightGroup(.inYourBody).opensBesideList)
+        #expect(!PushRoute.insightGroup(.toleranceReceptors).opensBesideList)
+        let split = SplitPath([.insightGroup(.inYourBody)])
+        #expect(split.list.isEmpty)
+        #expect(split.record == .insightGroup(.inYourBody))
+    }
+
+    @Test
     func `the first record and what it pushed form the detail`() {
         let split = SplitPath([category, mdma, data])
         #expect(split.list == [category])
