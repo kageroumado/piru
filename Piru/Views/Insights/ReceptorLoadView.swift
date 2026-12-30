@@ -9,7 +9,7 @@ import SwiftUI
 /// troughs and sustained heavy use as a high plateau. Every card shares the
 /// range's time axis and the 0–100% value axis.
 ///
-/// The value is `ToleranceStore.loadTrail`'s relative load — each point measured
+/// The value is `ToleranceLoadTrails.loadTrail`'s relative load — each point measured
 /// against the drive peak of its own surrounding weeks — so it reads as
 /// "intensity relative to your recent baseline", not an absolute occupancy.
 struct ReceptorLoadView: View {
@@ -100,10 +100,10 @@ struct ReceptorLoadView: View {
         // The trails replay the last `defaultLookbackDays`, so an older log's "All" starts there.
         let window = ModeledChartWindow(
             range: range, firstDose: allEntries.last?.timestamp, now: now,
-            reach: ToleranceStore.defaultLookbackDays * 86_400,
+            reach: ToleranceReplay.defaultLookbackDays * 86_400,
         )
 
-        let trails = await ToleranceStore.shared.loadTrails(
+        let trails = await ToleranceLoadTrails.loadTrails(
             for: classes, from: allEntries, now: now,
             pastHorizon: window.length, step: window.receptorLoadStep,
         )

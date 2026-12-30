@@ -18,7 +18,7 @@ struct ToleranceGabaGoldenTests {
         // 1 mg daily for 30 d against a 6 mg heavy ceiling → dose ratio 0.17, below the deep gate.
         // The primary gauge tracks the sedative endpoint alone (VINK12).
         let params = ["Alprazolam": Cal.alprazolam(referenceDoseMg: 6)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Alprazolam", mg: 1, days: 30),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -34,7 +34,7 @@ struct ToleranceGabaGoldenTests {
     func `Diazepam fourteen-day course produces measurable GABA tolerance`() throws {
         // 10 mg daily for 14 d (1/3 of the heavy ceiling; one adaptive time-constant τ = 14 d).
         let params = ["Diazepam": Cal.diazepam(referenceDoseMg: 30)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Diazepam", mg: 10, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )

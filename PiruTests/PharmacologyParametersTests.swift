@@ -282,7 +282,7 @@ struct PharmacologyParametersTests {
     @Test
     func `Zaleplon engages the GABA tolerance class through its binding`() {
         let parameters = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Zaleplon")
-        let classes = ToleranceStore.toleranceTargets(parameters).map {
+        let classes = SubstanceMechanisms.toleranceTargets(parameters).map {
             ReceptorClasses.classify(target: $0.target, action: $0.action)
         }
         #expect(classes.contains(.gaba))

@@ -18,8 +18,8 @@ struct ToleranceSertralineStimulantTests {
     private func classes(_ name: String, mg: Double) async -> Set<ReceptorClasses.ReceptorClass> {
         await SubstanceStore.shared.ensureAllLoaded()
         let params = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name)
-        let dose = ToleranceStore.SimDose(substance: name, amountMg: mg, timestamp: Self.now.addingTimeInterval(-2 * 3_600))
-        return Set(ToleranceStore.simulate(doses: [dose], params: [name: params], now: Self.now, weightKg: Self.weightKg).keys)
+        let dose = ToleranceReplay.SimDose(substance: name, amountMg: mg, timestamp: Self.now.addingTimeInterval(-2 * 3_600))
+        return Set(ToleranceReplay.simulate(doses: [dose], params: [name: params], now: Self.now, weightKg: Self.weightKg).keys)
     }
 
     @Test
@@ -76,8 +76,8 @@ struct ToleranceSertralineStimulantTests {
         let ampParams = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Amphetamine")
         for (name, mg) in cases {
             let params = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name)
-            let dose = ToleranceStore.SimDose(substance: name, amountMg: mg, timestamp: Self.now.addingTimeInterval(-2 * 3_600))
-            let result = ToleranceStore.simulate(
+            let dose = ToleranceReplay.SimDose(substance: name, amountMg: mg, timestamp: Self.now.addingTimeInterval(-2 * 3_600))
+            let result = ToleranceReplay.simulate(
                 doses: [dose],
                 params: [name: params, "Amphetamine": ampParams],
                 now: Self.now,

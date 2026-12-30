@@ -20,8 +20,8 @@ struct ToleranceReceptorCollapseTests {
     }
 
     private func gaba(_ params: PharmacologyParameters) -> ClassTolerance? {
-        let dose = ToleranceStore.SimDose(substance: "Bz", amountMg: 1, timestamp: Cal.now.addingTimeInterval(-6 * 3_600))
-        return ToleranceStore.simulate(doses: [dose], params: ["Bz": params], now: Cal.now, weightKg: 70)[.gaba]
+        let dose = ToleranceReplay.SimDose(substance: "Bz", amountMg: 1, timestamp: Cal.now.addingTimeInterval(-6 * 3_600))
+        return ToleranceReplay.simulate(doses: [dose], params: ["Bz": params], now: Cal.now, weightKg: 70)[.gaba]
     }
 
     @Test

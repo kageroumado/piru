@@ -251,7 +251,7 @@ struct IsomerModelTests {
                     timestamp: now.addingTimeInterval(-Double(day) * 86_400 - 3 * 3_600),
                 )
             }
-            return ToleranceStore.simulate(entries: entries, now: now, weightKg: 70) {
+            return ToleranceReplay.simulate(entries: entries, now: now, weightKg: 70) {
                 SubstanceStore.shared.pharmacologyParameters(forSubstanceName: $0)
             }
         }

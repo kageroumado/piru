@@ -20,12 +20,12 @@ struct ToleranceDoseEquivalenceTests {
             "Diazepam": Cal.diazepam(referenceDoseMg: 30),
         ]
         // RC-Benzo at 5 mg (= its heavy ceiling) ⇒ equiv (5/5)·30 = 30 mg diazepam.
-        let surrogate = ToleranceStore.simulate(
+        let surrogate = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("RC-Benzo", mg: 5, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
         // Diazepam logged directly at 30 mg (= the representative's heavy ceiling).
-        let direct = ToleranceStore.simulate(
+        let direct = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Diazepam", mg: 30, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -46,7 +46,7 @@ struct ToleranceDoseEquivalenceTests {
         ]
         // oxycodone MME = 1.5 ⇒ a 30 mg dose is modeled as Morphine at 45 mg. The named-opioid path
         // carries the .low floor (a principled equivalence), not the .unverified dose-fraction floor.
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("oxycodone", mg: 30, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -57,7 +57,7 @@ struct ToleranceDoseEquivalenceTests {
 
         // Cross-check the morphine-equivalent magnitude: the same exposure as logging Morphine at the
         // 1.5× dose directly (45 mg) — the MME path is exactly "model as Morphine at dose × factor".
-        let viaMorphine = ToleranceStore.simulate(
+        let viaMorphine = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Morphine", mg: 45, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -75,7 +75,7 @@ struct ToleranceDoseEquivalenceTests {
             "temazepam": Cal.pkLessBenzo(name: "temazepam", referenceDoseMg: 30, diazepamPerMg: 0.5),
             "Diazepam": Cal.diazepam(referenceDoseMg: 30),
         ]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("temazepam", mg: 20, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -85,7 +85,7 @@ struct ToleranceDoseEquivalenceTests {
         #expect(gaba.contributors == ["temazepam"])
 
         // Cross-check: 20 mg temazepam × 0.5 = 10 mg diazepam — same as logging Diazepam directly.
-        let viaDiazepam = ToleranceStore.simulate(
+        let viaDiazepam = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("Diazepam", mg: 10, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )

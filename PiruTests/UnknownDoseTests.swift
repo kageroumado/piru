@@ -177,13 +177,13 @@ struct UnknownDoseTests {
         let onlyUnknown = (0 ..< 10).map { day in
             unknown("Caffeine", at: Self.now.addingTimeInterval(-Double(day) * 86_400 - 24 * 3_600))
         }
-        #expect(ToleranceStore.simulate(entries: onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve).isEmpty)
+        #expect(ToleranceReplay.simulate(entries: onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve).isEmpty)
 
         let known = (0 ..< 10).map { day in
             DoseEntry(substance: "Caffeine", amount: 200, unit: "mg", route: .oral, timestamp: Self.now.addingTimeInterval(-Double(day) * 86_400 - 24 * 3_600))
         }
-        let alone = ToleranceStore.simulate(entries: known, now: Self.now, weightKg: 70, resolve: resolve)
-        let mixed = ToleranceStore.simulate(entries: known + onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve)
+        let alone = ToleranceReplay.simulate(entries: known, now: Self.now, weightKg: 70, resolve: resolve)
+        let mixed = ToleranceReplay.simulate(entries: known + onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve)
         #expect(alone[.adenosine]?.shiftFactor == mixed[.adenosine]?.shiftFactor)
     }
 

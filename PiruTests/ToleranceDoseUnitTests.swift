@@ -26,7 +26,7 @@ struct ToleranceDoseUnitTests {
     }
 
     private func replay(_ entries: [DoseEntry]) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
-        ToleranceStore.simulate(entries: entries, now: Self.now, weightKg: 70, resolve: resolve)
+        ToleranceReplay.simulate(entries: entries, now: Self.now, weightKg: 70, resolve: resolve)
     }
 
     @Test

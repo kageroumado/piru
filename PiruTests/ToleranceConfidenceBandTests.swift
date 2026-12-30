@@ -16,7 +16,7 @@ struct ToleranceConfidenceBandTests {
     func `A low-confidence onset caps the class confidence; an absent onset does not`() throws {
         // Uses the psychedelic class (kinetics confidence .medium) so the onset input is the deciding
         // factor. A graded-low Tmax is a guessed input → it caps the class confidence at .low.
-        let guessed = ToleranceStore.simulate(
+        let guessed = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestPsychedelic", mg: 1, days: 3),
             params: ["TestPsychedelic": Cal.psychedelic(referenceDoseMg: 0.2, tmaxMinutes: 30, tmaxConfidence: .low)],
             now: Self.now, weightKg: 70,
@@ -25,7 +25,7 @@ struct ToleranceConfidenceBandTests {
 
         // With no Tmax at all we fall back to 4·ke, so the onset adds no
         // uncertainty and the class keeps its otherwise-higher confidence (the .medium class kinetics).
-        let absent = ToleranceStore.simulate(
+        let absent = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestPsychedelic", mg: 1, days: 3),
             params: ["TestPsychedelic": Cal.psychedelic(referenceDoseMg: 0.2)],
             now: Self.now, weightKg: 70,
@@ -38,7 +38,7 @@ struct ToleranceConfidenceBandTests {
     @Test
     func `Uncertainty bands widen with lower confidence`() throws {
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 40, days: 14),
             params: params, now: Self.now, weightKg: 70,
         )

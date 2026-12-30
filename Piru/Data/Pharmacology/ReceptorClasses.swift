@@ -707,7 +707,7 @@ nonisolated enum ReceptorClasses {
     /// Infer a substance's tolerance class from its **pharmacological category**, independent of any
     /// binding data — so a benzodiazepine drives the GABA class and an opioid the μ class *even when the
     /// bundled DB lists no receptor rows for it*. This is the class-level analog of the target-based
-    /// ``classify(target:action:)``: the engine's missing-PK fallback (`ToleranceStore.fallbackClasses`)
+    /// ``classify(target:action:)``: the engine's missing-PK fallback (`SubstanceMechanisms.fallbackClasses`)
     /// uses it to model an untargeted but categorized substance as its class representative, covering the long RC tail
     /// (designer benzos, fluoro-amphetamines, RC opioids) that ships without curated bindings.
     ///

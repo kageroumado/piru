@@ -18,7 +18,7 @@ struct ToleranceSafetyEndpointTests {
         let params = ["TestOpioid": Cal.opioid(referenceDoseMg: 30)]
         // Heavy opioid (5× the heavy ceiling) daily for 20 d → analgesia's deeper, slower-recovering
         // shift outruns the shallower respiratory endpoint (ceiling 1.0 vs 2.0, no deep layer).
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestOpioid", mg: 150, days: 20),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -40,10 +40,10 @@ struct ToleranceSafetyEndpointTests {
         // Last dose 24 h before the cessation reading, so both acute layers are already negligible and
         // the readings compare the days-scale adaptive shifts cleanly.
         let doses = Cal.dailyDoses("TestOpioid", mg: 150, days: 20, endingHoursBeforeNow: 24)
-        let atCessation = ToleranceStore.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
+        let atCessation = ToleranceReplay.simulate(doses: doses, params: params, now: Self.now, weightKg: 70)
         // Same history, read 12 d later with no further doses — a pure idle decay span.
         let twelveDaysLater = Self.now.addingTimeInterval(12 * 86_400)
-        let afterBreak = ToleranceStore.simulate(doses: doses, params: params, now: twelveDaysLater, weightKg: 70)
+        let afterBreak = ToleranceReplay.simulate(doses: doses, params: params, now: twelveDaysLater, weightKg: 70)
 
         let cessation = try #require(atCessation[.muOpioid])
         let recovered = try #require(afterBreak[.muOpioid])
@@ -71,7 +71,7 @@ struct ToleranceSafetyEndpointTests {
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60, halfMaxNanomolar: 2_500)]
         // Heavy escalated dosing (5× the heavy ceiling) daily 90 d → the high tolerizes (deep engages),
         // and the CHRONIC resting cardiovascular endpoint adapts over weeks — but less than the high.
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 300, days: 90),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -87,7 +87,7 @@ struct ToleranceSafetyEndpointTests {
 
         // The ACUTE within-session pressor has no pool (acuteShiftMax 0): a single recent dose leaves the
         // endpoint ≈ 1 (no chronic buildup yet), so a user redosing in-session still hits a fresh spike.
-        let acute = ToleranceStore.simulate(
+        let acute = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 300, days: 1),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -101,7 +101,7 @@ struct ToleranceSafetyEndpointTests {
     @Test
     func `A class without a safety endpoint reports nil`() throws {
         let params = ["TestPsychedelic": Cal.psychedelic(referenceDoseMg: 0.2)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestPsychedelic", mg: 1, days: 5),
             params: params, now: Self.now, weightKg: 70,
         )

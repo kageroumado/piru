@@ -21,7 +21,7 @@ struct ToleranceDeepGateTests {
     func `Therapeutic stimulant dosing (a third of the heavy ceiling) never engages the deep layer`() throws {
         // 20 mg daily for 30 d against a 60 mg heavy ceiling → escalation 0.33, far below the 2× gate.
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)]
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 20, days: 30),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -35,11 +35,11 @@ struct ToleranceDeepGateTests {
     func `Heavy escalation above the heavy ceiling engages the deep layer`() throws {
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)]
         // 300 mg daily for 30 d → escalation 5×, past the full gate band → the deep layer accrues.
-        let heavy = ToleranceStore.simulate(
+        let heavy = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 300, days: 30),
             params: params, now: Self.now, weightKg: 70,
         )
-        let therapeutic = ToleranceStore.simulate(
+        let therapeutic = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 20, days: 30),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -58,7 +58,7 @@ struct ToleranceDeepGateTests {
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: nil)]
         // 10 g daily for 30 d — but with no heavy ceiling the escalation factor is 0, so the gate
         // never opens. The conservative fallback: no deep tolerance without evidence of "heavy".
-        let states = ToleranceStore.simulate(
+        let states = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 10_000, days: 30),
             params: params, now: Self.now, weightKg: 70,
         )
@@ -72,11 +72,11 @@ struct ToleranceDeepGateTests {
     func `A heavy one-off binge stays out of the deep layer while sustained heavy use engages it`() throws {
         let params = ["TestStimulant": Cal.stimulant(referenceDoseMg: 60)]
         // Both dose 5× the heavy ceiling, so magnitude is fully open for both — only chronicity differs.
-        let sustained = ToleranceStore.simulate(
+        let sustained = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 300, days: 45),
             params: params, now: Self.now, weightKg: 70,
         )
-        let binge = ToleranceStore.simulate(
+        let binge = ToleranceReplay.simulate(
             doses: Cal.dailyDoses("TestStimulant", mg: 300, days: 1), // a single heavy dose
             params: params, now: Self.now, weightKg: 70,
         )

@@ -8,7 +8,7 @@ import Testing
 struct ContextTests {
     let store = TestStore()
 
-    /// ToleranceStore.persist's shape: a background context that fetched only the tolerance
+    /// ToleranceStateCache.write's shape: a background context that fetched only the tolerance
     /// cache saves it while the main context has edited and deleted journal entries.
     @Test
     func `A background tolerance save preserves a concurrent journal edit and delete`() throws {
