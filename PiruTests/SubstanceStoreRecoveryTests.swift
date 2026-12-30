@@ -20,7 +20,7 @@ import Testing
 struct SubstanceStoreRecoveryTests {
     private func makeTempDir() throws -> URL {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("piru-recovery-tests-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-recovery-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
@@ -44,12 +44,12 @@ struct SubstanceStoreRecoveryTests {
         // A non-SQLite file at a path that is neither the bundle nor the OTA
         // applied URL — the init should log, skip quarantine, and reopen the
         // bundled DB rather than `fatalError`.
-        let corruptSubstances = tempDir.appendingPathComponent("corrupt-substances.sqlite")
+        let corruptSubstances = tempDir.appending(path: "corrupt-substances.sqlite")
         try Data(repeating: 0xFF, count: 4_096).write(to: corruptSubstances)
 
         let store = SubstanceStore(
             substancesDBURL: corruptSubstances,
-            userPrefsDBURL: tempDir.appendingPathComponent("piru-user-prefs.sqlite"),
+            userPrefsDBURL: tempDir.appending(path: "piru-user-prefs.sqlite"),
             prewarmsAllCache: false,
         )
 
@@ -64,7 +64,7 @@ struct SubstanceStoreRecoveryTests {
         let tempDir = try makeTempDir()
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
-        let corruptPrefs = tempDir.appendingPathComponent("piru-user-prefs.sqlite")
+        let corruptPrefs = tempDir.appending(path: "piru-user-prefs.sqlite")
         try Data("this is not a sqlite database".utf8).write(to: corruptPrefs)
         // A leftover sibling WAL must be cleared too, or the recreate reopens onto
         // a stale write-ahead log.

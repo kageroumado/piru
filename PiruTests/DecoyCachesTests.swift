@@ -7,7 +7,7 @@ import Testing
 struct DecoyCachesTests {
     @Test
     func `Switching journals deletes every derived cache file`() throws {
-        let support = try #require(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        let support = URL.applicationSupportDirectory
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         let names = [
             "timeline-strip.cache", "timeline-strip.key", "journal-derive.cache", "journal-derive.key",

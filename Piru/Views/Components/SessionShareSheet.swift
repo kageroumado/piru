@@ -365,10 +365,8 @@ struct SessionShareSheet: View {
     }
 
     private func write(_ data: Data, ext: String, stem: String = "piru-session") -> URL? {
-        let stamp = DateFormatter()
-        stamp.dateFormat = "yyyy-MM-dd-HHmm"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(stem)-\(stamp.string(from: .now)).\(ext)")
+            .appendingPathComponent("\(stem)-\(Date.now.fileStamp).\(ext)")
         do { try data.write(to: url); return url } catch { return nil }
     }
 }

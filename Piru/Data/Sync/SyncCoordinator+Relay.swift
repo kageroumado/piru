@@ -179,7 +179,7 @@ extension SyncCoordinator {
         SyncPushRegistration.shared.forget()
         SyncServerChoice.save(choice)
         // Someone who said hello on the old server is reached through it and no other.
-        await MainActor.run { SyncIntroductionsModel.shared.load() }
+        await SyncIntroductionsModel.shared.load()
     }
 
     /// Clears the relay journal and owner ids this device keeps in its defaults: the next

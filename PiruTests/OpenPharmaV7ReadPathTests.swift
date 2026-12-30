@@ -160,14 +160,14 @@ struct OpenPharmaV7ReadPathTests {
     func `A pre-v7 database missing v7 tables and columns still opens and degrades cleanly`() throws {
         let fm = FileManager.default
         let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("piru-v7-legacy-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-v7-legacy-\(UUID().uuidString)", directoryHint: .isDirectory)
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: tempDir) }
 
         let bundled = try #require(
             Bundle(for: SubstanceStore.self).url(forResource: "piru-substances", withExtension: "sqlite"),
         )
-        let legacyDB = tempDir.appendingPathComponent("legacy-v6.sqlite")
+        let legacyDB = tempDir.appending(path: "legacy-v6.sqlite")
         try fm.copyItem(at: bundled, to: legacyDB)
 
         var handle: OpaquePointer?
@@ -195,7 +195,7 @@ struct OpenPharmaV7ReadPathTests {
 
         let store = SubstanceStore(
             substancesDBURL: legacyDB,
-            userPrefsDBURL: tempDir.appendingPathComponent("prefs.sqlite"),
+            userPrefsDBURL: tempDir.appending(path: "prefs.sqlite"),
             prewarmsAllCache: false,
         )
 

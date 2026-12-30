@@ -15,9 +15,9 @@ struct StoreRecoveryTests {
     /// A fresh temp directory + store URL per test.
     private func tmpStoreURL() -> URL {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-storetest-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-storetest-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
+        return dir.appending(path: "default.store")
     }
 
     /// Seeds a store holding `n` dose entries at `url`.
@@ -75,9 +75,9 @@ struct StoreRecoveryTests {
     /// files at `url` never races the seeding connection.
     private func seedStore(at url: URL, rows: (ModelContext) -> Void) throws {
         let seedFolder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-storeseed-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-storeseed-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: seedFolder, withIntermediateDirectories: true)
-        let seed = seedFolder.appendingPathComponent("seed.store")
+        let seed = seedFolder.appending(path: "seed.store")
         try autoreleasepool {
             let container = try ModelContainer(
                 for: Schema(PiruSchema.models),
@@ -332,9 +332,9 @@ struct StoreRecoveryTests {
     @Test
     func `richestRecoverableStore prefers a corrupt quarantine over an intentional snapshot`() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-intent-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-intent-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let canonical = dir.appendingPathComponent("default.store")
+        let canonical = dir.appending(path: "default.store")
 
         // An intentional pre-delete snapshot (more rows) and a corrupt quarantine.
         try seedStore(at: dir.appendingPathComponent("default.store.predelete-1000"), entries: 9)
@@ -350,9 +350,9 @@ struct StoreRecoveryTests {
     @Test
     func `recoveryCandidates can include intentional snapshots for manual restore`() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-intent-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-intent-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let canonical = dir.appendingPathComponent("default.store")
+        let canonical = dir.appending(path: "default.store")
         try seedStore(at: dir.appendingPathComponent("default.store.predelete-1000"), entries: 9)
 
         let auto = StoreRecovery.recoveryCandidates(excluding: canonical, includeIntentional: false)
@@ -420,7 +420,7 @@ struct StoreRecoveryTests {
         // -wal holds frames no close has checkpointed. A read-write probe
         // checkpoints them into the store file when it lets go.
         let url = tmpStoreURL()
-        let source = url.deletingLastPathComponent().appendingPathComponent("source.store")
+        let source = url.deletingLastPathComponent().appending(path: "source.store")
         try autoreleasepool {
             let container = try ModelContainer(
                 for: Schema(PiruSchema.models),
@@ -459,9 +459,9 @@ struct StoreRecoveryTests {
 struct CurrentStorePlanlessReopenTests {
     private func tmpStoreURL() -> URL {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-reopentest-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-reopentest-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
+        return dir.appending(path: "default.store")
     }
 
     @Test

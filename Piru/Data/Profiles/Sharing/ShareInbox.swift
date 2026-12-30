@@ -108,7 +108,7 @@ final class ShareInbox {
     /// sealed for their recipient, kept out of device backups, and sealed
     /// with the journal while Seal When iPhone Locks is on.
     static var heldFolderURL: URL {
-        ProfileRegistry.containerURL.appendingPathComponent(heldFolderName, isDirectory: true)
+        ProfileRegistry.containerURL.appending(path: heldFolderName, directoryHint: .isDirectory)
     }
 
     nonisolated static let heldFolderName = "HeldShares"

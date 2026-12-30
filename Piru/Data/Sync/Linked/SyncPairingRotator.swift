@@ -344,9 +344,9 @@ nonisolated struct SyncPairingRotator: Sendable {
 
     /// Sends `rotation`'s owner word, through the mailbox of the new key, that this device holds it.
     private func tellHolds(_ rotation: SyncPairingRotation, relay: SyncRelayTransport) async {
-        let peers = await MainActor.run { SyncLinkedMirror.pairedPeers(
+        let peers = await SyncLinkedMirror.pairedPeers(
             directory: profiles, identities: identities, adopted: adopted, acknowledgments: acknowledgments, rotations: rotations,
-        ) }
+        )
         guard let peer = peers.first(where: { $0.person == rotation.identity && $0.key == rotation.key }), let key = peer.publicKey
         else { return }
         do {
@@ -365,9 +365,9 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// before the rotation reached this device is lost with it; the owner's devices send an
     /// unanswered invite again a day later.
     private func forgetOldInboxes(of person: UUID, replaced: [Data], relay: SyncRelayTransport) async {
-        let peers = await MainActor.run { SyncLinkedMirror.pairedPeers(
+        let peers = await SyncLinkedMirror.pairedPeers(
             directory: profiles, identities: identities, adopted: adopted, acknowledgments: acknowledgments, rotations: rotations,
-        ) }
+        )
         guard let peer = peers.first(where: { $0.person == person }) else { return }
         for key in replaced {
             do {

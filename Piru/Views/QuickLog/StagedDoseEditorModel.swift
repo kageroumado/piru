@@ -194,9 +194,9 @@ final class StagedDoseEditorModel {
     /// String binding (not `value:format:`) is deliberate — the staged amount must
     /// update per keystroke for the live dose-level / breakdown reclassification,
     /// and the suppress flag relies on owning the text. ``DecimalInput`` reads
-    /// the separators; the field is populated from `doseFormatted` (a dot and
-    /// at most two fraction digits), which it reads as a decimal in every
-    /// locale.
+    /// the separators; the field is populated from `doseFormatted` (ungrouped,
+    /// with at most two fraction digits or a leading zero), which it reads as a
+    /// decimal in every locale.
     func commitAmountText(to item: inout StagedDose) {
         if suppressAmountSync {
             suppressAmountSync = false

@@ -44,8 +44,8 @@ nonisolated enum StoreSeal {
             ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
                 .filter(include).map { folder.appendingPathComponent($0) }
         }
-        let held = container.appendingPathComponent(ShareInbox.heldFolderName, isDirectory: true)
-        let sync = container.appendingPathComponent("Sync", isDirectory: true)
+        let held = container.appending(path: ShareInbox.heldFolderName, directoryHint: .isDirectory)
+        let sync = container.appending(path: "Sync", directoryHint: .isDirectory)
         var journal = files(in: container, where: isJournalFile) + files(in: held) { _ in true } + allFiles(under: sync)
         if let caches {
             journal += files(in: caches) { isJournalFile($0) || JournalCacheFile.isCacheFile($0) }

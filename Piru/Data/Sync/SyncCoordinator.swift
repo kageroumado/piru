@@ -190,7 +190,7 @@ final class SyncCoordinator {
         }
         await turnedOff()
         for link in links {
-            await MainActor.run { _ = try? SyncLinkedMirror.endMirror(link) }
+            _ = try? await SyncLinkedMirror.endMirror(link)
         }
         try? FileManager.default.removeItem(at: stateDirectory)
         SyncLinkedSharers.record([])
@@ -413,7 +413,7 @@ final class SyncCoordinator {
             try? await oldRelay.deleteMailbox()
         }
         for link in links {
-            await MainActor.run { _ = try? SyncLinkedMirror.endMirror(link) }
+            _ = try? await SyncLinkedMirror.endMirror(link)
         }
         do {
             try SyncStateFolder.install(staged, replacing: stateDirectory)
@@ -646,7 +646,7 @@ final class SyncCoordinator {
                 guard token == generation else { return }
                 let sessionReaders = current.readers.filter { $0.value == .sessions }.map(\.key)
                 if !sessionReaders.isEmpty {
-                    let containers = await MainActor.run { SyncLinkedMirror.readableContainers(for: sessionReaders) }
+                    let containers = await SyncLinkedMirror.readableContainers(for: sessionReaders)
                     engine.sharedExperienceIDs = { person in
                         guard let container = containers[person] else { return [] }
                         return SyncLinkedMirror.sharedExperienceIDs(in: container)
@@ -935,9 +935,7 @@ final class SyncCoordinator {
         guard changes.changed else { return }
         lastPassMergedChanges = true
         let container = lastStart?.container
-        await MainActor.run {
-            SyncMergeAnnouncement.announce(changes, container: container)
-        }
+        await SyncMergeAnnouncement.announce(changes, container: container)
     }
 
     /// Watches for local changes across all 16 synced models (``SyncLocalChangeWatch``),

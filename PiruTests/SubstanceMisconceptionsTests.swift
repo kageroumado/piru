@@ -133,7 +133,7 @@ struct SubstanceMisconceptionsTests {
         // the columns and degrades the fields to empty when absent.
         let fm = FileManager.default
         let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("piru-b1-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-b1-\(UUID().uuidString)", directoryHint: .isDirectory)
         try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: tempDir) }
 
@@ -141,7 +141,7 @@ struct SubstanceMisconceptionsTests {
             Bundle(for: SubstanceStore.self).url(forResource: "piru-substances", withExtension: "sqlite"),
             "Bundled piru-substances.sqlite missing from the test host bundle",
         )
-        let legacyDB = tempDir.appendingPathComponent("legacy.sqlite")
+        let legacyDB = tempDir.appending(path: "legacy.sqlite")
         try fm.copyItem(at: bundled, to: legacyDB)
 
         // Drop an editorial column to reproduce the pre-column schema. Each
@@ -159,7 +159,7 @@ struct SubstanceMisconceptionsTests {
 
         let store = SubstanceStore(
             substancesDBURL: legacyDB,
-            userPrefsDBURL: tempDir.appendingPathComponent("prefs.sqlite"),
+            userPrefsDBURL: tempDir.appending(path: "prefs.sqlite"),
             prewarmsAllCache: false,
         )
 

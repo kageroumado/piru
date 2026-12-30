@@ -35,7 +35,7 @@ private enum Build52Schema {
 @MainActor
 struct SubstanceColorMigrationTests {
     private func tmpStoreURL() -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("piru-colors-\(UUID().uuidString).store")
+        FileManager.default.temporaryDirectory.appending(path: "piru-colors-\(UUID().uuidString).store")
     }
 
     private func seedBuild52Store(at url: URL) throws {

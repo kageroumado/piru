@@ -29,8 +29,10 @@ struct TripReport {
         /// curve — the report then simply has no course to state for it.
         var phases: [Phase] = []
 
+        /// The amount with a dot decimal on every device, like the rest of
+        /// this English document.
         var amountDisplay: String {
-            isUnknownDose ? "?" : amount.doseFormatted
+            isUnknownDose ? "?" : amount.doseFormatted(locale: Locale(identifier: "en_US_POSIX"))
         }
     }
 
@@ -274,30 +276,20 @@ struct TripReport {
     /// table (T+, clock time, Shulgin, mood/energy, text), the descriptors by
     /// domain with the T+ each was first noted, the summary, and the footer.
     func markdown(locale: Locale = .current, calendar: Calendar = .current) -> String {
-        let time = DateFormatter()
-        time.locale = locale
-        time.calendar = calendar
-        time.timeZone = calendar.timeZone
-        time.timeStyle = .short
-        time.dateStyle = .none
-        let dateOnly = DateFormatter()
-        dateOnly.locale = locale
-        dateOnly.calendar = calendar
-        dateOnly.timeZone = calendar.timeZone
-        dateOnly.dateStyle = .long
-        dateOnly.timeStyle = .none
+        let time = Date.FormatStyle(time: .shortened, locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        let dateOnly = Date.FormatStyle(date: .long, locale: locale, calendar: calendar, timeZone: calendar.timeZone)
 
         var out: [String] = []
         let substanceLine = substances.joined(separator: " + ")
         let headline = title ?? (substanceLine.isEmpty ? "Trip report" : substanceLine)
-        out.append("# \(headline) · \(dateOnly.string(from: sessionStart))")
+        out.append("# \(headline) · \(dateOnly.format(sessionStart))")
         out.append("")
         if title != nil, !substanceLine.isEmpty {
             out.append("**\(substanceLine)**")
             out.append("")
         }
         var facts = [
-            "Started \(time.string(from: sessionStart))",
+            "Started \(time.format(sessionStart))",
             doses.count == 1 ? "1 entry" : "\(doses.count) entries",
             notes.count == 1 ? "1 note" : "\(notes.count) notes",
         ]
@@ -310,7 +302,7 @@ struct TripReport {
         out.append("| T+ | Time | Substance | Dose | Route |")
         out.append("|---|---|---|---|---|")
         for dose in doses {
-            out.append("| \(tPlus(dose.timestamp)) | \(time.string(from: dose.timestamp)) | \(Self.cell(dose.name)) | \(dose.amountDisplay) \(dose.unit) | \(dose.route.lowercased()) |")
+            out.append("| \(tPlus(dose.timestamp)) | \(time.format(dose.timestamp)) | \(Self.cell(dose.name)) | \(dose.amountDisplay) \(dose.unit) | \(dose.route.lowercased()) |")
         }
         out.append("")
 
@@ -325,7 +317,7 @@ struct TripReport {
             for dose in course {
                 let byLabel = Dictionary(dose.phases.map { ($0.label, $0.at) }, uniquingKeysWith: { first, _ in first })
                 let cells = Phase.reportLabels.map { label in
-                    byLabel[label].map { time.string(from: $0) } ?? "–"
+                    byLabel[label].map { time.format($0) } ?? "–"
                 }
                 out.append("| \(Self.cell(dose.name)) | " + cells.joined(separator: " | ") + " |")
             }
@@ -351,7 +343,7 @@ struct TripReport {
         out.append("| " + headers.joined(separator: " | ") + " |")
         out.append("|" + String(repeating: "---|", count: headers.count))
         for note in notes {
-            var cells = [tPlus(note.timestamp), time.string(from: note.timestamp)]
+            var cells = [tPlus(note.timestamp), time.format(note.timestamp)]
             if hasWorked { cells.append(note.worked.flatMap(WorkedScale.exportWord) ?? "") }
             if hasShulgin { cells.append(note.shulgin.flatMap(ShulginScale.glyph) ?? "") }
             if hasMoodEnergy {

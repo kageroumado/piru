@@ -350,7 +350,7 @@ struct CeilingEffectToolView: View {
     /// Whole numbers shown as integers; otherwise one decimal below 10, integer at or above 10.
     private func multipleText(_ value: Double) -> String {
         if abs(value - value.rounded()) < 0.05 { return "\(Int(value.rounded()))" }
-        return value >= 10 ? "\(Int(value.rounded()))" : String(format: "%.1f", value)
+        return value >= 10 ? "\(Int(value.rounded()))" : value.formatted(.number.precision(.fractionLength(1)))
     }
 }
 

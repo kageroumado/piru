@@ -120,9 +120,7 @@ nonisolated enum PDFReportGenerator {
         linePath.stroke()
         cursor.y += 10
 
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.locale = Locale(identifier: "en_US")
+        let dateFormatter = Date.FormatStyle(date: .abbreviated, locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
 
         let subtitleAttr: [NSAttributedString.Key: Any] = [
             .font: Fonts.subtitle, .foregroundColor: Colors.secondaryText,
@@ -135,11 +133,11 @@ nonisolated enum PDFReportGenerator {
             cursor.y += 16
         }
 
-        "Period: \(dateFormatter.string(from: data.startDate)) – \(dateFormatter.string(from: data.endDate))".draw(
+        "Period: \(dateFormatter.format(data.startDate)) – \(dateFormatter.format(data.endDate))".draw(
             at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: subtitleAttr,
         )
         cursor.y += 16
-        "Generated: \(dateFormatter.string(from: .now))".draw(
+        "Generated: \(dateFormatter.format(.now))".draw(
             at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: subtitleAttr,
         )
         cursor.y += 10
@@ -162,7 +160,7 @@ nonisolated enum PDFReportGenerator {
                 stats.append("\(mme.roundedForDisplay) peak MME/day")
             }
             if let de = clinical.benzoDiazepamPerDay {
-                stats.append(String(format: "%.1f mg DE/day", de))
+                stats.append("\(de.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(PDFReportStyle.locale))) mg DE/day")
             }
         }
         var badgeX = Layout.margin
@@ -201,7 +199,7 @@ nonisolated enum PDFReportGenerator {
             x = Layout.margin
             item.resolvedDisplayName.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
-            "\(item.amount.doseFormatted) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
+            "\(item.amount.doseFormatted(locale: PDFReportStyle.locale)) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[1]
             item.route.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             cursor.y += Layout.rowHeight
@@ -562,9 +560,8 @@ nonisolated enum PDFReportGenerator {
     }
 
     private static func drawSubstanceSummary(_ cursor: inout PDFPage, summary: [SubstanceStat]) {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .short
-        dateFormatter.locale = Locale(identifier: "en_US")
+        let dateFormatter = Date.FormatStyle(locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
+            .month(.defaultDigits).day(.defaultDigits).year(.twoDigits)
 
         let headerAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.secondaryText]
         let nameAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.text]
@@ -596,7 +593,7 @@ nonisolated enum PDFReportGenerator {
             x += colWidths[2]
             stat.route.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[3]
-            "\(dateFormatter.string(from: stat.firstTaken)) – \(dateFormatter.string(from: stat.lastTaken))".draw(
+            "\(dateFormatter.format(stat.firstTaken)) – \(dateFormatter.format(stat.lastTaken))".draw(
                 at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr,
             )
             cursor.y += Layout.rowHeight
@@ -610,13 +607,9 @@ nonisolated enum PDFReportGenerator {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: entries) { calendar.sessionDayStart(for: $0.timestamp) }
 
-        let dayFormatter = DateFormatter()
-        dayFormatter.dateFormat = "EEEE, MMM d, yyyy"
-        dayFormatter.locale = Locale(identifier: "en_US")
-
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateFormat = "h:mm a"
-        timeFormatter.locale = Locale(identifier: "en_US")
+        let dayFormatter = Date.FormatStyle(locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
+            .weekday(.wide).month(.abbreviated).day().year()
+        let timeFormatter = Date.FormatStyle(time: .shortened, locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
 
         let dayAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.accent]
         let timeAttr: [NSAttributedString.Key: Any] = [.font: Fonts.body, .foregroundColor: Colors.secondaryText]
@@ -628,7 +621,7 @@ nonisolated enum PDFReportGenerator {
             let dayEntries = grouped[day]!.sorted { $0.timestamp < $1.timestamp }
             cursor.ensureSpace(CGFloat(24 + dayEntries.count * 16))
 
-            let dayText = dayFormatter.string(from: day)
+            let dayText = dayFormatter.format(day)
             let daySize = (dayText as NSString).size(withAttributes: dayAttr)
             let dayBgRect = CGRect(x: Layout.margin - 4, y: cursor.y - 2, width: daySize.width + 12, height: daySize.height + 4)
             Colors.accentLight.setFill()
@@ -640,7 +633,7 @@ nonisolated enum PDFReportGenerator {
                 cursor.ensureSpace(18)
                 cursor.drawRowBackground(rowIndex: idx, height: 15)
 
-                let time = timeFormatter.string(from: entry.timestamp)
+                let time = timeFormatter.format(entry.timestamp)
                 var xPos = Layout.margin + 10
 
                 // Time
@@ -702,10 +695,10 @@ nonisolated enum PDFReportGenerator {
 
     private static func formatAvgDose(_ value: Double) -> String {
         if value >= 100 {
-            return String(format: "%.0f", value.rounded())
+            return value.rounded().formatted(.number.precision(.fractionLength(0)).grouping(.never).locale(PDFReportStyle.locale))
         } else if value >= 10 {
-            return ((value * 10).rounded() / 10).doseFormatted
+            return ((value * 10).rounded() / 10).doseFormatted(locale: PDFReportStyle.locale)
         }
-        return value.doseFormatted
+        return value.doseFormatted(locale: PDFReportStyle.locale)
     }
 }

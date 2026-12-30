@@ -57,7 +57,7 @@ struct DecoyNotificationsTests {
 
     @Test
     func `Held requests wait in a file and go back at their own moment`() throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).json")
+        let file = FileManager.default.temporaryDirectory.appending(path: "held-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: file) }
         let scheduled = Date(timeIntervalSince1970: 1_800_000_000)
         let peak = try #require(DecoyNotifications.Held(NotificationDisclosure.oneShot(
@@ -111,7 +111,7 @@ struct DecoyNotificationsTests {
 
     @Test
     func `Nothing is held when nothing was withdrawn`() {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).json")
+        let file = FileManager.default.temporaryDirectory.appending(path: "held-\(UUID().uuidString).json")
         DecoyNotifications.saveHeld([], to: file)
         #expect(!FileManager.default.fileExists(atPath: file.path))
         #expect(DecoyNotifications.loadHeld(from: file).isEmpty)

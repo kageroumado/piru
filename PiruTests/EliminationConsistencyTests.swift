@@ -48,7 +48,7 @@ struct EliminationConsistencyTests {
     /// design — a waiver without a reason is indistinguishable from a rubber
     /// stamp.
     static func loadAllowlist() throws -> [Waiver] {
-        let url = repoRoot().appendingPathComponent("data/curated/elimination-consistency-allowlist.json")
+        let url = repoRoot().appending(path: "data/curated/elimination-consistency-allowlist.json")
         guard let data = try? Data(contentsOf: url) else {
             throw AllowlistError.unreadable(url.path)
         }
@@ -178,9 +178,9 @@ struct EliminationConsistencyTests {
         let rows = violations
             .sorted { $0.ratio > $1.ratio }
             .map { ["name": $0.name, "pair": $0.pair, "observedRatio": Double(String(format: "%.2f", $0.ratio))!, "note": ""] as [String: Any] }
-        let dir = Self.repoRoot().appendingPathComponent("Audits", isDirectory: true)
+        let dir = Self.repoRoot().appending(path: "Audits", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("elimination-violations.json")
+        let url = dir.appending(path: "elimination-violations.json")
         let data = try JSONSerialization.data(withJSONObject: ["entries": rows], options: [.prettyPrinted, .sortedKeys])
         try data.write(to: url)
         print("ELIM DUMP → \(url.path) (\(rows.count) violations)")

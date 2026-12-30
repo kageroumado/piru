@@ -91,6 +91,7 @@ nonisolated struct DecimalInputTests {
     func `doseFormatted text reads as a decimal in a comma-decimal locale`() {
         for value in [1.25, 3.34, 44.7, 0.68, 250] {
             #expect(DecimalInput.parse(value.doseFormatted, locale: Self.spanish) == value)
+            #expect(DecimalInput.parse(value.doseFormatted(locale: Self.spanish), locale: Self.spanish) == value)
         }
     }
 }

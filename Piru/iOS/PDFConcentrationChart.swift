@@ -168,12 +168,12 @@ nonisolated enum PDFConcentrationChart {
         if hours < 24 {
             return hours.truncatingRemainder(dividingBy: 1) == 0
                 ? "\(Int(hours))h"
-                : String(format: "%.1fh", hours)
+                : "\(oneDecimal(hours))h"
         }
         let days = hours / 24
         return days.truncatingRemainder(dividingBy: 1) == 0
             ? "\(Int(days))d"
-            : String(format: "%.1fd", days)
+            : "\(oneDecimal(days))d"
     }
 
     /// Format half-life as a human-readable string.
@@ -185,11 +185,15 @@ nonisolated enum PDFConcentrationChart {
         if hours < 24 {
             return hours.truncatingRemainder(dividingBy: 1) == 0
                 ? "t\u{00BD} = \(Int(hours))h"
-                : String(format: "t\u{00BD} = %.1fh", hours)
+                : "t\u{00BD} = \(oneDecimal(hours))h"
         }
         let days = hours / 24
         return days.truncatingRemainder(dividingBy: 1) == 0
             ? "t\u{00BD} = \(Int(days))d"
-            : String(format: "t\u{00BD} = %.1fd", days)
+            : "t\u{00BD} = \(oneDecimal(days))d"
+    }
+
+    private static func oneDecimal(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(PDFReportStyle.locale))
     }
 }

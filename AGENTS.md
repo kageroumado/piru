@@ -289,7 +289,7 @@ struct DoseEntryTests {
   - Observation over Combine.
   - `FormatStyle` (`.formatted(...)`) over `DateFormatter`, `NumberFormatter` and `String(format:)` for anything a person reads. `String(format: "%.1f")` ignores the locale's decimal separator.
   - `Regex` over `NSRegularExpression`.
-  - `URL.documentsDirectory`/`appending(path:)` over `FileManager.urls(for:)` and `appendingPathComponent`.
+  - `URL.documentsDirectory`/`appending(path:)` over `FileManager.urls(for:)` and `appendingPathComponent`. Code the Android build compiles keeps `FileManager.urls(for:)`: its Foundation has `URL.temporaryDirectory` and `appending(path:)` but no `URL.documentsDirectory` or `URL.applicationSupportDirectory`.
   - `onGeometryChange` over a `GeometryReader` that only reads a size.
   - `clipShape(.rect(cornerRadius:))` over `cornerRadius`.
 - **Every `UserDefaults` key is a typed key in the registry**: `Shared/Defaults/WatchDefaults.swift` (the watch reads it), `Shared/Defaults/SharedDefaults.swift` (an extension does), `Piru/Defaults/AppDefaults.swift` (the app alone), each with a line on what it holds. Read and write through it: `Defaults[.key]` in the key's own suite, `store[.key]` for a store you were handed, `@AppStorage(.key)`, `.key.perProfile` for the open profile's copy, `ChoiceKey` for a choice kept per journal or in the device-only file. Never a string key at a call site, and never rename a shipped key. A new setting is either exported (`ExportedSettings`) or excluded with a reason in `ExportCompletenessTests`.
