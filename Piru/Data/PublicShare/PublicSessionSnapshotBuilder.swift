@@ -120,6 +120,7 @@ enum PublicSessionSnapshotBuilder {
             title: snapshot.title != nil && options.title == .session ? PublicShareShown.digest(session.title) : nil,
             summary: snapshot.summary == nil ? nil : PublicShareShown.digest(session.note),
             notes: notes.map(\.fields),
+            doses: entries.map(PublicShareShown.identity(of:)),
         )
         return Built(snapshot: snapshot, doseIDs: entries.map(\.id), noteIDs: notes.map(\.id), fields: fields)
     }

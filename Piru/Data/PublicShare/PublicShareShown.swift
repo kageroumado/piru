@@ -26,6 +26,16 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
         var summary: String?
         /// One per ``PublicShareShown/noteIDs``.
         var notes: [Note]
+        /// One per ``PublicShareShown/doseIDs``, `nil` for a copy that recorded none.
+        var doses: [Dose]?
+
+        /// What a dose was: a dose that is another substance now is no longer the one shown.
+        nonisolated struct Dose: Codable, Equatable, Sendable {
+            /// The catalog substance, by its uid.
+            var substance: String
+            /// The product and form the title was drawn from.
+            var form: String
+        }
 
         nonisolated struct Note: Codable, Equatable, Sendable {
             var text: String?
@@ -62,9 +72,10 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
     }
 
     private static func fits(_ fields: Fields, _ snapshot: PublicSessionSnapshot) -> Bool {
-        fields.notes.count == snapshot.notes.count && zip(fields.notes, snapshot.notes).allSatisfy {
-            $0.ratings.count == Rating.count && $0.descriptors.count == $1.descriptors.count
-        }
+        fields.notes.count == snapshot.notes.count && (fields.doses?.count ?? snapshot.doses.count) == snapshot.doses.count
+            && zip(fields.notes, snapshot.notes).allSatisfy {
+                $0.ratings.count == Rating.count && $0.descriptors.count == $1.descriptors.count
+            }
     }
 
     /// The bytes a row keeps: the JSON, deflated as a link's is.
@@ -155,6 +166,9 @@ nonisolated struct PublicShareShown: Codable, Equatable, Sendable {
         next.autoUpdate = false
         next.doses = kept.map(\.0)
         var fields = self.fields
+        if let doses = fields?.doses {
+            fields?.doses = zip(doses, doseIDs).filter { !removal.doses.contains($0.1) }.map(\.0)
+        }
         // A cleared title is published as an untitled session's is: with none.
         next.title = removal.title ? nil : Self.text(next.title, hiding: hidden, unnamed: unnamed)
         next.summary = removal.summary ? nil : Self.text(next.summary, hiding: hidden, unnamed: unnamed)
@@ -312,12 +326,22 @@ extension PublicShareShown {
         }
         let doses = Dictionary(session.orderedDoses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let isLeft = { (entry: DoseEntry) in !options.includeBackgroundMeds && entry.isBackgroundMed }
+        let identities = fields?.doses
         var published: [(entry: DoseEntry, title: String)] = []
-        for id in doseIDs {
+        // The doses that are still the substance shown, and whether their product and form are too.
+        var same: [UUID: (entry: DoseEntry, formKept: Bool)] = [:]
+        for (index, id) in doseIDs.enumerated() {
             guard let entry = doses[id] else {
                 removal.doses.insert(id)
                 continue
             }
+            let now = Self.identity(of: entry)
+            if let was = identities?[index], was.substance != now.substance {
+                // Changed to another substance: the dose the link showed is gone.
+                removal.doses.insert(id)
+                continue
+            }
+            same[id] = (entry, identities.map { $0[index].form == now.form } ?? true)
             if !isLeft(entry) { published.append((entry, titled(entry))) }
         }
         let catalog = PublicShareHiddenNames.of(
@@ -327,7 +351,7 @@ extension PublicShareShown {
         // took: a product, an ester, another language.
         var renamedTitles: [String] = []
         for (dose, id) in zip(snapshot.doses, doseIDs) {
-            guard let entry = doses[id], !isLeft(entry),
+            guard let entry = same[id]?.entry, !isLeft(entry),
                   let word = relabel(SubstanceLibrary.lookup(entry.substance)?.name ?? entry.substance),
                   dose.name.caseInsensitiveCompare(word) != .orderedSame
             else { continue }
@@ -335,9 +359,11 @@ extension PublicShareShown {
         }
         let hidden = PublicShareHiddenNames(catalog.names + renamedTitles)
         for (dose, id) in zip(snapshot.doses, doseIDs) {
-            guard let entry = doses[id], hidden.mentions(dose.name) else { continue }
+            guard let match = same[id], hidden.mentions(dose.name) else { continue }
+            let entry = match.entry
             let title = titled(entry)
-            if isLeft(entry) || hidden.mentions(title) {
+            // A title drawn from another product or form would publish the edit: the dose goes.
+            if isLeft(entry) || !match.formKept || hidden.mentions(title) {
                 removal.doses.insert(id)
             } else {
                 removal.renamed[id] = title
@@ -359,6 +385,15 @@ extension PublicShareShown {
         if let summary = fields?.summary, Self.digest(session.note) != summary { removal.summary = true }
         if snapshot.mentions(hidden) { removal.hidden = hidden }
         return removal
+    }
+
+    /// What `entry` is, as ``Fields/Dose`` keeps it.
+    static func identity(of entry: DoseEntry) -> Fields.Dose {
+        let substance = SubstanceLibrary.lookup(entry.substance)
+        let uid = substance?.substanceUID ?? (substance?.name ?? entry.substance).lowercased()
+        let form = [entry.productName, entry.isomer, entry.releaseForm, entry.saltForm].map { $0 ?? "" }
+            .joined(separator: "\u{1F}")
+        return Fields.Dose(substance: digest(uid), form: digest(form))
     }
 
     /// The digests a note's shown fields are written from (``Fields``): each field `shown` holds,

@@ -683,6 +683,32 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A dose changed to another substance leaves a snapshot link and is never renamed`() async throws {
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        await SubstanceStore.loaded()
+        let (session, tea) = try Self.teaSession(in: context, now: now)
+        let options = PublicSessionSnapshotBuilder.Options()
+        let built = try #require(
+            PublicSessionSnapshotBuilder.make(session: session, options: options, colors: [], now: now, relabeled: { _ in false }),
+        )
+
+        // The dose is modafinil now, which the owner calls "Moda".
+        tea.substance = "Modafinil"
+        try context.save()
+        let canonical = SubstanceLibrary.lookup("Modafinil")?.name ?? "Modafinil"
+        let relabel: @MainActor @Sendable (String) -> String? = { name in name == canonical ? "Moda" : nil }
+        let removal = built.shown.taken(by: session, options: options, relabel: relabel)
+        #expect(removal.doses == [tea.id])
+        #expect(removal.renamed.isEmpty)
+        let sent = try #require(built.shown.removing(removal)).snapshot
+        #expect(sent.doses.map(\.amount) == [100])
+        let published = try #require(String(bytes: sent.encoded(), encoding: .utf8))
+        #expect(!published.contains("Moda"))
+    }
+
+    @Test
     func `A cleared summary leaves a snapshot link`() async throws {
         let container = try Self.container()
         let context = container.mainContext
