@@ -99,7 +99,7 @@ struct PiruApp: App {
             MacAppLock.install()
             Self.installMenuBar()
             AgentMenuBarPending.install()
-            // Off until the person turns it on in Settings ▸ Agents.
+            // Off until the person turns it on in Settings ▸ AI & Agents.
             AgentHost.shared.install()
         #endif
 

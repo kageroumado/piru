@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings ▸ Agents on a Mac: whether agent apps on this Mac can reach Piru,
+/// Settings ▸ AI & Agents on a Mac: whether agent apps on this Mac can reach Piru,
 /// over the `piru-mcp` helper and, if asked, over HTTP, and the text each
 /// client needs to connect. What an agent may read is the grant's business,
 /// set above this section.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The configuration an agent client needs to reach Piru for Mac, as text a
-/// person pastes. Compiled into the app (Settings ▸ Agents) and into
+/// person pastes. Compiled into the app (Settings ▸ AI & Agents) and into
 /// `piru-mcp` (`piru-mcp config <client>`), so both print the same thing.
 nonisolated enum AgentClientConfig: String, CaseIterable, Identifiable, Sendable {
     /// `claude_desktop_config.json`.
@@ -13,7 +13,7 @@ nonisolated enum AgentClientConfig: String, CaseIterable, Identifiable, Sendable
     /// The stdio server as most clients' JSON takes it.
     case stdio
     /// The Streamable HTTP endpoint, for clients that speak no stdio. Works
-    /// only while Settings ▸ Agents ▸ HTTP is on.
+    /// only while Settings ▸ AI & Agents ▸ HTTP is on.
     case http
     /// The HTTP endpoint as a `claude mcp add` command.
     case claudeCodeHTTP = "claude-code-http"

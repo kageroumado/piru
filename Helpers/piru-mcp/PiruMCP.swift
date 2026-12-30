@@ -35,7 +35,7 @@ usage: piru-mcp stdio [--token-file <path>]
 
 The token comes from the \(AgentClientConfig.tokenVariable) environment variable or a file named
 with --token-file; never from an argument, which every process on this Mac can read.
-Turn the server on in Piru ▸ Settings ▸ Agents.
+Turn the server on in Piru ▸ Settings ▸ AI & Agents.
 """
 
 // MARK: - Entry
@@ -298,7 +298,7 @@ private enum Message {
         return encoded + Data("\n".utf8)
     }
 
-    static let notRunning = "Piru for Mac is not running, or its MCP server is off. Open Piru and turn it on in Settings ▸ Agents."
+    static let notRunning = "Piru for Mac is not running, or its MCP server is off. Open Piru and turn it on in Settings ▸ AI & Agents."
     static let unauthorized = "The token is missing, revoked or expired. Ask the person to make a new one in Piru."
 }
 
@@ -453,7 +453,7 @@ private enum Status {
         }
         guard let fd = Socket.connect(path) else {
             print("Piru for Mac: not answering at \(path).")
-            print("Open Piru and turn on Settings ▸ Agents ▸ Let Agents on This Mac Connect.")
+            print("Open Piru and turn on Settings ▸ AI & Agents ▸ Let Agents on This Mac Connect.")
             return Exit.failure
         }
         defer { close(fd) }

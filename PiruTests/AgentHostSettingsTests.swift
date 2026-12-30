@@ -3,7 +3,7 @@
     import Testing
     @testable import Piru
 
-    /// Settings ▸ Agents on a Mac: the host's switches, kept on this Mac, and
+    /// Settings ▸ AI & Agents on a Mac: the host's switches, kept on this Mac, and
     /// the configuration text each client is handed.
     @Suite("Agent host — settings and client configuration")
     struct AgentHostSettingsTests {
