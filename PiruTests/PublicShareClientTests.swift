@@ -1667,6 +1667,49 @@ struct PublicShareServiceTests {
         #expect(share.removalCheckOwed)
     }
 
+    @Test
+    func `A dose deleted while a link is created leaves it on the next pass`() async throws {
+        let stub = ShareServerStub(
+            [
+                "GET /api/s/challenge": [ShareServerStub.challenge()],
+                "PUT /api/s/{id}": [(201, Data(), [:]), (200, Data(), [:])],
+            ],
+            holding: ["PUT /api/s/{id}"],
+        )
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let service = Self.followingService(on: stub)
+        var found = 0
+        service.removalFound = { found += 1 }
+        let session = Session(startDate: now.addingTimeInterval(-3600))
+        context.insert(session)
+        var doses: [DoseEntry] = []
+        for (offset, amount) in [(-3600.0, 100.0), (-1800, 50)] {
+            let dose = DoseEntry(substance: "Caffeine", amount: amount, timestamp: now.addingTimeInterval(offset))
+            dose.session = session
+            context.insert(dose)
+            doses.append(dose)
+        }
+        try context.save()
+        let deletedID = doses[1].id
+
+        let made = Task { try await service.publish(session: session, options: .init(), in: context, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 1 }
+        context.delete(doses[1])
+        try context.save()
+        stub.release()
+        let share = try await made.value
+
+        #expect(share.removalCheckOwed && PublicShareService.localChanges(of: share) == [deletedID])
+        #expect(found == 1)
+        let pass = Task { await service.followLiveSessions(in: context, afterLocalEdit: true, now: now) }
+        try await Self.eventually { stub.requests("PUT").count == 2 }
+        stub.release()
+        _ = await pass.value
+        #expect(try Self.amounts(sentBy: stub, at: 1, for: share) == [100])
+    }
+
     /// A link to `sessionID` on `stub` with its own id and token.
     private static func link(_ shareID: String, token: UInt8, sessionID: UUID, on stub: ShareServerStub) -> PublishedShare {
         PublishedShare(

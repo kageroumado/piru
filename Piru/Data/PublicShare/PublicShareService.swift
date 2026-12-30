@@ -297,6 +297,9 @@ final class PublicShareService {
     @ObservationIgnored private var watched: [(context: WeakContext, token: any NSObjectProtocol)] = []
     /// Each row's shown dose and note ids, read from the bytes they came from.
     @ObservationIgnored private var shownIDs: [UUID: (stored: Data, ids: Set<UUID>)] = [:]
+    /// Asks for a pass for a removal found outside an edit's own save: one made while a link was
+    /// created, or one sync brought (``PublicShareAutoUpdater`` sets it).
+    @ObservationIgnored var removalFound: (@MainActor () -> Void)?
     /// The dose and note ids of each page on its way to its server, by row.
     @ObservationIgnored private var sending: [UUID: Set<UUID>] = [:]
     /// The rows written by a build that kept no snapshot, tried once this run
@@ -465,6 +468,13 @@ final class PublicShareService {
             sweepSoon(in: context)
             throw PublicShareFailure.nothingToPublish
         }
+        // A dose or note deleted or changed while the server was asked is on the page: the link
+        // is compared with the session on the next pass, and loses it then.
+        let found = Self.takenSince(built.shown, from: sessionID, options: options, in: context)
+        if found.owed {
+            share.localChanges = Self.encode(found.gone)
+            share.removalCheckOwed = true
+        }
         context.insert(share)
         for older in Self.rows(in: context) where older.sessionID == sessionID && older.state == .live && older !== share {
             older.state = .revoking
@@ -479,7 +489,20 @@ final class PublicShareService {
         }
         revision += 1
         sweepSoon(in: context)
+        if found.owed { removalFound?() }
         return share
+    }
+
+    /// What the session lost of `shown` while it was sent: the records it no longer holds, and
+    /// whether anything is to be taken off at all, a field rewritten or a name hidden included.
+    private static func takenSince(
+        _ shown: PublicShareShown, from sessionID: UUID, options: PublicSessionSnapshotBuilder.Options,
+        in context: ModelContext,
+    ) -> (gone: Set<UUID>, owed: Bool) {
+        guard let session = Self.session(sessionID, in: context) else { return ([], false) }
+        let present = Set(session.orderedDoses.map(\.id) + session.orderedNotes.map(\.id))
+        let gone = Set(shown.doseIDs + shown.noteIDs).subtracting(present)
+        return (gone, !shown.taken(by: session, options: options, gone: gone).isEmpty)
     }
 
     /// Replaces what the link shows with the session as it is now, under `options` when given

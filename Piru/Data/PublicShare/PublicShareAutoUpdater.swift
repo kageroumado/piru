@@ -44,6 +44,7 @@ final class PublicShareAutoUpdater {
     ) {
         self.service = service
         self.context = context
+        service.removalFound = { [weak self] in self?.edited() }
     }
 
     /// The journal on screen when it is one of this device's own, and never the decoy's.
