@@ -644,15 +644,19 @@ def visible_text(html: str, *, body_only: bool = False) -> str:
     return _WS_RE.sub(" ", _TAG_RE.sub(" ", _CHROME_RE.sub(" ", source))).strip().lower()
 
 
+_GREEK_LOCANTS = str.maketrans({"α": "a", "β": "b", "γ": "g", "δ": "d"})
+
+
 def normalize_for_match(value: str) -> str:
-    """Collapse to bare alphanumerics so hyphen/space/case variation stops
-    mattering: "2-FDCK", "2 FDCK" and "2fdck" all become "2fdck".
+    """Collapse to bare alphanumerics so hyphen/space/case and α/β/γ/δ
+    locant variation stops mattering: "2-FDCK", "2 FDCK" and "2fdck" all become
+    "2fdck", and "βk-2C-I" matches "bk-2C-I".
 
     `str.isalnum()`, not `[^a-z0-9]` — Unicode alphanumerics keep CJK. Some
     canonical names in the DB *are* Chinese (麦斯卡林, 环唑酮), and an
     ASCII-only rule normalized those to the empty string, so a FreeOD Wiki page
     that names the substance perfectly well could never be seen to."""
-    return "".join(char for char in value.lower() if char.isalnum())
+    return "".join(char for char in value.lower().translate(_GREEK_LOCANTS) if char.isalnum())
 
 
 def shingles(text: str) -> frozenset[tuple[str, ...]]:

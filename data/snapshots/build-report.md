@@ -1,13 +1,13 @@
 # Piru SQLite build report
 
-Built 2026-12-31.3 → `Piru/Data/piru-substances.sqlite` (52,932,608 bytes, sha256 `8856a693affe3bfee3d6871ec59e6725978f41c64d20abce11835a9a990ca8e5`)
+Built 2026-12-31.4 → `Piru/Data/piru-substances.sqlite` (52,932,608 bytes, sha256 `5fcc07679d28780c67ba2b871d542012902fcde7335a38a820ec25d27c936efe`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 2,301 |
-| aliases | 21,824 |
+| aliases | 21,826 |
 | sources | 28 |
 | source_field_priority | 3 |
 | citations | 3,336 |
@@ -44,7 +44,7 @@ Built 2026-12-31.3 → `Piru/Data/piru-substances.sqlite` (52,932,608 bytes, sha
 | substance_classes | 675 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,502 |
+| molecule_shapes | 1,503 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
