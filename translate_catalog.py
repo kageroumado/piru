@@ -4790,8 +4790,8 @@ T = {
         "解鎖 %@ · %@",
     ),
     "Everything, Forever": (
-        "全部皮肤，永久拥有",
-        "全部皮膚，永久擁有",
+        "全部内容，永久拥有",
+        "全部內容，永久擁有",
     ),
     "Every skin there is and every skin still to come.": (
         "现有的每一款皮肤，以及今后推出的每一款。",
@@ -13461,6 +13461,137 @@ T = {
         "“体内”模拟此刻仍在起作用的内容，以及它如何逐渐消退。",
         "「體內」模擬此刻仍在作用的內容，以及它如何逐漸消退。",
     ),
+    # Piru Pro
+    "Piru Pro": ("Piru Pro", "Piru Pro"),
+    "Pro": ("Pro", "Pro"),
+    "Founder": ("创始版", "創始版"),
+    "Piru Pro is unlocked in this build.": ("此版本已解锁 Piru Pro。", "此版本已解鎖 Piru Pro。"),
+    "Piru Pro is active.": ("Piru Pro 已激活。", "Piru Pro 已啟用。"),
+    "Unlocked with Everything, Forever.": (
+        "已通过「全部内容，永久拥有」解锁。",
+        "已透過「全部內容，永久擁有」解鎖。",
+    ),
+    "Active App Store subscription.": ("有效的 App Store 订阅。", "有效的 App Store 訂閱。"),
+    "Manage Subscription": ("管理订阅", "管理訂閱"),
+    "30-Day Gift Active · ^[%lld day](inflect: true) remaining — thank you for being here early.": (
+        "30 天赠礼生效中 · 剩余 %lld 天 — 感谢你从早期起就支持 Piru。",
+        "30 天贈禮生效中 · 剩餘 %lld 天 — 感謝你從早期起就支持 Piru。",
+    ),
+    "Personalized Curves & Sleep": ("个性化曲线与睡眠", "個人化曲線與睡眠"),
+    "Calibrate effect curves and Sleep Horizon from your check-ins and Apple Health sleep and heart rate.": (
+        "根据你的状态打卡以及 Apple 健康中的睡眠和心率数据校准效应曲线与预计入睡时间。",
+        "根據你的狀態打卡以及 Apple 健康中的睡眠與心率資料校準效應曲線與預計入睡時間。",
+    ),
+    "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover.": (
+        "含多日因果延续效应的 7 天滚动情绪、专注度与身体曲线。",
+        "含多日因果延續效應的 7 天滾動情緒、專注度與身體曲線。",
+    ),
+    "What Changed? & Next Appointment": ("有什么变化？与下次就诊", "有什麼變化？與下次就診"),
+    "Compare weeks or since your last visit, and export a one-page PDF summary.": (
+        "对比多周或自上次就诊以来的变化，并导出一页式 PDF 摘要。",
+        "對比多週或自上次就診以來的變化，並匯出一頁式 PDF 摘要。",
+    ),
+    "Public Links, Wardrobe & Icons": ("公开链接、衣橱与图标", "公開連結、衣櫥與圖示"),
+    "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.": (
+        "分享实时加密时段链接，并解锁完整衣橱、背景与 App 图标。",
+        "分享即時加密時段連結，並解鎖完整衣櫥、背景與 App 圖示。",
+    ),
+    "Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.": (
+        "核心记录、曲线、相互作用、耐受度、预计入睡时间、提醒、同步与备份永久免费。",
+        "核心記錄、曲線、交互作用、耐受度、預計入睡時間、提醒、同步與備份永久免費。",
+    ),
+    "Annual": ("按年", "按年"),
+    "14-Day Free Trial": ("14 天免费试用", "14 天免費試用"),
+    "14 days free, then %@/year": ("免费试用 14 天，之后 %@/年", "免費試用 14 天，之後 %@/年"),
+    "%@/year": ("%@/年", "%@/年"),
+    "%@/month": ("%@/月", "%@/月"),
+    "Pay Once · Family Sharing": ("一次买断 · 家人共享", "一次買斷 · 家人共享"),
+    "Piru Pro forever + every current and future app skin": (
+        "永久 Piru Pro + 现有与未来的全部 App 皮肤",
+        "永久 Piru Pro + 現有與未來的全部 App 皮膚",
+    ),
+    "Start 14-Day Free Trial": ("开始 14 天免费试用", "開始 14 天免費試用"),
+    "Subscribe Annually · %@": ("按年订阅 · %@", "按年訂閱 · %@"),
+    "Subscribe Monthly · %@": ("按月订阅 · %@", "按月訂閱 · %@"),
+    "Buy Everything, Forever · %@": ("购买全部内容，永久拥有 · %@", "購買全部內容，永久擁有 · %@"),
+    "Continue free": ("继续免费使用", "繼續免費使用"),
+    "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.": (
+        "订阅将自动续费，除非在当前周期结束前至少 24 小时取消。",
+        "訂閱將自動續訂，除非在目前週期結束前至少 24 小時取消。",
+    ),
+    "Buy once, keep forever. Every skin is also included with Everything, Forever.": (
+        "一次购买，永久保留。所有皮肤也包含在「全部内容，永久拥有」中。",
+        "一次購買，永久保留。所有皮膚也包含在「全部內容，永久擁有」中。",
+    ),
+    "Piru Pro plus every current and future skin.": (
+        "Piru Pro 以及现有和未来的全部皮肤。",
+        "Piru Pro 以及現有和未來的全部皮膚。",
+    ),
+    "Your purchase unlocks as soon as it is approved.": (
+        "购买获批后将立即解锁。",
+        "購買獲批後將立即解鎖。",
+    ),
+    "%lldd gift left": ("赠礼剩 %lld 天", "贈禮剩 %lld 天"),
+    "14-day free trial": ("14 天免费试用", "14 天免費試用"),
+    "Upgrade": ("升级", "升級"),
+    "Personalized curves, 7-day effects, comparisons, and Everything, Forever": (
+        "个性化曲线、7 天效应、对比分析以及全部内容，永久拥有",
+        "個人化曲線、7 天效應、對比分析以及全部內容，永久擁有",
+    ),
+    "30-day gift active · ^[%lld day](inflect: true) remaining.": (
+        "30 天赠礼生效中 · 剩余 %lld 天。",
+        "30 天贈禮生效中 · 剩餘 %lld 天。",
+    ),
+    "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries.": (
+        "个性化曲线、7 天效应、多周对比与 PDF 摘要。",
+        "個人化曲線、7 天效應、多週對比與 PDF 摘要。",
+    ),
+    "30 days of Piru Pro, on us": ("送你 30 天 Piru Pro", "送你 30 天 Piru Pro"),
+    "Everything you used in Piru stays free.": (
+        "你此前在 Piru 中使用的一切继续免费。",
+        "你此前在 Piru 中使用的一切繼續免費。",
+    ),
+    "Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.": (
+        "因为你在 Piru Pro 推出前就已加入，30 天 Piru Pro 现已为你自动开启——无需注册，也不会自动扣费。",
+        "因為你在 Piru Pro 推出前就已加入，30 天 Piru Pro 現已為你自動開啟——無需註冊，也不會自動扣款。",
+    ),
+    "Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.": (
+        "你的专属创始版 App 图标已在「设置 ▸ App 图标」中永久解锁。",
+        "你的專屬創始版 App 圖示已在「設定 ▸ App 圖示」中永久解鎖。",
+    ),
+    "Your exclusive Founder app icon is also unlocked permanently on iOS.": (
+        "你的专属创始版 App 图标也已在 iOS 上永久解锁。",
+        "你的專屬創始版 App 圖示也已在 iOS 上永久解鎖。",
+    ),
+    "Unlocked permanently for early supporters.": (
+        "为早期支持者永久解锁。",
+        "為早期支持者永久解鎖。",
+    ),
+    "Choose Founder Icon": ("选择创始版图标", "選擇創始版圖示"),
+    "Sample preview": ("示例预览", "範例預覽"),
+    "See 7-day rolling Mood, Focus, and Body carryover calibrated to your check-ins and Apple Health sleep and heart rate.": (
+        "查看结合你的状态打卡以及 Apple 健康睡眠和心率校准的 7 天滚动情绪、专注度与身体延续曲线。",
+        "查看結合你的狀態打卡以及 Apple 健康睡眠與心率校準的 7 天滾動情緒、專注度與身體延續曲線。",
+    ),
+    "Unlock with Piru Pro": ("通过 Piru Pro 解锁", "透過 Piru Pro 解鎖"),
+    "Single-session curves, multi-day tolerance, and Sleep Horizon remain free.": (
+        "单时段曲线、多日耐受度与预计入睡时间依然免费。",
+        "單時段曲線、多日耐受度與預計入睡時間依然免費。",
+    ),
+    "Personalize with your sleep & heart rate": (
+        "结合你的睡眠与心率个性化校准",
+        "結合你的睡眠與心率個人化校準",
+    ),
+    "Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.": (
+        "觉得「有什么变化？」有用吗？升级 Piru Pro 解锁多周对比与就诊 PDF。",
+        "覺得「有什麼變化？」有用嗎？升級 Piru Pro 解鎖多週對比與就診 PDF。",
+    ),
+    "Explore Piru Pro": ("了解 Piru Pro", "了解 Piru Pro"),
+    "Create Public Link": ("创建公开链接", "建立公開連結"),
+    "Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.": (
+        "托管链接需要 Piru Pro。打开链接始终免费，自建中继服务器也保持免费。",
+        "託管連結需要 Piru Pro。開啟連結始終免費，自架中繼伺服器也保持免費。",
+    ),
 }
 
 # Widget translations
@@ -15817,6 +15948,66 @@ def fill(project_root: Path) -> None:
         "Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.",
         "Adjusted from prior check-ins, Apple Health heart rate, and sleep.",
     }
+
+    NEW_KEYS.update(
+        {
+            "Piru Pro",
+            "Pro",
+            "Founder",
+            "Piru Pro is unlocked in this build.",
+            "Piru Pro is active.",
+            "Unlocked with Everything, Forever.",
+            "Active App Store subscription.",
+            "Manage Subscription",
+            "30-Day Gift Active · ^[%lld day](inflect: true) remaining — thank you for being here early.",
+            "Personalized Curves & Sleep",
+            "Calibrate effect curves and Sleep Horizon from your check-ins and Apple Health sleep and heart rate.",
+            "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover.",
+            "What Changed? & Next Appointment",
+            "Compare weeks or since your last visit, and export a one-page PDF summary.",
+            "Public Links, Wardrobe & Icons",
+            "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.",
+            "Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.",
+            "Annual",
+            "14-Day Free Trial",
+            "14 days free, then %@/year",
+            "%@/year",
+            "%@/month",
+            "Pay Once · Family Sharing",
+            "Piru Pro forever + every current and future app skin",
+            "Start 14-Day Free Trial",
+            "Subscribe Annually · %@",
+            "Subscribe Monthly · %@",
+            "Buy Everything, Forever · %@",
+            "Continue free",
+            "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.",
+            "Buy once, keep forever. Every skin is also included with Everything, Forever.",
+            "Piru Pro plus every current and future skin.",
+            "Your purchase unlocks as soon as it is approved.",
+            "%lldd gift left",
+            "14-day free trial",
+            "Upgrade",
+            "Personalized curves, 7-day effects, comparisons, and Everything, Forever",
+            "30-day gift active · ^[%lld day](inflect: true) remaining.",
+            "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries.",
+            "30 days of Piru Pro, on us",
+            "Everything you used in Piru stays free.",
+            "Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.",
+            "Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.",
+            "Your exclusive Founder app icon is also unlocked permanently on iOS.",
+            "Unlocked permanently for early supporters.",
+            "Choose Founder Icon",
+            "Sample preview",
+            "See 7-day rolling Mood, Focus, and Body carryover calibrated to your check-ins and Apple Health sleep and heart rate.",
+            "Unlock with Piru Pro",
+            "Single-session curves, multi-day tolerance, and Sleep Horizon remain free.",
+            "Personalize with your sleep & heart rate",
+            "Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.",
+            "Explore Piru Pro",
+            "Create Public Link",
+            "Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.",
+        }
+    )
 
     NEW_KEYS.update(
         {
