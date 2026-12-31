@@ -141,6 +141,40 @@ struct JournalSessionSearchTests {
     }
 
     @Test
+    func `A title, summary or note edited in the app is found at the revision the edit leaves`() async throws {
+        let journal = try await makeJournal()
+        let model = await makeModel(for: journal)
+        var revision = DoseLogService.shared.shownRevision
+        #expect(search(model, journal, "encore", revision: revision).isEmpty)
+
+        /// The search at the revision `edit` moved to; the same revision means the
+        /// list never regroups, so the edit counts as unseen.
+        func found(after edit: () -> Void, _ text: String) -> Set<UUID> {
+            edit()
+            let moved = DoseLogService.shared.shownRevision
+            guard moved != revision else { return [] }
+            revision = moved
+            return search(model, journal, text, revision: revision)
+        }
+
+        #expect(found(after: { SessionService.setTitle("Encore night", for: journal.show) }, "encore night") == ids(journal.gamma))
+        #expect(found(after: { SessionService.setNote("Front row", for: journal.show) }, "front row") == ids(journal.gamma))
+        var note: SessionNote?
+        #expect(found(after: {
+            note = SessionNoteService.add(to: journal.show, timestamp: journal.gamma.timestamp, text: "Lost my voice")
+        }, "lost my voice") == ids(journal.gamma))
+        let added = try #require(note)
+        #expect(found(after: {
+            SessionNoteService.update(
+                added, timestamp: added.timestamp, text: "Found my voice", shulgin: nil, mood: nil, energy: nil,
+                social: nil, worked: nil, descriptors: [], heartRate: nil,
+            )
+        }, "found my voice") == ids(journal.gamma))
+        #expect(search(model, journal, "lost my voice", revision: revision).isEmpty)
+        withExtendedLifetime(journal.container) {}
+    }
+
+    @Test
     func `A dose in no session matches on its own`() async throws {
         let journal = try await makeJournal()
         let model = await makeModel(for: journal)
