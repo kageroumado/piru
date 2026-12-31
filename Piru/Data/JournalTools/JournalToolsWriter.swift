@@ -177,7 +177,7 @@ enum JournalToolsWriter {
         var outcome = Outcome()
         var previous: [(entry: DoseEntry, substance: String)] = []
         var names: Set<String> = [target.name]
-        for entry in entries where entry.substance != target.name || entry.substanceUID != target.substanceUID {
+        for entry in entries {
             previous.append((entry, entry.substance))
             names.insert(entry.substance)
             entry.substance = target.name

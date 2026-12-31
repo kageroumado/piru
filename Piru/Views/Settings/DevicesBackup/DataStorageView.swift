@@ -19,6 +19,9 @@ struct DataStorageView: View {
             SyncAccountOfferSection()
             WhereSection(storage: storage, offersSync: directory.showsSyncedOwnerJournal)
             JournalFilesSection(model: model)
+            #if !os(Android)
+                JournalToolsSection()
+            #endif
             ProtectionSection(model: model, offersServer: SyncServerView.isOffered(directory: directory))
             DeleteEverythingRow(onDelete: { showingDelete = true })
                 .disabled(model.isDeleting || model.isGenerating)

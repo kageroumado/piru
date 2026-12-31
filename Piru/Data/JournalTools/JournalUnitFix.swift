@@ -81,7 +81,7 @@ nonisolated enum JournalUnitFix {
     /// conversion, far below any precision a dose is logged at.
     static func tidy(_ value: Double) -> Double {
         guard value.isFinite, value != 0 else { return value }
-        let magnitude = (log10(abs(value))).rounded(.down)
+        let magnitude = log10(abs(value)).rounded(.down)
         let scale = pow(10, 9 - magnitude)
         return (value * scale).rounded() / scale
     }

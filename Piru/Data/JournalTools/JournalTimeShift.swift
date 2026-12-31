@@ -73,12 +73,18 @@ nonisolated enum JournalTimeShift {
             if timestamp > now.addingTimeInterval(Constants.futureMargin) { plan.intoFuture += 1 }
             plan.changes.append(Change(dose: dose, timestamp: timestamp, endTime: endTime))
         }
+        plan.wholeSessions = wholeSessions(of: plan.changes, sessionSizes: sessionSizes)
+        return plan
+    }
+
+    /// The sessions every dose of which `changes` moves, `sessionSizes` holding each session's
+    /// dose count.
+    static func wholeSessions(of changes: [Change], sessionSizes: [UUID: Int]) -> Set<UUID> {
         var moving: [UUID: Int] = [:]
-        for change in plan.changes {
+        for change in changes {
             if let sessionID = change.dose.sessionID { moving[sessionID, default: 0] += 1 }
         }
-        plan.wholeSessions = Set(moving.filter { sessionSizes[$0.key] == $0.value }.keys)
-        return plan
+        return Set(moving.filter { sessionSizes[$0.key] == $0.value }.keys)
     }
 
     /// `date` moved as `mode` asks, `dayOffset` being the plan's for a ``Mode/toDay(_:)``.
