@@ -47,6 +47,8 @@ struct SessionDetailView: View {
     @State private var hiddenLanes: Set<SharedTimelineMix.Lane> = []
     /// Presents the consolidated "Share Session" sheet (image / PDF / Markdown).
     @State private var showShareSession = false
+    /// The graph as it stood when Session options ▸ Full Screen opened it.
+    @State private var fullScreenTimeline: SessionTimelineContent?
     /// The share sheet's Share With was tapped: the people picker opens once that sheet is gone.
     @State private var sendsToPeopleAfterShare = false
     #if DEBUG
@@ -197,12 +199,7 @@ struct SessionDetailView: View {
         @Bindable var editing = editing
         let day = resolvedDay
         let hiddenCurves = TimelineVisibility.decode(hiddenTimelineRaw)
-        let visibleStates = hiddenCurves.isEmpty
-            ? day.states
-            : day.states.filter { !TimelineVisibility.hides(state: $0, hidden: hiddenCurves) }
-        let visibleMarkers = hiddenCurves.isEmpty
-            ? day.markers
-            : day.markers.filter { !TimelineVisibility.hides(substanceName: $0.substanceName, hidden: hiddenCurves) }
+        let (visibleStates, visibleMarkers) = Self.visibleTimeline(day, hidden: hiddenCurves)
         let ongoing = hasOngoingDose(visibleStates)
         let readsHealth = !directory.showsLinkedProfile && HealthKitVitals.shared.isOn(overlay: showSessionVitals)
         let mechanisticTaskKey = Self.mechanisticTaskKey(
@@ -434,6 +431,7 @@ struct SessionDetailView: View {
                         onAddNote: { navigator.present(.sessionNoteEditor(sessionID: session.id)) },
                         onEditSummary: editSummary,
                         onToggleLiveActivity: toggleLiveActivity,
+                        onOpenFullScreen: openFullScreenTimeline,
                     )
                     .popoverTip(SessionMenuTip(), arrowEdge: .top)
                 }
@@ -482,6 +480,47 @@ struct SessionDetailView: View {
             .sheet(item: $editing.recolorRequest) { request in
                 SubstanceColorPickerView(substanceName: request.substanceName) { editing.recolorRequest = nil }
             }
+        #if os(iOS)
+            .fullScreenCover(item: $fullScreenTimeline) { content in
+                SessionTimelineFullScreen(content: content)
+            }
+        #else
+            .sheet(item: $fullScreenTimeline) { content in
+                SessionTimelineFullScreen(content: content)
+            }
+        #endif
+    }
+
+    /// The day's curves and markers minus the substances hidden from timelines.
+    private static func visibleTimeline(
+        _ day: ResolvedDay,
+        hidden: Set<String>,
+    ) -> (states: [ActiveSubstanceState], markers: [DoseMarker]) {
+        guard !hidden.isEmpty else { return (day.states, day.markers) }
+        return (
+            day.states.filter { !TimelineVisibility.hides(state: $0, hidden: hidden) },
+            day.markers.filter { !TimelineVisibility.hides(substanceName: $0.substanceName, hidden: hidden) },
+        )
+    }
+
+    /// Opens the full-screen timeline on the graph the screen draws: the same
+    /// visible curves, and everyone's when the graph shows everyone.
+    private func openFullScreenTimeline() {
+        let day = resolvedDay
+        let (states, markers) = Self.visibleTimeline(day, hidden: TimelineVisibility.decode(hiddenTimelineRaw))
+        let mix = SharedTimelineMix.mix(
+            ownStates: states, ownMarkers: markers,
+            people: graphShowsEveryone ? model.sharedTimeline : [], hidden: hiddenLanes,
+        )
+        fullScreenTimeline = SessionTimelineContent(
+            title: session.title ?? SessionDateTitle.full(date),
+            states: mix.states,
+            markers: mix.markers,
+            noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
+            vitals: model.sessionVitals,
+            hasOngoingDose: hasOngoingDose(states),
+            showsMilestones: !mix.drawsOthers && CurveMilestonePolicy.allows(mix.states),
+        )
     }
 
     /// Each dose row's render-ready facts: the resolved substance core (memoized
