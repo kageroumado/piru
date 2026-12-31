@@ -16,6 +16,7 @@ nonisolated enum SourceFacet: String, Hashable, Identifiable {
     case pharmacokinetics
     case tolerance
     case prescribing
+    case regulatory
     case interactions
     case chemistry
     case identity
@@ -28,7 +29,7 @@ nonisolated enum SourceFacet: String, Hashable, Identifiable {
     /// reads "dose · duration · effects" rather than alphabetical noise.
     static let displayOrder: [SourceFacet] = [
         .dose, .duration, .effects, .overview, .pharmacology, .pharmacokinetics,
-        .tolerance, .prescribing, .interactions, .chemistry, .identity,
+        .tolerance, .prescribing, .regulatory, .interactions, .chemistry, .identity,
     ]
 
     /// Lowercase on purpose: these are fragments of a phrase ("dose ·
@@ -43,6 +44,7 @@ nonisolated enum SourceFacet: String, Hashable, Identifiable {
         case .pharmacokinetics: LocalizedStringResource("pharmacokinetics", comment: "Sources list — what a source supplies")
         case .tolerance: LocalizedStringResource("tolerance", comment: "Sources list — what a source supplies")
         case .prescribing: LocalizedStringResource("prescribing", comment: "Sources list — what a source supplies")
+        case .regulatory: LocalizedStringResource("regulatory", comment: "Sources list — what a source supplies")
         case .interactions: LocalizedStringResource("interactions", comment: "Sources list — what a source supplies")
         case .chemistry: LocalizedStringResource("chemistry", comment: "Sources list — what a source supplies")
         case .identity: LocalizedStringResource("names & tags", comment: "Sources list — what a source supplies")
@@ -187,9 +189,23 @@ extension SubstanceReadModel {
                 let doseReferenceLeg: String = try db.tableExists("drug_community_dose_references")
                     ? " UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id"
                     : ""
+                var regulatoryLeg: String = ""
+                if try db.tableExists("substance_regulatory") {
+                    let regCols = try Set(
+                        Row.fetchAll(db, sql: "PRAGMA table_info(substance_regulatory)")
+                            .compactMap { $0["name"] as String? },
+                    )
+                    regulatoryLeg += " UNION ALL SELECT source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND source_id IS NOT \(literature)"
+                    if regCols.contains("dispensing_source_id") {
+                        regulatoryLeg += " UNION ALL SELECT dispensing_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND dispensing_source_id IS NOT NULL AND dispensing_source_id IS NOT \(literature)"
+                    }
+                    if regCols.contains("legal_source_id") {
+                        regulatoryLeg += " UNION ALL SELECT legal_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND legal_source_id IS NOT NULL AND legal_source_id IS NOT \(literature)"
+                    }
+                }
                 // Typed, with the legs above: Android's compiler otherwise infers GRDB's `SQL` for
                 // these strings, whose description, not their SQL, lands in the query.
-                let sourceLegs: String = baseSourceLegs + referenceLeg + doseReferenceLeg
+                let sourceLegs: String = baseSourceLegs + referenceLeg + doseReferenceLeg + regulatoryLeg
                 let sourceRows = try Row.fetchAll(db, sql: """
                     SELECT DISTINCT src.slug AS slug, u.facet AS facet
                       FROM (\(sourceLegs)) AS u

@@ -143,6 +143,15 @@ enum AppSources {
         "ansm-bdpm": "ANSM BDPM",
     ]
 
+    /// Human-readable display name for a bundled database source slug.
+    static func displayName(for slug: String) -> String {
+        if let name = slugToName[slug] { return name }
+        if let regulator = SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: slug, displayName: nil) {
+            return regulator
+        }
+        return slug
+    }
+
     /// Deep link to a FreeOD Wiki substance page. The pages are titled in
     /// Chinese, so the per-substance `freeodwiki_slug` captured at build time is
     /// required; without it there is no link.
@@ -169,12 +178,14 @@ enum AppSources {
     /// ``freeodwikiURL(slug:)``.
     ///
     /// `?from=piru` tells dose.wiki the reader came from the app, so its
-    /// article pages can show their link back into Piru.
-    static func dosewikiURL(slug: String?) -> URL? {
+    /// article pages can show their link back into Piru. Routes Chinese readers
+    /// to `zh.dose.wiki`.
+    static func dosewikiURL(slug: String?, language: ContentLanguage = .current) -> URL? {
         guard let slug, !slug.isEmpty,
               let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
         else { return nil }
-        return URL(string: "https://dose.wiki/\(encoded)?from=piru")
+        let host = language.isChinese ? "zh.dose.wiki" : "dose.wiki"
+        return URL(string: "https://\(host)/\(encoded)?from=piru")
     }
 
     /// Deep link to a PsychonautWiki article, from the article title captured at

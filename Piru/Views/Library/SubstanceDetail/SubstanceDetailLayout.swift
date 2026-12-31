@@ -312,13 +312,25 @@ struct SubstanceDetailHeader: View {
     ) -> String? {
         if statusMarkerKind == .prescription { return "Rx" }
         guard statusMarkerKind == nil, let reg = regulatorySummary else { return nil }
-        guard reg.caseInsensitiveCompare("Rx") == .orderedSame else { return reg }
 
-        if substance.displayClass == .otc { return "OTC" }
-        if substance.regulatoryStatus?.lowercased() == "otc" { return "OTC" }
-        if nonPrescriptionEverydayNames.contains(substance.name.lowercased()) { return nil }
-        if substance.category == .supplement
-            || substance.medicalCategory?.caseInsensitiveCompare("Supplement") == .orderedSame {
+        let isBareRx = reg.caseInsensitiveCompare("Rx") == .orderedSame
+            || reg.caseInsensitiveCompare("POM") == .orderedSame
+        let isPrescriptionLike = isBareRx
+            || reg.caseInsensitiveCompare("Rx / OTC") == .orderedSame
+            || reg.caseInsensitiveCompare("POM / P") == .orderedSame
+        let isUnscheduled = reg.caseInsensitiveCompare("Unscheduled") == .orderedSame
+
+        if nonPrescriptionEverydayNames.contains(substance.name.lowercased()),
+           isPrescriptionLike || isUnscheduled {
+            return nil
+        }
+        if isBareRx,
+           substance.displayClass == .otc || substance.regulatoryStatus?.lowercased() == "otc" {
+            return "OTC"
+        }
+        if isPrescriptionLike,
+           substance.category == .supplement
+           || substance.medicalCategory?.caseInsensitiveCompare("Supplement") == .orderedSame {
             return nil
         }
         return reg

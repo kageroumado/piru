@@ -53,28 +53,24 @@ extension SubstanceReadModel {
         }
     }
 
-    private static func loadRegulatorySummary(db: Database, substanceID: Int, substance: Substance) -> String? {
+    static func loadRegulatorySummary(
+        db: Database,
+        substanceID: Int,
+        substance: Substance,
+        regionCode: String? = Locale.current.region?.identifier,
+    ) -> String? {
         if (try? db.tableExists("substance_regulatory")) == true {
-            let rows = (try? Row.fetchAll(
-                db,
-                sql: """
-                SELECT country_code, status, schedule
-                FROM substance_regulatory
-                WHERE substance_id = ? AND country_code IN ('US', 'GB', 'FR')
-                """,
-                arguments: [substanceID],
-            )) ?? []
-            if let us = rows.first(where: { ($0["country_code"] as String?) == "US" }) {
-                let status: String = us["status"] ?? ""
-                let sched: String? = us["schedule"]
-                if status == "otc" { return "OTC" }
-                if let sched, !sched.isEmpty { return sched }
-                if status == "rx" { return "Rx" }
-            }
-            if let first = rows.first {
-                let status: String = first["status"] ?? ""
-                if status == "otc" { return "OTC" }
-                if status == "rx" { return "Rx" }
+            let sid = Int64(substanceID)
+            let localCode = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if let localCode, !localCode.isEmpty,
+               let localEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: localCode) {
+                if let badge = localEntry.shortBadge {
+                    return badge
+                }
+            } else if localCode != "US",
+                      let usEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: "US"),
+                      let badge = usEntry.shortBadge {
+                return badge
             }
         }
         if substance.displayClass == .otc { return "OTC" }

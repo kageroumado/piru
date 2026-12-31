@@ -302,7 +302,7 @@ private struct TravelRegulatoryComparisonSection: View {
                 entry: result.homeRegulatory,
             )
         } header: {
-            Text("Dispensing Status")
+            Text("Regulatory Status")
         }
         .listRowBackground(CardBackground())
     }
@@ -329,9 +329,26 @@ private struct TravelRegulatoryRow: View {
                 }
             }
             if let entry {
-                Text(verbatim: entry.localizedFullDescription)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
+                if let dispensing = entry.dispensingDescription,
+                   entry.hasDistinctLegalAxis,
+                   let legal = entry.legalDescription {
+                    Text(verbatim: dispensing)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                    Text(verbatim: legal)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                } else {
+                    Text(verbatim: entry.localizedFullDescription)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                }
+                if let note = entry.legalNote, !note.isEmpty {
+                    Text(verbatim: note)
+                        .font(.caption)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let attribution = entry.attributionLine {
                     Text(verbatim: attribution)
                         .captionSecondary()
@@ -360,8 +377,10 @@ private struct TravelDestinationBrandsSection: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("No local brand names indexed for \(destinationCountry.localizedName).")
                         .font(.subheadline)
-                    Text("Ask a pharmacist for the active ingredient: \(result.genericTitle).")
-                        .captionSecondary()
+                    if result.destinationRegulatory?.effectiveLegalStatus != .prohibited {
+                        Text("Ask a pharmacist for the active ingredient: \(result.genericTitle).")
+                            .captionSecondary()
+                    }
                 }
                 .padding(.vertical, Spacing.xxs)
             } else {

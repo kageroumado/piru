@@ -11,11 +11,100 @@ nonisolated struct SubstanceATCEntry: Hashable, Sendable {
     let isPrimary: Bool
 }
 
+/// Controlled-substance / statutory legal axis for a country (`substance_regulatory.legal_status`).
+nonisolated enum LegalControlStatus: String, Hashable, Sendable {
+    case legal
+    case controlled
+    case decriminalized
+    case precursorControlled = "precursor_controlled"
+    case analogCovered = "analog_covered"
+    case prohibited
+    case restricted
+}
+
+/// Pharmaceutical dispensing axis for a country (`substance_regulatory.dispensing_status`).
+nonisolated enum DispensingStatus: String, Hashable, Sendable {
+    case otc
+    case pharmacyOnly = "pharmacy_only"
+    case rxOTCDependent = "rx_otc_dependent"
+    case rx
+    case approvedUnspecified = "approved_unspecified"
+    case notDispensed = "none"
+}
+
 /// Formats country-specific legal/dispensing status codes (`rx`, `otc`, `pharmacy_only`,
-/// `controlled_rx`, `rx_otc_dependent`, …) into concise country-idiomatic labels
-/// (`POM` / `P` / `GSL` in the UK; `Rx` / `OTC` / `Controlled` elsewhere).
+/// `controlled_rx`, `rx_otc_dependent`, `prohibited`, `analog_covered`, …) into concise
+/// country-idiomatic labels (`POM` / `P` / `GSL` in the UK; `Rx` / `OTC` / `Prohibited` elsewhere).
 nonisolated enum SubstanceRegulatoryStatusFormatter {
-    /// Short badge for compact rows and menus (e.g. `BrandPicker`, `MedicationAbroadView`).
+    /// Short dispensing label for one country (`POM`/`P`/`GSL` in the UK, `Rx`/`OTC`/`Pharmacy` elsewhere).
+    static func dispensingShortLabel(_ status: DispensingStatus, countryCode: String?) -> String? {
+        if countryCode?.uppercased() == "GB" {
+            switch status {
+            case .otc: return "GSL"
+            case .pharmacyOnly: return "P"
+            case .rxOTCDependent: return "POM / P"
+            case .rx: return "POM"
+            case .approvedUnspecified, .notDispensed: return nil
+            }
+        }
+        switch status {
+        case .otc: return "OTC"
+        case .pharmacyOnly: return String(localized: "Pharmacy")
+        case .rxOTCDependent: return "Rx / OTC"
+        case .rx: return "Rx"
+        case .approvedUnspecified, .notDispensed: return nil
+        }
+    }
+
+    /// Full dispensing description for one country.
+    static func dispensingFullDescription(_ status: DispensingStatus, countryCode: String?) -> String? {
+        if countryCode?.uppercased() == "GB" {
+            switch status {
+            case .otc: return String(localized: "General sales list (GSL)")
+            case .pharmacyOnly: return String(localized: "Pharmacy medicine (P)")
+            case .rxOTCDependent: return String(localized: "Pharmacy / Prescription (P / POM)")
+            case .rx: return String(localized: "Prescription only (POM)")
+            case .approvedUnspecified: return String(localized: "Approved medicine")
+            case .notDispensed: return nil
+            }
+        }
+        switch status {
+        case .otc: return String(localized: "Over-the-counter (OTC)")
+        case .pharmacyOnly: return String(localized: "Pharmacy only")
+        case .rxOTCDependent: return String(localized: "OTC / Prescription")
+        case .rx: return String(localized: "Prescription only (Rx)")
+        case .approvedUnspecified: return String(localized: "Approved medicine")
+        case .notDispensed: return nil
+        }
+    }
+
+    /// Short legal-control label (`Prohibited`, `Controlled`, `Decriminalized`, `Analog ban`, `Precursor`, `Restricted`, `Unscheduled`).
+    static func legalShortLabel(_ status: LegalControlStatus) -> String {
+        switch status {
+        case .legal: String(localized: "Unscheduled")
+        case .controlled: String(localized: "Controlled")
+        case .decriminalized: String(localized: "Decriminalized")
+        case .precursorControlled: String(localized: "Precursor")
+        case .analogCovered: String(localized: "Analog ban")
+        case .prohibited: String(localized: "Prohibited")
+        case .restricted: String(localized: "Restricted")
+        }
+    }
+
+    /// Full legal-control description.
+    static func legalFullDescription(_ status: LegalControlStatus) -> String {
+        switch status {
+        case .legal: String(localized: "Unscheduled")
+        case .controlled: String(localized: "Controlled")
+        case .decriminalized: String(localized: "Decriminalized")
+        case .precursorControlled: String(localized: "Precursor controlled")
+        case .analogCovered: String(localized: "Covered by analog law")
+        case .prohibited: String(localized: "Prohibited")
+        case .restricted: String(localized: "Restricted")
+        }
+    }
+
+    /// Short badge for compact rows and menus given a raw status token.
     /// Returns `nil` when the status is unspecified and carries no schedule.
     static func shortBadge(
         status: String,
@@ -33,7 +122,13 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
             case "pharmacy_only": return "P"
             case "otc": return "GSL"
             case "rx_otc_dependent": return "POM / P"
-            case "controlled", "restricted", "illicit": return String(localized: "Controlled")
+            case "prohibited": return String(localized: "Prohibited")
+            case "analog_covered": return String(localized: "Analog ban")
+            case "decriminalized": return String(localized: "Decriminalized")
+            case "precursor_controlled": return String(localized: "Precursor")
+            case "unscheduled", "legal": return String(localized: "Unscheduled")
+            case "restricted": return String(localized: "Restricted")
+            case "controlled", "illicit": return String(localized: "Controlled")
             default: return nil
             }
         }
@@ -43,6 +138,11 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
         case "pharmacy_only": return String(localized: "Pharmacy")
         case "rx_otc_dependent": return "Rx / OTC"
         case "controlled_rx": return String(localized: "Rx · Controlled")
+        case "prohibited": return String(localized: "Prohibited")
+        case "analog_covered": return String(localized: "Analog ban")
+        case "decriminalized": return String(localized: "Decriminalized")
+        case "precursor_controlled": return String(localized: "Precursor")
+        case "unscheduled", "legal": return String(localized: "Unscheduled")
         case "controlled", "illicit": return String(localized: "Controlled")
         case "restricted": return String(localized: "Restricted")
         default:
@@ -53,7 +153,71 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
         }
     }
 
-    /// Full human-readable dispensing label for detail grids and travel comparisons.
+    /// Two-axis concise badge combining dispensing, legal control, and schedule so a
+    /// schedule never hides whether a substance is prescribed (`Rx · Schedule II`,
+    /// `POM · Class A`) or prohibited (`Prohibited · Schedule I`).
+    static func shortBadge(entry: SubstanceRegulatoryEntry) -> String? {
+        let dispensing = entry.effectiveDispensingStatus
+        let legal = entry.effectiveLegalStatus
+        let dispensingLabel = dispensing.flatMap { dispensingShortLabel($0, countryCode: entry.countryCode) }
+        let schedule = entry.trimmedSchedule
+
+        if let dispensingLabel {
+            if let schedule, legal != .legal {
+                if let legal, legal == .prohibited {
+                    return combineBadgeParts([dispensingLabel, legalShortLabel(legal), schedule])
+                }
+                return combineBadgeParts([dispensingLabel, schedule])
+            }
+            if let legal, legal != .legal {
+                if dispensingLabel == "Rx", legal == .controlled {
+                    return String(localized: "Rx · Controlled")
+                }
+                return combineBadgeParts([dispensingLabel, legalShortLabel(legal)])
+            }
+            return dispensingLabel
+        }
+
+        if let legal {
+            if legal == .legal {
+                if let schedule { return schedule }
+                if dispensing == .approvedUnspecified || entry.status.lowercased() == "approved_unspecified" {
+                    return nil
+                }
+                return legalShortLabel(.legal)
+            }
+            let legalLabel = legalShortLabel(legal)
+            if let schedule {
+                return combineBadgeParts([legalLabel, schedule])
+            }
+            return legalLabel
+        }
+
+        if let schedule {
+            return schedule
+        }
+        return shortBadge(status: entry.status, countryCode: entry.countryCode, schedule: nil)
+    }
+
+    private static func combineBadgeParts(_ parts: [String]) -> String {
+        var result: [String] = []
+        for part in parts where !part.isEmpty {
+            if result.contains(where: { $0.caseInsensitiveCompare(part) == .orderedSame }) {
+                continue
+            }
+            if let idx = result.firstIndex(where: { $0.count >= 4 && part.localizedCaseInsensitiveContains($0) }) {
+                result[idx] = part
+                continue
+            }
+            if result.contains(where: { part.count >= 4 && $0.localizedCaseInsensitiveContains(part) }) {
+                continue
+            }
+            result.append(part)
+        }
+        return result.joined(separator: " · ")
+    }
+
+    /// Full human-readable dispensing/legal label for a raw status token.
     static func fullDescription(status: String, countryCode: String?) -> String {
         let code = countryCode?.uppercased()
         let normalized = status.lowercased()
@@ -73,6 +237,11 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
         case "pharmacy_only": return String(localized: "Pharmacy only")
         case "rx_otc_dependent": return String(localized: "OTC / Prescription")
         case "controlled_rx": return String(localized: "Controlled prescription")
+        case "prohibited": return String(localized: "Prohibited")
+        case "analog_covered": return String(localized: "Covered by analog law")
+        case "decriminalized": return String(localized: "Decriminalized")
+        case "precursor_controlled": return String(localized: "Precursor controlled")
+        case "unscheduled", "legal": return String(localized: "Unscheduled")
         case "controlled": return String(localized: "Controlled")
         case "restricted": return String(localized: "Restricted")
         case "illicit": return String(localized: "Controlled / Unapproved")
@@ -83,6 +252,40 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
             }
             return status
         }
+    }
+
+    /// Full human-readable description combining dispensing, legal control, and schedule.
+    static func fullDescription(entry: SubstanceRegulatoryEntry) -> String {
+        let dispensingText = entry.dispensingDescription
+        let legal = entry.effectiveLegalStatus
+        let legalText = entry.legalDescription
+
+        if let dispensingText {
+            if let legal, legal != .legal, let legalText {
+                if entry.effectiveDispensingStatus == .rx, legal == .controlled {
+                    let base = fullDescription(status: "controlled_rx", countryCode: entry.countryCode)
+                    if let schedule = entry.trimmedSchedule {
+                        return "\(base) · \(schedule)"
+                    }
+                    return base
+                }
+                return "\(dispensingText) · \(legalText)"
+            }
+            if let schedule = entry.trimmedSchedule {
+                return "\(dispensingText) · \(schedule)"
+            }
+            return dispensingText
+        }
+
+        if let legalText {
+            return legalText
+        }
+
+        let base = fullDescription(status: entry.status, countryCode: entry.countryCode)
+        if let schedule = entry.trimmedSchedule {
+            return "\(base) · \(schedule)"
+        }
+        return base
     }
 
     /// Clean regulator authority name from a `sources.slug` / `sources.display_name` pair.
@@ -96,6 +299,8 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
         case "anvisa": return "ANVISA"
         case "tfda": return "TFDA"
         case "juriscription": return "Juriscription"
+        case "dosewiki": return "dose.wiki"
+        case "piru-curated": return "Piru"
         default:
             if let displayName, !displayName.isEmpty { return displayName }
             if let slug, !slug.isEmpty { return slug }
@@ -104,68 +309,172 @@ nonisolated enum SubstanceRegulatoryStatusFormatter {
     }
 }
 
-/// Country-specific regulatory / prescription status for a substance (`substance_regulatory`).
+/// Country-specific regulatory / legal / dispensing status for a substance (`substance_regulatory`).
 nonisolated struct SubstanceRegulatoryEntry: Hashable, Sendable {
     let countryCode: String
-    /// Canonical status (`otc`, `rx`, `rx_otc_dependent`, `controlled_rx`, `pharmacy_only`, `controlled`, `restricted`, `approved_unspecified`, `unapproved`).
+    /// Summary status (`otc`, `pharmacy_only`, `rx_otc_dependent`, `rx`, `controlled_rx`,
+    /// `approved_unspecified`, `decriminalized`, `restricted`, `analog_covered`,
+    /// `precursor_controlled`, `prohibited`, `unscheduled`).
     let status: String
+    let legalStatus: LegalControlStatus?
+    let dispensingStatus: DispensingStatus?
     let schedule: String?
     let approvedGenericName: String?
+    let legalNote: String?
     let regulatorSlug: String?
     let regulatorName: String?
+    let dispensingRegulatorSlug: String?
+    let dispensingRegulatorName: String?
+    let legalSourceSlug: String?
+    let legalSourceName: String?
     /// ISO date (`YYYY-MM-DD`) of the bundled catalog snapshot supplying this record.
     let dataDate: String?
 
     init(
         countryCode: String,
         status: String,
+        legalStatus: LegalControlStatus? = nil,
+        dispensingStatus: DispensingStatus? = nil,
         schedule: String? = nil,
         approvedGenericName: String? = nil,
+        legalNote: String? = nil,
         regulatorSlug: String? = nil,
         regulatorName: String? = nil,
+        dispensingRegulatorSlug: String? = nil,
+        dispensingRegulatorName: String? = nil,
+        legalSourceSlug: String? = nil,
+        legalSourceName: String? = nil,
         dataDate: String? = nil,
     ) {
         self.countryCode = countryCode
         self.status = status
+        self.legalStatus = legalStatus
+        self.dispensingStatus = dispensingStatus
         self.schedule = schedule
         self.approvedGenericName = approvedGenericName
+        self.legalNote = legalNote
         self.regulatorSlug = regulatorSlug
         self.regulatorName = regulatorName
+        self.dispensingRegulatorSlug = dispensingRegulatorSlug
+        self.dispensingRegulatorName = dispensingRegulatorName
+        self.legalSourceSlug = legalSourceSlug
+        self.legalSourceName = legalSourceName
         self.dataDate = dataDate
     }
 
-    /// Short legal badge (`Rx`, `OTC`, `POM`, `P`, `GSL`, schedule), or `nil` when unspecified.
-    var shortBadge: String? {
-        SubstanceRegulatoryStatusFormatter.shortBadge(
-            status: status,
-            countryCode: countryCode,
-            schedule: schedule,
-        )
+    var trimmedSchedule: String? {
+        guard let schedule else { return nil }
+        let trimmed = schedule.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
-    /// Full dispensing description without the country code suffix.
-    var localizedFullDescription: String {
-        if let schedule, !schedule.trimmingCharacters(in: .whitespaces).isEmpty {
-            return schedule
+    /// Resolved dispensing axis, preferring explicit `dispensingStatus` and falling
+    /// back to summary `status` tokens when reading pre-amendment databases.
+    var effectiveDispensingStatus: DispensingStatus? {
+        if let dispensingStatus { return dispensingStatus }
+        switch status.lowercased() {
+        case "otc": return .otc
+        case "pharmacy_only": return .pharmacyOnly
+        case "rx_otc_dependent": return .rxOTCDependent
+        case "rx", "controlled_rx": return .rx
+        case "approved_unspecified": return .approvedUnspecified
+        default: return nil
         }
-        return SubstanceRegulatoryStatusFormatter.fullDescription(status: status, countryCode: countryCode)
     }
 
-    /// Country-scoped availability readout ("Prescription only (POM) · GB", "Schedule II · US").
+    /// Resolved legal-control axis, preferring explicit `legalStatus` and falling
+    /// back to summary `status` tokens when reading pre-amendment databases.
+    var effectiveLegalStatus: LegalControlStatus? {
+        if let legalStatus { return legalStatus }
+        let normalized = status.lowercased()
+        switch normalized {
+        case "controlled_rx", "controlled": return .controlled
+        case "prohibited", "illicit": return .prohibited
+        case "decriminalized": return .decriminalized
+        case "precursor_controlled": return .precursorControlled
+        case "analog_covered": return .analogCovered
+        case "restricted": return .restricted
+        case "unscheduled", "legal": return .legal
+        default:
+            if normalized.hasPrefix("controlled_schedule_") { return .controlled }
+            return nil
+        }
+    }
+
+    /// Human-readable dispensing status for this country, or `nil` when not dispensed as a medicine.
+    var dispensingDescription: String? {
+        guard let dispensing = effectiveDispensingStatus else { return nil }
+        return SubstanceRegulatoryStatusFormatter.dispensingFullDescription(dispensing, countryCode: countryCode)
+    }
+
+    /// Human-readable legal-control status with statutory schedule when present.
+    var legalDescription: String? {
+        guard let legal = effectiveLegalStatus else {
+            return trimmedSchedule
+        }
+        let base = SubstanceRegulatoryStatusFormatter.legalFullDescription(legal)
+        guard let schedule = trimmedSchedule else { return base }
+        if legal == .legal { return schedule }
+        if schedule.localizedCaseInsensitiveContains(base) { return schedule }
+        return "\(base) (\(schedule))"
+    }
+
+    /// True when the entry carries legal-control information distinct from plain unscheduled medicine status.
+    var hasDistinctLegalAxis: Bool {
+        if let legal = effectiveLegalStatus, legal != .legal { return true }
+        return trimmedSchedule != nil
+    }
+
+    /// Short combined badge (`Rx · Schedule II`, `POM · Class A`, `Prohibited · Schedule I`, `OTC`, …).
+    var shortBadge: String? {
+        SubstanceRegulatoryStatusFormatter.shortBadge(entry: self)
+    }
+
+    /// Full regulatory description combining dispensing, legal control, and schedule.
+    var localizedFullDescription: String {
+        SubstanceRegulatoryStatusFormatter.fullDescription(entry: self)
+    }
+
+    /// Country-scoped availability readout ("Prescription only (POM) (GB)", "Controlled prescription · Schedule II (US)").
     var countryReadout: String {
         "\(localizedFullDescription) (\(countryCode))"
     }
 
-    /// Human-readable regulator name ("FDA (openFDA NDC)", "ANSM (BDPM)", "Juriscription").
+    /// Human-readable primary regulator name ("FDA (openFDA NDC)", "ANSM (BDPM)", "dose.wiki").
     var regulatorDisplayName: String? {
         SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: regulatorSlug, displayName: regulatorName)
     }
 
-    /// Combined source + snapshot date ("ANSM (BDPM) · 2026-12-25"), or `nil` if neither is set.
+    /// Human-readable dispensing regulator name when set separately from legal source.
+    var dispensingRegulatorDisplayName: String? {
+        SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: dispensingRegulatorSlug, displayName: dispensingRegulatorName)
+    }
+
+    /// Human-readable legal source name when set separately from dispensing regulator.
+    var legalSourceDisplayName: String? {
+        SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: legalSourceSlug, displayName: legalSourceName)
+    }
+
+    /// Deduplicated human-readable source names covering both dispensing and legal axes.
+    var sourceDisplayNames: [String] {
+        let axisSources = [dispensingRegulatorDisplayName, legalSourceDisplayName]
+        let candidates = axisSources.contains(where: { $0 != nil }) ? axisSources : [regulatorDisplayName]
+        var names: [String] = []
+        var seen: Set<String> = []
+        for candidate in candidates {
+            guard let candidate, !candidate.isEmpty else { continue }
+            if seen.insert(candidate.lowercased()).inserted {
+                names.append(candidate)
+            }
+        }
+        return names
+    }
+
+    /// Combined source(s) + snapshot date ("ANSM (BDPM) · dose.wiki · 2026-12-31"), or `nil` if unset.
     var attributionLine: String? {
-        let parts = [regulatorDisplayName, dataDate].compactMap { value -> String? in
-            guard let value, !value.isEmpty else { return nil }
-            return value
+        var parts = sourceDisplayNames
+        if let dataDate, !dataDate.isEmpty {
+            parts.append(dataDate)
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -456,30 +765,101 @@ extension SubstanceReadModel {
         return nil
     }
 
-    /// Country-scoped regulatory / Rx / OTC entries for `substanceID`, enriched with
-    /// regulator name and catalog date. Empty on pre-v7 DBs.
+    /// Country-scoped regulatory / legal / dispensing entries for `substanceID`,
+    /// probing optional two-axis columns via `PRAGMA table_info(substance_regulatory)`
+    /// so pre-amendment and legacy DBs degrade cleanly.
     nonisolated static func regulatoryEntries(db: Database, substanceID: Int64) throws -> [SubstanceRegulatoryEntry] {
+        try fetchRegulatoryEntries(db: db, substanceID: substanceID, countryCode: nil)
+    }
+
+    /// Single-country regulatory entry for `substanceID` in `countryCode`.
+    nonisolated static func regulatoryEntry(
+        db: Database,
+        substanceID: Int64,
+        countryCode: String,
+    ) throws -> SubstanceRegulatoryEntry? {
+        let normalized = countryCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard !normalized.isEmpty else { return nil }
+        return try fetchRegulatoryEntries(db: db, substanceID: substanceID, countryCode: normalized).first
+    }
+
+    private nonisolated static func fetchRegulatoryEntries(
+        db: Database,
+        substanceID: Int64,
+        countryCode: String?,
+    ) throws -> [SubstanceRegulatoryEntry] {
         guard try db.tableExists("substance_regulatory") else { return [] }
+        let cols = try Set(
+            Row.fetchAll(db, sql: "PRAGMA table_info(substance_regulatory)")
+                .compactMap { $0["name"] as String? },
+        )
+        let hasLegalStatus = cols.contains("legal_status")
+        let hasDispensingStatus = cols.contains("dispensing_status")
+        let hasLegalNote = cols.contains("legal_note")
+        let hasDispensingSource = cols.contains("dispensing_source_id")
+        let hasLegalSource = cols.contains("legal_source_id")
+
+        let selectCols = [
+            "sr.country_code",
+            "sr.status",
+            "sr.schedule",
+            "sr.approved_generic_name",
+            "src.slug AS regulator_slug",
+            "src.display_name AS regulator_name",
+            hasLegalStatus ? "sr.legal_status AS legal_status" : "NULL AS legal_status",
+            hasDispensingStatus ? "sr.dispensing_status AS dispensing_status" : "NULL AS dispensing_status",
+            hasLegalNote ? "sr.legal_note AS legal_note" : "NULL AS legal_note",
+            hasDispensingSource ? "dsrc.slug AS dispensing_regulator_slug" : "NULL AS dispensing_regulator_slug",
+            hasDispensingSource ? "dsrc.display_name AS dispensing_regulator_name" : "NULL AS dispensing_regulator_name",
+            hasLegalSource ? "lsrc.slug AS legal_source_slug" : "NULL AS legal_source_slug",
+            hasLegalSource ? "lsrc.display_name AS legal_source_name" : "NULL AS legal_source_name",
+        ]
+        var joins = ["LEFT JOIN sources src ON src.id = sr.source_id"]
+        if hasDispensingSource {
+            joins.append("LEFT JOIN sources dsrc ON dsrc.id = sr.dispensing_source_id")
+        }
+        if hasLegalSource {
+            joins.append("LEFT JOIN sources lsrc ON lsrc.id = sr.legal_source_id")
+        }
+
+        let whereCountry = countryCode != nil ? " AND sr.country_code = ? COLLATE NOCASE" : ""
+        let arguments: StatementArguments = if let countryCode {
+            [substanceID, countryCode]
+        } else {
+            [substanceID]
+        }
         let dataDate = catalogDataDate(db: db)
+
         return try Row.fetchAll(
             db,
             sql: """
-                SELECT sr.country_code, sr.status, sr.schedule, sr.approved_generic_name,
-                       src.slug AS regulator_slug, src.display_name AS regulator_name
+                SELECT \(selectCols.joined(separator: ", "))
                   FROM substance_regulatory sr
-                  LEFT JOIN sources src ON src.id = sr.source_id
-                 WHERE sr.substance_id = ?
+                  \(joins.joined(separator: "\n                  "))
+                 WHERE sr.substance_id = ?\(whereCountry)
                  ORDER BY sr.country_code ASC
             """,
-            arguments: [substanceID],
+            arguments: arguments,
         ).map { row in
-            SubstanceRegulatoryEntry(
+            let legalRaw = (row["legal_status"] as String?)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let dispensingRaw = (row["dispensing_status"] as String?)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let scheduleRaw = (row["schedule"] as String?)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let genericRaw = (row["approved_generic_name"] as String?)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let noteRaw = (row["legal_note"] as String?)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return SubstanceRegulatoryEntry(
                 countryCode: (row["country_code"] as String).uppercased(),
                 status: row["status"] as String,
-                schedule: row["schedule"] as String?,
-                approvedGenericName: row["approved_generic_name"] as String?,
+                legalStatus: legalRaw.flatMap(LegalControlStatus.init(rawValue:)),
+                dispensingStatus: dispensingRaw.flatMap(DispensingStatus.init(rawValue:)),
+                schedule: scheduleRaw?.isEmpty == false ? scheduleRaw : nil,
+                approvedGenericName: genericRaw?.isEmpty == false ? genericRaw : nil,
+                legalNote: noteRaw?.isEmpty == false ? noteRaw : nil,
                 regulatorSlug: row["regulator_slug"] as String?,
                 regulatorName: row["regulator_name"] as String?,
+                dispensingRegulatorSlug: row["dispensing_regulator_slug"] as String?,
+                dispensingRegulatorName: row["dispensing_regulator_name"] as String?,
+                legalSourceSlug: row["legal_source_slug"] as String?,
+                legalSourceName: row["legal_source_name"] as String?,
                 dataDate: dataDate,
             )
         }

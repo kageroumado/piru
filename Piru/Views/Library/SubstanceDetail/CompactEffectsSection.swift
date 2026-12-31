@@ -29,7 +29,7 @@ struct CompactEffectsSection: View {
 
     var body: some View {
         content
-            .task(id: substance.name) {
+            .task(id: "\(substance.name)|\(ContentLanguage.current.rawValue)") {
                 bands = SubstanceStore.shared.spectrumBands(forSubstanceName: substance.name)
                 dcDeepLink = SubstanceSourceLinks.deepLink("drug.community", substance: substance)
             }
@@ -75,7 +75,7 @@ struct CompactEffectsSection: View {
                 VStack(spacing: Spacing.sm) {
                     ForEach(band.topEffects.prefix(4), id: \.name) { effect in
                         HStack(spacing: Spacing.sm) {
-                            Text(verbatim: ReferenceProse.localized(effect.name))
+                            Text(verbatim: ReferenceProse.localized(effect.displayName))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(Color.primary)
                                 .lineLimit(1)

@@ -55,6 +55,18 @@ struct LocalizedSubstanceNameTests {
     }
 
     @Test
+    func `Traditional Chinese falls back to Simplified Chinese when no distinct zh-Hant title exists`() {
+        let partial: [String: [String: String]] = [
+            "ketamine": ["zh-Hans": "氯胺酮", "zh-Hant": "愷他命"],
+            "2-aminoindane": ["zh-Hans": "2-氨基茚满"],
+            "hant-only": ["zh-Hant": "僅繁體"],
+        ]
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "zh-Hant", in: partial) == "愷他命")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "2-Aminoindane", language: "zh-Hant", in: partial) == "2-氨基茚满")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "hant-only", language: "zh-Hans", in: partial) == nil)
+    }
+
+    @Test
     func `Lookup is case-insensitive on the canonical name`() {
         #expect(LocalizedSubstanceName.resolve(canonicalName: "KETAMINE", language: "es", in: names) == "Ketamina")
     }

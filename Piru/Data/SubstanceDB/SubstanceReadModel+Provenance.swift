@@ -74,6 +74,7 @@ extension SubstanceReadModel {
     func provenance(substanceID: Int64) -> SubstanceProvenance? {
         do {
             return try db.read { db in
+                let mechLang = language.clauses(column: "m.language")
                 // Substance-level winners, one query of three scalar subselects.
                 let fieldRow = try Row.fetchOne(db, sql: """
                     SELECT
@@ -81,7 +82,8 @@ extension SubstanceReadModel {
                          JOIN sources src ON src.id = c.source_id
                         WHERE c.substance_id = :id
                           AND src.slug IN (\(enabledSourceListSQL))
-                        ORDER BY \(priorityCaseSQL) ASC LIMIT 1) AS category_source,
+                        ORDER BY (c.category = 'Other' AND src.slug != 'piru-curated') ASC,
+                                 \(priorityCaseSQL) ASC LIMIT 1) AS category_source,
                       (SELECT src.slug FROM half_lives h
                          JOIN sources src ON src.id = h.source_id
                         WHERE h.substance_id = :id
@@ -91,7 +93,8 @@ extension SubstanceReadModel {
                          JOIN sources src ON src.id = m.source_id
                         WHERE m.substance_id = :id
                           AND src.slug IN (\(enabledSourceListSQL))
-                        ORDER BY \(priorityCaseSQL) ASC LIMIT 1) AS mechanism_source
+                          \(mechLang.whereAnd)
+                        ORDER BY \(mechLang.orderPrefix)\(priorityCaseSQL) ASC LIMIT 1) AS mechanism_source
                 """, arguments: ["id": substanceID])
 
                 // Per-route winners, one windowed query per table. Keyed by the
@@ -159,12 +162,28 @@ extension SubstanceReadModel {
             doseContextLast: field.ranksTherapeuticLast,
             rangesFirst: field.ranksRangesFirst,
         )
+        var extraWhere = whereClause
+        var rankTerms: [String] = []
+        switch field {
+        case .category:
+            rankTerms.append("(t.category = 'Other' AND src.slug != 'piru-curated')")
+        case .mechanism:
+            let lang = language.clauses(column: "t.language")
+            extraWhere += " \(lang.whereAnd)"
+            if language.isChinese {
+                rankTerms.append("CASE WHEN t.language = '\(language.rawValue)' THEN 0 ELSE 1 END")
+                rankTerms.append("CASE WHEN t.language LIKE 'zh%' THEN 0 ELSE 1 END")
+            }
+        case .dose, .duration, .halfLife:
+            break
+        }
+        rankTerms.append(contentsOf: rank.terms)
         // One row per source, ranked by its best row — a source that carries both
         // a therapeutic and a recreational ladder is listed where the ladder that
         // could actually win puts it.
-        let bestPerSource = rank.terms.enumerated()
+        let bestPerSource = rankTerms.enumerated()
             .map { "MIN(\($1)) AS r\($0)" }.joined(separator: ", ")
-        let orderBy = rank.terms.indices.map { "r\($0) ASC" }.joined(separator: ", ")
+        let orderBy = rankTerms.indices.map { "r\($0) ASC" }.joined(separator: ", ")
         do {
             return try db.read { db in
                 try String.fetchAll(db, sql: """
@@ -173,7 +192,7 @@ extension SubstanceReadModel {
                         FROM \(table) t
                         JOIN sources src ON src.id = t.source_id
                         \(rank.join)
-                       WHERE t.substance_id = ? \(whereClause)
+                       WHERE t.substance_id = ? \(extraWhere)
                          AND src.slug IN (\(enabledSourceListSQL))
                        GROUP BY src.slug
                     ) ORDER BY \(orderBy)

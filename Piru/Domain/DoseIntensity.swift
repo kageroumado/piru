@@ -26,9 +26,18 @@ struct SpectrumBand: Identifiable, Hashable {
 }
 
 /// An effect and how many reports mentioned it at a given dose band.
+/// `name` is the raw drug.community string (kept for identity); `displayName`
+/// carries the localized controlled-vocabulary label when resolved.
 struct BandEffect: Hashable {
     let name: String
+    var displayName: String
     let frequency: Int
+
+    init(name: String, displayName: String? = nil, frequency: Int) {
+        self.name = name
+        self.displayName = displayName ?? name
+        self.frequency = frequency
+    }
 }
 
 /// A drug.community reported effect, enriched with how often it's reported and

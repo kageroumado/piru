@@ -74,8 +74,16 @@ nonisolated enum LocalizedSubstanceName {
     }
 
     /// Pure core, exposed for tests so they never swap the process-wide table.
+    /// Traditional Chinese (`zh-Hant`) falls back to Simplified (`zh-Hans`) when
+    /// no distinct Traditional entry exists.
     static func resolve(canonicalName: String, language: String?, in names: [String: [String: String]]) -> String? {
-        guard let language else { return nil }
-        return names[canonicalName.lowercased()]?[language]
+        guard let language, let perLanguage = names[canonicalName.lowercased()] else { return nil }
+        if let exact = perLanguage[language] {
+            return exact
+        }
+        if language == ContentLanguage.zhHant.rawValue {
+            return perLanguage[ContentLanguage.zhHans.rawValue]
+        }
+        return nil
     }
 }

@@ -72,6 +72,8 @@ struct AgentSchemaTests {
                 ["substance": .string("Alprazolam"), "withSubstances": .array([.string("Morphine")]), "againstActiveSession": .bool(false)],
             ),
             ("piru_lookup_substance", ["query": .string("MDMA"), "includeDeepPharmacology": .bool(true)]),
+            ("piru_lookup_substance", ["query": .string("Sertraline"), "countryCode": .string("US")]),
+            ("piru_lookup_substance", ["query": .string("Ketamine"), "countryCode": .string("FR")]),
             ("piru_lookup_substance", ["query": .string("Caffeine")]),
             ("piru_get_inventory_and_schedule", ["includeEmpty": .bool(true), "dueWindowHours": .integer(24)]),
             ("piru_log_dose", ["substance": .string("Caffeine"), "amount": .integer(50), "dryRun": .bool(true)]),

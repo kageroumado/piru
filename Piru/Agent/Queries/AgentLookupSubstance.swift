@@ -6,6 +6,7 @@ import Foundation
 enum AgentLookupSubstance {
     private enum Limits {
         static let queryLength = 120
+        static let countryCodeLength = 8
         static let aliases = 12
         static let bindings = 40
     }
@@ -13,6 +14,7 @@ enum AgentLookupSubstance {
     nonisolated struct Input: Codable, Equatable, Sendable {
         var query: String
         var includeDeepPharmacology: Bool?
+        var countryCode: String?
     }
 
     nonisolated struct Span: Codable, Equatable, Sendable {
@@ -81,6 +83,17 @@ enum AgentLookupSubstance {
         let citations: [Reference]
     }
 
+    nonisolated struct RegulatoryStatus: Codable, Equatable, Sendable {
+        let countryCode: String
+        let legalStatus: String?
+        let dispensingStatus: String?
+        let status: String
+        let schedule: String?
+        let approvedGenericName: String?
+        let legalNote: String?
+        let sources: [String]
+    }
+
     nonisolated struct Output: Codable, Equatable, Sendable {
         let name: String
         let displayName: String?
@@ -93,6 +106,7 @@ enum AgentLookupSubstance {
         let routes: [Route]
         let halfLifeMinutes: Double?
         let halfLifeRangeMinutes: Span?
+        let regulatory: RegulatoryStatus?
         let pharmacology: Pharmacology?
         let misconceptions: [Misconception]?
     }
@@ -102,14 +116,16 @@ enum AgentLookupSubstance {
         title: "Look up a substance",
         description: """
         What the bundled catalog records about a substance: names, category, routes, the dose ladder and \
-        duration its sources state for each route, and half-life. With includeDeepPharmacology: mechanism, \
-        receptor bindings, and common misconceptions with the work that corrects them. A reference, not a \
-        recommendation to take any amount. Reads nothing from the journal.
+        duration its sources state for each route, half-life, and per-country legal and dispensing status \
+        (Rx/OTC and controlled-substance schedule). With includeDeepPharmacology: mechanism, \
+        receptor bindings, and common misconceptions with the work that corrects them. A reference, not \
+        medical or legal advice and not a recommendation to take any amount. Reads nothing from the journal.
         """,
         scopes: [.reference],
         input: [
             .required("query", .text(Limits.queryLength), "A substance, by any name the catalog knows."),
             .optional("includeDeepPharmacology", .boolean, "Default false."),
+            .optional("countryCode", .text(Limits.countryCodeLength), "ISO 3166-1 alpha-2 country code (e.g. US, GB, FR, JP). Defaults to the device region."),
         ],
         output: [
             .required("name", .anyString),
@@ -141,6 +157,16 @@ enum AgentLookupSubstance {
             ]))),
             .optional("halfLifeMinutes", .anyNumber),
             .optional("halfLifeRangeMinutes", Span.schema),
+            .optional("regulatory", .object([
+                .required("countryCode", .anyString),
+                .optional("legalStatus", .anyString, "Controlled-substance status: legal, controlled, decriminalized, precursor_controlled, analog_covered, prohibited, or restricted."),
+                .optional("dispensingStatus", .anyString, "Dispensing status: otc, pharmacy_only, rx_otc_dependent, rx, approved_unspecified, or none."),
+                .required("status", .anyString, "Summary regulatory status token."),
+                .optional("schedule", .anyString),
+                .optional("approvedGenericName", .anyString),
+                .optional("legalNote", .anyString),
+                .required("sources", .list(.anyString)),
+            ]), "Legal and dispensing status for the requested country (or device region when omitted), if indexed."),
             .optional("pharmacology", .object([
                 .optional("summary", .anyString),
                 .optional("description", .anyString),
@@ -175,6 +201,12 @@ enum AgentLookupSubstance {
         // Mechanism, bindings and misconceptions are on the full record alone.
         let substance = deep ? SubstanceLibrary.resolveFull(named.substance.name) ?? named.substance : named.substance
         let aliases = substance.popularAliases.isEmpty ? substance.aliases : substance.popularAliases
+        let requestedCountry = input.countryCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let targetCountry = (requestedCountry?.isEmpty == false ? requestedCountry : nil)
+            ?? Locale.current.region?.identifier.uppercased()
+        let regulatoryEntry = targetCountry.flatMap {
+            SubstanceStore.shared.regulatoryEntry(forSubstanceName: substance.name, countryCode: $0)
+        }
         return Output(
             name: substance.name,
             displayName: substance.displayName,
@@ -194,8 +226,22 @@ enum AgentLookupSubstance {
             },
             halfLifeMinutes: substance.halfLifeMinutes?.agentValue,
             halfLifeRangeMinutes: substance.halfLifeRangeMinutes.flatMap(span),
+            regulatory: regulatoryEntry.map(regulatory),
             pharmacology: deep ? substance.mechanismOfAction.map(pharmacology) : nil,
             misconceptions: deep ? substance.misconceptions.map(misconception).agentNonEmpty : nil,
+        )
+    }
+
+    private static func regulatory(_ entry: SubstanceRegulatoryEntry) -> RegulatoryStatus {
+        RegulatoryStatus(
+            countryCode: entry.countryCode,
+            legalStatus: entry.effectiveLegalStatus?.rawValue,
+            dispensingStatus: entry.effectiveDispensingStatus?.rawValue,
+            status: entry.status,
+            schedule: entry.trimmedSchedule,
+            approvedGenericName: entry.approvedGenericName?.agentNonEmpty,
+            legalNote: entry.legalNote?.agentNonEmpty,
+            sources: entry.sourceDisplayNames,
         )
     }
 

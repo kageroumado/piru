@@ -15,8 +15,9 @@ extension SubstanceReadModel {
     /// drug.community source is disabled. Drives the dose-intensity dial.
     func spectrumBands(substanceID: Int64) -> [SpectrumBand] {
         do {
-            let rows = try db.read { db in
-                try Row.fetchAll(db, sql: """
+            let decoder = JSONDecoder()
+            return try db.read { db in
+                let rows = try Row.fetchAll(db, sql: """
                     SELECT sl.band_index, sl.band_name, sl.description,
                            sl.top_effects_json
                       FROM spectrum_levels sl
@@ -25,27 +26,126 @@ extension SubstanceReadModel {
                        AND src.slug IN (\(enabledSourceListSQL))
                      ORDER BY sl.band_index
                 """, arguments: [substanceID])
-            }
-            let decoder = JSONDecoder()
-            return rows.map { row in
-                let topEffects: [BandEffect] = if let json = row["top_effects_json"] as String?,
-                                                  let data = json.data(using: .utf8),
-                                                  let raw = try? decoder.decode([RawBandEffect].self, from: data) {
-                    raw.map { BandEffect(name: $0.name, frequency: $0.freq) }
-                } else {
-                    []
+
+                let decodedByRow: [[RawBandEffect]] = rows.map { row in
+                    guard let json = row["top_effects_json"] as String?,
+                          let data = json.data(using: .utf8),
+                          let raw = try? decoder.decode([RawBandEffect].self, from: data)
+                    else { return [] }
+                    return raw
                 }
-                return SpectrumBand(
-                    bandIndex: row["band_index"],
-                    bandKey: row["band_name"],
-                    summary: (row["description"] as String?) ?? "",
-                    topEffects: topEffects,
-                )
+
+                let localizedNames: [String: String] = if language.isChinese {
+                    try Self.chineseSpectrumEffectLabels(
+                        db: db,
+                        rawNames: Set(decodedByRow.flatMap { $0.map { $0.name.lowercased() } }),
+                        language: language,
+                    )
+                } else {
+                    [:]
+                }
+
+                return zip(rows, decodedByRow).map { row, rawEffects in
+                    let mapped = rawEffects.map { effect in
+                        let display = localizedNames[effect.name.lowercased()] ?? effect.name
+                        return BandEffect(name: effect.name, displayName: display, frequency: effect.freq)
+                    }
+                    let topEffects = Self.mergedBandEffects(mapped)
+                    return SpectrumBand(
+                        bandIndex: row["band_index"],
+                        bandKey: row["band_name"],
+                        summary: (row["description"] as String?) ?? "",
+                        topEffects: topEffects,
+                    )
+                }
             }
         } catch {
             Logger.substanceStore.error("spectrumBands(substanceID:) failed: \(error.localizedDescription, privacy: .public)")
             return []
         }
+    }
+
+    /// Resolve raw English drug.community spectrum effect names to localized Chinese
+    /// labels through `reported_effects.vocab_id` and `effect_vocab_labels`.
+    private static func chineseSpectrumEffectLabels(
+        db: Database,
+        rawNames: Set<String>,
+        language: ContentLanguage,
+    ) throws -> [String: String] {
+        guard !rawNames.isEmpty,
+              try db.tableExists("effect_vocab_labels") else { return [:] }
+        let names = Array(rawNames)
+        let placeholders = Array(repeating: "?", count: names.count).joined(separator: ", ")
+        var labelsByLower: [String: String] = [:]
+
+        var args: [any DatabaseValueConvertible] = [language.rawValue]
+        args.append(contentsOf: names)
+        let enRows = try Row.fetchAll(db, sql: """
+            SELECT LOWER(en.label) AS raw_name,
+                   COALESCE(
+                       (SELECT lbl.label FROM effect_vocab_labels lbl
+                         WHERE lbl.vocab_id = en.vocab_id AND lbl.language = ?),
+                       (SELECT lbl.label FROM effect_vocab_labels lbl
+                         WHERE lbl.vocab_id = en.vocab_id AND lbl.language LIKE 'zh%' LIMIT 1)
+                   ) AS zh_label
+              FROM effect_vocab_labels en
+             WHERE en.language = 'en'
+               AND LOWER(en.label) IN (\(placeholders))
+        """, arguments: StatementArguments(args))
+        for row in enRows {
+            if let key = row["raw_name"] as String?, let label = row["zh_label"] as String?, !label.isEmpty {
+                labelsByLower[key] = label
+            }
+        }
+
+        if try db.tableExists("reported_effects") {
+            var reArgs: [any DatabaseValueConvertible] = [language.rawValue]
+            reArgs.append(contentsOf: names)
+            let reRows = try Row.fetchAll(db, sql: """
+                SELECT LOWER(re.name) AS raw_name,
+                       COALESCE(
+                           (SELECT lbl.label FROM effect_vocab_labels lbl
+                             WHERE lbl.vocab_id = re.vocab_id AND lbl.language = ?),
+                           (SELECT lbl.label FROM effect_vocab_labels lbl
+                             WHERE lbl.vocab_id = re.vocab_id AND lbl.language LIKE 'zh%' LIMIT 1)
+                       ) AS zh_label
+                  FROM reported_effects re
+                 WHERE re.vocab_id IS NOT NULL
+                   AND LOWER(re.name) IN (\(placeholders))
+            """, arguments: StatementArguments(reArgs))
+            for row in reRows {
+                if let key = row["raw_name"] as String?,
+                   let label = row["zh_label"] as String?,
+                   !label.isEmpty,
+                   labelsByLower[key] == nil {
+                    labelsByLower[key] = label
+                }
+            }
+        }
+
+        return labelsByLower
+    }
+
+    /// Collapse duplicate localized labels inside one dose band so synonymous raw
+    /// phrasings (e.g. "increased energy" + "stimulation") never render twice.
+    private static func mergedBandEffects(_ effects: [BandEffect]) -> [BandEffect] {
+        var order: [String] = []
+        var byDisplay: [String: BandEffect] = [:]
+        for effect in effects {
+            let key = effect.displayName.lowercased()
+            if let existing = byDisplay[key] {
+                byDisplay[key] = BandEffect(
+                    name: existing.name,
+                    displayName: existing.displayName,
+                    frequency: existing.frequency + effect.frequency,
+                )
+            } else {
+                order.append(key)
+                byDisplay[key] = effect
+            }
+        }
+        return order.compactMap { byDisplay[$0] }
+            .sorted { $0.frequency != $1.frequency ? $0.frequency > $1.frequency : $0.displayName < $1.displayName }
     }
 
     /// The drug.community reported effects for a substance, frequency-descending.
@@ -56,8 +156,12 @@ extension SubstanceReadModel {
             let rows = try db.read { db in
                 try Row.fetchAll(db, sql: """
                     SELECT re.name, re.domain, re.report_count, re.emerges_band,
-                           (SELECT lbl.label FROM effect_vocab_labels lbl
-                             WHERE lbl.vocab_id = re.vocab_id AND lbl.language = ?) AS loc_label,
+                           COALESCE(
+                               (SELECT lbl.label FROM effect_vocab_labels lbl
+                                 WHERE lbl.vocab_id = re.vocab_id AND lbl.language = ?),
+                               (SELECT lbl.label FROM effect_vocab_labels lbl
+                                 WHERE lbl.vocab_id = re.vocab_id AND lbl.language LIKE 'zh%' LIMIT 1)
+                           ) AS loc_label,
                            (SELECT lbl.label FROM effect_vocab_labels lbl
                              WHERE lbl.vocab_id = re.vocab_id AND lbl.language = 'en') AS en_label
                       FROM reported_effects re

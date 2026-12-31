@@ -173,7 +173,7 @@ private struct EffectRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: Spacing.lg) {
-                Text(verbatim: ReferenceProse.localized(effect.name))
+                Text(verbatim: ReferenceProse.localized(effect.displayName))
                     .font(.body)
                     .lineLimit(1)
                 Spacer(minLength: 8)
@@ -192,7 +192,7 @@ private struct EffectRow: View {
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(ReferenceProse.localized(effect.name))
+        .accessibilityLabel(ReferenceProse.localized(effect.displayName))
         .accessibilityValue(Text("\(effect.reportCount) reports"))
     }
 }
@@ -227,6 +227,18 @@ final class EffectsIntensityModel {
             fallbackGroups = store.effectsByCategory(forSubstanceName: substanceName)
         }
         let substance = SubstanceLibrary.resolveFull(substanceName)
+        if reported.isEmpty, fallbackGroups.isEmpty {
+            let subjectiveGroups = store.subjectiveEffectsByCategory(forSubstanceName: substanceName)
+            if !subjectiveGroups.isEmpty {
+                fallbackGroups = subjectiveGroups
+            } else if let substance, !substance.subjectiveEffects.isEmpty {
+                var seen: Set<String> = []
+                let names = substance.subjectiveEffects.map(\.name).filter { !$0.isEmpty && seen.insert($0).inserted }
+                if !names.isEmpty {
+                    fallbackGroups = [EffectGroup(category: String(localized: "Reported effects"), effects: names)]
+                }
+            }
+        }
         freeodwikiSlug = substance?.freeodwikiSlug
         if let substance {
             if let route = substance.routes.first(where: { $0.route == substance.defaultRoute })

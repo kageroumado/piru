@@ -97,15 +97,32 @@ nonisolated struct TravelMedicationLookupResult: Equatable, Sendable {
 // MARK: - GRDB Queries
 
 extension SubstanceReadModel {
-    /// All two-letter ISO country codes represented in `substance_regulatory` or
-    /// `aliases.country_codes` (excluding the `"EU"` supranational marker since
-    /// individual member states carry their own ISO codes).
+    /// Two-letter ISO country codes with pharmaceutical dispensing or brand coverage
+    /// (excluding the `"EU"` supranational marker since individual member states carry
+    /// their own ISO codes). Legality-only jurisdictions without dispensing/brand
+    /// catalogs are excluded from the Medication Abroad picker, while `travelLookup`
+    /// still resolves legal + dispensing status for any country code.
     nonisolated static func availableTravelCountries(db queue: DatabaseQueue) -> [String] {
         do {
             return try queue.read { db in
                 var codes: Set<String> = []
                 if try db.tableExists("substance_regulatory") {
-                    for code in try String.fetchAll(db, sql: "SELECT DISTINCT country_code FROM substance_regulatory") {
+                    let regCols = try Set(
+                        Row.fetchAll(db, sql: "PRAGMA table_info(substance_regulatory)")
+                            .compactMap { $0["name"] as String? },
+                    )
+                    let regSQL: String = if regCols.contains("dispensing_source_id"), regCols.contains("dispensing_status") {
+                        """
+                        SELECT DISTINCT country_code FROM substance_regulatory
+                         WHERE dispensing_source_id IS NOT NULL
+                            OR (dispensing_status IS NOT NULL AND dispensing_status != 'none')
+                        """
+                    } else if regCols.contains("dispensing_source_id") {
+                        "SELECT DISTINCT country_code FROM substance_regulatory WHERE dispensing_source_id IS NOT NULL"
+                    } else {
+                        "SELECT DISTINCT country_code FROM substance_regulatory"
+                    }
+                    for code in try String.fetchAll(db, sql: regSQL) {
                         let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
                         if upper.count == 2, upper != "EU" { codes.insert(upper) }
                     }
