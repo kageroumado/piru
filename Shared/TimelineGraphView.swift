@@ -11,6 +11,9 @@ struct TimelineGraphView: View, Equatable {
     /// Tap on a note glyph, by note id. Nil leaves the glyphs inert.
     var onNoteTap: ((UUID) -> Void)?
     var stackRedoses: Bool = false
+    /// How tall each curve is drawn: by dose strength across the graph, or
+    /// each substance to its own peak.
+    var curveHeight: TimelineCurveHeight = .doseStrength
     /// Draws the per-curve "now" dot at `currentTime`. Meaningful on the live
     /// session accessory and the full detail graph; off for the historical
     /// journal thumbnails, where it's an axis-less artifact.
@@ -74,6 +77,16 @@ struct TimelineGraphView: View, Equatable {
     /// and neither of those shows milestones at all. So the class lookup stays in
     /// the app (`CurveMilestonePolicy`) and this view is handed the verdict.
     var showsMilestones: Bool = false
+    /// When set, the visible window and the inspected moment live here instead
+    /// of in the graph's own state, so a host's sliders and dose lane drive
+    /// them (the full-screen session timeline). A drag then reads the graph at
+    /// the finger rather than panning it, the reading stays when the finger
+    /// lifts, and it goes to ``TimelineGraphViewport/readout`` instead of a
+    /// callout over the curves.
+    var viewport: TimelineGraphViewport?
+    /// Drops a hairline from each dose's dot to the bottom of the graph, where
+    /// a host's lane of dose labels picks it up.
+    var doseStems: Bool = false
 
     // Zoom & pan state (only active when !compact)
     @State private var zoom: CGFloat = 1.0
@@ -84,11 +97,21 @@ struct TimelineGraphView: View, Equatable {
     /// Drives the inspection lollipop: a vertical rule + per-curve dots + the
     /// SwiftUI callout. Only set on the full graph (`!compact`).
     @State private var scrubX: CGFloat? = nil
-    /// Latest touch x (canvas points), captured by a simultaneous min-distance-0
+    /// Latest touch point (canvas points), captured by a simultaneous min-distance-0
     /// tracker. The scrub long-press carries no location, and its sequenced drag
     /// stays nil until the finger *moves* — so a stationary hold had nothing to
     /// position the rule with. This lets a motionless hold inspect at the touch.
-    @State private var lastTouchX: CGFloat = 0
+    @State private var lastTouch: CGPoint = .zero
+    /// Where the finger is while scrubbing: the callout sits above it, beside
+    /// the rule, so moving the finger up or down moves the readout off what it
+    /// would cover.
+    @State private var scrubTouchY: CGFloat = 0
+    /// The scrub callout's measured height, which places it above the finger.
+    @State private var calloutHeight: CGFloat = 0
+    /// Whether a pan or pinch is under way, so each one starts from the window
+    /// as it is now — a host's slider may have moved it since the last one.
+    @State private var panInProgress = false
+    @State private var pinchInProgress = false
 
     // MARK: - Memoized geometry
 
@@ -102,6 +125,8 @@ struct TimelineGraphView: View, Equatable {
         let markers: [DoseMarker]
         let stackRedoses: Bool
         let dayBounded: Bool
+        /// The journal's prewarmed cards draw by dose, the default.
+        var curveHeight: TimelineCurveHeight = .doseStrength
     }
 
     /// The memoized geometry, computed **off the main thread** and delivered
@@ -166,6 +191,7 @@ struct TimelineGraphView: View, Equatable {
     static func == (lhs: TimelineGraphView, rhs: TimelineGraphView) -> Bool {
         guard lhs.compact == rhs.compact,
               lhs.stackRedoses == rhs.stackRedoses,
+              lhs.curveHeight == rhs.curveHeight,
               lhs.dayBounded == rhs.dayBounded,
               lhs.showNowIndicator == rhs.showNowIndicator,
               lhs.timeDrivenNow == rhs.timeDrivenNow,
@@ -178,6 +204,8 @@ struct TimelineGraphView: View, Equatable {
               lhs.vitalsBandEnlarged == rhs.vitalsBandEnlarged,
               lhs.focusAroundNow == rhs.focusAroundNow,
               lhs.showsMilestones == rhs.showsMilestones,
+              lhs.viewport === rhs.viewport,
+              lhs.doseStems == rhs.doseStems,
               lhs.substances == rhs.substances
         else { return false }
         guard lhs.showNowIndicator else { return true }
@@ -186,7 +214,7 @@ struct TimelineGraphView: View, Equatable {
     }
 
     private var derivedKey: DerivedKey {
-        DerivedKey(substances: substances, markers: markers, stackRedoses: stackRedoses, dayBounded: dayBounded)
+        DerivedKey(substances: substances, markers: markers, stackRedoses: stackRedoses, dayBounded: dayBounded, curveHeight: curveHeight)
     }
 
     init(
@@ -197,6 +225,7 @@ struct TimelineGraphView: View, Equatable {
         noteMarkers: [NoteMarker] = [],
         onNoteTap: ((UUID) -> Void)? = nil,
         stackRedoses: Bool = false,
+        curveHeight: TimelineCurveHeight = .doseStrength,
         showNowIndicator: Bool = true,
         timeDrivenNow: Bool = false,
         nowLineStyle: NowLineStyle = NowLineStyle(),
@@ -208,6 +237,8 @@ struct TimelineGraphView: View, Equatable {
         focusAroundNow: Bool = false,
         chartFrame: Bool = false,
         showsMilestones: Bool = false,
+        viewport: TimelineGraphViewport? = nil,
+        doseStems: Bool = false,
         synchronous: Bool = false,
     ) {
         self.substances = substances
@@ -217,6 +248,7 @@ struct TimelineGraphView: View, Equatable {
         self.noteMarkers = noteMarkers
         self.onNoteTap = onNoteTap
         self.stackRedoses = stackRedoses
+        self.curveHeight = curveHeight
         self.showNowIndicator = showNowIndicator
         self.timeDrivenNow = timeDrivenNow
         self.nowLineStyle = nowLineStyle
@@ -228,7 +260,9 @@ struct TimelineGraphView: View, Equatable {
         self.focusAroundNow = focusAroundNow
         self.chartFrame = chartFrame
         self.showsMilestones = showsMilestones
-        let key = DerivedKey(substances: substances, markers: markers, stackRedoses: stackRedoses, dayBounded: dayBounded)
+        self.viewport = viewport
+        self.doseStems = doseStems
+        let key = DerivedKey(substances: substances, markers: markers, stackRedoses: stackRedoses, dayBounded: dayBounded, curveHeight: curveHeight)
         if synchronous {
             // Live Activity / widget snapshots render in one synchronous pass —
             // `.task` never fires before the snapshot is taken — so compute (or
@@ -240,6 +274,7 @@ struct TimelineGraphView: View, Equatable {
                 model = TimelineCurveModel.computeDerived(
                     substances: substances, markers: markers,
                     stackRedoses: stackRedoses, dayBounded: dayBounded, currentTime: currentTime,
+                    curveHeight: curveHeight,
                 )
                 TimelineModelCache.shared.insert(model, for: key)
             }
@@ -272,8 +307,9 @@ struct TimelineGraphView: View, Equatable {
         let sr = stackRedoses
         let db = dayBounded
         let ct = currentTime
+        let height = curveHeight
         let model = await TimelineModelCache.shared.model(for: key, priority: .userInitiated) {
-            TimelineCurveModel.computeDerived(substances: subs, markers: mks, stackRedoses: sr, dayBounded: db, currentTime: ct)
+            TimelineCurveModel.computeDerived(substances: subs, markers: mks, stackRedoses: sr, dayBounded: db, currentTime: ct, curveHeight: height)
         }
         // Inputs changed mid-compute: `.task(id:)` cancelled this task, and the
         // compute runs on to fill the cache; publishing its model would land a
@@ -308,14 +344,72 @@ struct TimelineGraphView: View, Equatable {
             vitalsBandEnlarged: vitalsBandEnlarged,
             laneMode: laneMode,
             showCompactMarkers: showCompactMarkers,
-            scrubX: scrubX,
+            scrubX: ruleX,
             showsMilestones: showsMilestones,
+            doseStems: doseStems,
         )
+    }
+
+    /// Where the inspection rule stands, in canvas points: the scrubbing finger,
+    /// or with a ``viewport``, its ``TimelineGraphViewport/inspectedMinute``
+    /// while that is in view.
+    private var ruleX: CGFloat? {
+        guard let viewport else { return scrubX }
+        guard let minute = viewport.inspectedMinute, plotColumn.width > 0, visibleSpan > 0 else { return nil }
+        let fraction = (minute - visibleStart) / visibleSpan
+        guard fraction >= 0, fraction <= 1 else { return nil }
+        return plotColumn.inset + CGFloat(fraction) * plotColumn.width
+    }
+
+    /// The plot column's left edge and width, as the last layout measured them;
+    /// the rule's position needs them before the canvas runs.
+    @State private var plotColumn = PlotColumn(inset: 0, width: 0)
+
+    /// The current zoom and pan, from the ``viewport`` when there is one.
+    private var zoomValue: CGFloat {
+        viewport?.zoom ?? zoom
+    }
+
+    private var panValue: Double {
+        viewport?.panOffset ?? panOffset
+    }
+
+    /// Moves the window, in the ``viewport`` when there is one.
+    private func setWindow(zoom newZoom: CGFloat? = nil, pan newPan: Double? = nil) {
+        if let viewport {
+            if let newZoom, viewport.zoom != newZoom { viewport.zoom = newZoom }
+            if let newPan, viewport.panOffset != newPan { viewport.panOffset = newPan }
+        } else {
+            if let newZoom { zoom = newZoom }
+            if let newPan { panOffset = newPan }
+        }
+    }
+
+    /// What this graph can show, for the ``viewport``.
+    private var viewportExtent: TimelineGraphViewport.Extent {
+        TimelineGraphViewport.Extent(earliestDose: earliestDose, totalSpan: totalSpan, restSpan: autoFitSpan, minZoom: minZoom)
+    }
+
+    /// Reads the graph at the ``viewport``'s inspected minute into its readout.
+    private func publishReadout() {
+        guard let viewport else { return }
+        guard let minute = viewport.inspectedMinute else {
+            viewport.update(readout: nil)
+            return
+        }
+        let r = renderer
+        viewport.update(readout: TimelineGraphViewport.Readout(
+            minute: minute,
+            clockTime: r.scrubClockTime(atMinute: minute),
+            elapsed: TimelineGraphRenderer.scrubElapsed(atMinute: minute),
+            samples: r.scrubSamples(atMinute: minute),
+            heartRate: r.scrubHeartRate(atMinute: minute, visibleSpan: visibleSpan),
+        ))
     }
 
     /// The visible-window snapshot handed to the renderer, computed from the
     /// zoom/pan state by the windowing math below.
-    private var viewport: TimelineGraphRenderer.Viewport {
+    private var window: TimelineGraphRenderer.Viewport {
         TimelineGraphRenderer.Viewport(
             visibleStart: visibleStart,
             visibleSpan: visibleSpan,
@@ -443,20 +537,19 @@ struct TimelineGraphView: View, Equatable {
     }
 
     private var effectiveZoom: CGFloat {
-        compact ? 1 : min(max(minZoom, zoom), 10)
+        compact ? 1 : min(max(minZoom, zoomValue), TimelineGraphViewport.maxZoom)
     }
 
     /// Visible window. At rest this is `autoFitSpan` (the activity window);
     /// pinch-zoom shrinks it further. Capped at the full extent so it can never
     /// exceed what there is to show.
     private var visibleSpan: Double {
-        min(autoFitSpan / Double(effectiveZoom), totalSpan)
+        TimelineGraphWindow.visibleSpan(restSpan: autoFitSpan, totalSpan: totalSpan, zoom: effectiveZoom)
     }
 
     private var visibleStart: Double {
         guard !compact else { return 0 }
-        let maxPan = max(0, totalSpan - visibleSpan)
-        return min(max(0, panOffset), maxPan)
+        return TimelineGraphWindow.visibleStart(pan: panValue, visibleSpan: visibleSpan, totalSpan: totalSpan)
     }
 
     private var maxPanOffset: Double {
@@ -544,19 +637,32 @@ struct TimelineGraphView: View, Equatable {
             GeometryReader { geo in
                 let geom = renderer.geometry(for: geo.size)
                 ZStack(alignment: .topLeading) {
-                    graphCanvas
-                        .contentShape(Rectangle())
-                        .gesture(panZoomGesture(graphWidth: geom.width))
-                        .highPriorityGesture(scrubGesture(geom: geom))
-                        .simultaneousGesture(touchTrackingGesture())
-                        .onTapGesture(count: 2) { location in
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                toggleZoom(atX: location.x, geom: geom)
+                    if viewport != nil {
+                        graphCanvas
+                            .contentShape(Rectangle())
+                            .gesture(inspectGesture(geom: geom))
+                            .simultaneousGesture(pinchGesture())
+                    } else {
+                        graphCanvas
+                            .contentShape(Rectangle())
+                            .gesture(panZoomGesture(graphWidth: geom.width))
+                            .highPriorityGesture(scrubGesture(geom: geom))
+                            .simultaneousGesture(touchTrackingGesture())
+                            .onTapGesture(count: 2) { location in
+                                withAnimation(.easeInOut(duration: 0.3)) {
+                                    toggleZoom(atX: location.x, geom: geom)
+                                }
                             }
-                        }
+                    }
                     noteGlyphs(geom: geom)
                     milestoneGlyphs(geom: geom)
-                    scrubCallout(geom: geom)
+                    if viewport == nil {
+                        scrubCallout(geom: geom, bounds: geo.size)
+                    }
+                }
+                .onChange(of: PlotColumn(inset: geom.inset, width: geom.width), initial: true) { _, column in
+                    plotColumn = column
+                    viewport?.update(plotInset: column.inset)
                 }
             }
             // Inlined equivalent of the app target's `chartSummaryAccessibility`
@@ -568,14 +674,25 @@ struct TimelineGraphView: View, Equatable {
             .onAppear {
                 if focusAroundNow, presetSpanMinutes == nil {
                     frameAroundNow()
-                } else {
+                } else if viewport == nil {
                     frameToPreset(presetSpanMinutes)
                 }
             }
             .onChange(of: presetSpanMinutes) { _, newValue in
                 withAnimation(.easeInOut(duration: 0.3)) { frameToPreset(newValue) }
             }
+            .onChange(of: viewport == nil ? nil : viewportExtent, initial: true) { _, extent in
+                if let extent { viewport?.update(extent: extent) }
+            }
+            .onChange(of: viewport?.inspectedMinute, initial: true) { publishReadout() }
+            .onChange(of: loadedKey) { publishReadout() }
         }
+    }
+
+    /// The plot column's edges, compared to write them only when they move.
+    private struct PlotColumn: Equatable {
+        let inset: CGFloat
+        let width: CGFloat
     }
 
     /// Window a live session opens framed to (minutes), and where `now` sits in it
@@ -589,11 +706,9 @@ struct TimelineGraphView: View, Equatable {
         guard !compact, autoFitSpan > 0, totalSpan > 0 else { return }
         let focus = Self.focusSpanMinutes
         guard totalSpan > focus else { frameToPreset(nil); return }
-        zoom = min(max(minZoom, CGFloat(autoFitSpan / focus)), 10)
-        gestureStartZoom = zoom
+        let newZoom = min(max(minZoom, CGFloat(autoFitSpan / focus)), TimelineGraphViewport.maxZoom)
         let nowMinutes = currentTime.timeIntervalSince(earliestDose) / 60
-        panOffset = min(max(0, nowMinutes - focus * Self.nowFraction), totalSpan - focus)
-        gestureStartPan = panOffset
+        setWindow(zoom: newZoom, pan: min(max(0, nowMinutes - focus * Self.nowFraction), totalSpan - focus))
     }
 
     /// Double-tap: zoomed in, it returns to the rest frame; at rest (or zoomed
@@ -603,18 +718,15 @@ struct TimelineGraphView: View, Equatable {
     private func toggleZoom(atX x: CGFloat, geom: TimelineGraphRenderer.GraphGeometry) {
         guard !compact, geom.width > 0, autoFitSpan > 0, totalSpan > 0 else { return }
         if effectiveZoom > 1 {
-            zoom = 1
-            panOffset = 0
+            setWindow(zoom: 1, pan: 0)
         } else {
             let fraction = Double(min(max((x - geom.inset) / geom.width, 0), 1))
             let tappedMinute = visibleStart + fraction * visibleSpan
             let target = min(Self.focusSpanMinutes, visibleSpan / 2)
-            zoom = min(max(minZoom, CGFloat(autoFitSpan / target)), 10)
-            let zoomedSpan = min(autoFitSpan / Double(zoom), totalSpan)
-            panOffset = min(max(0, tappedMinute - fraction * zoomedSpan), max(0, totalSpan - zoomedSpan))
+            let newZoom = min(max(minZoom, CGFloat(autoFitSpan / target)), TimelineGraphViewport.maxZoom)
+            let zoomedSpan = min(autoFitSpan / Double(newZoom), totalSpan)
+            setWindow(zoom: newZoom, pan: min(max(0, tappedMinute - fraction * zoomedSpan), max(0, totalSpan - zoomedSpan)))
         }
-        gestureStartZoom = zoom
-        gestureStartPan = panOffset
     }
 
     /// Reframe the visible window to a preset span (or the full extent when
@@ -626,10 +738,7 @@ struct TimelineGraphView: View, Equatable {
         guard !compact, autoFitSpan > 0, totalSpan > 0 else { return }
         let target = min(max(span ?? totalSpan, 1), totalSpan)
         let z = CGFloat(autoFitSpan / target)
-        zoom = min(max(minZoom, z), 10)
-        gestureStartZoom = zoom
-        panOffset = 0
-        gestureStartPan = 0
+        setWindow(zoom: min(max(minZoom, z), TimelineGraphViewport.maxZoom), pan: 0)
     }
 
     /// One-finger drag pans the timeline; two-finger pinch zooms around its
@@ -641,32 +750,56 @@ struct TimelineGraphView: View, Equatable {
             DragGesture(minimumDistance: 8)
                 .onChanged { value in
                     guard graphWidth > 0 else { return }
+                    if !panInProgress {
+                        panInProgress = true
+                        gestureStartPan = visibleStart
+                    }
                     let dxMinutes = -Double(value.translation.width) / Double(graphWidth) * visibleSpan
-                    panOffset = min(max(0, gestureStartPan + dxMinutes), maxPanOffset)
+                    setWindow(pan: min(max(0, gestureStartPan + dxMinutes), maxPanOffset))
                 }
                 .onEnded { _ in
-                    gestureStartPan = panOffset
+                    panInProgress = false
                 },
-            MagnifyGesture()
-                .onChanged { value in
-                    let fit = autoFitSpan
-                    let full = totalSpan
-                    guard fit > 0, full > 0 else { return }
-                    let newZoom = max(Double(minZoom), min(10.0, gestureStartZoom * value.magnification))
-                    let oldVisibleSpan = min(fit / Double(max(1, gestureStartZoom)), full)
-                    let newVisibleSpan = min(fit / Double(newZoom), full)
-                    let anchorX = Double(value.startAnchor.x)
-                    let minuteAtAnchor = gestureStartPan + anchorX * oldVisibleSpan
-                    let newPan = minuteAtAnchor - anchorX * newVisibleSpan
-                    let maxPan = max(0, full - newVisibleSpan)
-                    zoom = newZoom
-                    panOffset = min(max(0, newPan), maxPan)
-                }
-                .onEnded { _ in
-                    gestureStartZoom = zoom
-                    gestureStartPan = panOffset
-                },
+            pinchGesture(),
         )
+    }
+
+    /// Two-finger pinch zooms around the point between the fingers.
+    private func pinchGesture() -> some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let fit = autoFitSpan
+                let full = totalSpan
+                guard fit > 0, full > 0 else { return }
+                if !pinchInProgress {
+                    pinchInProgress = true
+                    gestureStartZoom = effectiveZoom
+                    gestureStartPan = visibleStart
+                }
+                let newZoom = max(Double(minZoom), min(Double(TimelineGraphViewport.maxZoom), gestureStartZoom * value.magnification))
+                let oldVisibleSpan = min(fit / Double(max(minZoom, gestureStartZoom)), full)
+                let newVisibleSpan = min(fit / Double(newZoom), full)
+                let anchorX = Double(value.startAnchor.x)
+                let minuteAtAnchor = gestureStartPan + anchorX * oldVisibleSpan
+                let newPan = minuteAtAnchor - anchorX * newVisibleSpan
+                let maxPan = max(0, full - newVisibleSpan)
+                setWindow(zoom: newZoom, pan: min(max(0, newPan), maxPan))
+            }
+            .onEnded { _ in
+                pinchInProgress = false
+            }
+    }
+
+    /// With a ``viewport``: a touch reads the graph at the finger, and the
+    /// reading stays where the finger lifts.
+    private func inspectGesture(geom: TimelineGraphRenderer.GraphGeometry) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                guard geom.width > 0, !pinchInProgress else { return }
+                let x = min(max(value.location.x, geom.inset), geom.inset + geom.width)
+                let minute = visibleStart + Double((x - geom.inset) / geom.width) * visibleSpan
+                if viewport?.inspectedMinute != minute { viewport?.inspectedMinute = minute }
+            }
     }
 
     /// Hold-then-drag to inspect: a long press arms the scrub so a quick drag
@@ -680,8 +813,9 @@ struct TimelineGraphView: View, Equatable {
                 // the drag value is nil until the finger moves, so fall back to
                 // the tracked touch position to inspect on a stationary hold.
                 if case let .second(true, drag) = value {
-                    let x = drag?.location.x ?? lastTouchX
-                    scrubX = min(max(x, geom.inset), geom.inset + geom.width)
+                    let point = drag?.location ?? lastTouch
+                    scrubX = min(max(point.x, geom.inset), geom.inset + geom.width)
+                    scrubTouchY = point.y
                 }
             }
             .onEnded { _ in
@@ -694,15 +828,17 @@ struct TimelineGraphView: View, Equatable {
     /// touch-down; simultaneous → never steals the pan or scrub gestures.
     private func touchTrackingGesture() -> some Gesture {
         DragGesture(minimumDistance: 0)
-            .onChanged { lastTouchX = $0.location.x }
+            .onChanged { lastTouch = $0.location }
     }
 
-    /// The floating readout above the scrub rule: scrubbed clock time, the time
+    /// The floating readout beside the scrub rule: scrubbed clock time, the time
     /// since the first dose, each present curve's name and how far up its own
-    /// peak it stands, and the heart rate. SwiftUI (not Canvas
-    /// text) so it localizes and respects Dynamic Type. Non-interactive; clamped.
+    /// peak it stands, and the heart rate. It sits beside the rule, never over
+    /// it, and above the finger, so it never hides the moment being read and
+    /// follows the finger up and down. SwiftUI (not Canvas text) so it
+    /// localizes and respects Dynamic Type. Non-interactive.
     @ViewBuilder
-    private func scrubCallout(geom: TimelineGraphRenderer.GraphGeometry) -> some View {
+    private func scrubCallout(geom: TimelineGraphRenderer.GraphGeometry, bounds: CGSize) -> some View {
         if let scrubX, geom.width > 0 {
             let minute = visibleStart + Double((scrubX - geom.inset) / geom.width) * visibleSpan
             let samples = renderer.scrubSamples(atMinute: minute)
@@ -711,8 +847,10 @@ struct TimelineGraphView: View, Equatable {
                 let shownSamples = Array(samples.prefix(4))
                 let overflowCount = max(0, samples.count - shownSamples.count)
                 let calloutWidth: CGFloat = shownSamples.contains(where: { $0.detail != nil }) ? 174 : 158
-                let maxLeft = max(4, geom.width + geom.inset * 2 - calloutWidth - 4)
-                let left = min(max(scrubX - calloutWidth / 2, 4), maxLeft)
+                let origin = ScrubCalloutPlacement.origin(
+                    of: CGSize(width: calloutWidth, height: calloutHeight),
+                    ruleX: scrubX, touchY: scrubTouchY, in: bounds,
+                )
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "\(renderer.scrubClockTime(atMinute: minute))  ·  \(TimelineGraphRenderer.scrubElapsed(atMinute: minute))")
                         .font(.caption2.weight(.semibold).monospacedDigit())
@@ -780,7 +918,8 @@ struct TimelineGraphView: View, Equatable {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(.separator, lineWidth: 0.5),
                 )
-                .offset(x: left, y: max(geom.top - 4, 2))
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { calloutHeight = $0 }
+                .offset(x: origin.x, y: origin.y)
                 .allowsHitTesting(false)
             }
         }
@@ -972,9 +1111,35 @@ struct TimelineGraphView: View, Equatable {
     private var graphCanvas: some View {
         Canvas { context, size in
             let r = renderer
-            r.draw(in: context, size: size, geom: r.geometry(for: size), viewport: viewport)
+            r.draw(in: context, size: size, geom: r.geometry(for: size), viewport: window)
         }
         .clipped()
+    }
+}
+
+/// Where the scrub callout sits: beside the rule, on whichever side has room,
+/// and above the finger (below it when the finger is near the top), inside
+/// the graph.
+private nonisolated enum ScrubCalloutPlacement {
+    /// Space between the callout and the rule.
+    private static let ruleGap: CGFloat = 12
+    /// How far above the fingertip the callout's bottom sits.
+    private static let fingerLift: CGFloat = 30
+    /// Space kept to the graph's edges.
+    private static let edge: CGFloat = 4
+
+    static func origin(of size: CGSize, ruleX: CGFloat, touchY: CGFloat, in bounds: CGSize) -> CGPoint {
+        var x = ruleX + ruleGap
+        if x + size.width > bounds.width - edge {
+            x = ruleX - ruleGap - size.width
+        }
+        x = min(max(x, edge), max(edge, bounds.width - size.width - edge))
+        var y = touchY - fingerLift - size.height
+        if y < edge {
+            y = touchY + fingerLift
+        }
+        y = min(max(y, edge), max(edge, bounds.height - size.height - edge))
+        return CGPoint(x: x, y: y)
     }
 }
 

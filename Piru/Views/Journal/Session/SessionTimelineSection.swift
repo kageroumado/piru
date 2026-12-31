@@ -29,6 +29,7 @@ struct SessionTimelineSection: View {
     var hiddenLanes: Binding<Set<SharedTimelineMix.Lane>> = .constant([])
 
     @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionCurveHeight) private var curveHeight
     @AppStorage(.stackedLanesEnabled) private var laneModeEnabled
     @AppStorage(.laneModeThreshold) private var laneModeThreshold
 
@@ -53,6 +54,7 @@ struct SessionTimelineSection: View {
                     noteMarkers: noteMarkers,
                     onNoteTap: onNoteTap,
                     stackRedoses: stackRedoses,
+                    curveHeight: curveHeight,
                     dayBounded: true,
                     vitals: vitals,
                     vitalsBandEnlarged: timelineEnlarged,

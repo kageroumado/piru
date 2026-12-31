@@ -222,6 +222,7 @@ struct SessionShareCard: View {
                 compact: false,
                 markers: markers,
                 stackRedoses: stackRedoses,
+                curveHeight: Defaults[.sessionCurveHeight],
                 dayBounded: true,
                 synchronous: true,
             )

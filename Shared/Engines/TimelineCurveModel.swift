@@ -33,6 +33,11 @@ nonisolated enum TimelineCurveModel {
         /// (``stackedAmplitudeFactor(_:earliestDose:yNorm:)``): the drawn
         /// curve, the scrub dots and the milestones all read this one value.
         let stackedAmplitudeFactors: [Double]
+        /// Per lowercased substance name, the highest point its unstacked doses
+        /// reach before scaling — set only for ``TimelineCurveHeight/ownPeak``,
+        /// where each dose is drawn at its height over this, so the
+        /// substance's tallest dose fills the graph.
+        var ownPeakDivisors: [String: Double]?
         /// The highest point of each curve as drawn, in drawing order: one per
         /// ``stackedGroups`` entry when redoses stack, else one per dose. A
         /// height over its own entry here is that curve's share of its peak.
@@ -88,6 +93,7 @@ nonisolated enum TimelineCurveModel {
         stackRedoses: Bool,
         dayBounded: Bool,
         currentTime: Date,
+        curveHeight: TimelineCurveHeight = .doseStrength,
     ) -> Derived {
         let earliest = (substances.map(\.doseTimestamp) + markers.map(\.timestamp)).min() ?? currentTime
         var maxDose: [String: Double] = [:]
@@ -109,9 +115,15 @@ nonisolated enum TimelineCurveModel {
         )
         let yNorm = min(1.0 / peak, 20.0)
         let displayCap = displayCap(substances: substances, markers: markers, earliestDose: earliest, dayBounded: dayBounded)
-        let amplitudeFactors = groups.indices.map { index in
-            stackedAmplitudeFactor(groups[index], course: courses[index], curves: stackedCurves[index], earliestDose: earliest, yNorm: yNorm)
+        let ownPeak = curveHeight == .ownPeak
+        let amplitudeFactors: [Double] = if ownPeak {
+            ownPeakStackedFactors(groups: groups, courses: courses, curves: stackedCurves, earliestDose: earliest, yNorm: yNorm)
+        } else {
+            groups.indices.map { index in
+                stackedAmplitudeFactor(groups[index], course: courses[index], curves: stackedCurves[index], earliestDose: earliest, yNorm: yNorm)
+            }
         }
+        let divisors = ownPeak && !stackRedoses ? ownPeakDivisors(substances: substances, maxDose: maxDose) : nil
         let drawnPeaks: [Double] = if stackRedoses {
             groups.indices.map { index in
                 let (group, course, curves, factor) = (groups[index], courses[index], stackedCurves[index], amplitudeFactors[index])
@@ -122,13 +134,16 @@ nonisolated enum TimelineCurveModel {
             }
         } else {
             substances.map { substance in
-                let amplitude = drawnAmplitude(for: substance, substances: substances, maxDose: maxDose, yNorm: yNorm)
+                let amplitude = drawnAmplitude(for: substance, substances: substances, maxDose: maxDose, yNorm: yNorm, ownPeakDivisors: divisors)
                 let curve = IntensityCurve(for: substance)
                 return sampledPeak(from: 0, to: curveExtent(for: substance)) { curve.value(at: $0) * amplitude }
             }
         }
-        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, stackedCourses: courses, stackedCurves: stackedCurves, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
-        let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, stackedCourses: courses, stackedCurves: stackedCurves, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
+        // The own-peak heights lift a light substance's curve, so its tail
+        // stays above the threshold longer: scan what is drawn.
+        let tailFactors = ownPeak ? amplitudeFactors : nil
+        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, stackedCourses: courses, stackedCurves: stackedCurves, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap, stackedFactors: tailFactors, ownPeakDivisors: divisors)
+        let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, stackedCourses: courses, stackedCurves: stackedCurves, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap, stackedFactors: tailFactors, ownPeakDivisors: divisors)
         return Derived(
             earliestDose: earliest,
             maxDoseBySubstance: maxDose,
@@ -136,6 +151,7 @@ nonisolated enum TimelineCurveModel {
             stackedCourses: courses,
             stackedCurves: stackedCurves,
             stackedAmplitudeFactors: amplitudeFactors,
+            ownPeakDivisors: divisors,
             drawnPeaks: drawnPeaks,
             peakCurveValue: peak,
             yNormalization: yNorm,
@@ -187,6 +203,8 @@ nonisolated enum TimelineCurveModel {
         maxDose: [String: Double],
         stackRedoses: Bool,
         displayCap: Double,
+        stackedFactors: [Double]? = nil,
+        ownPeakDivisors: [String: Double]? = nil,
     ) -> Double {
         var curves: [(Double) -> Double] = []
         var upper: Double = 1
@@ -195,14 +213,15 @@ nonisolated enum TimelineCurveModel {
             for (index, (group, course)) in zip(stackedGroups, stackedCourses).enumerated() {
                 let doseCurves = stackedCurves?[index]
                 upper = max(upper, Self.stackedGroupRange(group, course: course, earliestDose: earliestDose).end)
+                let factor = stackedFactors.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? 1
                 curves.append { t in
-                    Self.stackedIntensity(atGlobalMinutes: t, group: group, course: course, curves: doseCurves, earliestDose: earliestDose) * yNorm
+                    Self.stackedIntensity(atGlobalMinutes: t, group: group, course: course, curves: doseCurves, earliestDose: earliestDose) * yNorm * factor
                 }
             }
         } else {
             for s in substances {
                 let offset = s.doseTimestamp.timeIntervalSince(earliestDose) / 60
-                let scale = Self.drawnAmplitude(for: s, substances: substances, maxDose: maxDose, yNorm: yNorm)
+                let scale = Self.drawnAmplitude(for: s, substances: substances, maxDose: maxDose, yNorm: yNorm, ownPeakDivisors: ownPeakDivisors)
                 let curve = IntensityCurve(for: s)
                 upper = max(upper, offset + Self.curveExtent(for: s))
                 curves.append { t in
@@ -252,13 +271,68 @@ nonisolated enum TimelineCurveModel {
     /// ``compressedAmplitude(_:)``. The drawn curve, its now-dot, the scrub dots and
     /// readout, the milestones and the tail scan all multiply ``intensity(at:for:)``
     /// by this one value, so each lands on the line the canvas draws.
+    ///
+    /// With `ownPeakDivisors` (``TimelineCurveHeight/ownPeak``) the dose is
+    /// drawn at its height over its substance's highest dose instead, uncompressed,
+    /// so the tallest reaches the top and a dose twice the size stands twice as tall.
     nonisolated static func drawnAmplitude(
         for substance: ActiveSubstanceState,
         substances: [ActiveSubstanceState],
         maxDose: [String: Double],
         yNorm: Double,
+        ownPeakDivisors: [String: Double]? = nil,
     ) -> Double {
-        compressedAmplitude(heightScale(for: substance, substances: substances, maxDose: maxDose) * yNorm)
+        let scale = heightScale(for: substance, substances: substances, maxDose: maxDose)
+        if let divisor = ownPeakDivisors?[substance.substanceName.lowercased()], divisor > 0 {
+            return scale / divisor
+        }
+        return compressedAmplitude(scale * yNorm)
+    }
+
+    /// Per lowercased substance name, the highest unscaled point any of its
+    /// doses reaches: its ``heightScale(for:substances:maxDose:)`` times the
+    /// peak of its own curve, which is below 1 only for a dose taken over time.
+    nonisolated static func ownPeakDivisors(substances: [ActiveSubstanceState], maxDose: [String: Double]) -> [String: Double] {
+        var divisors: [String: Double] = [:]
+        for substance in substances {
+            let scale = heightScale(for: substance, substances: substances, maxDose: maxDose)
+            var peak = 1.0
+            if let duration = substance.consumptionDurationMinutes, duration > 0 {
+                let curve = IntensityCurve(for: substance)
+                peak = sampledPeak(from: 0, to: curveExtent(for: substance)) { curve.value(at: $0) }
+            }
+            let key = substance.substanceName.lowercased()
+            divisors[key] = max(divisors[key] ?? 0, scale * max(peak, 0.0001))
+        }
+        return divisors
+    }
+
+    /// The ``TimelineCurveHeight/ownPeak`` factor for each stacked group: one
+    /// over the highest point any group of the same substance reaches, so that
+    /// substance's summed curve tops out at the graph's full height and its
+    /// redoses keep their size against it.
+    nonisolated static func ownPeakStackedFactors(
+        groups: [[ActiveSubstanceState]],
+        courses: [PKModel.ZeroOrderCourse?],
+        curves: [[IntensityCurve]],
+        earliestDose: Date,
+        yNorm: Double,
+    ) -> [Double] {
+        let peaks = groups.indices.map { index in
+            let range = stackedGroupRange(groups[index], course: courses[index], earliestDose: earliestDose)
+            return sampledPeak(from: range.start, to: range.end) {
+                stackedIntensity(atGlobalMinutes: $0, group: groups[index], course: courses[index], curves: curves[index], earliestDose: earliestDose)
+            }
+        }
+        var substancePeak: [String: Double] = [:]
+        for (group, peak) in zip(groups, peaks) {
+            guard let key = group.first?.substanceName.lowercased() else { continue }
+            substancePeak[key] = max(substancePeak[key] ?? 0, peak)
+        }
+        return groups.map { group in
+            guard let key = group.first?.substanceName.lowercased(), let peak = substancePeak[key], peak > 0, yNorm > 0 else { return 1 }
+            return 1 / (peak * yNorm)
+        }
     }
 
     /// Highest curve peak across all substances/groups. Used to normalize the

@@ -44,7 +44,10 @@ struct TimelineGraphCurves {
     /// The amplitude this unstacked dose's curve is drawn to
     /// (``TimelineCurveModel/drawnAmplitude(for:substances:maxDose:yNorm:)``).
     func drawnAmplitude(for substance: ActiveSubstanceState) -> Double {
-        TimelineCurveModel.drawnAmplitude(for: substance, substances: substances, maxDose: derived.maxDoseBySubstance, yNorm: yNormalization)
+        TimelineCurveModel.drawnAmplitude(
+            for: substance, substances: substances, maxDose: derived.maxDoseBySubstance, yNorm: yNormalization,
+            ownPeakDivisors: derived.ownPeakDivisors,
+        )
     }
 
     // MARK: Stacks

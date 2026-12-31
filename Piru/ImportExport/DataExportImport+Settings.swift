@@ -101,6 +101,7 @@ enum ExportedSettings {
         .init(.dockShortcuts, kind: .data),
         .init(.dockLabels, kind: .data),
         .init(.stackRedoses, kind: .bool),
+        .init(.sessionCurveHeight, kind: .string),
         .init(.showSessionVitals, kind: .bool),
         .init(.checkInEverySession, kind: .bool),
         .init(.checkOnFriends, kind: .bool),

@@ -12,6 +12,23 @@ struct TimelineGraphCurvePainter {
     /// Set while scrubbing: the scrub dots then stand in for the now-dots.
     let scrubX: CGFloat?
     let emphasis: Emphasis
+    /// When set, a hairline drops from each dose's dot to this y, so a lane of
+    /// dose labels under the graph can carry the line on to its label.
+    var stemBottom: CGFloat?
+
+    /// A dose's mark on its curve: where it was taken, at the height the curve
+    /// has at that moment.
+    private struct DoseDot {
+        let point: CGPoint
+        let color: Color
+        let opacity: Double
+    }
+
+    /// Radius of a dose's dot and of the clear ring cut around it.
+    private enum DoseDotMetrics {
+        static let radius: CGFloat = 3.75
+        static let halo: CGFloat = 1.75
+    }
 
     /// How prominently each curve is drawn. On a busy day only the curves
     /// active *now* (or an isolated one) read at full strength; worn-off
@@ -73,6 +90,7 @@ struct TimelineGraphCurvePainter {
         let graphWidth = plot.width
         let graphHeight = plot.height
         let substances = curves.substances
+        var doseDots: [DoseDot] = []
         for substance in substances {
             let color = substance.tint.color
             let substanceOffset = substance.doseTimestamp.timeIntervalSince(earliestDose) / 60
@@ -106,6 +124,12 @@ struct TimelineGraphCurvePainter {
                 style: TimelineGraphPaths.curveStrokeStyle(isUnscaled: substance.doseIsUnscaled, compact: compact),
             )
 
+            if !compact {
+                let x = graphInset + CGFloat((substanceOffset - vStart) / vSpan) * graphWidth
+                let y = graphTop + graphHeight - CGFloat(min(1, max(0, TimelineCurveModel.intensity(at: 0, for: substance) * scale))) * graphHeight * 0.93
+                doseDots.append(DoseDot(point: CGPoint(x: x, y: y), color: color, opacity: emph.strokeOpacity))
+            }
+
             // Resting now-dot: one on EVERY active curve at the current
             // instant (not just the frontmost), tinted to match each
             // curve's emphasis. Superseded by the scrub dots while scrubbing.
@@ -126,10 +150,11 @@ struct TimelineGraphCurvePainter {
                 }
             }
         }
+        draw(doseDots, in: context)
     }
 
-    /// Every redose stack's summed curve, with a tick at each redose and a
-    /// now-dot while the stack is running.
+    /// Every redose stack's summed curve, with a dot on the line at each dose
+    /// and a now-dot while the stack is running.
     func drawStacked(in context: GraphicsContext) {
         let visibleStart = plot.visibleStart
         let visibleSpan = plot.visibleSpan
@@ -143,6 +168,7 @@ struct TimelineGraphCurvePainter {
         let stackedGroups = curves.stackedGroups
 
         let nowGlobal = currentTime.timeIntervalSince(earliestDose) / 60
+        var doseDots: [DoseDot] = []
         for (index, group) in stackedGroups.enumerated() {
             guard let first = group.first else { continue }
             let color = first.tint.color
@@ -218,17 +244,14 @@ struct TimelineGraphCurvePainter {
                 style: TimelineGraphPaths.curveStrokeStyle(isUnscaled: isUnscaled, compact: compact),
             )
 
-            // Small tick glyphs at each redose time along the baseline so the user
-            // can see where additional doses contributed to the curve.
-            if group.count > 1, !compact {
+            // A dot on the summed line at each dose, at the height the curve
+            // already had when it was taken, so a redose reads where it lands.
+            if !compact {
                 for dose in group {
                     let offset = dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
                     let x = graphInset + CGFloat((offset - visibleStart) / visibleSpan) * graphWidth
-                    guard x >= -5, x <= graphWidth + 5 else { continue }
-                    var tick = Path()
-                    tick.move(to: CGPoint(x: x, y: baseline))
-                    tick.addLine(to: CGPoint(x: x, y: baseline - 5))
-                    context.stroke(tick, with: .color(color.opacity(emph == .full ? 0.75 : 0.3)), lineWidth: 1.5)
+                    let y = baseline - CGFloat(curveValue(atFraction: (offset - gStart) / gSpan)) * graphHeight * 0.93
+                    doseDots.append(DoseDot(point: CGPoint(x: x, y: y), color: color, opacity: emph.strokeOpacity))
                 }
             }
 
@@ -257,6 +280,33 @@ struct TimelineGraphCurvePainter {
                     context.stroke(dot, with: .color(.white.opacity(0.8 * emph.strokeOpacity)), lineWidth: 1)
                 }
             }
+        }
+        draw(doseDots, in: context)
+    }
+
+    /// Each dose's dot, over every curve so a later curve's fill never washes
+    /// one out: a clear ring cut through what is beneath, then the dot, and
+    /// first, when a lane hangs under the graph, its stem.
+    private func draw(_ dots: [DoseDot], in context: GraphicsContext) {
+        let visible = dots.filter { $0.point.x >= plot.inset - DoseDotMetrics.radius && $0.point.x <= plot.inset + plot.width + DoseDotMetrics.radius }
+        guard !visible.isEmpty else { return }
+        if let stemBottom {
+            for dot in visible {
+                var stem = Path()
+                stem.move(to: dot.point)
+                stem.addLine(to: CGPoint(x: dot.point.x, y: stemBottom))
+                context.stroke(stem, with: .color(dot.color.opacity(0.45 * dot.opacity)), lineWidth: 1)
+            }
+        }
+        var cut = context
+        cut.blendMode = .destinationOut
+        let outer = DoseDotMetrics.radius + DoseDotMetrics.halo
+        for dot in visible {
+            cut.fill(Path(ellipseIn: CGRect(x: dot.point.x - outer, y: dot.point.y - outer, width: outer * 2, height: outer * 2)), with: .color(.black))
+        }
+        let r = DoseDotMetrics.radius
+        for dot in visible {
+            context.fill(Path(ellipseIn: CGRect(x: dot.point.x - r, y: dot.point.y - r, width: r * 2, height: r * 2)), with: .color(dot.color.opacity(dot.opacity)))
         }
     }
 

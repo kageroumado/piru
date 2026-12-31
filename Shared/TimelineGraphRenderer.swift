@@ -35,6 +35,9 @@ struct TimelineGraphRenderer {
     /// view (``TimelineGraphView/showsMilestones``). The relative-hour row
     /// yields wherever a milestone reaches up into it.
     var showsMilestones = false
+    /// Whether each dose's dot drops a hairline to the curves' baseline
+    /// (``TimelineGraphView/doseStems``).
+    var doseStems = false
 
     /// The visible-window snapshot, computed by the view's windowing math.
     struct Viewport {
@@ -540,11 +543,14 @@ struct TimelineGraphRenderer {
             ).draw(in: context)
             return
         }
-        let painter = TimelineGraphCurvePainter(
+        var painter = TimelineGraphCurvePainter(
             curves: curves, plot: plot, compact: compact, currentTime: currentTime,
             showNowIndicator: showNowIndicator, scrubX: scrubX,
             emphasis: TimelineGraphCurvePainter.Emphasis(compact: compact, highlighted: highlighted, hasActiveNow: hasActiveNow),
         )
+        if doseStems {
+            painter.stemBottom = plot.top + plot.height
+        }
         if stackRedoses {
             painter.drawStacked(in: context)
         } else {

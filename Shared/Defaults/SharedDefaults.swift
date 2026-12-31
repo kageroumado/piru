@@ -6,6 +6,7 @@ import Foundation
 extension Skin: DefaultsValue {}
 extension SkinColorScheme: DefaultsValue {}
 extension AppLanguage: DefaultsValue {}
+extension TimelineCurveHeight: DefaultsValue {}
 extension JournalLens: ChoiceValue {}
 
 // MARK: - Journal
@@ -67,6 +68,12 @@ nonisolated extension DefaultsKey {
     /// graphs and the Live Activity.
     static var stackRedoses: DefaultsKey<Bool> {
         .init("stackRedoses", default: true, in: .appGroup)
+    }
+
+    /// How tall the session graphs draw each curve: by dose strength, or each
+    /// substance to its own peak.
+    static var sessionCurveHeight: DefaultsKey<TimelineCurveHeight> {
+        .init("sessionCurveHeight", default: .doseStrength, in: .appGroup)
     }
 
     /// Whether a busy session graph splits into one lane per substance.

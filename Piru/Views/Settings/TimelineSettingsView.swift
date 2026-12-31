@@ -135,6 +135,7 @@ private struct TimelineDisplaySection: View {
 /// which substances stay off them.
 private struct TimelineCurvesSection: View {
     @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionCurveHeight) private var curveHeight
     @AppStorage(.stackedLanesEnabled) private var stackedLanesEnabled
     @AppStorage(.laneModeThreshold) private var laneModeThreshold
     @AppStorage(.sessionGraphEnlarged) private var sessionGraphEnlarged
@@ -150,6 +151,21 @@ private struct TimelineCurvesSection: View {
                 )
             }
             .tint(Theme.accent)
+
+            HStack {
+                CaptionedRowLabel(
+                    title: "Session Curve Heights",
+                    systemImage: "chart.bar.xaxis",
+                    caption: Text(curveHeight.explanation),
+                )
+                Spacer()
+                Picker("Session Curve Heights", selection: $curveHeight) {
+                    ForEach(TimelineCurveHeight.allCases, id: \.self) { height in
+                        Text(height.title).tag(height)
+                    }
+                }
+                .labelsHidden()
+            }
 
             Toggle(isOn: $stackedLanesEnabled) {
                 CaptionedRowLabel(
