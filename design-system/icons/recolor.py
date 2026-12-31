@@ -138,10 +138,21 @@ def preview(name, icon):
         check=True,
         capture_output=True,
     )
-    image = {"filename": "icon.png", "idiom": "universal", "scale": "3x"}
+    images = [
+        {"idiom": "universal", "scale": "1x"},
+        {"idiom": "universal", "scale": "2x"},
+        {"filename": "icon.png", "idiom": "universal", "scale": "3x"},
+    ]
     (folder / "Contents.json").write_text(
-        json.dumps({"images": [image], "info": {"author": "xcode", "version": 1}}, indent=2) + "\n"
+        xcode_json({"images": images, "info": {"author": "xcode", "version": 1}})
     )
+
+
+def xcode_json(contents):
+    """An asset catalog's Contents.json as Xcode writes it, its empty 1x and 2x
+    slots included: Xcode rewrites any other form the next time it opens the
+    project, and the checkout shows the catalog as changed."""
+    return json.dumps(contents, indent=2, separators=(",", " : ")) + "\n"
 
 
 def main():
@@ -149,9 +160,7 @@ def main():
     shutil.rmtree(PREVIEWS, ignore_errors=True)
     ICONS.mkdir(parents=True)
     PREVIEWS.mkdir(parents=True)
-    (PREVIEWS / "Contents.json").write_text(
-        '{\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n'
-    )
+    (PREVIEWS / "Contents.json").write_text(xcode_json({"info": {"author": "xcode", "version": 1}}))
     preview("piru", SOURCE)
     for name, color in COLORS.items():
         preview(name, bundle(name, color))
