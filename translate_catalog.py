@@ -13097,10 +13097,6 @@ T = {
         "更改前的日记副本在“已保存的副本”中。",
         "變更前的日記副本在「已儲存的副本」中。",
     ),
-    "A copy of this journal from before was saved on this device.": (
-        "此日记更改前的副本已保存在这台设备上。",
-        "此日記變更前的副本已儲存在這台裝置上。",
-    ),
     "Piru couldn't save a copy of your journal first, so nothing changed.": (
         "Piru 没能先保存日记的副本，所以没有作任何更改。",
         "Piru 沒能先儲存日記的副本，所以沒有作任何變更。",
@@ -17849,7 +17845,6 @@ def fill(project_root: Path) -> None:
             "Before any change, Piru saves a copy of your journal to Saved Copies.",
             "Nothing Changed",
             "A copy of your journal from before is in Saved Copies.",
-            "A copy of this journal from before was saved on this device.",
             "Piru couldn't save a copy of your journal first, so nothing changed.",
             "Include Near Duplicates",
             "Remove Empty Sessions",

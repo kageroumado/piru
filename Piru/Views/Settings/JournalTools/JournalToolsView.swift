@@ -1,8 +1,19 @@
 import SwiftData
 import SwiftUI
 
-/// Devices & Backup's row into Journal Tools.
+/// Devices & Backup's row into Journal Tools, shown for the owner's own journal: the one whose
+/// copies Saved Copies lists (``JournalToolsWriter/saveCopy()``).
 struct JournalToolsSection: View {
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        if directory.lens == .real, directory.activeProfile.isOwner {
+            ToolsRow()
+        }
+    }
+}
+
+private struct ToolsRow: View {
     var body: some View {
         Section {
             NavigationLink {

@@ -6108,7 +6108,6 @@ RU = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "Перед любым изменением Piru сохраняет копию журнала в «Сохранённые копии».",
     "Nothing Changed": "Ничего не изменилось",
     "A copy of your journal from before is in Saved Copies.": "Копия журнала до изменений — в «Сохранённых копиях».",
-    "A copy of this journal from before was saved on this device.": "Копия этого журнала до изменений сохранена на этом устройстве.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "Piru не смог сначала сохранить копию журнала, поэтому ничего не изменилось.",
     "Include Near Duplicates": "Включить почти дубликаты",
     "Remove Empty Sessions": "Удалить пустые сессии",

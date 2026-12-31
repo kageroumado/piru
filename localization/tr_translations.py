@@ -6154,7 +6154,6 @@ TR: dict[str, str] = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "Piru her değişiklikten önce günlüğünün bir kopyasını Kaydedilmiş kopyalar'a kaydeder.",
     "Nothing Changed": "Hiçbir şey değişmedi",
     "A copy of your journal from before is in Saved Copies.": "Günlüğünün değişiklikten önceki kopyası Kaydedilmiş kopyalar'da.",
-    "A copy of this journal from before was saved on this device.": "Bu günlüğün değişiklikten önceki bir kopyası bu cihaza kaydedildi.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "Piru önce günlüğünün bir kopyasını kaydedemedi, bu yüzden hiçbir şey değişmedi.",
     "Include Near Duplicates": "Neredeyse aynı kayıtları dahil et",
     "Remove Empty Sessions": "Boş seansları kaldır",

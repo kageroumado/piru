@@ -6160,7 +6160,6 @@ FR: dict[str, str] = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "Avant toute modification, Piru enregistre une copie de ton journal dans Copies enregistrées.",
     "Nothing Changed": "Rien n’a changé",
     "A copy of your journal from before is in Saved Copies.": "Une copie de ton journal d’avant la modification se trouve dans Copies enregistrées.",
-    "A copy of this journal from before was saved on this device.": "Une copie de ce journal d’avant la modification a été enregistrée sur cet appareil.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "Piru n’a pas pu enregistrer d’abord une copie de ton journal, donc rien n’a changé.",
     "Include Near Duplicates": "Inclure les quasi-doublons",
     "Remove Empty Sessions": "Retirer les sessions vides",

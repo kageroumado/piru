@@ -136,11 +136,7 @@ private struct JournalToolResultAlert: ViewModifier {
         } message: { result in
             switch result {
             case .done:
-                if ProfileScope.isOwner {
-                    Text("A copy of your journal from before is in Saved Copies.")
-                } else {
-                    Text("A copy of this journal from before was saved on this device.")
-                }
+                Text("A copy of your journal from before is in Saved Copies.")
             case .copyFailed:
                 Text("Piru couldn't save a copy of your journal first, so nothing changed.")
             }

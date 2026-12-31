@@ -44,10 +44,20 @@ enum JournalToolsWriter {
     }
 
     /// The copy of the journal that stays recoverable whatever a tool does: an online backup of
-    /// the store, listed under Saved Copies as "Before Journal Tools". Throws when it can't be
+    /// the store, listed under Saved Copies as "Before a Journal Tool". Throws when it can't be
     /// made, and then nothing may change.
+    ///
+    /// Only the owner's journal is changed: Saved Copies lists the owner's copies alone, so a copy
+    /// set aside beside another profile's store would be one the person could never find.
     static func saveCopy() async throws {
-        try await setAside(StoreRecovery.canonicalStoreURL())
+        let store = StoreRecovery.canonicalStoreURL()
+        guard isOwnersStore(store) else { throw CocoaError(.featureUnsupported) }
+        try await setAside(store)
+    }
+
+    /// Whether `store` is the owner's, the one store whose copies Saved Copies lists.
+    nonisolated static func isOwnersStore(_ store: URL) -> Bool {
+        store.standardizedFileURL.path == StoreRecovery.ownerStoreURL().standardizedFileURL.path
     }
 
     @concurrent

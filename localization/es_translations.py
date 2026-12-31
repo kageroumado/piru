@@ -6199,7 +6199,6 @@ ES = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "Antes de cualquier cambio, Piru guarda una copia de tu diario en Copias guardadas.",
     "Nothing Changed": "No cambió nada",
     "A copy of your journal from before is in Saved Copies.": "Hay una copia de tu diario de antes del cambio en Copias guardadas.",
-    "A copy of this journal from before was saved on this device.": "Se guardó en este dispositivo una copia de este diario de antes del cambio.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "Piru no pudo guardar primero una copia de tu diario, así que no cambió nada.",
     "Include Near Duplicates": "Incluir casi duplicados",
     "Remove Empty Sessions": "Quitar sesiones vacías",

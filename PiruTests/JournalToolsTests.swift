@@ -459,4 +459,27 @@ struct JournalToolsTests {
         #expect(file.favorites.isEmpty)
         #expect(file.piruExportVersion == DataExportImport.piruExportVersion)
     }
+
+    // MARK: - Saved copies
+
+    @Test
+    func `Delete Everything deletes the copies beside the journal on screen as well as the owner's`() {
+        let folder = URL(fileURLWithPath: "/journals", isDirectory: true)
+        let owner = folder.appending(path: "default.store")
+        let profile = folder.appending(path: PiruProfile.storeFileName(for: UUID()))
+
+        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: owner, behindDecoy: false) == [owner])
+        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: profile, behindDecoy: false) == [owner, profile])
+        // The decoy's Delete Everything deletes the decoy's copies and leaves the owner's.
+        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: profile, behindDecoy: true) == [profile])
+    }
+
+    @Test
+    func `Journal Tools write only where Saved Copies can list the copy they save first`() {
+        let owner = StoreRecovery.ownerStoreURL()
+        let profile = owner.deletingLastPathComponent().appending(path: PiruProfile.storeFileName(for: UUID()))
+
+        #expect(JournalToolsWriter.isOwnersStore(owner))
+        #expect(!JournalToolsWriter.isOwnersStore(profile))
+    }
 }

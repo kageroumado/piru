@@ -6200,7 +6200,6 @@ KO = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "변경하기 전에 Piru가 저널 사본을 저장된 사본에 저장합니다.",
     "Nothing Changed": "변경되지 않음",
     "A copy of your journal from before is in Saved Copies.": "변경 전 저널 사본이 저장된 사본에 있습니다.",
-    "A copy of this journal from before was saved on this device.": "변경 전 이 저널의 사본이 이 기기에 저장되었습니다.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "Piru가 먼저 저널 사본을 저장하지 못해 아무것도 변경하지 않았습니다.",
     "Include Near Duplicates": "유사 중복 포함",
     "Remove Empty Sessions": "빈 세션 제거",

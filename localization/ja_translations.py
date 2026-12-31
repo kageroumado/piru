@@ -6142,7 +6142,6 @@ JA: dict[str, str] = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "変更する前に、Piruは記録のコピーを「保存済みコピー」に保存します。",
     "Nothing Changed": "変更されていません",
     "A copy of your journal from before is in Saved Copies.": "変更前の記録のコピーは「保存済みコピー」にあります。",
-    "A copy of this journal from before was saved on this device.": "変更前のこの記録のコピーをこのデバイスに保存しました。",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "先に記録のコピーを保存できなかったため、何も変更していません。",
     "Include Near Duplicates": "ほぼ重複も含める",
     "Remove Empty Sessions": "空のセッションを削除",

@@ -6158,7 +6158,6 @@ PT_BR: dict[str, str] = {
     "Before any change, Piru saves a copy of your journal to Saved Copies.": "Antes de qualquer mudança, o Piru salva uma cópia do seu diário em Cópias salvas.",
     "Nothing Changed": "Nada mudou",
     "A copy of your journal from before is in Saved Copies.": "Uma cópia do seu diário de antes da mudança está em Cópias salvas.",
-    "A copy of this journal from before was saved on this device.": "Uma cópia deste diário de antes da mudança foi salva neste dispositivo.",
     "Piru couldn't save a copy of your journal first, so nothing changed.": "O Piru não conseguiu salvar antes uma cópia do seu diário, então nada mudou.",
     "Include Near Duplicates": "Incluir quase duplicatas",
     "Remove Empty Sessions": "Remover sessões vazias",
