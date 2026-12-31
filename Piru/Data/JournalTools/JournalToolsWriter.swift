@@ -62,8 +62,8 @@ enum JournalToolsWriter {
         /// It stays, empty.
         case keep
         /// A session with nothing else in it is deleted. One with a title, summary or notes is
-        /// merged into `mergeInto[session id]` (the session of the copy that stayed) where both
-        /// can change, and stays otherwise.
+        /// merged into `mergeInto[session id]` (the session of the copy that stayed), which takes
+        /// its title when it has none, where both can change, and stays otherwise.
         case remove(mergeInto: [UUID: UUID])
         /// Deleted with its notes: what Split Out does once the session went out whole.
         case removeWithNotes
@@ -110,6 +110,9 @@ enum JournalToolsWriter {
                     if delete(session, in: context) { outcome.sessions += 1 }
                 } else if let targetID = mergeInto[session.id], let target = liveSession(targetID, in: context),
                           session.isEditableThroughout, target.isEditableThroughout {
+                    if (target.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        target.title = session.title
+                    }
                     SessionService.merge(session, into: target, in: context)
                     outcome.sessions += 1
                 }
