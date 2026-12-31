@@ -6098,6 +6098,23 @@ RU = {
     "It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents.": "Он ничего не меняет в твоём журнале. Изменить, что он читает, или удалить его можно в разделе Настройки ▸ ИИ и агенты.",
     "Connect %@?": "Подключить %@?",
     "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.": "Названия показываются так же, как в твоём журнале, включая переименованные. У переименованного вещества всё равно видны кривая эффекта и время доз.",
+    "By Dose": "По дозе",
+    "Own Peak": "Свой пик",
+    "Curves compare across substances: a heavy dose of one stands taller than a light dose of another.": "Кривые сравнимы между веществами: тяжёлая доза одного выше лёгкой дозы другого.",
+    "Each substance's highest point reaches the top, so every curve reads against itself.": "Высшая точка каждого вещества достигает верха, и каждая кривая читается относительно самой себя.",
+    "Session Curve Heights": "Высота кривых в сессии",
+    "Full Screen": "Во весь экран",
+    "Repeated Doses": "Повторные дозы",
+    "Each Dose": "Каждая доза",
+    "Combined": "Вместе",
+    "Heights": "Высота",
+    "Title": "Название",
+    "Graph Options": "Параметры графика",
+    "Clear Reading": "Сбросить показания",
+    "Touch the graph to read it at that moment. Pinch to zoom.": "Коснись графика, чтобы прочитать его в этот момент. Сведи пальцы для масштаба.",
+    "Zoom Out": "Уменьшить",
+    "Zoom In": "Увеличить",
+    "Position": "Положение",
 }
 
 

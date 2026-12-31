@@ -13116,6 +13116,32 @@ T = {
         "名称与你日记中的显示一致，包括重命名过的名称。重命名的物质仍会显示其效应曲线和剂量时间。",
         "名稱與你日記中的顯示一致，包括重新命名過的名稱。重新命名的物質仍會顯示其效應曲線和劑量時間。",
     ),
+    "By Dose": ("按剂量", "按劑量"),
+    "Own Peak": ("各自峰值", "各自峰值"),
+    "Curves compare across substances: a heavy dose of one stands taller than a light dose of another.": (
+        "曲线可跨物质比较：一种物质的大剂量会比另一种的小剂量更高。",
+        "曲線可跨物質比較：一種物質的大劑量會比另一種的小劑量更高。",
+    ),
+    "Each substance's highest point reaches the top, so every curve reads against itself.": (
+        "每种物质的最高点都触及顶部，每条曲线都以自身为参照。",
+        "每種物質的最高點都觸及頂部，每條曲線都以自身為參照。",
+    ),
+    "Session Curve Heights": ("场次曲线高度", "場次曲線高度"),
+    "Full Screen": ("全屏", "全螢幕"),
+    "Repeated Doses": ("重复剂量", "重複劑量"),
+    "Each Dose": ("每剂单独", "每劑單獨"),
+    "Combined": ("合并", "合併"),
+    "Heights": ("高度", "高度"),
+    "Title": ("标题", "標題"),
+    "Graph Options": ("图表选项", "圖表選項"),
+    "Clear Reading": ("清除读数", "清除讀數"),
+    "Touch the graph to read it at that moment. Pinch to zoom.": (
+        "触摸图表即可读取该时刻的数值。双指缩放。",
+        "觸碰圖表即可讀取該時刻的數值。雙指縮放。",
+    ),
+    "Zoom Out": ("缩小", "縮小"),
+    "Zoom In": ("放大", "放大"),
+    "Position": ("位置", "位置"),
 }
 
 # Widget translations
@@ -17775,6 +17801,27 @@ def fill(project_root: Path) -> None:
             "Connect %@?",
             "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.",
         }
+    )
+    NEW_KEYS.update(
+        {
+            "By Dose",
+            "Own Peak",
+            "Curves compare across substances: a heavy dose of one stands taller than a light dose of another.",
+            "Each substance's highest point reaches the top, so every curve reads against itself.",
+            "Session Curve Heights",
+            "Full Screen",
+            "Repeated Doses",
+            "Each Dose",
+            "Combined",
+            "Heights",
+            "Title",
+            "Graph Options",
+            "Clear Reading",
+            "Touch the graph to read it at that moment. Pinch to zoom.",
+            "Zoom Out",
+            "Zoom In",
+            "Position",
+        },
     )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(

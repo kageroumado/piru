@@ -1268,6 +1268,70 @@
         }
       }
     },
+    "“%@” isn’t in the library or your custom substances anymore." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ya no está en la biblioteca ni en tus sustancias personalizadas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ya no está en la biblioteca ni en tus sustancias personalizadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » ne figure plus dans la bibliothèque ni dans tes substances personnalisées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」はライブラリにもカスタム物質にもなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”은(는) 더 이상 라이브러리나 사용자 지정 물질에 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não está mais na biblioteca nem nas suas substâncias personalizadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» больше нет ни в библиотеке, ни среди своих веществ."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” artık ne kütüphanede ne de özel maddelerinde var."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已不在物质库或你的自定义物质中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已不在物質庫或你的自訂物質中。"
+          }
+        }
+      }
+    },
     "“%@” on their phone" : {
       "localizations" : {
         "es" : {
@@ -36462,6 +36526,70 @@
         }
       }
     },
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de seguridad de Piru, una exportación de PsychonautWiki Journal o una hoja de cálculo CSV o TSV"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de seguridad de Piru, una exportación de PsychonautWiki Journal o una hoja de cálculo CSV o TSV"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sauvegarde Piru, un export PsychonautWiki Journal ou une feuille de calcul CSV ou TSV"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruバックアップ、PsychonautWiki Journalから書き出したファイル、またはCSV・TSVスプレッドシート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 백업, PsychonautWiki Journal 내보내기 파일 또는 CSV·TSV 스프레드시트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um backup do Piru, uma exportação do PsychonautWiki Journal ou uma planilha CSV ou TSV"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия Piru, экспорт PsychonautWiki Journal или таблица CSV либо TSV"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Piru yedeği, PsychonautWiki Journal dışa aktarımı ya da CSV veya TSV hesap tablosu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 备份、PsychonautWiki Journal 导出文件，或 CSV、TSV 电子表格"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 備份、PsychonautWiki Journal 匯出檔案，或 CSV、TSV 試算表"
+          }
+        }
+      }
+    },
     "A Piru file, PsychonautWiki, Bearable CSV, or encrypted backup" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -48924,6 +49052,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不開啟 Piru 即為追蹤的項目補充庫存，並傳回每項新的現有量。"
+          }
+        }
+      }
+    },
+    "Adds the file's entries to your journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega las entradas del archivo a tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega las entradas del archivo a tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute les entrées du fichier à ton journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの記録を追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일의 기록을 저널에 추가합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona os registros do arquivo ao seu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет записи из файла в журнал"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyadaki kayıtları günlüğüne ekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把文件中的记录加入你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把檔案中的記錄加入你的日記"
           }
         }
       }
@@ -79475,6 +79667,70 @@
         }
       }
     },
+    "By Dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por dosis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selon la dose"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量で比較"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "용량 기준"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por dose"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По дозе"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doza göre"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按剂量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按劑量"
+          }
+        }
+      }
+    },
     "By dose · %@" : {
       "comment" : "Intensity dial eyebrow with route of administration",
       "localizations" : {
@@ -90178,6 +90434,70 @@
         }
       }
     },
+    "Clear Reading" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar lectura"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la lecture"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取りを消去"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽기 지우기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar leitura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить показания"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okumayı temizle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除读数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除讀數"
+          }
+        }
+      }
+    },
     "Clear Route Override" : {
       "localizations" : {
         "es" : {
@@ -94149,6 +94469,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "合併一起服用的物質"
+          }
+        }
+      }
+    },
+    "Combined" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinadas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まとめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합치기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вместе"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birleşik"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併"
           }
         }
       }
@@ -105176,6 +105560,70 @@
         }
       }
     },
+    "Curves compare across substances: a heavy dose of one stands taller than a light dose of another." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas se comparan entre sustancias: una dosis alta de una queda más alta que una dosis baja de otra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas se comparan entre sustancias: una dosis alta de una queda más alta que una dosis baja de otra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courbes se comparent d’une substance à l’autre : une dose très forte de l’une monte plus haut qu’une dose légère d’une autre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物質どうしで曲線を比べられます。ある物質の非常に強い用量は、別の物質の弱い用量より高く描かれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡선을 물질끼리 비교합니다. 한 물질의 매우 강한 복용량은 다른 물질의 약한 복용량보다 높게 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As curvas se comparam entre substâncias: uma dose muito forte de uma fica mais alta que uma dose leve de outra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые сравнимы между веществами: тяжёлая доза одного выше лёгкой дозы другого."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eğriler maddeler arasında karşılaştırılır: birinin ağır dozu, diğerinin hafif dozundan daha yüksek görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲线可跨物质比较：一种物质的大剂量会比另一种的小剂量更高。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲線可跨物質比較：一種物質的大劑量會比另一種的小劑量更高。"
+          }
+        }
+      }
+    },
     "Curves reflect your recent dose history." : {
       "localizations" : {
         "es" : {
@@ -112095,6 +112543,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將從此裝置刪除"
+          }
+        }
+      }
+    },
+    "Deletes your journal, then restores the file" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra tu diario y luego restaura el archivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borra tu diario y luego restaura el archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprime ton journal, puis restaure le fichier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を削除してから、ファイルを復元します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널을 삭제한 뒤 파일을 복원합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apaga seu diário e depois restaura o arquivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаляет журнал, затем восстанавливает файл"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğünü siler, ardından dosyayı geri yükler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先删除你的日记，再恢复该文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先刪除你的日記，再還原該檔案"
           }
         }
       }
@@ -124546,6 +125058,70 @@
         }
       }
     },
+    "Each Dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dosis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque dose"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回ずつ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복용마다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dose"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая доза"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her doz"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每剂单独"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每劑單獨"
+          }
+        }
+      }
+    },
     "Each ester's own release, before they sum to the serum estimate above." : {
       "localizations" : {
         "es" : {
@@ -124799,6 +125375,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個物質頁面都會標明每個欄位的來源。來自 PsychonautWiki 和 FreeOD Wiki 的文字依 CC BY-SA 4.0 使用，經編輯並與其他來源合併，並繼續依該授權提供。"
+          }
+        }
+      }
+    },
+    "Each substance's highest point reaches the top, so every curve reads against itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El punto más alto de cada sustancia llega arriba, así que cada curva se lee respecto a sí misma."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El punto más alto de cada sustancia llega arriba, así que cada curva se lee respecto a sí misma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le point le plus haut de chaque substance touche le haut, donc chaque courbe se lit par rapport à elle-même."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物質ごとに最も高い点が上端に届き、各曲線をそれ自身を基準に読めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "물질마다 가장 높은 지점이 위끝에 닿아, 각 곡선을 그 자체를 기준으로 읽습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ponto mais alto de cada substância chega ao topo, então cada curva é lida em relação a si mesma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высшая точка каждого вещества достигает верха, и каждая кривая читается относительно самой себя."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her maddenin en yüksek noktası tepeye ulaşır, böylece her eğri kendine göre okunur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每种物质的最高点都触及顶部，每条曲线都以自身为参照。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每種物質的最高點都觸及頂部，每條曲線都以自身為參照。"
           }
         }
       }
@@ -143344,6 +143984,134 @@
         }
       }
     },
+    "Export Piru Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diario de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diario de Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter le journal Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruの記録を書き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 저널 내보내기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diário do Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать журнал Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru günlüğünü dışa aktar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出 Piru 日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯出 Piru 日記"
+          }
+        }
+      }
+    },
+    "Export Piru journal as ${format}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diario de Piru como ${format}"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diario de Piru como ${format}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter le journal Piru en ${format}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruの記録を${format}として書き出す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 저널을 ${format}(으)로 내보내기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar diário do Piru como ${format}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать журнал Piru как ${format}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru günlüğünü ${format} olarak dışa aktar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Piru 日记导出为 ${format}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Piru 日記匯出為 ${format}"
+          }
+        }
+      }
+    },
     "Export sessions and journal summaries" : {
       "localizations" : {
         "es" : {
@@ -143725,6 +144493,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯出與備份"
+          }
+        }
+      }
+    },
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta tu diario sin cifrar como copia de seguridad de Piru, archivo de PsychonautWiki Journal u hoja de cálculo CSV, para que un atajo lo guarde o lo envíe."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta tu diario sin cifrar como copia de seguridad de Piru, archivo de PsychonautWiki Journal u hoja de cálculo CSV, para que un atajo lo guarde o lo envíe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporte ton journal, non chiffré, en sauvegarde Piru, en fichier PsychonautWiki Journal ou en feuille de calcul CSV, pour qu’un raccourci l’enregistre ou l’envoie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を暗号化せずに、Piruバックアップ、PsychonautWiki Journalのファイル、またはCSVスプレッドシートとして書き出し、ショートカットで保存や送信ができるようにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널을 암호화하지 않은 Piru 백업, PsychonautWiki Journal 파일 또는 CSV 스프레드시트로 내보내 단축어가 저장하거나 보낼 수 있게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta seu diário, sem criptografia, como backup do Piru, arquivo do PsychonautWiki Journal ou planilha CSV, para um atalho salvar ou enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортирует журнал без шифрования как резервную копию Piru, файл PsychonautWiki Journal или таблицу CSV, чтобы быстрая команда могла сохранить или отправить его."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kestirmenin kaydedebilmesi ya da gönderebilmesi için günlüğünü şifrelenmemiş bir Piru yedeği, PsychonautWiki Journal dosyası ya da CSV hesap tablosu olarak dışa aktarır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将你的日记导出为未加密的 Piru 备份、PsychonautWiki Journal 文件或 CSV 电子表格，供快捷指令保存或发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你的日記匯出為未加密的 Piru 備份、PsychonautWiki Journal 檔案或 CSV 試算表，供捷徑儲存或傳送。"
           }
         }
       }
@@ -146162,6 +146994,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "體驗報告"
+          }
+        }
+      }
+    },
+    "File" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案"
           }
         }
       }
@@ -152958,6 +153854,70 @@
         }
       }
     },
+    "Full Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla completa"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla completa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plein écran"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルスクリーン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 화면"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tela cheia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во весь экран"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam ekran"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全屏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全螢幕"
+          }
+        }
+      }
+    },
     "Full supply" : {
       "localizations" : {
         "es" : {
@@ -157837,6 +158797,70 @@
         }
       }
     },
+    "Graph Options" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del gráfico"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del gráfico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options du graphique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフのオプション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 옵션"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opções do gráfico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметры графика"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafik seçenekleri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图表选项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖表選項"
+          }
+        }
+      }
+    },
     "Graphite" : {
       "localizations" : {
         "es" : {
@@ -162519,6 +163543,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高度已貼合你的結果。另一天再測一次，形狀也會貼合。"
+          }
+        }
+      }
+    },
+    "Heights" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauteurs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高さ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "높이"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alturas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высота"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükseklikler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度"
           }
         }
       }
@@ -172461,6 +173549,70 @@
         }
       }
     },
+    "Import ${file} into Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar ${file} a Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar ${file} a Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer ${file} dans Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${file}をPiruに読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${file}을(를) Piru로 가져오기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar ${file} para o Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать ${file} в Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${file} dosyasını Piru’ya içe aktar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 ${file} 导入 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 ${file} 匯入 Piru"
+          }
+        }
+      }
+    },
     "Import a dose log from Google Sheets, Excel, or Numbers. Export it as CSV, then choose the file. Piru reads the columns and lets you review the results before saving." : {
       "localizations" : {
         "es" : {
@@ -172778,6 +173930,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匯入失敗"
+          }
+        }
+      }
+    },
+    "Import Into Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar a Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar a Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer dans Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruに読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru로 가져오기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar para o Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать в Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’ya içe aktar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入到 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入到 Piru"
           }
         }
       }
@@ -173102,6 +174318,134 @@
         }
       }
     },
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrada importada](inflect: true), %lld ya en tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrada importada](inflect: true), %lld ya en tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrée importée](inflect: true), %lld déjà dans ton journal."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件の記録を読み込みました。%lld件はすでにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %lld개를 가져왔습니다. %lld개는 이미 저널에 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld registro importado](inflect: true), %lld já no seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано записей: %lld, уже были в журнале: %lld."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt içe aktarıldı, %lld kayıt zaten günlüğündeydi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 条记录，%lld 条已在你的日记中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯入 %lld 筆記錄，%lld 筆已在你的日記中。"
+          }
+        }
+      }
+    },
+    "Imported ^[%lld entry](inflect: true)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrada importada](inflect: true)."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrada importada](inflect: true)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrée importée](inflect: true)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件の記録を読み込みました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %lld개를 가져왔습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld registro importado](inflect: true)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировано записей: %lld."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt içe aktarıldı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 条记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已匯入 %lld 筆記錄。"
+          }
+        }
+      }
+    },
     "Imported doses are grouped into sessions in your journal." : {
       "localizations" : {
         "es" : {
@@ -173226,6 +174570,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在匯入…"
+          }
+        }
+      }
+    },
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa a tu diario una copia de seguridad de Piru, un archivo de PsychonautWiki Journal o una hoja de cálculo CSV."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa a tu diario una copia de seguridad de Piru, un archivo de PsychonautWiki Journal o una hoja de cálculo CSV."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importe dans ton journal une sauvegarde Piru, un fichier PsychonautWiki Journal ou une feuille de calcul CSV."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruバックアップ、PsychonautWiki Journalのファイル、またはCSVスプレッドシートを記録に読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 백업, PsychonautWiki Journal 파일 또는 CSV 스프레드시트를 저널로 가져옵니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa para o seu diário um backup do Piru, um arquivo do PsychonautWiki Journal ou uma planilha CSV."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортирует в журнал резервную копию Piru, файл PsychonautWiki Journal или таблицу CSV."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Piru yedeğini, PsychonautWiki Journal dosyasını ya da CSV hesap tablosunu günlüğüne aktarır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Piru 备份、PsychonautWiki Journal 文件或 CSV 电子表格导入你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Piru 備份、PsychonautWiki Journal 檔案或 CSV 試算表匯入你的日記。"
           }
         }
       }
@@ -203186,6 +204594,70 @@
         }
       }
     },
+    "Merge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionner"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "병합"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesclar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объединить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birleştir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合併"
+          }
+        }
+      }
+    },
     "Merge Backup" : {
       "localizations" : {
         "es" : {
@@ -231147,6 +232619,70 @@
         }
       }
     },
+    "Nothing active" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada activo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada activo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d’actif"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作用中のものはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활성 항목 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada ativo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не активно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif bir şey yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有生效中的物质"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有作用中的物質"
+          }
+        }
+      }
+    },
     "Nothing active now" : {
       "localizations" : {
         "es" : {
@@ -238336,6 +239872,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一頁摘要"
+          }
+        }
+      }
+    },
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo una copia de seguridad de Piru puede reemplazar tu diario. Elige Fusionar para agregarle las entradas de este archivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo una copia de seguridad de Piru puede reemplazar tu diario. Elige Fusionar para agregarle las entradas de este archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule une sauvegarde Piru peut remplacer ton journal. Choisis Fusionner pour y ajouter les entrées de ce fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を置き換えられるのはPiruバックアップだけです。このファイルの記録を追加するには「統合」を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널을 교체할 수 있는 것은 Piru 백업뿐입니다. 이 파일의 기록을 추가하려면 병합을 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só um backup do Piru pode substituir seu diário. Escolha Mesclar para adicionar a ele os registros deste arquivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить журнал может только резервная копия Piru. Выбери «Объединить», чтобы добавить в него записи из этого файла."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğünü yalnızca bir Piru yedeği değiştirebilir. Bu dosyadaki kayıtları eklemek için Birleştir’i seç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有 Piru 备份可以替换你的日记。请选择“合并”，把此文件的记录加入日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有 Piru 備份可以取代你的日記。請選擇「合併」，把此檔案的記錄加入日記。"
           }
         }
       }
@@ -246664,6 +248264,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "概述"
+          }
+        }
+      }
+    },
+    "Own Peak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico propio"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico propio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pic propre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それぞれのピーク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각자의 정점"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico próprio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой пик"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi zirvesi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各自峰值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各自峰值"
           }
         }
       }
@@ -256185,6 +257849,70 @@
         }
       }
     },
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede deducir por sí solo las columnas, el orden de las fechas o el separador decimal de esta hoja. Impórtala en Piru, en Dispositivos y copia de seguridad, para revisarlos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede deducir por sí solo las columnas, el orden de las fechas o el separador decimal de esta hoja. Impórtala en Piru, en Dispositivos y copia de seguridad, para revisarlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ne peut pas déduire seul les colonnes, l’ordre des dates ou le séparateur décimal de cette feuille. Importe-la dans Piru, sous Appareils et sauvegarde, pour les vérifier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruはこのシートの列、日付の順序、小数点記号を自動では判断できません。確認するには、Piruの「デバイスとバックアップ」から読み込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 이 시트의 열, 날짜 순서, 소수점 기호를 스스로 판단할 수 없습니다. 확인하려면 Piru의 기기 및 백업에서 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru não consegue identificar sozinho as colunas, a ordem das datas ou o separador decimal desta planilha. Importe-a no Piru, em Dispositivos e backup, para conferir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru не может сам определить столбцы, порядок дат или десятичный разделитель этой таблицы. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы проверить их."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru bu tablonun sütunlarını, tarih sırasını ya da ondalık işaretini kendi başına çıkaramıyor. Kontrol etmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 无法自行判断这张表的列、日期顺序或小数点。请在 Piru 的“设备与备份”中导入，以检查这些设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 無法自行判斷這張表的欄位、日期順序或小數點。請在 Piru 的「裝置與備份」中匯入，以檢查這些設定。"
+          }
+        }
+      }
+    },
     "Piru cannot assess emergencies. Call or text a service above to reach a trained responder." : {
       "localizations" : {
         "es" : {
@@ -262504,6 +264232,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接埠 %@ 已被另一個 App 佔用。請選擇其他連接埠。"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posição"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
           }
         }
       }
@@ -282447,6 +284239,70 @@
         }
       }
     },
+    "Repeated Doses" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosis repetidas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosis repetidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doses répétées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繰り返しの用量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 복용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doses repetidas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторные дозы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrarlanan dozlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复剂量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複劑量"
+          }
+        }
+      }
+    },
     "Repeated doses accumulate faster than expected" : {
       "localizations" : {
         "es" : {
@@ -282763,6 +284619,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每 %lld 小時重複一次。"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置き換え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "교체"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substituir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değiştir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代"
           }
         }
       }
@@ -302056,6 +303976,70 @@
         }
       }
     },
+    "Session Curve Heights" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altura de las curvas en sesiones"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altura de las curvas en sesiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauteur des courbes de session"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションの曲線の高さ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 곡선 높이"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altura das curvas na sessão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высота кривых в сессии"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seans eğri yükseklikleri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场次曲线高度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場次曲線高度"
+          }
+        }
+      }
+    },
     "Session Data" : {
       "localizations" : {
         "es" : {
@@ -315373,6 +317357,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已略過%@：沒有可重複的上次補充。"
+          }
+        }
+      }
+    },
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron entradas que Piru no pudo leer: %lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitieron entradas que Piru no pudo leer: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld entrée illisible ignorée](inflect: true)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruが読み取れない記録を%lld件スキップしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 읽을 수 없는 기록 %lld개를 건너뛰었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld registro ilegível ignorado](inflect: true)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено записей, которые Piru не смог прочитать: %lld."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’nun okuyamadığı %lld kayıt atlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %lld 条 Piru 无法读取的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已略過 %lld 筆 Piru 無法讀取的記錄。"
           }
         }
       }
@@ -348339,6 +350387,70 @@
         }
       }
     },
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia contiene perfiles que necesitan una elección. Impórtala en Piru, en Dispositivos y copia de seguridad, para elegir adónde va cada uno."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia contiene perfiles que necesitan una elección. Impórtala en Piru, en Dispositivos y copia de seguridad, para elegir adónde va cada uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde contient des profils qui demandent un choix. Importe-la dans Piru, sous Appareils et sauvegarde, pour choisir où va chacun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバックアップには選択が必要なプロフィールがあります。それぞれの行き先を選ぶには、Piruの「デバイスとバックアップ」から読み込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 백업에는 선택이 필요한 프로필이 있습니다. 각 프로필을 어디에 둘지 고르려면 Piru의 기기 및 백업에서 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este backup tem perfis que pedem uma escolha. Importe-o no Piru, em Dispositivos e backup, para escolher para onde vai cada um."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой резервной копии есть профили, для которых нужен выбор. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы выбрать, куда пойдёт каждый."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yedekte seçim gerektiren profiller var. Her birinin nereye gideceğini seçmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份中的个人资料需要你做出选择。请在 Piru 的“设备与备份”中导入，以选择每份资料的去向。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份中的個人檔案需要你做出選擇。請在 Piru 的「裝置與備份」中匯入，以選擇每份檔案的去向。"
+          }
+        }
+      }
+    },
     "This backup is encrypted. Enter the passphrase it was made with." : {
       "localizations" : {
         "es" : {
@@ -348399,6 +350511,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此備份已加密。請輸入建立它時使用的通行碼。"
+          }
+        }
+      }
+    },
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia está protegida con una frase de contraseña. Impórtala en Piru, en Dispositivos y copia de seguridad, para escribirla."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia está protegida con una frase de contraseña. Impórtala en Piru, en Dispositivos y copia de seguridad, para escribirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde est protégée par une phrase secrète. Importe-la dans Piru, sous Appareils et sauvegarde, pour la saisir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバックアップはパスフレーズで保護されています。パスフレーズを入力するには、Piruの「デバイスとバックアップ」から読み込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 백업은 암호 문구로 보호되어 있습니다. 암호 문구를 입력하려면 Piru의 기기 및 백업에서 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este backup está protegido por uma frase-senha. Importe-o no Piru, em Dispositivos e backup, para digitá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта резервная копия защищена парольной фразой. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы ввести фразу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yedek bir parolayla korunuyor. Parolayı girmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份由口令加密。请在 Piru 的“设备与备份”中导入它，以输入口令。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份以通行碼加密。請在 Piru 的「裝置與備份」中匯入它，以輸入通行碼。"
           }
         }
       }
@@ -349296,6 +351472,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這一天已儲存。"
+          }
+        }
+      }
+    },
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra tu diario actual y restaura solo las entradas del archivo. Antes se guarda una copia del diario en Copias guardadas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra tu diario actual y restaura solo las entradas del archivo. Antes se guarda una copia del diario en Copias guardadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela supprime ton journal actuel et ne restaure que les entrées du fichier. Une copie du journal est d’abord gardée dans les copies enregistrées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の記録を削除し、ファイルの記録だけを復元します。その前に、記録のコピーが「保存済みコピー」に保管されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 저널을 삭제하고 파일의 기록만 복원합니다. 그 전에 저널 사본을 저장된 사본에 보관합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso apaga seu diário atual e restaura apenas os registros do arquivo. Antes, uma cópia do diário fica guardada em Cópias salvas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущий журнал будет удалён, и восстановятся только записи из файла. Перед этим копия журнала сохраняется в «Сохранённые копии»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, mevcut günlüğünü siler ve yalnızca dosyadaki kayıtları geri yükler. Önce günlüğün bir kopyası Kaydedilmiş kopyalar’da saklanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会删除你当前的日记，只恢复文件中的记录。删除前会在“已保存的副本”中保留一份日记副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會刪除你目前的日記，只還原檔案中的記錄。刪除前會在「已儲存的副本」中保留一份日記副本。"
           }
         }
       }
@@ -350454,6 +352694,70 @@
         }
       }
     },
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo cambia cómo Piru muestra sustancias de la biblioteca o su prioridad de fuentes. Impórtalo en Piru, en Dispositivos y copia de seguridad, para revisar el cambio antes."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo cambia cómo Piru muestra sustancias de la biblioteca o su prioridad de fuentes. Impórtalo en Piru, en Dispositivos y copia de seguridad, para revisar el cambio antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier change la façon dont Piru affiche des substances de la bibliothèque ou sa priorité des sources. Importe-le dans Piru, sous Appareils et sauvegarde, pour vérifier le changement d’abord."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルは、Piruでのライブラリの物質の表示や出典の優先順位を変更します。先に変更内容を確認するには、Piruの「デバイスとバックアップ」から読み込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일은 Piru가 라이브러리 물질을 표시하는 방식이나 출처 우선순위를 바꿉니다. 먼저 변경 사항을 확인하려면 Piru의 기기 및 백업에서 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo muda como o Piru mostra substâncias da biblioteca ou a prioridade das fontes. Importe-o no Piru, em Dispositivos e backup, para revisar a mudança antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл меняет то, как Piru показывает вещества из библиотеки, или приоритет источников. Импортируй его в Piru в разделе «Устройства и резервные копии», чтобы сначала проверить изменение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya, Piru’nun kütüphanedeki maddeleri gösterme biçimini ya da kaynak önceliğini değiştiriyor. Değişikliği önce gözden geçirmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件会改变 Piru 显示物质库中物质的方式或来源优先级。请在 Piru 的“设备与备份”中导入，先查看这些更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案會改變 Piru 顯示物質庫中物質的方式或來源優先順序。請在 Piru 的「裝置與備份」中匯入，先查看這些變更。"
+          }
+        }
+      }
+    },
     "This file has doses for %lld people" : {
       "localizations" : {
         "es" : {
@@ -350706,6 +353010,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個檔案中沒有 Piru 能讀取的欄。請將試算表匯出為 CSV，每列一個劑量。"
+          }
+        }
+      }
+    },
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo contiene dosis de otras personas. Impórtalo en Piru, en Dispositivos y copia de seguridad, para elegir a qué diario van las dosis de cada persona."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo contiene dosis de otras personas. Impórtalo en Piru, en Dispositivos y copia de seguridad, para elegir a qué diario van las dosis de cada persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier contient les doses d’autres personnes. Importe-le dans Piru, sous Appareils et sauvegarde, pour choisir dans quel journal vont les doses de chacune."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには他の人の用量が含まれています。各人の用量を誰の記録に入れるか選ぶには、Piruの「デバイスとバックアップ」から読み込んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 다른 사람의 복용 기록이 들어 있습니다. 각 사람의 복용 기록을 어느 저널에 넣을지 고르려면 Piru의 기기 및 백업에서 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo tem doses de outras pessoas. Importe-o no Piru, em Dispositivos e backup, para escolher em qual diário entram as doses de cada pessoa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле есть дозы других людей. Импортируй его в Piru в разделе «Устройства и резервные копии», чтобы выбрать, в чей журнал пойдут дозы каждого."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosyada başka kişilerin dozları var. Her kişinin dozlarının kimin günlüğüne gideceğini seçmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件含有其他人的剂量。请在 Piru 的“设备与备份”中导入，以选择每个人的剂量放进谁的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案含有其他人的劑量。請在 Piru 的「裝置與備份」中匯入，以選擇每個人的劑量放進誰的日記。"
           }
         }
       }
@@ -356994,6 +359362,70 @@
         }
       }
     },
+    "Title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題"
+          }
+        }
+      }
+    },
     "Titration" : {
       "localizations" : {
         "es" : {
@@ -360089,6 +362521,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touch ID 開啟的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
+    "Touch the graph to read it at that moment. Pinch to zoom." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el gráfico para leerlo en ese momento. Pellizca para hacer zoom."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el gráfico para leerlo en ese momento. Pellizca para hacer zoom."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche le graphique pour le lire à ce moment. Pince pour zoomer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフをタッチすると、その時点の値を読み取れます。ピンチで拡大・縮小。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프를 터치하면 그 시점의 값을 읽습니다. 두 손가락으로 확대·축소합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no gráfico para lê-lo naquele momento. Faça pinça para ampliar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснись графика, чтобы прочитать его в этот момент. Сведи пальцы для масштаба."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O andaki değeri okumak için grafiğe dokun. Yakınlaştırmak için iki parmakla sıkıştır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触摸图表即可读取该时刻的数值。双指缩放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觸碰圖表即可讀取該時刻的數值。雙指縮放。"
           }
         }
       }
@@ -366515,6 +369011,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解鎖 Piru 後才能核准變更。"
+          }
+        }
+      }
+    },
+    "Unlock Piru to export your journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Piru para exportar tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Piru para exportar tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouille Piru pour exporter ton journal."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を書き出すには、Piruのロックを解除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널을 내보내려면 Piru 잠금을 해제하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie o Piru para exportar seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируй Piru, чтобы экспортировать журнал."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğünü dışa aktarmak için Piru’nun kilidini aç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Piru 后才能导出日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖 Piru 後才能匯出日記。"
+          }
+        }
+      }
+    },
+    "Unlock Piru to import a file." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Piru para importar un archivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea Piru para importar un archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouille Piru pour importer un fichier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを読み込むには、Piruのロックを解除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일을 가져오려면 Piru 잠금을 해제하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie o Piru para importar um arquivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируй Piru, чтобы импортировать файл."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya içe aktarmak için Piru’nun kilidini aç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Piru 后才能导入文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖 Piru 後才能匯入檔案。"
           }
         }
       }
@@ -391397,6 +394021,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "縮放"
+          }
+        }
+      }
+    },
+    "Zoom In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom avant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拡大"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확대"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakınlaştır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大"
+          }
+        }
+      }
+    },
+    "Zoom Out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom arrière"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮小"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "축소"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduzir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzaklaştır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩小"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縮小"
           }
         }
       }

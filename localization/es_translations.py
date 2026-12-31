@@ -6188,6 +6188,23 @@ ES = {
     "It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents.": "No cambia nada de tu diario. Puedes cambiar lo que lee, o quitarlo, en Configuración ▸ IA y agentes.",
     "Connect %@?": "¿Conectar %@?",
     "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.": "Los nombres aparecen como en tu diario, incluidos los que renombraste. Una sustancia renombrada sigue mostrando su curva de efecto y las horas de sus dosis.",
+    "By Dose": "Por dosis",
+    "Own Peak": "Pico propio",
+    "Curves compare across substances: a heavy dose of one stands taller than a light dose of another.": "Las curvas se comparan entre sustancias: una dosis alta de una queda más alta que una dosis baja de otra.",
+    "Each substance's highest point reaches the top, so every curve reads against itself.": "El punto más alto de cada sustancia llega arriba, así que cada curva se lee respecto a sí misma.",
+    "Session Curve Heights": "Altura de las curvas en sesiones",
+    "Full Screen": "Pantalla completa",
+    "Repeated Doses": "Dosis repetidas",
+    "Each Dose": "Cada dosis",
+    "Combined": "Combinadas",
+    "Heights": "Alturas",
+    "Title": "Título",
+    "Graph Options": "Opciones del gráfico",
+    "Clear Reading": "Borrar lectura",
+    "Touch the graph to read it at that moment. Pinch to zoom.": "Toca el gráfico para leerlo en ese momento. Pellizca para hacer zoom.",
+    "Zoom Out": "Alejar",
+    "Zoom In": "Acercar",
+    "Position": "Posición",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
