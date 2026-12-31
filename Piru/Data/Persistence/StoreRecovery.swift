@@ -28,7 +28,7 @@ nonisolated enum StoreRecovery {
     ]
 
     /// The sidecar reason of the copy set aside before a Journal Tools change (Devices & Backup ▸
-    /// Journal Tools), listed under Saved Copies as "Before Journal Tools".
+    /// Journal Tools), listed under Saved Copies as "Before a Journal Tool".
     static let journalToolsReason = "pretools"
 
     /// The sidecar reason of the copy set aside before another journal merges into this one
@@ -289,16 +289,18 @@ nonisolated enum StoreRecovery {
     }
 
     /// Stores we might recover from: the timestamped sidecars (quarantined /
-    /// backed-up / superseded) beside the canonical store. When `includeIntentional` is false,
+    /// backed-up / superseded) of the store at `canonical`, the files beside it named
+    /// `<its name>.<reason>-<timestamp>`. When `includeIntentional` is false,
     /// deliberate snapshots (`predelete` / `prerestore`) are omitted so they are
     /// never auto-resurrected.
     static func recoveryCandidates(excluding canonical: URL, includeIntentional: Bool) -> [URL] {
         var out: [URL] = []
         let dir = canonical.deletingLastPathComponent()
+        let prefix = canonical.lastPathComponent + "."
         if let entries = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
             for name in entries {
-                // Sidecar main files only (skip their -shm/-wal): default.store.<tag>-<ts>
-                guard name.hasPrefix(storeName + "."), !name.hasSuffix("-shm"), !name.hasSuffix("-wal")
+                // Sidecar main files only (skip their -shm/-wal): <store>.<tag>-<ts>
+                guard name.hasPrefix(prefix), !name.hasSuffix("-shm"), !name.hasSuffix("-wal")
                 else { continue }
                 if !includeIntentional, let reason = sidecarReason(name), intentionalReasons.contains(reason) {
                     continue
@@ -316,8 +318,9 @@ nonisolated enum StoreRecovery {
         return out
     }
 
-    static func deleteRecoveryCopies() throws {
-        for base in recoveryCandidates(excluding: ownerStoreURL(), includeIntentional: true) {
+    /// Deletes every sidecar of the store at `store`, intentional snapshots included.
+    static func deleteRecoveryCopies(of store: URL = ownerStoreURL()) throws {
+        for base in recoveryCandidates(excluding: store, includeIntentional: true) {
             for suffix in storeSuffixes {
                 let url = URL(fileURLWithPath: base.path + suffix)
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
@@ -325,12 +328,12 @@ nonisolated enum StoreRecovery {
         }
     }
 
-    /// Extract the `<reason>` from a sidecar filename `default.store.<reason>-<ts>`
-    /// (ignoring a trailing `-shm`/`-wal`). Returns `nil` for a non-sidecar name.
+    /// Extract the `<reason>` from a sidecar filename `<store>.<reason>-<ts>`, the store being
+    /// `default.store` or a profile's `profile-<uuid>.store` (ignoring a trailing `-shm`/`-wal`).
+    /// Returns `nil` for a non-sidecar name.
     static func sidecarReason(_ fileName: String) -> String? {
-        let prefix = storeName + "."
-        guard fileName.hasPrefix(prefix) else { return nil }
-        var tag = String(fileName.dropFirst(prefix.count))
+        guard let store = fileName.range(of: ".store.") else { return nil }
+        var tag = String(fileName[store.upperBound...])
         for suffix in ["-shm", "-wal"] where tag.hasSuffix(suffix) {
             tag = String(tag.dropLast(suffix.count))
         }
@@ -617,10 +620,10 @@ nonisolated enum StoreRecovery {
     /// (`corrupt`), pre-recovery, *and* intentional snapshots (`predelete` /
     /// `prerestore`) — each with its row count, size, and timestamp, newest first.
     /// Unlike auto-recovery, this lists intentional snapshots too so the user can
-    /// deliberately roll back from the Data & Storage screen.
-    static func recoverableStores() -> [RecoverableStore] {
-        let canonical = ownerStoreURL()
-        return recoveryCandidates(excluding: canonical, includeIntentional: true)
+    /// deliberately roll back from the Data & Storage screen. The copies are those of the store
+    /// at `store`, the owner's unless another is named.
+    static func recoverableStores(of store: URL = ownerStoreURL()) -> [RecoverableStore] {
+        recoveryCandidates(excluding: store, includeIntentional: true)
             .map { url in
                 let name = url.lastPathComponent
                 return RecoverableStore(
