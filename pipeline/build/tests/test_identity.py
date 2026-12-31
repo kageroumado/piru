@@ -215,9 +215,6 @@ _MULTI_COMPONENT_OK = {
 _SALT_STORED_PENDING = {
     "2-MAPB",
     "4-Fluoroethamphetamine",
-    "4-Fluorophenylpiperazine",
-    "5-EAPB",
-    "BZP",
     "Bemethyl",
     "Cyputylone",
     "Dimethocaine",
@@ -229,10 +226,8 @@ _SALT_STORED_PENDING = {
     "Methiodone",
     "N-Pyrrolidino-etonitazene",
     "N-Pyrrolidino-metonitazene",
-    "PMMA",
     "PRL-8-53",
     "PV-8",
-    "RTI-111",
     "Tetracycline",
     "α-Pyrrolidinopropiophenone",
 }

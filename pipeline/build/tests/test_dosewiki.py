@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sqlite3
 import sys
 import unittest
@@ -15,12 +16,19 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 SNAPSHOT = REPO / "data/sources/dosewiki.json"
+ZH_SNAPSHOT = REPO / "data/sources/dosewiki-zh.json"
+LEGALITY_SNAPSHOT = REPO / "data/sources/dosewiki-legality.json"
+GLOSSARY_ZH_SNAPSHOT = REPO / "data/sources/dosewiki-glossary-zh.json"
+META_SNAPSHOT = REPO / "data/sources/dosewiki.meta.json"
 CURATED_IDS = REPO / "data/curated/dosewiki-ids.json"
 SUBSTANCE_IDS = REPO / "data/curated/substance-ids.json"
 DB = REPO / "Piru/Data/piru-substances.sqlite"
 
+_ISO_CODE_RE = re.compile(r"^[A-Z]{2}$")
+_CITE_LEAK_RE = re.compile(r"\[(?:cite:[^\]]+|citation-needed)\]")
+
 sys.path.insert(0, str(REPO / "pipeline" / "build"))
-import sqlite as build  # noqa: E402
+import sqlite as build
 
 
 def _load_fetcher():
@@ -53,36 +61,82 @@ class TestSnapshot(unittest.TestCase):
             raise unittest.SkipTest(f"{SNAPSHOT} not fetched; run pipeline/fetch/dosewiki.py")
         cls.payload = json.loads(SNAPSHOT.read_text())
         cls.records = cls.payload["records"]
+        cls.zh_payload = json.loads(ZH_SNAPSHOT.read_text()) if ZH_SNAPSHOT.exists() else None
+        cls.legality_payload = (
+            json.loads(LEGALITY_SNAPSHOT.read_text()) if LEGALITY_SNAPSHOT.exists() else None
+        )
+        cls.glossary_payload = (
+            json.loads(GLOSSARY_ZH_SNAPSHOT.read_text()) if GLOSSARY_ZH_SNAPSHOT.exists() else None
+        )
+        cls.meta_payload = json.loads(META_SNAPSHOT.read_text()) if META_SNAPSHOT.exists() else None
+
+    def test_no_license_blocked_key_survives_anywhere_in_any_snapshot(self):
+        """License-blocked fields (interactions, reagent_testing*) must never appear
+        at any depth in any committed dose.wiki snapshot."""
+        license_blocked = set(fetcher.LICENSE_BLOCKED)
+        snapshots = [
+            ("dosewiki.json", self.payload),
+            ("dosewiki-zh.json", self.zh_payload),
+            ("dosewiki-legality.json", self.legality_payload),
+            ("dosewiki-glossary-zh.json", self.glossary_payload),
+        ]
+        for label, payload in snapshots:
+            self.assertIsNotNone(payload, f"{label} missing; run pipeline/fetch/dosewiki.py")
+            with self.subTest(label):
+                seen = {key for key, _ in _walk(payload)} & license_blocked
+                self.assertEqual(set(), seen, label)
 
     def test_no_stripped_key_survives_anywhere_in_the_file(self):
-        """The license-blocked and content-dropped fields, at any depth.
+        """Content-dropped fields must stay out of EN and legality snapshots at any depth."""
+        dropped_leaves = {key.rsplit(".", 1)[-1] for key in fetcher.DROPPED}
+        for label, payload in (
+            ("dosewiki.json", self.payload),
+            ("dosewiki-legality.json", self.legality_payload),
+        ):
+            self.assertIsNotNone(payload, f"{label} missing")
+            with self.subTest(label):
+                seen = {key for key, _ in _walk(payload)} & dropped_leaves
+                self.assertEqual(set(), seen, label)
 
-        Checked over the whole tree rather than the record's top level: an
-        allowlist that grew a nested key back would still pass a top-level
-        check, and the licensing half of this list is not a matter of taste.
-        """
-        blocked = set(fetcher.LICENSE_BLOCKED)
-        blocked |= {key.rsplit(".", 1)[-1] for key in fetcher.DROPPED}
-        seen = {key for key, _ in _walk(self.payload)} & blocked
-        self.assertEqual(set(), seen)
-
-    def test_every_record_carries_its_slug_and_revision(self):
+    def test_every_record_carries_its_slug_revision_and_review_state(self):
         for record in self.records:
             self.assertTrue(record.get("slug"))
             self.assertTrue(record.get("publicRevision"))
+            self.assertIn(
+                record.get("review_state"),
+                ("completed", "in_progress", "needed"),
+                record["slug"],
+            )
 
-    def test_records_are_sorted_by_slug(self):
-        slugs = [record["slug"] for record in self.records]
-        self.assertEqual(sorted(slugs), slugs)
-        self.assertEqual(len(set(slugs)), len(slugs))
+    def test_records_are_sorted_by_slug_with_exact_en_zh_legality_parity(self):
+        self.assertIsNotNone(self.zh_payload, "dosewiki-zh.json missing")
+        self.assertIsNotNone(self.legality_payload, "dosewiki-legality.json missing")
+        en_slugs = [record["slug"] for record in self.records]
+        zh_slugs = [record["slug"] for record in self.zh_payload["records"]]
+        leg_slugs = [record["slug"] for record in self.legality_payload["records"]]
+        for label, slugs in (("en", en_slugs), ("zh", zh_slugs), ("legality", leg_slugs)):
+            self.assertEqual(sorted(slugs), slugs, label)
+            self.assertEqual(len(set(slugs)), len(slugs), label)
+        self.assertEqual(en_slugs, zh_slugs)
+        self.assertEqual(en_slugs, leg_slugs)
 
-    def test_the_snapshot_names_its_license_and_fetch_time(self):
-        self.assertIn("CC0", self.payload["license"])
-        self.assertTrue(self.payload["fetched_at"])
+    def test_the_snapshot_names_its_license_projection_version_and_fetch_time(self):
+        for label, payload in (
+            ("dosewiki.json", self.payload),
+            ("dosewiki-zh.json", self.zh_payload),
+            ("dosewiki-legality.json", self.legality_payload),
+        ):
+            self.assertIsNotNone(payload, f"{label} missing")
+            with self.subTest(label):
+                self.assertIn("CC0", payload["license"])
+                self.assertTrue(payload["fetched_at"])
+                self.assertEqual(fetcher.PROJECTION_VERSION, payload.get("projection_version"))
+        if self.meta_payload is not None:
+            self.assertEqual(
+                fetcher.PROJECTION_VERSION, self.meta_payload.get("projection_version")
+            )
 
     def test_every_record_says_whether_it_is_a_draft(self):
-        """Drafts (`priority: low`) ship in the snapshot; the build keeps them to
-        identity and links, which needs the field on every record."""
         for record in self.records:
             self.assertIn(record.get("priority"), ("low", "normal", "high"), record["slug"])
 
@@ -93,6 +147,202 @@ class TestSnapshot(unittest.TestCase):
                     reference.get("doi") or reference.get("pmid"),
                     f"{record['slug']}: reference with no DOI and no PMID",
                 )
+
+    def test_subjective_effects_are_projected_without_prose_bloat(self):
+        with_se = 0
+        for record in self.records:
+            se = record.get("subjective_effects")
+            if not se:
+                continue
+            with_se += 1
+            self.assertTrue(
+                set(se.keys()) <= {"sensory", "cognitive", "physical"},
+                f"{record['slug']}: unexpected subjective_effects keys {set(se.keys())}",
+            )
+            for sense, names in (se.get("sensory") or {}).items():
+                self.assertIsInstance(names, list, f"{record['slug']}.sensory.{sense}")
+                self.assertTrue(all(isinstance(n, str) and n for n in names))
+            for domain in ("cognitive", "physical"):
+                if domain in se:
+                    self.assertIsInstance(se[domain], list)
+                    self.assertTrue(all(isinstance(n, str) and n for n in se[domain]))
+        self.assertGreaterEqual(with_se, 200)
+
+    def test_zh_snapshot_carries_clean_summaries_and_omits_legality(self):
+        self.assertIsNotNone(self.zh_payload, "dosewiki-zh.json missing")
+        self.assertEqual("zh-Hans", self.zh_payload.get("locale"))
+        non_empty = 0
+        for record in self.zh_payload["records"]:
+            self.assertNotIn("legality", record, record["slug"])
+            self.assertIn(
+                record.get("review_state"),
+                ("completed", "in_progress", "needed"),
+                record["slug"],
+            )
+            trans = record.get("translation") or {}
+            self.assertTrue(trans.get("status"), record["slug"])
+            self.assertTrue(trans.get("url"), record["slug"])
+            summary = record.get("summary") or ""
+            self.assertIsNone(_CITE_LEAK_RE.search(summary), f"{record['slug']}: cite leak in ZH")
+            if summary.strip():
+                non_empty += 1
+        self.assertGreaterEqual(non_empty, 500)
+
+    def test_legality_snapshot_uses_iso_codes_and_drops_micronations(self):
+        self.assertIsNotNone(self.legality_payload, "dosewiki-legality.json missing")
+        known_isos = set(fetcher.COUNTRY_TO_ISO.values())
+        total_rows = 0
+        for record in self.legality_payload["records"]:
+            self.assertNotIn("usStates", record)
+            for iso, entry in (record.get("countries") or {}).items():
+                total_rows += 1
+                self.assertRegex(iso, _ISO_CODE_RE, f"{record['slug']}: invalid ISO key {iso!r}")
+                self.assertIn(iso, known_isos, f"{record['slug']}: unknown ISO {iso!r}")
+                self.assertIn(
+                    entry.get("canonicalStatus"),
+                    fetcher.VALID_CANONICAL_STATUSES,
+                    f"{record['slug']}.{iso}: invalid canonicalStatus",
+                )
+                for field in ("status", "designation", "notes"):
+                    text = entry.get(field) or ""
+                    self.assertIsNone(
+                        _CITE_LEAK_RE.search(text),
+                        f"{record['slug']}.{iso}.{field}: cite marker leaked",
+                    )
+        self.assertGreaterEqual(total_rows, 20_000)
+        raw_text = LEGALITY_SNAPSHOT.read_text()
+        self.assertNotIn("Republic of Molossia", raw_text)
+        self.assertNotIn('"Slovak Republic"', raw_text)
+        self.assertNotIn('"Russian Federation"', raw_text)
+
+    def test_glossary_zh_snapshot_carries_reviewed_terms(self):
+        self.assertIsNotNone(self.glossary_payload, "dosewiki-glossary-zh.json missing")
+        self.assertIn("CC0", self.glossary_payload["license"])
+        self.assertEqual("zh-Hans", self.glossary_payload.get("locale"))
+        items = self.glossary_payload.get("items") or []
+        self.assertEqual(self.glossary_payload.get("count"), len(items))
+        self.assertGreaterEqual(len(items), 500)
+        kinds = {item["kind"] for item in items}
+        for required in (
+            "effect-name",
+            "route",
+            "psychoactive-class",
+            "chemical-class",
+            "enum:legal-status",
+        ):
+            self.assertIn(required, kinds)
+        human_reviewed = sum(1 for item in items if item.get("provenance") == "human_review")
+        self.assertGreaterEqual(human_reviewed, 233)
+
+
+class TestFetcherProjections(unittest.TestCase):
+    def test_infer_canonical_status_handles_word_boundaries_and_edge_cases(self):
+        self.assertEqual("prohibited", fetcher.infer_canonical_status("Illegal"))
+        self.assertEqual("prohibited", fetcher.infer_canonical_status("Class A"))
+        self.assertEqual("prohibited", fetcher.infer_canonical_status("Controlled substance"))
+        self.assertEqual("analog_covered", fetcher.infer_canonical_status("Schedule I (analogue)"))
+        self.assertEqual(
+            "analog_covered",
+            fetcher.infer_canonical_status("Illegal (Psychoactive Substances Act 2016)"),
+        )
+        self.assertEqual("restricted_other", fetcher.infer_canonical_status("Schedule IV CDSA"))
+        self.assertEqual(
+            "restricted_other",
+            fetcher.infer_canonical_status("Unscheduled (Federal); Schedule I (Virginia)"),
+        )
+        self.assertEqual("unscheduled", fetcher.infer_canonical_status("Unscheduled"))
+        self.assertEqual(
+            "legal_regulated",
+            fetcher.infer_canonical_status("Legal; protected cultural heritage"),
+        )
+        self.assertEqual("legal_regulated", fetcher.infer_canonical_status("Over the counter"))
+        self.assertEqual("prescription_only", fetcher.infer_canonical_status("Prescription only"))
+        self.assertEqual("decriminalized", fetcher.infer_canonical_status("Decriminalized"))
+
+    def test_project_legality_drops_molossia_and_collapses_duplicate_aliases(self):
+        sample = {
+            "slug": "test-compound",
+            "publicRevision": "rev-1",
+            "legality": {
+                "international": ["Schedule I [cite:un-1971]"],
+                "countries": {
+                    "Republic of Molossia": {
+                        "canonicalStatus": "legal_regulated",
+                        "status": "Legal",
+                        "notes": "Joke micronation.",
+                    },
+                    "Slovakia": {
+                        "canonicalStatus": "prohibited",
+                        "status": "Illegal",
+                        "notes": "Preferred Slovakia note.",
+                    },
+                    "Slovak Republic": {
+                        "canonicalStatus": "prohibited",
+                        "status": "Illegal",
+                        "notes": "Duplicate alias note.",
+                    },
+                    "Russia": {
+                        "canonicalStatus": "restricted_other",
+                        "status": "Restricted",
+                        "notes": "Preferred Russia note.",
+                    },
+                    "Russian Federation": {
+                        "canonicalStatus": "restricted_other",
+                        "status": "Restricted",
+                        "notes": "Duplicate Russia note.",
+                    },
+                    "United Kingdom": {
+                        "status": "Class A[cite:uk-mda]",
+                        "notes": "Controlled as Class A.[citation-needed]",
+                    },
+                },
+                "usStates": {"CA": {"status": "Illegal"}},
+            },
+        }
+        projected = fetcher.project_legality(sample)
+        self.assertEqual(["Schedule I"], projected["international"])
+        self.assertEqual({"GB", "RU", "SK"}, set(projected["countries"].keys()))
+        self.assertEqual("Preferred Slovakia note.", projected["countries"]["SK"]["notes"])
+        self.assertEqual("Preferred Russia note.", projected["countries"]["RU"]["notes"])
+        self.assertEqual("prohibited", projected["countries"]["GB"]["canonicalStatus"])
+        self.assertEqual("Class A", projected["countries"]["GB"]["status"])
+        self.assertEqual("Controlled as Class A.", projected["countries"]["GB"]["notes"])
+        self.assertNotIn("usStates", projected)
+
+    def test_project_legality_rejects_unmapped_country(self):
+        sample = {
+            "slug": "bad-country",
+            "publicRevision": "rev-1",
+            "legality": {"countries": {"Atlantis": {"status": "Legal"}}},
+        }
+        with self.assertRaises(ValueError):
+            fetcher.project_legality(sample)
+
+    def test_assert_no_license_blocked_catches_nested_keys(self):
+        for key in fetcher.LICENSE_BLOCKED:
+            with self.assertRaises(RuntimeError):
+                fetcher.assert_no_license_blocked({"records": [{"nested": {key: []}}]}, "test")
+
+    def test_zh_cache_key_tracks_revision_and_translation_fields(self):
+        base = {
+            "publicRevision": "rev-1",
+            "translation": {
+                "status": "machine_translated",
+                "segments": {"total": 10, "human_reviewed": 0},
+                "reviewed_at": None,
+            },
+        }
+        same = json.loads(json.dumps(base))
+        self.assertEqual(fetcher._zh_cache_key(base), fetcher._zh_cache_key(same))
+        for mutator in (
+            lambda r: r.update({"publicRevision": "rev-2"}),
+            lambda r: r["translation"].update({"status": "human_reviewed"}),
+            lambda r: r["translation"]["segments"].update({"human_reviewed": 1}),
+            lambda r: r["translation"].update({"reviewed_at": "2026-12-31T00:00:00Z"}),
+        ):
+            changed = json.loads(json.dumps(base))
+            mutator(changed)
+            self.assertNotEqual(fetcher._zh_cache_key(base), fetcher._zh_cache_key(changed))
 
 
 class TestCuratedJoin(unittest.TestCase):
@@ -111,6 +361,11 @@ class TestCuratedJoin(unittest.TestCase):
         """
         undecided = [r["slug"] for r in self.records if r["slug"] not in self.entries]
         self.assertEqual([], undecided)
+
+    def test_no_stale_removed_slugs_remain_in_curated_ids(self):
+        live = {r["slug"] for r in self.records}
+        stale = sorted(slug for slug in self.entries if slug not in live)
+        self.assertEqual([], stale)
 
     def test_an_unmapped_slug_says_why(self):
         for slug, entry in self.entries.items():
@@ -259,7 +514,10 @@ class TestParsers(unittest.TestCase):
         }
         for ref_id, fix in corrections.items():
             with self.subTest(ref_id):
-                self.assertIn(ref_id, snapshot, "the correction names no dose.wiki reference")
+                self.assertTrue(
+                    ref_id in snapshot,
+                    f"{ref_id}: the correction names no dose.wiki reference (fixed upstream?)",
+                )
                 original = snapshot[ref_id]
                 self.assertTrue(
                     any(str(original.get(k) or "") != str(v) for k, v in fix.items()),
@@ -327,24 +585,69 @@ class TestBuiltDatabase(unittest.TestCase):
             self.assertEqual("LOW", row["confidence"])
             self.assertNotEqual("modulator", row["action"])
 
-    def test_only_reviewed_articles_reach_numbers_or_prose(self):
-        """A draft contributes chemistry, aliases and its link, never a number or
-        a summary: those need `expert_reviewed`."""
+    def test_only_mapped_articles_reach_numbers_or_prose_and_unreviewed_contribute(self):
+        """Every mapped article (reviewed or unreviewed) may contribute doses,
+        durations, half-lives, bindings, and prose; `substance_uid: null`
+        articles stay out of every table."""
         records = json.loads(SNAPSHOT.read_text())["records"]
-        reviewed = {r["slug"] for r in records if r.get("expert_reviewed")}
-        names = {
+        entries = build.load_dosewiki_ids()
+        mapped_names = {
             entry["name"]
-            for slug, entry in build.load_dosewiki_ids().items()
-            if slug in reviewed and entry.get("name")
+            for entry in entries.values()
+            if entry.get("substance_uid") and entry.get("name")
         }
+        unreviewed_slugs = {r["slug"] for r in records if not r.get("expert_reviewed")}
+        unreviewed_mapped_names = {
+            entry["name"]
+            for slug, entry in entries.items()
+            if slug in unreviewed_slugs and entry.get("substance_uid") and entry.get("name")
+        }
+        unreviewed_hits = 0
         for table in ("dose_ranges", "durations", "half_lives", "bindings", "descriptions"):
             rows = self.db.execute(
                 f"SELECT DISTINCT s.canonical_name FROM {table} t"
                 "  JOIN substances s ON s.id = t.substance_id WHERE t.source_id = ?",
                 (self.source_id,),
             ).fetchall()
-            stray = sorted(row[0] for row in rows if row[0] not in names)
+            present = {row[0] for row in rows}
+            stray = sorted(present - mapped_names)
             self.assertEqual([], stray, table)
+            unreviewed_hits += len(present & unreviewed_mapped_names)
+        self.assertGreater(
+            unreviewed_hits,
+            0,
+            "mapped non-expert_reviewed dose.wiki articles should contribute rows",
+        )
+
+    def test_zh_descriptions_land_for_mapped_substances(self):
+        entries = build.load_dosewiki_ids()
+        mapped_names = {
+            entry["name"]
+            for entry in entries.values()
+            if entry.get("substance_uid") and entry.get("name")
+        }
+        rows = self.db.execute(
+            "SELECT DISTINCT s.canonical_name FROM descriptions d"
+            "  JOIN substances s ON s.id = d.substance_id"
+            " WHERE d.source_id = ? AND d.language = 'zh-Hans'",
+            (self.source_id,),
+        ).fetchall()
+        names = {row[0] for row in rows}
+        self.assertGreaterEqual(len(names), 400)
+        self.assertEqual([], sorted(names - mapped_names))
+
+    def test_legality_rows_land_when_table_exists(self):
+        tables = [
+            row[0]
+            for row in self.db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%legality%'"
+            ).fetchall()
+        ]
+        if not tables:
+            self.skipTest("legality table not yet present in this build")
+        table = tables[0]
+        count = self.db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        self.assertGreater(count, 1000, f"{table} should carry populated legality rows")
 
     def test_dose_rows_carry_the_recreational_regime(self):
         """`salt_form` is deliberately not checked: dose.wiki never states a
@@ -525,23 +828,26 @@ class DoseGateTests(unittest.TestCase):
 
     def test_class_ceiling_and_absorption_floor(self):
         con = self._db()
-        gates = [
-            {
-                "class_context": "fentanyl-anilidopiperidines",
-                "max_tier_mg": 2.0,
-                "exempt_sources": ["piru-curated"],
-                "reason": "test",
-            }
-        ]
-        result = self.gates.GateResult()
-        self.gates.apply_class_ceilings(con.cursor(), gates, result)
-        self.gates.apply_absorption_floor(con.cursor(), result)
-        self.assertEqual(
-            [("Acetylfentanyl", "tripsit", "oral"), ("Meth", "tripsit", "oral")],
-            sorted((h.substance, h.source, h.route) for h in result.hits),
-        )
-        self.assertEqual(3, con.execute("SELECT COUNT(*) FROM dose_ranges").fetchone()[0])
-        self.assertEqual(2, con.execute("SELECT COUNT(*) FROM durations").fetchone()[0])
+        try:
+            gates = [
+                {
+                    "class_context": "fentanyl-anilidopiperidines",
+                    "max_tier_mg": 2.0,
+                    "exempt_sources": ["piru-curated"],
+                    "reason": "test",
+                }
+            ]
+            result = self.gates.GateResult()
+            self.gates.apply_class_ceilings(con.cursor(), gates, result)
+            self.gates.apply_absorption_floor(con.cursor(), result)
+            self.assertEqual(
+                [("Acetylfentanyl", "tripsit", "oral"), ("Meth", "tripsit", "oral")],
+                sorted((h.substance, h.source, h.route) for h in result.hits),
+            )
+            self.assertEqual(3, con.execute("SELECT COUNT(*) FROM dose_ranges").fetchone()[0])
+            self.assertEqual(2, con.execute("SELECT COUNT(*) FROM durations").fetchone()[0])
+        finally:
+            con.close()
 
     def test_non_mass_units_are_outside_the_ceiling(self):
         self.assertIsNone(self.gates.mg_factor("µg/kg"))

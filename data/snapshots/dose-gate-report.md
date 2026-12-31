@@ -2,7 +2,7 @@
 
 Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`data/curated/toxic-dose-floors.json`), a phase too short for its route, a Shulgin no-activity bound, a ladder ten times from every other source, or characters from a script no source text uses. Each is a value to report upstream; each rule is in `pipeline/build/dose_gates.py`.
 
-93 row(s) deleted.
+95 row(s) deleted.
 
 ## Shulgin no-activity bound · the DOSAGE line is not a dose
 
@@ -106,6 +106,7 @@ Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`
 | Acetylfentanyl | freeodwiki | sublingual | strong_upper 20 mg — 7 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
 | Acetylfentanyl | psychonautwiki | insufflation | strong_upper 20 mg — 6 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
 | Acetylfentanyl | psychonautwiki | sublingual | strong_upper 20 mg — 6 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
+| Valerylfentanyl | dosewiki | oral | threshold 50 mg — 3 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
 
 ## foreign script · characters no source text uses
 
@@ -121,3 +122,9 @@ Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`
 | substance | source | route | detail |
 |---|---|---|---|
 | Halazepam | drug.community | oral | 3600 mg — {'unit': 'mg', 'threshold': 5.0, 'light': {'lower': 100.0, 'upper': 100.0}, 'common': {'lower': 200.0, 'upper': 200.0}, 'strong': {'lower': 400.0, 'upper': 400.0}, 'heavy': 3600.0} |
+
+## toxic floor · severe at 60 mg
+
+| substance | source | route | detail |
+|---|---|---|---|
+| Para-Methoxyamphetamine | dosewiki | oral | common_upper 60 mg reaches the severe floor (EMCDDA, Report on the risk assessment of PMMA in the framework of the joint action on new synthetic drugs, Risk Assessments series No. 5 (2003), ISBN 92-9168-137-7) |

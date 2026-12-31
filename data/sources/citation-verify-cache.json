@@ -477,6 +477,20 @@
   "title": "Synthesis, analytical characterization, and monoamine transporter activity of the new psychoactive substance 4\u2010methylphenmetrazine (4\u2010MPM), with differentiation from its <i>ortho</i>\u2010 and <i>meta</i>\u2010 positional isomers",
   "year": 2018
  },
+ "doi:10.1002/dta.2502": {
+  "authors": [
+   "Costa",
+   "Cunha",
+   "Lanaro",
+   "Cunha",
+   "Walther",
+   "Baumann"
+  ],
+  "journal": "Drug Testing and Analysis",
+  "subjects": [],
+  "title": "Analytical quantification, intoxication case series, and pharmacological mechanism of action for <i>N</i>\u2010ethylnorpentylone (<i>N</i>\u2010ethylpentylone or ephylone)",
+  "year": 2018
+ },
  "doi:10.1002/dta.2595": {
   "journal": "Drug testing and analysis",
   "subjects": [],
@@ -1114,6 +1128,21 @@
   "journal": "Psychopharmacology",
   "subjects": [],
   "title": "Structure-activity relationships of bath salt components: substituted cathinones and benzofurans at biogenic amine transporters",
+  "year": 2018
+ },
+ "doi:10.1007/s00213-018-5063-9": {
+  "authors": [
+   "Blough",
+   "Decker",
+   "Landavazo",
+   "Namjoshi",
+   "Partilla",
+   "Baumann",
+   "Rothman"
+  ],
+  "journal": "Psychopharmacology",
+  "subjects": [],
+  "title": "The dopamine, serotonin and norepinephrine releasing activities of a series of methcathinone analogs in male rat brain synaptosomes",
   "year": 2018
  },
  "doi:10.1007/s00213-018-5075-5": {
@@ -2118,6 +2147,17 @@
   "subjects": [],
   "title": "Pharmacological characterizations of the 'legal high' fluorolintane and isomers",
   "year": "2019"
+ },
+ "doi:10.1016/j.ejphar.2020.173437": {
+  "authors": [
+   "Irie",
+   "Yamazaki",
+   "Kikura-Hanajiri"
+  ],
+  "journal": "European Journal of Pharmacology",
+  "subjects": [],
+  "title": "F-phenibut (\u03b2-(4-Fluorophenyl)-GABA), a potent GABAB receptor agonist, activates an outward-rectifying K+ current and suppresses the generation of action potentials in mouse cerebellar Purkinje cells",
+  "year": 2020
  },
  "doi:10.1016/j.ejphar.2025.178047": {
   "journal": "European journal of pharmacology",
@@ -3795,6 +3835,28 @@
   "title": "Structure-activity relationships of serotonergic 5-MeO-DMT derivatives: insights into psychoactive and thermoregulatory properties",
   "year": 2024
  },
+ "doi:10.1038/s41380-025-03308-2": {
+  "authors": [
+   "Puigseslloses",
+   "Nadal-Gratac\u00f3s",
+   "Fum\u00e0s",
+   "Modenutti",
+   "Pottie",
+   "Ortigosa",
+   "Pablo-Quesada",
+   "Riera-Colomer",
+   "Ettcheto",
+   "Berzosa",
+   "Pubill",
+   "Stove",
+   "Escubedo",
+   "L\u00f3pez-Arnau"
+  ],
+  "journal": "Molecular Psychiatry",
+  "subjects": [],
+  "title": "Neuropharmacology of halogenated DMT analogs: psychoplastogenic and antidepressant properties of 5-Br-DMT, a psychedelic derivative with low hallucinogenic potential",
+  "year": 2025
+ },
  "doi:10.1038/s41386-018-0251-1": {
   "journal": "Neuropsychopharmacology : official publication of the American College of Neuropsychopharmacology",
   "subjects": [],
@@ -4797,6 +4859,20 @@
   "title": "Disposition of Toxic Drugs and Chemicals in Man, 12th Edition",
   "year": 2020
  },
+ "doi:10.1093/jat/bkaa134": {
+  "authors": [
+   "Czerwinska",
+   "Parkin",
+   "George",
+   "Kicman",
+   "Dargan",
+   "Abbate"
+  ],
+  "journal": "Journal of Analytical Toxicology",
+  "subjects": [],
+  "title": "Pharmacokinetics of Mephedrone and Its Metabolites in Whole Blood and Plasma after Controlled Intranasal Administration to Healthy Human Volunteers",
+  "year": 2020
+ },
  "doi:10.1093/jat/bkab036": {
   "journal": "Journal of Analytical Toxicology",
   "subjects": [],
@@ -5534,6 +5610,15 @@
   "subjects": [],
   "title": "Pharmacokinetics and bioavailability of midazolam in man",
   "year": "1983"
+ },
+ "doi:10.1111/j.1365-2125.1983.tb02301.x": {
+  "authors": [
+   "Bechtel"
+  ],
+  "journal": "British Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetics and metabolism of brotizolam in humans.",
+  "year": 1983
  },
  "doi:10.1111/j.1365-2125.1983.tb02302.x": {
   "journal": "British journal of clinical pharmacology",
@@ -7400,6 +7485,17 @@
   "title": "Pharmacokinetically Based Estimation of Patient Compliance with Oral Anticancer Chemotherapies",
   "year": 2009
  },
+ "doi:10.2165/00003495-199700532-00006": {
+  "authors": [
+   "Dayer",
+   "Desmeules",
+   "Collart"
+  ],
+  "journal": "Drugs",
+  "subjects": [],
+  "title": "Pharmacologie du tramadol",
+  "year": 1997
+ },
  "doi:10.2165/00063030-200418040-00003": {
   "journal": "BioDrugs : clinical immunotherapeutics, biopharmaceuticals and gene therapy",
   "subjects": [],
@@ -7460,6 +7556,22 @@
   "title": "Molecular and Cellular Mechanisms of Rapid-Acting Antidepressants Ketamine and Scopolamine",
   "year": "2017"
  },
+ "doi:10.2174/1570159x18666200110121333": {
+  "authors": [
+   "Orsolini",
+   "Corkery",
+   "Chiappini",
+   "Guirguis",
+   "Vento",
+   "De Berardis",
+   "Papanti",
+   "Schifano"
+  ],
+  "journal": "Current Neuropharmacology",
+  "subjects": [],
+  "title": "\u2018New/Designer Benzodiazepines\u2019: An Analysis of the Literature and Psychonauts\u2019 Trip Reports",
+  "year": 2020
+ },
  "doi:10.2174/1874613600802010039": {
   "journal": "The Open AIDS Journal",
   "subjects": [],
@@ -7477,6 +7589,16 @@
   "subjects": [],
   "title": "Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial",
   "year": "2006"
+ },
+ "doi:10.2478/aiht-2023-74-3771": {
+  "authors": [
+   "Wu",
+   "Fu"
+  ],
+  "journal": "Archives of Industrial Hygiene and Toxicology",
+  "subjects": [],
+  "title": "Recent findings and advancements in the detection of designer benzodiazepines: a brief review",
+  "year": 2023
  },
  "doi:10.2810/107576": {
   "authors": [
@@ -7556,6 +7678,17 @@
   "subjects": [],
   "title": "Pharmacokinetic study in pigs and in vitro metabolic characterization in pig- and human-liver microsomes reveal marked differences in disposition and metabolism of tiletamine and zolazepam (Telazol)",
   "year": "2014"
+ },
+ "doi:10.3109/15563650.2010.516752": {
+  "authors": [
+   "Schep",
+   "Slaughter",
+   "Beasley"
+  ],
+  "journal": "Clinical Toxicology",
+  "subjects": [],
+  "title": "The clinical toxicology of metamfetamine",
+  "year": 2010
  },
  "doi:10.3109/15563650.2014.892605": {
   "journal": "Clinical toxicology (Philadelphia, Pa.)",
@@ -7857,6 +7990,13 @@
   "subjects": [],
   "title": "Fentanyl Family at the Mu-Opioid Receptor: Uniform Assessment of Binding and Computational Analysis",
   "year": 2019
+ },
+ "doi:10.3390/molecules25194589": {
+  "authors": "Kim S, Kim DK, Shin Y, Jeon JH, Song IS, Lee HS.",
+  "journal": "Molecules (Basel, Switzerland)",
+  "subjects": [],
+  "title": "In Vitro Interaction of AB-FUBINACA with Human Cytochrome P450, UDP-Glucuronosyltransferase Enzymes and Drug Transporters",
+  "year": "2020"
  },
  "doi:10.3390/molecules26195914": {
   "journal": "Molecules",
@@ -21281,6 +21421,20 @@
   "title": "Effects of Oral Gamma-Aminobutyric Acid (GABA) Administration on Stress and Sleep in Humans: A Systematic Review.",
   "year": "2020"
  },
+ "pmid:33050066": {
+  "authors": [
+   "Kim",
+   "Kim",
+   "Shin",
+   "Jeon",
+   "Song",
+   "Lee"
+  ],
+  "journal": "Molecules (Basel, Switzerland)",
+  "subjects": [],
+  "title": "In Vitro Interaction of AB-FUBINACA with Human Cytochrome P450, UDP-Glucuronosyltransferase Enzymes and Drug Transporters.",
+  "year": "2020"
+ },
  "pmid:33086877": {
   "authors": [
    "Shinjyo",
@@ -21690,6 +21844,19 @@
   "title": "Serum and quantitative electroencephalographic pharmacokinetics of loprazolam in the elderly.",
   "year": "1988"
  },
+ "pmid:33969456": {
+  "authors": [
+   "Overgaard",
+   "Navarria",
+   "Ingwersen",
+   "B\u00e6kdal",
+   "Kildemoes"
+  ],
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Clinical Pharmacokinetics of Oral Semaglutide: Analyses of Data from Clinical Pharmacology Trials.",
+  "year": "2021"
+ },
  "pmid:33991326": {
   "authors": [
    "Agbo",
@@ -21703,6 +21870,20 @@
   "journal": "Neurology and therapy",
   "subjects": [],
   "title": "Pharmacokinetics and Comparative Bioavailability of Apomorphine Sublingual Film and Subcutaneous Apomorphine Formulations in Patients with Parkinson's Disease and \"OFF\" Episodes: Results of a Randomized, Three-Way Crossover, Open-Label Study.",
+  "year": "2021"
+ },
+ "pmid:34080123": {
+  "authors": [
+   "B\u00e6kdal",
+   "Breitschaft",
+   "Donsmark",
+   "Maarbjerg",
+   "S\u00f8ndergaard",
+   "Borregaard"
+  ],
+  "journal": "Diabetes therapy : research, treatment and education of diabetes and related disorders",
+  "subjects": [],
+  "title": "Effect of Various Dosing Conditions on the Pharmacokinetics of Oral Semaglutide, a Human Glucagon-Like Peptide-1 Analogue in a Tablet Formulation.",
   "year": "2021"
  },
  "pmid:34122657": {

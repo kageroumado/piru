@@ -42,7 +42,9 @@ from rdkit.Chem import Descriptors
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "pipeline"))
-from product_codes import gtin14_from_ean  # noqa: E402
+sys.path.insert(0, str(REPO / "pipeline/build"))
+import open_pharma_v7
+from product_codes import gtin14_from_ean
 
 DB = REPO / "Piru/Data/piru-substances.sqlite"
 BRANDS_JSON = REPO / "data/curated/brands.json"
@@ -985,6 +987,123 @@ class TestMedicalFramingAndATCRanking(unittest.TestCase):
                 rows[0][1], expected_top, f"{cc}: unexpected #1 medication {rows[0][1]!r}"
             )
             self.assertGreater(rows[0][2], 0, f"{cc}: rank 1 volume must be positive")
+
+
+# ---------------------------------------------------------------------------
+# 8. Two-axis legality + Rx/OTC dispensing merge invariants
+# ---------------------------------------------------------------------------
+
+
+class TestUnifiedRegulatoryMerge(unittest.TestCase):
+    def test_merge_matrix_preserves_licensed_controlled_rx(self) -> None:
+        # Licensed Rx medicine marked prohibited for unauthorized possession on dose.wiki
+        # must resolve as controlled + rx (never prohibited + none).
+        self.assertEqual(
+            open_pharma_v7.merge_regulatory_axes(
+                pharma_status="controlled_rx",
+                dw_canonical="prohibited",
+                dw_designation="Category 1",
+            ),
+            ("controlled", "rx"),
+        )
+        self.assertEqual(
+            open_pharma_v7.merge_regulatory_axes(
+                pharma_status="rx",
+                dw_canonical="prohibited",
+                dw_designation="Narcotic",
+            ),
+            ("controlled", "rx"),
+        )
+
+    def test_merge_matrix_upgrades_eea_approved_unspecified_to_rx(self) -> None:
+        legal, disp = open_pharma_v7.merge_regulatory_axes(
+            pharma_status="approved_unspecified",
+            dw_canonical="prescription_only",
+            dw_designation="Tabella dei Medicinali Sezione E",
+        )
+        self.assertEqual((legal, disp), ("controlled", "rx"))
+        self.assertEqual(open_pharma_v7.derive_summary_status(legal, disp), "controlled_rx")
+
+    def test_merge_matrix_handles_controlled_otc_and_prohibited_non_medical(self) -> None:
+        # Controlled OTC/pharmacy-only exception (e.g. Codeine GB)
+        self.assertEqual(
+            open_pharma_v7.merge_regulatory_axes(
+                pharma_status="rx_otc_dependent",
+                dw_canonical="restricted_other",
+                dw_designation="Class B",
+            ),
+            ("controlled", "rx_otc_dependent"),
+        )
+        # Unscheduled OTC (e.g. Dextromethorphan US)
+        self.assertEqual(
+            open_pharma_v7.merge_regulatory_axes(
+                pharma_status="otc",
+                dw_canonical="unscheduled",
+            ),
+            ("legal", "otc"),
+        )
+        # Non-medical prohibited drug (e.g. LSD US)
+        self.assertEqual(
+            open_pharma_v7.merge_regulatory_axes(
+                pharma_status=None,
+                dw_canonical="prohibited",
+                dw_designation="Schedule I",
+            ),
+            ("prohibited", "none"),
+        )
+
+    def test_clean_schedule_label_caps_prose_paragraphs(self) -> None:
+        self.assertEqual(open_pharma_v7.clean_schedule_label("Schedule II"), "Schedule II")
+        self.assertIsNone(open_pharma_v7.clean_schedule_label("A" * 80))
+        self.assertIsNone(
+            open_pharma_v7.clean_schedule_label(
+                "Controlled under Act 1971. Unauthorized possession carries penalties."
+            )
+        )
+
+    def test_built_db_answers_legality_and_rx_otc_jointly(self) -> None:
+        db = _db()
+        self.addCleanup(db.close)
+
+        def lookup(sub: str, cc: str):
+            return db.execute(
+                """SELECT r.legal_status, r.dispensing_status, r.status, r.schedule
+                   FROM substance_regulatory r
+                   JOIN substances s ON s.id = r.substance_id
+                   WHERE s.canonical_name = ? AND r.country_code = ?""",
+                (sub, cc),
+            ).fetchone()
+
+        # Controlled Rx drugs keep rx dispensing + controlled legal status
+        morphine_tw = lookup("Morphine", "TW")
+        self.assertIsNotNone(morphine_tw)
+        self.assertEqual((morphine_tw[0], morphine_tw[1]), ("controlled", "rx"))
+
+        ketamine_jp = lookup("Ketamine", "JP")
+        self.assertIsNotNone(ketamine_jp)
+        self.assertEqual((ketamine_jp[0], ketamine_jp[1]), ("controlled", "rx"))
+
+        # Unscheduled OTC
+        dxm_us = lookup("Dextromethorphan", "US")
+        self.assertIsNotNone(dxm_us)
+        self.assertEqual((dxm_us[0], dxm_us[1]), ("legal", "otc"))
+
+        # Prohibited non-medical substance (dose.wiki)
+        lsd_us = lookup("LSD", "US")
+        self.assertIsNotNone(lsd_us)
+        self.assertEqual((lsd_us[0], lsd_us[1]), ("prohibited", "none"))
+
+        # Curated country distinction preserved (Heroin: prohibited US vs controlled_rx GB)
+        heroin_us = lookup("Heroin", "US")
+        heroin_gb = lookup("Heroin", "GB")
+        self.assertEqual((heroin_us[0], heroin_us[1]), ("prohibited", "none"))
+        self.assertEqual((heroin_gb[0], heroin_gb[1]), ("controlled", "rx"))
+
+        # Schedule labels stay concise (<= 64 chars)
+        long_scheds = db.execute(
+            "SELECT COUNT(*) FROM substance_regulatory WHERE LENGTH(schedule) > 64"
+        ).fetchone()[0]
+        self.assertEqual(long_scheds, 0)
 
 
 if __name__ == "__main__":

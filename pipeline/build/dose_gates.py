@@ -369,6 +369,8 @@ NAME_COLUMNS = frozenset(
         ("substances", "normalized_name"),
         ("substances", "freeodwiki_slug"),
         ("substance_forms", "display_name"),
+        ("substance_regulatory", "schedule"),
+        ("substance_regulatory", "legal_note"),
         ("citations", "title"),
     }
 )

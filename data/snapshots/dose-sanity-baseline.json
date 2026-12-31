@@ -1,5 +1,4 @@
 [
- "LADDER | ALD-52 | oral: threshold # > light_lower #",
  "LADDER | HXE | insufflation: light is #-#",
  "ROUTE | 3-HO-PCE | insufflation needs #x the oral dose (common tier)",
  "ROUTE | 4'-Fluoro-4-methylaminorex | insufflation needs #x the oral dose (common tier)",
@@ -8,7 +7,6 @@
  "ROUTE | Ab-fubinaca | inhalation needs #x the oral dose (common tier)",
  "ROUTE | Buprenorphine | sublingual needs #x the oral dose (common tier)",
  "ROUTE | Caffeine | inhalation needs #x the insufflation dose (common tier)",
- "ROUTE | DET | inhalation needs #x the insufflation dose (common tier)",
  "ROUTE | Estradiol | intramuscular needs #x the oral dose (common tier)",
  "ROUTE | Heroin | insufflation needs #x the oral dose (common tier)",
  "ROUTE | Spirochlorphine | intravenous needs #x the insufflation dose (common tier)",

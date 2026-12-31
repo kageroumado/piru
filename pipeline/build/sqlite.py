@@ -40,27 +40,28 @@ from pathlib import Path
 # sqlite.py`, where the script dir is already on sys.path) and when the test
 # suite loads this file via importlib spec (where it is not).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from drug_community_dose_references import reference_row as dose_reference_row  # noqa: E402
-from drug_community_timelines import reference_timelines, snapshot_binding  # noqa: E402
-from routes import _ROUTE_ALIASES, normalise_route  # noqa: E402, F401
+from drug_community_dose_references import reference_row as dose_reference_row
+from drug_community_timelines import reference_timelines, snapshot_binding
+from routes import _ROUTE_ALIASES, normalise_route  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — shared modules
 
-import collision_registry  # noqa: E402
-import dose_gates  # noqa: E402
-import nervewing as nervewing_ingest  # noqa: E402
-import open_pharma_v7  # noqa: E402
-import product_codes as product_code_keys  # noqa: E402
-import psid  # noqa: E402
-import row_citations  # noqa: E402
-from dedupe import dedupe_database  # noqa: E402
-from drug_community_effects import (  # noqa: E402
+import collision_registry
+import dose_gates
+import local_paths
+import nervewing as nervewing_ingest
+import open_pharma_v7
+import product_codes as product_code_keys
+import psid
+import row_citations
+from dedupe import dedupe_database
+from drug_community_effects import (
     reported_effects as dc_reported_effects,
 )
-from drug_community_effects import (  # noqa: E402
+from drug_community_effects import (
     spectrum_levels as dc_spectrum_levels,
 )
-from effect_vocab import (  # noqa: E402
+from effect_vocab import (
     EFFECT_VOCAB,
     dc_alias_for,
     is_non_effect,
@@ -68,8 +69,8 @@ from effect_vocab import (  # noqa: E402
     vocab_labels,
     zh_vocab_id_for,
 )
-from molecule_shapes import generate_molecule_shapes  # noqa: E402
-from prose import (  # noqa: E402
+from molecule_shapes import generate_molecule_shapes
+from prose import (
     BANNED_PHRASE,
     americanize,
     clean_label_prose,
@@ -78,8 +79,8 @@ from prose import (  # noqa: E402
     normalize_class_quotes,
     strip_curator_notes,
 )
-from pw_effect_categories import PW_EFFECT_CATEGORY, normalize_effect  # noqa: E402
-from target_names import normalize_target  # noqa: E402
+from pw_effect_categories import PW_EFFECT_CATEGORY, normalize_effect
+from target_names import normalize_target
 
 #: Where to write the rejected-input log, or empty to keep it off. Every strict
 #: parser refuses inputs; a bare count cannot tell a genuinely bad row from one
@@ -102,7 +103,7 @@ def next_content_version(today: str, previous: str | None = None) -> str:
     if previous is None:
         try:
             previous = json.loads(OUT_MANIFEST.read_text()).get("content_version")
-        except (OSError, ValueError):
+        except OSError, ValueError:
             previous = None
     if previous and previous.startswith(today + "."):
         try:
@@ -202,7 +203,7 @@ def _bdpm_extract_date() -> str:
             fetched_at = json.loads(BDPM_META_PATH.read_text()).get("fetched_at", "")
             if isinstance(fetched_at, str) and len(fetched_at) >= 10:
                 return fetched_at[:10]
-        except (OSError, ValueError):
+        except OSError, ValueError:
             pass
     return "2026-12-22"
 
@@ -274,6 +275,7 @@ FREEODWIKI = REPO / "data/sources/freeodwiki.json"
 # beside it is hand-reviewed: dose.wiki slug -> the Piru substance the article
 # is about, or an explicit null.
 DOSEWIKI = REPO / "data/sources/dosewiki.json"
+DOSEWIKI_ZH = REPO / "data/sources/dosewiki-zh.json"
 NERVEWING = REPO / "data/sources/nervewing.json"
 DOSEWIKI_IDS = REPO / "data/curated/dosewiki-ids.json"
 DOSEWIKI_REFERENCE_CORRECTIONS = REPO / "data/curated/dosewiki-reference-corrections.json"
@@ -348,7 +350,7 @@ _THERAPEUTIC_NOTE_MARKERS = (
 # raw files in ~/Developer/piru-data. Kept out of the repo by design —
 # the built SQLite is the committed artifact, the raw extractions are not.
 # Override with PIRU_EXTERNAL_DIR if regenerated elsewhere.
-EXTERNAL_DIR = Path(os.environ.get("PIRU_EXTERNAL_DIR", "/tmp/piru-extract"))
+EXTERNAL_DIR = local_paths.extract_dir()
 PYRLS_EXT = EXTERNAL_DIR / "pyrls.substances.json"
 MEDTAP_EXT = EXTERNAL_DIR / "medtap.substances.json"
 NPS_EXT = EXTERNAL_DIR / "nps_datahub.substances.json"
@@ -559,10 +561,9 @@ SOURCE_FIELD_PRIORITY: tuple[tuple[str, str, str, str], ...] = (
         "descriptions",
         "dosewiki",
         "piru-curated",
-        "A dose.wiki summary on an expert-reviewed article was written for that "
-        "article. PsychonautWiki's is the lead paragraph of a wiki page copied "
-        "whole, and FreeOD's English is machine-translated from Chinese — so for "
-        "this one field dose.wiki outranks the published literature as well.",
+        "A dose.wiki summary is written specifically for its article (in both "
+        "English and Simplified Chinese), beating copied wiki leads and "
+        "community-translated prose for the overview field.",
     ),
     (
         "descriptions",
@@ -594,6 +595,7 @@ _CJK_RE = re.compile(r"[㐀-䶿一-鿿]")
 # skipped (the substance falls back to "Other" / a higher-priority source).
 FREEOD_CATEGORY_MAP = {
     "兴奋剂": "Stimulant",
+    "兴奋剂（弱）": "Stimulant",
     "抑制剂": "Depressant",
     "镇静剂": "Depressant",
     "迷幻剂": "Psychedelic",
@@ -601,12 +603,14 @@ FREEOD_CATEGORY_MAP = {
     "共情剂": "Empathogen",
     "解离剂": "Dissociative",
     "阿片类药物": "Opioid",
+    "阿片类药物 (受体拮抗剂)": "Opioid",
     "阿片类": "Opioid",
     "谵妄剂": "Deliriant",
     "大麻类": "Cannabinoid",
     "大麻素": "Cannabinoid",
     "益智药": "Nootropic",
     "促醒剂": "Eugeroic",
+    "觉醒剂": "Eugeroic",
     "苯二氮卓类物质": "Benzodiazepine",
     "苯二氮卓类": "Benzodiazepine",
     "加巴喷丁类": "GABAergic",
@@ -675,12 +679,12 @@ FREEOD_NAME_OVERRIDE = {
     "毒蝇伞": "Amanita Muscaria",
     "豹斑鹅膏": "Amanita Pantherina",
     "吡溴唑仑": "Pyrazolam",
+    "氟溴唑仑": "Flubromazolam",
     "氟溴西泮": "Flubromazepam",
     "氟阿普唑仑": "Flualprazolam",
     "氟氯替唑仑": "Fluclotizolam",
     "去氯依替唑仑": "Deschloroetizolam",
     "环己丙甲胺": "Propylhexedrine",
-    "侧柏酮": "Thujone",
     "夏威夷小木玫瑰": "Hawaiian Baby Woodrose",
     "墨西哥鼠尾草": "Salvia Divinorum",
     "骆驼蓬": "Syrian Rue",
@@ -689,8 +693,16 @@ FREEOD_NAME_OVERRIDE = {
     "墨西哥裸盖菇": "Psilocybe Mexicana",
     "蓝柄裸盖菇": "Psilocybe Cyanescens",
     "普罗斯卡林": "Proscaline",
+    "异丙基麦司卡林": "Isoproscaline",
     "硝基甲喹酮": "Nitromethaqualone",
-    "烟草_ODW": "Tobacco",
+    "烟草": "Tobacco",
+    "1,3-丁二醇": "1,3-Butanediol",
+    "美洛加巴林": "Mirogabalin",
+    "win-1161-3": "Methiodone",
+    "乙卡西酮": "Ethylcathinone",
+    # FreeOD's PCA is 1-phenylcyclohexan-1-amine (CAS 2201-24-3, NMDA dissociative),
+    # NOT Piru's PCA alias for 4-Chloroamphetamine (CAS 64-12-0).
+    "PCA": "1-Phenylcyclohexylamine",
     "三色牵牛": "Ipomoea Tricolor",
     "牵牛花": "Morning Glory",
     "死藤": "Banisteriopsis Caapi",
@@ -1068,6 +1080,25 @@ def dosewiki_duration_profile(stages: dict | None) -> dict:
     return profile
 
 
+def dosewiki_half_life_range(text: str | None) -> tuple[float, float | None] | None:
+    """``(low_minutes, high_minutes)`` for a dose.wiki half-life string.
+
+    A range yields ``(low, high)`` (with ``high > low``); a single value or
+    equal endpoints yields ``(value, None)``.
+    """
+    match = _DOSEWIKI_HALF_LIFE.match(dosewiki_clean(text))
+    if not match:
+        return None
+    factor = _DOSEWIKI_HALF_LIFE_UNITS[match.group(3).lower()]
+    low = float(match.group(1)) * factor
+    high = float(match.group(2)) * factor if match.group(2) else low
+    if high < low or low <= 0:
+        return None
+    if high > low:
+        return (low, high)
+    return (low, None)
+
+
 def dosewiki_half_life_minutes(text: str | None) -> float | None:
     """The midpoint, in minutes, of a half-life dose.wiki states as free text.
 
@@ -1075,14 +1106,11 @@ def dosewiki_half_life_minutes(text: str | None) -> float | None:
     is what the row's note carries, so the reader still sees the interval and
     the approximation sign this drops.
     """
-    match = _DOSEWIKI_HALF_LIFE.match(dosewiki_clean(text))
-    if not match:
+    parsed = dosewiki_half_life_range(text)
+    if not parsed:
         return None
-    low = float(match.group(1))
-    high = float(match.group(2)) if match.group(2) else low
-    if high < low:
-        return None
-    return (low + high) / 2 * _DOSEWIKI_HALF_LIFE_UNITS[match.group(3).lower()]
+    low, high = parsed
+    return (low + high) / 2 if high is not None else low
 
 
 def dosewiki_affinity(text: str | None) -> tuple[str, float] | None:
@@ -3380,7 +3408,7 @@ def parse_formula(formula: str | None) -> dict[str, int] | None:
     return out or None
 
 
-_CJK_RE = re.compile(r"[　-〿㐀-鿿＀-￯]")
+_CJK_OR_FULLWIDTH_RE = re.compile(r"[　-〿㐀-鿿＀-￯]")
 
 
 def latin_iupac(value: str | None) -> str | None:
@@ -3388,7 +3416,7 @@ def latin_iupac(value: str | None) -> str | None:
     systematic names ("1,3,7-三甲基嘌呤-2,6-二酮"); the `iupac_name` column is
     Latin-only (the English systematic name comes from PubChem). Returns the value
     unchanged when it's Latin, else None so the slot stays open for PubChem."""
-    if value and _CJK_RE.search(value):
+    if value and _CJK_OR_FULLWIDTH_RE.search(value):
         return None
     return value
 
@@ -3684,7 +3712,7 @@ def reject_unparseable_smiles(con) -> list[tuple[str, str]]:
     ).fetchall():
         try:
             mol = Chem.MolFromSmiles(smiles)
-        except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+        except Exception:
             mol = None
         if mol is None:
             bad.append((name, smiles))
@@ -3795,7 +3823,7 @@ def normalize_protonation_smiles(con) -> list[tuple[str, str, str]]:
         try:
             before = MolToInchiKey(mol)
             roundtrip = MolFromInchi(MolToInchi(mol))
-        except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+        except Exception:
             continue
         if roundtrip is None:
             continue
@@ -3870,7 +3898,7 @@ def reconcile_formula_from_structure(con) -> dict[str, list[tuple[str, str, str]
         try:
             calc_key = MolToInchiKey(mol)
             calc_formula = CalcMolFormula(mol)
-        except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+        except Exception:
             continue
         if not calc_key or calc_key.split("-")[0] != inchikey.split("-")[0]:
             continue  # structure and identifier disagree — not ours to arbitrate
@@ -5043,7 +5071,7 @@ def smart_title_case(name: str) -> str:
     parts = re.split(r"([\s\-,;()/.])", name)
     out: list[str] = []
     for p in parts:
-        if not p or not p.isalpha() and not (p and p[0].isalpha()):
+        if not p or (not p.isalpha() and not (p and p[0].isalpha())):
             # Mixed-alpha tokens (e.g. "2c-b") handled by the alpha-run loop below.
             if any(c.isalpha() for c in p):
                 # Title-case the first alpha character of the token
@@ -5138,7 +5166,7 @@ def is_chemistry_noise(name: str) -> bool:
 REC_SOURCE_SLUGS = {"psychonautwiki"}
 # WEAK recreational provenance: confers recreational status only to NON-medical
 # compounds (long-tail research chemicals), never promotes a medical drug.
-WEAK_REC_SOURCE_SLUGS = {"drug.community"}
+WEAK_REC_SOURCE_SLUGS = {"drug.community", "dosewiki", "freeodwiki"}
 
 # Resolved categories that are recreational by nature.
 RECREATIONAL_CATEGORIES = {
@@ -5673,18 +5701,19 @@ def _load_identifier_xref() -> tuple[dict[str, int], dict[int, str]]:
     pmid_to_doi: dict[int, str] = {}
     if PAPERS_INDEX.exists():
         try:
-            idx = json.load(PAPERS_INDEX.open())
+            with PAPERS_INDEX.open() as fh:
+                idx = json.load(fh)
             for entry in idx.values():
                 doi = entry.get("doi")
                 pmid = entry.get("pmid")
                 if doi and pmid:
                     try:
                         pmid_int = int(pmid)
-                    except (ValueError, TypeError):
+                    except ValueError, TypeError:
                         continue
                     doi_to_pmid[doi.lower()] = pmid_int
                     pmid_to_doi[pmid_int] = doi.lower()
-        except (json.JSONDecodeError, OSError):
+        except json.JSONDecodeError, OSError:
             pass
     return doi_to_pmid, pmid_to_doi
 
@@ -5991,7 +6020,7 @@ def to_float(v) -> float | None:
         return None
     try:
         return float(v)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -6000,10 +6029,10 @@ def to_int(v) -> int | None:
         return None
     try:
         return int(v)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         try:
             return int(float(v))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
 
@@ -9886,7 +9915,7 @@ class Build:
             try:
                 total_min = float(td["min"]) * to_minutes
                 total_max = float(td["max"]) * to_minutes
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 total_min = total_max = None
 
         is_length_encoded = False
@@ -9965,7 +9994,7 @@ class Build:
             return None
         try:
             return (float(start), float(end))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     # Unit-to-mg conversion factors. Anything not here keeps its row unit.
@@ -10422,81 +10451,89 @@ class Build:
             ).fetchone()
             return row[0] if row else None
 
+        def cas_of(sid_: int) -> str | None:
+            row = self.cur.execute("SELECT cas FROM substances WHERE id=?", (sid_,)).fetchone()
+            return (row[0] or "").strip() if row and row[0] else None
+
+        def cas_compatible(sid_: int, rec_cas: str | None) -> bool:
+            """Refuse an alias-only match when both sides carry valid differing CAS numbers."""
+            if not rec_cas or not cas_check_digit_holds(rec_cas):
+                return True
+            existing_cas = cas_of(sid_)
+            if not existing_cas or not cas_check_digit_holds(existing_cas):
+                return True
+            return existing_cas == rec_cas
+
         isomer_variants = {
             normalise(v["name"])
             for fam in collision_registry.fold_families()
             for v in fam.get("variants", [])
         }
 
-        def resolve_existing(cands: list[str]) -> str | None:
+        def resolve_existing(
+            cands: list[str],
+            *,
+            rec_cas: str | None = None,
+            check_cas: bool = True,
+        ) -> str | None:
             for cand in cands:
                 n = normalise(cand)
                 sid_canon = self.substance_ids.get(n)
                 sid_alias = existing_alias.get(n)
-                # An acronym that is BOTH a canonical and an alias/display of a
-                # *different* substance signals a pre-existing duplicate (e.g.
-                # "2-FA" exists as its own row and as the display_name of the
-                # curated "2-Fluoroamphetamine"). Prefer the fuller-named,
-                # usually-curated alias target so FreeOD data lands there and
-                # the later dedup keeps the canonical name, not the acronym.
-                # Never when the alias target is a stereoisomer variant: a stereo
-                # alias ("(S)-amphetamine") normalizes to its parent's name, and
-                # following it files a racemic page under one enantiomer.
                 if sid_canon and sid_alias and sid_alias != sid_canon:
-                    name = canonical_of(sid_alias)
-                    if name and normalise(name) not in isomer_variants:
-                        return name
-                if sid_canon:
+                    if not check_cas or cas_compatible(sid_alias, rec_cas):
+                        name = canonical_of(sid_alias)
+                        if name and normalise(name) not in isomer_variants:
+                            return name
+                if sid_canon and (not check_cas or cas_compatible(sid_canon, rec_cas)):
                     return cand
             for cand in cands:
                 if len(cand) >= 3 and any(ch.isalpha() for ch in cand):
                     if sid_ := existing_alias.get(normalise(cand)):
+                        if check_cas and not cas_compatible(sid_, rec_cas):
+                            self.stats["freeodwiki_cas_collision_blocked"] += 1
+                            continue
                         if name := canonical_of(sid_):
                             return name
             return None
 
         zh_titles = localized_zh_titles()
         for rec in sorted(data, key=lambda r: r.get("page_slug") or ""):
+            page_slug = (rec.get("page_slug") or "").strip()
             title = (rec.get("title") or "").strip()
-            if title in FREEOD_SKIP_PAGES:
+            slug_key = page_slug or title
+            if slug_key in FREEOD_SKIP_PAGES or title in FREEOD_SKIP_PAGES:
                 continue
             names = rec.get("names") or []
+            rec_cas = (rec.get("cas") or "").strip() or None
             canonical = _freeod_canonical_name(title, names)
             if not canonical:
                 continue
             # Prefer an existing substance the page's names already resolve to.
-            # A curated zh→English override (for fully-Chinese pages) leads the
-            # candidate list so it both matches and supplies an English name.
-            override = FREEOD_NAME_OVERRIDE.get(title)
-            # A Chinese-only title that data/curated/localized-names.json already
-            # names as some substance's zh title is that substance.
-            if override is None and not _LATIN_RE.search(title):
-                override = zh_titles.get(title)
+            # Overrides key on stable page_slug first (frontmatter titles drift upstream).
+            override = FREEOD_NAME_OVERRIDE.get(slug_key) or FREEOD_NAME_OVERRIDE.get(title)
+            if override is None and not _LATIN_RE.search(slug_key):
+                override = zh_titles.get(slug_key) or zh_titles.get(title)
             latin_cands = (
                 ([override] if override else [])
                 + [canonical]
                 + [n for n in names if n and not _CJK_RE.search(n)]
             )
-            # An override is the decision for that page: it resolves through the
-            # existing names ("DXM" is Dextromethorphan) or becomes the new row,
-            # and a common name the page also lists ("Shrooms") never outbids it.
             if override:
-                canonical = resolve_existing([override]) or override
+                canonical = resolve_existing([override], check_cas=False) or override
             else:
-                canonical = resolve_existing(latin_cands) or canonical
-            # All FreeOD names + the zh title become searchable aliases.
+                canonical = resolve_existing(latin_cands, rec_cas=rec_cas) or canonical
+            former = FREEOD_FORMER_TITLES.get(slug_key) or FREEOD_FORMER_TITLES.get(title) or []
             aliases = list(
                 dict.fromkeys(
-                    n
-                    for n in ([title] + names + FREEOD_FORMER_TITLES.get(title, []))
-                    if n and n != canonical
+                    n for n in ([page_slug, title] + names + former) if n and n != canonical
                 )
             )
             before = self.stats["substances"]
             sid = self.upsert_substance(
                 canonical,
                 aliases=aliases,
-                cas=rec.get("cas") or None,
+                cas=rec_cas,
                 formula=rec.get("formula") or None,
                 iupac=rec.get("iupac") or None,
                 source_slug=slug,
@@ -10504,19 +10541,19 @@ class Build:
             if sid is None:
                 continue
             if self.stats["substances"] > before:
-                created.append(f"{canonical}  ←  {title}")
+                created.append(f"{canonical}  ←  {slug_key}")
 
-            page_slug = rec.get("page_slug")
             if page_slug:
                 self.cur.execute(
                     "UPDATE substances SET freeodwiki_slug=COALESCE(freeodwiki_slug, ?) WHERE id=?",
                     (page_slug, sid),
                 )
 
-            for cat in rec.get("categories") or []:
-                mapped = FREEOD_CATEGORY_MAP.get(cat)
-                if mapped:
-                    self.add_category(sid, slug, mapped)
+            for raw_cat in rec.get("categories") or []:
+                for cat in re.split(r"\s{2,}", raw_cat.strip()):
+                    mapped = FREEOD_CATEGORY_MAP.get(cat.strip())
+                    if mapped:
+                        self.add_category(sid, slug, mapped)
 
             # Exceptions key on the RESOLVED canonical name — FreeOD pages are
             # titled in Chinese and their Latin name is chosen above, so keying
@@ -10561,17 +10598,18 @@ class Build:
                 self.add_description(sid, slug, rec["description"], language="zh-Hans")
             if rec.get("mechanism"):
                 self.add_mechanism_summary(sid, slug, rec["mechanism"], language="zh-Hans")
-            excluded = FREEOD_EFFECT_EXCLUSIONS.get(title, {})
+            excluded = (
+                FREEOD_EFFECT_EXCLUSIONS.get(slug_key) or FREEOD_EFFECT_EXCLUSIONS.get(title) or {}
+            )
             for eff in rec.get("subjective_effects") or []:
                 if eff not in excluded:
                     self.add_subjective_effect(sid, slug, eff, language="zh-Hans")
 
             # English text for the Overview. Authentic PsychonautWiki lead prose is
             # attributed to `psychonautwiki` (not machine-translated); the remainder
-            # — substances PW doesn't cover — is machine-translated from FreeOD's zh
-            # and attributed to `freeodwiki` with machine_translated=1 so the UI can
-            # mark it. Effect names are mapped to canonical PW Subjective Effect Index
-            # names, so they ride as plain en rows (not flagged translated).
+            # is machine-translated from FreeOD's zh and attributed to `freeodwiki`.
+            # English subjective effects come from effect_vocab bridging the zh-Hans
+            # rows rather than unmapped machine-translated freeodwiki-en strings.
             if rec.get("description_en"):
                 self.add_description(
                     sid,
@@ -10588,24 +10626,13 @@ class Build:
                     language="en",
                     machine_translated=bool(rec.get("mechanism_en_mt", True)),
                 )
-            for eff in rec.get("subjective_effects_en") or []:
-                self.add_subjective_effect(sid, slug, eff, language="en", machine_translated=False)
 
         self.stats["freeodwiki_substances"] = len(data)
         self.stats["freeodwiki_created"] = len(created)
         if created:
-            report = Path("/tmp/freeodwiki-match-report.txt")
-            report.write_text(
-                f"FreeOD: {len(data)} records, {len(data) - len(created)} matched "
-                f"existing, {len(created)} created new (no English match):\n\n"
-                + "\n".join(created)
-                + "\n",
-                encoding="utf-8",
-            )
             print(
                 f"[freeodwiki] {len(data)} records: "
-                f"{len(data) - len(created)} matched, {len(created)} new — "
-                f"full list at {report}"
+                f"{len(data) - len(created)} matched, {len(created)} new"
             )
 
     def _dosewiki_target_spellings(self) -> dict[str, str]:
@@ -10624,35 +10651,28 @@ class Build:
         return {key: spellings.most_common(1)[0][0] for key, spellings in counts.items()}
 
     def ingest_dosewiki(self, path: Path) -> None:
-        """dose.wiki (CC0 1.0) — the snapshot's shape is in pipeline/fetch/dosewiki.py.
+        """dose.wiki (CC0 1.0) — EN + ZH snapshots built by pipeline/fetch/dosewiki.py.
 
-        Last in the source order, so its doses, durations, half-lives and
-        bindings resolve only where nothing else carries the field. Its
-        summaries are the exception: `source_field_priority` lifts them above
-        the copied and machine-translated overviews for the `descriptions`
-        field alone.
+        Leads the community sources in `SOURCES` (directly beneath `piru-curated`
+        and `peer-review-primary`), and `source_field_priority` places its EN and
+        ZH overviews right after `piru-curated`.
 
-        Two gates, and they draw the line at what a reader could act on.
-        **Every article, drafts included,** contributes chemistry, aliases and
-        its page link, because
-        an identifier is right or wrong rather than better or worse, and
-        dose.wiki's are internally consistent — across every record, each
-        stated InChIKey recomputes from its own SMILES and every CAS passes its
-        check digit. That consistency is also what lets it *correct* a Piru row
-        that contradicts itself (see ``dosewiki_identity_corrections``); every
-        such overwrite is listed in the build report. **Only `expert_reviewed`
-        articles** contribute a dose, a duration, a half-life, a binding or
-        prose, which keeps drafts (`priority: low`, almost all unreviewed) to
-        identity and links.
-
-        Nothing here creates a substance. An article joins only the Piru
-        substance `data/curated/dosewiki-ids.json` maps it to, and a new row
-        from the bottom of the order is a dedup hazard that buys nothing.
+        Every mapped article in `data/curated/dosewiki-ids.json` contributes
+        chemistry (unless `skip_chemistry` is set), aliases, page slug, dose
+        ladders, durations, half-lives, cited bindings, structured subjective
+        effects (bridged through `effect_vocab`), and EN + ZH-Hans summaries.
+        Legality merges post-dedup inside `open_pharma_v7.ingest_post_merge`
+        alongside national pharmaceutical registries.
         """
         if not path.exists():
             return
         slug = "dosewiki"
         records = json.loads(path.read_text()).get("records") or []
+        zh_by_slug: dict[str, dict] = {}
+        if DOSEWIKI_ZH.exists():
+            for zrec in json.loads(DOSEWIKI_ZH.read_text()).get("records") or []:
+                if zrec.get("slug"):
+                    zh_by_slug[zrec["slug"]] = zrec
         entries = load_dosewiki_ids()
         pinned = (
             {
@@ -10665,13 +10685,6 @@ class Build:
         )
         spellings = self._dosewiki_target_spellings()
         alias_index = self._alias_index()
-        # Which substances already carry each connectivity skeleton. dose.wiki
-        # gives a plant its active molecule's structure — Khat carries
-        # cathinone's SMILES, Cannabis THC's — so writing that structure onto
-        # Piru's preparation row would file one molecule under two identities.
-        # Piru points a preparation at its molecule with
-        # `active_ingredient_substance_id` and leaves the structure columns
-        # empty instead.
         skeleton_owners: dict[str, set[int]] = defaultdict(set)
         for owner_id, key in self.cur.execute(
             "SELECT id, inchikey FROM substances WHERE inchikey IS NOT NULL AND inchikey != ''"
@@ -10717,22 +10730,13 @@ class Build:
                 "UPDATE substances SET dosewiki_slug=COALESCE(dosewiki_slug, ?) WHERE id=?",
                 (rec["slug"], sid),
             )
-            # `skip_chemistry` is for an article about a PREPARATION that dose.wiki describes with its
-            # active molecule's structure (the kratom article carries mitragynine's SMILES). The
-            # skeleton_owners guard below catches that only when the molecule's own Piru row already
-            # holds the key at this point in the build, and the PubChem passes that fill it run later —
-            # so for those the join states it. Names, doses and prose still land on the preparation
-            # row, which is what the article is actually about.
             if entry.get("skip_chemistry"):
                 self._dosewiki_aliases(sid, slug, rec)
             else:
                 self._dosewiki_identity(sid, slug, rec, skeleton_owners)
-            if rec.get("expert_reviewed"):
-                self._dosewiki_reviewed(sid, slug, rec, spellings)
+            self._dosewiki_content(sid, slug, rec, zh_by_slug.get(rec["slug"]), spellings)
 
         if unresolved:
-            # A private external extract Piru's public build does not have can
-            # be what supplies the substance, so this reports rather than fails.
             print(
                 f"⚠️  [dosewiki] {len(unresolved)} joined names resolve to no substance:\n     "
                 + "\n     ".join(sorted(unresolved)),
@@ -10745,7 +10749,9 @@ class Build:
             f"{self.stats['dosewiki_doses']} doses, {self.stats['dosewiki_durations']} durations, "
             f"{self.stats['dosewiki_half_lives']} half-lives, "
             f"{self.stats['dosewiki_bindings']} bindings, "
-            f"{self.stats['dosewiki_descriptions']} summaries"
+            f"{self.stats['dosewiki_effects']} effects, "
+            f"{self.stats['dosewiki_descriptions']} EN summaries, "
+            f"{self.stats['dosewiki_descriptions_zh']} ZH summaries"
         )
 
     def _dosewiki_identity(
@@ -10892,9 +10898,16 @@ class Build:
         self.stats["dosewiki_identity_corrected"] = written
         return written
 
-    def _dosewiki_reviewed(self, sid: int, slug: str, rec: dict, spellings: dict[str, str]) -> None:
-        """Everything gated on `expert_reviewed`: ladders, curves, half-lives,
-        bindings and the overview."""
+    def _dosewiki_content(
+        self,
+        sid: int,
+        slug: str,
+        rec: dict,
+        zh_rec: dict | None,
+        spellings: dict[str, str],
+    ) -> None:
+        """Doses, durations, half-lives, cited bindings, structured subjective effects,
+        and EN + ZH-Hans summaries from any mapped dose.wiki article."""
         name = self.cur.execute(
             "SELECT canonical_name FROM substances WHERE id=?", (sid,)
         ).fetchone()[0]
@@ -10906,6 +10919,7 @@ class Build:
         def excepted(mapping: ExceptionHit | bool, route: str, effective: bool = True) -> bool:
             return bool(mapping) and mapping.covers(route, effective=effective)
 
+        is_reviewed = rec.get("review_state") == "completed" or bool(rec.get("expert_reviewed"))
         for entry in (rec.get("dosage") or {}).get("routes") or []:
             route = entry.get("route") or ""
             full = any(
@@ -10940,6 +10954,36 @@ class Build:
                     tiers[tier] = {"lower": low, "upper": high if high is not None else low}
             if not tiers:
                 continue
+            # Refuse degenerate upper-tier-only stubs (only strong/heavy with no
+            # threshold, light, or common tier — e.g. single extreme case reports)
+            # and internally inverted threshold > light_lower ladders.
+            if not any(t in tiers for t in ("threshold", "light", "common")):
+                self.stats["dosewiki_incomplete_ladder"] += 1
+                continue
+            thresh = tiers.get("threshold")
+            light_tier = tiers.get("light")
+            if (
+                isinstance(thresh, (int, float))
+                and isinstance(light_tier, dict)
+                and isinstance(light_tier.get("lower"), (int, float))
+                and thresh > light_tier["lower"]
+            ):
+                self.stats["dosewiki_inverted_ladder"] += 1
+                continue
+            # Unreviewed articles backfill missing routes without overriding
+            # higher-coverage curated, PsychonautWiki, or drug.community ladders.
+            norm_r = normalise_route(route)
+            if not is_reviewed and norm_r:
+                has_existing = self.cur.execute(
+                    "SELECT 1 FROM dose_ranges d JOIN sources s ON s.id = d.source_id"
+                    " WHERE d.substance_id = ? AND d.route = ?"
+                    "   AND s.slug IN ('piru-curated', 'psychonautwiki', 'drug.community')"
+                    " LIMIT 1",
+                    (sid, norm_r),
+                ).fetchone()
+                if has_existing:
+                    self.stats["dosewiki_unreviewed_route_backfill_skipped"] += 1
+                    continue
             before = self.stats["dose_ranges"]
             self.add_dose(
                 sid,
@@ -10986,15 +11030,16 @@ class Build:
                 self.add_duration_profile(sid, slug, route, profile)
                 self.stats["dosewiki_durations"] += self.stats["durations"] - before
 
-        self._dosewiki_half_lives(sid, slug, rec)
-
         corrections = load_dosewiki_reference_corrections()
         references = {
             ref["id"]: {**ref, **corrections.get(ref["id"], {})}
             for ref in rec.get("references") or []
             if ref.get("id")
         }
-        for row in (rec.get("pharmacology") or {}).get("binding_sites") or []:
+        self._dosewiki_half_lives(sid, slug, rec, name, references)
+        for row in (
+            ((rec.get("pharmacology") or {}).get("binding_sites") or []) if is_reviewed else []
+        ):
             target = dosewiki_clean(row.get("target"))
             affinity = dosewiki_affinity(row.get("affinity"))
             action = dosewiki_action(row.get("tag"), row.get("efficacy"))
@@ -11047,54 +11092,132 @@ class Build:
         elif summary:
             self.stats["dosewiki_summary_off_voice"] += 1
 
-    def _dosewiki_half_lives(self, sid: int, slug: str, rec: dict) -> None:
-        """One half-life per substance, from the first route that states one.
+        if zh_rec:
+            zh_summary = enforce_voice(clean_wiki_prose(dosewiki_clean(zh_rec.get("summary"))))
+            if zh_summary and not BANNED_PHRASE.search(zh_summary):
+                zh_mt = (zh_rec.get("translation") or {}).get("status") != "human_reviewed"
+                before_zh = self.stats.get("descriptions", 0)
+                self.add_description(
+                    sid, slug, zh_summary, language="zh-Hans", machine_translated=zh_mt
+                )
+                self.stats["dosewiki_descriptions_zh"] += (
+                    self.stats.get("descriptions", 0) - before_zh
+                )
+            for raw_alias in zh_rec.get("alternative_names_zh") or []:
+                alias = dosewiki_clean(raw_alias)
+                if not alias:
+                    continue
+                owner = self.substance_ids.get(normalise(alias))
+                if owner is not None and owner != sid:
+                    self.stats["dosewiki_alias_names_another_substance"] += 1
+                    continue
+                self._add_alias(sid, alias, slug)
 
-        dose.wiki files a half-life per route, but elimination is a property of
-        the compound rather than of how it was taken, and `half_lives` holds one
-        number per source. So the routes are read in a stable order and the
-        first parseable value wins; the rest would be restatements of it.
+        # Structured subjective effects bridged through effect_vocab so EN, zh-Hans,
+        # and zh-Hant all render canonical labels with zero duplicate chips.
+        seen_vids: set[str] = set()
+        for domain, items in (rec.get("subjective_effects") or {}).items():
+            if not isinstance(items, list):
+                continue
+            for raw_eff in items:
+                eff_name = dosewiki_clean(raw_eff)
+                if not eff_name:
+                    continue
+                if eff_name.lower() == "euphoria":
+                    if domain == "cognitive":
+                        eff_name = "Cognitive euphoria"
+                    elif domain == "physical":
+                        eff_name = "Physical euphoria"
+                vid = vocab_id_for(eff_name)
+                if not vid or vid in seen_vids:
+                    continue
+                seen_vids.add(vid)
+                canonical_label = EFFECT_VOCAB[vid][0]
+                before_eff = self.stats.get("subjective_effects", 0)
+                self.add_subjective_effect(sid, slug, canonical_label, language="en")
+                self.stats["dosewiki_effects"] += (
+                    self.stats.get("subjective_effects", 0) - before_eff
+                )
 
-        Written only where the substance has no elimination figure at all, in
-        either column. A `pk_routes.half_life_min` becomes a `half_lives` row
-        later (``derive_half_lives_from_pk``) carrying the source and citation
-        of the study it came from, and that derivation is skipped for any
-        substance that already has a row — so a free-text half-life written here
-        beside a measured one would replace a cited value with an uncited one.
+    def _dosewiki_half_lives(
+        self,
+        sid: int,
+        slug: str,
+        rec: dict,
+        canonical_name: str,
+        references: dict[str, dict],
+    ) -> None:
+        """One half-life per substance from the first route that states a parseable value.
+
+        When the route's half-life text or route note cites a DOI/PMID in the article's
+        reference list, stores the cited value (including geometric-mean range bounds).
+        Uncited half-lives are kept gap-only on expert-reviewed articles without range
+        bounds so Piru's citation-integrity ratchet never gains uncited numbers, and
+        substances adjudicated as having no honest single half-life are skipped.
         """
+        unresolvable = getattr(self, "_half_life_unresolvable", None)
+        if unresolvable is None:
+            adj_path = CURATED_DIR.parent / "drugbank-adjudications.json"
+            if adj_path.exists():
+                unresolvable = {
+                    (entry.get("substance") or "").lower()
+                    for entry in json.loads(adj_path.read_text()).get("half_life_unresolvable", [])
+                }
+            else:
+                unresolvable = set()
+            self._half_life_unresolvable = unresolvable
+        if canonical_name.lower() in unresolvable:
+            self.stats["dosewiki_half_life_skipped"] += 1
+            return
+
+        pharmacology = rec.get("pharmacology") or {}
+        route_notes = pharmacology.get("route_half_life_notes") or {}
+        stated: list[tuple[str, str, str]] = [
+            (str(route), str(text), str(route_notes.get(route) or ""))
+            for route, text in (pharmacology.get("route_half_life") or {}).items()
+            if text
+        ]
+        stated += [
+            (
+                str(entry.get("route") or ""),
+                str(entry.get("half_life") or ""),
+                str(entry.get("half_life_notes") or ""),
+            )
+            for entry in (rec.get("duration") or {}).get("routes") or []
+            if entry.get("half_life")
+        ]
+
         already = self.cur.execute(
             "SELECT EXISTS(SELECT 1 FROM half_lives WHERE substance_id = ?) "
             "    OR EXISTS(SELECT 1 FROM pk_routes "
             "               WHERE substance_id = ? AND half_life_min IS NOT NULL)",
             (sid, sid),
         ).fetchone()[0]
-        if already:
-            self.stats["dosewiki_half_life_skipped"] += 1
-            return
-        pharmacology = rec.get("pharmacology") or {}
-        stated: list[tuple[str, str]] = [
-            (str(route), str(text))
-            for route, text in (pharmacology.get("route_half_life") or {}).items()
-            if text
-        ]
-        stated += [
-            (str(entry.get("route") or ""), str(entry.get("half_life") or ""))
-            for entry in (rec.get("duration") or {}).get("routes") or []
-            if entry.get("half_life")
-        ]
-        for route, text in sorted(stated):
-            minutes = dosewiki_half_life_minutes(text)
-            if minutes is None:
+
+        for route, text, note_raw in sorted(stated):
+            parsed = dosewiki_half_life_range(text)
+            if parsed is None:
+                continue
+            low_min, high_min = parsed
+            citation = dosewiki_row_reference({"affinity": text, "notes": note_raw}, references)
+            if citation is None and (already or not rec.get("expert_reviewed")):
+                self.stats["dosewiki_half_life_skipped"] += 1
                 continue
             before = self.stats["half_lives"]
-            # The midpoint is what a curve can use; the interval and the "~" it
-            # was stated with are what a reader needs, so the note keeps them.
-            self.add_half_life(
-                sid,
-                slug,
-                minutes,
-                notes=f"{normalise_route(route) or route}: {dosewiki_clean(text)}",
-            )
+            note = f"{normalise_route(route) or route}: {dosewiki_clean(text)}"
+            if citation is not None and high_min is not None:
+                self.add_half_life(
+                    sid,
+                    slug,
+                    None,
+                    citation=citation,
+                    notes=note,
+                    minutes_min=low_min,
+                    minutes_max=high_min,
+                )
+            else:
+                midpoint = (low_min + high_min) / 2 if high_min is not None else low_min
+                self.add_half_life(sid, slug, midpoint, citation=citation, notes=note)
             if self.stats["half_lives"] > before:
                 self.stats["dosewiki_half_lives"] += 1
             return
@@ -15229,7 +15352,7 @@ class Build:
                 return None
             try:
                 return Chem.MolToInchiKey(best) or None
-            except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+            except Exception:
                 return None
 
         payload = json.loads(path.read_text())
@@ -15609,7 +15732,7 @@ class Build:
         for fp in sorted(CURATED_DIR.glob("*.json")):
             try:
                 curated_name = (json.loads(fp.read_text()) or {}).get("name")
-            except (ValueError, OSError):
+            except ValueError, OSError:
                 continue
             if curated_name and normalise(curated_name) in removed_norms:
                 print(
@@ -15644,7 +15767,11 @@ class Build:
         already folded its aliases into the survivor) and AFTER external ingest
         (so pyrls/medtap indications etc. count as content).
         """
-        rec_ids = [self.source_ids[s] for s in ("psychonautwiki",) if s in self.source_ids]
+        rec_ids = [
+            self.source_ids[s]
+            for s in ("psychonautwiki", "dosewiki", "freeodwiki")
+            if s in self.source_ids
+        ]
         rec_csv = ",".join(str(i) for i in rec_ids) or "-1"
         # "Content" = any substance-referencing table that isn't pure metadata.
         # Computed from the live schema so new fact tables are covered without

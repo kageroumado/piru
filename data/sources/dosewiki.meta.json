@@ -1,19 +1,60 @@
 {
   "api": "https://dose.wiki/api/v1",
-  "draft_count": 310,
+  "draft_count": 309,
   "dropped_fields": {
     "citations": "landing pages, not citeable works",
     "comparisons": "empty on every record",
     "harm_potential": "AI-graded risk with no rubric and no surface",
     "history_culture": "AI-drafted narrative, no surface",
-    "legality": "per-country legal claims with no surface",
+    "legality.usStates": "US state-level prose (~12+ MB); country-level US kept",
+    "legality.usStatesNote": "US state-level footnote paired with omitted usStates",
     "pharmacology.receptor_profile": "a restatement of binding_sites",
-    "source_citations": "landing pages, not citeable works",
-    "subjective_effects": "effect prose Piru sources elsewhere"
+    "source_citations": "landing pages, not citeable works"
   },
   "expert_reviewed_count": 202,
-  "fetched_at": "2026-10-17T23:51:13+00:00",
+  "fetched_at": "2026-12-31T09:16:07+00:00",
+  "glossary_url": "https://dose.wiki/open-data/Glossary.json",
+  "glossary_zh_by_kind": {
+    "chemical-class": 74,
+    "chemical-class-alias": 121,
+    "effect-category": 26,
+    "effect-name": 233,
+    "effect-subcategory": 39,
+    "enum:carcinogenicity-level": 5,
+    "enum:dose-tier": 5,
+    "enum:duration-stage": 6,
+    "enum:evidence-level": 4,
+    "enum:interaction-tier": 3,
+    "enum:legal-status": 8,
+    "enum:risk-level": 4,
+    "frequency": 5,
+    "index-name": 33,
+    "psychoactive-class": 12,
+    "reagent-name": 12,
+    "register": 19,
+    "replication": 39,
+    "route": 17,
+    "section-heading": 25,
+    "site-name": 7
+  },
+  "glossary_zh_count": 697,
+  "glossary_zh_human_reviewed": 391,
   "human_url_pattern": "https://dose.wiki/{slug}",
+  "legality_collapsed_aliases": {
+    "Russian Federation -> RU": 1,
+    "Slovak Republic -> SK": 2
+  },
+  "legality_country_rows": 32720,
+  "legality_distinct_countries": 180,
+  "legality_dropped_countries": {
+    "Republic of Molossia": 1
+  },
+  "legality_inferred_canonical_status_count": 65,
+  "legality_omitted_fields": [
+    "usStates",
+    "usStatesNote"
+  ],
+  "legality_records_written": 575,
   "license": "CC0 1.0. The interaction and reagent fields are excluded: they carry TripSit's and ProtestKit's terms, not dose.wiki's.",
   "license_blocked_fields": [
     "interactions",
@@ -21,10 +62,25 @@
     "reagent_testing_normalized"
   ],
   "license_url": "https://dose.wiki/docs/license",
-  "listed_count": 577,
-  "records_unchanged": 264,
-  "records_written": 577,
-  "reference_count": 4283,
-  "roster_total": 577,
-  "source": "dose.wiki public API"
+  "listed_count": 575,
+  "projection_version": 2,
+  "records_unchanged": 0,
+  "records_written": 575,
+  "reference_count": 5016,
+  "review_state_counts": {
+    "completed": 202,
+    "in_progress": 39,
+    "needed": 334
+  },
+  "roster_total": 575,
+  "source": "dose.wiki public API",
+  "subjective_effects_entries": 5579,
+  "subjective_effects_records": 298,
+  "zh_human_url_pattern": "https://zh.dose.wiki/{slug}",
+  "zh_omitted_fields": [
+    "legality"
+  ],
+  "zh_records_unchanged": 0,
+  "zh_records_written": 575,
+  "zh_summaries_nonempty": 553
 }

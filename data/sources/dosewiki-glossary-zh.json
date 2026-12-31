@@ -1,0 +1,5759 @@
+{
+  "count": 697,
+  "fetched_at": "2026-12-31T09:16:07+00:00",
+  "generated_at": "2026-12-31T08:54:32.213Z",
+  "items": [
+    {
+      "aliases": [
+        "Diarylethylamine",
+        "Diarylethylamine (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "1,2-二芳基乙胺（二芳基乙胺类）",
+      "term": "1,2-Diarylethylamine (diarylethylamines)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "1,4-Benzodiazepine",
+        "Benzodiazepine",
+        "Benzodiazepine (N-trifluoroethyl substituted)",
+        "Benzodiazepine (prodrug)",
+        "Imidazobenzodiazepine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "1,4-苯二氮䓬（苯二氮䓬类）",
+      "term": "1,4-Benzodiazepine (benzodiazepines)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "1,5-benzodiazepine",
+        "1,5-Benzodiazepine",
+        "Benzodiazepine (1,5-benzodiazepine)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "1,5-苯二氮䓬",
+      "term": "1,5-Benzodiazepine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "2,5-dimethoxyamphetamine",
+        "Amphetamine (psychedelic)",
+        "DOx"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2,5-二甲氧基苯丙胺（DOx类）",
+      "term": "2,5-Dimethoxyamphetamine (DOx)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "2C-X",
+        "Benzodifuran"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2,5-二甲氧基苯乙胺（2C-x类）",
+      "term": "2,5-Dimethoxyphenethylamine (2C-x)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "2-amino-5-aryloxazoline",
+        "Aminorex",
+        "Oxazolinone",
+        "Substituted aminorex"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2-氨基-5-芳基噁唑啉（阿米雷司类）",
+      "term": "2-Amino-5-aryloxazoline (aminorexes)",
+      "updated_at": "2026-09-20T08:49:12.784Z"
+    },
+    {
+      "aliases": [
+        "Aminoindane"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2-氨基茚满（氨基茚类）",
+      "term": "2-Aminoindane (aminoindanes)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzimidazole (nitazene)",
+        "Benzimidazole opioid",
+        "Nitazene"
+      ],
+      "kind": "chemical-class",
+      "provenance": "human_review",
+      "rendering": "2-苄基苯并咪唑（尼秦类）",
+      "term": "2-Benzylbenzimidazole (nitazenes)",
+      "updated_at": "2026-11-29T02:05:20.446Z"
+    },
+    {
+      "aliases": [
+        "2-benzylpiperidine",
+        "2-Benzylpiperidine",
+        "Benzylpiperidine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2-苄基哌啶",
+      "term": "2-Benzylpiperidine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Phenylmorpholine",
+        "Phenylmorpholine (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2-苯吗啉（苯基吗啉类）",
+      "term": "2-Phenylmorpholine (phenylmorpholines)",
+      "updated_at": "2026-09-21T05:19:22.949Z"
+    },
+    {
+      "aliases": [
+        "Racetam"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "2-吡咯烷酮（拉西坦类）",
+      "term": "2-Pyrrolidinone (racetams)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "3,5-dimethoxyamphetamine",
+        "3C-x",
+        "3C-X"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "3,5-二甲氧基苯丙胺（3C-x类）",
+      "term": "3,5-Dimethoxyamphetamine (3C-x)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "3,5-dimethoxyphenethylamine",
+        "Scaline"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "3,5-二甲氧基苯乙胺（scaline类）",
+      "term": "3,5-Dimethoxyphenethylamine (scalines)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Adamantane derivative"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "金刚烷",
+      "term": "Adamantane",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Diol (alkanediol)",
+        "Tertiary alcohol"
+      ],
+      "kind": "chemical-class",
+      "provenance": "human_review",
+      "rendering": "酒精",
+      "term": "Alcohol",
+      "updated_at": "2026-11-29T03:06:47.881Z"
+    },
+    {
+      "aliases": [
+        "Alkyl amine",
+        "Substituted amine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "胺",
+      "term": "Amine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Anilidopiperidine",
+        "Anilidopiperidine (opioid)",
+        "Anilinopiperidine",
+        "Anilinopiperidine (opioid)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯胺基哌啶（芬太尼类）",
+      "term": "Anilidopiperidine (fentanyls)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Naphthylaminopropane",
+        "Naphthylaminopropane (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "芳基烷基胺",
+      "term": "Arylalkylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Arylcyclohexyl-related NMDA antagonist",
+        "Diarycycloheptene"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "芳基环己胺",
+      "term": "Arylcyclohexylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Thiobarbituric acid derivative"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "巴比妥类",
+      "term": "Barbiturate",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯甲酰胺",
+      "term": "Benzamide",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzeneacetamide",
+        "U-compound"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯乙酰胺（U系列化合物）",
+      "term": "Benzeneacetamide (U-compounds)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并咪唑",
+      "term": "Benzimidazole",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzofuran",
+        "Benzofuran (benzodihydrodifuran)",
+        "Benzofuran (dihydrobenzofuran)",
+        "Benzofuran (psychedelic)",
+        "Benzofuran (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃乙胺（苯并呋喃类）",
+      "term": "Benzofuranethylamine (benzofurans)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苄胺",
+      "term": "Benzylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Phenylpiperazine",
+        "Piperazine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苄基哌嗪（哌嗪类）",
+      "term": "Benzylpiperazine (piperazines)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "1,3-Propanediol dicarbamate"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "氨基甲酸酯",
+      "term": "Carbamate",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "环烷基胺",
+      "term": "Cycloalkylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "环吡咯酮",
+      "term": "Cyclopyrrolone",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzochromene"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯并吡喃",
+      "term": "Dibenzopyran",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanethiol",
+        "Diphenylmethylsulfinylacetamide (modafinil analogue)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲硫醇（莫达非尼类）",
+      "term": "Diphenylmethanethiol (modafinils)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzhydrol",
+        "Benzhydryl",
+        "Dephenylmethane",
+        "Diphenylmethanol",
+        "Ethanolamine",
+        "Ethanolamine derivative (antihistamine)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲醇（二苯甲醇类）",
+      "term": "Diphenylmethanol (benzhydrols)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Diphenylheptane (opioid)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯丙胺",
+      "term": "Diphenylpropylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "醚",
+      "term": "Ether",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Neoclerodane diterpenoid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "呋喃内酯",
+      "term": "Furanolactone",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Hexahydroazepinoindole",
+        "Iboga alkaloid",
+        "Ibogalog"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "六氢氮杂䓬吲哚（ibogalogs）",
+      "term": "Hexahydroazepinoindole (ibogalogs)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "咪唑并吡啶",
+      "term": "Imidazopyridine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "吲唑",
+      "term": "Indazole",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Alkaloid (indole)",
+        "Indole alkaloid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "吲哚",
+      "term": "Indole",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "异噁唑",
+      "term": "Isoxazole",
+      "updated_at": "2026-09-21T05:10:56.033Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "麦角酰胺",
+      "term": "Lysergamide",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Alkaloid (mesembrine)",
+        "Sceletium alkaloid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "Mesembrine类生物碱",
+      "term": "Mesembrine alkaloid",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "MDxx"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "亚甲二氧基苯乙胺（MDxx）",
+      "term": "Methylenedioxyphenethylamine (MDxx)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Morphinan (opioid)",
+        "Morphinan (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "human_review",
+      "rendering": "吗啡烷",
+      "term": "Morphinan",
+      "updated_at": "2026-11-29T02:33:55.509Z"
+    },
+    {
+      "aliases": [
+        "25x-NBF",
+        "N-(2-fluorobenzyl)phenethylamine",
+        "NBF"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(2-氟苄基)苯乙胺（x-NBF）",
+      "term": "N-(2-Fluorobenzyl)phenethylamine (x-NBF)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "25x-NBOH",
+        "N-(2-hydroxybenzyl)phenethylamine",
+        "NBOH"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(2-羟基苄基)苯乙胺（x-NBOH）",
+      "term": "N-(2-Hydroxybenzyl)phenethylamine (x-NBOH)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "25x-NBOMe",
+        "NBOMe"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(2-甲氧基苄基)苯乙胺（x-NBOMe）",
+      "term": "N-(2-Methoxybenzyl)phenethylamine (x-NBOMe)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "25x-NB3OMe",
+        "N-(3-methoxybenzyl)phenethylamine",
+        "NB3OMe"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(3-甲氧基苄基)苯乙胺（x-NB3OMe）",
+      "term": "N-(3-Methoxybenzyl)phenethylamine (x-NB3OMe)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "25x-NB4OMe",
+        "N-(4-methoxybenzyl)phenethylamine",
+        "NB4OMe"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(4-甲氧基苄基)苯乙胺（x-NB4OMe）",
+      "term": "N-(4-Methoxybenzyl)phenethylamine (x-NB4OMe)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "N-benzylphenethylamine",
+        "NBx",
+        "Phenethylamine (N-benzylated)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "N-苄基苯乙胺（x-NBx）",
+      "term": "N-Benzylphenethylamine (x-NBx)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "Nitazepipne",
+      "term": "Nitazepipne",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "Nitazepyne",
+      "term": "Nitazepyne",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "稀有气体",
+      "term": "Noble gas",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Nitrogen oxide"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "非金属氮化物",
+      "term": "Non-metal nitride",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Alkaloid (phenethylamine)",
+        "Phenethylamine (substituted)",
+        "Substituted phenethylamine",
+        "β-keto phenethylamine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯乙胺",
+      "term": "Phenethylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Pipradrol homologue"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "Phenidate",
+      "term": "Phenidate",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Phenylpropylaminopentane"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙胺",
+      "term": "Phenylpropylamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "哌啶",
+      "term": "Piperidine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "吡唑并嘧啶",
+      "term": "Pyrazolopyrimidine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Alkaloid (pyridine)",
+        "Nicotinic alkaloid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "吡啶生物碱",
+      "term": "Pyridine alkaloid",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Pyrrolidine (substituted)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "吡咯烷",
+      "term": "Pyrrolidine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "喹唑啉酮",
+      "term": "Quinazolinone",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "噻吩并二氮䓬",
+      "term": "Thienodiazepine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "噻吩并三唑并二氮䓬",
+      "term": "Thienotriazolodiazepine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Thiophene"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "噻丙胺",
+      "term": "Thiopropamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzodiazepine (triazolobenzodiazepine)",
+        "Benzodiazepine (Triazolobenzodiazepine)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "三唑并苯并二氮䓬",
+      "term": "Triazolobenzodiazepine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Alkaloid (tropane)",
+        "Phenyltropane"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "托品烷",
+      "term": "Tropane",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Brominated indole alkaloid",
+        "Tryptamine (derivative)",
+        "Tryptamine (plant-derived)"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "色胺",
+      "term": "Tryptamine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Purine alkaloid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "黄嘌呤",
+      "term": "Xanthine",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Amphetamine",
+        "Amphetamine (substituted)",
+        "Substituted amphetamine"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "α-甲基苯乙胺（苯丙胺类）",
+      "term": "α-Methylphenethylamine (amphetamines)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Phenylalkylpyrrolidine",
+        "Pyrrolidinophenone"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "α-吡咯烷基苯酮（吡咯烷基苯酮类）",
+      "term": "α-Pyrrolidinophenone (pyrrolidinophenones)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Beta-carboline",
+        "Harmala alkaloid",
+        "β-carboline",
+        "β-Carboline"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "β-咔啉",
+      "term": "β-Carboline",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Cathinone",
+        "Cathinone (substituted)",
+        "Substituted cathinone"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "β-酮基苯丙胺（卡西酮类）",
+      "term": "β-Ketoamphetamine (cathinones)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "GABA analogue",
+        "GABA analogue (gabapentinoid)",
+        "GABA analogue (prodrug)",
+        "Gabapentinoid"
+      ],
+      "kind": "chemical-class",
+      "provenance": "legacy_unverified",
+      "rendering": "γ-氨基丁酸类似物（加巴喷丁类）",
+      "term": "γ-Aminobutyric acid analogue (gabapentinoids)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Carbamate"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "氨基甲酸酯类",
+      "term": "1,3-Propanediol dicarbamate",
+      "updated_at": "2026-09-20T08:22:49.832Z"
+    },
+    {
+      "aliases": [
+        "2,5-Dimethoxyamphetamine (DOx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "2,5-二甲氧基苯丙胺（DOx）",
+      "term": "2,5-dimethoxyamphetamine",
+      "updated_at": "2026-09-20T08:25:48.421Z"
+    },
+    {
+      "aliases": [
+        "2-Amino-5-aryloxazoline (aminorexes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "2-氨基-5-芳基噁唑啉类",
+      "term": "2-amino-5-aryloxazoline",
+      "updated_at": "2026-09-20T08:23:08.057Z"
+    },
+    {
+      "aliases": [
+        "N-(3-Methoxybenzyl)phenethylamine (x-NB3OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "25x-NB3OMe",
+      "term": "25x-NB3OMe",
+      "updated_at": "2026-09-20T08:25:57.433Z"
+    },
+    {
+      "aliases": [
+        "N-(4-Methoxybenzyl)phenethylamine (x-NB4OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "25x-NB4OMe",
+      "term": "25x-NB4OMe",
+      "updated_at": "2026-09-20T08:27:01.057Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Fluorobenzyl)phenethylamine (x-NBF)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "25x-NBF",
+      "term": "25x-NBF",
+      "updated_at": "2026-09-20T08:27:04.170Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Hydroxybenzyl)phenethylamine (x-NBOH)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "25x-NBOH",
+      "term": "25x-NBOH",
+      "updated_at": "2026-09-20T08:27:07.746Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Methoxybenzyl)phenethylamine (x-NBOMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "25x-NBOMe",
+      "term": "25x-NBOMe",
+      "updated_at": "2026-09-20T08:27:10.798Z"
+    },
+    {
+      "aliases": [
+        "3,5-Dimethoxyamphetamine (3C-x)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "3,5-二甲氧基苯丙胺（3C-x）",
+      "term": "3,5-dimethoxyamphetamine",
+      "updated_at": "2026-09-20T08:27:24.806Z"
+    },
+    {
+      "aliases": [
+        "3,5-Dimethoxyphenethylamine (scalines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "3,5-二甲氧基苯乙胺（斯卡林类）",
+      "term": "3,5-dimethoxyphenethylamine",
+      "updated_at": "2026-09-20T08:27:40.282Z"
+    },
+    {
+      "aliases": [
+        "3,5-Dimethoxyamphetamine (3C-x)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "3C-x",
+      "term": "3C-x",
+      "updated_at": "2026-09-20T08:27:45.900Z"
+    },
+    {
+      "aliases": [
+        "Adamantane"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "金刚烷衍生物",
+      "term": "Adamantane derivative",
+      "updated_at": "2026-09-20T08:27:51.492Z"
+    },
+    {
+      "aliases": [
+        "Indole"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "生物碱（吲哚类）",
+      "term": "Alkaloid (indole)",
+      "updated_at": "2026-09-20T08:41:38.430Z"
+    },
+    {
+      "aliases": [
+        "Mesembrine alkaloid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "生物碱（美生宾类）",
+      "term": "Alkaloid (mesembrine)",
+      "updated_at": "2026-09-20T08:41:42.634Z"
+    },
+    {
+      "aliases": [
+        "Phenethylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "生物碱（苯乙胺类）",
+      "term": "Alkaloid (phenethylamine)",
+      "updated_at": "2026-09-20T08:41:46.595Z"
+    },
+    {
+      "aliases": [
+        "Pyridine alkaloid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "生物碱（吡啶类）",
+      "term": "Alkaloid (pyridine)",
+      "updated_at": "2026-09-20T08:41:49.911Z"
+    },
+    {
+      "aliases": [
+        "Amine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "烷基胺",
+      "term": "Alkyl amine",
+      "updated_at": "2026-09-20T08:48:42.408Z"
+    },
+    {
+      "aliases": [
+        "2-Aminoindane (aminoindanes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "氨基茚满",
+      "term": "Aminoindane",
+      "updated_at": "2026-09-20T08:48:46.195Z"
+    },
+    {
+      "aliases": [
+        "2-Amino-5-aryloxazoline (aminorexes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "阿米雷司",
+      "term": "Aminorex",
+      "updated_at": "2026-09-20T08:48:49.172Z"
+    },
+    {
+      "aliases": [
+        "2,5-Dimethoxyamphetamine (DOx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙胺（迷幻类）",
+      "term": "Amphetamine (psychedelic)",
+      "updated_at": "2026-09-20T08:51:50.616Z"
+    },
+    {
+      "aliases": [
+        "α-Methylphenethylamine (amphetamines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙胺（取代型）",
+      "term": "Amphetamine (substituted)",
+      "updated_at": "2026-09-20T08:51:53.884Z"
+    },
+    {
+      "aliases": [
+        "Anilidopiperidine (fentanyls)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯胺哌啶",
+      "term": "Anilidopiperidine",
+      "updated_at": "2026-09-20T14:58:24.000Z"
+    },
+    {
+      "aliases": [
+        "Anilidopiperidine (fentanyls)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯胺哌啶（阿片类）",
+      "term": "Anilidopiperidine (opioid)",
+      "updated_at": "2026-09-20T14:58:32.403Z"
+    },
+    {
+      "aliases": [
+        "Anilidopiperidine (fentanyls)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯胺基哌啶",
+      "term": "Anilinopiperidine",
+      "updated_at": "2026-09-20T14:59:03.996Z"
+    },
+    {
+      "aliases": [
+        "Anilidopiperidine (fentanyls)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯胺基哌啶（阿片类）",
+      "term": "Anilinopiperidine (opioid)",
+      "updated_at": "2026-09-20T14:59:10.172Z"
+    },
+    {
+      "aliases": [
+        "Arylcyclohexylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "芳基环己基类NMDA拮抗剂",
+      "term": "Arylcyclohexyl-related NMDA antagonist",
+      "updated_at": "2026-09-20T14:59:28.478Z"
+    },
+    {
+      "aliases": [
+        "Benzeneacetamide (U-compounds)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯乙酰胺",
+      "term": "Benzeneacetamide",
+      "updated_at": "2026-09-20T14:59:38.536Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲醇",
+      "term": "Benzhydrol",
+      "updated_at": "2026-09-20T15:09:30.457Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲基",
+      "term": "Benzhydryl",
+      "updated_at": "2026-09-20T15:09:32.897Z"
+    },
+    {
+      "aliases": [
+        "2-Benzylbenzimidazole (nitazenes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "human_review",
+      "rendering": "苯并咪唑（尼秦类）",
+      "term": "Benzimidazole (nitazene)",
+      "updated_at": "2026-11-29T02:05:21.613Z"
+    },
+    {
+      "aliases": [
+        "2-Benzylbenzimidazole (nitazenes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并咪唑阿片类",
+      "term": "Benzimidazole opioid",
+      "updated_at": "2026-09-20T15:10:03.006Z"
+    },
+    {
+      "aliases": [
+        "Dibenzopyran"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并色烯",
+      "term": "Benzochromene",
+      "updated_at": "2026-09-20T15:10:06.156Z"
+    },
+    {
+      "aliases": [
+        "1,4-Benzodiazepine (benzodiazepines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬",
+      "term": "Benzodiazepine",
+      "updated_at": "2026-09-20T15:10:09.123Z"
+    },
+    {
+      "aliases": [
+        "1,5-Benzodiazepine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬（1,5-苯二氮䓬）",
+      "term": "Benzodiazepine (1,5-benzodiazepine)",
+      "updated_at": "2026-09-20T15:10:14.420Z"
+    },
+    {
+      "aliases": [
+        "1,4-Benzodiazepine (benzodiazepines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬（N-三氟乙基取代）",
+      "term": "Benzodiazepine (N-trifluoroethyl substituted)",
+      "updated_at": "2026-09-20T15:10:20.276Z"
+    },
+    {
+      "aliases": [
+        "1,4-Benzodiazepine (benzodiazepines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬（前体）",
+      "term": "Benzodiazepine (prodrug)",
+      "updated_at": "2026-09-20T15:11:18.207Z"
+    },
+    {
+      "aliases": [
+        "Triazolobenzodiazepine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬（三唑并苯二氮䓬）",
+      "term": "Benzodiazepine (triazolobenzodiazepine)",
+      "updated_at": "2026-09-20T15:11:28.753Z"
+    },
+    {
+      "aliases": [
+        "2,5-Dimethoxyphenethylamine (2C-x)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并二呋喃",
+      "term": "Benzodifuran",
+      "updated_at": "2026-09-20T15:13:15.383Z"
+    },
+    {
+      "aliases": [
+        "Benzofuranethylamine (benzofurans)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃（苯并二氢二呋喃）",
+      "term": "Benzofuran (benzodihydrodifuran)",
+      "updated_at": "2026-09-20T15:13:20.357Z"
+    },
+    {
+      "aliases": [
+        "Benzofuranethylamine (benzofurans)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃（二氢苯并呋喃）",
+      "term": "Benzofuran (dihydrobenzofuran)",
+      "updated_at": "2026-09-20T15:13:24.974Z"
+    },
+    {
+      "aliases": [
+        "Benzofuranethylamine (benzofurans)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃（迷幻类）",
+      "term": "Benzofuran (psychedelic)",
+      "updated_at": "2026-09-20T15:13:31.774Z"
+    },
+    {
+      "aliases": [
+        "Benzofuranethylamine (benzofurans)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃（取代型）",
+      "term": "Benzofuran (substituted)",
+      "updated_at": "2026-09-20T15:15:00.025Z"
+    },
+    {
+      "aliases": [
+        "Cannabinoid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯甲酰吲哚",
+      "term": "Benzoylindole",
+      "updated_at": "2026-09-20T15:13:51.180Z"
+    },
+    {
+      "aliases": [
+        "2-Benzylpiperidine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苄基哌啶",
+      "term": "Benzylpiperidine",
+      "updated_at": "2026-09-20T15:13:53.934Z"
+    },
+    {
+      "aliases": [
+        "β-Carboline"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "β-咔啉",
+      "term": "Beta-carboline",
+      "updated_at": "2026-09-20T15:13:56.589Z"
+    },
+    {
+      "aliases": [
+        "Tryptamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "溴代吲哚生物碱",
+      "term": "Brominated indole alkaloid",
+      "updated_at": "2026-09-20T15:43:51.378Z"
+    },
+    {
+      "aliases": [
+        "Cannabinoid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "大麻素（植物大麻素）",
+      "term": "Cannabinoid (phytocannabinoid)",
+      "updated_at": "2026-09-20T15:43:53.604Z"
+    },
+    {
+      "aliases": [
+        "Cannabinoid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "大麻素（合成大麻素）",
+      "term": "Cannabinoid (synthetic)",
+      "updated_at": "2026-09-20T15:44:06.532Z"
+    },
+    {
+      "aliases": [
+        "β-Ketoamphetamine (cathinones)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "卡西酮（取代型）",
+      "term": "Cathinone (substituted)",
+      "updated_at": "2026-09-20T15:57:08.401Z"
+    },
+    {
+      "aliases": [
+        "2,5-Dimethoxyamphetamine (DOx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "DOx",
+      "term": "DOx",
+      "updated_at": "2026-09-20T15:58:24.245Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲烷",
+      "term": "Dephenylmethane",
+      "updated_at": "2026-09-20T15:57:12.656Z"
+    },
+    {
+      "aliases": [
+        "Arylcyclohexylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二芳基环庚烯",
+      "term": "Diarycycloheptene",
+      "updated_at": "2026-09-20T15:57:14.532Z"
+    },
+    {
+      "aliases": [
+        "1,2-Diarylethylamine (diarylethylamines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二芳基乙胺",
+      "term": "Diarylethylamine",
+      "updated_at": "2026-09-20T15:57:26.591Z"
+    },
+    {
+      "aliases": [
+        "Alcohol"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二醇（烷二醇）",
+      "term": "Diol (alkanediol)",
+      "updated_at": "2026-09-20T15:57:31.540Z"
+    },
+    {
+      "aliases": [
+        "Diphenylpropylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯基庚烷（阿片类）",
+      "term": "Diphenylheptane (opioid)",
+      "updated_at": "2026-09-20T15:57:38.628Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanethiol (modafinils)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲烷硫醇",
+      "term": "Diphenylmethanethiol",
+      "updated_at": "2026-09-20T15:57:55.814Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲醇",
+      "term": "Diphenylmethanol",
+      "updated_at": "2026-09-20T15:58:04.875Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanethiol (modafinils)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "二苯甲基亚磺酰基乙酰胺（莫达非尼类似物）",
+      "term": "Diphenylmethylsulfinylacetamide (modafinil analogue)",
+      "updated_at": "2026-09-20T15:58:20.763Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "乙醇胺",
+      "term": "Ethanolamine",
+      "updated_at": "2026-09-20T15:58:30.296Z"
+    },
+    {
+      "aliases": [
+        "Diphenylmethanol (benzhydrols)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "乙醇胺衍生物（抗组胺药）",
+      "term": "Ethanolamine derivative (antihistamine)",
+      "updated_at": "2026-09-20T15:58:38.876Z"
+    },
+    {
+      "aliases": [
+        "γ-Aminobutyric acid analogue (gabapentinoids)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "GABA类似物",
+      "term": "GABA analogue",
+      "updated_at": "2026-09-20T15:59:50.183Z"
+    },
+    {
+      "aliases": [
+        "γ-Aminobutyric acid analogue (gabapentinoids)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "GABA类似物（加巴喷丁类）",
+      "term": "GABA analogue (gabapentinoid)",
+      "updated_at": "2026-09-20T15:59:53.562Z"
+    },
+    {
+      "aliases": [
+        "γ-Aminobutyric acid analogue (gabapentinoids)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "GABA类似物（前体）",
+      "term": "GABA analogue (prodrug)",
+      "updated_at": "2026-09-20T16:00:04.003Z"
+    },
+    {
+      "aliases": [
+        "γ-Aminobutyric acid analogue (gabapentinoids)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "加巴喷丁类",
+      "term": "Gabapentinoid",
+      "updated_at": "2026-09-20T16:00:07.163Z"
+    },
+    {
+      "aliases": [
+        "β-Carboline"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "骆驼蓬生物碱",
+      "term": "Harmala alkaloid",
+      "updated_at": "2026-09-21T04:25:07.275Z"
+    },
+    {
+      "aliases": [
+        "Hexahydroazepinoindole (ibogalogs)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "六氢氮杂䓬并吲哚",
+      "term": "Hexahydroazepinoindole",
+      "updated_at": "2026-09-21T04:25:14.325Z"
+    },
+    {
+      "aliases": [
+        "Hexahydroazepinoindole (ibogalogs)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "伊博加生物碱",
+      "term": "Iboga alkaloid",
+      "updated_at": "2026-09-21T05:10:36.023Z"
+    },
+    {
+      "aliases": [
+        "Hexahydroazepinoindole (ibogalogs)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "伊博加碱类似物",
+      "term": "Ibogalog",
+      "updated_at": "2026-09-21T05:10:43.158Z"
+    },
+    {
+      "aliases": [
+        "1,4-Benzodiazepine (benzodiazepines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "咪唑并苯二氮䓬",
+      "term": "Imidazobenzodiazepine",
+      "updated_at": "2026-09-21T05:10:46.815Z"
+    },
+    {
+      "aliases": [
+        "Cannabinoid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "吲唑甲酰胺（合成大麻素）",
+      "term": "Indazolecarboxamide (synthetic cannabinoid)",
+      "updated_at": "2026-09-21T05:10:49.445Z"
+    },
+    {
+      "aliases": [
+        "Indole"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "吲哚生物碱",
+      "term": "Indole alkaloid",
+      "updated_at": "2026-09-21T05:10:53.455Z"
+    },
+    {
+      "aliases": [
+        "Methylenedioxyphenethylamine (MDxx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "MDxx",
+      "term": "MDxx",
+      "updated_at": "2026-09-21T05:11:07.904Z"
+    },
+    {
+      "aliases": [
+        "Morphinan"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "human_review",
+      "rendering": "吗啡烷（阿片类）",
+      "term": "Morphinan (opioid)",
+      "updated_at": "2026-11-29T02:33:56.022Z"
+    },
+    {
+      "aliases": [
+        "Morphinan"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "human_review",
+      "rendering": "吗啡烷（取代型）",
+      "term": "Morphinan (substituted)",
+      "updated_at": "2026-11-29T02:33:56.426Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Fluorobenzyl)phenethylamine (x-NBF)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(2-氟苄基)苯乙胺",
+      "term": "N-(2-fluorobenzyl)phenethylamine",
+      "updated_at": "2026-09-21T05:11:20.472Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Hydroxybenzyl)phenethylamine (x-NBOH)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(2-羟苄基)苯乙胺",
+      "term": "N-(2-hydroxybenzyl)phenethylamine",
+      "updated_at": "2026-09-21T05:11:39.634Z"
+    },
+    {
+      "aliases": [
+        "N-(3-Methoxybenzyl)phenethylamine (x-NB3OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(3-甲氧基苄基)苯乙胺",
+      "term": "N-(3-methoxybenzyl)phenethylamine",
+      "updated_at": "2026-09-21T05:11:43.851Z"
+    },
+    {
+      "aliases": [
+        "N-(4-Methoxybenzyl)phenethylamine (x-NB4OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "N-(4-甲氧基苄基)苯乙胺",
+      "term": "N-(4-methoxybenzyl)phenethylamine",
+      "updated_at": "2026-09-21T05:11:49.244Z"
+    },
+    {
+      "aliases": [
+        "N-Benzylphenethylamine (x-NBx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "N-苄基苯乙胺",
+      "term": "N-benzylphenethylamine",
+      "updated_at": "2026-09-21T05:11:52.493Z"
+    },
+    {
+      "aliases": [
+        "N-(3-Methoxybenzyl)phenethylamine (x-NB3OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NB3OMe",
+      "term": "NB3OMe",
+      "updated_at": "2026-09-21T05:12:08.295Z"
+    },
+    {
+      "aliases": [
+        "N-(4-Methoxybenzyl)phenethylamine (x-NB4OMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NB4OMe",
+      "term": "NB4OMe",
+      "updated_at": "2026-09-21T05:12:11.372Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Fluorobenzyl)phenethylamine (x-NBF)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NBF",
+      "term": "NBF",
+      "updated_at": "2026-09-21T05:12:13.306Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Hydroxybenzyl)phenethylamine (x-NBOH)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NBOH",
+      "term": "NBOH",
+      "updated_at": "2026-09-21T05:12:15.087Z"
+    },
+    {
+      "aliases": [
+        "N-(2-Methoxybenzyl)phenethylamine (x-NBOMe)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NBOMe",
+      "term": "NBOMe",
+      "updated_at": "2026-09-21T05:12:17.813Z"
+    },
+    {
+      "aliases": [
+        "N-Benzylphenethylamine (x-NBx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "NBx",
+      "term": "NBx",
+      "updated_at": "2026-09-21T05:12:20.281Z"
+    },
+    {
+      "aliases": [
+        "Cannabinoid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "萘甲酰吲哚（合成大麻素）",
+      "term": "Naphthoylindole (synthetic cannabinoid)",
+      "updated_at": "2026-09-21T05:11:55.521Z"
+    },
+    {
+      "aliases": [
+        "Arylalkylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "萘基氨基丙烷",
+      "term": "Naphthylaminopropane",
+      "updated_at": "2026-09-21T05:12:01.041Z"
+    },
+    {
+      "aliases": [
+        "Arylalkylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "萘基氨基丙烷（取代型）",
+      "term": "Naphthylaminopropane (substituted)",
+      "updated_at": "2026-09-21T05:12:03.547Z"
+    },
+    {
+      "aliases": [
+        "Furanolactone"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "新克罗烷二萜",
+      "term": "Neoclerodane diterpenoid",
+      "updated_at": "2026-09-21T05:12:23.981Z"
+    },
+    {
+      "aliases": [
+        "Pyridine alkaloid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "烟碱类生物碱",
+      "term": "Nicotinic alkaloid",
+      "updated_at": "2026-09-21T05:12:26.127Z"
+    },
+    {
+      "aliases": [
+        "2-Benzylbenzimidazole (nitazenes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "human_review",
+      "rendering": "尼秦类物质",
+      "term": "Nitazene",
+      "updated_at": "2026-11-29T02:33:57.173Z",
+      "variants": [
+        "尼秦类",
+        "尼秦"
+      ]
+    },
+    {
+      "aliases": [
+        "Non-metal nitride"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "氮氧化物",
+      "term": "Nitrogen oxide",
+      "updated_at": "2026-09-21T05:12:38.885Z"
+    },
+    {
+      "aliases": [
+        "2-Amino-5-aryloxazoline (aminorexes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "噁唑啉酮",
+      "term": "Oxazolinone",
+      "updated_at": "2026-09-21T05:12:41.548Z"
+    },
+    {
+      "aliases": [
+        "N-Benzylphenethylamine (x-NBx)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯乙胺（N-苄基化）",
+      "term": "Phenethylamine (N-benzylated)",
+      "updated_at": "2026-09-21T05:12:45.767Z"
+    },
+    {
+      "aliases": [
+        "Phenethylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯乙胺（取代型）",
+      "term": "Phenethylamine (substituted)",
+      "updated_at": "2026-09-21T05:14:49.560Z"
+    },
+    {
+      "aliases": [
+        "α-Pyrrolidinophenone (pyrrolidinophenones)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯烷基吡咯烷",
+      "term": "Phenylalkylpyrrolidine",
+      "updated_at": "2026-09-21T05:14:56.053Z"
+    },
+    {
+      "aliases": [
+        "2-Phenylmorpholine (phenylmorpholines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯吗啉",
+      "term": "Phenylmorpholine",
+      "updated_at": "2026-09-21T05:19:25.857Z"
+    },
+    {
+      "aliases": [
+        "2-Phenylmorpholine (phenylmorpholines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯吗啉（取代型）",
+      "term": "Phenylmorpholine (substituted)",
+      "updated_at": "2026-09-21T05:19:28.548Z"
+    },
+    {
+      "aliases": [
+        "Benzylpiperazine (piperazines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯哌嗪",
+      "term": "Phenylpiperazine",
+      "updated_at": "2026-09-21T05:15:13.769Z"
+    },
+    {
+      "aliases": [
+        "Phenylpropylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙基氨基戊烷",
+      "term": "Phenylpropylaminopentane",
+      "updated_at": "2026-09-21T05:15:20.172Z"
+    },
+    {
+      "aliases": [
+        "Tropane"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "苯托烷",
+      "term": "Phenyltropane",
+      "updated_at": "2026-09-21T05:15:23.610Z"
+    },
+    {
+      "aliases": [
+        "Benzylpiperazine (piperazines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "哌嗪",
+      "term": "Piperazine",
+      "updated_at": "2026-09-21T05:15:25.459Z"
+    },
+    {
+      "aliases": [
+        "Phenidate"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "哌苯甲醇同系物",
+      "term": "Pipradrol homologue",
+      "updated_at": "2026-09-21T05:15:27.891Z"
+    },
+    {
+      "aliases": [
+        "Xanthine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "嘌呤生物碱",
+      "term": "Purine alkaloid",
+      "updated_at": "2026-09-21T05:15:30.462Z"
+    },
+    {
+      "aliases": [
+        "Pyrrolidine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "吡咯烷（取代型）",
+      "term": "Pyrrolidine (substituted)",
+      "updated_at": "2026-09-21T05:15:34.287Z"
+    },
+    {
+      "aliases": [
+        "α-Pyrrolidinophenone (pyrrolidinophenones)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "吡咯烷苯酮",
+      "term": "Pyrrolidinophenone",
+      "updated_at": "2026-09-21T05:15:47.947Z"
+    },
+    {
+      "aliases": [
+        "2-Pyrrolidinone (racetams)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "拉西坦类",
+      "term": "Racetam",
+      "updated_at": "2026-09-21T05:15:54.789Z"
+    },
+    {
+      "aliases": [
+        "3,5-Dimethoxyphenethylamine (scalines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "斯卡林类",
+      "term": "Scaline",
+      "updated_at": "2026-09-21T05:16:19.548Z"
+    },
+    {
+      "aliases": [
+        "Mesembrine alkaloid"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "松叶菊生物碱",
+      "term": "Sceletium alkaloid",
+      "updated_at": "2026-09-21T05:17:22.789Z"
+    },
+    {
+      "aliases": [
+        "Amine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "取代胺",
+      "term": "Substituted amine",
+      "updated_at": "2026-09-21T05:17:33.618Z"
+    },
+    {
+      "aliases": [
+        "2-Amino-5-aryloxazoline (aminorexes)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "取代阿米雷司",
+      "term": "Substituted aminorex",
+      "updated_at": "2026-09-21T05:17:47.072Z"
+    },
+    {
+      "aliases": [
+        "α-Methylphenethylamine (amphetamines)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "取代苯丙胺",
+      "term": "Substituted amphetamine",
+      "updated_at": "2026-09-21T05:17:50.669Z"
+    },
+    {
+      "aliases": [
+        "β-Ketoamphetamine (cathinones)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "取代卡西酮",
+      "term": "Substituted cathinone",
+      "updated_at": "2026-09-21T05:17:52.510Z"
+    },
+    {
+      "aliases": [
+        "Phenethylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "取代苯乙胺",
+      "term": "Substituted phenethylamine",
+      "updated_at": "2026-09-21T05:17:55.955Z"
+    },
+    {
+      "aliases": [
+        "Alcohol"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "叔醇",
+      "term": "Tertiary alcohol",
+      "updated_at": "2026-09-21T05:18:14.236Z"
+    },
+    {
+      "aliases": [
+        "Barbiturate"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "硫代巴比妥酸衍生物",
+      "term": "Thiobarbituric acid derivative",
+      "updated_at": "2026-09-21T05:18:18.567Z"
+    },
+    {
+      "aliases": [
+        "Thiopropamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "噻吩类",
+      "term": "Thiophene",
+      "updated_at": "2026-09-21T05:18:24.701Z"
+    },
+    {
+      "aliases": [
+        "Tryptamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "色胺（衍生物）",
+      "term": "Tryptamine (derivative)",
+      "updated_at": "2026-09-21T05:18:28.323Z"
+    },
+    {
+      "aliases": [
+        "Tryptamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "色胺（植物来源）",
+      "term": "Tryptamine (plant-derived)",
+      "updated_at": "2026-09-21T05:18:33.244Z"
+    },
+    {
+      "aliases": [
+        "Benzeneacetamide (U-compounds)"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "U-化合物",
+      "term": "U-compound",
+      "updated_at": "2026-09-21T05:18:45.790Z"
+    },
+    {
+      "aliases": [
+        "Phenethylamine"
+      ],
+      "kind": "chemical-class-alias",
+      "provenance": "legacy_unverified",
+      "rendering": "β-酮苯乙胺",
+      "term": "β-keto phenethylamine",
+      "updated_at": "2026-09-21T05:18:50.275Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "听觉效应",
+      "term": "Auditory Effects",
+      "updated_at": "2026-09-29T15:33:28.005Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "心血管效应",
+      "term": "Cardiovascular Effects",
+      "updated_at": "2026-09-30T05:51:04.257Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "认知放大效应",
+      "term": "Cognitive Amplifications",
+      "updated_at": "2026-09-30T05:54:52.166Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "认知效应",
+      "term": "Cognitive Effects",
+      "updated_at": "2026-09-30T05:55:22.380Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "认知抑制",
+      "term": "Cognitive Suppressions",
+      "updated_at": "2026-09-30T05:57:48.369Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "断连效应",
+      "term": "Disconnective Effects",
+      "updated_at": "2026-11-29T02:05:23.584Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "几何图案",
+      "term": "Geometric Patterns",
+      "updated_at": "2026-10-03T12:18:56.555Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "致幻效应",
+      "term": "Hallucinatory Effects",
+      "updated_at": "2026-10-03T12:29:07.301Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "多感官效应",
+      "term": "Multisensory Effects",
+      "updated_at": "2026-10-03T12:42:16.419Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "神经效应",
+      "term": "Neurological Effects",
+      "updated_at": "2026-10-03T12:42:19.130Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "新颖认知状态",
+      "term": "Novel Cognitive States",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "躯体改变",
+      "term": "Physical Alterations",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "躯体增强",
+      "term": "Physical Amplifications",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "躯体效应",
+      "term": "Physical Effects",
+      "updated_at": "2026-10-03T12:42:28.053Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "躯体抑制",
+      "term": "Physical Suppressions",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "心理状态",
+      "term": "Psychological States",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "嗅觉与味觉效应",
+      "term": "Smell & Taste Effects",
+      "updated_at": "2026-10-03T12:42:32.662Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "触觉效应",
+      "term": "Tactile Effects",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "超个人效应",
+      "term": "Transpersonal Effects",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "超个人状态",
+      "term": "Transpersonal States",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "不适的身体效应",
+      "term": "Uncomfortable Bodily Effects",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "不适的躯体效应",
+      "term": "Uncomfortable Physical Effects",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "视觉放大效应",
+      "term": "Visual Amplifications",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "视觉扭曲",
+      "term": "Visual Distortions",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "视觉效应",
+      "term": "Visual Effects",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-category",
+      "provenance": "human_review",
+      "rendering": "视觉抑制效应",
+      "term": "Visual Suppressions",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "心律异常",
+      "term": "Abnormal heartbeat",
+      "updated_at": "2026-09-28T17:40:42.008Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "成瘾抑制",
+      "term": "Addiction suppression",
+      "updated_at": "2026-09-29T15:26:03.327Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉后像",
+      "term": "After images",
+      "updated_at": "2026-11-29T05:12:53.903Z",
+      "variants": [
+        "残像"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "失忆",
+      "term": "Amnesia",
+      "updated_at": "2026-09-29T15:29:10.796Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "分析能力增强",
+      "term": "Analysis enhancement",
+      "updated_at": "2026-09-29T15:32:25.026Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "分析能力抑制",
+      "term": "Analysis suppression",
+      "updated_at": "2026-11-29T05:12:54.330Z",
+      "variants": [
+        "分析功能抑制"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "预期性反应",
+      "term": "Anticipatory response",
+      "updated_at": "2026-10-03T11:45:30.249Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "焦虑",
+      "term": "Anxiety",
+      "updated_at": "2026-09-29T15:33:05.072Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "焦虑抑制",
+      "term": "Anxiety suppression",
+      "updated_at": "2026-09-29T15:33:08.118Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "食欲增强",
+      "term": "Appetite enhancement",
+      "updated_at": "2026-09-29T15:33:11.691Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "食欲抑制",
+      "term": "Appetite suppression",
+      "updated_at": "2026-09-29T15:33:16.245Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "听觉扭曲",
+      "term": "Auditory distortion",
+      "updated_at": "2026-09-29T15:33:34.045Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "听觉增强",
+      "term": "Auditory enhancement",
+      "updated_at": "2026-09-29T15:33:30.468Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "幻听",
+      "term": "Auditory hallucination",
+      "updated_at": "2026-11-29T02:33:47.634Z",
+      "variants": [
+        "听觉幻觉"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "听觉误判",
+      "term": "Auditory misinterpretation",
+      "updated_at": "2026-11-29T05:12:54.730Z",
+      "variants": [
+        "听觉误解"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "听觉抑制",
+      "term": "Auditory suppression",
+      "updated_at": "2026-09-29T15:36:32.099Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自主实体",
+      "term": "Autonomous entity",
+      "updated_at": "2026-10-03T11:46:58.234Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自主语音交流",
+      "term": "Autonomous voice communication",
+      "updated_at": "2026-10-03T11:47:15.943Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "背痛",
+      "term": "Back pain",
+      "updated_at": "2026-09-29T15:37:03.303Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身体控制增强",
+      "term": "Bodily control enhancement",
+      "updated_at": "2026-09-29T15:37:11.547Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "躯体压迫感",
+      "term": "Bodily pressures",
+      "updated_at": "2026-11-29T05:12:55.134Z",
+      "variants": [
+        "身体部分区域产生压力感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "体味改变",
+      "term": "Body odour alteration",
+      "updated_at": "2026-09-29T15:37:56.766Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "脑部电击感",
+      "term": "Brain zaps",
+      "updated_at": "2026-09-29T15:38:21.739Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "亮度改变",
+      "term": "Brightness alteration",
+      "updated_at": "2026-09-29T15:38:42.678Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "支气管舒张",
+      "term": "Bronchodilation",
+      "updated_at": "2026-09-29T15:39:59.841Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "宣泄",
+      "term": "Catharsis",
+      "updated_at": "2026-09-30T05:51:08.221Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身体形态感知改变",
+      "term": "Changes in felt bodily form",
+      "updated_at": "2026-09-30T05:51:21.935Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "重力感知改变",
+      "term": "Changes in felt gravity",
+      "updated_at": "2026-11-29T05:12:55.474Z",
+      "variants": [
+        "重力感知变化"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "色差",
+      "term": "Chromatic aberration",
+      "updated_at": "2026-11-29T05:12:56.036Z",
+      "variants": [
+        "边缘彩色条纹"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "认知断连",
+      "term": "Cognitive disconnection",
+      "updated_at": "2026-11-29T02:05:22.006Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "认知烦躁",
+      "term": "Cognitive dysphoria",
+      "updated_at": "2026-10-03T11:48:03.501Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "认知欣快",
+      "term": "Cognitive euphoria",
+      "updated_at": "2026-11-29T02:33:48.442Z",
+      "variants": [
+        "认知欣快感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "认知疲劳",
+      "term": "Cognitive fatigue",
+      "updated_at": "2026-09-30T05:57:45.224Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "色彩增强",
+      "term": "Colour enhancement",
+      "updated_at": "2026-09-30T05:57:51.587Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "色彩替换",
+      "term": "Colour replacement",
+      "updated_at": "2026-11-29T05:12:56.408Z",
+      "variants": [
+        "静态颜色替换"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "色彩变幻",
+      "term": "Colour shifting",
+      "updated_at": "2026-11-29T05:12:56.822Z",
+      "variants": [
+        "动态颜色变化"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "色彩抑制",
+      "term": "Colour suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "成分可控性",
+      "term": "Component controllability",
+      "updated_at": "2026-10-03T11:56:43.758Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "强迫性补服",
+      "term": "Compulsive redosing",
+      "updated_at": "2026-10-03T11:57:36.555Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "概念性思维",
+      "term": "Conceptual thinking",
+      "updated_at": "2026-10-03T11:57:56.258Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维混乱",
+      "term": "Confusion",
+      "updated_at": "2026-11-29T05:12:57.242Z",
+      "variants": [
+        "困惑感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "便秘",
+      "term": "Constipation",
+      "updated_at": "2026-10-03T12:00:44.493Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "镇咳",
+      "term": "Cough suppression",
+      "updated_at": "2026-10-03T12:01:04.513Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "创造力增强",
+      "term": "Creativity enhancement",
+      "updated_at": "2026-11-29T05:12:57.588Z",
+      "variants": [
+        "创造力提升"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "创造力抑制",
+      "term": "Creativity suppression",
+      "updated_at": "2026-10-03T12:01:08.998Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "血压降低",
+      "term": "Decreased blood pressure",
+      "updated_at": "2026-10-03T12:01:16.666Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "心率降低",
+      "term": "Decreased heart rate",
+      "updated_at": "2026-10-03T12:01:18.794Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "性欲减退",
+      "term": "Decreased libido",
+      "updated_at": "2026-10-03T12:01:23.951Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "脱水",
+      "term": "Dehydration",
+      "updated_at": "2026-10-03T12:01:26.653Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "既视感",
+      "term": "Deja vu",
+      "updated_at": "2026-11-29T05:12:57.988Z",
+      "variants": [
+        "似曾相识感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "谵妄",
+      "term": "Delirium",
+      "updated_at": "2026-10-03T12:01:33.125Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "妄想",
+      "term": "Delusion",
+      "updated_at": "2026-10-03T12:01:40.635Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "人格解体",
+      "term": "Depersonalization",
+      "updated_at": "2026-10-03T12:01:43.753Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "抑郁",
+      "term": "Depression",
+      "updated_at": "2026-10-03T12:01:45.672Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "抑郁减轻",
+      "term": "Depression reduction",
+      "updated_at": "2026-10-03T12:03:45.953Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "深度感知扭曲",
+      "term": "Depth perception distortions",
+      "updated_at": "2026-11-29T05:12:58.397Z",
+      "variants": [
+        "物体纵深感知扭曲"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "现实解体",
+      "term": "Derealization",
+      "updated_at": "2026-10-03T12:06:01.984Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "腹泻",
+      "term": "Diarrhea",
+      "updated_at": "2026-10-03T12:06:05.680Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "排尿困难",
+      "term": "Difficulty urinating",
+      "updated_at": "2026-10-03T12:06:10.950Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "衍射",
+      "term": "Diffraction",
+      "updated_at": "2026-10-03T12:06:26.266Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "去抑制",
+      "term": "Disinhibition",
+      "updated_at": "2026-10-03T12:07:44.280Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "头晕",
+      "term": "Dizziness",
+      "updated_at": "2026-10-03T12:09:35.383Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "剂量无关强度",
+      "term": "Dosage independent intensity",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "复视",
+      "term": "Double vision",
+      "updated_at": "2026-10-03T12:14:06.696Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "梦境增强",
+      "term": "Dream potentiation",
+      "updated_at": "2026-10-03T12:14:01.153Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "梦境抑制",
+      "term": "Dream suppression",
+      "updated_at": "2026-10-03T12:14:03.829Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉漂移",
+      "term": "Drifting",
+      "updated_at": "2026-11-29T05:12:58.814Z",
+      "variants": [
+        "漂移感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "口干",
+      "term": "Dry mouth",
+      "updated_at": "2026-10-03T12:14:36.176Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自我消解",
+      "term": "Ego death",
+      "updated_at": "2026-11-29T05:12:59.329Z",
+      "variants": [
+        "自我死亡"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自我膨胀",
+      "term": "Ego inflation",
+      "updated_at": "2026-10-03T12:15:07.307Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自我替代",
+      "term": "Ego replacement",
+      "updated_at": "2026-11-29T05:12:59.667Z",
+      "variants": [
+        "自我替换感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "情绪增强",
+      "term": "Emotion intensification",
+      "updated_at": "2026-10-03T12:15:37.488Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "情绪抑制",
+      "term": "Emotion suppression",
+      "updated_at": "2026-11-29T05:13:00.076Z",
+      "variants": [
+        "情感淡漠"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "共情、情感与社交增强",
+      "term": "Empathy, affection, and sociability enhancement",
+      "updated_at": "2026-11-29T05:13:00.493Z",
+      "variants": [
+        "增强同理心、情感和社交能力"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "增强与抑制循环",
+      "term": "Enhancement and suppression cycles",
+      "updated_at": "2026-11-29T05:13:00.902Z",
+      "variants": [
+        "增强与抑制交替循环"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "环境立方化",
+      "term": "Environmental cubism",
+      "updated_at": "2026-10-03T12:18:13.990Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "环境图案化",
+      "term": "Environmental patterning",
+      "updated_at": "2026-11-29T05:13:01.249Z",
+      "variants": [
+        "物体纹理复杂几何化"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "过度打哈欠",
+      "term": "Excessive yawning",
+      "updated_at": "2026-10-03T12:20:59.726Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "存在性自我实现",
+      "term": "Existential self-realization",
+      "updated_at": "2026-10-03T12:21:42.935Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "外部幻觉",
+      "term": "External hallucination",
+      "updated_at": "2026-11-29T02:33:50.783Z",
+      "variants": [
+        "外幻"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "厄运临头感",
+      "term": "Feelings of impending doom",
+      "updated_at": "2026-10-03T12:21:55.762Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视野改变",
+      "term": "Field of view alteration",
+      "updated_at": "2026-10-03T12:22:03.463Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "专注力增强",
+      "term": "Focus enhancement",
+      "updated_at": "2026-10-03T12:22:10.819Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "专注力抑制",
+      "term": "Focus suppression",
+      "updated_at": "2026-11-29T05:13:01.658Z",
+      "variants": [
+        "注意力减弱"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "帧率抑制",
+      "term": "Frame rate suppression",
+      "updated_at": "2026-10-03T12:22:21.859Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "尿频",
+      "term": "Frequent urination",
+      "updated_at": "2026-10-03T12:22:41.412Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "步态改变",
+      "term": "Gait alteration",
+      "updated_at": "2026-10-03T12:22:45.572Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉几何",
+      "term": "Geometry",
+      "updated_at": "2026-11-29T05:13:02.069Z",
+      "variants": [
+        "几何结构"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉几何视频脚本",
+      "term": "Geometry Video Script",
+      "updated_at": "2026-11-29T05:13:02.483Z",
+      "variants": [
+        "几何结构视频脚本"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "舌语",
+      "term": "Glossolalia",
+      "updated_at": "2026-10-05T19:21:43.622Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "味觉增强",
+      "term": "Gustatory enhancement",
+      "updated_at": "2026-10-03T12:28:59.272Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "幻味",
+      "term": "Gustatory hallucination",
+      "updated_at": "2026-11-29T02:33:52.361Z",
+      "variants": [
+        "味觉幻觉"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "味觉抑制",
+      "term": "Gustatory suppression",
+      "updated_at": "2026-11-29T05:13:02.819Z",
+      "variants": [
+        "味觉减弱"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "头痛",
+      "term": "Headache",
+      "updated_at": "2026-10-03T12:29:12.150Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身份认同改变",
+      "term": "Identity alteration",
+      "updated_at": "2026-10-03T12:29:25.106Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "沉浸感增强",
+      "term": "Immersion enhancement",
+      "updated_at": "2026-10-03T12:29:27.456Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "血压升高",
+      "term": "Increased blood pressure",
+      "updated_at": "2026-10-03T12:30:01.670Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "体温升高",
+      "term": "Increased bodily temperature",
+      "updated_at": "2026-10-03T12:30:03.765Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "心率加快",
+      "term": "Increased heart rate",
+      "updated_at": "2026-10-03T12:30:05.436Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "性欲增强",
+      "term": "Increased libido",
+      "updated_at": "2026-10-03T12:30:07.239Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "音乐欣赏力增强",
+      "term": "Increased music appreciation",
+      "updated_at": "2026-11-29T05:13:03.232Z",
+      "variants": [
+        "音乐欣赏能力增强"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "空想性错视增强",
+      "term": "Increased pareidolia",
+      "updated_at": "2026-11-29T05:13:03.631Z",
+      "variants": [
+        "空想性错觉增强"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "出汗增多",
+      "term": "Increased perspiration",
+      "updated_at": "2026-11-29T05:13:04.053Z",
+      "variants": [
+        "出汗增加"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "痰液分泌增多",
+      "term": "Increased phlegm production",
+      "updated_at": "2026-11-29T05:13:04.404Z",
+      "variants": [
+        "痰液增多"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "唾液分泌增多",
+      "term": "Increased salivation",
+      "updated_at": "2026-11-29T05:13:04.803Z",
+      "variants": [
+        "唾液分泌增加"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "幽默感增强",
+      "term": "Increased sense of humor",
+      "updated_at": "2026-10-05T19:23:39.633Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "易受暗示性增强",
+      "term": "Increased suggestibility",
+      "updated_at": "2026-11-29T05:13:05.209Z",
+      "variants": [
+        "更易受暗示影响"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "内部幻觉",
+      "term": "Internal hallucination",
+      "updated_at": "2026-11-29T02:33:53.519Z",
+      "variants": [
+        "内幻"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "内省",
+      "term": "Introspection",
+      "updated_at": "2026-10-05T19:26:38.889Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "易激惹",
+      "term": "Irritability",
+      "updated_at": "2026-10-05T19:26:42.256Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "瘙痒",
+      "term": "Itchiness",
+      "updated_at": "2026-10-05T19:26:44.216Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "旧事如新感",
+      "term": "Jamais vu",
+      "updated_at": "2026-11-29T05:13:05.667Z",
+      "variants": [
+        "熟悉物变陌生"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "语言抑制",
+      "term": "Language suppression",
+      "updated_at": "2026-10-05T19:32:34.646Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "莫名大笑",
+      "term": "Laughter fits",
+      "updated_at": "2026-11-29T05:13:05.992Z",
+      "variants": [
+        "大笑发作",
+        "爆发式大笑"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "机械景观",
+      "term": "Machinescapes",
+      "updated_at": "2026-10-05T19:33:48.345Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉放大",
+      "term": "Magnification",
+      "updated_at": "2026-11-29T05:13:06.375Z",
+      "variants": [
+        "视觉放大错觉",
+        "放大"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "躁狂",
+      "term": "Mania",
+      "updated_at": "2026-10-05T19:33:50.135Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "记忆增强",
+      "term": "Memory enhancement",
+      "updated_at": "2026-10-05T19:33:52.716Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "记忆回放",
+      "term": "Memory replays",
+      "updated_at": "2026-11-29T05:13:06.783Z",
+      "variants": [
+        "记忆重现"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "记忆抑制",
+      "term": "Memory suppression",
+      "updated_at": "2026-10-05T19:34:03.157Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "正念",
+      "term": "Mindfulness",
+      "updated_at": "2026-10-05T19:34:30.200Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "混合情绪",
+      "term": "Mixed emotions",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "动力增强",
+      "term": "Motivation enhancement",
+      "updated_at": "2026-10-05T19:58:15.599Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "动力抑制",
+      "term": "Motivation suppression",
+      "updated_at": "2026-10-05T19:58:17.423Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "运动控制丧失",
+      "term": "Motor control loss",
+      "updated_at": "2026-10-05T19:58:20.187Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "口腔麻木",
+      "term": "Mouth numbing",
+      "updated_at": "2026-10-05T19:58:27.889Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "多重思维流",
+      "term": "Multiple thought streams",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "肌肉痉挛",
+      "term": "Muscle cramp",
+      "updated_at": "2026-10-05T19:58:43.048Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "肌肉放松",
+      "term": "Muscle relaxation",
+      "updated_at": "2026-10-05T19:58:45.730Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "肌肉紧张",
+      "term": "Muscle tension",
+      "updated_at": "2026-10-05T19:58:47.758Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "肌肉抽搐",
+      "term": "Muscle twitching",
+      "updated_at": "2026-10-05T19:59:02.922Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "恶心",
+      "term": "Nausea",
+      "updated_at": "2026-10-05T19:59:04.604Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "恶心抑制",
+      "term": "Nausea suppression",
+      "updated_at": "2026-10-05T19:59:06.729Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "新奇感增强",
+      "term": "Novelty enhancement",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "物体自主活动",
+      "term": "Object activation",
+      "updated_at": "2026-11-29T05:13:07.194Z",
+      "variants": [
+        "物体激活"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "物体改变",
+      "term": "Object alteration",
+      "updated_at": "2026-11-29T05:13:07.541Z",
+      "variants": [
+        "物体形状改变"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "嗅觉增强",
+      "term": "Olfactory enhancement",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "幻嗅",
+      "term": "Olfactory hallucination",
+      "updated_at": "2026-11-29T02:33:58.757Z",
+      "variants": [
+        "嗅觉幻觉"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "嗅觉抑制",
+      "term": "Olfactory suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉滑动",
+      "term": "Optical sliding",
+      "updated_at": "2026-11-29T05:13:07.946Z",
+      "variants": [
+        "视野整体滑动"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "性高潮抑制",
+      "term": "Orgasm suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "疼痛缓解",
+      "term": "Pain relief",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "惊恐发作",
+      "term": "Panic attack",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "偏执",
+      "term": "Paranoia",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身体沉重感",
+      "term": "Perception of bodily heaviness",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身体轻盈感",
+      "term": "Perception of bodily lightness",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "永恒感",
+      "term": "Perception of eternalism",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "对立统一感",
+      "term": "Perception of interdependent opposites",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "宿命感",
+      "term": "Perception of predeterminism",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自我设计感",
+      "term": "Perception of self-design",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "周边信息误读",
+      "term": "Peripheral information misinterpretation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "个人偏见抑制",
+      "term": "Personal bias suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "个人意义增强",
+      "term": "Personal meaning enhancement",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "人格退行",
+      "term": "Personality regression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "透视扭曲",
+      "term": "Perspective distortion",
+      "updated_at": "2026-11-29T05:13:08.356Z",
+      "variants": [
+        "透视变形"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视角幻觉",
+      "term": "Perspective hallucination",
+      "updated_at": "2026-11-29T05:13:08.770Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "畏光",
+      "term": "Photophobia",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "身体自动行动",
+      "term": "Physical autonomy",
+      "updated_at": "2026-11-29T05:13:09.241Z",
+      "variants": [
+        "躯体自主性"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "躯体断连",
+      "term": "Physical disconnection",
+      "updated_at": "2026-11-29T02:05:28.832Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "躯体欣快",
+      "term": "Physical euphoria",
+      "updated_at": "2026-11-29T05:13:09.574Z",
+      "variants": [
+        "躯体欣快感",
+        "生理欣快感"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "躯体疲乏",
+      "term": "Physical fatigue",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "精神病性状态",
+      "term": "Psychosis",
+      "updated_at": "2026-11-29T05:13:09.983Z",
+      "variants": [
+        "精神病性症状"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "瞳孔缩小",
+      "term": "Pupil constriction",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "瞳孔散大",
+      "term": "Pupil dilation",
+      "updated_at": "2026-11-29T05:13:10.392Z",
+      "variants": [
+        "瞳孔放大"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "递归",
+      "term": "Recursion",
+      "updated_at": "2026-11-29T05:13:10.811Z",
+      "variants": [
+        "无限套叠"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "焕然一新感",
+      "term": "Rejuvenation",
+      "updated_at": "2026-11-29T05:13:11.147Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "呼吸抑制",
+      "term": "Respiratory depression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "不宁腿",
+      "term": "Restless legs",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "流涕",
+      "term": "Runny nose",
+      "updated_at": "2026-11-29T05:13:11.556Z",
+      "variants": [
+        "流鼻涕"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "情境与情节",
+      "term": "Scenarios and plots",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "景物切片",
+      "term": "Scenery slicing",
+      "updated_at": "2026-11-29T05:13:11.974Z",
+      "variants": [
+        "视物分割"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "镇静",
+      "term": "Sedation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "癫痫发作",
+      "term": "Seizure",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "癫痫发作抑制",
+      "term": "Seizure suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "感知到他人存在",
+      "term": "Sensed presence",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "感官过载",
+      "term": "Sensory overload",
+      "updated_at": "2026-11-29T02:05:31.228Z",
+      "variants": [
+        "感官超载"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "5-羟色胺综合征",
+      "term": "Serotonin syndrome",
+      "updated_at": "2026-11-29T02:05:31.575Z",
+      "variants": [
+        "血清素综合征"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "场景、景色和景观",
+      "term": "Settings, sceneries, and landscapes",
+      "updated_at": "2026-11-29T05:13:12.385Z",
+      "variants": [
+        "场景、风景与地貌"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "影子人",
+      "term": "Shadow people",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "颤抖",
+      "term": "Shakiness",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "皮肤潮红",
+      "term": "Skin flushing",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "困倦",
+      "term": "Sleepiness",
+      "updated_at": "2026-11-29T05:13:12.733Z",
+      "variants": [
+        "嗜睡"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "空间定向障碍",
+      "term": "Spatial disorientation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "灵性增强",
+      "term": "Spirituality enhancement",
+      "updated_at": "2026-11-29T05:13:13.133Z",
+      "variants": [
+        "灵性提升"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自发性躯体运动",
+      "term": "Spontaneous physical movements",
+      "updated_at": "2026-11-29T05:13:13.547Z",
+      "variants": [
+        "自发的身体运动"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自发性触觉",
+      "term": "Spontaneous tactile sensations",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "耐力增强",
+      "term": "Stamina enhancement",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "兴奋作用",
+      "term": "Stimulation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "腹胀",
+      "term": "Stomach bloating",
+      "updated_at": "2026-11-29T05:13:13.956Z",
+      "variants": [
+        "胃胀气"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "胃痉挛",
+      "term": "Stomach cramp",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "暗示感受性抑制",
+      "term": "Suggestibility suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "自杀意念",
+      "term": "Suicidal ideation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "对称纹理重复",
+      "term": "Symmetrical texture repetition",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "联觉",
+      "term": "Synaesthesia",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "触觉扭曲",
+      "term": "Tactile distortion",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "触觉增强",
+      "term": "Tactile enhancement",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "幻触",
+      "term": "Tactile hallucination",
+      "updated_at": "2026-11-29T02:34:02.314Z",
+      "variants": [
+        "触觉幻觉"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "触觉抑制",
+      "term": "Tactile suppression",
+      "updated_at": "2026-11-29T05:13:14.293Z",
+      "variants": [
+        "触觉感知下降"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "牙齿打颤",
+      "term": "Teeth chattering",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "磨牙",
+      "term": "Teeth grinding",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "体温调节抑制",
+      "term": "Temperature regulation suppression",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "暂时性勃起功能障碍",
+      "term": "Temporary erectile dysfunction",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "纹理液化",
+      "term": "Texture liquidation",
+      "updated_at": "2026-11-29T05:13:14.701Z",
+      "variants": [
+        "质感简化、卡通化"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维加速",
+      "term": "Thought acceleration",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维联结",
+      "term": "Thought connectivity",
+      "updated_at": "2026-11-29T05:13:15.117Z",
+      "variants": [
+        "思维连接增强"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维迟缓",
+      "term": "Thought deceleration",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维散乱",
+      "term": "Thought disorganization",
+      "updated_at": "2026-11-29T05:13:15.592Z",
+      "variants": [
+        "思考方式紊乱"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维循环",
+      "term": "Thought loops",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "思维条理化",
+      "term": "Thought organization",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "时间扭曲",
+      "term": "Time distortion",
+      "updated_at": "2026-11-29T05:13:15.933Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "耳鸣",
+      "term": "Tinnitus",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "拖影",
+      "term": "Tracers",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "形态转变",
+      "term": "Transformations",
+      "updated_at": "2026-11-29T05:13:16.335Z",
+      "variants": [
+        "物体不断转变"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "合一与万物互联感",
+      "term": "Unity and interconnectedness",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "难以言喻的恐怖",
+      "term": "Unspeakable horrors",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "血管收缩",
+      "term": "Vasoconstriction",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "血管舒张",
+      "term": "Vasodilation",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉振动",
+      "term": "Vibrating vision",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视敏度增强",
+      "term": "Visual acuity enhancement",
+      "updated_at": "2026-11-29T05:13:16.747Z",
+      "variants": [
+        "视觉清晰度增强"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视物模糊",
+      "term": "Visual acuity suppression",
+      "updated_at": "2026-11-29T05:13:17.159Z",
+      "variants": [
+        "视敏度抑制"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉失认症",
+      "term": "Visual agnosia",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉光晕",
+      "term": "Visual auras",
+      "updated_at": "2026-11-29T05:13:17.510Z",
+      "variants": [
+        "物体周围发光"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉断连",
+      "term": "Visual disconnection",
+      "updated_at": "2026-11-29T05:13:17.919Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "意识内在机制的视觉呈现",
+      "term": "Visual exposure to inner mechanics of consciousness",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "语义概念网络的视觉呈现",
+      "term": "Visual exposure to semantic concept network",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉翻转",
+      "term": "Visual flipping",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉朦胧",
+      "term": "Visual haze",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉加工加速",
+      "term": "Visual processing acceleration",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉拉伸",
+      "term": "Visual stretching",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉频闪",
+      "term": "Visual strobing",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "视觉扭转",
+      "term": "Visual twisting",
+      "updated_at": "2026-11-29T05:13:18.320Z",
+      "variants": [
+        "视觉螺旋扭曲"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "清醒",
+      "term": "Wakefulness",
+      "updated_at": "2026-11-29T05:13:18.725Z",
+      "variants": [
+        "清醒度"
+      ]
+    },
+    {
+      "kind": "effect-name",
+      "provenance": "human_review",
+      "rendering": "流泪",
+      "term": "Watery eyes",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "1. 起效",
+      "term": "1. Taking Off",
+      "updated_at": "2026-09-28T17:40:30.233Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "2. 等候室",
+      "term": "2. The Waiting Room",
+      "updated_at": "2026-09-28T17:40:32.724Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "3. 彼岸",
+      "term": "3. The Other Side",
+      "updated_at": "2026-09-28T17:40:34.544Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "4. 退潮",
+      "term": "4. Coming Down",
+      "updated_at": "2026-09-28T17:40:36.320Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "变化",
+      "term": "Alterations",
+      "updated_at": "2026-09-28T17:46:24.173Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "放大",
+      "term": "Amplifications",
+      "updated_at": "2026-09-29T15:34:33.588Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "分析",
+      "term": "Analytical",
+      "updated_at": "2026-09-29T15:34:42.804Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "听觉",
+      "term": "Auditory",
+      "updated_at": "2026-11-29T03:05:29.746Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "自主神经",
+      "term": "Autonomic",
+      "updated_at": "2026-10-03T11:46:00.525Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "躯体",
+      "term": "Bodily",
+      "updated_at": "2026-09-29T15:37:06.744Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "心血管",
+      "term": "Cardiovascular",
+      "updated_at": "2026-09-30T05:50:46.318Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "舒适",
+      "term": "Comfortable",
+      "updated_at": "2026-11-29T03:05:30.167Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "协调",
+      "term": "Coordination",
+      "updated_at": "2026-11-29T03:05:30.592Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "断连",
+      "term": "Disconnective",
+      "updated_at": "2026-11-29T02:33:50.019Z",
+      "variants": [
+        "断开连接"
+      ]
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "扭曲",
+      "term": "Distortions",
+      "updated_at": "2026-10-03T12:07:46.304Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "情绪",
+      "term": "Emotional",
+      "updated_at": "2026-11-29T03:05:31.741Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "增强",
+      "term": "Enhancements",
+      "updated_at": "2026-10-03T12:16:52.098Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "欣快",
+      "term": "Euphoria",
+      "updated_at": "2026-11-29T02:33:50.370Z",
+      "variants": [
+        "欣快感"
+      ]
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "味觉",
+      "term": "Gustatory",
+      "updated_at": "2026-11-29T03:05:32.105Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "味觉效应",
+      "term": "Gustatory Effects",
+      "updated_at": "2026-10-03T12:28:57.478Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "幻觉状态",
+      "term": "Hallucinatory States",
+      "updated_at": "2026-10-03T12:29:09.304Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "受损",
+      "term": "Impairment",
+      "updated_at": "2026-11-29T03:05:32.444Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "多感官",
+      "term": "Multisensory",
+      "updated_at": "2026-10-05T19:58:36.968Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "神经",
+      "term": "Neurological",
+      "updated_at": "2026-09-14T00:35:54.393Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "新颖状态",
+      "term": "Novel States",
+      "updated_at": "2026-09-14T00:37:10.342Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "嗅觉",
+      "term": "Olfactory",
+      "updated_at": "2026-11-29T03:05:32.847Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "嗅觉效应",
+      "term": "Olfactory Effects",
+      "updated_at": "2026-10-03T12:42:24.485Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "感知",
+      "term": "Perception",
+      "updated_at": "2026-11-29T03:05:33.251Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "放松",
+      "term": "Relaxation",
+      "updated_at": "2026-11-29T03:05:34.020Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "呼吸",
+      "term": "Respiratory",
+      "updated_at": "2026-09-14T00:38:00.467Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "睡眠",
+      "term": "Sleep",
+      "updated_at": "2026-11-29T03:05:34.429Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "嗅觉与味觉",
+      "term": "Smell & Taste",
+      "updated_at": "2026-09-14T00:38:04.027Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "社交",
+      "term": "Social",
+      "updated_at": "2026-11-29T03:05:34.839Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "抑制",
+      "term": "Suppressions",
+      "updated_at": "2026-09-14T00:38:14.452Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "触觉",
+      "term": "Tactile",
+      "updated_at": "2026-11-29T03:05:35.250Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "体温",
+      "term": "Temperature",
+      "updated_at": "2026-11-29T03:05:35.683Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "超个人",
+      "term": "Transpersonal",
+      "updated_at": "2026-09-14T00:40:12.624Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "不适",
+      "term": "Uncomfortable",
+      "updated_at": "2026-11-29T03:05:36.100Z"
+    },
+    {
+      "kind": "effect-subcategory",
+      "provenance": "human_review",
+      "rendering": "视觉",
+      "term": "Visual",
+      "updated_at": "2026-11-29T03:05:36.531Z"
+    },
+    {
+      "kind": "enum:carcinogenicity-level",
+      "provenance": "human_review",
+      "rendering": "已确认",
+      "term": "Confirmed",
+      "updated_at": "2026-11-29T02:33:49.205Z"
+    },
+    {
+      "kind": "enum:carcinogenicity-level",
+      "provenance": "human_review",
+      "rendering": "无证据",
+      "term": "No Evidence",
+      "updated_at": "2026-11-29T02:33:57.597Z"
+    },
+    {
+      "kind": "enum:carcinogenicity-level",
+      "provenance": "human_review",
+      "rendering": "可能",
+      "term": "Possible",
+      "updated_at": "2026-11-29T02:33:59.980Z"
+    },
+    {
+      "kind": "enum:carcinogenicity-level",
+      "provenance": "human_review",
+      "rendering": "很可能",
+      "term": "Probable",
+      "updated_at": "2026-11-29T02:34:00.326Z"
+    },
+    {
+      "kind": "enum:carcinogenicity-level",
+      "provenance": "human_review",
+      "rendering": "未知",
+      "term": "Unknown",
+      "updated_at": "2026-11-29T02:34:03.459Z"
+    },
+    {
+      "kind": "enum:dose-tier",
+      "provenance": "human_review",
+      "rendering": "重度",
+      "term": "Heavy",
+      "updated_at": "2026-11-29T02:33:52.757Z"
+    },
+    {
+      "kind": "enum:dose-tier",
+      "provenance": "human_review",
+      "rendering": "轻度",
+      "term": "Light",
+      "updated_at": "2026-11-29T02:33:53.927Z"
+    },
+    {
+      "kind": "enum:dose-tier",
+      "provenance": "human_review",
+      "rendering": "中度",
+      "term": "Moderate",
+      "updated_at": "2026-11-29T02:33:55.063Z"
+    },
+    {
+      "kind": "enum:dose-tier",
+      "provenance": "human_review",
+      "rendering": "强度",
+      "term": "Strong",
+      "updated_at": "2026-11-29T02:34:01.911Z"
+    },
+    {
+      "kind": "enum:dose-tier",
+      "provenance": "human_review",
+      "rendering": "阈值",
+      "term": "Threshold",
+      "updated_at": "2026-11-29T02:34:02.709Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "后遗效应",
+      "term": "After Effects",
+      "updated_at": "2026-11-29T02:33:46.869Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "爬升期",
+      "term": "Come Up",
+      "updated_at": "2026-11-29T02:05:22.840Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "消退期",
+      "term": "Offset",
+      "updated_at": "2026-11-29T02:33:58.402Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "起效",
+      "term": "Onset",
+      "updated_at": "2026-11-29T02:33:59.170Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "高峰期",
+      "term": "Peak",
+      "updated_at": "2026-11-29T02:05:28.406Z"
+    },
+    {
+      "kind": "enum:duration-stage",
+      "provenance": "human_review",
+      "rendering": "总时长",
+      "term": "Total",
+      "updated_at": "2026-11-29T02:05:32.677Z"
+    },
+    {
+      "kind": "enum:evidence-level",
+      "provenance": "human_review",
+      "rendering": "有限",
+      "term": "Limited",
+      "updated_at": "2026-11-29T02:33:54.332Z"
+    },
+    {
+      "kind": "enum:evidence-level",
+      "provenance": "human_review",
+      "rendering": "不支持",
+      "term": "Negative",
+      "updated_at": "2026-11-29T02:05:26.849Z"
+    },
+    {
+      "kind": "enum:evidence-level",
+      "provenance": "human_review",
+      "rendering": "无",
+      "term": "None",
+      "updated_at": "2026-11-29T02:33:57.993Z"
+    },
+    {
+      "kind": "enum:evidence-level",
+      "provenance": "human_review",
+      "rendering": "支持",
+      "term": "Positive",
+      "updated_at": "2026-11-29T02:05:29.561Z"
+    },
+    {
+      "kind": "enum:interaction-tier",
+      "provenance": "human_review",
+      "rendering": "谨慎",
+      "term": "Caution",
+      "updated_at": "2026-11-29T02:33:48.047Z"
+    },
+    {
+      "kind": "enum:interaction-tier",
+      "provenance": "human_review",
+      "rendering": "危险",
+      "term": "Dangerous",
+      "updated_at": "2026-11-29T02:33:49.601Z"
+    },
+    {
+      "kind": "enum:interaction-tier",
+      "provenance": "human_review",
+      "rendering": "不安全",
+      "term": "Unsafe",
+      "updated_at": "2026-11-29T02:34:03.881Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "受管制前体",
+      "term": "Controlled precursor",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "非罪化",
+      "term": "Decriminalized",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "非法",
+      "term": "Illegal",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "非法（类似物/全面禁令）",
+      "term": "Illegal (analog/blanket ban)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "合法（受管制）",
+      "term": "Legal (regulated)",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "未列管",
+      "term": "Not scheduled",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "仅限处方",
+      "term": "Prescription only",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:legal-status",
+      "provenance": "legacy_unverified",
+      "rendering": "受限制",
+      "term": "Restricted",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "enum:risk-level",
+      "provenance": "human_review",
+      "rendering": "极高",
+      "term": "Extremely High",
+      "updated_at": "2026-11-29T02:33:51.183Z"
+    },
+    {
+      "kind": "enum:risk-level",
+      "provenance": "human_review",
+      "rendering": "极低",
+      "term": "Extremely Low",
+      "updated_at": "2026-11-29T02:33:51.596Z"
+    },
+    {
+      "kind": "enum:risk-level",
+      "provenance": "human_review",
+      "rendering": "高",
+      "term": "High",
+      "updated_at": "2026-11-29T02:33:53.165Z"
+    },
+    {
+      "kind": "enum:risk-level",
+      "provenance": "human_review",
+      "rendering": "低",
+      "term": "Low",
+      "updated_at": "2026-11-29T02:33:54.733Z"
+    },
+    {
+      "kind": "frequency",
+      "provenance": "human_review",
+      "rendering": "常见",
+      "term": "Common",
+      "updated_at": "2026-11-29T02:33:48.791Z"
+    },
+    {
+      "kind": "frequency",
+      "provenance": "human_review",
+      "rendering": "频繁",
+      "term": "Frequent",
+      "updated_at": "2026-11-29T02:33:51.950Z"
+    },
+    {
+      "kind": "frequency",
+      "provenance": "human_review",
+      "rendering": "近乎普遍",
+      "term": "Near universal",
+      "updated_at": "2026-11-29T02:33:56.831Z"
+    },
+    {
+      "kind": "frequency",
+      "provenance": "human_review",
+      "rendering": "罕见",
+      "term": "Rare",
+      "updated_at": "2026-11-29T02:34:00.732Z"
+    },
+    {
+      "kind": "frequency",
+      "provenance": "human_review",
+      "rendering": "不常见",
+      "term": "Uncommon",
+      "updated_at": "2026-11-29T02:34:03.123Z"
+    },
+    {
+      "aliases": [
+        "2,5-Dimethoxyphenethylamine (2C-x)"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "2C-X",
+      "term": "2C-X",
+      "updated_at": "2026-09-15T05:59:05.765Z"
+    },
+    {
+      "aliases": [
+        "Tropane"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "托烷类生物碱",
+      "term": "Alkaloid (tropane)",
+      "updated_at": "2026-09-15T06:01:00.306Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "human_review",
+      "rendering": "全部效应",
+      "term": "All Effects",
+      "updated_at": "2026-10-03T12:42:51.650Z"
+    },
+    {
+      "aliases": [
+        "α-Methylphenethylamine (amphetamines)"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙胺",
+      "term": "Amphetamine",
+      "updated_at": "2026-09-15T06:01:20.887Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "苯丙胺类",
+      "term": "Amphetamines",
+      "updated_at": "2026-09-15T06:01:15.194Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "第一代抗组胺药",
+      "term": "Antihistamines",
+      "updated_at": "2026-09-15T06:01:45.316Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "巴比妥类",
+      "term": "Barbiturates",
+      "updated_at": "2026-09-15T06:02:13.960Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "苯二氮䓬类",
+      "term": "Benzodiazepines",
+      "updated_at": "2026-09-15T06:02:18.798Z"
+    },
+    {
+      "aliases": [
+        "Benzofuranethylamine (benzofurans)"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "苯并呋喃类",
+      "term": "Benzofuran",
+      "updated_at": "2026-09-15T06:05:19.420Z"
+    },
+    {
+      "aliases": [
+        "β-Ketoamphetamine (cathinones)"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "卡西酮类",
+      "term": "Cathinone",
+      "updated_at": "2026-09-15T06:05:44.067Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "认知",
+      "term": "Cognitive",
+      "updated_at": "2026-09-15T06:06:04.218Z"
+    },
+    {
+      "aliases": [
+        "1,2-Diarylethylamine (diarylethylamines)"
+      ],
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "二芳基乙胺（取代型）",
+      "term": "Diarylethylamine (substituted)",
+      "updated_at": "2026-09-20T15:15:18.330Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "芬太尼类似物",
+      "term": "Fentanyl analogues",
+      "updated_at": "2026-09-15T06:12:57.180Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "GABA 类似物",
+      "term": "GABA analogues",
+      "updated_at": "2026-09-15T06:13:08.472Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "资料库",
+      "term": "Library",
+      "updated_at": "2026-09-15T06:15:23.924Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "莫达非尼类",
+      "term": "Modafinil-like",
+      "updated_at": "2026-09-20T05:01:39.319Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "更多信息",
+      "term": "More Info",
+      "updated_at": "2026-09-20T05:01:42.047Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "NBOMe 类",
+      "term": "NBOMes",
+      "updated_at": "2026-09-20T05:02:00.312Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "天然",
+      "term": "Natural",
+      "updated_at": "2026-09-20T05:01:45.189Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他 GABA 能药物",
+      "term": "Other GABAergics",
+      "updated_at": "2026-09-20T05:02:16.436Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他抗抑郁药",
+      "term": "Other antidepressants",
+      "updated_at": "2026-09-20T05:01:52.166Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他谵妄剂",
+      "term": "Other deliriants",
+      "updated_at": "2026-09-20T05:01:55.895Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "human_review",
+      "rendering": "其他解离剂",
+      "term": "Other dissociatives",
+      "updated_at": "2026-10-03T12:07:01.490Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他共情剂",
+      "term": "Other entactogens",
+      "updated_at": "2026-09-20T05:02:07.891Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他阿片类",
+      "term": "Other opioids",
+      "updated_at": "2026-09-20T05:02:20.202Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "其他兴奋剂",
+      "term": "Other stimulants",
+      "updated_at": "2026-09-20T05:02:25.363Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "躯体",
+      "term": "Physical",
+      "updated_at": "2026-09-20T07:52:49.805Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "拉西坦类与肽类物质",
+      "term": "Racetam and peptide-like",
+      "updated_at": "2026-09-20T07:53:03.400Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "斯卡林类",
+      "term": "Scalines",
+      "updated_at": "2026-09-20T07:54:06.494Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "感官",
+      "term": "Sensory",
+      "updated_at": "2026-09-20T07:54:16.913Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "补充剂与致梦剂",
+      "term": "Supplements and oneirogens",
+      "updated_at": "2026-09-20T08:03:48.698Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "合成",
+      "term": "Synthetic",
+      "updated_at": "2026-09-20T08:03:52.013Z"
+    },
+    {
+      "kind": "index-name",
+      "provenance": "legacy_unverified",
+      "rendering": "Z类药物",
+      "term": "Z-drugs",
+      "updated_at": "2026-09-20T08:04:20.873Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "非典型致幻剂",
+      "term": "A-typical Hallucinogen",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "抗抑郁药",
+      "term": "Antidepressant",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "抗精神病药",
+      "term": "Antipsychotic",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "aliases": [
+        "Benzoylindole",
+        "Cannabinoid (phytocannabinoid)",
+        "Cannabinoid (synthetic)",
+        "Indazolecarboxamide (synthetic cannabinoid)",
+        "Naphthoylindole (synthetic cannabinoid)"
+      ],
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "大麻素类",
+      "term": "Cannabinoid",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "human_review",
+      "rendering": "共情剂",
+      "term": "Empathogen",
+      "updated_at": "2026-11-29T02:05:24.002Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "human_review",
+      "rendering": "共情剂",
+      "term": "Empathogens",
+      "updated_at": "2026-11-29T02:05:24.413Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "共情剂",
+      "term": "Entactogen",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "共情剂",
+      "term": "Entactogens",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "其他",
+      "term": "Miscellaneous",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "益智药",
+      "term": "Nootropic",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "human_review",
+      "rendering": "阿片类物质",
+      "term": "Opioid",
+      "updated_at": "2026-11-29T02:05:28.082Z",
+      "variants": [
+        "阿片类药物",
+        "阿片类"
+      ]
+    },
+    {
+      "kind": "psychoactive-class",
+      "provenance": "legacy_unverified",
+      "rendering": "镇静催眠药",
+      "term": "Sedative-hypnotics",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "埃利希试剂",
+      "term": "Ehrlich",
+      "updated_at": "2026-09-20T15:58:27.176Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "福林试剂",
+      "term": "Folin",
+      "updated_at": "2026-09-20T15:59:33.037Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "弗勒德试剂",
+      "term": "Froehde",
+      "updated_at": "2026-09-20T15:59:46.358Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "没食子酸试剂",
+      "term": "Gallic",
+      "updated_at": "2026-09-21T04:25:04.457Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "霍夫曼试剂",
+      "term": "Hofmann",
+      "updated_at": "2026-09-21T04:25:17.565Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "利伯曼试剂",
+      "term": "Liebermann",
+      "updated_at": "2026-09-21T05:10:58.562Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "曼德林试剂",
+      "term": "Mandelin",
+      "updated_at": "2026-09-21T05:11:03.364Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "马奎斯试剂",
+      "term": "Marquis",
+      "updated_at": "2026-09-21T05:11:05.706Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "梅克试剂",
+      "term": "Mecke",
+      "updated_at": "2026-09-21T05:11:10.328Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "Robadope",
+      "term": "Robadope",
+      "updated_at": "2026-09-21T05:16:00.262Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "Scott试剂",
+      "term": "Scott",
+      "updated_at": "2026-09-21T05:17:25.288Z"
+    },
+    {
+      "kind": "reagent-name",
+      "provenance": "legacy_unverified",
+      "rendering": "Simon试剂",
+      "term": "Simon",
+      "updated_at": "2026-09-21T05:17:27.244Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "断连",
+      "term": "Disconnection",
+      "updated_at": "2026-11-29T03:05:30.932Z",
+      "variants": [
+        "断开连接"
+      ]
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "解离",
+      "term": "Dissociation",
+      "updated_at": "2026-11-29T03:05:31.337Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "高原",
+      "term": "Plateau",
+      "updated_at": "2026-11-29T03:05:33.677Z",
+      "variants": [
+        "高原期"
+      ]
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "幻视",
+      "term": "Visual hallucination",
+      "updated_at": "2026-11-29T03:05:36.941Z",
+      "variants": [
+        "视觉幻觉"
+      ]
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "爬升期",
+      "term": "come-up",
+      "updated_at": "2026-11-29T02:34:04.693Z",
+      "variants": [
+        "起效",
+        "药效爬升"
+      ]
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "退效",
+      "term": "comedown",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "谵妄剂",
+      "term": "deliriant",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "解离剂",
+      "term": "dissociative",
+      "updated_at": "2026-10-03T12:07:07.071Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "剂量",
+      "term": "dosage",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "共情",
+      "term": "empathogenic",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "共情",
+      "term": "entactogenic",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "致幻剂",
+      "term": "hallucinogen",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "human_review",
+      "rendering": "减害",
+      "term": "harm reduction",
+      "updated_at": "2026-10-03T12:04:03.504Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "迷幻剂",
+      "term": "psychedelic",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "心态与环境",
+      "term": "set and setting",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "兴奋剂",
+      "term": "stimulant",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "耐受性",
+      "term": "tolerance",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "体验报告",
+      "term": "trip report",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "register",
+      "provenance": "legacy_unverified",
+      "rendering": "戒断反应",
+      "term": "withdrawal",
+      "updated_at": "2026-09-12T19:04:03.143Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "全部媒体",
+      "term": "All media",
+      "updated_at": "2026-10-03T12:31:01.719Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "认可再现者",
+      "term": "Approved replicator",
+      "updated_at": "2026-11-29T02:33:47.211Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "创作者",
+      "term": "Artist",
+      "updated_at": "2026-10-03T12:35:12.790Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "创作类型",
+      "term": "Artist practice",
+      "updated_at": "2026-10-03T12:37:40.682Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "创作者",
+      "term": "Artists",
+      "updated_at": "2026-10-03T12:35:10.630Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "音频",
+      "term": "Audio",
+      "updated_at": "2026-10-03T12:33:42.352Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "闭眼",
+      "term": "Closed-eye",
+      "updated_at": "2026-10-03T12:33:44.993Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "内容类型",
+      "term": "Content family",
+      "updated_at": "2026-10-03T12:33:57.637Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "黑暗超现实主义",
+      "term": "Dark surrealism",
+      "updated_at": "2026-10-03T12:38:15.712Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "谵妄剂",
+      "term": "Deliriants",
+      "updated_at": "2026-10-03T12:34:02.180Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "呈现的效应",
+      "term": "Depicted effect",
+      "updated_at": "2026-10-03T12:38:19.444Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "解离剂",
+      "term": "Dissociatives",
+      "updated_at": "2026-10-03T12:06:59.355Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "药物",
+      "term": "Drug",
+      "updated_at": "2026-10-03T12:38:22.391Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "药物类型",
+      "term": "Drug class",
+      "updated_at": "2026-10-03T12:38:37.221Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "标题中的药物类别",
+      "term": "Drug class in title",
+      "updated_at": "2026-10-03T12:38:40.427Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "标题中的药物",
+      "term": "Drug in title",
+      "updated_at": "2026-10-03T12:38:46.594Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "效应插图",
+      "term": "Effect illustrations",
+      "updated_at": "2026-10-03T12:42:48.575Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "体验再现作品",
+      "term": "Experiential replications",
+      "updated_at": "2026-10-03T12:45:48.370Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "说明图表",
+      "term": "Explanatory figures",
+      "updated_at": "2026-10-03T12:45:57.417Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "生成式抽象艺术",
+      "term": "Generative abstract art",
+      "updated_at": "2026-10-03T12:46:06.712Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "图片",
+      "term": "Images",
+      "updated_at": "2026-10-03T12:46:11.346Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "媒体",
+      "term": "Media",
+      "updated_at": "2026-10-03T12:46:16.419Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "睁眼",
+      "term": "Open-eye",
+      "updated_at": "2026-10-03T12:46:21.026Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "光学与知觉艺术",
+      "term": "Optical and perceptual art",
+      "updated_at": "2026-10-03T12:46:50.869Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "其他",
+      "term": "Other",
+      "updated_at": "2026-10-03T12:46:55.488Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "迷幻剂",
+      "term": "Psychedelics",
+      "updated_at": "2026-10-05T19:20:16.587Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "再现的效应",
+      "term": "Replicates",
+      "updated_at": "2026-09-14T00:55:09.250Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "体验再现",
+      "term": "Replication",
+      "updated_at": "2026-11-29T03:08:00.337Z",
+      "variants": [
+        "再现作品",
+        "再现"
+      ]
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "再现作品",
+      "term": "Replications",
+      "updated_at": "2026-09-14T00:58:43.856Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "再现者",
+      "term": "Replicator",
+      "updated_at": "2026-11-29T02:34:01.142Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "再现者",
+      "term": "Replicators",
+      "updated_at": "2026-11-29T02:34:01.559Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "传统文化艺术",
+      "term": "Traditional cultural art",
+      "updated_at": "2026-10-05T19:20:30.588Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "传统迷幻艺术创作者",
+      "term": "Traditional psychedelic artists",
+      "updated_at": "2026-10-03T12:35:05.076Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "未署名",
+      "term": "Unattributed",
+      "updated_at": "2026-10-05T19:20:41.569Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "未分类内容",
+      "term": "Unclassified content",
+      "updated_at": "2026-10-05T19:20:42.930Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "认证再现者",
+      "term": "Verified replicator",
+      "updated_at": "2026-11-29T02:34:04.290Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "视频",
+      "term": "Videos",
+      "updated_at": "2026-10-05T19:20:44.191Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "视觉条件",
+      "term": "Viewing mode",
+      "updated_at": "2026-09-15T05:37:23.896Z"
+    },
+    {
+      "kind": "replication",
+      "provenance": "human_review",
+      "rendering": "视幻迷幻艺术",
+      "term": "Visionary psychedelic art",
+      "updated_at": "2026-10-05T19:21:06.775Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "颊黏膜给药",
+      "term": "Buccal",
+      "updated_at": "2026-09-20T08:05:45.772Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "肌注",
+      "term": "IM",
+      "updated_at": "2026-09-20T08:05:57.154Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "静注",
+      "term": "IV",
+      "updated_at": "2026-09-20T08:06:25.176Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "静注/肌注",
+      "term": "IV/IM",
+      "updated_at": "2026-09-20T08:06:27.953Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "吸入",
+      "term": "Inhaled",
+      "updated_at": "2026-09-20T08:06:00.978Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "注射",
+      "term": "Injected",
+      "updated_at": "2026-09-20T08:06:04.115Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "鼻吸",
+      "term": "Insufflated",
+      "updated_at": "2026-09-20T08:06:06.714Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "肌肉注射",
+      "term": "Intramuscular",
+      "updated_at": "2026-09-20T08:06:12.779Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "鼻腔给药",
+      "term": "Intranasal",
+      "updated_at": "2026-09-20T08:06:16.448Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "静脉注射",
+      "term": "Intravenous",
+      "updated_at": "2026-09-20T08:06:19.766Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "口服",
+      "term": "Oral",
+      "updated_at": "2026-09-20T08:06:32.303Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "直肠给药",
+      "term": "Rectal",
+      "updated_at": "2026-09-20T08:12:40.896Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "烟吸",
+      "term": "Smoked",
+      "updated_at": "2026-09-20T08:12:43.379Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "皮下注射",
+      "term": "Subcutaneous",
+      "updated_at": "2026-09-20T08:12:46.226Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "舌下含服",
+      "term": "Sublingual",
+      "updated_at": "2026-09-20T08:06:38.700Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "透皮给药",
+      "term": "Transdermal",
+      "updated_at": "2026-09-20T08:12:50.514Z"
+    },
+    {
+      "kind": "route",
+      "provenance": "legacy_unverified",
+      "rendering": "蒸汽吸入",
+      "term": "Vaporized",
+      "updated_at": "2026-09-20T08:14:28.579Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "分析",
+      "term": "Analysis",
+      "updated_at": "2026-09-15T05:42:58.762Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "音频体验再现",
+      "term": "Audio Replications",
+      "updated_at": "2026-09-15T06:02:02.003Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "引用",
+      "term": "Citations",
+      "updated_at": "2026-09-15T06:05:51.887Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "分类",
+      "term": "Classification",
+      "updated_at": "2026-09-15T06:05:57.530Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "贡献者",
+      "term": "Contributors",
+      "updated_at": "2026-09-15T06:06:07.124Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "剂量与持续时间",
+      "term": "Dosage & Duration",
+      "updated_at": "2026-09-15T06:11:19.653Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "持续时间",
+      "term": "Duration",
+      "updated_at": "2026-09-15T06:11:46.812Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "编辑审阅",
+      "term": "Editorial Review",
+      "updated_at": "2026-09-15T06:12:02.617Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "潜在危害",
+      "term": "Harm Potential",
+      "updated_at": "2026-09-15T06:13:33.962Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "历史与文化",
+      "term": "History & Culture",
+      "updated_at": "2026-09-15T06:13:46.562Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "化学信息",
+      "term": "Identification",
+      "updated_at": "2026-09-15T06:14:30.737Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "相互作用",
+      "term": "Interactions",
+      "updated_at": "2026-09-15T06:14:53.695Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "法律地位",
+      "term": "Legality",
+      "updated_at": "2026-09-15T06:15:16.104Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "元信息",
+      "term": "Meta",
+      "updated_at": "2026-09-20T05:01:36.703Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "概览",
+      "term": "Overview",
+      "updated_at": "2026-09-20T07:51:45.727Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "作者的话",
+      "term": "Personal Commentary",
+      "updated_at": "2026-09-20T07:52:43.023Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "药理学",
+      "term": "Pharmacology",
+      "updated_at": "2026-09-20T07:52:46.011Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "试剂检测",
+      "term": "Reagent Testing",
+      "updated_at": "2026-09-20T07:53:55.131Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "参考文献",
+      "term": "References",
+      "updated_at": "2026-09-20T07:53:58.360Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "相关物质",
+      "term": "Related Substances",
+      "updated_at": "2026-09-20T07:54:03.517Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "来源",
+      "term": "Sources",
+      "updated_at": "2026-09-20T07:54:22.976Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "不同艺术风格",
+      "term": "Style Variations",
+      "updated_at": "2026-09-20T08:03:35.952Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "human_review",
+      "rendering": "主观效应",
+      "term": "Subjective Effects",
+      "updated_at": "2026-10-03T12:44:36.982Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "摘要",
+      "term": "Summary",
+      "updated_at": "2026-09-20T08:03:45.765Z"
+    },
+    {
+      "kind": "section-heading",
+      "provenance": "legacy_unverified",
+      "rendering": "体验报告",
+      "term": "Trip Reports",
+      "updated_at": "2026-09-20T08:04:14.781Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "legacy_unverified",
+      "rendering": "Disregard Everything I Say",
+      "term": "Disregard Everything I Say",
+      "updated_at": "2026-09-15T06:11:12.749Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "human_review",
+      "rendering": "Effect Index",
+      "term": "Effect Index",
+      "updated_at": "2026-10-03T12:44:14.717Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "legacy_unverified",
+      "rendering": "PsychonautWiki",
+      "term": "PsychonautWiki",
+      "updated_at": "2026-09-20T07:52:52.425Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "legacy_unverified",
+      "rendering": "SEI",
+      "term": "SEI",
+      "updated_at": "2026-09-20T07:54:10.651Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "human_review",
+      "rendering": "主观效应索引",
+      "term": "Subjective Effect Index",
+      "updated_at": "2026-10-03T12:44:33.744Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "legacy_unverified",
+      "rendering": "TripSit",
+      "term": "TripSit",
+      "updated_at": "2026-09-20T08:04:17.387Z"
+    },
+    {
+      "kind": "site-name",
+      "provenance": "legacy_unverified",
+      "rendering": "dose.wiki",
+      "term": "dose.wiki",
+      "updated_at": "2026-09-15T06:11:33.101Z"
+    }
+  ],
+  "license": "CC0 1.0 (dose.wiki approved translation glossary).",
+  "license_url": "https://dose.wiki/docs/license",
+  "locale": "zh-Hans",
+  "source_url": "https://dose.wiki/open-data/Glossary.json"
+}

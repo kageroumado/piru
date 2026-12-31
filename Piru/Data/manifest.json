@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-30.3",
-  "generated_at": "2026-12-30T15:44:02.234871+00:00",
+  "content_version": "2026-12-31.3",
+  "generated_at": "2026-12-31T09:39:03.606831+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -37,7 +37,7 @@
     "dosewiki": {
       "bindings": 5,
       "categories": 0,
-      "dose_ranges": 291
+      "dose_ranges": 448
     },
     "drug.community": {
       "bindings": 0,
@@ -56,8 +56,8 @@
     },
     "freeodwiki": {
       "bindings": 0,
-      "categories": 56,
-      "dose_ranges": 374
+      "categories": 107,
+      "dose_ranges": 411
     },
     "health-canada-dpd": {
       "bindings": 0,
@@ -101,7 +101,7 @@
     },
     "openfda-ndc": {
       "bindings": 0,
-      "categories": 280,
+      "categories": 279,
       "dose_ranges": 0
     },
     "pdsp": {
@@ -112,11 +112,11 @@
     "peer-review-primary": {
       "bindings": 1020,
       "categories": 136,
-      "dose_ranges": 73
+      "dose_ranges": 64
     },
     "piru-curated": {
       "bindings": 469,
-      "categories": 857,
+      "categories": 851,
       "dose_ranges": 228
     },
     "psychonautwiki": {
@@ -146,7 +146,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "6ba6bf4656faea42fbdc4dfbe624b26c178d27944e0e859fa5fcb44bdc66b34b",
-  "sqlite_size_bytes": 42196992,
-  "substance_count": 2271
+  "sqlite_sha256": "8856a693affe3bfee3d6871ec59e6725978f41c64d20abce11835a9a990ca8e5",
+  "sqlite_size_bytes": 52932608,
+  "substance_count": 2301
 }

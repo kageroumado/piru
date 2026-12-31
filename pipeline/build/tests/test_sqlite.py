@@ -1199,10 +1199,13 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
         ).fetchone()
         self.assertEqual(her_gb["approved_generic_name"], "Diamorphine")
         her_us = self.db.execute(
-            "SELECT status FROM substance_regulatory r JOIN substances s ON s.id=r.substance_id "
+            "SELECT status, legal_status, dispensing_status FROM substance_regulatory r "
+            "JOIN substances s ON s.id=r.substance_id "
             "WHERE s.canonical_name='Heroin' AND r.country_code='US'"
         ).fetchone()
-        self.assertEqual(her_us["status"], "illicit")
+        self.assertEqual(her_us["status"], "prohibited")
+        self.assertEqual(her_us["legal_status"], "prohibited")
+        self.assertEqual(her_us["dispensing_status"], "none")
 
         # 2. Acetaminophen regional brand aliases populated (Tylenol US, Doliprane FR, Panadol GB, カロナール JP)
         apap_brands = {
@@ -2029,7 +2032,7 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
         ):
             try:
                 mol = Chem.MolFromSmiles(r["smiles"])
-            except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+            except Exception:
                 mol = None
             if mol is None:
                 bad.append((r["c"], r["smiles"]))

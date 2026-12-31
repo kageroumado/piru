@@ -1,0 +1,135 @@
+{
+  "_comment": "Curated per-country legal & dispensing overrides for substance_regulatory. Applied last in open_pharma_v7.ingest_post_merge so curated distinctions (e.g. Heroin prescribed as Diamorphine in GB/CH vs prohibited in US/FR/EU; Ketamine controlled Rx; Methamphetamine Schedule II Rx in US vs prohibited in GB/FR/EU) take precedence over automated registry and dose.wiki merges.",
+  "rows": [
+    {
+      "substance": "Heroin",
+      "country_code": "CH",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "CH-Controlled",
+      "approved_generic_name": "Diacetylmorphine",
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Heroin",
+      "country_code": "EU",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": null,
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Heroin",
+      "country_code": "FR",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": "FR-Stupefiant",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Heroin",
+      "country_code": "GB",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "UK-Class-A-POM",
+      "approved_generic_name": "Diamorphine",
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Heroin",
+      "country_code": "US",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": "US-I",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Ketamine",
+      "country_code": "EU",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "EU-Rx",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Ketamine",
+      "country_code": "FR",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "FR-Stupefiant",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Ketamine",
+      "country_code": "GB",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "UK-CD2",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Ketamine",
+      "country_code": "US",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "US-III",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methamphetamine",
+      "country_code": "EU",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": null,
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methamphetamine",
+      "country_code": "FR",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": "FR-Stupefiant",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methamphetamine",
+      "country_code": "GB",
+      "legal_status": "prohibited",
+      "dispensing_status": "none",
+      "status": "prohibited",
+      "schedule": "UK-Class-A",
+      "approved_generic_name": null,
+      "source_slug": "piru-curated"
+    },
+    {
+      "substance": "Methamphetamine",
+      "country_code": "US",
+      "legal_status": "controlled",
+      "dispensing_status": "rx",
+      "status": "controlled_rx",
+      "schedule": "US-II",
+      "approved_generic_name": "Methamphetamine",
+      "source_slug": "piru-curated"
+    }
+  ]
+}
