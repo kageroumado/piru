@@ -756,6 +756,7 @@ final class JournalModel {
         revision: Int,
         dayBoundaryHour: Int,
         hiddenTimelineSubstances: Set<String> = [],
+        searchesSessions: Bool = false,
     ) {
         groupedSearchText = searchText
         rebuildGroups(
@@ -772,12 +773,16 @@ final class JournalModel {
             stackRedoses: stackRedoses,
             revision: revision,
             dayBoundaryHour: dayBoundaryHour,
+            searchesSessions: searchesSessions,
         )
     }
 
     /// Re-filter and re-bucket. Pure grouping work — timelines come from
     /// `derived`, so no PK recompute. Guarded so an identical filter/grouping
     /// selection doesn't re-bucket.
+    /// - Parameter searchesSessions: The Search tab's reading of `searchText`:
+    ///   a session matches whole, by one of its doses, its title, summary or
+    ///   notes, or its day. Otherwise the query matches dose by dose.
     func rebuildGroups(
         entries: [DoseEntry],
         grouping: JournalGrouping,
@@ -792,9 +797,11 @@ final class JournalModel {
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        searchesSessions: Bool = false,
     ) {
         var sigHasher = Hasher()
         sigHasher.combine(grouping)
+        sigHasher.combine(searchesSessions)
         // The Day Starts At hour moves entries between day headers.
         sigHasher.combine(dayBoundaryHour)
         sigHasher.combine(groupKey)
@@ -829,15 +836,24 @@ final class JournalModel {
         hasMoreSessions = false
 
         let calendar = Calendar.current
-        let result = filteredEntries(
+        var result = filteredEntries(
             entries: entries,
-            searchText: searchText,
             filterSubstances: filterSubstances,
             filterTags: filterTags,
             filterCategories: filterCategories,
             filterRoutes: filterRoutes,
             hiddenCategories: hiddenCategories,
         )
+        if !searchText.isEmpty, let matches = doseMatcher(for: searchText) {
+            if searchesSessions {
+                result = wholeSessions(
+                    in: result, matching: searchText, doses: matches,
+                    revision: revision, dayBoundaryHour: dayBoundaryHour, calendar: calendar,
+                )
+            } else {
+                result = result.filter(matches)
+            }
+        }
         filtered = result
 
         switch grouping {
@@ -847,8 +863,9 @@ final class JournalModel {
         case .byDay:
             // Group the filtered doses by their persisted session (decided at log
             // time), build one card per session, then bucket the cards under day
-            // headers by each session's start day. A filtered view simply shows
-            // the subset of a session's doses — membership stays correct because
+            // headers by each session's start day. A filtered view shows the
+            // doses of a session that passed (on the Search tab, every dose of a
+            // session the search matched) — membership stays correct because
             // it was decided from *all* doses at assignment time, not here.
             var bySession: [PersistentIdentifier: (session: Session?, entries: [DoseEntry])] = [:]
             var order: [PersistentIdentifier] = []
@@ -939,9 +956,10 @@ final class JournalModel {
         }
     }
 
+    /// `entries` under the facets and Hidden Classes; the search is applied
+    /// after, on what is left.
     private func filteredEntries(
         entries: [DoseEntry],
-        searchText: String,
         filterSubstances: Set<String>,
         filterTags: Set<String>,
         filterCategories: Set<SubstanceCategory>,
@@ -980,32 +998,6 @@ final class JournalModel {
             result = result.filter { filterRoutes.contains($0.route) }
         }
 
-        if !searchText.isEmpty {
-            let query = searchText
-            if query.hasPrefix("#") {
-                let tagQuery = String(query.dropFirst()).lowercased()
-                if !tagQuery.isEmpty {
-                    result = result.filter { entry in
-                        entry.tags.contains { $0.localizedCaseInsensitiveContains(tagQuery) }
-                    }
-                }
-            } else {
-                // The stored name alone misses what the user sees: a Dexamfetamine
-                // dose is stored as Amphetamine with isomer D, and a UK
-                // Paracetamol dose as Acetaminophen.
-                let name = SubstanceNameQuery(query)
-                let canonical = LocalizedSubstanceName.canonicalName(matching: query)
-                let productKey = EffectSubstanceCatalog.profileKey(query)
-                result = result.filter {
-                    $0.substance == canonical || name.matches($0.substance) ||
-                        (derived[$0.persistentModelID].map { name.matches($0.title) } ?? false) ||
-                        ($0.productName.map { name.matches($0) || EffectSubstanceCatalog.profileKey($0) == productKey } ?? false) ||
-                        ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
-                        $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
-                }
-            }
-        }
-
         if !filterCategories.isEmpty {
             result = result.filter { entry in
                 guard let category = derived[entry.persistentModelID]?.category else { return false }
@@ -1014,5 +1006,130 @@ final class JournalModel {
         }
 
         return result
+    }
+
+    // MARK: - Search
+
+    /// Whether a dose matches `query`: `#tag` reads its tags alone; any other
+    /// query its stored, canonical or resolved name, its product, its notes
+    /// and its tags. `nil` when the query asks for nothing ("#" alone).
+    private func doseMatcher(for query: String) -> ((DoseEntry) -> Bool)? {
+        if query.hasPrefix("#") {
+            let tagQuery = String(query.dropFirst()).lowercased()
+            guard !tagQuery.isEmpty else { return nil }
+            return { entry in entry.tags.contains { $0.localizedCaseInsensitiveContains(tagQuery) } }
+        }
+        // The stored name alone misses what the user sees: a Dexamfetamine
+        // dose is stored as Amphetamine with isomer D, and a UK
+        // Paracetamol dose as Acetaminophen.
+        let name = SubstanceNameQuery(query)
+        let canonical = LocalizedSubstanceName.canonicalName(matching: query)
+        let productKey = EffectSubstanceCatalog.profileKey(query)
+        let derived = self.derived
+        return { entry in
+            entry.substance == canonical || name.matches(entry.substance) ||
+                (derived[entry.persistentModelID].map { name.matches($0.title) } ?? false) ||
+                (entry.productName.map { name.matches($0) || EffectSubstanceCatalog.profileKey($0) == productKey } ?? false) ||
+                (entry.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
+                entry.tags.contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
+
+    /// The Search tab's journal search, over `pool`: a session matches when one
+    /// of its doses does, when its title, its summary or one of its notes holds
+    /// the query, or when the journal day it opens on falls on the dates the
+    /// query names (``JournalDateQuery``), and it comes back with every dose
+    /// `pool` holds of it, so its card lists all it held. A dose in no session
+    /// matches by itself and by its own day. A `#tag` query reads doses' tags
+    /// alone.
+    private func wholeSessions(
+        in pool: [DoseEntry],
+        matching query: String,
+        doses matches: (DoseEntry) -> Bool,
+        revision: Int,
+        dayBoundaryHour: Int,
+        calendar: Calendar,
+    ) -> [DoseEntry] {
+        let words = query.hasPrefix("#") ? "" : query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let dates = words.isEmpty ? nil : dateQuery(for: words, calendar: calendar)
+        let notes = words.isEmpty ? [:] : noteText(in: pool.first?.modelContext, revision: revision)
+
+        func wordsMatch(_ session: Session, key: PersistentIdentifier) -> Bool {
+            guard !words.isEmpty else { return false }
+            if session.title?.localizedCaseInsensitiveContains(words) == true { return true }
+            if session.note?.localizedCaseInsensitiveContains(words) == true { return true }
+            return notes[key]?.contains { $0.localizedCaseInsensitiveContains(words) } ?? false
+        }
+        /// Whether the journal day `entry` falls in, the one its card sits
+        /// under when it opens its session, is on the query's dates.
+        func dateMatches(_ entry: DoseEntry) -> Bool {
+            guard let dates else { return false }
+            let day = calendar.journalDay(for: entry.timestamp, loggedIn: entry.timeZoneIdentifier, boundaryHour: dayBoundaryHour)
+            return dates.contains(journalDay: day, in: calendar)
+        }
+
+        var verdicts: [PersistentIdentifier: Bool] = [:]
+        var opening: [PersistentIdentifier: DoseEntry] = [:]
+        for entry in pool {
+            guard let session = entry.session else { continue }
+            let key = session.persistentModelID
+            if dates != nil, opening[key].map({ entry.timestamp < $0.timestamp }) ?? true {
+                opening[key] = entry
+            }
+            if verdicts[key] == true { continue }
+            if matches(entry) {
+                verdicts[key] = true
+            } else if verdicts[key] == nil {
+                verdicts[key] = wordsMatch(session, key: key)
+            }
+        }
+        for (key, entry) in opening where verdicts[key] != true && dateMatches(entry) {
+            verdicts[key] = true
+        }
+        return pool.filter { entry in
+            if let session = entry.session { return verdicts[session.persistentModelID] == true }
+            return matches(entry) || dateMatches(entry)
+        }
+    }
+
+    /// The last query read as dates, under the locale it was read in.
+    @ObservationIgnored private var parsedDates: (text: String, locale: String, dates: JournalDateQuery?)?
+
+    /// `text` read as dates, once per query: a regroup for the same query
+    /// (the Day window growing, the derive landing) reads it from here.
+    private func dateQuery(for text: String, calendar: Calendar) -> JournalDateQuery? {
+        let locale = AppLanguageRuntime.locale
+        if let parsedDates, parsedDates.text == text, parsedDates.locale == locale.identifier {
+            return parsedDates.dates
+        }
+        let dates = JournalDateQuery(text, locale: locale, calendar: calendar)
+        parsedDates = (text, locale.identifier, dates)
+        return dates
+    }
+
+    /// The text of every session note in one store, by session.
+    private struct NoteText {
+        weak var context: ModelContext?
+        let revision: Int
+        let text: [PersistentIdentifier: [String]]
+    }
+
+    @ObservationIgnored private var noteTextCache: NoteText?
+
+    /// Every session note's text in `context`'s store, by session, read in
+    /// one fetch per dose-log revision (every note edit bumps it). Read from
+    /// each session instead, the notes fault in one session at a time.
+    private func noteText(in context: ModelContext?, revision: Int) -> [PersistentIdentifier: [String]] {
+        guard let context else { return [:] }
+        if let noteTextCache, noteTextCache.context === context, noteTextCache.revision == revision {
+            return noteTextCache.text
+        }
+        var text: [PersistentIdentifier: [String]] = [:]
+        for note in (try? context.fetch(FetchDescriptor<SessionNote>())) ?? [] where !note.isGone && !note.text.isEmpty {
+            guard let session = note.session else { continue }
+            text[session.persistentModelID, default: []].append(note.text)
+        }
+        noteTextCache = NoteText(context: context, revision: revision, text: text)
+        return text
     }
 }
