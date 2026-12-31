@@ -367,3 +367,27 @@ struct BackupCryptoOwnKeyTests {
         #expect(!byKey.sealedWithOwnKey)
     }
 }
+
+/// The decoy journal opens a backup as a device without its own keys would.
+@Suite("Backups opened without this device's keys")
+nonisolated struct BackupOpenWithoutOwnKeysTests {
+    private let plaintext = Data("journal".utf8)
+
+    @Test
+    func `A device-key backup reads as sealed with a key this device lacks`() throws {
+        let envelope = try BackupCrypto.encrypt(plaintext, deviceKey: SymmetricKey(size: .bits256))
+        #expect(throws: BackupCrypto.BackupError.deviceKeyUnavailable) {
+            try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: "anything")
+        }
+    }
+
+    @Test
+    func `An automatic backup asks for its passphrase instead of opening with the kept key`() throws {
+        let stored = try BackupCrypto.makePassphraseKey("correct horse", rounds: 100_000)
+        let envelope = try BackupCrypto.encrypt(plaintext, with: stored)
+        #expect(throws: BackupCrypto.BackupError.emptyPassphrase) {
+            try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: nil)
+        }
+        #expect(try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: "correct horse") == plaintext)
+    }
+}

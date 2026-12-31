@@ -127,9 +127,9 @@ enum ShortcutJournalImport {
     /// sealed with its backup key, or an automatic backup sealed with the
     /// passphrase it keeps.
     private static func sealedPlan(_ envelope: Data, strategy: BackupRestore.Strategy) async throws -> Plan {
-        let opened: (plaintext: Data, sealedWithOwnKey: Bool)
+        let opened: BackupFileImport.Unlocked
         do {
-            opened = try await BackupCrypto.openOffMain(envelope, passphrase: nil)
+            opened = try await BackupFileImport.unlock(.init(envelope: envelope, needsPassphrase: false), passphrase: nil)
         } catch BackupCrypto.BackupError.emptyPassphrase {
             throw Failure.needsPassphrase
         }
@@ -166,6 +166,13 @@ enum ShortcutJournalImport {
             strategy: strategy,
             turnsSyncOff: strategy == .replace && BackupRestore.replaceReachesOtherDevices(of: plaintext),
         )
+    }
+
+    /// Whether `plan`'s replace reaches the owner's other devices as things
+    /// stand now, to check against what the person confirmed.
+    static func turnsSyncOff(_ plan: Plan) -> Bool {
+        guard plan.strategy == .replace, case let .journal(plaintext, _) = plan.payload else { return false }
+        return BackupRestore.replaceReachesOtherDevices(of: plaintext)
     }
 
     /// The sheet's rows by the columns, date order and decimal mark Piru

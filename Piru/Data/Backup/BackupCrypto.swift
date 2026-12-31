@@ -453,6 +453,24 @@ nonisolated enum BackupCrypto {
         try (decrypt(envelopeData, passphrase: passphrase), opensWithOwnKey(envelopeData))
     }
 
+    /// ``openOffMain(_:passphrase:)`` as on a device that holds none of its
+    /// own keys, the way the decoy journal opens a backup: a backup sealed
+    /// with a device key throws ``BackupError/deviceKeyUnavailable``, and a
+    /// passphrase backup opens only with `passphrase` typed.
+    @concurrent
+    static func openWithoutOwnKeysOffMain(
+        _ envelopeData: Data, passphrase: String?,
+    ) async throws -> (plaintext: Data, sealedWithOwnKey: Bool) {
+        try (decryptWithoutOwnKeys(envelopeData, passphrase: passphrase), false)
+    }
+
+    /// ``decrypt(_:passphrase:)`` without the device key or the stored
+    /// passphrase key (``openWithoutOwnKeysOffMain(_:passphrase:)``).
+    static func decryptWithoutOwnKeys(_ envelopeData: Data, passphrase: String?) throws -> Data {
+        guard try inspect(envelopeData).kind == .passphrase else { throw BackupError.deviceKeyUnavailable }
+        return try decrypt(envelopeData, passphrase: passphrase, storedKey: nil)
+    }
+
     /// ``decrypt(_:deviceKey:)`` off the caller's actor.
     @concurrent
     static func decryptOffMain(_ envelopeData: Data, deviceKey key: Data) async throws -> Data {

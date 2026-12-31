@@ -221,8 +221,18 @@ enum BackupFileImport {
     /// Decrypts a locked backup off the main actor, returning the plaintext
     /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:sealedWithOwnKey:)``.
     /// Throws ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
-    static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Unlocked {
-        let opened = try await BackupCrypto.openOffMain(backup.envelope, passphrase: passphrase)
+    ///
+    /// The keys this device holds seal the user's own journals, so while the
+    /// decoy journal shows a backup opens as it would on a device without
+    /// them, and nothing imported there can carry the real journal in.
+    static func unlock(
+        _ backup: LockedBackup, passphrase: String?, directory: ProfileDirectory = .shared,
+    ) async throws -> Unlocked {
+        let opened = if directory.lens == .real {
+            try await BackupCrypto.openOffMain(backup.envelope, passphrase: passphrase)
+        } else {
+            try await BackupCrypto.openWithoutOwnKeysOffMain(backup.envelope, passphrase: passphrase)
+        }
         return Unlocked(plaintext: opened.plaintext, sealedWithOwnKey: opened.sealedWithOwnKey)
     }
 

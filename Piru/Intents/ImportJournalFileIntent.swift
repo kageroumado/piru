@@ -40,6 +40,7 @@ struct ImportJournalFileIntent: AppIntent {
         guard let container = DoseIntentLogger.ownJournal(), !container.isLaunchFallback else {
             throw DoseIntentLogger.Failure.storeUnavailable
         }
+        let lens = ProfileDirectory.shared.lens
         let data = try await Self.contents(of: file)
         let plan = try await ShortcutJournalImport.plan(
             data, kind: .init(filename: file.filename, data: data), strategy: mode.strategy,
@@ -52,6 +53,13 @@ struct ImportJournalFileIntent: AppIntent {
             }
             try await requestConfirmation(dialog: IntentDialog(warning))
         }
+        // Reading the file and waiting for the confirmation leave time for
+        // Piru to lock or show another journal; the import goes only where it
+        // was read and confirmed for.
+        guard DoseIntentLogger.journalIsOpen() else { throw ShortcutJournalImport.Failure.locked }
+        guard DoseIntentLogger.ownJournal() === container, ProfileDirectory.shared.lens == lens,
+              ShortcutJournalImport.turnsSyncOff(plan) == plan.turnsSyncOff
+        else { throw DoseIntentLogger.Failure.storeUnavailable }
         let report = try await ShortcutJournalImport.run(plan, context: container.mainContext)
         return .result(dialog: IntentDialog(LocalizedStringResource(stringLiteral: report)))
     }
