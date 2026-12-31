@@ -24,8 +24,12 @@ nonisolated enum StoreRecovery {
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
     static let intentionalReasons: Set<String> = [
-        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason,
+        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason, journalToolsReason,
     ]
+
+    /// The sidecar reason of the copy set aside before a Journal Tools change (Devices & Backup ▸
+    /// Journal Tools), listed under Saved Copies as "Before Journal Tools".
+    static let journalToolsReason = "pretools"
 
     /// The sidecar reason of the copy set aside before another journal merges into this one
     /// through sync.

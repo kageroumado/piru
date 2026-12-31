@@ -266,7 +266,9 @@ enum CustomSubstanceRenameService {
         return outcome
     }
 
-    private static func occurrenceKey(_ occurrence: RoutineOccurrence, substance: String) -> String {
+    /// A routine occurrence's natural key with its substance written as `substance`: two rows
+    /// with one key would be one occurrence counted twice.
+    static func occurrenceKey(_ occurrence: RoutineOccurrence, substance: String) -> String {
         let daySeconds = Int64(occurrence.dueDay.timeIntervalSince1970.rounded())
         let slot = occurrence.slotMinutes.map(String.init) ?? ""
         return "\(occurrence.routineName)\u{1F}\(substance.lowercased())\u{1F}\(occurrence.routeRaw)\u{1F}\(daySeconds)\u{1F}\(slot)"

@@ -428,11 +428,34 @@ extension DataExportImport {
 // MARK: - Piru Native Export / Import
 
 extension DataExportImport {
-    private nonisolated static var appVersionString: String {
+    nonisolated static var appVersionString: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return "Piru \(version) (\(build))"
+    }
+
+    /// One dose as the Piru file writes it.
+    nonisolated static func piruDoseData(_ e: DoseEntry) -> PiruDoseData {
+        PiruDoseData(
+            id: e.id,
+            substance: e.substance, amount: e.amount, unit: e.unit, route: e.route,
+            saltForm: e.saltForm,
+            substanceUID: e.substanceUID, isomer: e.isomer, releaseForm: e.releaseForm,
+            productName: e.productName, displayNameSnapshot: e.displayNameSnapshot,
+            timestamp: e.timestamp.msSince1970,
+            endTime: e.endTime.flatMap { $0 > e.timestamp ? $0.msSince1970 : nil },
+            timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
+            notes: e.notes, tags: e.tags,
+            isBackgroundMed: e.isBackgroundMed,
+            locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
+            isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
+            isExcludedFromInventory: e.isExcludedFromInventory,
+            amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
+            hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
+            volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
+            combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
+        )
     }
 
     @MainActor
@@ -455,28 +478,6 @@ extension DataExportImport {
         let favorites = try context.fetch(FetchDescriptor<FavoriteSubstance>())
         let inventoryItems = try context.fetch(FetchDescriptor<InventoryItem>())
 
-        func doseData(_ e: DoseEntry) -> PiruDoseData {
-            PiruDoseData(
-                id: e.id,
-                substance: e.substance, amount: e.amount, unit: e.unit, route: e.route,
-                saltForm: e.saltForm,
-                substanceUID: e.substanceUID, isomer: e.isomer, releaseForm: e.releaseForm,
-                productName: e.productName, displayNameSnapshot: e.displayNameSnapshot,
-                timestamp: e.timestamp.msSince1970,
-                endTime: e.endTime.flatMap { $0 > e.timestamp ? $0.msSince1970 : nil },
-                timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
-                notes: e.notes, tags: e.tags,
-                isBackgroundMed: e.isBackgroundMed,
-                locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
-                isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
-                isExcludedFromInventory: e.isExcludedFromInventory,
-                amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
-                hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
-                volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
-                combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
-            )
-        }
-
         // Every dose and note is read once and grouped by session here: each session's own
         // relationship read is another fetch. Ordered as `orderedDoses` and `orderedNotes`.
         let dosesBySession = Dictionary(grouping: allEntries.filter { !$0.isGone }) { $0.session?.persistentModelID }
@@ -487,7 +488,7 @@ extension DataExportImport {
             PiruSessionData(
                 id: session.id, startDate: session.startDate.msSince1970,
                 title: session.title, note: session.note,
-                doses: (dosesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }.map(doseData),
+                doses: (dosesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }.map(piruDoseData),
                 notes: (notesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }
                     .map(PiruSessionNoteData.init),
                 checkInIntervalMinutes: session.checkInIntervalMinutes,
@@ -501,7 +502,7 @@ extension DataExportImport {
         let orphans = allEntries
             .filter { $0.session == nil }
             .sorted { $0.timestamp < $1.timestamp }
-            .map(doseData)
+            .map(piruDoseData)
 
         let daily = dailyDoses.map { item in
             PiruDailyDoseData(

@@ -96,7 +96,7 @@ final class SessionEditingService {
 
     /// Bring a session's check-ins to its doses after one was deleted: a session
     /// left with no dose stops asking, and any other asks from its new last dose.
-    private static func settleCheckIns(of session: Session) {
+    static func settleCheckIns(of session: Session) {
         if session.orderedDoses.isEmpty {
             SessionService.endCheckIns(of: session)
         } else if session.checkInIntervalMinutes != nil {
