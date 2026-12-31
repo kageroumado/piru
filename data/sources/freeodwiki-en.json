@@ -4,6 +4,13 @@
   "zh_sha": "First 16 hex digits of SHA-256 over the field's JSON (sort_keys, ensure_ascii false)."
  },
  "records": {
+  "1,3-丁二醇": {
+   "description": {
+    "text": "1,3-Butanediol, not to be confused with 1,4-butanediol (a GHB prodrug), is a depressant substance and a prodrug for the ketone body beta-hydroxybutyrate (BHB). It occurs as a thick, colorless liquid or solid depending on storage temperature, and has a distinct bitter-sweet taste. It is used as a recreational intoxicant with effects comparable to alcohol, though much shorter in duration. The R enantiomer of 1,3-Butanediol is more active. \nThe toxicity of 1,3-Butanediol in animals models is lower than that of alcohol, potentially owing to the formation of a less toxic aldehyde following dehydrogenation by alcohol dehydrogenase.",
+    "source": "psychonautwiki",
+    "pw_title": "1,3-Butanediol"
+   }
+  },
   "1,4-丁二醇": {
    "description": {
     "text": "1,4-Butanediol (also known as 1,4-B, BDO, BD or 1,4-BD) is a depressant substance and a prodrug for GHB. It occurs as a thick, colorless liquid or solid depending on storage temperature (melting point of 20 ℃), and has a distinct bitter-sweet taste. It is used as a recreational intoxicant with effects similar to alcohol and GHB. 1 ml of 1,4-butanediol is equivalent to 1.4 g of Na-GHB. \n1,4-Butanediol is used industrially as a solvent and in the manufacture of some types of plastics, elastic fibers and polyurethanes. In organic chemistry, it is used for the synthesis of γ-butyrolactone (GBL).\n1,4-Butanediol, as well as GBL, will dissolve most types of plastic over time. For this reason, it is recommended to only transport and store the drug using a glass container, standard gelatin capsules (not vegetarian), or high-density polyethylene plastic (also known as #2 recycled plastic). To check the type of plastic used on a bottle, one can look at the bottom for a number in the triangle-shaped recycling label.",
@@ -12,7 +19,7 @@
    },
    "mechanism": {
     "text": "Main article: GHB § Pharmacology\n\n1,4-Butanediol is not itself active; its mechanism of action derives from its identity as a prodrug of GHB.\n\nIt is converted to GHB in the liver by alcohol dehydrogenase and aldehyde dehydrogenase — the same enzymes responsible for metabolizing alcohol. 1,4-Butanediol is first converted in the liver to 4-hydroxybutanal and released into the bloodstream, then returned to the liver where it is converted to GHB. This process results in a substantially delayed onset compared to GBL or GHB. 4-Hydroxybutanal, although an aldehyde, does not share the organ toxicity of acetaldehyde, possibly because its metabolism to GHB proceeds very rapidly.\n\nGBL and 1,4-butanediol metabolic pathways as GHB prodrugs\n\nVariation in dehydrogenase levels between individuals means that, as with alcohol, effects can differ substantially across users. In many people this manifests as a slow onset and a higher rate of aldehyde accumulation in the blood, producing more toxic side effects. Because of these pharmacokinetic differences, 1,4-butanediol tends to be less potent and slower-acting than GHB but longer-lasting; the related compound GBL tends to be slightly more potent and faster-acting than GHB but shorter in duration.",
-    "zh_sha": "3e9ce402192ef1b7"
+    "zh_sha": "04b4c06741cc81ce"
    },
    "effects": {
     "names": [
@@ -101,6 +108,13 @@
     "pw_title": "2,5-DMA"
    }
   },
+  "2,5-DiMeO-PCP": {
+   "description": {
+    "text": "2,5-DiMeO-PCP (research code 1p) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 2,5-dimethoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "7b3ee6a30000c0fe"
+   }
+  },
   "2-AI": {
    "description": {
     "text": "2-Aminoindane (2-AI) is a psychoactive drug and research chemical with stimulant properties. It is an analogue of amphetamine.\nVery little is known about this substance, but it has recently become easily accessible  through online research chemical vendors where it is being sold as a designer drug.",
@@ -148,6 +162,20 @@
     "text": "2-Methylmethcathinone (also known as 2-MMC, Ortho  or Orthomephedrone) is a novel lesser-known stimulant-entactogen substance of the cathinone class that induces  feelings of euphoria, and stimulation. It is related to other substituted cathinones like for example 3-MMC or 4-MMC (Mephedrone). The mechanism of action is not fully studied, but dopamine, serotonin and norepinephrine releasing activity is known to be involved.\n2-MMC is shown to be more dopaminergic and less serotonergic compared to MDMA. This profile makes it more stimulating and less empathogenic, similar to that of Amphetamine. \nSubjective effects include stimulation, anxiety suppression, enhanced empathy and sociability, relaxation, increased libido, increased music appreciation and euphoria. The effects are reported to be a mix of amphetamine and a cocaine-like stimulation rush with a lighter version of MDMA euphoria.\nIt is highly advised to use harm reduction practices if using this substance as it has a very short history of use.",
     "source": "psychonautwiki",
     "pw_title": "Orthophedrone"
+   }
+  },
+  "2-MeO-PCP": {
+   "description": {
+    "text": "2-MeO-PCP (research code 1a) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 2-methoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "697489f3174c7b37"
+   }
+  },
+  "2-MeO-PCPy": {
+   "description": {
+    "text": "2-MeO-PCPy (research code 19a) is an arylcyclohexylamine (ACH) compound and derivative of PCPy (rolicyclidine) bearing a 2-methoxyphenyl ring and a pyrrolidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "31612bff9e844bf4"
    }
   },
   "25B-NBOH": {
@@ -302,6 +330,11 @@
      "Unity and interconnectedness"
     ],
     "zh_sha": "36df00053d690960"
+   },
+   "description": {
+    "text": "2,5-Dimethoxy-4-(2-fluoroethyl)phenethylamine (also known as 2C-EF) is a lesser-known psychedelic substance of the phenethylamine class. It is a member of the 2C-x family of psychedelic phenethylamines, which are closely related to the classical psychedelic mescaline. Like other psychedelics, it is thought to produce its effects by binding to serotonin receptors in the brain, although its exact mechanism remains unclear.\n\n2C-EF was first mentioned by Alexander Shulgin in his book PiHKAL (Phenethylamines I Have Known and Loved), with later reference doses reported around 6 to 12 mg and a duration of approximately 12 hours.\n\nSubjective effects include open- and closed-eye visuals, time distortion, enhanced introspection, ego dissolution, and euphoria. User reports characterize 2C-EF—much like 2C-E—as a highly unpredictable, dose-sensitive psychedelic capable of producing intense visual distortions alongside a pronounced body load, including nausea and physical discomfort.\n\nVery little data exist regarding the pharmacological properties, metabolism, and toxicity of 2C-EF, and its history of human use is limited. Many reports suggest it may be difficult for inexperienced psychedelic users to navigate safely. Harm reduction practices are strongly recommended if using this substance.",
+    "source": "freeodwiki",
+    "zh_sha": "704f364bbdc5ab2a"
    }
   },
   "2C-H": {
@@ -367,6 +400,62 @@
     "pw_title": "3,4-CTMP"
    }
   },
+  "3,4-DiMeO-PCP": {
+   "description": {
+    "text": "3,4-DiMeO-PCP (research code 1n) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3,4-dimethoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as an NMDA receptor antagonist while also displaying affinity for certain monoamine transporters.",
+    "source": "freeodwiki",
+    "zh_sha": "c760545e48a0357c"
+   }
+  },
+  "3,4-ED-PCP": {
+   "description": {
+    "text": "3,4-ED-PCP (research code 1f) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3,4-ethylenedioxyphenyl (2,3-dihydro-1,4-benzodioxin-6-yl) group and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "59c4a0db9b728909"
+   }
+  },
+  "3,4-MD-PCE": {
+   "description": {
+    "text": "3,4-MD-PCE (research code 41g) is an arylcyclohexylamine (ACH) compound and derivative of PCE (eticyclidine) bearing a 3,4-methylenedioxyphenyl (1,3-benzodioxol-5-yl) group and an N-ethylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as an NMDA receptor antagonist while also displaying affinity for certain monoamine transporters.",
+    "source": "freeodwiki",
+    "zh_sha": "4bd432c4bab7e6c6"
+   }
+  },
+  "3,4-MD-PCP": {
+   "description": {
+    "text": "3,4-MD-PCP (research code 1e) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3,4-methylenedioxyphenyl (1,3-benzodioxol-5-yl) group and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive NMDA receptor antagonist while also displaying affinity for the norepinephrine transporter and sigma receptors.",
+    "source": "freeodwiki",
+    "zh_sha": "f538810ea7de49e1"
+   }
+  },
+  "3,4-MD-PCPr": {
+   "description": {
+    "text": "3,4-MD-PCPr (research code 41h) is an arylcyclohexylamine (ACH) compound and derivative of PCPr (propylcyclidine) bearing a 3,4-methylenedioxyphenyl (1,3-benzodioxol-5-yl) group and an N-propylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as an NMDA receptor antagonist while also displaying affinity for certain monoamine transporters.",
+    "source": "freeodwiki",
+    "zh_sha": "1f0fd91fdf6ed21e"
+   }
+  },
+  "3,4-MD-PCPy": {
+   "description": {
+    "text": "3,4-MD-PCPy (3,4-methylenedioxy-PCPy) is a novel dissociative substance of the arylcyclohexylamine (ACH) class and a derivative of PCPy (rolicyclidine). Its structure combines a 3,4-methylenedioxy substituent with a pyrrolidine ring, and it also acts as a serotonin-norepinephrine reuptake inhibitor (SNRI).",
+    "source": "freeodwiki",
+    "zh_sha": "5c9096a83386cbab"
+   }
+  },
+  "3,5-DiMeO-PCP": {
+   "description": {
+    "text": "3,5-DiMeO-PCP (research code 1o) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3,5-dimethoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "6e7b92877b084c6a"
+   }
+  },
+  "3-CF3O-PCP": {
+   "description": {
+    "text": "3-CF3O-PCP (research code 1m) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-trifluoromethoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "69aaf6845870fa5c"
+   }
+  },
   "3-CMC": {
    "description": {
     "text": "3-Chloromethcathinone (also known as 3-CMC or clophedrone ) is a novel stimulant-entactogen substance of the cathinone class. It is the β-keto analog of 3-chloromethamphetamine (3-CMA) and structurally similar to the antidepressant and smoking cessation medication bupropion. The subjective effects are reported to be similar, but weaker, to those of 3-MMC. This mostly includes stimulation, anxiety suppression, disinhibition, enhanced empathy and sociability, relaxation, increased libido, and euphoria. It is also reported to be subject to compulsive redosing which can lead to psychosis and habitual use.",
@@ -379,6 +468,41 @@
     "text": "3-Chlorophencyclidine (commonly known as 3-Chloro-PCP or 3-Cl-PCP) is a novel dissociative substance of the arylcyclohexylamine class that produces potent dissociative, hallucinogenic and euphoric effects when administered.\n3-Cl-PCP was presumably first synthesized in 2020 and was marketed alongside other novel dissociatives that were produces at roughly the same time, such as 3-F-PCP and DMXE.\nIt is known to primarily induce a state referred to as \"dissociative anesthesia\", albeit the extent to which this occurs has been reported to be highly dose-dependent and variable in its effects. It is said to produce little stimulating effects compared to 3-MeO-PCP or 3-HO-PCP and share some sedating characteristics with DCK.\nThere are also reports that suggest this compound may produce more physical side effects such as muscle soreness, elevated cardiovascular functions and flu-like symptoms during or shortly after administration. This suggests it may be uniquely more dangerous or toxic than related dissociatives, particularly at higher doses. It's chlorine substitution might make it hard to break down by the body and some reports suggest it produces such physical effects which might hint towards this effect.\nToday, 3-Cl-PCP is almost exclusively distributed as a gray area research chemical by online vendors. Extremely little is known about its pharmacology, metabolism and toxicity in humans. Due to its sensitive dose-response, potential habit-forming properties, as well as unknown toxicity profile, it is strongly recommended that one use proper harm reduction practices if choosing to use this substance.",
     "source": "psychonautwiki",
     "pw_title": "3-Cl-PCP"
+   }
+  },
+  "3-EtO-PCP": {
+   "description": {
+    "text": "3-EtO-PCP (research code 1g) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-ethoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "6b4d81e2d8916011"
+   }
+  },
+  "3-F-PCHEA": {
+   "description": {
+    "text": "3-F-PCHEA (research code 37a) is an arylcycloheptylamine research compound and primary-amine derivative bearing a 3-fluorophenyl ring and a primary amino group (-NH2) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "8463309ada66f5f6"
+   }
+  },
+  "3-F-PCHEP": {
+   "description": {
+    "text": "3-F-PCHEP (research code 21a) is an arylcycloheptylamine research compound and piperidine derivative bearing a 3-fluorophenyl ring and a piperidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "1fee2fc2f4d26e2b"
+   }
+  },
+  "3-F-PCHEPy": {
+   "description": {
+    "text": "3-F-PCHEPy (research code 38a) is an arylcycloheptylamine research compound and pyrrolidine derivative bearing a 3-fluorophenyl ring and a pyrrolidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "46e2f2ab5deb69d6"
+   }
+  },
+  "3-F-PCP": {
+   "description": {
+    "text": "3-F-PCP (research code 1r) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-fluorophenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily at the NMDA receptor while also showing affinity for the dopamine and norepinephrine transporters.",
+    "source": "freeodwiki",
+    "zh_sha": "8f1e78d5d16fa5b3"
    }
   },
   "3-FA": {
@@ -423,6 +547,13 @@
     "pw_title": "3-HO-PCP"
    }
   },
+  "3-IpO-PCP": {
+   "description": {
+    "text": "3-IpO-PCP (research code 1h) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-isopropoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "d284a588e1273d1c"
+   }
+  },
   "3-MMC": {
    "description": {
     "text": "3-Methylmethcathinone (also known as 3-MMC or metaphedrone) is a novel stimulant-entactogen substance of the cathinone class. It is a structural analog of mephedrone (4-MMC) and was created as a legal designer drug after the banning of 4-MMC. The mechanism of action is not fully studied, but dopamine and serotonin and norepinephrine releasing activity is known to be involved.\n3-MMC first appeared on the online research chemical market shortly after the banning of the massively popular mephedrone. Its first emergence was recorded in Europe in 2012. It is a prominent example of a contemporary designer drug specifically chosen to mimic and/or replace the functional and structural features of its recently-controlled predecessors.\nSubjective effects include stimulation, anxiety suppression, disinhibition, enhanced empathy and sociability, relaxation, increased libido, and euphoria. The effects are reported to be similar to those of mephedrone, which is sometimes described as a hybrid of MDMA and cocaine. \nHowever, it is described as being slightly less entactogenic and more stimulating than mephedrone, and some report more side effects. Like mephedrone and cocaine, it is associated with compulsive redosing and abuse due to its powerful, short-lived euphoric rush. It is typically administered via insufflation, although oral and injection routes have been observed.\nLimited data exists about the pharmacological properties, metabolism, and toxicity of 3-MMC, and it has little history of human use. Preliminary evidence suggests chronic use (i.e. high dose, repeat administration) may carry neurotoxic and cardiotoxic risks. It is reported to produce the symptoms of serotonin depletion with overuse.\nIt is highly advised to use harm reduction practices if using this substance.",
@@ -430,11 +561,39 @@
     "pw_title": "3-MMC"
    }
   },
+  "3-Me-4-F-PCP": {
+   "description": {
+    "text": "3-Me-4-F-PCP (research code 1l) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-methyl-4-fluorophenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "780bc0ab7a130ae9"
+   }
+  },
+  "3-Me-4-MeO-PCP": {
+   "description": {
+    "text": "3-Me-4-MeO-PCP (research code 1j) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-methyl-4-methoxyphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "14996036074d9f86"
+   }
+  },
+  "3-Me-PCE": {
+   "description": {
+    "text": "3-Me-PCE (research code 41e) is an arylcyclohexylamine (ACH) compound and derivative of PCE (eticyclidine) bearing a 3-methylphenyl ring and an N-ethylamino group (secondary amine) on the cyclohexane core. It is a dissociative that, in addition to antagonizing NMDA receptors, exhibits serotonin and norepinephrine reuptake inhibition.",
+    "source": "freeodwiki",
+    "zh_sha": "2b3f8ccb60b30a8d"
+   }
+  },
+  "3-Me-PCMe": {
+   "description": {
+    "text": "3-Me-PCMe (research code 41d) is an arylcyclohexylamine (ACH) compound and derivative of PCMe (methylcyclidine) bearing a 3-methylphenyl ring and an N-methylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "538153107636dcb2"
+   }
+  },
   "3-Me-PCP": {
    "description": {
     "text": "3-Methylphencyclidine (also known as 3-Me-PCP) is a lesser-known novel dissociative substance of the arylcyclohexylamine class. 3-Me-PCP is a derivative of phencyclidine (PCP) and is chemically related to substances such as 3-HO-PCP and 3-MeO-PCP. It produces its effects by blocking NMDA receptors in the brain.\n\nLike other arylcyclohexylamines, 3-Me-PCP induces a state known as \"dissociative anesthesia,\" though the degree to which this occurs is reported to be highly dose-dependent and effects are said to vary widely. It is typically administered orally or by insufflation.\n\nVery little data exists on the pharmacology, metabolism, and toxicity of 3-Me-PCP. Owing to its potent psychedelic effects and the lack of research, harm reduction practices are strongly recommended if use is being considered. It began appearing in online forums such as Bluelight and Reddit in 2020, and was soon available on the research chemical market.",
     "source": "freeodwiki",
-    "zh_sha": "21ad8bee1f54de4a"
+    "zh_sha": "a40c1bada320a17d"
    },
    "mechanism": {
     "text": "See also: NMDA receptor antagonists\n\n3-Me-PCP acts as an NMDA receptor antagonist. NMDA (N-methyl-D-aspartate) receptors are a specific subtype of glutamate receptor that regulate the transmission of electrical signals between neurons in the brain and spinal cord; signals can only pass through when the receptor is in an open state.\n\nDissociatives suppress the normal function of NMDA receptors by binding to and blocking them. This disruption of neural network activity leads to a loss of normal cognitive and emotional processing, psychomotor dysfunction, anesthesia, and ultimately a state analogous to a \"K-hole.\"\n\nThe closely related compound 3-Me-PCPy is known to be a triple reuptake inhibitor, and 3-Me-PCP may share this pharmacological property.",
@@ -512,6 +671,13 @@
     "zh_sha": "7ba37e7c87033add"
    }
   },
+  "3-Me-PCPr": {
+   "description": {
+    "text": "3-Me-PCPr (research code 41f) is an arylcyclohexylamine (ACH) compound and derivative of PCPr (propylcyclidine) bearing a 3-methylphenyl ring and an N-propylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "fdf386381420480e"
+   }
+  },
   "3-Me-PCPy": {
    "description": {
     "text": "3-Methylrolicyclidine (also known as 3-Me-PCPy) is a lesser-known novel dissociative substance of the arylcyclohexylamine class. 3-Me-PCP is a derivative of phencyclidine (PCP) and is chemically related to substances like 3-Me-PCP. It produces its effects by blocking NMDA receptors in the brain. \n3-Me-PCPy induces a state referred to as \"dissociative anesthesia\", although the extent to which this occurs is reported to be highly dose-dependent and variable in its effects. It is commonly taken orally and nasally. In addition to its dissociative effects, 3-Me-PCPy acts as a triple reuptake inhibitor which further adds to its unique profile and stimulating effects.\nVery little data exists for the pharmacology, metabolism, and toxicity of 3-Me-PCPy. Due to its potent hallucinogenic effects and lack of research, it is strongly advised to use use harm reduction practices if using this substance. In 2021, it began to be discussed on online forums such as bluelight.ru & reddit.com and was soon made available for sale on the research chemicals market.",
@@ -519,11 +685,25 @@
     "pw_title": "3-Methylrolicyclidine"
    }
   },
+  "3-MeO-4-Me-PCP": {
+   "description": {
+    "text": "3-MeO-4-Me-PCP (research code 1k) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 3-methoxy-4-methylphenyl ring and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "1071437bf4b5375c"
+   }
+  },
   "3-MeO-PCE": {
    "description": {
     "text": "3-Methoxyeticyclidine (also known as Methoxieticyclidine and 3-MeO-PCE) is a novel dissociative substance of the arylcyclohexylamine class that produces dissociative and hallucinogenic effects when administered. It is a structural analog of PCE. \n3-MeO-PCE began to gain popularity in 2010  and is sold on the online grey area research chemical market as a legal alternative to PCP or ketamine. \nVery little data exists about the pharmacological properties, metabolism, and toxicity of 3-MeO-PCE, and it has a very brief history of human usage. It is strongly recommended that one use harm reduction practices if using this substance.",
     "source": "psychonautwiki",
     "pw_title": "3-MeO-PCE"
+   }
+  },
+  "3-MeO-PCMe": {
+   "description": {
+    "text": "3-MeO-PCMe (research code 41a) is an arylcyclohexylamine (ACH) compound and derivative of PCMe (methylcyclidine) bearing a 3-methoxyphenyl ring and an N-methylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "0220b281df96ddff"
    }
   },
   "3-MeO-PCMo": {
@@ -538,6 +718,20 @@
     "text": "3-Methoxyphencyclidine (also known as 3-MeO-PCP) is a lesser-known novel dissociative substance of the arylcyclohexylamine class. 3-MeO-PCP is a derivative of phencyclidine (PCP) and is chemically related to substances like methoxetamine and 3-MeO-PCE. It produces its effects by blocking NMDA receptors in the brain. \n3-MeO-PCP was first synthesized in 1979 in an investigation of phencyclidine (PCP) derivatives. However, its activity in humans was not described until 1999 when a chemist using the pseudonym John Q. Beagle reported qualitative similarities to PCP along with comparable potency. In 2009, it began to be discussed on online forums such as bluelight.ru and was made available for sale on the research chemicals market.\nLike other arylcyclohexylamines, 3-MeO-PCP induces a state referred to as \"dissociative anesthesia\", although the extent to which this occurs is reported to be highly dose-dependent and variable in its effects. It is commonly taken orally and nasally, although it may also be smoked and injected. It has been noted for its subtle come up and tendency to produce delusions of sobriety, which can lead to compulsive redosing.\nVery little data exists for the pharmacology, metabolism, and toxicity of 3-MeO-PCP. Due to its potent hallucinogenic effects and lack of research, it is strongly advised to use use harm reduction practices if using this substance.",
     "source": "psychonautwiki",
     "pw_title": "3-MeO-PCP"
+   }
+  },
+  "3-MeO-PCPr": {
+   "description": {
+    "text": "3-MeO-PCPr (research code 41c) is an arylcyclohexylamine (ACH) compound and derivative of PCPr (propylcyclidine) bearing a 3-methoxyphenyl ring and an N-propylamino group (secondary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "5df6aec439a220ee"
+   }
+  },
+  "3-MeO-PCPy": {
+   "description": {
+    "text": "3-MeO-PCPy (research code 19b) is an arylcyclohexylamine (ACH) compound and derivative of PCPy (rolicyclidine) bearing a 3-methoxyphenyl ring and a pyrrolidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that, in addition to antagonizing NMDA receptors, exhibits serotonin and norepinephrine reuptake inhibition.",
+    "source": "freeodwiki",
+    "zh_sha": "69d22c915051302a"
    }
   },
   "3C-E": {
@@ -579,7 +773,7 @@
    "description": {
     "text": "4-Chloroamphetamine (also known as 4-CA, 4-CMP, para-chloroamphetamine, PCA, and P-CMP) is a novel synthetic substituted amphetamine that produces a mixed entactogenic and stimulant profile of effects. 4-CA is notable for its severe neurotoxicity; animal studies have found that it selectively damages serotonergic neurons.\n\nUse of this substance is strongly discouraged. If use does occur, harm reduction practices are essential.",
     "source": "freeodwiki",
-    "zh_sha": "ab8b014d3f5759f0"
+    "zh_sha": "521f51befae70ed0"
    },
    "mechanism": {
     "text": "4-Chloroamphetamine acts as a releasing agent for the monoamine neurotransmitter serotonin. At higher doses it depletes serotonin in the brain.\n\nAdditionally, a reduction in tryptophan hydroxylase activity has been observed.",
@@ -615,6 +809,34 @@
     "zh_sha": "c91c95ab2020b79a"
    }
   },
+  "4-DHBF-PCP": {
+   "description": {
+    "text": "4-DHBF-PCP (research code 1i) is an arylcyclohexylamine (ACH) compound and derivative of PCP (phencyclidine) bearing a 2,3-dihydro-1-benzofuran-5-yl group and a piperidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "e685dd885cc5489f"
+   }
+  },
+  "4-F-PCHEA": {
+   "description": {
+    "text": "4-F-PCHEA (research code 37b) is an arylcycloheptylamine research compound and primary-amine derivative bearing a 4-fluorophenyl ring and a primary amino group (-NH2) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "ff21f21ee4787f1e"
+   }
+  },
+  "4-F-PCHEP": {
+   "description": {
+    "text": "4-F-PCHEP (research code 21b) is an arylcycloheptylamine research compound and piperidine derivative bearing a 4-fluorophenyl ring and a piperidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "6dbbdf7e10a4daff"
+   }
+  },
+  "4-F-PCHEPy": {
+   "description": {
+    "text": "4-F-PCHEPy (research code 38b) is an arylcycloheptylamine research compound and pyrrolidine derivative bearing a 4-fluorophenyl ring and a pyrrolidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "79b05599ede966f5"
+   }
+  },
   "4-FA": {
    "description": {
     "text": "4-Fluoroamphetamine (also known as 4-FA, 4-FMP, para-Fluoroamphetamine, PAL-303 and colloquially as Flux) is a novel synthetic amphetamine compound that produces a unique progressive mixture of entactogenic and stimulant effects when administered. It is part of a series of fluorinated amphetamine analog that initially included such compounds as 2-FA, 2-FMA, and 3-FA. \nAnecdotal reports have described the subjective effects of 4-FA as having a moderate MDMA-like entactogenic onset for the initial few hours of the experience that then gradually transitions into traditional amphetamine-type stimulation (for a total duration of around 6 to 8 hours) with residual effects that can last a few hours afterward.  \n4-FA is rarely found on the streets but was commonly sold as a grey area research chemical by online vendors along with related compounds such as 2-FMA and 3-FA. Very little data exists about the pharmacological properties, metabolism, and toxicity of 4-FA, and it has only a brief history of human usage. Due to its strong psychostimulant effects, likely habit-forming properties as well as poorly understood toxicity profile, it is strongly recommended that one use proper harm reduction practices if choosing to use this substance.",
@@ -633,7 +855,7 @@
    "description": {
     "text": "Flephedrone, also known as 4-fluoromethcathinone (4-FMC), is a synthetic stimulant of both the amphetamine class and the cathinone class.\n\nStreet names for this substance include \"drone.\" It is chemically very similar to the cathinone compounds found in the khat plant (Catha edulis). It typically appears as a powder and can be administered orally, by insufflation, by injection, or rectally, producing effects described as somewhat similar to those of MDMA, amphetamine, and cocaine.",
     "source": "freeodwiki",
-    "zh_sha": "e7670b7518ec36bc"
+    "zh_sha": "388ce4f03ad54106"
    },
    "mechanism": {
     "text": "Given its chemical structure, flephedrone most likely acts as a releasing agent and reuptake inhibitor of the monoamine neurotransmitters dopamine, serotonin, and norepinephrine. The pharmacological profile of flephedrone is likely similar to that of mephedrone.",
@@ -778,11 +1000,18 @@
     "pw_title": "4-MeO-PCP"
    }
   },
+  "4-MeO-PCPy": {
+   "description": {
+    "text": "4-MeO-PCPy (research code 19c) is an arylcyclohexylamine (ACH) compound and derivative of PCPy (rolicyclidine) bearing a 4-methoxyphenyl ring and a pyrrolidine ring (tertiary amine) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "000d5c585b792238"
+   }
+  },
   "4-甲基阿米雷司": {
    "description": {
     "text": "4-Methylaminorex (4-MAR, 4-MAX) is a stimulant of the 2-amino-5-aryloxazoline class, first synthesized in 1960 by McNeil Laboratories. It is also known by the street names \"U4Euh\" (\"euphoria\") and \"Ice.\" It is a controlled stimulant in many countries.\n\nThe effects of 4-methylaminorex are similar to those of methamphetamine but longer in duration.",
     "source": "freeodwiki",
-    "zh_sha": "b58896e825caccab"
+    "zh_sha": "3f38da8617c7cc3f"
    },
    "effects": {
     "names": [
@@ -966,11 +1195,11 @@
    "description": {
     "text": "5-Methoxy-α-methyltryptamine (also known as 5-MeO-αMT, α,O-dimethylserotonin, α,O-DMS, and \"Alpha-O\") is a synthetic psychedelic of the tryptamine class. It produces potent and long-lasting psychedelic, entactogenic, and stimulant effects.\n\nFollowing a DEA raid on a major global LSD supplier in the 2000s, 5-MeO-αMT was reportedly found being sold under the street name \"Alpha-O\" as 4 mg tablets. 5-MeO-αMT may occasionally be misrepresented as LSD and sold in liquid form, on sugar cubes, or as blotter. This characterization, however, may be based solely on DEA reports of finding the substance in the same distribution media, rather than evidence of large-scale impersonation.",
     "source": "freeodwiki",
-    "zh_sha": "7e92d0efffb4735d"
+    "zh_sha": "4bf3c9df2e23adcc"
    },
    "mechanism": {
     "text": "See also: Serotonergic psychedelics\n\nThe psychedelic effects of 5-MeO-αMT are believed to arise from its activity as a partial agonist at 5-HT receptors. The precise role of these interactions and how they produce the psychedelic experience remain poorly understood.\n\n5-MeO-αMT also inhibits the reuptake of monoamines (dopamine, serotonin, and norepinephrine) and stimulates their release.",
-    "zh_sha": "8402f7fc9eb0e9f6"
+    "zh_sha": "4bb1669711b1ea77"
    },
    "effects": {
     "names": [
@@ -1059,9 +1288,9 @@
   },
   "8-氯茶碱": {
    "description": {
-    "text": "8-Chlorotheophylline (1,3-dimethyl-8-chloroxanthine, or 8-CTP) is a xanthine-class stimulant that is chemically and pharmacologically closely related to caffeine. It is used primarily as the wakefulness-promoting component of dimenhydrinate, counteracting the drowsiness produced by diphenhydramine. 8-Chlorotheophylline may cause cardiac problems in individuals taking high doses of dimenhydrinate, as the two active components — diphenhydramine and 8-chlorotheophylline — can act together to produce severe tachycardia.",
-    "source": "freeodwiki",
-    "zh_sha": "10aae75be6213ffc"
+    "text": "8-Chlorotheophylline (1,3-dimethyl-8-chloroxanthine or 8-CTP) is a stimulant drug of the xanthine class that is closely related to caffeine in both its chemical structure and effects. It is mainly used as a wakefulness-promoting agent found within dimenhydrinate, where it counteracts the drowsiness effects present with diphenhydramine. 8-Chlorotheophylline can cause heart problems in people who take large doses of dimenhydrinate as both of the active ingredients in the drug, Diphenhydramine, and 8-Chlorotheophylline together can cause severe tachycardia.",
+    "source": "psychonautwiki",
+    "pw_title": "8-CTP"
    },
    "effects": {
     "names": [
@@ -1072,9 +1301,9 @@
   },
   "AB-CHMINACA": {
    "description": {
-    "text": "AB-CHMINACA (N-[(2S)-1-amino-3-methyl-1-oxobutan-2-yl]-1-(cyclohexylmethyl)indazole-3-carboxamide) is a potent agonist at cannabinoid receptors that produces subjective effects broadly similar to those of cannabis. It was developed by Pfizer and disclosed in a 2009 patent as a potential analgesic, though it was never advanced to human use. It was first detected in the United States in February 2014 in a one-kilogram shipment of chemicals from China seized by customs, and was subsequently identified in herbal blends in March 2014.\n\nCannabinoids are typically smoked or vaporized to achieve faster onset and more rapid offset of effects. Like other cannabinoids, AB-CHMINACA is insoluble in water but soluble in alcohol and lipids.\n\nUnlike cannabis, long-term abuse of synthetic cannabinoids has been associated with multiple deaths and a more dangerous side-effect and toxicity profile. Long-duration or high-dose use of this substance is therefore strongly discouraged.",
+    "text": "AB-CHMINACA (N-[(2S)-1-amino-3-methyl-1-oxobutan-2-yl]-1-(cyclohexylmethyl)indazole-3-carboxamide) is a potent agonist at cannabinoid receptors that produces subjective effects broadly similar to those of cannabis. It was developed by Pfizer and disclosed in a 2009 patent as a potential analgesic, though it was never advanced to human use. It was first detected in the United States in February 2014 in a one-kilogram shipment of chemicals from China seized by customs, and was subsequently identified in herbal blends in March 2014.\n\nCannabinoids are typically smoked or vaporized to achieve faster onset and more rapid offset of effects. Like other cannabinoids, AB-CHMINACA is insoluble in water but soluble in alcohol and lipids.",
     "source": "freeodwiki",
-    "zh_sha": "71d09af0d4df2eaf"
+    "zh_sha": "6d28df5b19cad780"
    },
    "effects": {
     "names": [
@@ -1146,11 +1375,11 @@
    "description": {
     "text": "4-Methyl-2,5,β-trimethoxyphenethylamine (also known as BOD) is a lesser-known psychedelic and entactogen of the phenethylamine class. BOD is a member of the BOx series of compounds, a relatively obscure group that only recently appeared for sale in the research chemical community.\n\nBOD was originally synthesized and tested by Alexander Shulgin. It never gained significant popularity and remained quite obscure as late as 2019, largely because it largely disappeared from the market. Based on the limited number of reports available, BOD appears to produce long-lasting and stimulating effects.",
     "source": "freeodwiki",
-    "zh_sha": "db0709f5bf85b4a0"
+    "zh_sha": "b7f6552fe43c1958"
    },
    "mechanism": {
     "text": "BOD most likely acts as a 5-HT2A receptor agonist.",
-    "zh_sha": "582e258610a611c7"
+    "zh_sha": "191235152bd76180"
    },
    "effects": {
     "names": [
@@ -1221,7 +1450,7 @@
   "DMXE": {
    "mechanism": {
     "text": "DMXE acts as a non-competitive NMDA receptor antagonist. NMDA receptors (N-methyl-D-aspartate receptors) are a specific type of glutamate receptor responsible for regulating the transmission of electrical signals between neurons in the brain and spinal cord; signals can only pass through when the receptor is in an open state.\n\nThe IC50 of the substance is 0.679 mM, indicating significant potency. DMXE and its related compounds bind at the phencyclidine (PCP) site of the NMDAR, as determined by computational docking studies. This binding is associated with the observed antagonistic activity, including blockade of NMDA-induced inward currents in a dose-dependent manner. DMXE displays high affinity and potent inhibitory activity comparable to other MXE analogues such as MXiPr and O-desmethyl MXE. Additionally, DMXE significantly reduces excitatory postsynaptic currents (EPSCs) evoked in the presence of NMDA.\n\nDissociatives suppress the normal function of NMDA receptors by binding to and blocking them. This disruption of neural network activity leads to a loss of normal cognitive and emotional processing, psychomotor dysfunction, anesthesia, and ultimately a state analogous to a \"K-hole.\"",
-    "zh_sha": "a5449c82ad07311a"
+    "zh_sha": "01d40d17e1c15b14"
    },
    "effects": {
     "names": [
@@ -1461,9 +1690,9 @@
   },
   "LAE-52": {
    "description": {
-    "text": "Lysergic acid ethylamide (also known as LAE-32, LAE, and d-ethyllysergamide) is a lesser-known psychedelic of the lysergamide class. It is among the least documented and least studied psychedelic substances currently known.\n\nLAE-32 has a relatively complex pharmacological profile, but it exerts its effects primarily by binding to serotonin receptors in the brain, similarly to LSD and other serotonergic psychedelics.",
-    "source": "freeodwiki",
-    "zh_sha": "1cbdd40881d1dbee"
+    "text": "Lysergic acid ethylamide (also known as LAE-32, LAE, and d-ethyllysergamide) is a lesser-known psychedelic substance of the lysergamide class. It is one of the least known and least researched psychedelic substances.\nThe pharmacology of LAE-32 is complex, but it acts primarily by binding to serotonin receptors in the brain, much like LSD and other serotonergic psychedelics.",
+    "source": "psychonautwiki",
+    "pw_title": "LAE-32"
    },
    "mechanism": {
     "text": "See also: Serotonergic psychedelics\n\nLAE-32 most likely produces its effects by binding to serotonin receptors in the brain. Like LSD, it may also bind to dopamine receptors.",
@@ -1551,7 +1780,7 @@
    "description": {
     "text": "MDNEB (also known as β-keto-1,3-benzodioxolyl-N-ethylbutanamine, bk-EBDB, N-ethyl MDNMB, or eutylone) is a stimulant reported as a novel research chemical and sold as such since 2019.\n\nAs a research chemical, it has been marketed by vendors as a substitute for MDMA and MDMC — or sold as a fraudulent replacement for these substances — following decreased availability of MDMC in the research chemical market. Although MDNEB shares behavioral and pharmacological similarities with MDMA, the two do not produce identical subjective effects. The effects of MDNEB are often described as somewhat MDMA-like but shorter in duration and less potent.\n\nSubjective effects include stimulation, thought acceleration, motivation enhancement, increased libido, appetite suppression, dehydration, dry mouth, and euphoria. MDNEB is reported to be less potent than its close relatives MDNMB, MDMC, and MDEC, and tends toward classical stimulant effects rather than entactogenic ones.\n\nMDNEB has a short history of human use, and little information is available on its pharmacological properties, metabolism, and toxicity. Harm reduction practices are strongly recommended if use is being considered.",
     "source": "freeodwiki",
-    "zh_sha": "913f002a4d53af95"
+    "zh_sha": "0f9471f4a4ccceda"
    },
    "mechanism": {
     "text": "MDNEB acts simultaneously as a reuptake inhibitor and releasing agent for the neurotransmitters serotonin, norepinephrine, and dopamine. MDNEB modulates these neurotransmitters, which are responsible for pleasure, reward, motivation, and focus. By inhibiting the reuptake and reabsorption of these neurotransmitters following completion of neural impulse transmission, it allows them to accumulate extracellularly and be re-utilized, producing stimulant and euphoric effects.\n\nCompared to MDMC, MDNEB has a substantially lower affinity for the norepinephrine transporter, while its affinity for the serotonin and dopamine transporters is similar. Despite this lower affinity, MDNEB remains a more potent reuptake inhibitor than MDMA, though with lower overall potency and a more balanced catecholaminergic profile. As a substance with both releasing and reuptake-inhibiting properties, it also possesses relatively robust releasing activity.",
@@ -1682,11 +1911,11 @@
    "description": {
     "text": "3',4'-Methylenedioxy-α-pyrrolidinohexanophenone (also known as MDPHP or Monkey Dust) is a synthetic stimulant of both the cathinone class and the pyrrolidine class. When administered orally, by insufflation, or by smoking, common effects include stimulation, disinhibition, increased libido, compulsive redosing, and cognitive euphoria. MDPHP is thought to act primarily as a norepinephrine-dopamine reuptake inhibitor (NDRI).\n\nMDPHP was originally developed by a team at Boehringer Ingelheim in the 1960s.\n\nLike other substituted cathinones, MDPHP is associated with compulsive use and addiction. It is highly stimulating with good efficacy, but places a substantial burden on the cardiovascular system and produces a severe comedown, with recovery potentially taking one to four days. Very little data exist on the pharmacological properties, metabolism, and toxicity of MDPHP. Given its potent psychostimulant effects and unknown toxicity profile, harm reduction practices are strongly recommended if use is being considered.\n\nIt is typically supplied as the free base for vaporization, or as the hydrochloride salt for insufflation. The free base is a fine tan-colored powder that vaporizes readily upon gentle application of heat via a lighter and thin aluminum foil.",
     "source": "freeodwiki",
-    "zh_sha": "9e598fcd2e32748a"
+    "zh_sha": "9b83c3531767133b"
    },
    "mechanism": {
     "text": "MDPHP is thought to act primarily as a potent norepinephrine-dopamine reuptake inhibitor (NDRI). Reduced reuptake of norepinephrine and dopamine leads to elevated concentrations of these two catecholamine neurotransmitters in the synaptic cleft — the gap between neurons. This inhibition enhances and prolongs the postsynaptic dopaminergic and noradrenergic signaling at the dopamine and norepinephrine receptors of receiving neurons. Serotonin also plays a role, though to a substantially lesser degree. This acute increase in neurotransmitter concentrations in the brain is believed to be responsible for the effects of MDPHP. MDPHP predominantly possesses reuptake inhibition properties and may act more similarly to cocaine or methylphenidate than to amphetamine. By contrast, amphetamine acts primarily as an agonist, indirectly releasing dopamine and norepinephrine via TAAR1 receptor activation.\n\nDespite structural similarities, the effects of MDPHP bear little resemblance to those of 3,4-methylenedioxyphenylalkylamine derivatives such as MDMA; it produces primarily stimulant effects with only mild entactogenic qualities. It is closely related to the potent stimulant MDPV but produces somewhat milder effects and less compulsive redosing urges. Although MDPHP was first synthesized in the 1960s, it has been used as a substitute for MDPV following the latter's prohibition in certain countries.",
-    "zh_sha": "5329e065727b47f5"
+    "zh_sha": "eca70aceddcdc0f2"
    },
    "effects": {
     "names": [
@@ -1753,7 +1982,7 @@
    },
    "mechanism": {
     "text": "Glutamatergic (NMDA receptor)\nMK-801 (dizocilpine) is a high-potency non-competitive NMDA receptor antagonist that enters the ion channel of the NMDA receptor and binds within it in the open-channel state, thereby blocking Ca²⁺ and Na⁺ influx. Its affinity is extremely high (Ki in the low nanomolar range), substantially greater than that of most other NMDA antagonists. Due to its high potency and slow dissociation kinetics, MK-801 produces prolonged NMDA receptor blockade and is therefore widely used in experimental neuroscience to study excitotoxicity, synaptic plasticity, and schizophrenia models.\n\nDopaminergic (dopamine system)\nMK-801 is not itself a direct agonist or antagonist at dopamine receptors, but NMDA receptor blockade indirectly enhances activity in the mesolimbic dopamine system, particularly in the striatum and nucleus accumbens. This effect increases dopamine release and is thought to be associated with the psychosis-like behavior and motor excitation induced by MK-801.\n\nCholinergic (nicotinic acetylcholine receptors)\nAt higher concentrations MK-801 can weakly and non-competitively block certain nicotinic acetylcholine receptors (nAChRs), though its affinity is substantially lower than at NMDA receptors and this action is generally considered to contribute little to its principal pharmacological effects.\n\nSigma (σ receptors)\nMK-801 binds to sigma receptors, particularly the σ1 receptor site, though with lower affinity than typical sigma ligands. The functional significance of this interaction is not fully understood and is generally not considered to constitute the primary mechanism of action, though it may contribute to some degree to its neurobehavioral effects.",
-    "zh_sha": "ea2e530d5756dd3c"
+    "zh_sha": "40e374655c9d95a6"
    },
    "effects": {
     "names": [
@@ -1826,11 +2055,11 @@
    "description": {
     "text": "MMDA (3-methoxy-4,5-methylenedioxyamphetamine; also known as 5-Methoxy-MDA) is a rare psychoactive substituted amphetamine with both empathogen-entactogen and psychedelic properties. It is a close structural analogue of mescaline and MDA.\n\nMMDA was described by Alexander Shulgin as capable of inducing \"eyelid movies\" — \"fully realistic, vivid inner visions.\" In PiHKAL, one subject reported: \"With my eyes closed the visions were very realistic, three-dimensional, as if watching a movie. At first the dreams appeared in black and white, but colors began to appear. First yellow-green and magenta, then blue, and finally red. At first I saw large numbers on a gambling table, then people.\"\n\nShulgin noted that he synthesized MMDA in 1962; simultaneously, Dr. Gordon A. Alles also synthesized MMDA in 1962 and gave it its name.\n\nHarm reduction practices are strongly recommended when choosing to use this substance.",
     "source": "freeodwiki",
-    "zh_sha": "4eb95ebc9a45e736"
+    "zh_sha": "87724c9ab57355ae"
    },
    "mechanism": {
     "text": "MMDA likely acts as a releasing agent and reuptake inhibitor of the key monoamine neurotransmitters serotonin, dopamine, and norepinephrine.\n\nIt has also been proposed to act as a 5-HT2A receptor agonist. However, the precise mechanism by which it produces its psychedelic and hallucinogenic effects is not yet fully understood.\n\nAlexander Shulgin noted that MMDA is responsible for some of the effects of myristicin.",
-    "zh_sha": "53e73ce443378602"
+    "zh_sha": "612a5b13d8fe5f7c"
    },
    "effects": {
     "names": [
@@ -1917,11 +2146,11 @@
    "description": {
     "text": "3-MeO-2'-Oxo-PCPr (commonly known as MXPr) is a novel dissociative substance of the arylcyclohexylamine class. It is structurally an analogue of methoxetamine (MXE).\n\nThe origins of MXPr are not well documented. It first appeared on online research chemical markets in 2019, marketed specifically as a legal alternative to methoxetamine or ketamine.\n\nVery limited data exist on the pharmacological properties, metabolism, and toxicity of MXPr in humans, and its history of human use is short. Harm reduction practices are strongly recommended if this substance is used.",
     "source": "freeodwiki",
-    "zh_sha": "6e5e0b95f7050e4b"
+    "zh_sha": "acbf7518ec0a0cc0"
    },
    "mechanism": {
     "text": "Very little is known about the pharmacology of this substance. As an arylcyclohexylamine, however, it can reasonably be assumed to act as an NMDA receptor antagonist. NMDA receptors allow electrical signals to pass between neurons in the brain and spinal cord; for a signal to pass, the receptor must remain open. Dissociatives act by blocking NMDA receptors and forcing them closed. This disconnection of neurons results in loss of sensation, difficulty moving, and ultimately an experience analogous to the well-known \"K-hole.\"",
-    "zh_sha": "6af5ff98d5997d52"
+    "zh_sha": "4ae58b1672f2ad34"
    },
    "effects": {
     "names": [
@@ -2170,9 +2399,9 @@
   },
   "NMP": {
    "description": {
-    "text": "NMP (also known as drone) is a rare novel stimulant of the cathinone class and belongs to a group of compounds known as substituted cathinones. NMP acts as a norepinephrine-dopamine reuptake inhibitor (NDRI).\n\nNMP was first identified for sale online in 2010. It is a typical contemporary research chemical selected specifically to mimic and/or substitute for the effects of street drugs such as cocaine, MDMA, or methamphetamine. NMP and related compounds are sometimes referred to as \"bath salts.\"\n\nNMP is typically encountered as a white powder or crystalline shards. Users consume it to produce an intense, rapid-onset, short-duration euphoric stimulant effect comparable to that of crack cocaine, NEP, and alpha-PVP class compounds, particularly when insufflated, vaporized, or injected intravenously. Since the emergence of MDPV, research chemical stimulants like NMP have become notorious for their propensity to induce compulsive redosing and addictive behavior in a substantial proportion of users, as well as their capacity to induce paranoia, delusions, and stimulant psychosis when abused.\n\nAlmost no data exist on the toxicity and abuse potential of NMP in humans. As a new substance with a short history of human use, all information related to this compound should be treated with extreme caution. Harm reduction practices are strongly recommended when using this substance.",
-    "source": "freeodwiki",
-    "zh_sha": "3697bcf32d202a9d"
+    "text": "Pentedrone (also known as drone) is a lesser-known novel stimulant substance of the cathinone class. Pentedrone belongs to a group of compounds known as substituted cathinones. Pentedrone acts as a norepinephrine-dopamine reuptake inhibitor (NDRI).\nPentedrone was first detected being sold online in 2010. It is an example of a contemporary designer drug specifically chosen to mimic and/or replace the effects of street drugs like cocaine, MDMA, or methamphetamine. Pentedrone and similar compounds are sometimes referred to as \"bath salts\".\nPentedrone is known to come in the form of either a white powder or crystallized shards which users can ingest to produce a powerful, fast-acting but short-lived euphoric stimulant effects which are comparable to those of crack-cocaine, N-ethylpentedrone and a-PVP-type compounds, particularly when they are insufflated, vaporized or injected. Starting with the advent of MDPV, research chemical stimulants like pentedrone have gained notoriety for its tendency to induce compulsive redosing and addictive behaviors in a seemingly significant percentage of its users as well the ability to readily induce paranoid, delusional states and stimulant psychosis when abused.\nLittle data exists about the toxicity and abuse potential of pentedrone in humans. Due to its novelty and brief history of human usage, all information related to this compound should be treated with extreme caution. It is strongly recommended that one use harm reduction practices if using this substance.",
+    "source": "psychonautwiki",
+    "pw_title": "Pentedrone"
    },
    "mechanism": {
     "text": "Due to the lack of research on this substance, the following discussion of its pharmacology is based on its chemical structure and the similarity of its subjective effects to other cathinones and related molecules, including prolintane, alpha-PVP, alpha-PHP, and analogues such as N-ethyl-(nor)-pentedrone (NEP).\n\nUnlike many substituted cathinones that act as both reuptake inhibitors and neurotransmitter releasing agents, NMP has been shown to act as a pure reuptake inhibitor at the major catecholamine neurotransmitters dopamine and norepinephrine, with very limited serotonergic activity. This makes its pharmacological activity similar to that of methylphenidate, cocaine, or MDPV (though the latter two also possess significant additional serotonergic activity). These pure reuptake inhibitors likely do not enter the intracellular space of the synapse via the transporter, and may therefore be associated with fewer intracellular pharmacological effects and lower toxicity compared to substrate-type releasing agents. This allows endogenous dopamine and norepinephrine to accumulate across various synaptic regions in the brain, producing stimulant and physical euphoria effects.\n\nNotably, adding an ethyl group to the terminal amine (-NH2) of the NMP molecule appears to significantly increase potency, as reflected in its successor analogue N-ethyl-(nor)-pentedrone (NEP), which is generally considered to have a more recreational character.",
@@ -2245,11 +2474,46 @@
     "pw_title": "PARGY-LAD"
    }
   },
+  "PBCHA": {
+   "description": {
+    "text": "PBCHA (research code 43) is an arylbicyclo[2.2.1]heptylamine research compound and primary-amine derivative bearing an unsubstituted phenyl ring and a primary amino group (-NH2) on a rigid bicyclo[2.2.1]heptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "f9bb1f95c116bea5"
+   }
+  },
+  "PCA": {
+   "description": {
+    "text": "PCA (1-phenylcyclohexanamine; research code 8) is an arylcyclohexylamine (ACH) compound bearing an unsubstituted phenyl ring and a primary amino group (-NH2) on the cyclohexane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "50cf5dda4d57772d"
+   }
+  },
   "PCE": {
    "description": {
     "text": "PCE (also known as Eticyclidine or CI-400) is a synthetic dissociative substance of the arylcyclohexylamine chemical class that produces dissociative, anesthetic and hallucinogenic effects when administered. Like its closely related structural analog PCP, PCE primarily exerts its effect as an NMDA receptor antagonist, where it noncompetitively binds to and blocks the activity of the NMDA receptor. \nPCP was marketed in the 1950s as an anesthetic pharmaceutical drug but was taken off the market in 1965 due to the high prevalence of dissociative hallucinogenic side effects, which was also discovered of PCE. Soon after, ketamine was discovered by Parke-Davis researchers as a better-tolerated derivative for use as an anesthetic pharmaceutical drug. Since this time, a number of synthetic derivatives of PCP have been sold as dissociative drugs for recreational and non-medical use.\nToday, PCE is typically taken as a recreational drug or more rarely, for entheogenic purposes alongside its popular contemporary relatives 3-MeO-PCP and 3-MeO-PCE. PCE may be ingested orally, smoked, insufflated or injected. It has been noted for its potency, diversity in effects, long-lived effects, and abuse liability. Notably, PCE is slightly more potent than PCP and has similar effects, but its unpleasant taste and tendency to cause nausea made it less accepted by users, making it relatively obscure.",
     "source": "psychonautwiki",
     "pw_title": "PCE"
+   }
+  },
+  "PCHEA": {
+   "description": {
+    "text": "PCHEA (research code 37) is an arylcycloheptylamine research compound and primary-amine derivative bearing an unsubstituted phenyl ring and a primary amino group (-NH2) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "4b5bf20a12866dc7"
+   }
+  },
+  "PCHEP": {
+   "description": {
+    "text": "PCHEP (research code 21) is an arylcycloheptylamine research compound and piperidine derivative bearing an unsubstituted phenyl ring and a piperidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "335cb5b106961c6b"
+   }
+  },
+  "PCHEPy": {
+   "description": {
+    "text": "PCHEPy (research code 38) is an arylcycloheptylamine research compound and pyrrolidine derivative bearing an unsubstituted phenyl ring and a pyrrolidine ring (tertiary amine) on a seven-membered cycloheptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "c8f66aec36843883"
    }
   },
   "PCP": {
@@ -2424,6 +2688,13 @@
     "pw_title": "Semax"
    }
   },
+  "TBCHP": {
+   "description": {
+    "text": "TBCHP (research code 45b) is an arylbicyclo[2.2.1]heptylamine research compound and piperidine derivative bearing a thiophen-2-yl bioisostere of the phenyl ring and a piperidine ring (tertiary amine) on a rigid bicyclo[2.2.1]heptane core. It is a dissociative that acts primarily as a non-competitive antagonist at the PCP binding site of the NMDA receptor.",
+    "source": "freeodwiki",
+    "zh_sha": "b9459d0b79c6a013"
+   }
+  },
   "THJ-018": {
    "description": {
     "text": "THJ-018 (1-​naphthalenyl(1-​pentyl-​1H-​indazol-​3-​yl)-​methanone) is a synthetic cannabinoid and analog of JWH-018. It has been marketed by many research chemical vendors as a legal alternative to the popular JWH-018, which had been banned in 2009. Its appearance is a brown, sticky and chunky powder. It smells very similarly to naphthalene. \nCannabinoids are commonly smoked or vaporized to achieve a quick onset of effects and rapid offset. THJ-018 is orally active when dissolved in a lipid, which can increase the duration significantly. Like other cannabinoids, it is insoluble in water but dissolves in ethanol and lipids.\nUnlike cannabis, the chronic abuse of synthetic cannabinoids has been associated with multiple deaths and more dangerous side effects and toxicity in general. Therefore, it is strongly discouraged to take this substance for extended periods of time or in excessive doses.",
@@ -2487,6 +2758,13 @@
     "pw_title": "Noopept"
    }
   },
+  "win-1161-3": {
+   "description": {
+    "text": "WIN-1161-3 (IC-26, also known as methiodone) is a synthetic opioid and structural analogue of methadone featuring diphenyl, tertiary amine, and ethylsulfonyl groups (molecular formula C20H27NO2S; molecular weight ~345.50 g/mol). Originally investigated in the mid-20th century as an opioid analgesic, it produces opioid receptor-mediated analgesia and central nervous system depression and carries risks of tolerance, physical dependence, and psychological dependence. Human metabolism primarily involves N-demethylation and hydroxylation, yielding N-desmethyl methiodone and N,N-didesmethyl methiodone. In recent years, IC-26 has re-emerged on the illicit drug market and been implicated in severe human poisonings marked by respiratory depression, miosis, and impaired consciousness, with potentially fatal respiratory failure; naloxone has been effective in published overdose cases. Its complete receptor pharmacology, human pharmacokinetics, chronic toxicity, and genotoxicity remain poorly studied, and its legal status varies by jurisdiction.",
+    "source": "freeodwiki",
+    "zh_sha": "b3c9365423183909"
+   }
+  },
   "α-PHP": {
    "description": {
     "text": "alpha-Pyrrolidinohexiophenone (also known as PV-7, alpha-PHP, A-PHP, and α-PHP) is a lesser-known novel stimulant substance of the cathinone class. It is structurally related to MDPV and is one of the successors to the designer drug cathinone analog α-PVP. \nIt is being used and marketed as a replacement for α-PVP (known on the street as flakka) a few years following its ban, where it has come to substitute α-PVP in many parts of the world. While initially mass synthesized in Chinese industrial laboratories, a ban on α-PHP within China's borders has forced production to nations worldwide. \nSubjective effects such as euphoria, thought acceleration, disinhibition and ego inflation. It generally comes in the form of either a fine powder or crystallized shards that can produce powerful but short-lived euphoric stimulant effects comparable to those of vaporized methamphetamine and cocaine. Like its cathinone predecessors, it is has gained notoriety for its tendency to induce compulsive redosing and addictive behaviors as well the ability to produce delusional states and psychosis when abused.\nVery little data exists about the pharmacological properties, metabolism, and toxicity of α-PHP. It has recently become commonly marketed alongside research chemical stimulants like NEP and Hexen as a legal, grey-market alternative to a-PVP, and commercially distributed through online research chemical vendors.\nIt is highly advised to use harm reduction practices if using this substance.",
@@ -2531,9 +2809,9 @@
   },
   "三唑仑": {
    "description": {
-    "text": "Combining benzodiazepines with other depressants such as opioids, barbiturates, gabapentinoids, thienodiazepines, alcohol, or other GABAergic substances can result in fatal overdose.\n\nCombining these substances is strongly discouraged, particularly at moderate to heavy doses.\n\nTriazolam is an ultra-short-acting depressant of the benzodiazepine class, normally used only as a sedative to treat severe insomnia. It produces anxiolytic, anticonvulsant, sedative, and amnesic effects.",
+    "text": "Triazolam is an ultra-short-acting depressant of the benzodiazepine class, typically prescribed exclusively as a sedative for severe insomnia. It produces anxiolytic, anticonvulsant, sedative, and amnesic effects.\n\nAn oral dose of 0.5 mg of triazolam is roughly equivalent to 10 mg of diazepam.\n\nLong-term users should note that abrupt discontinuation of benzodiazepines can be dangerous or life-threatening, occasionally causing seizures or death. Gradually tapering the daily dose over an extended period is strongly recommended rather than stopping abruptly.",
     "source": "freeodwiki",
-    "zh_sha": "3c2f0d95b41b77ad"
+    "zh_sha": "2d2046730514e68d"
    },
    "mechanism": {
     "text": "Like other benzodiazepines, triazolam binds to the benzodiazepine site on the GABAA receptor and acts as a positive allosteric modulator (PAM). It promotes the binding of GABA, the brain's main inhibitory neurotransmitter, to the GABAA receptor and increases the frequency of chloride channel opening, enhancing inhibitory neurotransmission and producing sedative and anxiolytic effects.\n\nThe anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at the benzodiazepine site of the GABAA receptor.\n\nTriazolam is a triazolobenzodiazepine with hypnotic properties, advocated for acute and chronic insomnia, situational insomnia in hospitalized patients, and insomnia associated with other disease states. Because its half-life in healthy subjects is relatively short, about 2 to 3 hours, and it has only one short-acting active metabolite, α-hydroxytriazolam, it appears better suited as a hypnotic than long-acting drugs such as flurazepam, nitrazepam, or flunitrazepam, especially when residual sedation the following day is unwanted.\n\nSublingually, triazolam's bioavailability is on average 28% higher than the same dose taken orally, probably because first-pass metabolism is bypassed; sublingual administration may also enhance its clinical effect. Unlike most other benzodiazepines, triazolam's nasal bioavailability (98%) is far higher than its oral bioavailability (44%).\n\nTriazolam is a short-acting, lipophilic benzodiazepine metabolized in the liver by oxidative pathways.",
@@ -2645,7 +2923,7 @@
    "description": {
     "text": "Bisfluoromodafinil (also known as CRL-40,940, commonly called flmodafinil) is a eugeroic of the benzhydryl class that produces wakefulness promotion and stimulation when administered. It is structurally similar to modafinil, which is commonly used to enhance cognition, reduce fatigue, and increase alertness.\n\nMedically, eugeroic compounds are used to treat certain sleep disorders, such as excessive daytime sleepiness and narcolepsy. The most representative and widely used eugeroic is modafinil. Modafinil and its enantiopure preparation armodafinil have both been found to act as selective, weak, atypical dopamine reuptake inhibitors. Unlike traditional stimulants such as amphetamine or methylphenidate, eugeroics are generally considered to have lower addiction and abuse potential.",
     "source": "freeodwiki",
-    "zh_sha": "7870199f1125234a"
+    "zh_sha": "535921c43e446df2"
    },
    "mechanism": {
     "text": "Bisfluoromodafinil is a dopamine reuptake inhibitor. Its affinity for the dopamine transporter is lower than that of modafinil.",
@@ -2958,11 +3236,6 @@
    }
   },
   "侧柏酮": {
-   "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and various sources for educational purposes only and does not constitute a recommendation; accuracy should be cross-verified with other sources.\n\nα-thujone and β-thujone",
-    "source": "freeodwiki",
-    "zh_sha": "d2e75a3e6c499305"
-   },
    "mechanism": {
     "text": "Thujone is a GABAA receptor antagonist — more specifically, a competitive GABAA receptor antagonist. Because it inhibits the activation of GABA receptors, neurons fire more readily, which can trigger muscle spasms and convulsions. This interaction with GABAA receptors is specific to α-thujone.",
     "zh_sha": "22065f1ef615a2a1"
@@ -3113,9 +3386,9 @@
   },
   "匹卡米隆": {
    "description": {
-    "text": "Disclaimer: The dosage information on this website is compiled from users and sources for educational purposes only. It is not a recommendation and should be cross-verified with other sources for accuracy.\n\nN-nicotinoyl-GABA, also known as picamilon (Russian: Пикамилон), is a synthetic compound composed of GABA and niacin (vitamin B3), used for the treatment of anxiety disorders or as part of a nootropic stack.\n\nGABA is a neurotransmitter with relaxing and anxiolytic effects. Niacin is a vitamin involved in DNA repair, fat and cholesterol synthesis, and vasodilation. GABA taken orally in supplement form cannot cross the blood-brain barrier on its own (only trace amounts can). Picamilon, however — GABA conjugated with niacin — is able to cross the blood-brain barrier.\n\nPicamilon was developed in the Soviet Union in 1969 and was subsequently studied further as a prodrug for GABA in both Russia and Japan.",
+    "text": "N-Nicotinoyl-GABA, also known as picamilon (Russian: Пикамилон), is a synthetic compound formed by combining GABA with niacin (vitamin B3). It is used in the treatment of anxiety disorders and as part of nootropic stacks.\n\nGABA is a neurotransmitter with calming and anxiolytic effects, while niacin is a vitamin involved in DNA repair, lipid and cholesterol synthesis, and vasodilation. Oral GABA supplements alone cannot meaningfully cross the blood-brain barrier, whereas picamilon (GABA bound to niacin) is able to cross it.\n\nPicamilon was developed in the Soviet Union in 1969 and subsequently studied in Russia and Japan as a prodrug of GABA.",
     "source": "freeodwiki",
-    "zh_sha": "4b18a023ba87625d"
+    "zh_sha": "a71f1a353c1757fd"
    },
    "mechanism": {
     "text": "Picamilon is able to cross the blood-brain barrier (BBB), an effect attributed primarily to niacin's vasodilatory properties. Once inside the brain, the molecule is hydrolyzed into GABA and niacin.\n\nOnce in the brain, GABA activates GABA receptors (including GABAA and GABAB), potentially producing relaxing and anxiolytic effects, while niacin increases cerebral blood flow through vasodilation. This additional cerebral blood flow is generally considered to account for picamilon's neuroprotective and nootropic benefits. Fresh blood entering the brain delivers new oxygen and enhances the delivery and uptake of glucose and other nutrients, which may improve alertness and overall brain energy.\n\nResearch indicates that the combination of niacin and GABA affects the regulation of neurotransmitters in the brain. One study on Parkinson's disease found that picamilon can normalize levels of serotonin and dopamine in the brain, as well as dopamine uptake.",
@@ -3261,7 +3534,7 @@
    },
    "mechanism": {
     "text": "Thienodiazepines produce their effects by binding to the benzodiazepine receptor site and amplifying the efficiency and effects of the neurotransmitter gamma-aminobutyric acid (GABA) at its receptor. Because this site is the most prolific inhibitory receptor system in the brain, its modulation produces deschloroetizolam's sedative effects on the nervous system.",
-    "zh_sha": "9a2a64ab42a656e3"
+    "zh_sha": "482eefcdb6429324"
    },
    "effects": {
     "names": [
@@ -3605,7 +3878,7 @@
    },
    "mechanism": {
     "text": "The mechanism of action of piracetam, like that of racetams in general, is not yet fully understood. The drug affects neuronal and vascular function and influences cognitive function, but does not act as a sedative or stimulant. Piracetam is a positive allosteric modulator of AMPA receptors. It is hypothesized to act on ion channels or ion carriers, resulting in increased neuronal excitability. GABA brain metabolism and GABA receptors are not affected by piracetam.\n\nAmong its other effects, it has been found to increase blood flow and oxygen consumption in certain brain regions, though this may be a secondary consequence of increased brain activity rather than the drug's primary action or mechanism. Piracetam also improves the function of the neurotransmitter acetylcholine via muscarinic cholinergic (ACh) receptors, which are associated with memory processes.\n\nAlthough the precise mechanism remains incompletely understood, it is this combination of multiple complex actions that accounts for piracetam's nootropic effects.",
-    "zh_sha": "d0c168e6e71c5ff1"
+    "zh_sha": "1f6ba010ca7294ea"
    },
    "effects": {
     "names": [
@@ -3639,7 +3912,7 @@
    },
    "mechanism": {
     "text": "Benzodiazepines bind to the benzodiazepine receptor site and act on gamma-aminobutyric acid (GABA) receptors, amplifying the efficiency and effects of the neurotransmitter GABA. Because this site is the most prolific inhibitory receptor system in the brain, its modulation produces pyrazolam's sedative effects on the nervous system.\n\nThe anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at benzodiazepine receptors.\n\nPyrazolam is most selective for the α2 and α3 receptor subtypes. It is excreted unchanged, so it does not interact with liver enzymes the way other benzodiazepines do, which may make it somewhat safer for people with impaired liver function.\n\nPyrazolam is structurally similar to alprazolam and bromazepam. Unlike most benzodiazepines, it appears not to be metabolized and is instead excreted unchanged in urine.",
-    "zh_sha": "d6769e0d7fc03a3a"
+    "zh_sha": "0daa5cf39e9b29aa"
    },
    "effects": {
     "names": [
@@ -3757,7 +4030,7 @@
    "description": {
     "text": "Quetiapine (branded as Seroquel, Xeroquel, Ketipinor, Ketilept and Derin) is a short-acting atypical antipsychotic approved for the treatment of schizophrenia, bipolar disorder, and along with an antidepressant to treat major depressive disorder.\nQuetiapine was developed by AstraZeneca from 1992-1996 as an improvement from first-generation antipsychotics. It was first approved by the FDA in 1997.\nRecreational usage is uncommon, but reports of quetiapine abuse have emerged within the medical literature. This seems to be driven by its sedative and anxiolytic effects (to help with sleep or to 'calm down') rather than by its antipsychotic properties. In addition to oral administration, the drug is sometimes taken intranasally by insufflating pulverized tablets. Some estimate that up to 30% of inmates who were seen for psychiatric services in the Los Angeles County Jail were faking psychotic symptoms in an attempt to obtain quetiapine. It is thought that this drug is more commonly abused in prisons than on the street due to its capacity to be regularly prescribed as a sedative and the unavailability in prison of more commonly abused substances.",
     "source": "psychonautwiki",
-    "pw_title": "Xeroquel"
+    "pw_title": "Quetiapine"
    }
   },
   "噻奈普汀": {
@@ -3790,14 +4063,14 @@
   },
   "墨西哥裸盖菇": {
    "description": {
-    "text": "Psilocybe mexicana is a psychedelic mushroom belonging to the genus Psilocybe. The earliest known users are indigenous peoples of Central and North America, who used it more than two thousand years ago. It has been found to contain both psilocybin and psilocin.",
-    "source": "freeodwiki",
-    "zh_sha": "a4881aac68dc0345"
+    "text": "Psilocybin mushrooms (also known as magic mushrooms, psychedelic mushrooms, and shrooms) are a family of psychoactive fungi that contain psilocybin, a psychedelic substance of the tryptamine class. The mechanism of action is not fully known, although binding activity at serotonin receptors is thought to be involved.\nPsilocybin mushrooms occur on all continents and have been taxonomically classified into over 200 species, the most potent of which belong to the genus Psilocybe. Based on imagery found in prehistoric rock art, they are thought to have been used by various human cultures since before recorded history. \nAfter being introduced to the Western world in the 1950s, they generated substantial public interest.  Along with LSD, they were incorporated into the youth counterculture movement of the 1960s. Widespread usage of psychedelics provoked a societal backlash, and they were prohibited in 1970.\nToday, they are among the most widely used psychedelic substances (partly due to the ease of personal cultivation and harvesting). As a part of the so-called \"psychedelic renaissance\", they are currently being investigated in the treatment of a number of ailments including anxiety, depression, addiction, and other mental disorders.\nSubjective effects include visual geometry, hallucinatory states, time distortion, enhanced introspection, conceptual thinking, euphoria, and ego loss. The intensity and duration of effects can vary greatly depending on factors such as species and batch, which can complicate standardized dosing information (see this section). They are often described to evoke entheogenic, mystical-like, or transpersonal experiences that may facilitate self-reflection and personal growth. \nIn distinction to psychedelics like LSD, mescaline, and 2C-B, which may be described as \"stimulating\", \"cerebral\", and \"bright\", psilocybin mushrooms are typically described as having an \"earthy\", \"subliminal\", or \"dream-like\" quality. They also are reported to produce slightly more emotion enhancement, time distortion and ego loss than the aforementioned substances, as well as more nausea, confusion, and sedation.\nUnlike most highly prohibited substances, psilocybin mushrooms have low abuse potential and are neither addictive nor physiologically toxic. However, adverse psychological reactions such as severe anxiety, paranoia, delusions and psychosis are always possible, particularly among individuals predisposed to mental disorders. \nIt is highly advised to use harm reduction practices if using this substance.",
+    "source": "psychonautwiki",
+    "pw_title": "Shrooms"
    }
   },
   "墨西哥鼠尾草": {
    "description": {
-    "text": "Salvinorin A is the main active psychoactive molecule within Salvia Divinorum, a Mexican plant which has a long history of use as an entheogen by indigenous Mazatec shamans. It is structurally distinct from other naturally occurring hallucinogens (such as DMT, psilocin and mescaline) because it contains no nitrogen atoms, making it a terpenoid and not an alkaloid as is the norm. This means it cannot be rendered as a salt. \nIt also differs in subjective experience compared to other hallucinogens, and has been described as an atypical psychedelic although this formal classification is debatable.",
+    "text": "Salvinorin A is the main active psychoactive molecule within Salvia divinorum, a Mexican plant which has a long history of use as an entheogen by indigenous Mazatec shamans. It is structurally distinct from other naturally occurring hallucinogens (such as DMT, psilocin and mescaline) because it contains no nitrogen atoms, making it a terpenoid and not an alkaloid as is the norm. This means it cannot be rendered as a salt. \nIt also differs in subjective experience compared to other hallucinogens, and has been described as an atypical psychedelic although this formal classification is debatable.",
     "source": "psychonautwiki",
     "pw_title": "Salvinorin A"
    },
@@ -3826,11 +4099,11 @@
    "description": {
     "text": "Doxylamine (sold under the brand names Unisom, Vicks, Robitussin, and Coricidin) is an ethanolamine-class deliriant. It is an alternative first-generation antihistamine to diphenhydramine and is commonly used in over-the-counter (OTC) cold medications; it is also frequently combined with vitamin B to alleviate morning sickness. At therapeutic doses it is used as a hypnotic and antiallergic agent, but when taken in excess it produces deliriant effects similar to those of diphenhydramine and Datura. It acts as an inverse agonist at H1 histamine receptors and as a mild antagonist at muscarinic acetylcholine M receptors. Doxylamine is typically present as its succinate salt, doxylamine succinate, most commonly in 25 mg tablets.\n\nIt was first described in 1948 or 1949 and came to market as a preparation for morning sickness called Bendectin (combining doxylamine, vitamin B, and dicyclomine). Today it is used as an over-the-counter treatment for short-term insomnia and allergies, and for nausea and vomiting in pregnancy.\n\nSubjective effects are similar to those of other first-generation antihistamines and include dry mouth, vivid external hallucinations, increased heart rate, cognitive dysphoria, sedation, amnesia, anxiety, and memory suppression. At low doses it induces an alcohol-like hypnotic-sedated state; at high doses it produces a delirious state, though somewhat milder than that of diphenhydramine. Many users describe doxylamine as softer, more comfortable, and more dreamlike compared with diphenhydramine.\n\nAs a deliriant, doxylamine is generally not a pleasant experience. Because its effects are inherently dysphoric in nature, many users avoid deliriants after a first attempt.\n\nThe abuse potential of doxylamine has not been widely studied, but its abuse potential is presumed to be low given its cognitively dysphoric character. The median lethal dose of doxylamine in adults is approximately 500 mg/kg. It has not been shown to be carcinogenic or teratogenic. Tolerance develops with long-term repeated use, requiring higher doses to achieve the same degree of effect.",
     "source": "freeodwiki",
-    "zh_sha": "d5551beefab7f8b0"
+    "zh_sha": "8adc80c477d4e348"
    },
    "mechanism": {
     "text": "Doxylamine acts primarily as an inverse agonist at H1 histamine receptors, an action responsible for its antihistaminic and sedative properties. To a lesser extent, doxylamine also acts as an antagonist at muscarinic acetylcholine receptors, an action that underlies its deliriant effects.\n\nDoxylamine is broken down in the liver by the cytochrome P450 enzymes CYP2D6, CYP1A2, and CYP2C9. Its primary metabolites are N-desmethyldoxylamine, N,N-didesmethyldoxylamine, and doxylamine N-oxide. Doxylamine reaches peak plasma concentration 1.5–2.5 hours after administration and has a half-life of 10–12 hours.\n\nAt sufficiently high doses, doxylamine may cause a false positive result on methadone screening tests.\n\nThe oral bioavailability of doxylamine is 24.7% and the intranasal bioavailability is 70.8%.",
-    "zh_sha": "1829365bebbc1c8e"
+    "zh_sha": "98d709cf8e903ca9"
    },
    "effects": {
     "names": [
@@ -3908,9 +4181,9 @@
   },
   "大果柯拉豆": {
    "description": {
-    "text": "Anadenanthera peregrina (also known as yopo, hopo, or cohoba) is a perennial tree native to the Caribbean and South America.\n\nThe seeds of Anadenanthera peregrina are known to contain substantial quantities of bufotenin, along with lesser amounts of 5-MeO-DMT and DMT. These constituents have a considerable history of use as religious psychedelics. The plant has been used for ritual and healing purposes for thousands of years.",
-    "source": "freeodwiki",
-    "zh_sha": "d3da420409611692"
+    "text": "Anadenanthera peregrina (also known as Yopo, Jopo, or Cohoba) is a perennial tree native to the Caribbean and South America. \nThe beans of the Anadenanthera pergrina plant have been noted to contain significant quantities of bufotenin alongside lesser amounts of 5-MeO-DMT and DMT, all of which have a long history of use as entheogens. It has been used for ritual and healing purposes for thousands of years.",
+    "source": "psychonautwiki",
+    "pw_title": "Yopo"
    },
    "effects": {
     "names": [
@@ -4056,7 +4329,7 @@
    },
    "mechanism": {
     "text": "Nicotine produces its stimulant effects by acting as an agonist at nicotinic acetylcholine receptors, causing the liver to release glucose and the adrenal medulla to release epinephrine.\n\nUpon reaching the brain, nicotine stimulates the release of multiple neurotransmitters and hormones, including acetylcholine, norepinephrine, epinephrine, arginine vasopressin, serotonin, dopamine, and β-endorphin, which are responsible for most of its psychoactive effects.\n\nBy raising acetylcholine levels in the brain, nicotine enhances focus. The release of norepinephrine leads to increased alertness and arousal. At low doses, nicotine enhances the effects of norepinephrine and dopamine, producing the characteristic psychological stimulation. Nicotine also has sedative effects, caused by the release of β-endorphin (which reduces anxiety) and by the enhancement of serotonergic and opioid activity.\n\nOral bioavailability: 20–45%. Intranasal bioavailability: 53%. Transdermal bioavailability: 68%.\n\nFollowing a single dose, nicotine has a half-life of 1–2 hours; its active metabolite cotinine has a half-life of 20 hours. Nicotine and cotinine are further glucuronidated by UGT2B10.",
-    "zh_sha": "f0219fa612bcffdc"
+    "zh_sha": "f7507fe0479510a2"
    },
    "effects": {
     "names": [
@@ -4154,11 +4427,18 @@
     "zh_sha": "32f6c06456afa96d"
    }
   },
+  "异丙基麦司卡林": {
+   "description": {
+    "text": "Isoproscaline (4-isopropoxy-3,5-dimethoxyphenethylamine) is a psychedelic substance of the phenethylamine class derived from mescaline. Reported effects include mood enhancement, a desire to move and dance, sensations of internal energy flow and freedom, ecstasy, euphoria, feelings of meaning, mental clarity, enhanced sociability and talkativeness, body load, gastrointestinal discomfort, nausea, unease, insomnia, and mild irritability the following day.",
+    "source": "freeodwiki",
+    "zh_sha": "5770a93f5f07d810"
+   }
+  },
   "愈美片": {
    "description": {
-    "text": "Yumei Tablets are a compound preparation containing 10 mg or 15 mg of dextromethorphan hydrobromide and 100 mg of guaifenesin, the latter of which readily causes vomiting in overdose. ~~Currently available for non-prescription online purchase domestically,~~ priced at approximately 10 yuan for 24 tablets (15 mg).\n\nUpdate 2026/4/20: Yumei Tablets have been added to the online sales prohibition list, following the same path as dextromethorphan itself. Import products such as those from Shionogi are now available for purchase.",
+    "text": "Yumei compound preparations (tablets or syrup) contain 10–15 mg dextromethorphan hydrobromide with 100 mg guaifenesin, or 30 mg dextromethorphan hydrobromide with 200 mg guaifenesin, per tablet or standard unit dose (typically 10 mL).\n\nGuaifenesin readily causes severe nausea and vomiting in overdose.\n\nYumei compound preparations were banned from online sale in China on April 20, 2026.\n\nAs online marketplaces have tightened enforcement and delisted imported single-ingredient dextromethorphan products (such as Shionogi formulations), purchasing them through informal community channels carries significant legal risk because single-ingredient dextromethorphan is controlled as a Class II psychotropic substance in China.",
     "source": "freeodwiki",
-    "zh_sha": "48c90d21c48b4450"
+    "zh_sha": "2143666ba1f2fd90"
    }
   },
   "戊巴比妥": {
@@ -4170,9 +4450,9 @@
   },
   "扎来普隆": {
    "description": {
-    "text": "Combining GABAergic substances with other depressants such as opioids, benzodiazepines, barbiturates, gabapentinoids, thienodiazepines, or alcohol can result in fatal overdose.\n\nCombining these substances is strongly discouraged, particularly at moderate to heavy doses.\n\nZaleplon is a non-benzodiazepine ultra-short-acting sedative-hypnotic and a positive allosteric modulator (PAM) of the GABAA receptor. It belongs to the Z-drugs, along with zolpidem and zopiclone (named because all three begin with Z in English), which were designed to have more selective hypnotic effects and fewer side effects than the benzodiazepines.",
+    "text": "Zaleplon is a nonbenzodiazepine ultra-short-acting sedative-hypnotic and positive allosteric modulator (PAM) of the GABAA receptor. It belongs to the Z-drugs (alongside zolpidem and zopiclone), which were designed to offer more selective hypnotic action with fewer side effects than classical benzodiazepines.\n\nWhen taken recreationally at doses well above therapeutic levels, it can produce intense, unusual atypical hallucinogenic, hypnotic, delirious, or psychedelic effects. Some users employ non-prescribed routes such as insufflation to achieve a faster onset.\n\nZaleplon significantly reduces sleep latency and is therefore better suited to sleep initiation (difficulty falling asleep) than sleep maintenance. Because of its very short elimination half-life, it may not prevent early morning awakening, though it can help with middle-of-the-night awakenings. It has not been empirically shown to increase total sleep time.\n\nZaleplon is recommended only for short-term treatment; daily or prolonged use is generally discouraged.",
     "source": "freeodwiki",
-    "zh_sha": "d7ffff61536e609f"
+    "zh_sha": "0b176669bed0f449"
    },
    "mechanism": {
     "text": "Zaleplon's pharmacology resembles that of the benzodiazepines but is more selective: it binds preferentially to the benzodiazepine site on GABAA receptors containing the α1 subunit (formerly called BZ1 or ω1 receptors), which mainly mediate the sedative effects of benzodiazepines.\n\nUnlike zolpidem, zaleplon also has considerable affinity for the benzodiazepine site on some GABAA receptors containing α2 and α3 subunits, which are associated with the anxiolytic and muscle-relaxant effects of benzodiazepines. Zaleplon is more selective at these sites than lorazepam or zopiclone.\n\nZaleplon increases EEG power density in the δ band and decreases energy in the θ band. Unlike non-selective benzodiazepines and zopiclone, it does not increase power in the β band.\n\nThe pharmacology behind the bizarre hallucinations this compound can cause is unclear and appears not to have been studied directly.",
@@ -4269,7 +4549,7 @@
    },
    "mechanism": {
     "text": "Pregabalin is neither a GABAA nor a GABAB receptor agonist.\n\nPregabalin's pharmacological action is mediated by binding to the α2δ-1 site of voltage-gated calcium channels (VGCCs). This site is also called the gabapentin receptor, because it is the target of the related substance gabapentin (also developed by Pfizer). The α2δ-1 site is abundant in sensory neurons projecting from the dorsal root ganglia, and peripheral nerve injury upregulates this subunit, producing the sensitization that develops and maintains neuropathic pain. By blocking the α2δ-1 subunit of spinal VGCCs, pregabalin relieves pain by reducing the release of glutamate, substance P, CGRP (calcitonin gene-related peptide), and other neurotransmitters involved in modulating and amplifying pain signals. Its advantages over gabapentin include higher bioavailability and potency.\n\nAlthough pregabalin is a chemical derivative of GABA, it has no activity at any GABA receptor, including GABAA, GABAB, and the benzodiazepine site. Despite its GABA backbone, it does not appear to change GABA levels in the brain, so its pharmacological activity is presumed to be unrelated to GABA. Its binding to the α2δ-1 site of voltage-gated calcium channels appears instead to be the source of its subjective effects. By binding this site, pregabalin reduces the release of several excitatory neurotransmitters, including glutamate, substance P, acetylcholine, and norepinephrine.\n\nThe reduced release of glutamate and acetylcholine at high doses may be responsible for its dissociative or deliriant-like effects.\n\nOne study also showed that pregabalin promotes deep sleep, improving sleep quality. This may matter because reduced slow-wave sleep is associated with anxiety and fibromyalgia. In addition, the gabapentin site has been found to have an independent role in the formation of excitatory synapses. The endogenous neurochemical thrombospondin also binds this site and is important for generating new excitatory synapses. Because of their high affinity for the site, gabapentin and pregabalin can block this action and reduce excitatory synapse levels in animal models.",
-    "zh_sha": "f9f65e4eac0dc10d"
+    "zh_sha": "22f4294e20668c6d"
    },
    "effects": {
     "names": [
@@ -4413,7 +4693,7 @@
    },
    "mechanism": {
     "text": "Prolintane is believed to act primarily as a mild norepinephrine-dopamine reuptake inhibitor. Reducing the reuptake of norepinephrine and dopamine leads to elevated concentrations of both catecholamine neurotransmitters in the synaptic cleft (the gap between neurons). This reduction in reuptake activity enhances and prolongs dopaminergic and noradrenergic signaling at dopamine and norepinephrine receptors on receiving neurons. This acute increase in neurotransmitter concentrations in the brain is believed to be responsible for the pharmacological effects of prolintane at high doses.\n\nBecause it acts primarily as a catecholamine reuptake inhibitor, prolintane is pharmacologically closer to cocaine or methylphenidate than to amphetamine. By contrast, amphetamine acts primarily as an agonist that indirectly releases dopamine and norepinephrine by activating TAAR1 receptors.",
-    "zh_sha": "8042d491f01cd15b"
+    "zh_sha": "60c0286b72e376ed"
    },
    "effects": {
     "names": [
@@ -4509,9 +4789,9 @@
   },
   "曼陀罗": {
    "description": {
-    "text": "Datura (also known as devil's trumpet, moonflower, jimsonweed, devil's weed, hell's bells, thorn apple, and other names) is a genus of nine species of poisonous flowering plants in the family Solanaceae. Datura is well known as a potent and dangerous deliriant that has been used in shamanic rituals and for medical purposes, as well as employed as a poison. The plants contain potent anticholinergic compounds—primarily scopolamine, hyoscyamine, and atropine—concentrated mainly in the seeds and flowers.\n\nOwing to widespread cultivation and naturalization, the exact native range of Datura appears to span much of the world's temperate and tropical regions. The two most well-known species are sacred datura (Datura inoxia) and jimsonweed (Datura stramonium). In the Americas, Europe, and India, the genus has been used for religious purposes in shamanic contexts since before recorded history.\n\nThe potency of Datura varies considerably, as it depends on the age of the parent plant, weather conditions during growth, and the location in which it was grown. This makes Datura an extremely dangerous substance to use, as it can directly cause death. Users are strongly advised not to start at a deliriant dose, and to always use a measuring tool when weighing out a dose (though regardless of the measuring tool used, use is never safe).",
-    "source": "freeodwiki",
-    "zh_sha": "6d52e25df97ac934"
+    "text": "Datura (also known as devil's trumpet, moonflower, jimsonweed, devil's weed, hell's bells, thorn-apple, and many others) is a genus of nine species of poisonous flowering plants belonging to the family Solanaceae. Datura is known as a powerful and dangerous deliriant, used for shamanic and medical purposes, as well as poisons. They contain the potent anticholinergic substances scopolamine, hyoscyamine, and atropine primarily in their seeds and flowers.\nDatura's precise and natural distribution seem to be throughout most of the temperate and tropical regions of the globe, owing to its extensive cultivation and naturalization. The two most well-known species are Datura inoxia and Datura stramonium. Both have been used in a shamanic context for religious purposes on most continents since before recorded history throughout the ancient Americas, Europe, and India.\nThe potency of Datura is highly variable, as the potency varies depending on the mother plants age, the weather it was grown in and the location it was growing in. This makes Datura a highly dangerous substance to use as it can lead directly to death, it is highly advised the user does not start with a delirium inducing dosage and uses a scale to measure the dose (Although its never safe, despite the measuring tools you use.)",
+    "source": "psychonautwiki",
+    "pw_title": "Datura"
    },
    "effects": {
     "names": [
@@ -4616,9 +4896,9 @@
   },
   "替利定": {
    "description": {
-    "text": "Tilidine (sold under the brand names Valoron, Valtran, Tilicomp, and others) is a synthetic opioid analgesic. It is used primarily in several European countries, including Germany, Belgium, Luxembourg, and Switzerland, as well as in South Africa. Like other opioids, it is also used recreationally.\n\nDisclaimer: The dosage information on this site is collected from user reports and resources for educational purposes only. It is not medical advice; please verify accuracy through other sources.\n\nTilidine (sold under the brand names Valoron, Valtran, Tilicomp, and others) is a synthetic opioid analgesic. It is used primarily in several European countries, including Germany, Belgium, Luxembourg, and Switzerland, as well as in South Africa. Like other opioids, it is also used recreationally.",
+    "text": "Tilidine (sold under brand names including Valoron, Valtran, and Tilicomp) is a synthetic opioid analgesic used primarily in several European countries—including Germany, Belgium, Luxembourg, and Switzerland—as well as South Africa. As with other opioids, it is also used recreationally.",
     "source": "freeodwiki",
-    "zh_sha": "4b108c5ed1fc385b"
+    "zh_sha": "b09e6c2e431d177a"
    },
    "mechanism": {
     "text": "Tilidine itself is only a weak μ-opioid receptor agonist. Its pharmacological activity following administration is mediated by its primary active metabolite nortilidine, which is further metabolized to the equally active bisnortilidine. Tilidine is therefore a prodrug. The N-demethylation of tilidine to nortilidine and bisnortilidine occurs in the liver and is catalyzed by the cytochrome P450 enzyme family, primarily CYP3A4, CYP2D6, and CYP2C19.",
@@ -4730,9 +5010,9 @@
   },
   "毒蝇伞": {
    "description": {
-    "text": "Amanita muscaria (also known as the fly agaric or fly amanita) is a semi-psychoactive mushroom that grows widely throughout the Northern Hemisphere, including in boreal forests. It is well known for its hallucinogenic properties, which are primarily attributable to its psychoactive constituents ibotenic acid and muscimol. Muscimol is a potent, selective GABA-A receptor agonist that produces sedative, depressant, and delirious effects.\n\nAlthough it is commonly classified as \"poisonous,\" reports of human fatalities from consuming Amanita muscaria are in fact extremely rare. After parboiling, its toxicity is reduced and the psychoactive compounds in the mushroom are broken down, which is why it is consumed as food in parts of Europe, Asia, and North America.\n\nAmanita muscaria was used as an inebriant and religious psychedelic by various Siberian peoples and held religious significance within those cultures. In western Siberia, use of Amanita muscaria was generally restricted to shamans, who employed it as an alternative means of entering trance states; in eastern Siberia, it was used both by shamans and by laypeople, for both recreational and religious purposes.\n\nConsiderable scholarly speculation exists as to whether the mushroom was also traditionally used as an inebriant in the Middle East, other parts of Eurasia, North America, and Scandinavia.\n\nAmanita muscaria has been reported to be consumed at wedding feasts in some remote parts of Lithuania. Lithuanians have also been reported to export these mushrooms to the Sami people of the far north for shamanic rituals.",
-    "source": "freeodwiki",
-    "zh_sha": "cfaca131064c5229"
+    "text": "Amanita muscaria (also known as fly agaric or fly amanita) is a semi-psychoactive mushroom that grows widely in the northern hemisphere; such as in the Boreal region. It is noted for its hallucinogenic properties, which are derived from its primary psychoactive constituents ibotenic acid and muscimol. Muscimol is a potent selective agonist for the GABAA receptor that produces sedative, depressant and deliriant effects.\nAlthough classified as “poisonous”, reports of human deaths resulting from its ingestion are extremely rare. After parboiling—which weakens its toxicity and breaks down the mushroom's psychoactive substances—it is eaten in parts of Europe, Asia, and North America.\nAmanita muscaria has been used as an intoxicant and entheogen by the peoples of Siberia, and has a religious significance in these cultures. In western Siberia, the use of A. muscaria was restricted to shamans, who used it as an alternative method of achieving a trance state. In eastern Siberia, A. muscaria was used by both shamans and laypeople alike, and was used recreationally as well as religiously.\nThere has been much speculation on possible traditional use of this mushroom as an intoxicant in other places such as the Middle East, Eurasia, North America, and Scandinavia. \nIn remote areas of Lithuania, Amanita muscaria has been reported to be consumed at wedding feasts. Lithuanians have also been reported to export the mushrooms to Sami people in the Far North for use in shamanic rituals.\nAmanita muscaria is sometimes confused with psilocybin mushrooms as \"magic mushrooms\". However, these two mushrooms have completely different active compounds, pharmacological effects, and appearances.",
+    "source": "psychonautwiki",
+    "pw_title": "Amanita muscaria"
    },
    "mechanism": {
     "text": "Muscimol has a rather atypical mechanism of action. Unlike classical psychedelics (usually 5-HT receptor agonists) and classical dissociatives (usually NMDA receptor antagonists), muscimol is a potent GABA agonist, meaning it activates receptors for GABA, the brain's main inhibitory neurotransmitter. As an agonist, muscimol binds to the same site on the GABA receptor as GABA itself. This differs from benzodiazepines and barbiturates, which bind other allosteric sites on the GABA receptor.\n\nResearch also indicates that muscimol is a partial agonist of the GABA receptor, which may be one reason for its psychoactive effects. Some GABAergic compounds, such as the Z-drugs including zolpidem, produce hallucinogenic effects that are associated with activation of α1-subunit GABA receptors, and this is also true of muscimol.\n\nTaken alone, muscimol's effects begin after about 1 hour, peak at about 3 hours, and can last 10 to 24 hours in total.\n\nResearch shows that ibotenic acid is a potent agonist both of the NMDA receptor and of group I and group II metabotropic glutamate receptors. Because it is decarboxylated to muscimol in the body, it also shares many pharmacological similarities with muscimol.",
@@ -4840,7 +5120,7 @@
    "description": {
     "text": "Fluclotizolam is a moderate-duration psychoactive substance of the thienodiazepine class that has been shown to produce depressant, anxiolytic, sedative, hypnotic, muscle-relaxant, anticonvulsant, and amnesic effects. Like the benzodiazepines, it binds to a modulatory site on the GABA receptor. Fluclotizolam is closely related to etizolam, deschloroetizolam, and alprazolam. It is not prescribed and is not a controlled substance in many parts of the world, which has led to its appearance on the grey market as a research chemical.\n\nFluclotizolam has a relatively fast onset and a fast offset, especially when taken sublingually. Reports of its potency conflict; it is said to be about half of two to three times the potency of its parent compound etizolam, with a slightly shorter duration. The dosage table assumes three times the potency of etizolam.\n\nAs with benzodiazepines, abruptly stopping thienodiazepines can be dangerous or even life-threatening for people who have used them regularly for a long time, sometimes causing seizures or death. Tapering, gradually lowering the daily dose rather than stopping abruptly, is strongly recommended.",
     "source": "freeodwiki",
-    "zh_sha": "7aa43069207b80e8"
+    "zh_sha": "0ceaef84de440bdb"
    },
    "effects": {
     "names": [
@@ -4869,9 +5149,9 @@
   },
   "氟溴唑仑": {
    "description": {
-    "text": "Flubromazolam (JYI-73) is a novel synthetic depressant of the benzodiazepine class, specifically a triazolobenzodiazepine. When administered it produces anxiety suppression, disinhibition, sedation, muscle relaxation, and memory suppression. It is remarkably potent (active in the microgram range) and unusually long-lasting, up to 18 hours. Because of this it carries a higher risk than other designer benzodiazepines: even at very low threshold doses it can produce strong sedation and amnesia.\n\nFlubromazolam has been noted to have potential uses in the short-term treatment of anxiety, insomnia, and acute seizures, and in sedating hospitalized patients. However, it is currently sold only by online research chemical vendors as a recreational psychoactive substance and has not been formally studied.\n\nAny commentary on its pharmacology is speculation based purely on the subjective effects it induces and on its structural similarity to other benzodiazepines such as triazolam and pyrazolam.",
+    "text": "Flubromazolam (JYI-73) is a novel synthetic depressant of the benzodiazepine class, specifically a triazolobenzodiazepine. When administered it produces anxiety suppression, disinhibition, sedation, muscle relaxation, and memory suppression. It is remarkably potent (active in the microgram range) and unusually long-lasting, up to 18 hours. Because of this it carries a higher risk than other designer benzodiazepines: even at very low threshold doses it can produce strong sedation and amnesia.\n\nFlubromazolam has been noted to have potential uses in the short-term treatment of anxiety, insomnia, and acute seizures, and in sedating hospitalized patients. However, it is currently sold only by online research chemical vendors as a recreational psychoactive substance and has not been formally studied.\n\nAny commentary on its pharmacology is speculation based purely on the subjective effects it induces and on its structural similarity to other benzodiazepines such as triazolam and pyrazolam.\n\nNotably, abrupt discontinuation of benzodiazepines in long-term regular users can be dangerous or even life-threatening, sometimes resulting in seizures or death. Gradually reducing the daily intake over an extended period (tapering) is strongly recommended rather than stopping abruptly.",
     "source": "freeodwiki",
-    "zh_sha": "6ccbe2430ff6db3a"
+    "zh_sha": "8e53f1f605d84750"
    },
    "mechanism": {
     "text": "Benzodiazepines produce their effects by binding to the benzodiazepine receptor site and acting on the receptor to amplify the efficiency and effects of the neurotransmitter gamma-aminobutyric acid (GABA). Because this site is the most abundant inhibitory receptor system in the brain, its modulation produces flubromazolam's sedative effects on the nervous system. The anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at benzodiazepine receptors.\n\nLife-threatening adverse reactions have been observed at doses of flubromazolam as low as 3 mg.",
@@ -4919,7 +5199,7 @@
    },
    "mechanism": {
     "text": "Flubromazepam has been shown to be both risky and of value to humans, as it can be used as a pain reliever: its muscle-relaxant effect can ease pain. Although its exact pharmacological activity has not been confirmed, existing research appears to show some potential for anxiety suppression, sedation, and muscle relaxation.\n\nBenzodiazepines produce their effects by binding to the benzodiazepine receptor site and acting on the receptor to amplify the efficiency and effects of the neurotransmitter gamma-aminobutyric acid (GABA). Because this site is the most abundant inhibitory receptor system in the brain, its modulation produces flubromazepam's sedative effects on the nervous system.\n\nThe anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at benzodiazepine receptors.",
-    "zh_sha": "1d042c31f840eb64"
+    "zh_sha": "f3d08333f72dfa45"
    },
    "effects": {
     "names": [
@@ -5036,7 +5316,7 @@
    "description": {
     "text": "Flumazenil (sold under brand names including Anexate and Romazicon, development code Ro 15-1788) is an anti-sedative substance of the imidazobenzodiazepine chemical class. When administered it produces anti-sedative effects and is particularly effective at reversing benzodiazepines.\n\nIt is a highly selective benzodiazepine receptor antagonist that works mainly by competitively inhibiting the benzodiazepine binding site on the GABA receptor, and it is used to treat benzodiazepine overdose. Although it is also used to treat overdoses of non-benzodiazepine hypnotics such as zolpidem and zopiclone (see Z-drugs), it is ineffective against overdoses of barbiturates, opioids, or alcohol. Because of its short half-life, repeated doses and careful monitoring are needed to prevent overdose symptoms from returning.\n\nIt is also used medically to reverse the effects of benzodiazepines after surgery, similar to the use of naloxone in procedures involving opioids. Outside acute care, flumazenil may also be effective in improving alertness in primary hypersomnias such as idiopathic hypersomnia while reducing excessive daytime sleepiness.\n\nFlumazenil was first launched by Hoffmann-La Roche in 1987 under the brand name Anexate, but it was not approved by the FDA until December 20, 1991. Its patent expired in 2008, so generic formulations are now available.\n\nWhether flumazenil itself produces any psychoactive effects remains disputed. Although the human body produces no known benzodiazepine receptor agonist, some studies suggest flumazenil does have effects of its own.",
     "source": "freeodwiki",
-    "zh_sha": "146d51e6d239e0eb"
+    "zh_sha": "6f6592ecfc0581a3"
    },
    "mechanism": {
     "text": "Flumazenil is an imidazobenzodiazepine derivative that antagonizes the actions of benzodiazepines on the central nervous system. It competitively inhibits activity at the benzodiazepine recognition site on the GABA/benzodiazepine receptor complex. It also shows weak partial agonism at GABA receptor complexes containing α6-type monomers; the clinical relevance of this is unknown.\n\nFlumazenil does not reverse all central nervous system effects of drugs that affect GABAergic neurons through pathways other than the benzodiazepine receptor (including ethanol, barbiturates, and most anesthetics), nor does it reverse the effects of opioids. It does, however, reverse the actions of the non-benzodiazepine Z-drugs (such as zolpidem and zopiclone), because they act through the benzodiazepine site of the GABA receptor, and it has been used successfully to treat Z-drug overdose.\n\nIntravenous flumazenil has been shown to reverse benzodiazepine-induced sedation, memory impairment, psychomotor impairment, and ventilatory depression in healthy human volunteers. The degree and duration of reversal of benzodiazepine sedation are related to the dose and plasma concentration of flumazenil.\n\nFlumazenil is sold worldwide under many brand names, including Anexate, Lanexat, Mazicon, and Romazicon. In India it is manufactured by Roche Bangladesh Pharmaceuticals and USAN Pharmaceuticals.\n\nLow-dose, slow subcutaneous administration of flumazenil is a safe procedure for patients withdrawing from long-term, high-dose benzodiazepine dependence. Even people who had seizures during previous attempts to withdraw from benzodiazepines have a low risk of seizures.",
@@ -5113,7 +5393,7 @@
    },
    "mechanism": {
     "text": "More information: NMDA receptor antagonist drugs\n\nAlthough N2O affects a considerable number of receptors, its anesthetic, hallucinogenic, and euphoric actions are likely mediated primarily or entirely through its action as an NMDA receptor antagonist. NMDA receptors allow electrical signals to pass between neurons in the brain and spinal cord; for a signal to be transmitted, the receptor must be open. Dissociatives close NMDA receptors by blocking them. This disconnection of neurons results in loss of sensation, motor difficulty, and ultimately the well-known \"K-hole\" state.\n\nThe pharmacological mechanism of action of N2O in medicine is not fully understood. However, it has been shown to directly modulate a broad range of receptors, which may play an important role in its many effects. It moderately blocks nACh channels containing the β2 subunit, weakly inhibits AMPA, kainate, GABA-A-rho, and 5-HT3 receptors, and slightly enhances GABA-A and glycine receptors. It has also been shown to activate two-pore-domain K+ channels.",
-    "zh_sha": "5985d5e5b2569461"
+    "zh_sha": "54251857be230fe3"
    },
    "effects": {
     "names": [
@@ -5174,9 +5454,9 @@
   },
   "氯氮䓬": {
    "description": {
-    "text": "Chlordiazepoxide (also known as Librium) is a depressant of the benzodiazepine class. It works by enhancing the effects of the inhibitory neurotransmitter GABA.\n\nAmong benzodiazepines, chlordiazepoxide is notable for its relatively long duration of action, which is further extended by the even longer half-lives of its active metabolites; its main metabolite, nordazepam, has a half-life of up to 300 hours. It is indicated for the short-term treatment of anxiety that causes significant functional impairment, and for alcohol withdrawal. Compared with other benzodiazepines, chlordiazepoxide is not especially potent and has a slow onset. It is therefore rarely used as an as-needed anxiolytic (because of its slow onset) and less often for other indications (because of its lower potency).\n\nSubjective effects include anxiety suppression, sedation, and muscle relaxation. Its use is uncommon and mostly limited to managing alcohol withdrawal symptoms. Given its particularly strong hypnotic and amnesic effects, infrequent prescription, and slow onset, it is not usually used recreationally.\n\nChlordiazepoxide is considered to have low toxicity. Because of its long duration of action, it has moderate abuse potential. Recreational use is uncommon because it is rarely prescribed outside detoxification and withdrawal management. Even so, long-term use can still produce physical and psychological dependence. Combined with alcohol, opioids, and other depressants, it can cause death through respiratory depression.",
+    "text": "Chlordiazepoxide (also known as Librium) is a depressant of the benzodiazepine class. It works by enhancing the effects of the inhibitory neurotransmitter GABA.\n\nAmong benzodiazepines, chlordiazepoxide is notable for its relatively long duration of action, which is further extended by the even longer half-lives of its active metabolites; its main metabolite, nordazepam, has a half-life of up to 300 hours. It is indicated for the short-term treatment of anxiety that causes significant functional impairment, and for alcohol withdrawal. Compared with other benzodiazepines, chlordiazepoxide is not especially potent and has a slow onset. It is therefore rarely used as an as-needed anxiolytic (because of its slow onset) and less often for other indications (because of its lower potency).\n\nSubjective effects include anxiety suppression, sedation, and muscle relaxation. Its use is uncommon and mostly limited to managing alcohol withdrawal symptoms. Given its particularly strong hypnotic and amnesic effects, infrequent prescription, and slow onset, it is not usually used recreationally.\n\nChlordiazepoxide is considered to have low toxicity. Because of its long duration of action, it has moderate abuse potential. Recreational use is uncommon because it is rarely prescribed outside detoxification and withdrawal management. Even so, long-term use can still produce physical and psychological dependence. Combined with alcohol, opioids, and other depressants, it can cause death through respiratory depression.\n\nNotably, abrupt discontinuation of benzodiazepines in long-term regular users can be dangerous or life-threatening, sometimes leading to seizures or death. Gradually lowering the daily dose over an extended period via tapering is strongly recommended rather than stopping suddenly.",
     "source": "freeodwiki",
-    "zh_sha": "781bb0622548e027"
+    "zh_sha": "21592cac9984f478"
    },
    "mechanism": {
     "text": "Chlordiazepoxide is a prodrug of nordazepam. Nordazepam acts as a partial agonist at ω1 and ω2 benzodiazepine receptors, which are allosteric sites on GABA-A receptors. Conformational changes caused by van der Waals forces increase GABA-A receptor activation by about 300%. Nordazepam is a metabolite of many benzodiazepines and is slowly metabolized to oxazepam (which has full agonist activity), followed by conjugation.",
@@ -5282,9 +5562,9 @@
   },
   "氯苄雷司": {
    "description": {
-    "text": "Disclaimer: Dosage information on this website is compiled solely from user reports and resources for educational purposes only. It does not constitute a recommendation; accuracy should be verified with other sources.\n\nClobenzorex (also known as CLX, green pill, and sold under brand names including Asenlix, Giranza, Itravil, and Obeclox) is a lesser-known stimulant of the amphetamine class. It is a prodrug of dextroamphetamine and has been used extensively to treat obesity cases that have not responded to conventional interventions. Like amphetamine, clobenzorex produces its effects by promoting the release of the neurotransmitters dopamine and norepinephrine in the brain.\n\nIn commercial production, clobenzorex is typically supplied as the hydrochloride salt in capsules with a green tint. The drug was used as a prescription appetite suppressant during the 1970s; however, widespread abuse subsequently occurred, ultimately leading to clobenzorex being withdrawn from the US market and several other countries in 2000. Evidence suggests it remains available in the US–Mexico border region.\n\nSubjective effects include stimulation, focus intensification, motivation enhancement, increased libido, appetite suppression, and euphoria. Because it is a prodrug, it is only used orally. This means that insufflation, smoking, or injection do not produce faster absorption or onset. It is generally compared in duration and potency to lisdexamfetamine, but is approximately half as potent by weight. Some users also report a gentler comedown compared with amphetamine.\n\nHarm reduction measures are strongly recommended if this substance is used.",
+    "text": "Clobenzorex (also known as CLX, Greenies, and under brand names including Asenlix, Giranza, Itravil, and Obeclox) is a lesser-known stimulant of the amphetamine class. It is a prodrug of dextroamphetamine that has been used to treat obesity refractory to conventional interventions. Like amphetamine, clobenzorex acts by promoting the release of dopamine and norepinephrine in the brain.\n\nCommercially, clobenzorex is typically supplied as its hydrochloride salt in green-tinted capsules. It was prescribed as an appetite suppressant in the 1970s, but frequent abuse led to its withdrawal from the United States and several other markets in 2000, though evidence indicates it remains available near the U.S.–Mexico border.\n\nSubjective effects include stimulation, focus enhancement, motivation enhancement, increased libido, appetite suppression, and euphoria. Because it is a prodrug, it is effective only when taken orally; insufflation, smoking, or injection does not produce faster absorption or onset. Its duration and effects are often compared to lisdexamfetamine, though it is roughly half as potent by weight, and some users report a smoother offset than with amphetamine.\n\nHarm reduction practices are strongly recommended if using this substance.",
     "source": "freeodwiki",
-    "zh_sha": "7eae8be6253aadae"
+    "zh_sha": "4fa06f6b9a2e320a"
    },
    "mechanism": {
     "text": "Clobenzorex was developed with the goal of providing superior appetite suppression to other amphetamines while producing fewer cardiovascular side effects. The attachment of the o-chlorobenzyl amino functional group reduces the relative proportion of the parent compound that is enzymatically cleaved to dextroamphetamine. Because free dextroamphetamine is not present in clobenzorex capsules, pure mechanical manipulation — such as crushing or simple extraction — does not yield dextroamphetamine directly. Consequently, accelerated absorption via alternative routes of administration — such as insufflation, vaporization, or injection — is also not possible, which makes it theoretically less susceptible to abuse.\n\nDextroamphetamine is a full agonist at trace amine-associated receptor 1 (TAAR1), an important receptor for the regulation of conventional and trace monoamines in the brain, including dopamine, serotonin, and norepinephrine. Agonism at this receptor group leads to elevated concentrations of dopamine, serotonin, and norepinephrine in the synaptic cleft, producing cognitive and physical stimulant effects in the user.\n\nClobenzorex and other N-alkylamphetamines also produce effects unique to themselves, including in particular:\n\nSuppression of appetite through activation of α- and β-adrenergic receptors in the hypothalamus; dose-dependent vasodilation of the left aorta via the NO/cGMP/PKG/Ca²⁺-activated K⁺ channel pathway; increased breakdown of free fatty acids, glucose, and cHDL in subcutaneous adipose tissue; reduction of 11β-HSD1 hydrogenase activity in vitro, and reduction of 11β-HSD1 transcription and serum cortisol levels in isolated mesenteric adipose tissue; and activation of TrkB receptors.\n\nAs a prodrug, clobenzorex is inactive when administered and must undergo first-pass metabolism before being \"activated.\" CYP1A2, CYP2B6, and CYP2C19 convert the majority of the compound to 4-hydroxyclobenzorex; a smaller proportion is converted to dextroamphetamine by CYP3A4 and CYP2B6. Both products are then further metabolized to their respective inactive conjugates.\n\nClobenzorex is detectable in urine drug screening, which may produce false positives in workplace drug tests. It is one of many drugs capable of triggering a false-positive amphetamine urinalysis result. Detection of 4-hydroxyclobenzorex or enantiomeric analysis can be used to distinguish its use from amphetamine use.",
@@ -5370,7 +5650,7 @@
    },
    "mechanism": {
     "text": "Loperamide is an opioid receptor agonist that acts on μ-opioid receptors in the myenteric plexus of the large intestine. Loperamide works similarly to morphine, reducing the activity of the myenteric plexus and thereby reducing the tone of the longitudinal and circular smooth muscle of the intestinal wall. It is considered to have low abuse potential due to its significant first-pass metabolism and P-glycoprotein-mediated efflux at the level of the blood-brain barrier. Following therapeutic oral doses, central nervous system opioid effects are generally not observed because of low bioavailability and minimal CNS penetration. However, CNS opioid effects do occur following supratherapeutic oral doses.\n\nCo-administration of P-glycoprotein inhibitors such as quinidine may allow loperamide to cross the blood-brain barrier and produce central morphine-like effects. Studies have found that loperamide combined with quinidine produces respiratory depression, indicating its central opioid action.\n\nLoperamide is metabolized through the cytochrome P450 (CYP) system and is a substrate of the CYP3A4 isoenzyme. Co-administration of CYP3A4 inhibitors may increase loperamide concentrations.",
-    "zh_sha": "e074377b60b81b94"
+    "zh_sha": "1f5dc959b54d7f62"
    },
    "effects": {
     "names": [
@@ -5415,7 +5695,7 @@
    },
    "mechanism": {
     "text": "Heroin itself is an inactive prodrug but is metabolized into morphine in the body. When taken orally, heroin undergoes extensive first-pass metabolism through deacetylation, making it a prodrug for systemic delivery of morphine. However, when injected, it bypasses this first-pass effect and, due to the presence of its acetyl groups rendering it more lipid-soluble, crosses the blood-brain barrier more rapidly than morphine itself, and is therefore more potent.\n\nOnce in the brain, it is deacetylated to inactive 3-monoacetylmorphine and active 6-monoacetylmorphine (6-MAM). 6-MAM is present in some commercially prepared black tar heroin batches. It is then further deacetylated to morphine, which binds to μ-opioid receptors. Heroin itself has relatively low affinity for μ receptors, indicating that the majority of the substance's psychoactive effects derive from heroin's metabolites rather than from diacetylmorphine itself.\n\nThe recreational effects of this compound, including cognitive euphoria and physical euphoria, arise because opioids structurally mimic the endogenous endorphins that are naturally produced in the body and that similarly act on μ-opioid receptor clusters in the brain. Synthetic opioids such as heroin mimic these natural endorphins in a structural manner, thereby producing euphoric, analgesic, and anxiolytic effects. This is because natural endorphins are responsible for reducing pain, inducing sleepiness, and producing a sense of pleasure. Endorphins can be released in response to pain, intense exercise, orgasm, or general excitement.",
-    "zh_sha": "f7383eed0ed1f0a4"
+    "zh_sha": "cb6201ff5dfcaba6"
    },
    "effects": {
     "names": [
@@ -5454,11 +5734,6 @@
    }
   },
   "溴西泮": {
-   "description": {
-    "text": "Potentially fatal drug overdose may occur when benzodiazepines are combined with other depressants such as opioids, barbiturates, gabapentinoids, thienodiazepines, alcohol, or other GABAergic substances.\n\nCombination of these substances is strongly inadvisable, particularly at moderate to high doses.\n\nDisclaimer: Dosage information on this website is for educational purposes only, compiled from user reports and resources. It does not constitute a recommendation; accuracy should be verified with other sources.\n\nTable of Contents + 1.1 Physical effects + 1.2 Visual effects + 1.3 Paradoxical effects + 1.4 Cognitive effects + 1.5 After effects + 2.1 Situational risks + 2.2 Long-term use risks + 2.3 Lethal dose + 2.4 Tolerance and addiction potential + 2.5 Dangerous interactions",
-    "source": "freeodwiki",
-    "zh_sha": "527f713edaa6cbe0"
-   },
    "effects": {
     "names": [
      "Sedation",
@@ -5518,9 +5793,9 @@
   },
   "环唑酮": {
    "description": {
-    "text": "N-cyclopropyl pemoline (also known as cyclazodone) is a novel stimulant substance of the 4-oxazolidinone class. It is structurally related to pemoline and 4-methylaminorex. Its mechanism of action involves promoting the release of dopamine and norepinephrine in the brain.\n\nCyclazodone was developed by American Cyanamid in the 1960s. Its non-clinical use as a research chemical and cognitive aid has only recently attracted attention. It should be noted that the lack of pharmacological data and extremely limited history of human use present considerable concern regarding its long-term use as a prescription stimulant substitute.\n\nSubjective effects include stimulation, focus enhancement, stamina intensification, increased blood pressure, and mild cognitive euphoria. Some anecdotal reports suggest that cyclazodone and its parent compound pemoline may possess nootropic properties similar to central nervous system stimulants such as methylphenidate and amphetamine.\n\nCyclazodone has no documented history of recreational human use prior to its appearance on online research chemical markets in 2017. Given its structural similarity to related compounds, it is suspected to have hepatotoxic and other as-yet-undiscovered toxic properties.\n\nHarm reduction practices are strongly recommended when using this substance.",
-    "source": "freeodwiki",
-    "zh_sha": "427265ee34df1e33"
+    "text": "N-Cyclopropylpemoline (also known as Cyclazodone) is a novel stimulant substance of the 4-oxazolidinone class. It is structurally related to pemoline and 4-methylaminorex. The mechanism of action involves promoting the release of dopamine and norepinephrine in the brain.\nCyclazodone was developed in the 1960s by the American Cyanamid Company. Its non-clinical use has only found recent attention as a research chemical study aid. It should be noted that the lack of pharmacological data and extremely limited history of human usage pose considerable concern regarding its long-term use as a substitute for prescription stimulants.\nSubjective effects include stimulation, focus enhancement, stamina enhancement, increased blood pressure, and mild euphoria. Some anecdotal reports suggest that cyclazodone and its parent compound pemoline may have nootropic properties similar to central nervous system stimulants such as methylphenidate and amphetamine.\nCyclazodone had no documented history of recreational human usage prior to its appearance on the online research chemical market in 2017. Considering similar compounds, it is speculated that it may possess hepatotoxic and other yet-to-be-discovered toxic properties. \nIt is strongly advised to use harm reduction practices if using this substance.",
+    "source": "psychonautwiki",
+    "pw_title": "Cyclazodone"
    },
    "mechanism": {
     "text": "Cyclazodone is an approximately 3–5× more potent N-cyclopropyl derivative of pemoline. Pemoline is considered dopaminergic, but its precise mechanism of action has not been fully established. Pemoline has minimal affinity for noradrenergic receptors, and therefore produces minimal sympathomimetic side effects compared to typical dopaminergic CNS stimulants such as methylphenidate and dextroamphetamine.\n\nAccording to a patent filed by its inventors, cyclazodone exhibits central nervous system stimulant properties as well as more potent appetite-suppressant properties than pemoline and other N-lower-alkyl-substituted pemoline derivatives. At that time, cyclazodone also offered a more favorable therapeutic index and safety margin than pemoline and related analogs.\n\nIn animal models, cyclazodone displayed CNS stimulant and antidepressant potency and efficacy at least equal to dextroamphetamine. Maximum activity duration was 180 minutes, with a total stimulant duration exceeding 6 hours. Furthermore, according to the inventors' patent, cyclazodone showed anorectic potency and efficacy at least equal to dextroamphetamine in animal models, while its toxicity relative to its activity was found to be lower.\n\nCyclazodone is likely an amphetamine-like agonist of Trace Amine-Associated Receptor 1 (TAAR1), a key modulator of common and trace brain monoamines such as dopamine, serotonin, and norepinephrine. Agonism of this receptor group leads to increased concentrations of dopamine, serotonin, and norepinephrine in the synaptic cleft, producing cognitive and somatic stimulation in the user.",
@@ -5728,9 +6003,9 @@
   },
   "甲基己胺": {
    "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and various sources for educational purposes only, and does not constitute a recommendation; accuracy should be cross-verified against other sources before use.\n\nMethylhexanamine (also known as 1,3-dimethylamylamine, 1,3-DMAA, and 2-amino-4-methylhexane) is a lesser-known novel stimulant of the amine class. It is structurally similar to amphetamine and is most commonly known for its inclusion in dietary supplements related to resistance training. It is generally believed to act by elevating levels of the neurotransmitters epinephrine, norepinephrine, and, to a lesser extent, dopamine in the brain.",
+    "text": "Methylhexanamine (also known as 1,3-dimethylamylamine, 1,3-DMAA, and 2-amino-4-methylhexane) is a lesser-known novel stimulant of the amine class. It is structurally related to amphetamine and is best known as an ingredient in resistance-training dietary supplements. It is thought to act by elevating brain levels of epinephrine, norepinephrine, and, to a lesser extent, dopamine.",
     "source": "freeodwiki",
-    "zh_sha": "6628a0bf154ba840"
+    "zh_sha": "38f89fc058f85633"
    },
    "effects": {
     "names": [
@@ -5859,7 +6134,7 @@
   },
   "相思皮": {
    "description": {
-    "text": "Changa (or xanga) is a blanket term for a smokable blend that contains the psychedelic substance dimethyltryptamine (NN-DMT) infused onto a MAOI containing herb such as syrian rue or banisteriopsis caapi.\nChanga is usually made by pouring a DMT solution (such as DMT that has been mixed with isopropyl alcohol) over a chosen blend of herbs and letting the solvent evaporate. The final product can then be smoked in a manner like tobacco or cannabis. Although there are many varieties of Changa, like ayahuasca, the key active ingredients are DMT and an MAOI. The inclusion of the MAOI is reported to extend the experience by 10 to 30 minutes while making it more subjectively coherent and less chaotic than freebase DMT.\nAn alternate way experience Changa is to orally dose a MAOI agent (either pharmaceutical or herbal) and then proceed to vaporize DMT as one normally would after the MAOI has taken effect. This has the advantage of allowing the user to \"break through\" on significantly lower dose.\nThe percentages of DMT and MAOI concentration in the mixture can vary. A typical mixture would be characterized by breakthrough experiences at a dosage of approximately \"one full bong bowl\" (with each breath held in for at least 20 full seconds). There have also been reports of breakthroughs occurring with Changa that has been rolled into joints, though this is a far less reliable method of doing do.\nThe main advantage of smoking Changa directly over smoking pure free-base DMT is that it's easier to smoke and reduces the chance of burning the DMT instead of vaping it. A guide to properly preparing Changa can be accessed here.",
+    "text": "Changa (or xanga) is a blanket term for a smokable blend that contains the psychedelic substance dimethyltryptamine (NN-DMT) infused onto a MAOI containing herb such as syrian rue or Banisteriopsis caapi.\nChanga is usually made by pouring a DMT solution (such as DMT that has been mixed with isopropyl alcohol) over a chosen blend of herbs and letting the solvent evaporate. The final product can then be smoked in a manner like tobacco or cannabis. Although there are many varieties of Changa, like ayahuasca, the key active ingredients are DMT and an MAOI. The inclusion of the MAOI is reported to extend the experience by 10 to 30 minutes while making it more subjectively coherent and less chaotic than freebase DMT.\nAn alternate way experience Changa is to orally dose a MAOI agent (either pharmaceutical or herbal) and then proceed to vaporize DMT as one normally would after the MAOI has taken effect. This has the advantage of allowing the user to \"break through\" on significantly lower dose.\nThe percentages of DMT and MAOI concentration in the mixture can vary. A typical mixture would be characterized by breakthrough experiences at a dosage of approximately \"one full bong bowl\" (with each breath held in for at least 20 full seconds). There have also been reports of breakthroughs occurring with Changa that has been rolled into joints, though this is a far less reliable method of doing do.\nThe main advantage of smoking Changa directly over smoking pure free-base DMT is that it's easier to smoke and reduces the chance of burning the DMT instead of vaping it. A guide to properly preparing Changa can be accessed here.",
     "source": "psychonautwiki",
     "pw_title": "Changa"
    }
@@ -5871,8 +6146,8 @@
     "zh_sha": "7d0ff4390a9eb3a2"
    },
    "mechanism": {
-    "text": "![](/文件/Withanolide_series.png)\n\nChemical structure of withanolides found in ashwagandha",
-    "zh_sha": "a7f5f9b36febb6b4"
+    "text": "Chemical structure of withanolides found in ashwagandha.",
+    "zh_sha": "546fb1b828c95f5f"
    },
    "effects": {
     "names": [
@@ -5894,9 +6169,9 @@
   },
   "石山碱甲": {
    "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and various sources for educational purposes only, and does not constitute a recommendation; accuracy should be cross-verified against other sources before use.\n\nFor guidance on correctly formatting a substance entry, refer to the Content Style Guide: Substances document.\n\nHuperzine A is a substance used in the treatment of Alzheimer's disease and cognitive impairment associated with schizophrenia. It is also used as a nootropic. It is a naturally occurring compound found in multiple species of the genus Huperzia and was first isolated and pharmacologically characterized by Chinese scientists in 1986.",
+    "text": "Huperzine A is a medication used to treat Alzheimer's disease and cognitive impairment associated with schizophrenia, and is also used as a nootropic. It is a naturally occurring compound found in several species of the Huperzia genus and was first isolated and pharmacologically characterized by Chinese scientists in 1986.",
     "source": "freeodwiki",
-    "zh_sha": "d93760148efe7368"
+    "zh_sha": "9e95244610ecea6e"
    },
    "mechanism": {
     "text": "Huperzine A is a reversible acetylcholinesterase inhibitor and an NMDA receptor antagonist.",
@@ -6061,6 +6336,13 @@
      "Seizure"
     ],
     "zh_sha": "bd47a58b96688975"
+   }
+  },
+  "美洛加巴林": {
+   "description": {
+    "text": "Mirogabalin (development code DS-5565; brand name Tarlige) is a gabapentinoid analgesic developed by Daiichi Sankyo in Japan. Clinically it is formulated as its besylate salt (mirogabalin besylate) in standard and orally disintegrating tablets.\n\nCompared with pregabalin, mirogabalin exhibits higher binding affinity for the α2δ subunit of voltage-gated calcium channels and dissociates more slowly from the α2δ-1 subunit, resulting in substantially lower effective clinical daily doses. However, doses cannot be converted directly milligram-for-milligram between the two drugs, as their potency, local receptor kinetics, and adverse-effect profiles are not equivalent.\n\nMirogabalin was approved in Japan in 2019 for peripheral neuropathic pain and in 2022 for central neuropathic pain. In June 2024, China's National Medical Products Administration approved mirogabalin besylate tablets for adult diabetic peripheral neuropathic pain. Mirogabalin has not been established as a treatment for fibromyalgia, as Phase III trials did not meet their primary efficacy endpoints.",
+    "source": "freeodwiki",
+    "zh_sha": "937bb0edb9cff0a4"
    }
   },
   "美金刚": {
@@ -6305,9 +6587,9 @@
   },
   "肌酸": {
    "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and other resources for educational purposes only and does not constitute a recommendation; accuracy should be verified against additional sources.\n\nInteractions\n\nCreatine (and its derivatives, including the hydrochloride, malate, and nitrate salts) is a nootropic amino acid that occurs naturally in vertebrates and is also found in certain foods such as meat, eggs, and fish. It was isolated in 1832 by Michel Eugène Chevreul from an alkaline aqueous extract of skeletal muscle, establishing its existence as a distinct compound. He subsequently named the crystalline precipitate using the Greek word for meat, κρέας (kreas). Early analysis indicated that approximately 1% of human blood consists of creatine.\n\nCreatine helps supply energy to all cells throughout the body, particularly muscle cells. When consumed as a supplement by humans, the compound exhibits cognitive-enhancing, neuroprotective, cardioprotective, and exercise-performance-enhancing effects, particularly during high-intensity physical activity. It is commonly used by athletes and bodybuilders to increase strength output and lean body mass.",
+    "text": "Creatine (along with its hydrochloride, malate, nitrate, and other derivatives) is a nootropic amino acid derivative occurring naturally in vertebrates and in foods such as meat, eggs, and fish. It was identified in 1832 by Michel Eugène Chevreul, who isolated it from basified aqueous extracts of skeletal muscle and named the crystalline precipitate after the Greek word for meat, κρέας (kreas). Early analyses found that creatine accounts for roughly 1% of human blood.\n\nCreatine helps supply energy to cells throughout the body, particularly muscle cells. When taken as a dietary supplement in humans, it exhibits cognitive-enhancing, neuroprotective, cardioprotective, and exercise performance-enhancing effects, especially during high-intensity physical activity. It is widely used by athletes and bodybuilders to increase power output and lean body mass.",
     "source": "freeodwiki",
-    "zh_sha": "2dc811ca85aaadb8"
+    "zh_sha": "ff4c74be32be80bb"
    },
    "mechanism": {
     "text": "Creatine is an endogenous molecule that stores high-energy phosphate groups in the form of phosphocreatine (creatine phosphate). During periods of stress or intense physical exertion, phosphocreatine releases energy to help cells maintain function. This is the mechanism underlying the strength increases observed with creatine supplementation, and the same mechanism similarly benefits the brain, skeletal muscle, and liver. The majority of creatine's benefits are produced through this mechanism.",
@@ -6392,11 +6674,6 @@
    }
   },
   "胍丁胺": {
-   "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and other resources for educational purposes only, does not constitute a recommendation, and should be verified against additional sources.\n\nFor guidance on correctly formatting a substance article, see the Substance Content Style Guide.",
-    "source": "freeodwiki",
-    "zh_sha": "8433a20f1947400c"
-   },
    "mechanism": {
     "text": "Agmatine functions as an NMDA receptor antagonist, an alpha-2 adrenergic receptor antagonist, and an imidazoline receptor agonist.",
     "zh_sha": "ef8fec639f3f2097"
@@ -6494,7 +6771,7 @@
    },
    "mechanism": {
     "text": "Escaline is known to possess agonist activity at the serotonin 5-HT2A receptor approximately 5–8 times more potent than that of mescaline. The effects of this compound are believed to derive from its activity as a partial agonist at 5-HT2 receptors. However, the precise mechanism by which these interactions produce the psychedelic experience remains poorly understood.",
-    "zh_sha": "3dc068848faad3d7"
+    "zh_sha": "87e68be8ec3655c0"
    },
    "effects": {
     "names": [
@@ -6569,7 +6846,7 @@
    },
    "mechanism": {
     "text": "Fentanyl produces its recreational effects because opioids structurally mimic endogenous endorphins that occur naturally in the body and act on the μ-opioid receptor group. This mimicry produces physical euphoria, analgesia, and anxiety suppression, as endorphins are responsible for reducing pain, inducing sleep, and producing feelings of pleasure.\n\nFentanyl's extreme potency relative to morphine is primarily attributable to its high lipophilicity, which allows it to penetrate the central nervous system more readily than other opioids.",
-    "zh_sha": "2e6f80be58ddf5f5"
+    "zh_sha": "a8d17f768fb8b0e8"
    },
    "effects": {
     "names": [
@@ -6600,7 +6877,7 @@
    "description": {
     "text": "Phenazepam is a depressant of the benzodiazepine class. Its notable effects include anxiety suppression, disinhibition, sedation, muscle relaxation, and amnesia. Street names for phenazepam include \"bonsai,\" \"Soviet benzo,\" \"fenaz,\" and \"panda.\"\n\nPeople who have used benzodiazepines heavily for a long time may experience seizures if they stop abruptly, and in some cases this can be life-threatening. It is therefore usually recommended to lower the daily dose gradually over a period of time rather than stopping abruptly, an approach known as tapering.",
     "source": "freeodwiki",
-    "zh_sha": "d8b545300ea2682e"
+    "zh_sha": "e4aeb86a8774de85"
    },
    "mechanism": {
     "text": "Although phenazepam has relatively low toxicity for its dose, it carries the risks of addiction, overdose, and withdrawal associated with the benzodiazepines. The drug is also active at about one-tenth of a typical diazepam dose. Higher doses of phenazepam are sometimes used to treat severe anxiety or seizures.\n\nPhenazepam is an agonist of the gamma-aminobutyric acid type A (GABAA) receptor and produces central nervous system depression. In male rats, very low doses of phenazepam showed anxiolytic effects in the elevated maze and conflict tests. At typical doses phenazepam acts as a very potent sedative tranquilizer. In adult rats trained to discriminate pentobarbital from saline, phenazepam fully substituted for pentobarbital, and in antagonism tests its discriminative effects were fully reversed by the selective benzodiazepine antagonist flumazenil. Phenazepam's half-life can be as long as 60 hours, and its effects begin about 2 to 3 hours after oral administration, which raises the risk that users redose before they notice its effects. Its metabolite 3-hydroxyphenazepam is also a GABAA receptor agonist. These pharmacokinetic data suggest phenazepam has a high potential for overdose.",
@@ -6708,9 +6985,9 @@
   },
   "苦茶碱": {
    "description": {
-    "text": "Theacrine (also known as Teacrine) is a nootropic stimulant and structural analog of caffeine that appears to be biosynthesized from caffeine in certain plants. It is a bitter white crystalline purine alkaloid that increases brain activity and produces temporary improvements including enhanced alertness, wakefulness, and stimulation. Relative to caffeine, it exhibits approximately two-thirds of its potency in producing stimulant effects.\n\nTheacrine's mechanism closely parallels that of caffeine, as it appears to produce stimulant effects in rodents, though this occurs only at higher doses (the precise oral dose at which theacrine reaches peak stimulant effect has not been established). Similar to caffeine, it produces sedation at relatively low doses, though caffeine's sedating dose range is extremely low and impractical, whereas theacrine's sedating dose corresponds to the amount typically consumed in kucha tea; this may explain why kucha tea is often recommended for relaxation rather than stimulation.",
-    "source": "freeodwiki",
-    "zh_sha": "f169d95b4fab7ad8"
+    "text": "Theacrine (also known as Teacrine) is a nootropic stimulant and a structural analog of caffeine, appearing to be synthesized from caffeine in some plants. It is a bitter, white crystalline purine alkaloid that increases activity in the brain and induces temporary improvements including enhanced alertness, wakefulness, and stimulation. Relative to caffeine, it displays about 2/3rds the potency in terms of the stimulation it produces.\nThe mechanisms of theacrine largely parallel those of caffeine in that while it seems to have a stimulatory effect in rodents, this only occurs at a higher dose (and the exact oral dose where it peaks with theacrine is not known). Similar to caffeine, it produces a sedative effect at relatively low doses, but where this sedative effect with caffeine is at an impractically low dose with theacrine it is the dose normally consumed by tea; this may underlie why Kucha tea tends to be recommended for relaxation more than stimulation.",
+    "source": "psychonautwiki",
+    "pw_title": "Theacrine"
    },
    "effects": {
     "names": [
@@ -6816,7 +7093,7 @@
    },
    "mechanism": {
     "text": "Phenibut has a more complex pharmacology than many other depressants. Unlike the benzodiazepines, phenibut acts as a full agonist at GABAB receptors, similar to baclofen and high-dose GHB. At higher doses phenibut loses its selectivity for GABAB and gains additional activity as a GABAA agonist. Phenibut's action at GABAB receptors is responsible for its sedative effects.\n\nRecent research has shown that phenibut binds to and blocks voltage-dependent calcium channels (VDCCs) containing the α2δ subunit, like the gabapentinoids gabapentin and pregabalin. Both enantiomers of phenibut show this action with similar efficacy. The R-enantiomer has five times greater affinity for α2δ-containing voltage-gated calcium channels than for GABAB receptors, while the S-enantiomer has no efficacy at GABAB receptors.\n\nPhenibut's analgesic effects in rodents are mediated not by GABAB receptors but by blockade of α2δ-containing voltage-gated calcium channels.",
-    "zh_sha": "36114882f774833e"
+    "zh_sha": "fab98339f3a00907"
    },
    "effects": {
     "names": [
@@ -6869,9 +7146,9 @@
   },
   "萘哌甲酯": {
    "description": {
-    "text": "Disclaimer: The dosage information on this website has been compiled from user reports and other resources for educational purposes only and does not constitute a recommendation; accuracy should be verified against additional sources.\n\nMethylnaphthidate (also known as HDMP-28) is a novel synthetic stimulant of the substituted benzylpiperidine chemical class. It is a structural analog of methylphenidate (e.g., Ritalin, Concerta), a drug commonly used in the treatment of ADHD, and produces moderate stimulant effects upon administration.\n\nLike other members of the benzylpiperidine class, methylnaphthidate is generally believed to act as a monoamine reuptake inhibitor. However, reports indicate that its subjective effects differ noticeably from those of conventional dopaminergic stimulants. This may be related to its apparently more pronounced inhibition of serotonin reuptake, a property not typically associated with standard methylphenidate analogs.\n\nVery little data currently exists on the pharmacological properties, metabolism, and toxicity of methylnaphthidate, and it has virtually no history of human use. It is sometimes commercially sold by online vendors as a gray-market research chemical, alongside other methylphenidate analogs such as ethylphenidate, isopropylphenidate, and 4F-MPH. Anyone who chooses to use this insufficiently studied stimulant should exercise considerable caution and adopt appropriate harm reduction practices.",
-    "source": "freeodwiki",
-    "zh_sha": "b2401e7e69ebd621"
+    "text": "Methylnaphthidate (also known as HDMP-28) is a novel synthetic stimulant substance of the substituted phenidate chemical class. It is a structural analog of the commonly prescribed ADHD drug methylphenidate (e.g. Ritalin, Concerta) that produces moderately stimulating effects when administered.\nLike members of the phenidate class, methylnaphthidate is believed to act as a monoamine reuptake inhibitor. However, it has been reported to display distinct differences in its subjective effects by not behaving as a traditional dopaminergic stimulant. This has been speculated to owe itself to its appreciable effects on serotonin reuptake inhibition that is not observed in typical methylphenidate analogs.\nVery little data exists about the pharmacological properties, metabolism, and toxicity of methylnaphthidate, and it has little history of human usage. It is sometimes commercially distributed as a grey-area research chemical by online vendors alongside other methylphenidate analogs like ethylphenidate, isopropylphenidate, and 4F-MPH. It is highly advised to approach this and poorly understood stimulant substance with the proper amount of precaution and harm reduction practices if choosing to use it.",
+    "source": "psychonautwiki",
+    "pw_title": "Methylnaphthidate"
    },
    "mechanism": {
     "text": "Methylnaphthidate is believed to act primarily as a monoamine triple reuptake inhibitor—that is, it binds to and partially blocks the transporter proteins normally responsible for clearing dopamine, norepinephrine, and serotonin from the synaptic cleft, effectively elevating levels of these neurotransmitters throughout the brain and central nervous system. This leads to an accumulation of these molecules in the brain, particularly within reward pathways, producing stimulant and euphoric effects.",
@@ -6980,9 +7257,9 @@
   },
   "豹斑鹅膏": {
    "description": {
-    "text": "Amanita pantherina, also known as the panther cap or false blusher (owing to its resemblance to the edible blusher mushroom), is a psychoactive mushroom belonging to the genus Amanita. The primary psychoactive constituent of this mushroom is muscimol. Its subjective effects are not similar to those of psilocybin mushrooms.",
-    "source": "freeodwiki",
-    "zh_sha": "3bdc23e286196c7b"
+    "text": "Amanita pantherina, also known as panther cap or false blusher (due to its similarity to the edible mushroom tree blusher), is a psychoactive mushroom in the Amanita genus. The main psychoactive compound in this mushroom is muscimol. The subjective effects of this mushroom, however, are not similar to psilocybin mushrooms.",
+    "source": "psychonautwiki",
+    "pw_title": "Amanita pantherina"
    }
   },
   "赛洛西宾蘑菇": {
@@ -6994,9 +7271,9 @@
   },
   "赛洛辛": {
    "description": {
-    "text": "4-HO-DPT (also known as 4-hydroxy-N,N-dipropyltryptamine and sometimes referred to as Procin) is a psychedelic substance of the tryptamine class. Alexander Shulgin first synthesized 4-HO-DPT and documented it in his book TiHKAL (Tryptamines I Have Known and Loved). It is the 4-hydroxyl analog of DPT.\nToday it is either used recreationally or as an entheogenic compound and is typically acquired through the use of online research chemical vendors. Due to the difficulty of its synthesis, it remains relatively uncommon even for a substituted tryptamine and has very little history of human usage.",
+    "text": "4-Hydroxy-N,N-dimethyltryptamine (also known as 4-HO-DMT, 4-OH-DMT, and psilocin) is a naturally-occurring psychedelic substance of the tryptamine class. Psilocin is the primary psychoactive constituent in certain species of mushrooms, and as a closely related structural analog of the powerful visionary entheogen DMT (also known as N,N-dimethyltryptamine).\nPsilocin was first isolated and named by Albert Hofmann in 1958. Its psychoactivity is thought to emerge from the close chemical similarities with the neurotransmitter serotonin, which enables it to interact with a range of serotonin receptor sites throughout the brain that are integral for sensory and cognitive processes.\nNotably, while psilocin naturally co-occurs with psilocybin in significant amounts of most psilocybin-containing mushrooms, it is only ever rarely encountered in its synthetic form. Anecdotal reports describe pure psilocin as a more lucid and aggressive version of psilocybin mushrooms.\nUnlike other highly prohibited substances, psilocin is not considered to be addictive or physiologically toxic. Nevertheless, adverse psychological reactions such as severe anxiety, paranoia and psychosis are always possible, particularly among those predisposed to mental illness. It is highly advised to use harm reduction practices if using this substance.",
     "source": "psychonautwiki",
-    "pw_title": "4-HO-DPT"
+    "pw_title": "Psilocin"
    },
    "effects": {
     "names": [
@@ -7110,7 +7387,7 @@
    },
    "mechanism": {
     "text": "Choline and its metabolites serve three primary physiological functions:\n\nPhospholipid synthesis. Choline is necessary for the production of various phospholipids, which form cell membranes and signaling lipid rafts. Neural lipid rafts are receiving increasing attention in the field of psychiatry. Cholinergic neurotransmission, as a precursor to acetylcholine synthesis. Choline supplementation may allow acetylcholine to accumulate to higher levels than would otherwise occur. Since acetylcholine is involved in memory function, this may explain the nootropic effects. [citation needed] Production of trimethylamine (betaine). Trimethylamine is necessary for osmoregulation and is also involved in the synthesis of SAM-e.",
-    "zh_sha": "a9544603b61eaf13"
+    "zh_sha": "75baa4d3097804c8"
    },
    "effects": {
     "names": [
@@ -7136,7 +7413,7 @@
    },
    "mechanism": {
     "text": "The effects produced by tyrosine as a supplement or psychoactive compound arise from its role as a precursor to the catecholamine neurotransmitters. Supplemental L-tyrosine is converted in the body to L-DOPA, which is subsequently decarboxylated to dopamine, then further converted to norepinephrine, and finally to epinephrine. This means it does raise the levels of these neurotransmitters in the brain, producing stimulant and euphoric effects. These three neurotransmitters are collectively referred to as \"catecholamines.\"\n\nThe synthesis of catecholamines in the body is limited by the local substrate pool, so the subjective effects of tyrosine tend to reach a \"ceiling\" at high doses, beyond which further supplementation for the purpose of enhancing stimulation typically becomes ineffective.\n\nBeyond its role as a proteinogenic amino acid, tyrosine has additional functions owing to its phenolic hydroxyl group. It is found in proteins involved in signal transduction processes, where it acts as a phosphate group acceptor from protein kinases. Phosphorylation of the hydroxyl group can alter the activity of the target protein or serve as part of a signaling cascade through SH2 domain binding.",
-    "zh_sha": "ee4e04bc9992c4f9"
+    "zh_sha": "738e9d5c49a1c11a"
    },
    "effects": {
     "names": [
@@ -7177,13 +7454,13 @@
   },
   "金刚烷胺": {
    "description": {
-    "text": "Amantadine is a hallucinogen and weak stimulant of the adamantane class that produces lasting dissociative and delirious effects upon administration. It is a derivative of adamantane and is pharmacologically related to compounds such as memantine, rimantadine, and adapromine.\n\nAmantadine was originally synthesized in the 1960s as an antiviral agent for the treatment of influenza. In 1969, it was serendipitously discovered that amantadine possessed central dopaminergic stimulant-like properties, and it was subsequently introduced for the treatment of Parkinson's disease owing to its ability to increase dopamine levels in the brain.",
+    "text": "Amantadine is a hallucinogen and weak stimulant of the adamantane class that produces lasting dissociative and delirious effects upon administration. It is a derivative of adamantane and is pharmacologically related to compounds such as memantine, rimantadine, and adapromine.\n\nAmantadine was originally synthesized in the 1960s as an antiviral agent for the treatment of influenza. In 1969, it was serendipitously discovered that amantadine possessed central dopaminergic stimulant-like properties, and it was subsequently introduced for the treatment of Parkinson's disease owing to its ability to increase dopamine levels in the brain.\n\nFatalities from amantadine overdose have been reported. Its use may carry risks of cardiac, respiratory, renal, or central nervous system toxicity.\n\nHarm reduction practices are strongly recommended if using this substance.",
     "source": "freeodwiki",
-    "zh_sha": "b887e696bbc8faf3"
+    "zh_sha": "1d64aeabbef9fd3a"
    },
    "mechanism": {
     "text": "Amantadine is a weak NMDA receptor antagonist (Ki = 10 µM) that increases dopamine release and blocks dopamine reuptake. It also inhibits nicotinic acetylcholine receptors (nAChRs).\n\nAmantadine has been found to bind to and act as an agonist at the σ1 receptor (Ki = 7.44 µM), and activation of the σ1 receptor has been implicated in the dopaminergic effects.\n\nThe antiviral and psychoactive mechanisms of action of amantadine are unrelated. The mechanism underlying amantadine's antiviral activity involves interference with the viral protein M2, a proton channel.",
-    "zh_sha": "683353fdbccdd925"
+    "zh_sha": "99a7f33428ce58cd"
    },
    "effects": {
     "names": [
@@ -7247,13 +7524,13 @@
   },
   "阿莫达非尼": {
    "description": {
-    "text": "(R)-Modafinil (also known as armodafinil, with brand names including Nuvigil, Artvigil, and Waklert) is a eugeroic of the benzhydryl class. Armodafinil is the enantiopure preparation of modafinil (brand name Provigil). Unlike the racemic preparation, which contains 50% each of the (S)- and (R)-enantiomers, armodafinil consists only of modafinil's (R)-enantiomer.\n\nArmodafinil was approved by the US Food and Drug Administration (FDA) in June 2007 to treat obstructive sleep apnea, shift work sleep disorder, and narcolepsy.\n\nBesides promoting wakefulness and increasing locomotor activity in animals, armodafinil may produce rewarding psychoactive and euphoric effects, such as changes in mood, perception, thinking, and feeling, which are also commonly seen in humans with other central nervous system stimulants.\n\nA study that gave patients modafinil, methylphenidate, and placebo found that armodafinil produces \"psychoactive and euphoric effects and feelings consistent with methylphenidate\". Compared with modafinil, armodafinil reaches peak plasma concentration later after administration, so it may be somewhat more effective at improving wakefulness in patients with excessive daytime sleepiness.",
-    "source": "freeodwiki",
-    "zh_sha": "8458b80df27b441a"
+    "text": "(R)-Modafinil (also known as Armodafinil and by the brand names Nuvigil, Artvigil, and Waklert) is a eugeroic substance of the benzhydryl class. Armodafinil is the enantiopure formulation of modafinil (brand name Provigil). As opposed to the racemic formulation, which contains a 50/50 mix of both the (S) and (R) enantiomers, armodafinil consists of just the (R)-enantiomer of modafinil.\nArmodafinil was approved by the U.S. Food and Drug Administration (FDA) in June 2007 for the treatment of obstructive sleep apnea, shift work sleep disorder, and narcolepsy.\nIn addition to its wakefulness-promoting effects and ability to increase locomotor activity in animals, armodafinil can produce rewarding psychoactive and euphoric effects such as alterations in mood, perception, thinking, and feelings typically observed with other central nervous system (CNS) stimulants in humans. \nA study in which patients were administered modafinil, methylphenidate, and a placebo found that armodafinil produces \"psychoactive and euphoric effects and feelings consistent with methylphenidate.\" Relative to modafinil, armodafinil reaches its peak concentration in the blood later after administration than modafinil does, which may make it more effective at improving wakefulness in patients with excessive daytime sleepiness.\nThe long-term risks of regular armodafinil intake have yet to be studied in detail.",
+    "source": "psychonautwiki",
+    "pw_title": "Waklert"
    },
    "mechanism": {
     "text": "Although the exact mechanism by which modafinil and its R-enantiomer armodafinil reduce sleepiness has not been fully elucidated, available evidence suggests they promote wakefulness by acting directly or indirectly on several components of the sleep/wake circuitry. Modafinil and armodafinil are thought to inhibit GABA and to promote the activity of dopamine, norepinephrine, histamine, and orexin/hypocretin.\n\nModafinil and armodafinil both raise norepinephrine (NE) and dopamine (DA) levels, possibly by blocking both the NE and DA reuptake transporters (NET and DAT). The action of NE at α-adrenergic receptors and of DA at dopamine D2 receptors is thought to contribute jointly to modafinil's wakefulness-promoting properties. Orexin is a key component of the arousal system, so modafinil's presumed action on the orexinergic system may help increase alertness. Modafinil may also indirectly raise histamine levels by reducing GABAergic inhibition of histaminergic neurons or by acting on orexinergic neurons. Raised histamine may contribute both to modafinil's wakefulness-promoting effect and to its potential to increase alertness.\n\nIn genetically engineered mice lacking the dopamine transporter (DAT), modafinil lost its wakefulness-promoting activity, which suggests that this activity depends on DAT. However, unlike that of amphetamine, modafinil's wakefulness-promoting effect is not attenuated in rats by the dopamine receptor antagonist haloperidol. In addition, α-methyl-p-tyrosine, a dopamine synthesis inhibitor, blocks the effects of amphetamine but not the locomotor activity induced by modafinil.",
-    "zh_sha": "450d9bd0fd440a72"
+    "zh_sha": "4bb0831ba70c178f"
    },
    "effects": {
     "names": [
@@ -7328,9 +7605,9 @@
   },
   "麦斯卡林": {
    "description": {
-    "text": "Mescaline (also known as 3,4,5-trimethoxyphenethylamine) is a naturally occurring classical psychedelic of the phenethylamine class. It is found naturally in the peyote cactus (Lophophora williamsii), the San Pedro cactus (Echinopsis pachanoi), the Peruvian torch cactus (Echinopsis peruviana), and within the Cactaceae and Fabaceae plant families. It is one of the oldest known psychedelics and the parent compound of the psychedelic phenethylamines, one of the two main subclasses of psychedelic compounds (the other being the tryptamines).\n\nMescaline was first isolated from the peyote cactus in 1897 by the German chemist Arthur Heffter. Indigenous peoples of Mexico have used peyote ritually for at least 5,700 years, and other mescaline-containing cacti such as San Pedro have a long history of use throughout South America, from Peru to Ecuador. Mescaline was a central focus of the life's work of American chemist Alexander Shulgin, who used it as a starting point for the synthesis of dozens of novel psychedelic compounds, documented in his 1991 book PiHKAL (\"Phenethylamines I Have Known and Loved\").\n\nSubjective effects include open- and closed-eye visuals, time distortion, increased introspection, conceptual thinking, euphoria, and ego dissolution. Mescaline is generally considered one of the gentlest, most insightful, and most euphoric psychedelics. It is well known for placing more emphasis on physical and tactile sensations than tryptamine-class psychedelics such as psilocybin or DMT (sometimes compared to MDMA), the latter of which tend toward more chaotic mindscapes and more dynamically active visual geometry. Its rich, organic, and complex character has led to its being regarded as one of the premier substances for psychedelic therapy. Synthetic mescaline is highly sought after by connoisseurs, but owing to its low potency and relatively high production costs it is typically available only in limited quantities.\n\nUnlike other heavily prohibited substances, mescaline has not been demonstrated to be physiologically toxic or habit-forming. However, adverse psychological reactions such as anxiety, delusions, illusions, and psychosis are still possible, particularly in individuals predisposed to mental illness. It should also be noted that in street markets, terms such as \"mescaline\" or \"synthetic mescaline\" are frequently used as deceptive labels for other psychedelics — such as 2C-x, DOx, or 25x-NBOMe — which are generally more dangerous. Harm reduction practices are strongly recommended if these substances are used.",
-    "source": "freeodwiki",
-    "zh_sha": "79204a66c55c7a68"
+    "text": "3,4,5-Trimethoxyphenethylamine (also known as mescaline) is a naturally-occurring classical psychedelic substance of the phenethylamine class.  It occurs naturally in the peyote cactus (Lophophora williamsii), San Pedro cactus (Echinopsis pachanoi), Peruvian Torch cactus (Echinopsis peruviana) as well as the Cactaceae plant and the Fabaceae bean families.  It is one of the oldest known hallucinogens and the parent compound of the psychedelic phenethylamines, one of the two major subclasses of psychedelic compounds (along with tryptamines).\nMescaline was first isolated from peyote in 1897 by the German chemist Arthur Heffter. The ritual use of the peyote cactus has occurred for at least 5700 years by Native Americans in Mexico and other mescaline-containing cacti such as the San Pedro have a long history of use in the South American continent, from Peru to Ecuador. Mescaline is an important part of the life's work of the American chemist Alexander Shulgin, who used it as a starting point for synthesizing dozens of novel psychedelic compounds that are documented in his 1991 book PiHKAL (\"Phenethylamines I Have Known and Loved\").\nSubjective effects include open and closed-eye visuals, time distortion, enhanced introspection, conceptual thinking, euphoria, and ego loss. Mescaline is generally considered to be one of the most gentle, insightful, and euphoric psychedelics. It is known for placing greater emphasis on bodily and tactile sensations (sometimes compared to MDMA) than psychedelic tryptamines like psilocybin or DMT, which tend to have a more frenetic headspace and dynamic visual geometry. It is considered to be one of the best agents for psychedelic therapy due to its mellow, organic, yet complex character. Synthetic mescaline is highly sought after by connoisseurs and is typically produced in limited batches, owing to its low potency and relatively high production cost. \nUnlike other highly prohibited substances, mescaline has not been proven to be physiologically toxic or addictive. Nevertheless, adverse psychological reactions such as anxiety, paranoia, delusions, and psychosis can still always occur, particularly among those predisposed to mental disorders. Additionally, it should be noted that in street markets terms like \"mescaline\" or \"synthetic mescaline\" are commonly used as deceptive labels for other psychedelics (e.g. 2C-x, DOx, or 25x-NBOMe) that are typically more dangerous. It is highly advised to use harm reduction practices if using this substance.",
+    "source": "psychonautwiki",
+    "pw_title": "Mescaline"
    },
    "mechanism": {
     "text": "Mescaline acts similarly to other psychedelics. It binds to and activates the serotonin 5-HT2A receptor with high affinity. How activation of the 5-HT2A receptor produces a psychedelic state is not fully understood, but it likely involves excitation of neurons in the prefrontal cortex. Mescaline is also known to bind to and activate the serotonin 5-HT2C receptor.",
@@ -7410,13 +7687,13 @@
   },
   "麻黄碱": {
    "description": {
-    "text": "Ephedrine is a naturally occurring central nervous system stimulant obtained from the plant Ephedra equisetina. It is commonly used as a stimulant, attention aid, decongestant, and appetite suppressant. It is frequently used to prevent hypotension during spinal anesthesia.\n\nEphedrine is closely related in structure to methamphetamine and pseudoephedrine, although its central nervous system effects are considerably weaker and longer-lasting than those of amphetamine-class compounds. Its peripheral stimulant effects resemble those of epinephrine, though it is less potent than epinephrine, the hormone produced by the adrenal gland in the body.",
-    "source": "freeodwiki",
-    "zh_sha": "267aa9163213c4a5"
+    "text": "Ephedrine is a naturally occurring central nervous system stimulant obtained from the plant Ephedra equisetina. Commonly used as a stimulant, concentration aid, decongestant, and appetite suppressant. It is often used to prevent low blood pressure during spinal anesthesia.\nEphedrine is closely related in structure to methamphetamine, and pseudoephedrine although its CNS actions are much less potent and also longer-acting than those of the amphetamines. Its peripheral stimulant actions are similar to but less powerful than those of epinephrine (adrenaline), a hormone produced in the body by the adrenal glands.",
+    "source": "psychonautwiki",
+    "pw_title": "Ephedrine"
    },
    "mechanism": {
     "text": "The primary mechanism of action of ephedrine involves increasing the activity of catecholamines at α, β1, and β2 adrenergic receptors. It also acts as an NDRA (norepinephrine-dopamine releasing agent).\n\nEphedrine is a sympathomimetic amine that acts on the sympathetic nervous system (SNS). The primary mechanism of action relies on its ability to indirectly stimulate the adrenergic receptor system by increasing norepinephrine activity at postsynaptic α and β receptors. Whether direct interaction with α receptors occurs is considered unlikely but remains a matter of debate. L-Ephedrine, and in particular its stereoisomer norpseudoephedrine (also found in khat), exerts indirect sympathomimetic effects; owing to its ability to cross the blood-brain barrier, it is a CNS stimulant similar to amphetamine but less pronounced, as it releases norepinephrine and dopamine in the substantia nigra.\n\nCompared with norephedrine, the presence of the N-methyl group reduces binding affinity at α receptors. Nevertheless, ephedrine binds better than N-methylephedrine, which carries an additional methyl group on the nitrogen atom. The spatial orientation of the hydroxyl group is also important for receptor binding and functional activity.",
-    "zh_sha": "538a0315b1762d0f"
+    "zh_sha": "e8cc47c55d9a0e36"
    },
    "effects": {
     "names": [
@@ -7465,7 +7742,7 @@
   },
   "鼠尾草素甲": {
    "description": {
-    "text": "Salvinorin A is the main active psychoactive molecule within Salvia Divinorum, a Mexican plant which has a long history of use as an entheogen by indigenous Mazatec shamans. It is structurally distinct from other naturally occurring hallucinogens (such as DMT, psilocin and mescaline) because it contains no nitrogen atoms, making it a terpenoid and not an alkaloid as is the norm. This means it cannot be rendered as a salt. \nIt also differs in subjective experience compared to other hallucinogens, and has been described as an atypical psychedelic although this formal classification is debatable.",
+    "text": "Salvinorin A is the main active psychoactive molecule within Salvia divinorum, a Mexican plant which has a long history of use as an entheogen by indigenous Mazatec shamans. It is structurally distinct from other naturally occurring hallucinogens (such as DMT, psilocin and mescaline) because it contains no nitrogen atoms, making it a terpenoid and not an alkaloid as is the norm. This means it cannot be rendered as a salt. \nIt also differs in subjective experience compared to other hallucinogens, and has been described as an atypical psychedelic although this formal classification is debatable.",
     "source": "psychonautwiki",
     "pw_title": "Salvinorin A"
    }

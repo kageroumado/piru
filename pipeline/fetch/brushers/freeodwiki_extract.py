@@ -13,7 +13,7 @@ Raw clone stays out-of-repo (e.g. ~/Developer/piru-data/freeodwiki); only the
 derived JSON is committed, mirroring drug-community.json.
 
 Usage:
-    python3 freeodwiki_extract.py <freeod-repo> [--out data/sources/freeodwiki.json]
+    python3 freeodwiki_extract.py [freeod-repo] [--out data/sources/freeodwiki.json]
 """
 
 from __future__ import annotations
@@ -23,7 +23,16 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
+from decimal import Decimal
 from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+_PIPELINE_DIR = str(REPO / "pipeline")
+if _PIPELINE_DIR not in sys.path:
+    sys.path.insert(0, _PIPELINE_DIR)
+
+import local_paths  # noqa: E402
 
 # --- Chinese label maps -----------------------------------------------------
 
@@ -54,14 +63,17 @@ ROUTE_KEYWORDS = [
     ("舌下含服", "sublingual"),
     ("舌下", "sublingual"),
     ("含服", "sublingual"),
+    ("口含", "sublingual"),
     ("静脉注射", "intravenous"),
     ("静脉", "intravenous"),
     ("肌肉注射", "intramuscular"),
-    ("肌肉", "intramuscular"),
+    ("肌肉给药", "intramuscular"),
+    ("皮下注射", "subcutaneous"),
     ("皮下", "subcutaneous"),
     ("透皮", "transdermal"),
     ("直肠给药", "rectal"),
     ("直肠", "rectal"),
+    ("肛注", "rectal"),
     ("鼻吸", "insufflation"),
     ("鼻腔", "insufflation"),
     ("鼻", "insufflation"),
@@ -73,31 +85,89 @@ ROUTE_KEYWORDS = [
 ]
 
 _CAS_RE = re.compile(r"\d{2,7}-\d{2}-\d")
+_FORMULA_TOKEN_RE = re.compile(r"^(?:[A-Z][a-z]?\d*)+$")
 
 # Chem-info card labels.
 CHEM_FORMULA = "分子式"
-CHEM_CAS = "CAS"  # matched as a substring ("CAS 号", "CAS号")
 # Each label set lists every spelling the wiki's pages use for that row.
-CHEM_IUPAC = ("系统名称", "系统命名")
-CHEM_NAMES = ("常用名称", "常见名称", "常用名", "取代名称")
+CHEM_IUPAC = ("系统名称", "系统命名", "系统名", "系统命名法", "系统命名法名称")
+CHEM_NAMES = (
+    "常用名称",
+    "常见名称",
+    "常用名",
+    "取代名称",
+    "通用名称",
+    "俗名",
+    "通用名",
+    "常用命名",
+    "常见命名",
+    "通用命名",
+    "通俗名称",
+    "同义词",
+)
 # The card's header cell, "可卡因（Cocaine）": the English name in the paren.
 CHEM_HEADER = "化学信息"
-CAT_PSYCHOACTIVE = ("精神活性分类", "精神活性类别", "精神药效分类")
+CAT_PSYCHOACTIVE = (
+    "精神活性分类",
+    "精神活性类别",
+    "精神活性类",
+    "精神药效分类",
+    "精神药效类别",
+    "精神药效类",
+    "精神药效",
+    "精神药理分类",
+    "精神药理类别",
+    "精神作用分类",
+    "活性分类",
+    "物质分类",
+)
 CAT_CHEMICAL = ("化学分类", "化学类别")
-ROUTE_HEADER = "给药途径"
+ROUTE_HEADERS = ("给药途径", "途径", "剂量分类")
+ROUTE_SECTION_VALUES = frozenset({"", "剂量", "给药剂量", "时长", "药效时长"})
 
 # Duration unit -> minutes multiplier.
-DURATION_UNITS = [
-    ("小时", 60.0),
-    ("时", 60.0),
-    ("分钟", 1.0),
-    ("分", 1.0),
-    ("天", 1440.0),
-    ("日", 1440.0),
-    ("秒", 1.0 / 60.0),
-    ("h", 60.0),
-    ("min", 1.0),
-]
+_DURATION_UNIT_MULT = {
+    "小时": 60.0,
+    "时": 60.0,
+    "hours": 60.0,
+    "hour": 60.0,
+    "hrs": 60.0,
+    "hr": 60.0,
+    "h": 60.0,
+    "分钟": 1.0,
+    "分": 1.0,
+    "minutes": 1.0,
+    "minute": 1.0,
+    "mins": 1.0,
+    "min": 1.0,
+    "m": 1.0,
+    "天": 1440.0,
+    "日": 1440.0,
+    "days": 1440.0,
+    "day": 1440.0,
+    "d": 1440.0,
+    "周": 10080.0,
+    "weeks": 10080.0,
+    "week": 10080.0,
+    "w": 10080.0,
+    "秒": 1.0 / 60.0,
+    "seconds": 1.0 / 60.0,
+    "second": 1.0 / 60.0,
+    "secs": 1.0 / 60.0,
+    "sec": 1.0 / 60.0,
+    "s": 1.0 / 60.0,
+}
+
+# Match each duration bound together with its own immediately attached unit so
+# mixed-unit ranges like "45m ~ 1.5h" or "30min-1h" convert each bound cleanly.
+_DUR_TOKEN_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\+?\s*"
+    r"(小时|时|分钟|分|天|日|周|秒|"
+    r"(?:hours|hour|hrs|hr|h|minutes|minute|mins|min|m|days|day|d|"
+    r"weeks|week|w|seconds|second|secs|sec|s)\b)?",
+    re.IGNORECASE,
+)
+_PAREN_NOTE_RE = re.compile(r"（[^）]*）|\([^)]*\)")
 
 # Micrograms are written with both the Greek small mu (μ, U+03BC) and the micro
 # sign (µ, U+00B5) across FreeOD Wiki pages — sometimes within a single page
@@ -110,10 +180,8 @@ _MU_VARIANTS = "μµ\U0001d707"
 _MU_TABLE = {ord(c): "µ" for c in _MU_VARIANTS}
 
 # Canonical unit per recognized token. The source uses latin (µg/mg/g/ml…) AND
-# native Chinese units (微克/毫克/克/毫升…); a cell whose unit goes unrecognized
-# defaults to "mg", turning a 50 微克 dose into 50 mg (1000×). Two-character
-# Chinese units (微克/毫克) must precede the one-character ones (克) in the
-# alternation below so the longer, more specific token wins.
+# native Chinese units (微克/毫克/克/毫升…); two-character Chinese units
+# (微克/毫克) precede one-character ones (克) so the longer token wins.
 _UNIT_CANON = {
     "µg": "µg",
     "ug": "µg",
@@ -135,27 +203,110 @@ _UNIT_CANON = {
     "升": "l",
 }
 
-# A unit only counts when it is attached to a number, longest/most-specific
-# match first, with a trailing word boundary. Anchoring to a digit and bounding
-# the tail stops a bare "g"/"l" from matching inside "µg"/"mg"/"ml" or a stray
-# latin letter in a prose cell (the "l" in a "…fatal…" warning row).
-_UNIT_RE = re.compile(r"\d\s*(µg|mcg|ug|mg|ng|kg|ml|µl|微克|毫克|纳克|千克|毫升|微升|g|l|克|升)\b")
+# Compatible unit scales for normalizing mixed-unit dose routes (e.g. MK-801
+# mixes µg tiers with a 1.5 mg heavy tier; Tizanidine mixes a 25 µg threshold
+# with mg tiers). Decimal factors avoid binary float rounding noise.
+_MASS_SCALE = {
+    "ng": Decimal("1e-6"),
+    "µg": Decimal("1e-3"),
+    "mg": Decimal("1"),
+    "g": Decimal("1e3"),
+    "kg": Decimal("1e6"),
+}
+_VOL_SCALE = {
+    "µl": Decimal("1e-3"),
+    "ml": Decimal("1"),
+    "l": Decimal("1e3"),
+}
+_UNIT_TIEBREAK = ("mg", "µg", "g", "ml", "µl", "l", "ng", "kg")
 
-_NUM_RE = re.compile(r"\d+(?:\.\d+)?")
-_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")  # [txt](url) and ![alt](url)
-_FOOTNOTE_RE = re.compile(r"\[\^?\d+\]")  # [^1] and [12]
+# A unit only counts when it is attached to a number (with optional "+" between
+# digit and unit, as in "80+ mg" or "100+ mg"), longest/most-specific match
+# first. Latin units forbid a trailing Latin letter (rather than \b) so Chinese
+# suffixes like "50mg以上" still match while stray letters inside English words
+# do not.
+_UNIT_RE = re.compile(
+    r"\d\+?\s*(?:(µg|mcg|ug|mg|ng|kg|ml|µl|g|l)(?![A-Za-z])|(微克|毫克|纳克|千克|毫升|微升|克|升))"
+)
+_WEIGHT_DOSE_RE = re.compile(r"/\s*kg\b|/\s*千克|/\s*公斤|每千克|每公斤|千克体重|体重", re.I)
+_BR_RE = re.compile(r"<br\s*/?>", re.I)
+_DOSE_WARNING_RE = re.compile(
+    r"(?:警告|注意|在?严重剂量|强烈剂量|鼻吸.*可能致死|可能(?:会)?致[命死])"
+)
+# Standalone dose number: consume the complete digit run without backtracking,
+# and reject digits embedded in chemical identifiers like "25B-NBOMe",
+# "25I-NBOH", or "2C-B" while allowing unit-attached forms like "50mg以上" or
+# "0.1µg".
+_DOSE_NUM_RE = re.compile(
+    r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)(?![\d.])"
+    r"(?=(?:$|[^A-Za-z]|(?:mcg|ug|mg|ng|kg|ml|g|l)(?![A-Za-z])))",
+    re.IGNORECASE,
+)
+
+_CLICKABLE_IMG_RE = re.compile(r"\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
+_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)(?:\{[^}]*\})?")
+_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)(?:\{[^}]*\})?")
+_FOOTNOTE_RE = re.compile(r"\\?\[\^?\d+\\?\]")
 _HTML_RE = re.compile(r"<[^>]+>")
+_LATEX_RE = re.compile(r"\$([^$\n]+)\$")
+_ITALIC_UNDERSCORE_RE = re.compile(r"(?<![A-Za-z0-9])_([^_\n]+)_(?![A-Za-z0-9])")
+# Single catgirl sentence-ending "喵" right before punctuation (never "喵喵",
+# which is 4-MMC's nickname, and never leaving an orphaned leading punctuation
+# mark like "！..." after stripping a sentence-initial "喵！").
+_MEOW_PUNCT_RE = re.compile(r"(?<=[^\s，。！？；喵])喵(?!喵)(?=[，。！？；])")
+_MEOW_LEAD_RE = re.compile(r"^喵[！!，,。]\s*")
+
+_LATEX_GREEK = {
+    "alpha": "α",
+    "beta": "β",
+    "gamma": "γ",
+    "delta": "δ",
+    "epsilon": "ε",
+    "kappa": "κ",
+    "lambda": "λ",
+    "mu": "μ",
+    "pi": "π",
+    "sigma": "σ",
+    "omega": "ω",
+}
+
+
+def _clean_latex_expr(expr: str) -> str:
+    """Convert an inline $...$ LaTeX fragment into readable plain text."""
+    t = expr.strip()
+    t = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", t)
+    for name, sym in _LATEX_GREEK.items():
+        t = re.sub(rf"\\{name}(?![A-Za-z])", sym, t)
+    t = t.replace(r"\%", "%").replace(r"\times", "×").replace(r"\pm", "±")
+    t = t.replace(r"\ ", " ")
+    # Subscripts drop the underscore and braces (C_{12} -> C12, α_{2}δ -> α2δ);
+    # superscripts drop braces while keeping "^" for exponents like 10^-4.07.
+    t = re.sub(r"_\{([^{}]+)\}", r"\1", t)
+    t = re.sub(r"_([A-Za-z0-9])", r"\1", t)
+    t = re.sub(r"\^\{([^{}]+)\}", r"^\1", t)
+    t = t.replace("{", "").replace("}", "")
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def strip_md(s: str) -> str:
     """Reduce inline Markdown/HTML to plain text for label/value matching."""
+    s = _CLICKABLE_IMG_RE.sub("", s)
+    s = _IMG_RE.sub("", s)
     s = _LINK_RE.sub(lambda m: m.group(1), s)
     s = _FOOTNOTE_RE.sub("", s)
+    s = _LATEX_RE.sub(lambda m: _clean_latex_expr(m.group(1)), s)
     s = _HTML_RE.sub("", s)
     s = s.replace("**", "").replace("*", "").replace("`", "")
-    s = s.replace("\\~", "~").replace("\\", "")
-    s = s.replace(" ", " ").replace(" ", " ").replace("​", "")
+    s = _ITALIC_UNDERSCORE_RE.sub(r"\1", s)
+    s = s.replace("\\~", "~").replace("\\+", "+").replace("\\-", "-").replace("\\", "")
+    s = s.replace("\u00a0", " ").replace("\u2009", " ").replace("\u200b", "")
     return s.strip()
+
+
+def clean_prose(s: str) -> str:
+    """Strip Markdown and unambiguous trailing catgirl '喵' filler in prose."""
+    t = _MEOW_PUNCT_RE.sub("", strip_md(s))
+    return _MEOW_LEAD_RE.sub("", t).strip()
 
 
 def clean_cell(s: str) -> str:
@@ -167,6 +318,8 @@ def clean_cell(s: str) -> str:
 def match_route(text: str) -> str | None:
     """Return a route raw value if `text` begins with / contains a route keyword."""
     t = clean_cell(text)
+    if t == "肌肉":
+        return "intramuscular"
     for kw, route in ROUTE_KEYWORDS:
         if t.startswith(kw):
             return route
@@ -176,17 +329,42 @@ def match_route(text: str) -> str | None:
     return None
 
 
+def _normalize_range_dashes(s: str) -> str:
+    return (
+        s.replace("~", "-")
+        .replace("～", "-")
+        .replace("〜", "-")
+        .replace("–", "-")
+        .replace("—", "-")
+    )
+
+
 def parse_dose_value(raw: str) -> tuple[str, object, str | None] | None:
     """Parse a dose cell. Returns (kind, value, unit) where kind is 'scalar' or
     'range', value is float or {'min','max'}, and unit is the detected unit or
     None when the cell carries no recognizable number-attached unit (the caller
-    then keeps the route's existing unit rather than guessing 'mg')."""
-    s = strip_md(raw).translate(_MU_TABLE)
-    s = s.replace("~", "-").replace("–", "-").replace("—", "-")
+    then resolves the route's unit across sibling tiers)."""
+    # Drop trailing <br> warning notes before markdown stripping removes <br>.
+    head = _BR_RE.split(raw, maxsplit=1)[0]
+    s = strip_md(head).translate(_MU_TABLE)
+    if not s or "?" in s or "？" in s:
+        return None
+    if _WEIGHT_DOSE_RE.search(s):
+        return None
+    # Stop at inline warning/fatality clauses so numbers inside notes
+    # ("100 mg + 警告：超过125mg有断片风险" or "25B-NBOMe在严重剂量下可能致命")
+    # never bleed into the dose bounds.
+    warn = _DOSE_WARNING_RE.search(s)
+    if warn:
+        s = s[: warn.start()].strip()
+        if not s:
+            return None
+    s = _normalize_range_dashes(s)
     s = re.sub(r"(?<=\d),(?=\d)", "", s)  # 1,000 -> 1000
     m = _UNIT_RE.search(s.lower())
-    unit = _UNIT_CANON.get(m.group(1)) if m else None
-    nums = [float(n) for n in _NUM_RE.findall(s)]
+    token = (m.group(1) or m.group(2)) if m else None
+    unit = _UNIT_CANON.get(token) if token else None
+    nums = [float(n) for n in _DOSE_NUM_RE.findall(s)]
     if not nums:
         return None
     if len(nums) >= 2:
@@ -197,36 +375,95 @@ def parse_dose_value(raw: str) -> tuple[str, object, str | None] | None:
     return ("scalar", nums[0], unit)
 
 
+def _scale_dose_value(val: object, factor: Decimal) -> object:
+    if isinstance(val, dict):
+        return {
+            "min": float(Decimal(str(val["min"])) * factor),
+            "max": float(Decimal(str(val["max"])) * factor),
+        }
+    return float(Decimal(str(val)) * factor)
+
+
+def normalize_route_doses(tiers: dict[str, tuple[object, str | None]]) -> dict | None:
+    """Normalize per-tier `(value, unit)` entries for one route into a single
+    canonical unit, converting compatible mass/volume tiers and dropping any
+    tier with an incompatible dimension."""
+    if not tiers:
+        return None
+    unit_counts = Counter(u for _, u in tiers.values() if u)
+    if not unit_counts:
+        canon = "mg"
+    else:
+        common_unit = tiers.get("common", (None, None))[1]
+
+        def _rank(u: str) -> tuple[int, int, int]:
+            tie = -_UNIT_TIEBREAK.index(u) if u in _UNIT_TIEBREAK else -99
+            return (unit_counts[u], 1 if u == common_unit else 0, tie)
+
+        canon = max(unit_counts, key=_rank)
+
+    out: dict[str, object] = {"unit": canon}
+    for tier, (val, unit) in tiers.items():
+        if unit is None or unit == canon:
+            out[tier] = val
+        elif unit in _MASS_SCALE and canon in _MASS_SCALE:
+            out[tier] = _scale_dose_value(val, _MASS_SCALE[unit] / _MASS_SCALE[canon])
+        elif unit in _VOL_SCALE and canon in _VOL_SCALE:
+            out[tier] = _scale_dose_value(val, _VOL_SCALE[unit] / _VOL_SCALE[canon])
+        # Incompatible dimensions (e.g. ml mixed into a mg route) are dropped.
+    return out if len(out) > 1 else None
+
+
 def parse_duration_value(raw: str) -> dict | None:
     """Parse a duration cell into {'min','max'} minutes."""
-    s = strip_md(raw)
-    s = s.replace("~", "-").replace("–", "-").replace("—", "-")
-    mult = 1.0
-    for token, m in DURATION_UNITS:
-        if token in s:
-            mult = m
-            break
-    nums = [float(n) for n in _NUM_RE.findall(s)]
-    if not nums:
+    head = _BR_RE.split(raw, maxsplit=1)[0]
+    s = strip_md(head)
+    # Remove parenthetical caveats before scanning numbers/units so notes like
+    # "30 - 90 分钟（部分口服报告可达 2 - 3 小时…）" do not hijack the unit.
+    s = _PAREN_NOTE_RE.sub("", s)
+    if "（" in s:
+        s = s.split("（", 1)[0]
+    if "(" in s:
+        s = s.split("(", 1)[0]
+    if not s or "?" in s or "？" in s:
         return None
-    lo = nums[0] * mult
-    hi = (nums[1] if len(nums) >= 2 else nums[0]) * mult
+    s = _normalize_range_dashes(s)
+
+    tokens = [
+        (float(m.group(1)), (m.group(2) or "").lower() or None) for m in _DUR_TOKEN_RE.finditer(s)
+    ]
+    if not tokens:
+        return None
+
+    # Fallback unit if one appears detached from the digits (rare).
+    fallback_unit: str | None = None
+    for tok, _mult in _DURATION_UNIT_MULT.items():
+        if len(tok) >= 2 and tok in s.lower():
+            fallback_unit = tok
+            break
+
+    if len(tokens) == 1:
+        val, u = tokens[0]
+        mult = _DURATION_UNIT_MULT.get(u or fallback_unit or "", 1.0)
+        mins = val * mult
+        return {"min": mins, "max": mins}
+
+    (v0, u0), (v1, u1) = tokens[0], tokens[1]
+    eff_u0 = u0 or u1 or fallback_unit or ""
+    eff_u1 = u1 or u0 or fallback_unit or ""
+    lo = v0 * _DURATION_UNIT_MULT.get(eff_u0, 1.0)
+    hi = v1 * _DURATION_UNIT_MULT.get(eff_u1, 1.0)
+    if lo > hi:
+        return None
     return {"min": lo, "max": hi}
 
 
-# A locant comma inside a systematic name — "2,5-dimethoxy…", "3,4-methylenedioxy…".
-# The separator split has no way to know a comma is part of a chemical name, so it
-# cuts "4-Bromo-2,5-dimethoxyphenethylamine" into "4-Bromo-2" + "5-dimethoxy…".
-# The tell is unambiguous: the left piece ENDS in a digit and the right piece
-# BEGINS with a digit followed by a hyphen. No real pair of separate names looks
-# like that, and both halves are useless alone: a fragment like "5-二甲氧基苯乙胺"
-# would alias every 2C-x compound, and the full name would be unsearchable.
-# The right piece may itself be a bare locant — "8-bromo-2,3,6,7-benzo…" splits
-# into four pieces, of which the middle two are just "3" and "6". A bare number is
-# never a name on its own (``_add_alias`` drops those as noise anyway), so folding
-# it leftwards is always the better reading.
-_LOCANT_LEFT_RE = re.compile(r"\d$")
-_LOCANT_RIGHT_RE = re.compile(r"^\d+(?:[-,]|$)")
+# A locant comma inside a systematic name — "2,5-dimethoxy…", "3,4-methylenedioxy…",
+# "3′,4′-MD-PCPy", "N,N-DMT". The tell is unambiguous: the left piece ends in a
+# digit (with optional prime) or N/O locant, and the right piece begins with a
+# matching locant followed by a hyphen/comma or end of token.
+_LOCANT_LEFT_RE = re.compile(r"(?:\d[′']?|(?:^|[\s\-])[NO])$")
+_LOCANT_RIGHT_RE = re.compile(r"^(?:\d+[′']?|[NO])(?:[-,]|$)")
 
 
 def rejoin_locant_splits(parts: list[str]) -> list[str]:
@@ -240,7 +477,7 @@ def rejoin_locant_splits(parts: list[str]) -> list[str]:
     return out
 
 
-_NAME_SEPARATORS = frozenset("、,，/;；")
+_NAME_SEPARATORS = frozenset("、,，/;；／")
 _OPENERS, _CLOSERS = "([（【", ")]）】"
 
 
@@ -281,13 +518,30 @@ def pick_cas(value: str) -> str | None:
     with a note: "113-45-1<br>298-59-9（盐酸盐）". The first number is the
     substance, unless another is marked racemic (消旋) without being a salt (盐),
     as on pages whose first number is one enantiomer."""
+    normalized = value.replace("–", "-").replace("—", "-").replace("−", "-")
     entries = [
-        (m.group(0), value[m.end() : m.end() + 12].split("<br")[0]) for m in _CAS_RE.finditer(value)
+        (m.group(0), normalized[m.end() : m.end() + 12].split("<br")[0])
+        for m in _CAS_RE.finditer(normalized)
     ]
     for number, note in entries:
         if "消旋" in note and "盐" not in note:
             return number
     return entries[0][0] if entries else None
+
+
+def parse_formula(value: str) -> str | None:
+    """Extract and validate a chemical formula, picking the freebase row when a
+    cell lists multiple salt forms (e.g. '游离碱：C12H19NO2<br>苯磺酸盐：…')."""
+    segments = [strip_md(seg) for seg in _BR_RE.split(value) if strip_md(seg)]
+    if not segments:
+        return None
+    ordered = sorted(segments, key=lambda seg: 0 if "游离碱" in seg else 1)
+    for seg in ordered:
+        cleaned = re.sub(r"^[^A-Za-z]*[：:]\s*", "", seg).strip()
+        candidate = re.split(r"[·•\s(（,，;；]", cleaned, maxsplit=1)[0].strip()
+        if len(candidate) >= 2 and _FORMULA_TOKEN_RE.match(candidate):
+            return candidate
+    return None
 
 
 def is_table_row(line: str) -> bool:
@@ -341,10 +595,10 @@ def parse_page(path: Path) -> dict | None:
         "doses": {},  # route -> {tier: scalar|range, unit}
         "durations": {},  # route -> {phase: {min,max}}
         "subjective_effects": [],
-        "interactions": [],  # captured for future use; ingester ignores for now
         "description": None,
     }
 
+    raw_doses: dict[str, dict[str, tuple[object, str | None]]] = {}
     current_route = "oral"
     # Set by a multi-column 给药途径 header: the route each value column belongs to.
     columns: list[str | None] | None = None
@@ -359,11 +613,13 @@ def parse_page(path: Path) -> dict | None:
             if r:
                 current_route = r
                 columns = None
+                interaction_table = False
                 continue
         stripped = line.strip()
-        # A heading that is only a route name ("#### **口服**", "#### [抽吸](…)")
-        # starts that route's section.
+        # A heading ends any open interaction table; a short route-only heading
+        # ("#### **口服**", "#### [抽吸](…)") starts that route's section.
         if stripped.startswith("#"):
+            interaction_table = False
             heading = clean_cell(stripped.lstrip("#"))
             r = match_route(heading) if 0 < len(heading) <= 8 else None
             if r:
@@ -379,9 +635,11 @@ def parse_page(path: Path) -> dict | None:
             if r:
                 current_route = r
                 columns = None
+                interaction_table = False
                 continue
 
         if not is_table_row(line):
+            interaction_table = False
             continue
 
         cells = row_cells(line)
@@ -390,7 +648,7 @@ def parse_page(path: Path) -> dict | None:
         label = clean_cell(cells[0])
         value = cells[1]
 
-        if label == ROUTE_HEADER:
+        if label in ROUTE_HEADERS:
             routes = route_columns(cells)
             if routes:
                 current_route = routes[0] or current_route
@@ -399,14 +657,9 @@ def parse_page(path: Path) -> dict | None:
             continue
 
         # Per-route section header — a table row whose first cell is just a route
-        # name and whose value cell is empty ("| [口服] | |" then a "---" separator
-        # and a per-route dose/duration grid). This is distinct from the inline
-        # "⇣ [route]" and "**[route]** (Bioavailability)" headers above. Without it
-        # each route's grid collapses onto the default "oral" and the last table
-        # wins — e.g. morphine's intravenous ladder overwriting its oral ladder.
-        # The empty-value + short-label guard keeps prose/bold section headers
-        # (剂量 / 持续时间 / 给药途径) from matching a single-char route keyword.
-        if not clean_cell(value) and 0 < len(label) <= 6:
+        # name and whose value cell is empty or a section title ("| [口服] | |"
+        # or "| **[抽吸]** | **剂量** |").
+        if clean_cell(value) in ROUTE_SECTION_VALUES and 0 < len(label) <= 6:
             r = match_route(label)
             if r:
                 current_route = r
@@ -414,30 +667,18 @@ def parse_page(path: Path) -> dict | None:
                 interaction_table = False
                 continue
 
-        # Interaction table header toggles capture of the emoji-severity rows.
+        # Skip interaction tables cleanly without polluting doses/durations.
         if "相互作用" in label or "药物联用" in label:
             interaction_table = True
             continue
         if interaction_table:
-            sev = None
-            if "严禁联用" in value:
-                sev = "prohibited"
-            elif "联用危险" in value or "💔" in value:
-                sev = "dangerous"
-            elif "谨慎联用" in value or "⚠" in value:
-                sev = "caution"
-            if sev and label and label not in ("---", ""):
-                rec["interactions"].append({"with": label, "severity": sev})
-            # An all-dashes separator or a non-emoji row ends the table.
-            if set(label) <= {"-"} and label:
-                pass
             continue
 
         # Chem-info / category rows.
         if label == CHEM_FORMULA and not rec["formula"]:
-            rec["formula"] = strip_md(value) or None
+            rec["formula"] = parse_formula(value)
             continue
-        if label.startswith(CHEM_CAS) and not rec["cas"]:
+        if label.lower().startswith("cas") and not rec["cas"]:
             rec["cas"] = pick_cas(value)
             continue
         if label in CHEM_IUPAC and not rec["iupac"]:
@@ -460,26 +701,49 @@ def parse_page(path: Path) -> dict | None:
             per_route = [(current_route, value)]
 
         if label in DOSE_TIERS:
+            tier = DOSE_TIERS[label]
             for route, cell in per_route:
                 parsed = parse_dose_value(cell)
                 if parsed:
                     _, val, unit = parsed
-                    d = rec["doses"].setdefault(route, {"unit": "mg"})
-                    d[DOSE_TIERS[label]] = val
-                    # Only a recognized, number-attached unit overrides the route's
-                    # default — a prose/garbled tier row must not clobber the real
-                    # unit set by a sibling row (the per-route unit is shared).
-                    if unit:
-                        d["unit"] = unit
+                    raw_doses.setdefault(route, {}).setdefault(tier, (val, unit))
+            # Side-by-side 4-column table (col 0/1 = dose, col 2/3 = duration,
+            # as on ALD-52, 4-MeO-PCP, 海洛因).
+            if not columns and len(cells) >= 4:
+                c2 = clean_cell(cells[2])
+                if c2 in DURATION_PHASES:
+                    prof = parse_duration_value(cells[3])
+                    if prof:
+                        rec["durations"].setdefault(current_route, {}).setdefault(
+                            DURATION_PHASES[c2], prof
+                        )
             continue
 
         # Duration phase rows.
         if label in DURATION_PHASES:
+            phase = DURATION_PHASES[label]
             for route, cell in per_route:
                 prof = parse_duration_value(cell)
                 if prof:
-                    rec["durations"].setdefault(route, {})[DURATION_PHASES[label]] = prof
+                    rec["durations"].setdefault(route, {}).setdefault(phase, prof)
             continue
+
+        # Side-by-side duration continuation row with empty dose columns
+        # (e.g. ALD-52 "| | | **药效残余** | 4 - 24 小时 |").
+        if not columns and not label and len(cells) >= 4:
+            c2 = clean_cell(cells[2])
+            if c2 in DURATION_PHASES:
+                prof = parse_duration_value(cells[3])
+                if prof:
+                    rec["durations"].setdefault(current_route, {}).setdefault(
+                        DURATION_PHASES[c2], prof
+                    )
+            continue
+
+    for route, tiers in raw_doses.items():
+        normalized = normalize_route_doses(tiers)
+        if normalized:
+            rec["doses"][route] = normalized
 
     # Subjective effects: links into the 药效/ index.
     seen = set()
@@ -490,7 +754,7 @@ def parse_page(path: Path) -> dict | None:
             rec["subjective_effects"].append(name)
 
     # Lead description: first prose paragraph block after the card/tables,
-    # before the first "## " section heading.
+    # before the first major content "## " section heading.
     rec["description"] = extract_description(lines)
     # Pharmacology section -> locale-aware Mechanism of Action text.
     rec["mechanism"] = extract_section(lines, ("药理学", "药理作用"))
@@ -512,7 +776,7 @@ def parse_page(path: Path) -> dict | None:
 
     # Dedup name list against the title.
     rec["names"] = list(dict.fromkeys(n for n in rec["names"] if n and n != title))
-    rec["categories"] = list(dict.fromkeys(rec["categories"]))
+    rec["categories"] = list(dict.fromkeys(c for c in rec["categories"] if c != "class"))
     rec["tags"] = list(dict.fromkeys(rec["tags"]))
 
     # Keep only records that carry usable substance data.
@@ -521,50 +785,124 @@ def parse_page(path: Path) -> dict | None:
     return rec
 
 
+_BOILERPLATE_PARA_RE = re.compile(
+    r"由于(?:个体|个人|每个人)[间在的]*体重"
+    r"|总是从较低剂量开始"
+    r"|免责声明"
+    r"|(?:本站|本网站|这里|PW|FreeODwiki|以上)\s*的?(?:给药)?剂量.*?(?:教育|仅供|推荐|核实|参考)"
+    r"|(?:强烈|非常)(?:建议不要|不建议).*(?:联用|混合使用|混在一起|服用高剂量|高剂量|大剂量|鼻吸)"
+    r"|联用时.*可能(?:会)?(?:导致|发生)致命"
+    r"|致命的药物过量.*可能"
+    r"|(?:本|此|这个)页面尚未(?:经过|获得|得到)|还没有完全得到本站管理员"
+    r"|可能包含一些不正确的信息.*风格和语法"
+    r"|由于本物质缺少信息，请谨慎看待"
+    r"|(?:关于|如需了解)如何正确格式化.*(?:物质|药物)条目"
+    r"|^(?:请勿|不要)(?:将其?)?与.*混淆"
+    r"|^请勿将.*混淆"
+    r"|^下表列出的是.*处方药"
+    r"|^(?:时长|剂量)收集自"
+    r"|^(?:目录|剂量|时长|药物联用|相互作用|briefing|还行|⇣\s*\S*)$"
+)
+
+# Pre-overview "## " headings that precede the article's lead prose on a few
+# pages (e.g. 美洛加巴林's clinical dosing table, 4-MeO-PCP's summary card).
+_PRE_OVERVIEW_H2 = ("总结", "概览", "概要", "给药途径", "临床剂量")
+
+
+def _is_boilerplate_para(plain: str) -> bool:
+    return bool(_BOILERPLATE_PARA_RE.search(plain))
+
+
 def extract_description(lines: list[str]) -> str | None:
     paras: list[str] = []
     buf: list[str] = []
     started = False
+    in_caption = False
+    in_code = False
+    admon_indent: int | None = None
+
     for raw in lines:
         line = raw.strip()
+        indent = len(raw) - len(raw.lstrip(" \t"))
+
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+
+        if line.startswith("///"):
+            in_caption = not in_caption
+            continue
+        if in_caption:
+            continue
+
+        # Skip MkDocs admonition blocks ("!!! ..." / "- !!! ...") and their
+        # indented body lines.
+        if line.startswith("!!!") or line.startswith("- !!!"):
+            admon_indent = indent
+            continue
+        if admon_indent is not None:
+            if not line or indent > admon_indent:
+                continue
+            admon_indent = None
+
         if line.startswith("## "):
-            break  # first major section ends the overview
+            heading = strip_md(line[3:]).strip()
+            if not paras and not buf and any(h in heading for h in _PRE_OVERVIEW_H2):
+                continue
+            break  # first major content section ends the overview
+
         if is_table_row(raw) or line.startswith("|"):
             continue
         if (
             line.startswith("#")
-            or line.startswith("!!!")
             or line.startswith("<")
             or line.startswith("[◀")
+            or line.startswith("◀")
             or line.startswith("---")
+            or line.startswith("===")
+            or line.startswith("<!--")
         ):
             continue
-        if line.startswith("- ") or line.startswith("* ") or line.startswith(">"):
+        if (
+            line.startswith("- ")
+            or line.startswith("* ")
+            or line.startswith("+ ")
+            or line.startswith(">")
+        ):
             continue
         if not line:
             if buf:
-                paras.append(" ".join(buf))
+                para = " ".join(buf)
+                if not _is_boilerplate_para(para):
+                    paras.append(para)
                 buf = []
             continue
-        plain = strip_md(line)
+
+        plain = clean_prose(line)
+        if plain == "目录":
+            break
+        if not plain or _is_boilerplate_para(plain):
+            continue
+
         # The overview starts at the bold compound-name lead paragraph.
         if not started:
             if (
-                "**" in raw
-                and "（" in raw
-                or (plain and len(plain) > 40 and "**" in raw)
-                or plain
-                and len(plain) > 60
+                ("**" in raw and ("（" in plain or "(" in plain))
+                or (len(plain) > 40 and "**" in raw)
+                or len(plain) > 60
             ):
                 started = True
             else:
                 continue
-        if plain:
-            buf.append(plain)
+        buf.append(plain)
         if len(paras) >= 4:
             break
     if buf:
-        paras.append(" ".join(buf))
+        para = " ".join(buf)
+        if not _is_boilerplate_para(para):
+            paras.append(para)
     text = "\n\n".join(p for p in paras if p).strip()
     return text or None
 
@@ -609,12 +947,14 @@ def extract_english_names(title: str, lines: list[str]) -> list[str]:
 def extract_section(lines: list[str], headers: tuple[str, ...]) -> str | None:
     """Collect prose under a `## <header>` heading until the next `## ` heading.
 
-    Tables, images, callouts, and figure rows are skipped; the remaining prose
-    is returned as paragraph-joined plain text (or None if the section is
-    absent/empty)."""
+    Tables, images, captions, code fences, callouts, and figure rows are skipped;
+    the remaining prose is returned as paragraph-joined plain text (or None if
+    the section is absent/empty)."""
     paras: list[str] = []
     buf: list[str] = []
     capturing = False
+    in_caption = False
+    in_code = False
     for raw in lines:
         line = raw.strip()
         if line.startswith("## "):
@@ -622,15 +962,28 @@ def extract_section(lines: list[str], headers: tuple[str, ...]) -> str | None:
             if capturing:
                 break  # next major section ends the capture
             capturing = any(h in heading for h in headers)
+            in_caption = False
+            in_code = False
             continue
         if not capturing:
             continue
-        if line.startswith("### "):
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if line.startswith("///"):
+            in_caption = not in_caption
+            continue
+        if in_caption:
+            continue
+        if line.startswith("#"):
             continue  # keep subsection prose, drop the subheading itself
         if (
             is_table_row(raw)
             or line.startswith("|")
             or line.startswith("!")
+            or line.startswith("[![")
             or line.startswith("<")
             or line.startswith("---")
         ):
@@ -640,7 +993,7 @@ def extract_section(lines: list[str], headers: tuple[str, ...]) -> str | None:
                 paras.append(" ".join(buf))
                 buf = []
             continue
-        plain = strip_md(line.lstrip("-*> ").strip())
+        plain = clean_prose(line.lstrip("-*> ").strip())
         if plain:
             buf.append(plain)
         if len(paras) >= 5:
@@ -651,7 +1004,8 @@ def extract_section(lines: list[str], headers: tuple[str, ...]) -> str | None:
     return text or None
 
 
-ENGLISH = Path("data/sources/freeodwiki-en.json")
+DEFAULT_OUT = REPO / "data/sources/freeodwiki.json"
+ENGLISH = REPO / "data/sources/freeodwiki-en.json"
 
 
 def zh_sha(value) -> str:
@@ -703,12 +1057,19 @@ def merge_english(records: list[dict], store: Path) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("repo", type=Path, help="Path to a FreeODwiki clone")
-    ap.add_argument("--out", type=Path, default=Path("data/sources/freeodwiki.json"))
+    ap.add_argument(
+        "repo",
+        type=Path,
+        nargs="?",
+        default=None,
+        help="Path to a FreeODwiki clone (default: <piru-data>/freeodwiki)",
+    )
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--english", type=Path, default=ENGLISH, help="English text store to merge")
     args = ap.parse_args()
 
-    drug_dir = args.repo / "药物"
+    repo_dir = args.repo if args.repo is not None else local_paths.piru_data_dir() / "freeodwiki"
+    drug_dir = repo_dir / "药物"
     if not drug_dir.is_dir():
         print(f"error: {drug_dir} not found", file=sys.stderr)
         return 1
