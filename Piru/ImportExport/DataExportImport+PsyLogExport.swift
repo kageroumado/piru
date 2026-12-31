@@ -3,7 +3,8 @@ import SwiftData
 
 // MARK: - Route Mapping
 
-private extension RouteOfAdministration {
+extension RouteOfAdministration {
+    /// The route's name in a PsychonautWiki journal file.
     var psylogName: String {
         switch self {
         case .oral: "ORAL"
@@ -75,8 +76,9 @@ extension DataExportImport {
     /// holding everyone's doses, titled by the first of them that has a title.
     ///
     /// Every custom substance a dose names, and the library lacks, goes into
-    /// `customUnits` with its color, and its doses name it by id: PW 18's
-    /// shape for a custom substance.
+    /// `customUnits` with its color and its doses and durations per route
+    /// (``PsyLogCustomRoutes/roaInfos(for:creationDate:nextID:)``), and its
+    /// doses name it by id: PW 18's shape for a custom substance.
     @MainActor
     static func makePsyLogFile(people: [PsyLogPerson]) throws -> PsyLogFile {
         var groups: [PsyLogExportGroup] = []
@@ -86,6 +88,7 @@ extension DataExportImport {
         var customUnits: [PsyLogCustomUnit] = []
         var customUnitIDs: [String: Int] = [:]
         var usedIDs: Set<Int> = []
+        var nextRoaInfoID = 1
         for person in people {
             let personGroups = try psyLogGroups(for: person)
             let dosed = personGroups.lazy.flatMap(\.group.doses).map(\.entry)
@@ -99,9 +102,11 @@ extension DataExportImport {
                 }
                 customUnitIDs[custom.name.lowercased()] = id
                 let firstDose = dosed.filter { $0.substance.lowercased() == custom.name.lowercased() }.map(\.timestamp).min()
+                let creationDate = (firstDose ?? Date(timeIntervalSince1970: 0)).msSince1970
                 customUnits.append(PsyLogCustomUnit(
                     id: id, name: custom.name, unit: custom.unit, color: "BLUE", note: custom.notes,
-                    creationDate: (firstDose ?? Date(timeIntervalSince1970: 0)).msSince1970,
+                    creationDate: creationDate,
+                    roaInfos: PsyLogCustomRoutes.roaInfos(for: custom, creationDate: creationDate, nextID: &nextRoaInfoID),
                 ))
             }
             for group in personGroups {

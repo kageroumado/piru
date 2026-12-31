@@ -147,12 +147,12 @@ nonisolated struct PsyLogFile: Codable {
     }
 
     /// Encodes the **exact** PsychonautWiki 18 shape — `exportSource`,
-    /// `experiences`, `substanceCompanions`, `customUnits` and an empty `tags`
-    /// — and nothing else. Piru-only data
-    /// (a custom substance's category, durations and doses, daily-dose items,
-    /// per-dose location) is deliberately omitted; full-fidelity round-trips
-    /// use the Piru-native format instead. This keeps the file importable by
-    /// PsychonautWiki.
+    /// `experiences`, `substanceCompanions`, `customUnits` (with each custom
+    /// substance's doses and durations as `roaInfos`) and an empty `tags` —
+    /// and nothing else. Piru-only data (a custom substance's category and
+    /// half-life, daily-dose items, per-dose location) is deliberately
+    /// omitted; full-fidelity round-trips use the Piru-native format instead.
+    /// This keeps the file importable by PsychonautWiki.
     func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(Self.exportSourceValue, forKey: .exportSource)
@@ -170,17 +170,22 @@ nonisolated struct PsyLogCustomSubstance: Codable, Equatable {
     var name: String
     var units: String
     var description: String
+    /// The doses and durations per route, from a PsychonautWiki 18 custom
+    /// unit. PW 17 and earlier wrote none, and a file that does is read.
+    var roaInfos: [PsyLogRoaInfo]
 
-    init(name: String, units: String, description: String) {
+    init(name: String, units: String, description: String, roaInfos: [PsyLogRoaInfo] = []) {
         self.name = name
         self.units = units
         self.description = description
+        self.roaInfos = roaInfos
     }
 
     private enum CodingKeys: String, CodingKey {
         case name
         case units
         case description
+        case roaInfos
     }
 
     init(from decoder: any Decoder) throws {
@@ -188,6 +193,7 @@ nonisolated struct PsyLogCustomSubstance: Codable, Equatable {
         name = try c.decode(String.self, forKey: .name)
         units = try c.decodeIfPresent(String.self, forKey: .units) ?? "mg"
         description = try c.decodeIfPresent(String.self, forKey: .description) ?? ""
+        roaInfos = PsyLogCustomUnit.decodeRoaInfos(from: c, forKey: .roaInfos)
     }
 }
 
@@ -680,6 +686,8 @@ nonisolated struct PsyLogCustomUnit: Codable {
     /// unparseable — keeps a component-backed product from being mistaken for
     /// a standalone custom substance.
     var hasDoseComponents: Bool
+    /// A PW 18 custom substance's doses and durations, one per route.
+    var roaInfos: [PsyLogRoaInfo]
     var creationDate: Int64
 
     private enum CodingKeys: String, CodingKey {
@@ -711,7 +719,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
     }
 
     /// A custom substance in PW 18's shape.
-    init(id: Int, name: String, unit: String, color: String, note: String, creationDate: Int64) {
+    init(id: Int, name: String, unit: String, color: String, note: String, creationDate: Int64, roaInfos: [PsyLogRoaInfo] = []) {
         self.id = id
         self.name = name
         self.unit = unit
@@ -725,6 +733,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         self.estimatedDoseStandardDeviation = nil
         self.doseComponents = []
         self.hasDoseComponents = false
+        self.roaInfos = roaInfos
         self.creationDate = creationDate
     }
 
@@ -751,7 +760,15 @@ nonisolated struct PsyLogCustomUnit: Codable {
         let rawDoseComponentsCount = (try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0
         let rawComponentsCount = (try? c.nestedUnkeyedContainer(forKey: .components))?.count ?? 0
         hasDoseComponents = !doseComponents.isEmpty || rawDoseComponentsCount > 0 || rawComponentsCount > 0
+        roaInfos = Self.decodeRoaInfos(from: c, forKey: .roaInfos)
         creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? 0
+    }
+
+    /// The readable routes under `key`: an element that can't be read is
+    /// dropped, and a value that isn't an array reads as none.
+    static func decodeRoaInfos<Key: CodingKey>(from container: KeyedDecodingContainer<Key>, forKey key: Key) -> [PsyLogRoaInfo] {
+        let elements = try? container.decodeIfPresent([PsyLogLenient<PsyLogRoaInfo>].self, forKey: key)
+        return elements?.compactMap(\.value) ?? []
     }
 
     /// Every key PW 18 writes, with `null` where Piru has no value: PW reads
@@ -769,7 +786,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         try c.encodeNil(forKey: .primaryTagID)
         try c.encodeNil(forKey: .halfToleranceInDays)
         try c.encodeNil(forKey: .zeroToleranceInDays)
-        try c.encode([String](), forKey: .roaInfos)
+        try c.encode(roaInfos, forKey: .roaInfos)
         try c.encode([String](), forKey: .doseComponents)
         try c.encode(false, forKey: .isArchived)
         try c.encode(false, forKey: .isHiddenInTimeline)

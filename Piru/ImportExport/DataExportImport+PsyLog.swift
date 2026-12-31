@@ -150,7 +150,7 @@ extension DataExportImport {
         // PW 18 custom substances are the units that measure no catalog
         // substance and carry no components.
         let pw18Customs = file.customUnits.filter { $0.substanceName == nil && !$0.hasDoseComponents }
-            .map { PsyLogCustomSubstance(name: $0.name, units: $0.unit, description: $0.note) }
+            .map { PsyLogCustomSubstance(name: $0.name, units: $0.unit, description: $0.note, roaInfos: $0.roaInfos) }
         summary.customSubstancesImported += importPsyLogCustomSubstances(
             file.customSubstances + pw18Customs, routeFrom: file.experiences, customUnits: customUnitMap, into: customStore,
         )
@@ -227,10 +227,13 @@ extension DataExportImport {
     }
 
     /// Adds each PsychonautWiki custom substance the journal has no custom
-    /// substance of that name for, taking its unit and description, and the
-    /// route of the first dose of it in the file. A name the library knows is
-    /// left to the library: a custom entry under it would override the library
-    /// record with an uncategorized one.
+    /// substance of that name for, with its unit, description and the doses
+    /// and durations of each route (``PsyLogCustomRoutes``); its default route
+    /// is the one the file logs it by most. A custom substance the journal
+    /// already has takes only what it leaves empty
+    /// (``PsyLogCustomRoutes/filling(_:from:)``), and counts when it does. A
+    /// name the library knows is left to the library: a custom entry under it
+    /// would override the library record with an uncategorized one.
     @MainActor
     @discardableResult
     private static func importPsyLogCustomSubstances(
@@ -240,26 +243,51 @@ extension DataExportImport {
         into customStore: CustomSubstanceStore,
     ) -> Int {
         guard !list.isEmpty else { return 0 }
-        var added = 0
-        var routes: [String: RouteOfAdministration] = [:]
-        for ingestion in experiences.lazy.flatMap(\.ingestions) {
-            let named = ingestion.substanceName ?? ingestion.customUnitId.flatMap { customUnits[$0]?.name }
-            guard let name = named?.lowercased(), routes[name] == nil else { continue }
-            routes[name] = RouteOfAdministration.from(string: ingestion.administrationRoute)
-        }
+        var imported = 0
+        let routes = mostLoggedRoutes(in: experiences, customUnits: customUnits)
         for custom in list {
             let name = custom.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, !customStore.contains(name: name),
-                  SubstanceStore.shared.timelineRow(name) == nil else { continue }
-            customStore.add(CustomSubstanceEntry(
+            guard !name.isEmpty, SubstanceStore.shared.timelineRow(name) == nil else { continue }
+            let units = custom.units.trimmingCharacters(in: .whitespacesAndNewlines)
+            let entry = PsyLogCustomRoutes.entry(
                 name: name,
-                defaultRoute: routes[name.lowercased()] ?? .oral,
-                unit: custom.units.isEmpty ? "mg" : custom.units,
+                unit: units.isEmpty ? "mg" : units,
                 notes: custom.description,
-            ))
-            added += 1
+                roaInfos: custom.roaInfos,
+                loggedRoute: routes[name.lowercased()],
+            )
+            if let existing = customStore.all.first(where: { $0.name.lowercased() == name.lowercased() }) {
+                guard let filled = PsyLogCustomRoutes.filling(existing, from: entry) else { continue }
+                customStore.update(filled)
+            } else {
+                customStore.add(entry)
+            }
+            imported += 1
         }
-        return added
+        return imported
+    }
+
+    /// The route each name the file doses was logged by most, keyed by its
+    /// lowercased name. A tie goes to the route logged first, and a route
+    /// Piru has no case for only wins when it is the only one.
+    private static func mostLoggedRoutes(
+        in experiences: [PsyLogExperience], customUnits: [Int: PsyLogCustomUnit],
+    ) -> [String: RouteOfAdministration] {
+        var tallies: [String: [RouteOfAdministration: (count: Int, first: Int)]] = [:]
+        for (index, ingestion) in experiences.flatMap(\.ingestions).enumerated() {
+            let named = ingestion.substanceName ?? ingestion.customUnitId.flatMap { customUnits[$0]?.name }
+            guard let name = named?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(), !name.isEmpty else { continue }
+            let route = RouteOfAdministration.from(string: ingestion.administrationRoute)
+            let tally = tallies[name]?[route]
+            tallies[name, default: [:]][route] = ((tally?.count ?? 0) + 1, tally?.first ?? index)
+        }
+        return tallies.compactMapValues { routes in
+            routes.min { a, b in
+                if (a.key == .other) != (b.key == .other) { return b.key == .other }
+                if a.value.count != b.value.count { return a.value.count > b.value.count }
+                return a.value.first < b.value.first
+            }?.key
+        }
     }
 
     /// Imports component-backed PsychonautWiki 18 custom units as Piru
