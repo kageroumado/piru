@@ -173,17 +173,59 @@ final class ActiveSessionManager {
         pruneCompleted()
     }
 
+    /// Rebuild the live session from SwiftData after an external store change
+    /// such as a sync merge. Replaces tracked entries even when a session is
+    /// already active, clears them when no live doses remain, updates a running
+    /// Live Activity, and syncs the Live Timeline widget cache.
+    func refreshFromStore(container: ModelContainer) {
+        guard let fetched = fetchStoreState(container: container) else { return }
+
+        let hadEntries = !activeEntries.isEmpty
+        let colorChanged = setColorMap(fetched.colorMap)
+        let entriesChanged = setActiveEntries(fetched.active)
+
+        if activeEntries.isEmpty {
+            pruneTask?.cancel()
+            pruneTask = nil
+            if hadEntries || LiveActivityManager.shared.isLiveActivityRunning {
+                LiveActivityManager.shared.sessionCleared()
+            }
+        } else {
+            scheduleNextPrune()
+            if entriesChanged || colorChanged, LiveActivityManager.shared.isLiveActivityRunning {
+                LiveActivityManager.shared.sessionDidChange()
+            }
+        }
+
+        TimelineWidgetCacheWriter.shared.sync()
+    }
+
     /// Rebuild the live session from SwiftData. Returns whether any dose was
     /// recovered, so the caller knows if the Live Activity fallback is needed.
     private func recoverFromStore(container: ModelContainer) -> Bool {
+        guard let fetched = fetchStoreState(container: container), fetched.fetchedAny else { return false }
+        setColorMap(fetched.colorMap)
+        setActiveEntries(fetched.active)
+        scheduleNextPrune()
+        // The fetch found doses even if every one had run out (or carries no
+        // curve): still a successful read of the authoritative source, so skip
+        // the Live Activity fallback.
+        return true
+    }
+
+    /// Read all doses inside the active-timeline window from SwiftData and keep
+    /// the ones that are still running or scheduled for later today. Returns
+    /// `nil` only when the store fetch itself fails.
+    private func fetchStoreState(
+        container: ModelContainer,
+    ) -> (fetchedAny: Bool, active: [Tracked], colorMap: [String: P3Color])? {
         let context = ModelContext(container)
         // Look back exactly as far as a dose can still be drawing a curve.
         // ``Substance/maxAcuteTimelineMinutes`` is the hard ceiling on any
         // timeline duration, so this window provably contains every dose that
         // could still be active — which is what lets the store be authoritative
         // over the Live Activity rather than merely a fallback.
-        // The forward bound keeps today's deliberately future-dated doses;
-        // `pruneCompleted()` drops whatever has already run out.
+        // The forward bound keeps today's deliberately future-dated doses.
         let now = DebugClock.now
         let lookbackStart = now.addingTimeInterval(-Substance.maxAcuteTimelineMinutes * 60)
         // Calendar day math, not +86_400 s: a DST transition makes the day 23 or
@@ -198,26 +240,23 @@ final class ActiveSessionManager {
             sortBy: [SortDescriptor(\.timestamp)],
         )
 
-        guard let entries = try? context.fetch(descriptor), !entries.isEmpty else { return false }
+        guard let entries = try? context.fetch(descriptor) else { return nil }
 
         let colorDescriptor = FetchDescriptor<SubstanceColor>()
         let colors = (try? context.fetch(colorDescriptor)) ?? []
         let colorMap = Self.buildColorMap(from: colors)
-        cachedColorMap = colorMap
 
-        activeEntries = entries.map { entry in
+        let active: [Tracked] = entries.compactMap { entry in
             let snapshot = DoseSnapshot(entry: entry)
             let matchedSubstance = SubstanceLibrary.lookup(snapshot.substance)
             let duration = Self.resolveDuration(substance: matchedSubstance, entry: entry)
             let tint = colorMap[snapshot.substance.lowercased()] ?? SubstancePalette.fallback(for: snapshot.substance)
-            return (snapshot: snapshot, duration: duration, tint: tint)
+            let candidate: Tracked = (snapshot: snapshot, duration: duration, tint: tint)
+            guard let endTime = Self.activeEndDate(for: candidate), now <= endTime else { return nil }
+            return candidate
         }
 
-        pruneCompleted()
-        // The fetch found doses but every one had run out (or carries no curve):
-        // still a successful read of the authoritative source, so don't fall
-        // through to a Live Activity claiming otherwise.
-        return true
+        return (fetchedAny: !entries.isEmpty, active: active, colorMap: colorMap)
     }
 
     // MARK: - Add / Remove

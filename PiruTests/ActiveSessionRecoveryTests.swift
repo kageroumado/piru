@@ -230,6 +230,60 @@ struct ActiveSessionRecoveryTests {
         ActiveSessionManager.shared.clearSession()
     }
 
+    @Test
+    func `Refreshing from the store adds, edits, and deletes doses on an already-tracked session`() throws {
+        ActiveSessionManager.shared.clearSession()
+        defer { ActiveSessionManager.shared.clearSession() }
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let now = Date.now
+
+        let initial = DoseEntry(
+            substance: "Caffeine",
+            amount: 100,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-30 * 60),
+        )
+        context.insert(initial)
+        try context.save()
+
+        ActiveSessionManager.shared.recoverSession(container: container)
+        #expect(ActiveSessionManager.shared.activeEntries.count == 1)
+
+        // A dose synced in from another device joins the already-running session.
+        let synced = DoseEntry(
+            substance: "Kratom",
+            amount: 2,
+            unit: "g",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-15 * 60),
+        )
+        context.insert(synced)
+        try context.save()
+
+        ActiveSessionManager.shared.refreshFromStore(container: container)
+        #expect(ActiveSessionManager.shared.activeEntries.count == 2)
+        #expect(ActiveSessionManager.shared.activeEntries.map(\.snapshot.substance) == ["Caffeine", "Kratom"])
+
+        // Editing an active dose in the store updates its tracked snapshot.
+        initial.amount = 200
+        try context.save()
+
+        ActiveSessionManager.shared.refreshFromStore(container: container)
+        let updatedCaffeine = try #require(ActiveSessionManager.shared.activeEntries.first { $0.snapshot.id == initial.id })
+        #expect(updatedCaffeine.snapshot.amount == 200)
+
+        // Deleting all active doses clears the live session.
+        context.delete(initial)
+        context.delete(synced)
+        try context.save()
+
+        ActiveSessionManager.shared.refreshFromStore(container: container)
+        #expect(ActiveSessionManager.shared.activeEntries.isEmpty)
+        #expect(!ActiveSessionManager.shared.hasActiveSession)
+    }
+
     // MARK: - Current session
 
     /// A session of one Caffeine dose at `offset` seconds from now.

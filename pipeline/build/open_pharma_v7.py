@@ -1011,7 +1011,11 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 (sid, anorm),
             ).fetchone()
             if existing:
-                old_alias, _old_kind, _old_rank, old_cc = existing
+                old_alias, old_kind, _old_rank, old_cc = existing
+                # Curated generic/international names stay non-brand synonyms
+                # even when a regional registry lists them as a product title.
+                if old_kind == "generic":
+                    continue
                 new_cc_set = {c for c in (old_cc or "").split(",") if c} | {
                     c for c in (b.get("country_codes") or "").split(",") if c
                 }

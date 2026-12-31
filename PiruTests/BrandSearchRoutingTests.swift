@@ -190,6 +190,10 @@ struct BrandSearchRoutingTests {
         let hit = try #require(SubstanceLibrary.searchMatches("咖啡因", limit: 5).first)
         #expect(hit.matchedAlias == "咖啡因")
         #expect(hit.matchedBrand == nil)
+        let koff = try #require(SubstanceLibrary.searchMatches("koff", limit: 5).first)
+        #expect(koff.substance.name == "Caffeine")
+        #expect(koff.matchedBrand == nil)
+        #expect(koff.displayName == "Caffeine")
         let plain = try #require(SubstanceLibrary.searchMatches("Methylphenidate", limit: 5).first)
         #expect(plain.matchedBrand == nil)
     }

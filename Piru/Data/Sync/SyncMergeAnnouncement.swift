@@ -115,7 +115,7 @@ enum SyncMergeAnnouncement {
             UserProfileStore.bindStore(container)
         }
         if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
-            ActiveSessionManager.shared.recoverSession(container: container)
+            ActiveSessionManager.shared.refreshFromStore(container: container)
         }
         if types.contains(DailyDoseItem.syncType) || types.contains(DoseRoutine.syncType)
             || types.contains(RoutineOccurrence.syncType) || types.contains(NotificationPreferences.syncType)

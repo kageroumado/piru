@@ -51,10 +51,11 @@ struct TrayRedoseWarning: Equatable, Identifiable {
 /// curves never meet, or with a confidently trivial dose on either side, is
 /// gone before either floor is applied.
 enum TrayInteractionCheck {
-    /// How long before the filed time a logged dose is read at all. The same
-    /// window the daily-dose log checks against; ``InteractionChecker/activeEntries(from:at:)``
-    /// then keeps only what is still running.
-    static let lookback: TimeInterval = 48 * 3_600
+    /// How long before the filed time a logged dose is read at all. Covers
+    /// long-half-life compounds (such as fluoxetine's ~10-day clearance);
+    /// ``InteractionChecker/activeEntries(from:at:)`` then keeps only doses
+    /// still pharmacologically active at the filed time.
+    static let lookback: TimeInterval = 14 * 86_400
 
     /// Current value of the opt-in milder active-interaction warning setting.
     static var warnMilderActive: Bool {
