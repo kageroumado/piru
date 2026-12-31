@@ -6,6 +6,31 @@ Register, typography, format rules and glossary: TR_STYLE.md.
 """
 
 TR: dict[str, str] = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Piru’ya içe aktar",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Bir Piru yedeğini, PsychonautWiki Journal dosyasını ya da CSV hesap tablosunu günlüğüne aktarır.",
+    "File": "Dosya",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Bir Piru yedeği, PsychonautWiki Journal dışa aktarımı ya da CSV veya TSV hesap tablosu",
+    "Import ${file} into Piru": "${file} dosyasını Piru’ya içe aktar",
+    "Merge": "Birleştir",
+    "Replace": "Değiştir",
+    "Adds the file's entries to your journal": "Dosyadaki kayıtları günlüğüne ekler",
+    "Deletes your journal, then restores the file": "Günlüğünü siler, ardından dosyayı geri yükler",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "Bu, mevcut günlüğünü siler ve yalnızca dosyadaki kayıtları geri yükler. Önce günlüğün bir kopyası Kaydedilmiş kopyalar’da saklanır.",
+    "Unlock Piru to import a file.": "Dosya içe aktarmak için Piru’nun kilidini aç.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "Bu yedek bir parolayla korunuyor. Parolayı girmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "Bu dosyada başka kişilerin dozları var. Her kişinin dozlarının kimin günlüğüne gideceğini seçmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "Bu dosya, Piru’nun kütüphanedeki maddeleri gösterme biçimini ya da kaynak önceliğini değiştiriyor. Değişikliği önce gözden geçirmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "Bu yedekte seçim gerektiren profiller var. Her birinin nereye gideceğini seçmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "Günlüğünü yalnızca bir Piru yedeği değiştirebilir. Bu dosyadaki kayıtları eklemek için Birleştir’i seç.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piru bu tablonun sütunlarını, tarih sırasını ya da ondalık işaretini kendi başına çıkaramıyor. Kontrol etmek için onu Piru’da Cihazlar ve yedekleme bölümünden içe aktar.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "%lld kayıt içe aktarıldı, %lld kayıt zaten günlüğündeydi.",
+    "Imported ^[%lld entry](inflect: true).": "%lld kayıt içe aktarıldı.",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "Piru’nun okuyamadığı %lld kayıt atlandı.",
+    "Export Piru Journal": "Piru günlüğünü dışa aktar",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "Bir kestirmenin kaydedebilmesi ya da gönderebilmesi için günlüğünü şifrelenmemiş bir Piru yedeği, PsychonautWiki Journal dosyası ya da CSV hesap tablosu olarak dışa aktarır.",
+    "Export Piru journal as ${format}": "Piru günlüğünü ${format} olarak dışa aktar",
+    "Unlock Piru to export your journal.": "Günlüğünü dışa aktarmak için Piru’nun kilidini aç.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "“%@” artık ne kütüphanede ne de özel maddelerinde var.",
     "Standard joint": "Standart joint",

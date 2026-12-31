@@ -8,6 +8,31 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Importer dans Piru",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Importe dans ton journal une sauvegarde Piru, un fichier PsychonautWiki Journal ou une feuille de calcul CSV.",
+    "File": "Fichier",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Une sauvegarde Piru, un export PsychonautWiki Journal ou une feuille de calcul CSV ou TSV",
+    "Import ${file} into Piru": "Importer ${file} dans Piru",
+    "Merge": "Fusionner",
+    "Replace": "Remplacer",
+    "Adds the file's entries to your journal": "Ajoute les entrées du fichier à ton journal",
+    "Deletes your journal, then restores the file": "Supprime ton journal, puis restaure le fichier",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "Cela supprime ton journal actuel et ne restaure que les entrées du fichier. Une copie du journal est d’abord gardée dans les copies enregistrées.",
+    "Unlock Piru to import a file.": "Déverrouille Piru pour importer un fichier.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "Cette sauvegarde est protégée par une phrase secrète. Importe-la dans Piru, sous Appareils et sauvegarde, pour la saisir.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "Ce fichier contient les doses d’autres personnes. Importe-le dans Piru, sous Appareils et sauvegarde, pour choisir dans quel journal vont les doses de chacune.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "Ce fichier change la façon dont Piru affiche des substances de la bibliothèque ou sa priorité des sources. Importe-le dans Piru, sous Appareils et sauvegarde, pour vérifier le changement d’abord.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "Cette sauvegarde contient des profils qui demandent un choix. Importe-la dans Piru, sous Appareils et sauvegarde, pour choisir où va chacun.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "Seule une sauvegarde Piru peut remplacer ton journal. Choisis Fusionner pour y ajouter les entrées de ce fichier.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piru ne peut pas déduire seul les colonnes, l’ordre des dates ou le séparateur décimal de cette feuille. Importe-la dans Piru, sous Appareils et sauvegarde, pour les vérifier.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "^[%lld entrée importée](inflect: true), %lld déjà dans ton journal.",
+    "Imported ^[%lld entry](inflect: true).": "^[%lld entrée importée](inflect: true).",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "^[%lld entrée illisible ignorée](inflect: true).",
+    "Export Piru Journal": "Exporter le journal Piru",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "Exporte ton journal, non chiffré, en sauvegarde Piru, en fichier PsychonautWiki Journal ou en feuille de calcul CSV, pour qu’un raccourci l’enregistre ou l’envoie.",
+    "Export Piru journal as ${format}": "Exporter le journal Piru en ${format}",
+    "Unlock Piru to export your journal.": "Déverrouille Piru pour exporter ton journal.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "«\u00a0%@\u00a0» ne figure plus dans la bibliothèque ni dans tes substances personnalisées.",
     "Standard joint": "Joint standard",

@@ -7,6 +7,31 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Importar para o Piru",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Importa para o seu diário um backup do Piru, um arquivo do PsychonautWiki Journal ou uma planilha CSV.",
+    "File": "Arquivo",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Um backup do Piru, uma exportação do PsychonautWiki Journal ou uma planilha CSV ou TSV",
+    "Import ${file} into Piru": "Importar ${file} para o Piru",
+    "Merge": "Mesclar",
+    "Replace": "Substituir",
+    "Adds the file's entries to your journal": "Adiciona os registros do arquivo ao seu diário",
+    "Deletes your journal, then restores the file": "Apaga seu diário e depois restaura o arquivo",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "Isso apaga seu diário atual e restaura apenas os registros do arquivo. Antes, uma cópia do diário fica guardada em Cópias salvas.",
+    "Unlock Piru to import a file.": "Desbloqueie o Piru para importar um arquivo.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "Este backup está protegido por uma frase-senha. Importe-o no Piru, em Dispositivos e backup, para digitá-la.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "Este arquivo tem doses de outras pessoas. Importe-o no Piru, em Dispositivos e backup, para escolher em qual diário entram as doses de cada pessoa.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "Este arquivo muda como o Piru mostra substâncias da biblioteca ou a prioridade das fontes. Importe-o no Piru, em Dispositivos e backup, para revisar a mudança antes.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "Este backup tem perfis que pedem uma escolha. Importe-o no Piru, em Dispositivos e backup, para escolher para onde vai cada um.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "Só um backup do Piru pode substituir seu diário. Escolha Mesclar para adicionar a ele os registros deste arquivo.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "O Piru não consegue identificar sozinho as colunas, a ordem das datas ou o separador decimal desta planilha. Importe-a no Piru, em Dispositivos e backup, para conferir.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "^[%lld registro importado](inflect: true), %lld já no seu diário.",
+    "Imported ^[%lld entry](inflect: true).": "^[%lld registro importado](inflect: true).",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "^[%lld registro ilegível ignorado](inflect: true).",
+    "Export Piru Journal": "Exportar diário do Piru",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "Exporta seu diário, sem criptografia, como backup do Piru, arquivo do PsychonautWiki Journal ou planilha CSV, para um atalho salvar ou enviar.",
+    "Export Piru journal as ${format}": "Exportar diário do Piru como ${format}",
+    "Unlock Piru to export your journal.": "Desbloqueie o Piru para exportar seu diário.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "“%@” não está mais na biblioteca nem nas suas substâncias personalizadas.",
     "Standard joint": "Baseado padrão",

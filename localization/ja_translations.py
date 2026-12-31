@@ -1,6 +1,31 @@
 """Japanese (ja) translations for the Apple catalogs. See JA_STYLE.md."""
 
 JA: dict[str, str] = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Piruに読み込む",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Piruバックアップ、PsychonautWiki Journalのファイル、またはCSVスプレッドシートを記録に読み込みます。",
+    "File": "ファイル",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Piruバックアップ、PsychonautWiki Journalから書き出したファイル、またはCSV・TSVスプレッドシート",
+    "Import ${file} into Piru": "${file}をPiruに読み込む",
+    "Merge": "統合",
+    "Replace": "置き換え",
+    "Adds the file's entries to your journal": "ファイルの記録を追加します",
+    "Deletes your journal, then restores the file": "記録を削除してから、ファイルを復元します",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "現在の記録を削除し、ファイルの記録だけを復元します。その前に、記録のコピーが「保存済みコピー」に保管されます。",
+    "Unlock Piru to import a file.": "ファイルを読み込むには、Piruのロックを解除してください。",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "このバックアップはパスフレーズで保護されています。パスフレーズを入力するには、Piruの「デバイスとバックアップ」から読み込んでください。",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "このファイルには他の人の用量が含まれています。各人の用量を誰の記録に入れるか選ぶには、Piruの「デバイスとバックアップ」から読み込んでください。",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "このファイルは、Piruでのライブラリの物質の表示や出典の優先順位を変更します。先に変更内容を確認するには、Piruの「デバイスとバックアップ」から読み込んでください。",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "このバックアップには選択が必要なプロフィールがあります。それぞれの行き先を選ぶには、Piruの「デバイスとバックアップ」から読み込んでください。",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "記録を置き換えられるのはPiruバックアップだけです。このファイルの記録を追加するには「統合」を選んでください。",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piruはこのシートの列、日付の順序、小数点記号を自動では判断できません。確認するには、Piruの「デバイスとバックアップ」から読み込んでください。",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "%lld件の記録を読み込みました。%lld件はすでにあります。",
+    "Imported ^[%lld entry](inflect: true).": "%lld件の記録を読み込みました。",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "Piruが読み取れない記録を%lld件スキップしました。",
+    "Export Piru Journal": "Piruの記録を書き出す",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "記録を暗号化せずに、Piruバックアップ、PsychonautWiki Journalのファイル、またはCSVスプレッドシートとして書き出し、ショートカットで保存や送信ができるようにします。",
+    "Export Piru journal as ${format}": "Piruの記録を${format}として書き出す",
+    "Unlock Piru to export your journal.": "記録を書き出すには、Piruのロックを解除してください。",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "「%@」はライブラリにもカスタム物質にもなくなりました。",
     "Standard joint": "標準ジョイント",

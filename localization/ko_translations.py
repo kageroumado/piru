@@ -40,6 +40,31 @@ Live Activity→실시간 현황 (Apple's Korean name, as in iOS Settings).
 """
 
 KO = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Piru로 가져오기",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Piru 백업, PsychonautWiki Journal 파일 또는 CSV 스프레드시트를 저널로 가져옵니다.",
+    "File": "파일",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Piru 백업, PsychonautWiki Journal 내보내기 파일 또는 CSV·TSV 스프레드시트",
+    "Import ${file} into Piru": "${file}을(를) Piru로 가져오기",
+    "Merge": "병합",
+    "Replace": "교체",
+    "Adds the file's entries to your journal": "파일의 기록을 저널에 추가합니다",
+    "Deletes your journal, then restores the file": "저널을 삭제한 뒤 파일을 복원합니다",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "현재 저널을 삭제하고 파일의 기록만 복원합니다. 그 전에 저널 사본을 저장된 사본에 보관합니다.",
+    "Unlock Piru to import a file.": "파일을 가져오려면 Piru 잠금을 해제하세요.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "이 백업은 암호 문구로 보호되어 있습니다. 암호 문구를 입력하려면 Piru의 기기 및 백업에서 가져오세요.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "이 파일에는 다른 사람의 복용 기록이 들어 있습니다. 각 사람의 복용 기록을 어느 저널에 넣을지 고르려면 Piru의 기기 및 백업에서 가져오세요.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "이 파일은 Piru가 라이브러리 물질을 표시하는 방식이나 출처 우선순위를 바꿉니다. 먼저 변경 사항을 확인하려면 Piru의 기기 및 백업에서 가져오세요.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "이 백업에는 선택이 필요한 프로필이 있습니다. 각 프로필을 어디에 둘지 고르려면 Piru의 기기 및 백업에서 가져오세요.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "저널을 교체할 수 있는 것은 Piru 백업뿐입니다. 이 파일의 기록을 추가하려면 병합을 선택하세요.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piru가 이 시트의 열, 날짜 순서, 소수점 기호를 스스로 판단할 수 없습니다. 확인하려면 Piru의 기기 및 백업에서 가져오세요.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "기록 %lld개를 가져왔습니다. %lld개는 이미 저널에 있습니다.",
+    "Imported ^[%lld entry](inflect: true).": "기록 %lld개를 가져왔습니다.",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "Piru가 읽을 수 없는 기록 %lld개를 건너뛰었습니다.",
+    "Export Piru Journal": "Piru 저널 내보내기",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "저널을 암호화하지 않은 Piru 백업, PsychonautWiki Journal 파일 또는 CSV 스프레드시트로 내보내 단축어가 저장하거나 보낼 수 있게 합니다.",
+    "Export Piru journal as ${format}": "Piru 저널을 ${format}(으)로 내보내기",
+    "Unlock Piru to export your journal.": "저널을 내보내려면 Piru 잠금을 해제하세요.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "“%@”은(는) 더 이상 라이브러리나 사용자 지정 물질에 없습니다.",
     "Standard joint": "표준 조인트",

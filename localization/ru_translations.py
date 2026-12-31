@@ -13,6 +13,31 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Импортировать в Piru",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Импортирует в журнал резервную копию Piru, файл PsychonautWiki Journal или таблицу CSV.",
+    "File": "Файл",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Резервная копия Piru, экспорт PsychonautWiki Journal или таблица CSV либо TSV",
+    "Import ${file} into Piru": "Импортировать ${file} в Piru",
+    "Merge": "Объединить",
+    "Replace": "Заменить",
+    "Adds the file's entries to your journal": "Добавляет записи из файла в журнал",
+    "Deletes your journal, then restores the file": "Удаляет журнал, затем восстанавливает файл",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "Текущий журнал будет удалён, и восстановятся только записи из файла. Перед этим копия журнала сохраняется в «Сохранённые копии».",
+    "Unlock Piru to import a file.": "Разблокируй Piru, чтобы импортировать файл.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "Эта резервная копия защищена парольной фразой. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы ввести фразу.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "В этом файле есть дозы других людей. Импортируй его в Piru в разделе «Устройства и резервные копии», чтобы выбрать, в чей журнал пойдут дозы каждого.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "Этот файл меняет то, как Piru показывает вещества из библиотеки, или приоритет источников. Импортируй его в Piru в разделе «Устройства и резервные копии», чтобы сначала проверить изменение.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "В этой резервной копии есть профили, для которых нужен выбор. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы выбрать, куда пойдёт каждый.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "Заменить журнал может только резервная копия Piru. Выбери «Объединить», чтобы добавить в него записи из этого файла.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piru не может сам определить столбцы, порядок дат или десятичный разделитель этой таблицы. Импортируй её в Piru в разделе «Устройства и резервные копии», чтобы проверить их.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "Импортировано записей: %lld, уже были в журнале: %lld.",
+    "Imported ^[%lld entry](inflect: true).": "Импортировано записей: %lld.",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "Пропущено записей, которые Piru не смог прочитать: %lld.",
+    "Export Piru Journal": "Экспортировать журнал Piru",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "Экспортирует журнал без шифрования как резервную копию Piru, файл PsychonautWiki Journal или таблицу CSV, чтобы быстрая команда могла сохранить или отправить его.",
+    "Export Piru journal as ${format}": "Экспортировать журнал Piru как ${format}",
+    "Unlock Piru to export your journal.": "Разблокируй Piru, чтобы экспортировать журнал.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "«%@» больше нет ни в библиотеке, ни среди своих веществ.",
     "Standard joint": "Стандартный косяк",

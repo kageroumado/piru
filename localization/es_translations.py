@@ -24,6 +24,31 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": "Importar a Piru",
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": "Importa a tu diario una copia de seguridad de Piru, un archivo de PsychonautWiki Journal o una hoja de cálculo CSV.",
+    "File": "Archivo",
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": "Una copia de seguridad de Piru, una exportación de PsychonautWiki Journal o una hoja de cálculo CSV o TSV",
+    "Import ${file} into Piru": "Importar ${file} a Piru",
+    "Merge": "Fusionar",
+    "Replace": "Reemplazar",
+    "Adds the file's entries to your journal": "Agrega las entradas del archivo a tu diario",
+    "Deletes your journal, then restores the file": "Borra tu diario y luego restaura el archivo",
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": "Esto borra tu diario actual y restaura solo las entradas del archivo. Antes se guarda una copia del diario en Copias guardadas.",
+    "Unlock Piru to import a file.": "Desbloquea Piru para importar un archivo.",
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": "Esta copia está protegida con una frase de contraseña. Impórtala en Piru, en Dispositivos y copia de seguridad, para escribirla.",
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": "Este archivo contiene dosis de otras personas. Impórtalo en Piru, en Dispositivos y copia de seguridad, para elegir a qué diario van las dosis de cada persona.",
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": "Este archivo cambia cómo Piru muestra sustancias de la biblioteca o su prioridad de fuentes. Impórtalo en Piru, en Dispositivos y copia de seguridad, para revisar el cambio antes.",
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": "Esta copia contiene perfiles que necesitan una elección. Impórtala en Piru, en Dispositivos y copia de seguridad, para elegir adónde va cada uno.",
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": "Solo una copia de seguridad de Piru puede reemplazar tu diario. Elige Fusionar para agregarle las entradas de este archivo.",
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": "Piru no puede deducir por sí solo las columnas, el orden de las fechas o el separador decimal de esta hoja. Impórtala en Piru, en Dispositivos y copia de seguridad, para revisarlos.",
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": "^[%lld entrada importada](inflect: true), %lld ya en tu diario.",
+    "Imported ^[%lld entry](inflect: true).": "^[%lld entrada importada](inflect: true).",
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": "Se omitieron entradas que Piru no pudo leer: %lld.",
+    "Export Piru Journal": "Exportar diario de Piru",
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": "Exporta tu diario sin cifrar como copia de seguridad de Piru, archivo de PsychonautWiki Journal u hoja de cálculo CSV, para que un atajo lo guarde o lo envíe.",
+    "Export Piru journal as ${format}": "Exportar diario de Piru como ${format}",
+    "Unlock Piru to export your journal.": "Desbloquea Piru para exportar tu diario.",
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": "“%@” ya no está en la biblioteca ni en tus sustancias personalizadas.",
     "Standard joint": "Porro estándar",

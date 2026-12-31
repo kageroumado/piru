@@ -30,6 +30,103 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    # Import Into Piru and Export Piru Journal shortcuts
+    "Import Into Piru": (
+        "导入到 Piru",
+        "匯入到 Piru",
+    ),
+    "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.": (
+        "将 Piru 备份、PsychonautWiki Journal 文件或 CSV 电子表格导入你的日记。",
+        "將 Piru 備份、PsychonautWiki Journal 檔案或 CSV 試算表匯入你的日記。",
+    ),
+    "File": (
+        "文件",
+        "檔案",
+    ),
+    "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet": (
+        "Piru 备份、PsychonautWiki Journal 导出文件，或 CSV、TSV 电子表格",
+        "Piru 備份、PsychonautWiki Journal 匯出檔案，或 CSV、TSV 試算表",
+    ),
+    "Import ${file} into Piru": (
+        "将 ${file} 导入 Piru",
+        "將 ${file} 匯入 Piru",
+    ),
+    "Merge": (
+        "合并",
+        "合併",
+    ),
+    "Replace": (
+        "替换",
+        "取代",
+    ),
+    "Adds the file's entries to your journal": (
+        "把文件中的记录加入你的日记",
+        "把檔案中的記錄加入你的日記",
+    ),
+    "Deletes your journal, then restores the file": (
+        "先删除你的日记，再恢复该文件",
+        "先刪除你的日記，再還原該檔案",
+    ),
+    "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.": (
+        "这会删除你当前的日记，只恢复文件中的记录。删除前会在“已保存的副本”中保留一份日记副本。",
+        "這會刪除你目前的日記，只還原檔案中的記錄。刪除前會在「已儲存的副本」中保留一份日記副本。",
+    ),
+    "Unlock Piru to import a file.": (
+        "解锁 Piru 后才能导入文件。",
+        "解鎖 Piru 後才能匯入檔案。",
+    ),
+    "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.": (
+        "此备份由口令加密。请在 Piru 的“设备与备份”中导入它，以输入口令。",
+        "此備份以通行碼加密。請在 Piru 的「裝置與備份」中匯入它，以輸入通行碼。",
+    ),
+    "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.": (
+        "此文件含有其他人的剂量。请在 Piru 的“设备与备份”中导入，以选择每个人的剂量放进谁的日记。",
+        "此檔案含有其他人的劑量。請在 Piru 的「裝置與備份」中匯入，以選擇每個人的劑量放進誰的日記。",
+    ),
+    "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.": (
+        "此文件会改变 Piru 显示物质库中物质的方式或来源优先级。请在 Piru 的“设备与备份”中导入，先查看这些更改。",
+        "此檔案會改變 Piru 顯示物質庫中物質的方式或來源優先順序。請在 Piru 的「裝置與備份」中匯入，先查看這些變更。",
+    ),
+    "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.": (
+        "此备份中的个人资料需要你做出选择。请在 Piru 的“设备与备份”中导入，以选择每份资料的去向。",
+        "此備份中的個人檔案需要你做出選擇。請在 Piru 的「裝置與備份」中匯入，以選擇每份檔案的去向。",
+    ),
+    "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.": (
+        "只有 Piru 备份可以替换你的日记。请选择“合并”，把此文件的记录加入日记。",
+        "只有 Piru 備份可以取代你的日記。請選擇「合併」，把此檔案的記錄加入日記。",
+    ),
+    "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.": (
+        "Piru 无法自行判断这张表的列、日期顺序或小数点。请在 Piru 的“设备与备份”中导入，以检查这些设置。",
+        "Piru 無法自行判斷這張表的欄位、日期順序或小數點。請在 Piru 的「裝置與備份」中匯入，以檢查這些設定。",
+    ),
+    "Imported ^[%lld entry](inflect: true), %lld already in your journal.": (
+        "已导入 %lld 条记录，%lld 条已在你的日记中。",
+        "已匯入 %lld 筆記錄，%lld 筆已在你的日記中。",
+    ),
+    "Imported ^[%lld entry](inflect: true).": (
+        "已导入 %lld 条记录。",
+        "已匯入 %lld 筆記錄。",
+    ),
+    "Skipped ^[%lld entry](inflect: true) Piru couldn't read.": (
+        "已跳过 %lld 条 Piru 无法读取的记录。",
+        "已略過 %lld 筆 Piru 無法讀取的記錄。",
+    ),
+    "Export Piru Journal": (
+        "导出 Piru 日记",
+        "匯出 Piru 日記",
+    ),
+    "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.": (
+        "将你的日记导出为未加密的 Piru 备份、PsychonautWiki Journal 文件或 CSV 电子表格，供快捷指令保存或发送。",
+        "將你的日記匯出為未加密的 Piru 備份、PsychonautWiki Journal 檔案或 CSV 試算表，供捷徑儲存或傳送。",
+    ),
+    "Export Piru journal as ${format}": (
+        "将 Piru 日记导出为 ${format}",
+        "將 Piru 日記匯出為 ${format}",
+    ),
+    "Unlock Piru to export your journal.": (
+        "解锁 Piru 后才能导出日记。",
+        "解鎖 Piru 後才能匯出日記。",
+    ),
     # Personalize sheet: a name that no longer resolves
     "“%@” isn’t in the library or your custom substances anymore.": (
         "“%@”已不在物质库或你的自定义物质中。",
@@ -13805,6 +13902,31 @@ def fill(project_root: Path) -> None:
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        # Import Into Piru and Export Piru Journal shortcuts
+        "Import Into Piru",
+        "Imports a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet into your journal.",
+        "File",
+        "A Piru backup, a PsychonautWiki Journal export, or a CSV or TSV spreadsheet",
+        "Import ${file} into Piru",
+        "Merge",
+        "Replace",
+        "Adds the file's entries to your journal",
+        "Deletes your journal, then restores the file",
+        "This deletes your current journal and restores only the file's entries. A copy of the journal is kept in Saved Copies first.",
+        "Unlock Piru to import a file.",
+        "This backup is sealed with a passphrase. Import it in Piru, under Devices & Backup, to enter it.",
+        "This file holds other people's doses. Import it in Piru, under Devices & Backup, to choose whose journal each person's doses go into.",
+        "This file changes how Piru shows library substances or its source priority. Import it in Piru, under Devices & Backup, to review the change first.",
+        "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes.",
+        "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it.",
+        "Piru can't tell this sheet's columns, date order or decimal mark on its own. Import it in Piru, under Devices & Backup, to check them.",
+        "Imported ^[%lld entry](inflect: true), %lld already in your journal.",
+        "Imported ^[%lld entry](inflect: true).",
+        "Skipped ^[%lld entry](inflect: true) Piru couldn't read.",
+        "Export Piru Journal",
+        "Exports your journal as a Piru backup, a PsychonautWiki Journal file or a CSV spreadsheet, unencrypted, for a shortcut to save or send.",
+        "Export Piru journal as ${format}",
+        "Unlock Piru to export your journal.",
         # Personalize sheet: a name that no longer resolves
         "“%@” isn’t in the library or your custom substances anymore.",
         "Uses a separate Piru passcode; your phone's screen lock does not unlock Piru.",

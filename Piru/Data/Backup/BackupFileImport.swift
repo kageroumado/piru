@@ -96,23 +96,44 @@ enum BackupFileImport {
     }
 
     /// A picked file and what the import asks about it.
-    private nonisolated struct Picked: Sendable {
+    nonisolated struct Picked: Sendable {
         let data: Data
         let isPiruNative: Bool
+        /// The file is an encrypted backup, whatever its name says.
+        var isSealed = false
         var people: PsyLogPendingImport?
         var customs: [PiruCustomSubstanceData] = []
         var table: [SubstanceStore.SourcePreference] = []
     }
 
     /// The picked file, with the people, custom substances and source priority
-    /// it holds, read off the main actor: the file is classified once and
-    /// decoded once, as the shape it has.
+    /// it holds, read off the main actor.
     @concurrent
     private nonisolated static func read(_ url: URL) async throws -> Picked {
         let data = try BoundedFileRead.contents(
             of: url, atMost: BackupCrypto.maxEnvelopeBytes, tooLarge: BackupManager.ManagerError.fileTooLarge,
         )
-        switch try? DataExportImport.classify(data) {
+        return examine(data)
+    }
+
+    /// ``examine(_:)`` off the caller's actor, for bytes already in memory.
+    @concurrent
+    nonisolated static func examineOffMain(_ data: Data) async -> Picked {
+        examine(data)
+    }
+
+    /// The people, custom substances and source priority `data` holds: the
+    /// file is classified once and decoded once, as the shape it has.
+    private nonisolated static func examine(_ data: Data) -> Picked {
+        let shape: DataExportImport.FileShape?
+        do {
+            shape = try DataExportImport.classify(data)
+        } catch ImportFileError.encrypted {
+            return Picked(data: data, isPiruNative: false, isSealed: true)
+        } catch {
+            shape = nil
+        }
+        switch shape {
         case .piruNative:
             var picked = Picked(data: data, isPiruNative: true)
             if let file = try? JSONDecoder().decode(PiruFile.self, from: data) {
