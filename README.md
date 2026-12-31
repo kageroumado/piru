@@ -42,7 +42,15 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 
 ## Automation
 
-Piru adds eight actions to the Shortcuts app and Siri: Log Dose, Start Dose Log, Add Session Note, Restock Inventory, Restock All Inventory, Open Screen, Back Up Piru, and Switch Journal.
+Piru adds eighteen actions to the Shortcuts app and Siri:
+
+- **Logging:** Log Dose, Start Dose Log, Add Session Note, Save Session Note
+- **Reading:** Get Active State, Get Recent Sessions, Get Tolerance, Get Insights Summary, Get Piru Brief, Look Up Substance, Check Interactions
+- **Inventory:** Restock Inventory, Restock All Inventory
+- **Your data:** Back Up Piru, Import Into Piru, Export Piru Journal, Switch Journal
+- **Navigation:** Open Screen
+
+**Import Into Piru** takes a Piru backup, a PsychonautWiki Journal export or a CSV or TSV spreadsheet. Merge adds the file's entries and skips every dose the journal already holds, so a shortcut can import the same export every day; Replace deletes the journal first, after you confirm. **Export Piru Journal** hands a shortcut the journal as a Piru backup, a PsychonautWiki Journal file or a CSV, unencrypted.
 
 Two of them are for an automation that already knows what was taken. **Log Dose** saves straight to the journal and answers with the entry's id. **Start Dose Log** opens the quick log with the dose staged, and nothing is saved until you tap Log. Both take a substance (a brand like *Concerta* stays on the dose as its product), and optionally an amount, unit, route, time, meal, notes and tags.
 
