@@ -189,9 +189,9 @@ struct TripSitSource {
             // Recover per-route timings for routes that have no formatted_dose entry,
             // plus flat timings when formatted_dose is absent.
             let timingRouteKeys = Set(
-                (raw.formattedDuration?.byRoute.keys.map { $0 } ?? [])
-                    + (raw.formattedOnset?.byRoute.keys.map { $0 } ?? [])
-                    + (raw.formattedAftereffects?.byRoute.keys.map { $0 } ?? []),
+                (raw.formattedDuration?.byRoute.keys.map(\.self) ?? [])
+                    + (raw.formattedOnset?.byRoute.keys.map(\.self) ?? [])
+                    + (raw.formattedAftereffects?.byRoute.keys.map(\.self) ?? []),
             )
             var extraByMapped: [String: String] = [:]
             for rawKey in timingRouteKeys.sorted() {

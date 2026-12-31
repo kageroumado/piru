@@ -183,7 +183,7 @@ extension SubstanceReadModel {
         do {
             return try db.read { db in
                 var bySlug: [String: Set<SourceFacet>] = [:]
-                let extraLegs: String = """
+                let extraLegs = """
                  UNION ALL SELECT source_id AS sid, 'duration' AS facet FROM drug_community_timelines WHERE substance_id = :id \
                  UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id \
                  UNION ALL SELECT source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND source_id IS NOT \(literature) \
