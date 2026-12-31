@@ -24,7 +24,7 @@ enum MascotScenery: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether only Piru Club opens it.
+    /// Whether only Piru Pro opens it.
     var isClub: Bool {
         self != .plain && self != .window
     }
@@ -62,7 +62,7 @@ enum MascotScenery: String, CaseIterable, Identifiable {
 }
 
 extension Outfit {
-    /// The scenery, or the plain one while it belongs to a Club that is closed
+    /// The scenery, or the plain one while it belongs to Piru Pro and is closed
     /// to this person.
     @MainActor var background: MascotScenery {
         let chosen = MascotScenery(rawValue: scenery) ?? .plain

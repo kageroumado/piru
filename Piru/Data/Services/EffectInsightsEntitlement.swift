@@ -1,16 +1,13 @@
 import Foundation
 
-/// Capability hook for Effect Engine v3.2 advanced features (7-Day Effects Insights,
+/// Capability gate for Effect Engine v3.2 advanced features (7-Day Effects Insights,
 /// on-device EB-MAP calibration, Apple Health calibration, and Sleep Horizon).
 ///
-/// Mirrors ``PiruClub``: while ``PiruClub/isOnSale`` is `false` (no App Store Connect
-/// subscription products live yet) and ``enforcesGate`` is `false`, every capability
-/// stays unlocked so no user is gated behind an unlaunched subscription. Once Club
-/// subscriptions exist in App Store Connect and ``PiruClub/isOnSale`` + ``enforcesGate``
-/// are enabled, callers automatically gate through ``PiruClub/isOpen``.
+/// Population Sleep Horizon is free on every platform. Multi-day effects and personal
+/// calibration gate through ``PiruClub/isOpen`` on Apple platforms and remain off on Android.
 @MainActor
 enum EffectInsightsEntitlement {
-    /// Individual Effect Engine v3.2 capabilities that may be tied to Piru Club once live.
+    /// Individual Effect Engine v3.2 capabilities.
     enum Capability: String, CaseIterable, Sendable {
         case multiDayEffects
         case personalCalibration
@@ -18,14 +15,21 @@ enum EffectInsightsEntitlement {
         case sleepHorizon
     }
 
-    /// Flip alongside ``PiruClub/isOnSale`` once the subscription group (`club.monthly` /
-    /// `club.annual`) is configured in App Store Connect.
-    nonisolated static let enforcesGate = false
+    /// Whether Pro capabilities enforce the ``PiruClub`` gate.
+    nonisolated static let enforcesGate = true
 
     /// Whether `capability` is unlocked for the current user.
     static func isUnlocked(_ capability: Capability) -> Bool {
-        _ = capability
-        guard enforcesGate else { return true }
-        return PiruClub.isOpen
+        switch capability {
+        case .sleepHorizon:
+            return true
+        case .multiDayEffects, .personalCalibration, .healthKitCalibration:
+            #if os(Android)
+                return false
+            #else
+                guard enforcesGate else { return true }
+                return PiruClub.isOpen
+            #endif
+        }
     }
 }

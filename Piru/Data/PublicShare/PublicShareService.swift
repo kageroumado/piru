@@ -343,7 +343,11 @@ final class PublicShareService {
     /// The decoy journal is never offered one: its link would go to the real share server, chosen
     /// by the real relay.
     static func isOffered(for id: UUID, directory: ProfileDirectory = .shared) -> Bool {
-        directory.lens == .real && !directory.showsLinkedProfile && !directory.showsDemo && directory.canEditShown(id)
+        #if os(Android)
+            return false
+        #else
+            return directory.lens == .real && !directory.showsLinkedProfile && !directory.showsDemo && directory.canEditShown(id)
+        #endif
     }
 
     /// The session's link: its newest live row.

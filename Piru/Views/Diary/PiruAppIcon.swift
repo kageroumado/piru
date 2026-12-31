@@ -22,6 +22,20 @@ nonisolated enum PiruAppIcon: String, CaseIterable, Identifiable {
         self == .founder
     }
 
+    /// Icons visible in the picker; `.founder` appears only for pre-1.20 Founders.
+    static func visibleCases(isFounder: Bool) -> [PiruAppIcon] {
+        allCases.filter { !$0.isFounderOnly || isFounder }
+    }
+
+    /// Whether `self` can be selected given Piru Pro access and Founder status.
+    func isUnlocked(isClubOpen: Bool, isFounder: Bool) -> Bool {
+        switch self {
+        case .piru: true
+        case .founder: isFounder
+        default: isClubOpen
+        }
+    }
+
     /// The bundle's name for it; `nil` is the icon the app came with.
     var iconName: String? {
         self == .piru ? nil : "Piru-\(rawValue)"

@@ -215,12 +215,20 @@ struct InsightsView: View {
                 }
                 inYourBodyCard
                     .accessibilityIdentifier("insights.inYourBody")
-                largeCard(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "7-Day Effects", route: .insight(.effectInsights)) {
-                    Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
-                        .captionSecondary()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityIdentifier("insights.7DayEffects")
+                #if !os(Android)
+                    largeCard(
+                        icon: "chart.line.uptrend.xyaxis",
+                        tint: .orange,
+                        title: "7-Day Effects",
+                        route: .insight(.effectInsights),
+                        showsProMark: !EffectInsightsEntitlement.isUnlocked(.multiDayEffects),
+                    ) {
+                        Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
+                            .captionSecondary()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("insights.7DayEffects")
+                #endif
                 InsightsToleranceCard()
                     .accessibilityIdentifier("insights.tolerance")
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
@@ -276,6 +284,13 @@ struct InsightsView: View {
                     )
                     .accessibilityIdentifier("insights.reports")
                 }
+
+                #if !os(Android)
+                    if !PiruClub.isPaidMember, PiruClub.standing != .open {
+                        InsightsPiruProCard()
+                            .accessibilityIdentifier("insights.piruPro")
+                    }
+                #endif
             }
             .padding(.horizontal)
             .padding(.top, Spacing.xs)
@@ -504,10 +519,45 @@ private func largeCard(
     tint: Color,
     title: LocalizedStringKey,
     route: PushRoute,
+    showsProMark: Bool = false,
     @ViewBuilder content: @escaping () -> some View,
 ) -> some View {
-    GlanceCard(icon: icon, tint: tint, title: Text(title), route: route, content: content)
+    GlanceCard(icon: icon, tint: tint, title: Text(title), route: route, showsProMark: showsProMark, content: content)
 }
+
+#if !os(Android)
+    private struct InsightsPiruProCard: View {
+        @Environment(\.appNavigator) private var navigator
+
+        private var subtitle: LocalizedStringKey {
+            if case let .grace(daysLeft) = PiruClub.standing {
+                return "30-day gift active · ^[\(daysLeft) day](inflect: true) remaining."
+            }
+            return "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries."
+        }
+
+        var body: some View {
+            Button {
+                navigator.present(.club)
+            } label: {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    GlanceCardHeader(icon: "sparkles", iconTint: Theme.accent, title: Text("Piru Pro")) {
+                        GlanceCardChevron()
+                    }
+                    Text(subtitle)
+                        .captionSecondary()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.xxl)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .themeCard()
+                .skinFrameCorners()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+#endif
 
 /// Tolerance states worth surfacing on a glance card, worst first.
 private var notableToleranceStates: [ClassTolerance] {

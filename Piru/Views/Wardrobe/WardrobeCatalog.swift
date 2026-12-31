@@ -42,7 +42,7 @@ nonisolated struct WardrobeCatalog: Decodable {
         let slot: String
         /// How many Diary pages it takes.
         let pages: Int
-        /// Whether it is on Piru Club's part of the track.
+        /// Whether it is on Piru Pro's part of the track.
         let club: Bool
         /// Parts of the face this piece takes the place of.
         let hides: [String]

@@ -75,6 +75,17 @@ struct SettingsSearchTests {
             ("nextcloud", .screen(.devicesBackup)),
             ("nas", .screen(.devicesBackup)),
             ("own server", .screen(.devicesBackup)),
+            // Piru Pro
+            ("pro", .piruPro),
+            ("piru pro", .piruPro),
+            ("subscription", .piruPro),
+            ("upgrade", .piruPro),
+            ("forever", .piruPro),
+            ("lifetime", .piruPro),
+            ("trial", .piruPro),
+            ("billing", .piruPro),
+            ("restore", .piruPro),
+            ("club", .piruPro),
         ]
 
         for (query, expected) in expectations {
@@ -101,6 +112,7 @@ struct SettingsSearchTests {
     @Test
     func `visibility flags exclude unavailable settings`() {
         let androidEntries = SettingsSearchIndex.entries(
+            showsPiruPro: false,
             showsLanguage: false,
             showsEnglishSubstanceNames: false,
             showsSkins: false,
@@ -108,6 +120,8 @@ struct SettingsSearchTests {
             showsOwnRecords: false,
         )
 
+        #expect(SettingsSearchIndex.matches(query: "piru pro", in: androidEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "subscription", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "language", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "skin", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "backup", in: androidEntries).isEmpty)

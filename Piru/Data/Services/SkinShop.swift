@@ -7,12 +7,11 @@ import WidgetKit
 
 /// What this person owns from the App Store, and the way to buy more.
 ///
-/// Every feature of Piru is free. Skins are the one thing sold, as a way to
-/// support the project, so this store gates nothing but which skins
-/// ``SkinStore`` will wear. Ownership is read from StoreKit's on-device verified
-/// entitlements — there is no server and no receipt leaves the device — and
-/// mirrored into the app group so the widget and Live Activity, which have no
-/// StoreKit, resolve the same skin through ``SkinDefaults/usable(_:in:)``.
+/// Manages skins, Piru Pro subscriptions, and "Everything, Forever" through
+/// StoreKit's on-device verified entitlements — no receipt leaves the device.
+/// Owned identifiers are mirrored into the app group so the widget and Live
+/// Activity, which have no StoreKit, resolve the same skin through
+/// ``SkinDefaults/usable(_:in:)``.
 @Observable
 @MainActor
 final class SkinShop {
@@ -46,6 +45,8 @@ final class SkinShop {
 
     /// Loaded products by identifier; empty until the App Store answers.
     private(set) var products: [String: Product] = [:]
+    /// Whether the Apple Account is eligible for the annual Piru Pro introductory free trial.
+    private(set) var isAnnualTrialEligible: Bool?
     private(set) var owned: Set<String>
     private(set) var activity: Activity = .idle
     var notice: Notice?
@@ -114,6 +115,9 @@ final class SkinShop {
         handoverCheck = Task(name: "Skin handover") {
             let info = await Self.appTransactionInfo()
             applyAppTransaction(info)
+            if self === SkinShop.shared {
+                PiruClub.syncPreProGrantIfNeeded()
+            }
             await refreshOwned()
             await resolveHandover(channel: info.channel, lastOwned: lastOwned)
         }
@@ -135,6 +139,11 @@ final class SkinShop {
             let onSale = SkinProducts.all + (PiruClub.isOnSale ? ClubProducts.all : [])
             let loaded = try await Product.products(for: onSale)
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
+            if let annual = products[ClubProducts.annual], let subscription = annual.subscription {
+                isAnnualTrialEligible = await subscription.isEligibleForIntroOffer
+            } else {
+                isAnnualTrialEligible = false
+            }
         } catch {
             Logger.skinShop.error("Product request failed: \(error.localizedDescription, privacy: .public)")
         }

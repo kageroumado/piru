@@ -79,6 +79,17 @@ nonisolated enum PublicShareHost {
         var server: PublicShareServer? {
             if case let .server(server) = self { server } else { nil }
         }
+
+        /// Whether this resolution targets Piru's default hosted share server rather than a
+        /// user's own self-hosted server.
+        var isHostedByPiru: Bool {
+            server == .piru
+        }
+
+        /// Whether creating a new link on this server requires Piru Pro.
+        func requiresPro(isClubOpen: Bool) -> Bool {
+            isHostedByPiru && !isClubOpen
+        }
     }
 
     /// The share server in use.

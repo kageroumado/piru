@@ -57,7 +57,7 @@ enum DoseIntentLogger {
     /// is the same whatever the journal holds.
     static func navigate(lock: AppLockStore = .shared, _ step: @escaping @MainActor () throws -> Void) throws {
         // What a shortcut opens is in the person's own journal.
-        DemoJournal.shared.leave()
+        DemoJournal.shared.leave(offerPro: false)
         guard lock.lockIfDue() else {
             try step()
             return

@@ -247,7 +247,7 @@ struct SkinsView: View {
                             Text("Paid skins are in the App Store version. You can still try any of them on here.")
                                 .wrappingFooter()
                         } else {
-                            Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
+                            Text("Buy once, keep forever. Every skin is also included with Everything, Forever.")
                                 .wrappingFooter()
                         }
                     }

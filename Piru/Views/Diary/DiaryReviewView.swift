@@ -69,15 +69,47 @@ final class DiaryReviewModel {
     }
 }
 
-/// "What Changed?": this week's answers for everyone, and with Club the same
-/// days set beside the ones before them.
+/// Access rules for "What Changed?": the first populated 7-day comparison is free;
+/// subsequent weeks, 4 Weeks, and Since Appointment require Piru Pro.
+nonisolated enum DiaryReviewAccess {
+    /// ISO calendar week key (`YYYY-Www`) in the given calendar/time zone.
+    static func weekKey(for date: Date = .now, timeZone: TimeZone = .current) -> String {
+        var iso = Calendar(identifier: .iso8601)
+        iso.timeZone = timeZone
+        let year = iso.component(.yearForWeekOfYear, from: date)
+        let week = iso.component(.weekOfYear, from: date)
+        return String(format: "%04d-W%02d", year, week)
+    }
+
+    /// Whether side-by-side comparison is unlocked for `range` during `currentWeekKey`.
+    static func allowsComparison(
+        range: DiaryReviewRange,
+        isClubOpen: Bool,
+        recordedFirstWeekKey: String?,
+        currentWeekKey: String,
+    ) -> Bool {
+        if isClubOpen { return true }
+        guard range == .week else { return false }
+        return recordedFirstWeekKey == nil || recordedFirstWeekKey == currentWeekKey
+    }
+
+    /// Whether `review` contains at least one question rated in both the current and prior stretch.
+    static func hasPopulatedComparison(_ review: DiaryReview) -> Bool {
+        !review.rows.isEmpty && review.rows.contains { !$0.now.values.isEmpty && !$0.before.values.isEmpty }
+    }
+}
+
+/// "What Changed?": this week's answers for everyone, the first populated week
+/// compared free, and multi-week or ongoing comparisons with Piru Pro.
 struct DiaryReviewView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
     @Query private var pages: [DiaryPage]
+    @AppStorage(.proFirstComparisonWeekKey) private var firstComparisonWeekKey
     @State private var model = DiaryReviewModel()
     @State private var range = DiaryReviewRange.week
+    @State private var showContextualOffer = false
 
     private var lastAppointment: Date? {
         appointments.last { $0.date <= .now }?.date
@@ -104,7 +136,13 @@ struct DiaryReviewView: View {
     }
 
     var body: some View {
-        let compares = PiruClub.isOpen
+        let currentWeekKey = DiaryReviewAccess.weekKey()
+        let compares = DiaryReviewAccess.allowsComparison(
+            range: range,
+            isClubOpen: PiruClub.isOpen,
+            recordedFirstWeekKey: firstComparisonWeekKey,
+            currentWeekKey: currentWeekKey,
+        )
         ScrollView {
             VStack(spacing: Spacing.xxl) {
                 Picker("Range", selection: rangeBinding) {
@@ -130,6 +168,13 @@ struct DiaryReviewView: View {
                         if compares, !review.doseChanges.isEmpty { DiaryDoseChanges(changes: review.doseChanges) }
                         if review.routineNow.total > 0 { DiaryRoutineCount(now: review.routineNow, before: compares ? review.routineBefore : nil) }
                         if !review.notes.isEmpty { DiaryNotes(notes: review.notes) }
+                        #if !os(Android)
+                            if showContextualOffer, PiruClub.standing == .visitor {
+                                DiaryContextualProOffer {
+                                    showContextualOffer = false
+                                }
+                            }
+                        #endif
                         Text("Counts of your own ratings. A difference between two periods doesn’t show what caused it.")
                             .captionSecondary()
                             .multilineTextAlignment(.center)
@@ -146,7 +191,26 @@ struct DiaryReviewView: View {
         .task(id: reloadToken) {
             await SubstanceStore.loaded()
             await model.load(days: range.days(since: lastAppointment), container: modelContext.container)
+            recordFirstComparisonIfNeeded()
         }
+    }
+
+    private func recordFirstComparisonIfNeeded() {
+        guard let review = model.review,
+              !PiruClub.isOpen,
+              !DemoJournal.shared.isShowing,
+              range == .week,
+              DiaryReviewAccess.hasPopulatedComparison(review)
+        else { return }
+        if firstComparisonWeekKey == nil {
+            firstComparisonWeekKey = DiaryReviewAccess.weekKey()
+        }
+        #if !os(Android)
+            if PiruClub.standing == .visitor, !Defaults[.proContextualOfferShown] {
+                Defaults[.proContextualOfferShown] = true
+                showContextualOffer = true
+            }
+        #endif
     }
 
     private var rangeBinding: Binding<DiaryReviewRange> {
@@ -155,6 +219,48 @@ struct DiaryReviewView: View {
         }
     }
 }
+
+#if !os(Android)
+    private struct DiaryContextualProOffer: View {
+        let dismissOffer: () -> Void
+        @Environment(\.appNavigator) private var navigator
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                HStack(alignment: .top, spacing: Spacing.sm) {
+                    Text("Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.")
+                        .font(.subheadline.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: Spacing.xs)
+                    Button(action: dismissOffer) {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .padding(Spacing.xs)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Dismiss"))
+                }
+                Button {
+                    navigator.present(.club)
+                } label: {
+                    HStack(spacing: Spacing.sm) {
+                        Text("Explore Piru Pro")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 0)
+                        ClubMark()
+                    }
+                    .foregroundStyle(Theme.accent)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(Spacing.xl)
+            .themeCard()
+            .accessibilityIdentifier("diaryReview.contextualProOffer")
+        }
+    }
+#endif
 
 private struct DiaryCompareOffer: View {
     @Environment(\.appNavigator) private var navigator

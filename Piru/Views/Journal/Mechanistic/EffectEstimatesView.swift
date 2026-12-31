@@ -160,6 +160,15 @@ struct EffectEstimatesView: View {
             }
             if let sleepHorizon = result.sleepHorizon {
                 SleepHorizonCard(estimate: sleepHorizon, startDate: startDate)
+            } else {
+                #if !os(Android)
+                    if !EffectInsightsEntitlement.isUnlocked(.personalCalibration) {
+                        Section {
+                            EffectPersonalizationUpsellRow()
+                                .listRowBackground(CardBackground())
+                        }
+                    }
+                #endif
             }
             if let extent = result.dopamine {
                 ModeledDopamineSections(
@@ -311,6 +320,34 @@ struct EffectEstimatesView: View {
             .accessibilityLabel(Text(lens.label))
             .accessibilityAddTraits(.isHeader)
         }
+    }
+}
+
+/// Subtle Piru Pro upsell row for check-in and Apple Health calibration inside
+/// Sleep Horizon and Effect Estimates.
+struct EffectPersonalizationUpsellRow: View {
+    @Environment(\.appNavigator) private var navigator
+
+    var body: some View {
+        Button {
+            navigator.present(.club)
+        } label: {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: "waveform.path.ecg")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                Text("Personalize with your sleep & heart rate")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: Spacing.sm)
+                ClubMark()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("effectEstimates.personalizeUpsell")
     }
 }
 

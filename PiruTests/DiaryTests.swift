@@ -154,12 +154,27 @@ struct DiaryTests {
         #expect(Outfit.first.pieces.allSatisfy { piece in WardrobeCatalog.prizes.contains { $0.id == piece && $0.pages == 0 && !$0.club } })
     }
 
-    // MARK: Club
+    // MARK: Piru Pro
 
     @Test
-    func `Nothing is locked while Club is not sold`() {
-        guard !PiruClub.isOnSale else { return }
-        #expect(PiruClub.isOpen)
+    func `Piru Pro is on sale and enforces standing rules`() {
+        #expect(PiruClub.isOnSale)
+        PiruClub.$testingStanding.withValue(.visitor) {
+            #expect(!PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.grace(daysLeft: 14)) {
+            #expect(PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.member) {
+            #expect(PiruClub.isOpen)
+            #expect(PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.open) {
+            #expect(PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
     }
 
     @Test

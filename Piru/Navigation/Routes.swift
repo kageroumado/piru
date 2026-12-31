@@ -457,7 +457,7 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case profiles
     case skins
     case help
-    /// What Piru Club opens (`ClubView`).
+    /// What Piru Pro opens (`ClubView`).
     case club
     /// A picture of Piru to send (`SharePiruView`).
     case sharePiru

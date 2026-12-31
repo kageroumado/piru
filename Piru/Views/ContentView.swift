@@ -105,7 +105,7 @@ struct ContentView: View {
 
     private func handleDeepLink(_ url: URL) {
         // A link opens in the person's own journal.
-        DemoJournal.shared.leave()
+        DemoJournal.shared.leave(offerPro: false)
         if ShareInbox.shared.handle(url) { return }
         if let link = DeepLink.decodeWebLink(url) {
             handleWebLink(link)

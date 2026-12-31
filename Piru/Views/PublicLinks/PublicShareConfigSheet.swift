@@ -10,6 +10,7 @@ struct PublicShareConfigSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.profileDirectory) private var directory
     @State private var draft = PublicShareDraft()
+    @State private var showClub = false
 
     var body: some View {
         NavigationStack {
@@ -32,6 +33,12 @@ struct PublicShareConfigSheet: View {
                 guard PublicShareService.isOffered(for: session.id, directory: directory) else { return }
                 await draft.refresh(session: session, in: modelContext)
             }
+            .sheet(isPresented: $showClub) {
+                ClubView()
+                #if os(macOS)
+                    .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)
+                #endif
+            }
         }
     }
 
@@ -40,7 +47,10 @@ struct PublicShareConfigSheet: View {
         PublicSharePreviewSection(preview: draft.preview, hasPreview: draft.hasPreview)
         PublicShareContentSection(draft: draft)
         PublicShareLifetimeSection(draft: draft)
-        PublicShareCreateSection(draft: draft) {
+        PublicShareCreateSection(
+            draft: draft,
+            openPro: { showClub = true },
+        ) {
             Task(name: "Create public link") {
                 if await draft.publish(session: session, in: modelContext) { dismiss() }
             }
@@ -137,24 +147,44 @@ private struct PublicShareLifetimeSection: View {
 
 private struct PublicShareCreateSection: View {
     let draft: PublicShareDraft
+    let openPro: () -> Void
     let create: () -> Void
+
+    private var requiresPro: Bool {
+        draft.resolution.requiresPro(isClubOpen: PiruClub.isOpen)
+    }
 
     var body: some View {
         Section {
             if draft.offer.canCreate {
-                Button(action: create) {
-                    if draft.isPublishing {
-                        Label { Text("Creating…") } icon: { ProgressView() }
-                            .frame(maxWidth: .infinity)
-                    } else {
-                        Text("Create Link").frame(maxWidth: .infinity)
+                if requiresPro {
+                    Button(action: openPro) {
+                        HStack(spacing: Spacing.sm) {
+                            Text("Create Public Link")
+                                .fontWeight(.medium)
+                            ClubMark(title: "Piru Pro")
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
                     }
+                    .accessibilityIdentifier("publicShare.createLinkPro")
+                } else {
+                    Button(action: create) {
+                        if draft.isPublishing {
+                            Label { Text("Creating…") } icon: { ProgressView() }
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Text("Create Link").frame(maxWidth: .infinity)
+                        }
+                    }
+                    .disabled(draft.isPublishing || draft.preview == nil || draft.preview?.tooLarge != nil)
                 }
-                .disabled(draft.isPublishing || draft.preview == nil || draft.preview?.tooLarge != nil)
             }
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                if let problem = draft.problem ?? draft.preview?.tooLarge.map({ PublicLinkProblem(PublicShareFailure.tooLarge($0)) }) {
+                if requiresPro {
+                    Text("Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.")
+                } else if let problem = draft.problem ?? draft.preview?.tooLarge.map({ PublicLinkProblem(PublicShareFailure.tooLarge($0)) }) {
                     Text(problem.message).foregroundStyle(.red)
                 } else if draft.resolution == .unnamed {
                     Text(PublicLinkProblem.noShareServer.message)

@@ -2,6 +2,7 @@ import Foundation
 
 /// Destinations reachable from Settings search results.
 nonisolated enum SettingsSearchTarget: Hashable, Sendable {
+    case piruPro
     case language
     case detailLevel
     case libraryMode
@@ -35,6 +36,7 @@ nonisolated struct SettingsSearchEntry: Identifiable, Sendable {
 nonisolated enum SettingsSearchIndex {
     // swiftlint:disable:next function_body_length
     static func entries(
+        showsPiruPro: Bool = true,
         showsLanguage: Bool = true,
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
@@ -45,6 +47,20 @@ nonisolated enum SettingsSearchIndex {
         showsOwnRecords: Bool = true,
     ) -> [SettingsSearchEntry] {
         var list: [SettingsSearchEntry] = []
+
+        if showsPiruPro {
+            list.append(.init(
+                target: .piruPro,
+                baseTitle: "Piru Pro",
+                title: "Piru Pro",
+                subtitle: "Personalized curves, 7-day effects, comparisons, and Everything, Forever",
+                systemImage: "sparkles",
+                keywords: [
+                    "pro", "piru pro", "subscription", "upgrade", "forever", "lifetime", "trial", "billing", "restore", "club",
+                ],
+                ownRecordsOnly: false,
+            ))
+        }
 
         if showsLanguage {
             list.append(.init(

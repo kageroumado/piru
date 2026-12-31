@@ -108,6 +108,7 @@ struct SessionDetailView: View {
         hasher.combine(profile.effectiveWakeMinutes)
         hasher.combine(profile.effectiveBedtimeMinutes)
         hasher.combine(readsHealth)
+        hasher.combine(EffectInsightsEntitlement.isUnlocked(.personalCalibration))
         return hasher.finalize()
     }
 

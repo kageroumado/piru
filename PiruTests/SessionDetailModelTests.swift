@@ -239,16 +239,18 @@ struct SessionDetailModelTests {
         let doses = SessionResolveModel.computeMechanisticDoses([targetDose], startDate: targetStart)
 
         let model = SessionDetailModel()
-        await model.computeMechanistic(
-            supported: true,
-            doses: doses,
-            pharmacology: pharma,
-            startDate: targetStart,
-            signature: 41,
-            historyEntries: priorEntries,
-            historyNotes: priorNotes,
-            bodyWeightKg: 70,
-        )
+        await PiruClub.$testingStanding.withValue(.member) {
+            await model.computeMechanistic(
+                supported: true,
+                doses: doses,
+                pharmacology: pharma,
+                startDate: targetStart,
+                signature: 41,
+                historyEntries: priorEntries,
+                historyNotes: priorNotes,
+                bodyWeightKg: 70,
+            )
+        }
 
         let res = try #require(model.mechanisticResult)
         let personal = try #require(res.personalization)
@@ -868,74 +870,111 @@ struct SessionDetailModelTests {
         let targetDose = DoseEntry(substance: "Amphetamine", amount: 30, unit: "mg", route: .oral, timestamp: targetStart)
         let targetDoses = SessionResolveModel.computeMechanisticDoses([targetDose], startDate: targetStart)
 
-        let detailModel = SessionDetailModel()
-        // First run with HealthKit calibration off → uncalibrated.
-        await detailModel.computeMechanistic(
-            supported: true,
-            doses: targetDoses,
-            pharmacology: pharma,
-            startDate: targetStart,
-            signature: 601,
-            historyEntries: priorEntries,
-            historyNotes: [],
-            bodyWeightKg: 70,
-            useHealthKitCalibration: false,
-        )
-        let uncalibrated = try #require(detailModel.mechanisticResult)
-        #expect(uncalibrated.personalization == nil)
+        try await PiruClub.$testingStanding.withValue(.member) {
+            let detailModel = SessionDetailModel()
+            // First run with HealthKit calibration off → uncalibrated.
+            await detailModel.computeMechanistic(
+                supported: true,
+                doses: targetDoses,
+                pharmacology: pharma,
+                startDate: targetStart,
+                signature: 601,
+                historyEntries: priorEntries,
+                historyNotes: [],
+                bodyWeightKg: 70,
+                useHealthKitCalibration: false,
+            )
+            let uncalibrated = try #require(detailModel.mechanisticResult)
+            #expect(uncalibrated.personalization == nil)
 
-        // Toggle HealthKit calibration on with the SAME signature → cache invalidates and HR + sleep calibrate the model.
-        await detailModel.computeMechanistic(
-            supported: true,
-            doses: targetDoses,
-            pharmacology: pharma,
-            startDate: targetStart,
-            signature: 601,
-            historyEntries: priorEntries,
-            historyNotes: [],
-            bodyWeightKg: 70,
-            useHealthKitCalibration: true,
-            healthKitObservations: hkMap,
-        )
-        let calibrated = try #require(detailModel.mechanisticResult)
-        let post = try #require(calibrated.personalization)
-        #expect(post.converged)
-        #expect(post.usesHeartRate)
-        #expect(post.usesSleep)
+            // Toggle HealthKit calibration on with the SAME signature → cache invalidates and HR + sleep calibrate the model.
+            await detailModel.computeMechanistic(
+                supported: true,
+                doses: targetDoses,
+                pharmacology: pharma,
+                startDate: targetStart,
+                signature: 601,
+                historyEntries: priorEntries,
+                historyNotes: [],
+                bodyWeightKg: 70,
+                useHealthKitCalibration: true,
+                healthKitObservations: hkMap,
+            )
+            let calibrated = try #require(detailModel.mechanisticResult)
+            let post = try #require(calibrated.personalization)
+            #expect(post.converged)
+            #expect(post.usesHeartRate)
+            #expect(post.usesSleep)
 
-        // Same toggle works on EffectInsightsModel without stale token reuse.
-        let insights = EffectInsightsModel()
-        let allEntries = priorEntries + [targetDose]
-        await insights.load(
-            entries: allEntries,
-            notes: [],
-            now: targetStart.addingTimeInterval(3_600),
-            bodyWeightKg: 70,
-            useHealthKitCalibration: false,
-        )
-        #expect(insights.snapshot?.personalization == nil)
+            // Same toggle works on EffectInsightsModel without stale token reuse.
+            let insights = EffectInsightsModel()
+            let allEntries = priorEntries + [targetDose]
+            await insights.load(
+                entries: allEntries,
+                notes: [],
+                now: targetStart.addingTimeInterval(3_600),
+                bodyWeightKg: 70,
+                useHealthKitCalibration: false,
+            )
+            #expect(insights.snapshot?.personalization == nil)
 
-        await insights.load(
-            entries: allEntries,
-            notes: [],
-            now: targetStart.addingTimeInterval(3_600),
-            bodyWeightKg: 70,
-            useHealthKitCalibration: true,
-            healthKitObservations: hkMap,
-        )
-        let insightsPost = try #require(insights.snapshot?.personalization)
-        #expect(insightsPost.converged)
-        #expect(insightsPost.usesHeartRate)
-        #expect(insightsPost.usesSleep)
+            await insights.load(
+                entries: allEntries,
+                notes: [],
+                now: targetStart.addingTimeInterval(3_600),
+                bodyWeightKg: 70,
+                useHealthKitCalibration: true,
+                healthKitObservations: hkMap,
+            )
+            let insightsPost = try #require(insights.snapshot?.personalization)
+            #expect(insightsPost.converged)
+            #expect(insightsPost.usesHeartRate)
+            #expect(insightsPost.usesSleep)
+        }
     }
 
     @Test
-    func `EffectInsightsEntitlement defaults to unlocked while PiruClub is not on sale`() {
-        #expect(!PiruClub.isOnSale)
-        #expect(!EffectInsightsEntitlement.enforcesGate)
-        for capability in EffectInsightsEntitlement.Capability.allCases {
-            #expect(EffectInsightsEntitlement.isUnlocked(capability))
+    func `EffectInsightsEntitlement gates multi-day and calibration behind Piru Pro while Sleep Horizon stays free`() async throws {
+        #expect(PiruClub.isOnSale)
+        #expect(EffectInsightsEntitlement.enforcesGate)
+
+        PiruClub.$testingStanding.withValue(.visitor) {
+            #expect(EffectInsightsEntitlement.isUnlocked(.sleepHorizon))
+            #expect(!EffectInsightsEntitlement.isUnlocked(.multiDayEffects))
+            #expect(!EffectInsightsEntitlement.isUnlocked(.personalCalibration))
+            #expect(!EffectInsightsEntitlement.isUnlocked(.healthKitCalibration))
         }
+
+        for openStanding: PiruClub.Standing in [.member, .grace(daysLeft: 10), .open] {
+            PiruClub.$testingStanding.withValue(openStanding) {
+                for capability in EffectInsightsEntitlement.Capability.allCases {
+                    #expect(EffectInsightsEntitlement.isUnlocked(capability))
+                }
+            }
+        }
+
+        // Visitors still receive population Sleep Horizon while personalization stays off.
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let start = Date(timeIntervalSince1970: 1_709_500_000)
+        let entry = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: start)
+        let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
+        let model = SessionDetailModel()
+        await PiruClub.$testingStanding.withValue(.visitor) {
+            await model.computeMechanistic(
+                supported: true,
+                doses: doses,
+                pharmacology: pharma,
+                startDate: start,
+                signature: 602,
+                historyEntries: [],
+                historyNotes: [],
+                bodyWeightKg: 70,
+                useHealthKitCalibration: true,
+            )
+        }
+        let result = try #require(model.mechanisticResult)
+        #expect(result.sleepHorizon != nil)
+        #expect(result.personalization == nil)
     }
 
     // MARK: - Cancellation
@@ -967,22 +1006,25 @@ struct SessionDetailModelTests {
         let entry = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: start)
         let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
 
-        let model = SessionDetailModel()
-        func pass(signature: Int) async {
-            await model.computeMechanistic(
-                supported: true, doses: doses, pharmacology: pharma, startDate: start,
-                signature: signature, bodyWeightKg: 70,
-            )
+        try await PiruClub.$testingStanding.withValue(.member) {
+            let model = SessionDetailModel()
+            func pass(signature: Int) async {
+                await model.computeMechanistic(
+                    supported: true, doses: doses, pharmacology: pharma, startDate: start,
+                    signature: signature, bodyWeightKg: 70,
+                    wakeClockHour: 7.0, habitualBedClockHour: 23.0,
+                )
+            }
+            await pass(signature: 701)
+            _ = try #require(model.mechanisticResult)
+
+            // A result cleared behind the model's back stays cleared: the second pass built nothing.
+            model.mechanisticResult = nil
+            await pass(signature: 701)
+            #expect(model.mechanisticResult == nil)
+
+            await pass(signature: 702)
+            #expect(model.mechanisticResult != nil)
         }
-        await pass(signature: 701)
-        _ = try #require(model.mechanisticResult)
-
-        // A result cleared behind the model's back stays cleared: the second pass built nothing.
-        model.mechanisticResult = nil
-        await pass(signature: 701)
-        #expect(model.mechanisticResult == nil)
-
-        await pass(signature: 702)
-        #expect(model.mechanisticResult != nil)
     }
 }

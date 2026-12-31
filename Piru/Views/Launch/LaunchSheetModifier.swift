@@ -56,9 +56,9 @@ struct LaunchSheetModifier: ViewModifier {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.scenePhase) private var scenePhase
     @State private var sheet: LaunchSheet?
-    /// Set by a notice that hands over to the Skins picker, which can only
-    /// rise once this sheet is gone.
-    @State private var opensSkinsAfter = false
+    /// Set by a notice that hands over to another sheet, which can only rise
+    /// once this notice sheet is gone.
+    @State private var postDismissSheet: SheetRoute?
 
     /// What a launch may raise: a sheet of its own, or the Skins picker, which
     /// goes up through the navigator like any hand-opened one so it keeps its
@@ -88,9 +88,14 @@ struct LaunchSheetModifier: ViewModifier {
                     sheet = .updateNotice(notice)
                 }
             }
-            .sheet(item: $sheet, onDismiss: openSkinsIfAsked) { sheet in
+            .sheet(item: $sheet, onDismiss: openPostDismissSheetIfAsked) { sheet in
                 switch sheet {
-                case let .updateNotice(notice): UpdateNoticeView(notice: notice, openSkins: handOverToSkins)
+                case let .updateNotice(notice):
+                    UpdateNoticeView(
+                        notice: notice,
+                        openSkins: handOverToSkins,
+                        openAppIcons: handOverToAppIcons,
+                    )
                 case .discordInvite: DiscordPromptView()
                 }
             }
@@ -116,17 +121,23 @@ struct LaunchSheetModifier: ViewModifier {
     }
 
     private func handOverToSkins() {
-        opensSkinsAfter = true
+        postDismissSheet = .skins
         sheet = nil
     }
 
-    /// Opens the Skins picker wearing the skin the app took off, so the person
-    /// sees it on their own journal beside its price.
-    private func openSkinsIfAsked() {
-        guard opensSkinsAfter else { return }
-        opensSkinsAfter = false
-        if let worn = SkinShop.shared.handover.strandedWorn { SkinStore.shared.tryOn(worn) }
-        navigator.present(.skins)
+    private func handOverToAppIcons() {
+        postDismissSheet = .appIcons
+        sheet = nil
+    }
+
+    /// Presents the follow-up sheet requested by a dismissed update notice.
+    private func openPostDismissSheetIfAsked() {
+        guard let next = postDismissSheet else { return }
+        postDismissSheet = nil
+        if next == .skins, let worn = SkinShop.shared.handover.strandedWorn {
+            SkinStore.shared.tryOn(worn)
+        }
+        navigator.present(next)
     }
 
     private func nextCandidate() -> Candidate? {

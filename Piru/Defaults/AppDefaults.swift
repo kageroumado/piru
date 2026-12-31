@@ -92,6 +92,31 @@ nonisolated extension DefaultsKey {
     static var didOfferSessionVitals: DefaultsKey<Bool> {
         .init("didOfferSessionVitals", default: false)
     }
+
+    /// Permanent Founder grant for installs predating Piru Pro (1.20), unlocking the Founder app icon.
+    static var proIsFounder: DefaultsKey<Bool> {
+        .init("pro.isFounder", default: false)
+    }
+
+    /// When a pre-Pro existing install started its automatic 30-day Piru Pro gift window.
+    static var proGraceStartedAt: DefaultsKey<Date?> {
+        .init("pro.graceStartedAt", default: nil)
+    }
+
+    /// Whether the Piru Pro offer has already been shown after leaving the first-run demo journal.
+    static var proDemoOfferShown: DefaultsKey<Bool> {
+        .init("pro.demoOfferShown", default: false)
+    }
+
+    /// Whether the one-time contextual Piru Pro offer has been shown in What Changed?.
+    static var proContextualOfferShown: DefaultsKey<Bool> {
+        .init("pro.contextualOfferShown", default: false)
+    }
+
+    /// ISO week key (e.g. "2026-W53") of the first populated free comparison in What Changed?.
+    static var proFirstComparisonWeekKey: DefaultsKey<String?> {
+        .init("pro.firstComparisonWeekKey", default: nil)
+    }
 }
 
 // MARK: - Debug launch arguments

@@ -259,7 +259,17 @@ final class OnboardingFlow {
             }
             return
         }
-        guard case let .quickLog(substance, productName, route, unit, amount) = pendingLanding else { return }
+        guard case let .quickLog(substance, productName, route, unit, amount) = pendingLanding else {
+            #if !os(Android)
+                if FirstRunHandoff.shared.consumePendingProOffer(),
+                   PiruClub.standing == .visitor,
+                   !Defaults[.proDemoOfferShown] {
+                    Defaults[.proDemoOfferShown] = true
+                    navigator.present(.club)
+                }
+            #endif
+            return
+        }
         let dose: DosePrefill? = if productName != nil || unit != nil || amount != nil {
             DosePrefill(amount: amount, unit: unit, productName: productName)
         } else {

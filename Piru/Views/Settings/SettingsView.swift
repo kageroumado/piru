@@ -18,6 +18,9 @@ struct SettingsView: View {
                     .listRowBackground(CardBackground())
             } else {
                 Group {
+                    #if !os(Android)
+                        PiruProSettingsSection()
+                    #endif
                     LanguageSection()
                     DetailLevelSection()
                     if LocalizedSubstanceName.isAvailable {
@@ -57,6 +60,53 @@ struct SettingsView: View {
         }
     }
 }
+
+// MARK: - Piru Pro
+
+#if !os(Android)
+    private struct PiruProSettingsSection: View {
+        @Environment(\.appNavigator) private var navigator
+        @State private var shop = SkinShop.shared
+
+        private var statusText: LocalizedStringKey {
+            switch PiruClub.standing {
+            case .member, .open:
+                "Active"
+            case let .grace(daysLeft):
+                "\(daysLeft)d gift left"
+            case .visitor:
+                shop.isAnnualTrialEligible == false ? "Upgrade" : "14-day free trial"
+            }
+        }
+
+        private var isAccentStatus: Bool {
+            switch PiruClub.standing {
+            case .open: false
+            case .member, .grace, .visitor: true
+            }
+        }
+
+        var body: some View {
+            Section {
+                Button {
+                    navigator.present(.club)
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        Label("Piru Pro", systemImage: "sparkles")
+                            .foregroundStyle(Color.primary)
+                        Spacer(minLength: Spacing.sm)
+                        Text(statusText)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(isAccentStatus ? Theme.accent : Theme.secondaryLabel)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.row.piruPro")
+            }
+        }
+    }
+#endif
 
 // MARK: - Language
 
@@ -406,11 +456,13 @@ private struct SettingsSearchResultsSection: View {
 
     private var entries: [SettingsSearchEntry] {
         #if os(Android)
+            let showsPiruPro = false
             let showsLanguage = false
             let showsSkins = false
             let usesSharing = true
             let showsAgents = false
         #else
+            let showsPiruPro = true
             let showsLanguage = true
             let showsSkins = true
             let usesSharing = false
@@ -427,6 +479,7 @@ private struct SettingsSearchResultsSection: View {
             let showsAppIcons = false
         #endif
         return SettingsSearchIndex.entries(
+            showsPiruPro: showsPiruPro,
             showsLanguage: showsLanguage,
             showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
             showsSkins: showsSkins,
@@ -453,7 +506,7 @@ private struct SettingsSearchResultsSection: View {
             }
             let navigationTargets = matches.filter {
                 switch $0.target {
-                case .screen, .skins, .appIcons: true
+                case .piruPro, .screen, .skins, .appIcons: true
                 default: false
                 }
             }
@@ -484,6 +537,16 @@ private struct SettingsSearchResultsSection: View {
                 Section {
                     ForEach(navigationTargets) { entry in
                         switch entry.target {
+                        case .piruPro:
+                            #if !os(Android)
+                                Button {
+                                    navigator.present(.club)
+                                } label: {
+                                    SettingsSearchResultLabel(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.piruPro")
+                            #endif
                         case let .screen(screen):
                             NavigationLink(value: screen) {
                                 SettingsSearchResultLabel(entry: entry)
