@@ -127,9 +127,13 @@ nonisolated enum JournalCheck {
             ))
         }
 
-        let unresolved = Dictionary(grouping: doses.filter { snapshot.unresolvedNames.contains($0.substance) }, by: \.substance)
-            .map { (name: $0.key, count: $0.value.count) }
-            .sorted { $0.count == $1.count ? $0.name < $1.name : $0.count > $1.count }
+        var unresolvedCounts: [String: Int] = [:]
+        for dose in doses where snapshot.unresolvedNames.contains(dose.substance) {
+            unresolvedCounts[dose.substance, default: 0] += 1
+        }
+        let unresolved: [(name: String, count: Int)] = unresolvedCounts
+            .map { (name: $0.key, count: $0.value) }
+            .sorted { lhs, rhs in lhs.count == rhs.count ? lhs.name < rhs.name : lhs.count > rhs.count }
         if !unresolved.isEmpty {
             problems.append(JournalProblem(
                 kind: .unresolved, count: unresolved.count,

@@ -98,16 +98,25 @@ nonisolated struct JournalSnapshot: Sendable {
         for dose in doses {
             byKey[dose.substanceKey, default: []].append(dose)
         }
-        return byKey.map { key, doses in
-            let spellings = Dictionary(grouping: doses, by: \.substance).mapValues(\.count)
-            let name = spellings.max { lhs, rhs in lhs.value == rhs.value ? lhs.key > rhs.key : lhs.value < rhs.value }?.key ?? key
-            let title = doses.first { $0.substance == name }?.title ?? name
-            let units = Dictionary(grouping: doses, by: \.unit)
-                .map { JournalSubstance.UnitCount(unit: $0.key, count: $0.value.count) }
-                .sorted { $0.count == $1.count ? $0.unit < $1.unit : $0.count > $1.count }
-            return JournalSubstance(id: key, name: name, title: title, count: doses.count, units: units)
+        let found: [JournalSubstance] = byKey.map { key, doses in substance(key: key, doses: doses) }
+        return found.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    /// One substance from its doses: the spelling used most, and its units by use.
+    private static func substance(key: String, doses: [JournalDose]) -> JournalSubstance {
+        var spellings: [String: Int] = [:]
+        var unitCounts: [String: Int] = [:]
+        for dose in doses {
+            spellings[dose.substance, default: 0] += 1
+            unitCounts[dose.unit, default: 0] += 1
         }
-        .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        let mostUsed = spellings.max { lhs, rhs in lhs.value == rhs.value ? lhs.key > rhs.key : lhs.value < rhs.value }
+        let name = mostUsed?.key ?? key
+        let title = doses.first { $0.substance == name }?.title ?? name
+        let units: [JournalSubstance.UnitCount] = unitCounts
+            .map { JournalSubstance.UnitCount(unit: $0.key, count: $0.value) }
+            .sorted { lhs, rhs in lhs.count == rhs.count ? lhs.unit < rhs.unit : lhs.count > rhs.count }
+        return JournalSubstance(id: key, name: name, title: title, count: doses.count, units: units)
     }
 }
 
