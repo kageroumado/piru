@@ -13304,6 +13304,17 @@ T = {
         "完整的场次保留标题、笔记和状态确认。部分场次只带上所选的记录。",
         "完整的場次保留標題、筆記和狀態確認。部分場次只帶上所選的記錄。",
     ),
+    # Two-axis regulatory status & dynamic machine-translation attribution
+    "Prohibited": ("禁止", "禁止"),
+    "Analog ban": ("类似物管制", "類似物管制"),
+    "Decriminalized": ("非罪化", "除罪化"),
+    "Precursor": ("前体", "前驅物"),
+    "Unscheduled": ("未列管", "未列管"),
+    "Precursor controlled": ("受管制前体", "受管制前驅物"),
+    "Covered by analog law": ("受类似物法规管制", "受類似物法規管制"),
+    "Regulatory Status": ("监管状态", "法規狀態"),
+    "regulatory": ("监管信息", "法規資訊"),
+    "Machine-translated from %@": ("由 %@ 机器翻译", "由 %@ 機器翻譯"),
 }
 
 # Widget translations
@@ -18068,6 +18079,16 @@ def fill(project_root: Path) -> None:
             "Include Custom Substances",
             "In the File",
             "A whole session keeps its title, notes and check-ins. A partial one carries only the chosen entries.",
+            "Prohibited",
+            "Analog ban",
+            "Decriminalized",
+            "Precursor",
+            "Unscheduled",
+            "Precursor controlled",
+            "Covered by analog law",
+            "Regulatory Status",
+            "regulatory",
+            "Machine-translated from %@",
         }
     )
     print("--- Piru main app catalog ---")

@@ -6286,6 +6286,16 @@ ES = {
     "Include Custom Substances": "Incluir sustancias personalizadas",
     "In the File": "En el archivo",
     "A whole session keeps its title, notes and check-ins. A partial one carries only the chosen entries.": "Una sesión completa conserva su título, sus notas y sus seguimientos. Una parcial lleva solo los registros elegidos.",
+    "Prohibited": "Prohibida",
+    "Analog ban": "Ley de análogos",
+    "Decriminalized": "Despenalizada",
+    "Precursor": "Precursor",
+    "Unscheduled": "No fiscalizada",
+    "Precursor controlled": "Precursor controlado",
+    "Covered by analog law": "Cubierta por ley de análogos",
+    "Regulatory Status": "Estado regulatorio",
+    "regulatory": "regulación",
+    "Machine-translated from %@": "Traducción automática de %@",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

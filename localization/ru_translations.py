@@ -6190,6 +6190,16 @@ RU = {
     "Include Custom Substances": "Включить свои вещества",
     "In the File": "В файле",
     "A whole session keeps its title, notes and check-ins. A partial one carries only the chosen entries.": "Целая сессия сохраняет название, заметки и отметки. Частичная содержит только выбранные записи.",
+    "Prohibited": "Запрещено",
+    "Analog ban": "Запрет аналогов",
+    "Decriminalized": "Декриминализовано",
+    "Precursor": "Прекурсор",
+    "Unscheduled": "Вне списков",
+    "Precursor controlled": "Контролируемый прекурсор",
+    "Covered by analog law": "Подпадает под закон об аналогах",
+    "Regulatory Status": "Регуляторный статус",
+    "regulatory": "регулирование",
+    "Machine-translated from %@": "Машинный перевод с %@",
 }
 
 
