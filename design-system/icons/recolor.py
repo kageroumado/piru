@@ -15,6 +15,7 @@ import math
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +36,7 @@ COLORS = {
     "berry": {"hue": 358, "pill": (-0.14, 1.35), "ground": (-0.06, 1.35)},
     "midnight": {"hue": 290, "pill": (-0.13, 1.1), "ground": (-0.52, 0.75)},
     "snow": {"hue": None, "pill": (0.0, 1.0), "ground": (0.16, 0.12)},
+    "founder": {"hue": 72, "pill": (0.08, 0.80), "ground": (-0.61, 0.08)},
 }
 
 
@@ -156,6 +158,17 @@ def xcode_json(contents):
 
 
 def main():
+    selected = sys.argv[1:]
+    if selected:
+        ICONS.mkdir(parents=True, exist_ok=True)
+        PREVIEWS.mkdir(parents=True, exist_ok=True)
+        for name in selected:
+            color = COLORS[name]
+            shutil.rmtree(ICONS / f"Piru-{name}.icon", ignore_errors=True)
+            shutil.rmtree(PREVIEWS / f"icon-{name}.imageset", ignore_errors=True)
+            preview(name, bundle(name, color))
+            print(name)
+        return
     shutil.rmtree(ICONS, ignore_errors=True)
     shutil.rmtree(PREVIEWS, ignore_errors=True)
     ICONS.mkdir(parents=True)

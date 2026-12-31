@@ -12,9 +12,14 @@ nonisolated enum PiruAppIcon: String, CaseIterable, Identifiable {
     case berry
     case midnight
     case snow
+    case founder
 
     var id: String {
         rawValue
+    }
+
+    var isFounderOnly: Bool {
+        self == .founder
     }
 
     /// The bundle's name for it; `nil` is the icon the app came with.
@@ -37,6 +42,7 @@ nonisolated enum PiruAppIcon: String, CaseIterable, Identifiable {
         case .berry: "Berry"
         case .midnight: "Midnight"
         case .snow: "Snow"
+        case .founder: "Founder"
         }
     }
 }
