@@ -24,6 +24,8 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "“%@” ya no está en la biblioteca ni en tus sustancias personalizadas.",
     "Standard joint": "Porro estándar",
     "Standard THC unit": "Unidad estándar de THC",
     "Edit Presets…": "Editar preajustes…",

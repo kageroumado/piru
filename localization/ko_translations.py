@@ -40,6 +40,8 @@ Live Activity→실시간 현황 (Apple's Korean name, as in iOS Settings).
 """
 
 KO = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "“%@”은(는) 더 이상 라이브러리나 사용자 지정 물질에 없습니다.",
     "Standard joint": "표준 조인트",
     "Standard THC unit": "표준 THC 단위",
     "Edit Presets…": "프리셋 수정…",

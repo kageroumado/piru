@@ -13,6 +13,8 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "«%@» больше нет ни в библиотеке, ни среди своих веществ.",
     "Standard joint": "Стандартный косяк",
     "Standard THC unit": "Стандартная единица ТГК",
     "Edit Presets…": "Изменить пресеты…",

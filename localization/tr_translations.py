@@ -6,6 +6,8 @@ Register, typography, format rules and glossary: TR_STYLE.md.
 """
 
 TR: dict[str, str] = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "“%@” artık ne kütüphanede ne de özel maddelerinde var.",
     "Standard joint": "Standart joint",
     "Standard THC unit": "Standart THC birimi",
     "Edit Presets…": "Ön ayarları düzenle…",

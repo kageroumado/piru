@@ -257,23 +257,78 @@ private struct EntryLookupView<Content: View>: View {
     }
 }
 
-/// Resolves a canonical substance name to its library substance + any existing
-/// personal override, then hosts the personalize form. A substance the person
-/// made themselves has no library row, so it opens in its own editor.
+/// What the personalize sheet opens for a substance name: the form
+/// personalizing a library substance, with the person's override of it when
+/// there is one, or the editor of a substance the person made themselves.
+enum PersonalizeSubstanceTarget {
+    case personalize(base: Substance, existing: CustomSubstanceEntry?)
+    case edit(CustomSubstanceEntry)
+
+    /// Resolves `name` the way the substance detail page does: `library`
+    /// finds it by canonical name or alias, overrides applied, and `custom`
+    /// finds the person's own entry by name. `nil` when neither knows it.
+    static func resolve(
+        _ name: String,
+        library: (String) -> Substance?,
+        custom: (String) -> CustomSubstanceEntry?,
+    ) -> PersonalizeSubstanceTarget? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        if let base = library(name) {
+            guard base.sources == [CustomSubstanceEntry.userDefinedSource] else {
+                return .personalize(base: base, existing: custom(base.name))
+            }
+            if let made = custom(base.name) { return .edit(made) }
+        }
+        return custom(name).map { .edit($0) }
+    }
+}
+
+/// Hosts the personalize form once the catalog has loaded and the name has
+/// resolved (``PersonalizeSubstanceTarget``). A sheet restored at launch or
+/// opened from a link can arrive before the catalog is warm, so it waits.
 private struct PersonalizeSubstanceHost: View {
     let name: String
-    @State private var customStore = CustomSubstanceStore.shared
+    @State private var target: PersonalizeSubstanceTarget?
+    @State private var isResolved = false
+    @Environment(\.appNavigator) private var navigator
 
     var body: some View {
-        // Shell resolve — an index hit by exact canonical name. Never
-        // `all.first(where:)` here: that is an O(catalog) scan in body, with the
-        // cold-cache synchronous batch build behind it.
-        if let base = SubstanceLibrary.shell(name) {
-            CustomSubstanceFormView(existing: customStore.first(whereName: name), personalizing: base)
-        } else if let custom = customStore.first(whereName: name) {
+        switch target {
+        case let .personalize(base, existing)?:
+            CustomSubstanceFormView(existing: existing, personalizing: base)
+        case let .edit(custom)?:
             CustomSubstanceFormView(existing: custom)
-        } else {
-            UnmigratedRoutePlaceholder(route: .personalizeSubstance(name: name))
+        case nil:
+            NavigationStack {
+                Group {
+                    if isResolved {
+                        ContentUnavailableView(
+                            "Substance Not Found",
+                            systemImage: "questionmark.circle",
+                            description: Text("“\(name)” isn’t in the library or your custom substances anymore."),
+                        )
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { navigator.dismiss() }
+                    }
+                }
+            }
+            .task(id: name) {
+                await SubstanceStore.loaded()
+                // The shell is an index hit; the full read runs only for a
+                // name the shell misses, such as an alias.
+                target = PersonalizeSubstanceTarget.resolve(
+                    name,
+                    library: { SubstanceLibrary.shell($0) ?? SubstanceLibrary.resolveFull($0) },
+                    custom: { CustomSubstanceStore.shared.first(whereName: $0) },
+                )
+                isResolved = true
+            }
         }
     }
 }
@@ -331,33 +386,6 @@ private struct CurrentSessionHost: View {
                 systemImage: "calendar.day.timeline.left",
                 description: Text("Record an entry to start your first session."),
             )
-        }
-    }
-}
-
-/// Placeholder for routes whose owning view hasn't migrated yet. Visible only
-/// during phased rollout; production deployments should never hit this.
-private struct UnmigratedRoutePlaceholder: View {
-    let route: SheetRoute
-    @Environment(\.appNavigator) private var navigator
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                Image(systemName: "wrench.adjustable")
-                    .font(.piru(.largeTitle))
-                    .accessibilityHidden(true)
-                Text("Couldn't open this screen:")
-                Text(String(describing: route))
-                    .font(.caption.monospaced())
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { navigator.dismiss() }
-                }
-            }
         }
     }
 }

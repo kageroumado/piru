@@ -30,6 +30,11 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": (
+        "“%@”已不在物质库或你的自定义物质中。",
+        "「%@」已不在物質庫或你的自訂物質中。",
+    ),
     "That didn't work. Check your connection and try again.": (
         "未成功。请检查网络连接后重试。",
         "未成功。請檢查網路連線後再試一次。",
@@ -13800,6 +13805,8 @@ def fill(project_root: Path) -> None:
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        # Personalize sheet: a name that no longer resolves
+        "“%@” isn’t in the library or your custom substances anymore.",
         "Uses a separate Piru passcode; your phone's screen lock does not unlock Piru.",
         "%@ isn't in Sharing yet. Accepting this session also adds them so you can share back.",
         "%@ is already in Sharing.",

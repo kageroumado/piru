@@ -7,6 +7,8 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "“%@” não está mais na biblioteca nem nas suas substâncias personalizadas.",
     "Standard joint": "Baseado padrão",
     "Standard THC unit": "Unidade padrão de THC",
     "Edit Presets…": "Editar predefinições…",

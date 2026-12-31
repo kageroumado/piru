@@ -1,6 +1,8 @@
 """Japanese (ja) translations for the Apple catalogs. See JA_STYLE.md."""
 
 JA: dict[str, str] = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "「%@」はライブラリにもカスタム物質にもなくなりました。",
     "Standard joint": "標準ジョイント",
     "Standard THC unit": "標準THC単位",
     "Edit Presets…": "プリセットを編集…",

@@ -8,6 +8,8 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    # Personalize sheet: a name that no longer resolves
+    "“%@” isn’t in the library or your custom substances anymore.": "«\u00a0%@\u00a0» ne figure plus dans la bibliothèque ni dans tes substances personnalisées.",
     "Standard joint": "Joint standard",
     "Standard THC unit": "Unité standard de THC",
     "Edit Presets…": "Modifier les préréglages…",
