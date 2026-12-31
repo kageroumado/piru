@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import SwiftData
 import UniformTypeIdentifiers
 
 /// "Export Piru Journal": the journal on screen as one of the plain files

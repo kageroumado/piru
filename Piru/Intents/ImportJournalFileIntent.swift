@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import SwiftData
 import UniformTypeIdentifiers
 
 /// "Import Into Piru": a Piru backup, a PsychonautWiki Journal file or a
