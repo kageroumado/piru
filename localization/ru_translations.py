@@ -6120,6 +6120,7 @@ RU = {
     "Duplicates, units, times, moving and splitting out entries": "Дубликаты, единицы, время, перенос и выделение записей",
     "Based on piru-tools by lammersbjorn.": "На основе piru-tools от lammersbjorn.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "Инструменты журнала в разделе «Устройства и резервные копии», на основе piru-tools. Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "Быстрая команда может заменить только собственный профиль этого устройства. Выбери «Объединить» или замени журнал этого профиля в Piru в разделе «Устройства и резервные копии».",
     "Before a Journal Tool": "Перед инструментом журнала",
     "Check Journal": "Проверка журнала",
     "Dates": "Даты",

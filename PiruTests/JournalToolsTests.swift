@@ -34,6 +34,7 @@ struct JournalToolsTests {
     private func dose(
         _ substance: String? = nil, amount: Double = 100, unit: String = "mg", at seconds: TimeInterval = 0,
         endTime: Date? = nil, unknownDose: Bool = false, byVolume: Bool = false, session: UUID? = nil, editable: Bool = true,
+        form: String = "",
     ) -> JournalDose {
         let name = substance ?? unknown
         let timestamp = time(seconds)
@@ -43,7 +44,7 @@ struct JournalToolsTests {
             dedupKey: DataExportImport.doseDedupKey(
                 substance: name, timestamp: timestamp, amount: unknownDose ? nil : amount, unit: unit, route: .oral,
             ),
-            isEditable: editable, title: name,
+            isEditable: editable, title: name, form: form,
         )
     }
 
@@ -93,17 +94,48 @@ struct JournalToolsTests {
     }
 
     @Test
-    func `Near grouping leaves out copies the exact pass already removes`() {
+    func `An exact group and the near group holding its kept copy are one group`() throws {
         let original = dose(at: 0)
         let exactCopy = dose(at: 0)
         let nearCopy = dose(at: 30)
 
         let groups = JournalDuplicates.groups([original, exactCopy, nearCopy], includingNear: true, sessionSizes: [:])
-        let removed = groups.flatMap(\.copies).map(\.id)
 
-        #expect(removed.count == 2)
-        #expect(Set(removed) == [exactCopy.id, nearCopy.id] || Set(removed) == [original.id, nearCopy.id])
-        #expect(!removed.contains(groups.first { !$0.isNear }?.keep.id ?? UUID()))
+        #expect(groups.count == 1)
+        let group = try #require(groups.first)
+        #expect([original.id, exactCopy.id].contains(group.keep.id))
+        #expect(Set(group.copies.map(\.id)) == Set([original.id, exactCopy.id, nearCopy.id]).subtracting([group.keep.id]))
+    }
+
+    @Test
+    func `A near copy in a larger session keeps it for the exact copies as well`() {
+        let small = UUID()
+        let big = UUID()
+        let first = dose(at: 0, session: small)
+        let second = dose(at: 0, session: small)
+        let later = dose(at: 30, session: big)
+
+        let groups = JournalDuplicates.groups([first, second, later], includingNear: true, sessionSizes: [small: 2, big: 4])
+
+        #expect(groups.count == 1)
+        #expect(groups[0].keep.id == later.id)
+        #expect(Set(groups[0].copies.map(\.id)) == [first.id, second.id])
+        let removed = groups.flatMap(\.copies).map(\.id)
+        #expect(Set(removed).count == removed.count)
+        #expect(!removed.contains(groups[0].keep.id))
+    }
+
+    @Test
+    func `Doses of two salt forms at one moment are not copies`() {
+        let valerate = dose(at: 0, form: "valerate||")
+        let cypionate = dose(at: 0, form: "cypionate||")
+        let nearValerate = dose(at: 30, form: "valerate||")
+
+        #expect(JournalDuplicates.exactGroups([valerate, cypionate], sessionSizes: [:]).isEmpty)
+        let groups = JournalDuplicates.groups([valerate, cypionate, nearValerate], includingNear: true, sessionSizes: [:])
+        #expect(groups.count == 1)
+        #expect(groups[0].keep.id == valerate.id)
+        #expect(groups[0].copies.map(\.id) == [nearValerate.id])
     }
 
     @Test
@@ -342,6 +374,51 @@ struct JournalToolsTests {
     }
 
     @Test
+    func `A removed copy hands its notes, tags and place to the copy that stays`() async throws {
+        await SubstanceStore.loaded()
+        let store = try makeStore()
+        let context = store.context
+        let kept = DoseEntry(substance: unknown, amount: 100, timestamp: time(0))
+        kept.notes = "With breakfast"
+        kept.tags = ["morning"]
+        let copy = DoseEntry(substance: unknown, amount: 100, timestamp: time(0))
+        copy.notes = "Felt it at 9"
+        copy.tags = ["morning", "work"]
+        copy.locationName = "Home"
+        context.insert(kept)
+        context.insert(copy)
+        try context.save()
+
+        let outcome = JournalToolsWriter.removeDoses([copy.id], relinking: [copy.id: kept.id], emptied: .keep, in: context)
+
+        #expect(outcome.doses == 1)
+        #expect(try context.fetch(FetchDescriptor<DoseEntry>()).map(\.id) == [kept.id])
+        #expect(kept.notes == "With breakfast\n\nFelt it at 9")
+        #expect(kept.tags == ["morning", "work"])
+        #expect(kept.locationName == "Home")
+    }
+
+    @Test
+    func `A copy whose kept dose is gone is the last one and stays`() async throws {
+        await SubstanceStore.loaded()
+        let store = try makeStore()
+        let context = store.context
+        let kept = DoseEntry(substance: unknown, amount: 100, timestamp: time(0))
+        let copy = DoseEntry(substance: unknown, amount: 100, timestamp: time(0))
+        context.insert(kept)
+        context.insert(copy)
+        try context.save()
+        let keptID = kept.id
+        context.delete(kept)
+        try context.save()
+
+        let outcome = JournalToolsWriter.removeDoses([copy.id], relinking: [copy.id: keptID], emptied: .keep, in: context)
+
+        #expect(outcome.doses == 0)
+        #expect(try context.fetch(FetchDescriptor<DoseEntry>()).map(\.id) == [copy.id])
+    }
+
+    @Test
     func `A session left empty that has a title merges into the kept copy's session, which takes the title`() async throws {
         await SubstanceStore.loaded()
         let store = try makeStore()
@@ -381,6 +458,27 @@ struct JournalToolsTests {
         #expect(entry.amount == 500)
         #expect(entry.unit == "mg")
         #expect(entry.amountDeviation == 100)
+    }
+
+    @Test
+    func `A dose edited after the preview keeps its edit`() async throws {
+        await SubstanceStore.loaded()
+        let store = try makeStore()
+        let entry = DoseEntry(substance: unknown, amount: 250, unit: "mg", timestamp: time(0), endTime: time(600))
+        store.context.insert(entry)
+        try store.context.save()
+        let journalDose = JournalDose(entry, title: unknown, editor: .everything)
+        let units = JournalUnitFix.plan([journalDose], mode: .convert(to: "g"))
+        let times = JournalTimeShift.plan([journalDose], mode: .by(seconds: 3600), sessionSizes: [:], now: time(0))
+        entry.amount = 300
+        entry.endTime = time(900)
+
+        #expect(JournalToolsWriter.fixUnits(units.changes, in: store.context).doses == 0)
+        #expect(JournalToolsWriter.shiftTimes(times, mode: .by(seconds: 3600), movingNotes: false, in: store.context).doses == 0)
+        #expect(entry.amount == 300)
+        #expect(entry.unit == "mg")
+        #expect(entry.timestamp == time(0))
+        #expect(entry.endTime == time(900))
     }
 
     @Test
@@ -463,15 +561,16 @@ struct JournalToolsTests {
     // MARK: - Saved copies
 
     @Test
-    func `Delete Everything deletes the copies beside the journal on screen as well as the owner's`() {
+    func `Delete Everything deletes the copies of the journal it deletes and leaves the owner's to the owner`() {
         let folder = URL(fileURLWithPath: "/journals", isDirectory: true)
         let owner = folder.appending(path: "default.store")
         let profile = folder.appending(path: PiruProfile.storeFileName(for: UUID()))
 
         #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: owner, behindDecoy: false) == [owner])
-        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: profile, behindDecoy: false) == [owner, profile])
+        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: profile, behindDecoy: false) == [profile])
         // The decoy's Delete Everything deletes the decoy's copies and leaves the owner's.
         #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: profile, behindDecoy: true) == [profile])
+        #expect(AllDataDeletion.storesWithCopiesToDelete(owner: owner, active: owner, behindDecoy: true).isEmpty)
     }
 
     @Test

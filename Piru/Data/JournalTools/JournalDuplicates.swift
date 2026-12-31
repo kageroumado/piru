@@ -2,10 +2,11 @@ import Foundation
 
 /// Which doses are copies of another, and which copy of each stays.
 ///
-/// An exact duplicate shares ``JournalDose/dedupKey`` with another dose: the key the import
-/// skips repeats by. A near duplicate has the same substance, amount, unit and route, with µ
-/// (U+00B5) and μ (U+03BC) read as one, and lies within ``Constants/nearWindow`` of the dose
-/// before it in its chain, so three doses 40 seconds apart are one group.
+/// An exact duplicate shares ``JournalDose/dedupKey`` with another dose, the key the import
+/// skips repeats by, and its ``JournalDose/form``. A near duplicate has the same substance,
+/// form, amount, unit and route, with µ (U+00B5) and μ (U+03BC) read as one, and lies within
+/// ``Constants/nearWindow`` of the dose before it in its chain, so three doses 40 seconds apart
+/// are one group.
 nonisolated enum JournalDuplicates {
     enum Constants {
         /// The longest gap between two doses of a near-duplicate chain.
@@ -28,18 +29,28 @@ nonisolated enum JournalDuplicates {
 
     /// The groups among `doses`: every exact group, and with `includingNear` the near groups among
     /// what the exact pass keeps. `sessionSizes` (dose counts by session id) decides which copy
-    /// stays.
+    /// stays. Every dose is in one group at most, so the copy a group keeps is never removed.
     static func groups(_ doses: [JournalDose], includingNear: Bool, sessionSizes: [UUID: Int]) -> [Group] {
         let exact = exactGroups(doses, sessionSizes: sessionSizes)
         guard includingNear else { return exact }
         let removed = Set(exact.flatMap { $0.copies.map(\.id) })
         let near = nearGroups(doses.filter { !removed.contains($0.id) }, sessionSizes: sessionSizes)
-        return (exact + near).sorted { $0.keep.timestamp < $1.keep.timestamp }
+        // A near group can hold the copy an exact group keeps: that group's copies then go with
+        // it, and the near group's keep stays for all of them.
+        var exactByKeep = Dictionary(uniqueKeysWithValues: exact.map { ($0.keep.id, $0) })
+        var merged = near.map { group in
+            let absorbed = ([group.keep] + group.copies).compactMap { exactByKeep.removeValue(forKey: $0.id) }
+            guard !absorbed.isEmpty else { return group }
+            let copies = (group.copies + absorbed.flatMap(\.copies)).sorted(by: oldestFirst)
+            return Group(keep: group.keep, copies: copies, isNear: true)
+        }
+        merged += exactByKeep.values
+        return merged.sorted { $0.keep.timestamp < $1.keep.timestamp }
     }
 
-    /// Doses that share ``JournalDose/dedupKey``, oldest group first.
+    /// Doses that share ``JournalDose/dedupKey`` and ``JournalDose/form``, oldest group first.
     static func exactGroups(_ doses: [JournalDose], sessionSizes: [UUID: Int]) -> [Group] {
-        Dictionary(grouping: doses, by: \.dedupKey).values
+        Dictionary(grouping: doses) { "\($0.dedupKey)|\($0.form)" }.values
             .filter { $0.count > 1 }
             .map { group(of: $0, isNear: false, sessionSizes: sessionSizes) }
             .sorted { $0.keep.timestamp < $1.keep.timestamp }
@@ -50,7 +61,7 @@ nonisolated enum JournalDuplicates {
     static func nearGroups(_ doses: [JournalDose], sessionSizes: [UUID: Int]) -> [Group] {
         var groups: [Group] = []
         for members in Dictionary(grouping: doses, by: nearKey).values where members.count > 1 {
-            let ordered = members.sorted { $0.timestamp == $1.timestamp ? $0.id.uuidString < $1.id.uuidString : $0.timestamp < $1.timestamp }
+            let ordered = members.sorted(by: oldestFirst)
             var chain: [JournalDose] = []
             for dose in ordered {
                 if let last = chain.last, dose.timestamp.timeIntervalSince(last.timestamp) > Constants.nearWindow {
@@ -64,11 +75,11 @@ nonisolated enum JournalDuplicates {
         return groups.sorted { $0.keep.timestamp < $1.keep.timestamp }
     }
 
-    /// What two near duplicates share: substance, amount (or none, for an unknown dose), unit
-    /// with the micro signs folded, and route.
+    /// What two near duplicates share: substance, form, amount (or none, for an unknown dose),
+    /// unit with the micro signs folded, and route.
     static func nearKey(_ dose: JournalDose) -> String {
         let amount = dose.isUnknownDose ? "?" : "\(dose.amount)"
-        return "\(dose.substanceKey)|\(amount)|\(foldedUnit(dose.unit))|\(dose.routeKey)"
+        return "\(dose.substanceKey)|\(dose.form)|\(amount)|\(foldedUnit(dose.unit))|\(dose.routeKey)"
     }
 
     /// `unit` lowercased with the Greek mu (U+03BC) written as the micro sign (U+00B5).
@@ -87,8 +98,12 @@ nonisolated enum JournalDuplicates {
             if lhs.timestamp != rhs.timestamp { return lhs.timestamp < rhs.timestamp }
             return lhs.id.uuidString < rhs.id.uuidString
         }
-        let copies = ranked.dropFirst().sorted { $0.timestamp == $1.timestamp ? $0.id.uuidString < $1.id.uuidString : $0.timestamp < $1.timestamp }
-        return Group(keep: ranked[0], copies: copies, isNear: isNear)
+        return Group(keep: ranked[0], copies: ranked.dropFirst().sorted(by: oldestFirst), isNear: isNear)
+    }
+
+    /// The earlier dose first, the lower id between two at one moment.
+    private static func oldestFirst(_ lhs: JournalDose, _ rhs: JournalDose) -> Bool {
+        lhs.timestamp == rhs.timestamp ? lhs.id.uuidString < rhs.id.uuidString : lhs.timestamp < rhs.timestamp
     }
 }
 

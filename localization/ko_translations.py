@@ -6211,6 +6211,7 @@ KO = {
     "Duplicates, units, times, moving and splitting out entries": "중복, 단위, 시간, 기록 옮기기와 분리하기",
     "Based on piru-tools by lammersbjorn.": "lammersbjorn의 piru-tools를 바탕으로 합니다.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "기기 및 백업의 저널 도구. piru-tools를 바탕으로 합니다. Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "단축어는 이 기기 자체의 프로필만 교체할 수 있습니다. 병합을 선택하거나, Piru의 기기 및 백업에서 이 프로필의 저널을 교체하세요.",
     "Before a Journal Tool": "저널 도구 사용 전에",
     "Check Journal": "저널 점검",
     "Dates": "날짜",

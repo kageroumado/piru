@@ -37681,6 +37681,70 @@
         }
       }
     },
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un atajo solo puede reemplazar el perfil de este dispositivo. Elige Fusionar, o reemplaza el diario de este perfil en Piru, en Dispositivos y copia de seguridad."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un atajo solo puede reemplazar el perfil de este dispositivo. Elige Fusionar, o reemplaza el diario de este perfil en Piru, en Dispositivos y copia de seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un raccourci ne peut remplacer que le profil propre à cet appareil. Choisis Fusionner, ou remplace le journal de ce profil dans Piru, sous Appareils et sauvegarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットで置き換えられるのは、このデバイス自体のプロフィールだけです。「統合」を選ぶか、Piruの「デバイスとバックアップ」でこのプロフィールの記録を置き換えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단축어는 이 기기 자체의 프로필만 교체할 수 있습니다. 병합을 선택하거나, Piru의 기기 및 백업에서 이 프로필의 저널을 교체하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um atalho só pode substituir o perfil próprio deste dispositivo. Escolha Mesclar, ou substitua o diário deste perfil no Piru, em Dispositivos e backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая команда может заменить только собственный профиль этого устройства. Выбери «Объединить» или замени журнал этого профиля в Piru в разделе «Устройства и резервные копии»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kestirme yalnızca bu cihazın kendi profilini değiştirebilir. Birleştir’i seç ya da bu profilin günlüğünü Piru’da Cihazlar ve yedekleme bölümünden değiştir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令只能替换本设备自己的个人资料。请选择“合并”，或在 Piru 的“设备与备份”中替换此个人资料的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捷徑只能取代本裝置自己的個人檔案。請選擇「合併」，或在 Piru 的「裝置與備份」中取代此個人檔案的日記。"
+          }
+        }
+      }
+    },
     "A shy snake" : {
       "localizations" : {
         "es" : {

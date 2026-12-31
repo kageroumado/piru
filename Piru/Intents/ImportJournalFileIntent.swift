@@ -42,6 +42,11 @@ struct ImportJournalFileIntent: AppIntent {
             throw DoseIntentLogger.Failure.storeUnavailable
         }
         let lens = ProfileDirectory.shared.lens
+        // The replace keeps the journal's copy in Saved Copies, which lists only this device's
+        // own profile's: anywhere else it would keep a copy nobody could restore.
+        if mode.strategy == .replace, lens == .real, !ProfileDirectory.shared.activeProfile.isOwner {
+            throw ShortcutJournalImport.Failure.replaceOtherProfile
+        }
         let data = try await Self.contents(of: file)
         let plan = try await ShortcutJournalImport.plan(
             data, kind: .init(filename: file.filename, data: data), strategy: mode.strategy,

@@ -6210,6 +6210,7 @@ ES = {
     "Duplicates, units, times, moving and splitting out entries": "Duplicados, unidades, horas, mover y separar registros",
     "Based on piru-tools by lammersbjorn.": "Basado en piru-tools de lammersbjorn.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "Herramientas del diario en Dispositivos y copia de seguridad, basadas en piru-tools. Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "Un atajo solo puede reemplazar el perfil de este dispositivo. Elige Fusionar, o reemplaza el diario de este perfil en Piru, en Dispositivos y copia de seguridad.",
     "Before a Journal Tool": "Antes de una herramienta del diario",
     "Check Journal": "Revisar diario",
     "Dates": "Fechas",

@@ -6165,6 +6165,7 @@ TR: dict[str, str] = {
     "Duplicates, units, times, moving and splitting out entries": "Kopyalar, birimler, saatler, kayıtları taşıma ve ayırma",
     "Based on piru-tools by lammersbjorn.": "lammersbjorn'un piru-tools aracına dayanır.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "Cihazlar ve yedekleme'deki günlük araçları, piru-tools'a dayanır. Telif hakkı © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "Bir kestirme yalnızca bu cihazın kendi profilini değiştirebilir. Birleştir’i seç ya da bu profilin günlüğünü Piru’da Cihazlar ve yedekleme bölümünden değiştir.",
     "Before a Journal Tool": "Günlük aracından önce",
     "Check Journal": "Günlüğü denetle",
     "Dates": "Tarihler",

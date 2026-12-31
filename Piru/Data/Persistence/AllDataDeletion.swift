@@ -126,12 +126,12 @@ enum AllDataDeletion {
     }
 
     /// The stores whose recovery copies Delete Everything deletes: the journal's own, `active`,
-    /// whose copies were set aside beside it (Journal Tools, a backup's restore, a migration), and
-    /// the owner's, `owner`, whose copies Saved Copies lists, unless the decoy journal shows.
+    /// whose copies were set aside beside it (Journal Tools, a backup's restore, a migration). The
+    /// owner's copies hold only the owner's journal, so they go only with it, and never while the
+    /// decoy journal shows.
     static func storesWithCopiesToDelete(owner: URL, active: URL, behindDecoy: Bool) -> [URL] {
-        var stores: [URL] = behindDecoy ? [] : [owner]
-        if active.standardizedFileURL.path != owner.standardizedFileURL.path { stores.append(active) }
-        return stores
+        let isOwners = active.standardizedFileURL.path == owner.standardizedFileURL.path
+        return behindDecoy && isOwners ? [] : [active]
     }
 
     /// Remove every pending and delivered notification, except those of the

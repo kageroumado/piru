@@ -6153,6 +6153,7 @@ JA: dict[str, str] = {
     "Duplicates, units, times, moving and splitting out entries": "重複、単位、時刻、記録の移動と切り出し",
     "Based on piru-tools by lammersbjorn.": "lammersbjorn氏のpiru-toolsをもとにしています。",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "「デバイスとバックアップ」の記録ツール。piru-toolsをもとにしています。Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "ショートカットで置き換えられるのは、このデバイス自体のプロフィールだけです。「統合」を選ぶか、Piruの「デバイスとバックアップ」でこのプロフィールの記録を置き換えてください。",
     "Before a Journal Tool": "記録ツールの使用前",
     "Check Journal": "記録をチェック",
     "Dates": "期間",

@@ -159,8 +159,11 @@ enum BackupRestore {
             // Decode the whole payload before the wipe: a file that cannot
             // import must leave the journal as it was.
             try DataExportImport.validate(plaintext)
-            // Never wipe without a recoverable copy first.
-            StoreRecovery.snapshotStore(reason: "prerestore")
+            // Never wipe a store on disk without a recoverable copy of it first: a restore that
+            // can't set one aside doesn't start. An in-memory journal leaves nothing on disk to keep.
+            if let store = context.container.configurations.first(where: { !$0.isStoredInMemoryOnly })?.url {
+                try StoreRecovery.setAside(reason: "prerestore", at: store)
+            }
             // Only the owner's real journal syncs: secondary profiles and the decoy never touch
             // the real journal's sync state.
             let directory = ProfileDirectory.shared

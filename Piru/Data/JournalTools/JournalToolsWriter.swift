@@ -80,9 +80,11 @@ enum JournalToolsWriter {
     }
 
     /// Removes the doses `ids` names that this device may change, the way a dose's own Delete does.
-    /// `kept` (a removed dose's id to the one that stays) moves the routine occurrences a removed
-    /// copy satisfied. `emptySessions` are sessions already empty to delete too, those with no title,
-    /// summary or notes.
+    /// `kept` maps a removed copy's id to the dose that stays: the copy goes only while that dose
+    /// is still in the journal, hands it the notes, tags and details it lacks
+    /// (``carryOver(_:into:)``), or stays when that dose can't take them here, and the routine
+    /// occurrences the copy satisfied move to it. `emptySessions` are sessions already empty to
+    /// delete too, those with no title, summary or notes.
     @discardableResult
     static func removeDoses(
         _ ids: Set<UUID>,
@@ -92,12 +94,26 @@ enum JournalToolsWriter {
         in context: ModelContext,
     ) -> Outcome {
         let editor = JournalEditor.of()
-        let entries = DoseLogEntries.shared.entries(in: context).filter { !$0.isGone && ids.contains($0.id) && editor.canEdit($0.id) }
+        let live = DoseLogEntries.shared.entries(in: context).filter { !$0.isGone }
+        let byID = Dictionary(live.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let entries = live.filter { ids.contains($0.id) && editor.canEdit($0.id) }
         var outcome = Outcome()
         var touched: [UUID: Session] = [:]
         var names: Set<String> = []
         var removed: [(id: UUID, substance: String, timestamp: Date)] = []
+        var relinked: [UUID: UUID] = [:]
         for entry in entries {
+            if let keepID = kept[entry.id] {
+                // The dose that stays can have been deleted since the preview, on another device:
+                // then this copy is the last one and stays too.
+                guard let keep = byID[keepID], !ids.contains(keepID) else { continue }
+                if holdsMore(entry, than: keep) {
+                    guard editor.canEdit(keepID) else { continue }
+                    carryOver(entry, into: keep)
+                    if let session = keep.session, !session.isGone { touched[session.id] = session }
+                }
+                relinked[entry.id] = keepID
+            }
             if let session = entry.session, !session.isGone { touched[session.id] = session }
             names.insert(entry.substance)
             removed.append((entry.id, entry.substance, entry.timestamp))
@@ -105,7 +121,7 @@ enum JournalToolsWriter {
             context.delete(entry)
             outcome.doses += 1
         }
-        RoutineOccurrenceService.relinkSatisfyingEntries(kept, in: context)
+        RoutineOccurrenceService.relinkSatisfyingEntries(relinked, in: context)
 
         for session in touched.values.sorted(by: { $0.startDate < $1.startDate }) where session.isEditableHere {
             session.refreshDoseBounds()
@@ -164,6 +180,49 @@ enum JournalToolsWriter {
     private static func liveSession(_ id: UUID, in context: ModelContext) -> Session? {
         let sessions = (try? context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.id == id }))) ?? []
         return sessions.first { !$0.isGone }
+    }
+
+    /// Whether `copy` holds something a person wrote that `keep` lacks: notes `keep`'s don't
+    /// contain, a tag, or an end time, place, meal, grapefruit answer or injection site where
+    /// `keep` has none.
+    static func holdsMore(_ copy: DoseEntry, than keep: DoseEntry) -> Bool {
+        let notes = trimmed(copy.notes)
+        if !notes.isEmpty, !trimmed(keep.notes).contains(notes) { return true }
+        if copy.tags.contains(where: { !keep.tags.contains($0) }) { return true }
+        if keep.endTime == nil, copy.endTime != nil { return true }
+        if !hasPlace(keep), hasPlace(copy) { return true }
+        if keep.mealRaw == nil, copy.mealRaw != nil { return true }
+        if keep.hadGrapefruit == nil, copy.hadGrapefruit != nil { return true }
+        return keep.injectionSiteRaw == nil && copy.injectionSiteRaw != nil
+    }
+
+    /// Writes onto `keep` what ``holdsMore(_:than:)`` finds on `copy`: its notes after `keep`'s,
+    /// its tags after `keep`'s, and each other detail where `keep` has none.
+    static func carryOver(_ copy: DoseEntry, into keep: DoseEntry) {
+        let notes = trimmed(copy.notes)
+        let keptNotes = trimmed(keep.notes)
+        if !notes.isEmpty, !keptNotes.contains(notes) {
+            keep.notes = keptNotes.isEmpty ? notes : "\(keptNotes)\n\n\(notes)"
+        }
+        let newTags = copy.tags.filter { !keep.tags.contains($0) }
+        if !newTags.isEmpty { keep.tags += newTags }
+        if keep.endTime == nil { keep.endTime = copy.endTime }
+        if !hasPlace(keep), hasPlace(copy) {
+            keep.locationName = copy.locationName
+            keep.latitude = copy.latitude
+            keep.longitude = copy.longitude
+        }
+        if keep.mealRaw == nil { keep.mealRaw = copy.mealRaw }
+        if keep.hadGrapefruit == nil { keep.hadGrapefruit = copy.hadGrapefruit }
+        if keep.injectionSiteRaw == nil { keep.injectionSiteRaw = copy.injectionSiteRaw }
+    }
+
+    private static func trimmed(_ text: String?) -> String {
+        (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func hasPlace(_ entry: DoseEntry) -> Bool {
+        !trimmed(entry.locationName).isEmpty || entry.latitude != nil
     }
 
     /// Whether deleting `session` would lose something besides its doses.
@@ -237,7 +296,9 @@ enum JournalToolsWriter {
         var names: Set<String> = []
         var changed: [DoseEntry] = []
         for entry in entries {
-            guard let change = byID[entry.id], entry.unit == change.dose.unit else { continue }
+            // A dose changed since the preview, by an edit or by sync, keeps the change.
+            guard let change = byID[entry.id], entry.unit == change.dose.unit, entry.amount == change.dose.amount,
+                  entry.isUnknownDose == change.dose.isUnknownDose else { continue }
             if !entry.isUnknownDose { entry.amount = change.amount }
             entry.unit = change.unit
             entry.amountDeviation = entry.amountDeviation.map { JournalUnitFix.tidy($0 * change.factor) }
@@ -268,7 +329,9 @@ enum JournalToolsWriter {
         var previousTimes: [UUID: Date] = [:]
         var changed: [DoseEntry] = []
         for entry in entries {
-            guard let change = byID[entry.id], entry.timestamp == change.dose.timestamp else { continue }
+            // A dose changed since the preview, by an edit or by sync, keeps the change.
+            guard let change = byID[entry.id], entry.timestamp == change.dose.timestamp,
+                  entry.endTime == change.dose.endTime else { continue }
             previousTimes[entry.id] = entry.timestamp
             entry.timestamp = change.timestamp
             entry.endTime = change.endTime

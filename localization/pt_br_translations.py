@@ -6169,6 +6169,7 @@ PT_BR: dict[str, str] = {
     "Duplicates, units, times, moving and splitting out entries": "Duplicatas, unidades, horários, mover e separar registros",
     "Based on piru-tools by lammersbjorn.": "Baseado no piru-tools de lammersbjorn.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "Ferramentas do diário em Dispositivos e backup, baseadas no piru-tools. Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "Um atalho só pode substituir o perfil próprio deste dispositivo. Escolha Mesclar, ou substitua o diário deste perfil no Piru, em Dispositivos e backup.",
     "Before a Journal Tool": "Antes de uma ferramenta do diário",
     "Check Journal": "Verificar diário",
     "Dates": "Datas",

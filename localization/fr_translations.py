@@ -6171,6 +6171,7 @@ FR: dict[str, str] = {
     "Duplicates, units, times, moving and splitting out entries": "Doublons, unités, heures, déplacer et extraire des entrées",
     "Based on piru-tools by lammersbjorn.": "D’après piru-tools de lammersbjorn.",
     "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.": "Outils du journal dans Appareils et sauvegarde, d’après piru-tools. Copyright © 2026 lammersbjorn.",
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": "Un raccourci ne peut remplacer que le profil propre à cet appareil. Choisis Fusionner, ou remplace le journal de ce profil dans Piru, sous Appareils et sauvegarde.",
     "Before a Journal Tool": "Avant un outil du journal",
     "Check Journal": "Vérifier le journal",
     "Dates": "Dates",

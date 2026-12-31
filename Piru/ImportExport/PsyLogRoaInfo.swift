@@ -346,9 +346,14 @@ enum PsyLogCustomRoutes {
     /// own unit: PsychonautWiki's Android journal refuses a whole file whose
     /// route lacks one. Durations go out with all four phases, in minutes.
     /// Each route takes the next of `nextID`.
+    ///
+    /// Topical goes out as TRANSDERMAL, PsychonautWiki having no topical
+    /// route, so it comes last and gives way to a Transdermal route of the
+    /// substance's own.
     static func roaInfos(for custom: CustomSubstanceEntry, creationDate: Int64, nextID: inout Int) -> [PsyLogRoaInfo] {
         let overrides = custom.effectiveRouteOverrides
-        let routes = [custom.defaultRoute] + RouteOfAdministration.allCases.filter { $0 != custom.defaultRoute }
+        let ordered = [custom.defaultRoute] + RouteOfAdministration.allCases.filter { $0 != custom.defaultRoute }
+        let routes = ordered.filter { $0 != .topical } + ordered.filter { $0 == .topical }
         var written: Set<String> = []
         var infos: [PsyLogRoaInfo] = []
         for route in routes where route != .other {
@@ -419,7 +424,9 @@ enum PsyLogCustomRoutes {
 
     private static func psyLogDuration(_ duration: DurationProfile) -> PsyLogRoaDuration? {
         func range(_ phase: DurationRange?) -> PsyLogDurationRange? {
-            phase.map { PsyLogDurationRange(min: $0.min, max: $0.max, units: "minutes") }
+            // In capitals, as the route names are: a reader strict enough to need
+            // "ORAL" decodes the units by the same enum names.
+            phase.map { PsyLogDurationRange(min: $0.min, max: $0.max, units: "MINUTES") }
         }
         guard let onset = range(duration.onset), let comeup = range(duration.comeup),
               let peak = range(duration.peak), let offset = range(duration.offset) else { return nil }

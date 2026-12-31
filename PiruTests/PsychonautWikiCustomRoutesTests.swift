@@ -212,7 +212,7 @@ struct PsychonautWikiCustomRoutesTests: DataExportImportFixtures {
         // A route with no phases writes a null durationInfo, as PW does.
         #expect(roaInfos.first?["durationInfo"] is NSNull)
         let oralDuration = try #require(roaInfos.last?["durationInfo"] as? [String: Any])
-        #expect((oralDuration["peak"] as? [String: Any])?["units"] as? String == "minutes")
+        #expect((oralDuration["peak"] as? [String: Any])?["units"] as? String == "MINUTES")
 
         let target = try ModelContext(makeTestContainer())
         let targetStore = try makeIsolatedCustomStore()
@@ -243,5 +243,25 @@ struct PsychonautWikiCustomRoutesTests: DataExportImportFixtures {
         #expect(infos.first?.doseInfo == PsyLogRoaDose(lightMin: 1, commonMin: 2, strongMin: 3, heavyMin: 4))
         #expect(infos.first?.id == 7)
         #expect(nextID == 8)
+    }
+
+    /// PsychonautWiki has no topical route, so Topical goes out as
+    /// TRANSDERMAL, and never in place of a Transdermal route of its own.
+    @Test
+    func `Topical gives way to a Transdermal route of the substance's own`() {
+        let topical = DoseRange(light: 1 ... 2, common: 2 ... 3, strong: 3 ... 4, heavy: 4)
+        let custom = CustomSubstanceEntry(
+            name: "X", defaultRoute: .topical, unit: "mg",
+            routeOverrides: [.topical: RouteOverride(doses: topical), .transdermal: RouteOverride(doses: Self.oralDoses)],
+        )
+        var nextID = 0
+        let infos = PsyLogCustomRoutes.roaInfos(for: custom, creationDate: 0, nextID: &nextID)
+        #expect(infos.map(\.administrationRoute) == ["TRANSDERMAL"])
+        #expect(infos.first?.doseInfo == PsyLogRoaDose(lightMin: 10, commonMin: 20, strongMin: 35, heavyMin: 60))
+
+        let alone = CustomSubstanceEntry(name: "Y", defaultRoute: .topical, unit: "mg", routeOverrides: [.topical: RouteOverride(doses: topical)])
+        let only = PsyLogCustomRoutes.roaInfos(for: alone, creationDate: 0, nextID: &nextID)
+        #expect(only.map(\.administrationRoute) == ["TRANSDERMAL"])
+        #expect(only.first?.doseInfo == PsyLogRoaDose(lightMin: 1, commonMin: 2, strongMin: 3, heavyMin: 4))
     }
 }

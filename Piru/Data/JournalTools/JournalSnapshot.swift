@@ -26,6 +26,9 @@ nonisolated struct JournalDose: Identifiable, Sendable {
     let isEditable: Bool
     /// The dose's title as the journal shows it.
     let title: String
+    /// Its salt form, isomer and release form, lowercased: two doses that differ in one are not
+    /// copies of each other, whatever their names and amounts.
+    var form = ""
 
     /// The substance as the tools group it: case does not make two substances.
     var substanceKey: String {
@@ -140,6 +143,7 @@ extension JournalDose {
             dedupKey: DataExportImport.doseDedupKey(for: entry, route: route),
             isEditable: editor.canEdit(entry.id),
             title: title,
+            form: [entry.saltForm, entry.isomer, entry.releaseForm].map { $0?.lowercased() ?? "" }.joined(separator: "|"),
         )
     }
 }

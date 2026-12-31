@@ -13156,6 +13156,10 @@ T = {
         "“设备与备份”中的日记工具，基于 piru-tools。版权所有 © 2026 lammersbjorn。",
         "「裝置與備份」中的日記工具，基於 piru-tools。版權所有 © 2026 lammersbjorn。",
     ),
+    "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.": (
+        "快捷指令只能替换本设备自己的个人资料。请选择“合并”，或在 Piru 的“设备与备份”中替换此个人资料的日记。",
+        "捷徑只能取代本裝置自己的個人檔案。請選擇「合併」，或在 Piru 的「裝置與備份」中取代此個人檔案的日記。",
+    ),
     "Before a Journal Tool": ("使用日记工具前", "使用日記工具前"),
     "Check Journal": ("检查日记", "檢查日記"),
     "Dates": ("日期", "日期"),
@@ -17988,6 +17992,7 @@ def fill(project_root: Path) -> None:
             "Duplicates, units, times, moving and splitting out entries",
             "Based on piru-tools by lammersbjorn.",
             "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.",
+            "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup.",
             "Before a Journal Tool",
             "Check Journal",
             "Dates",

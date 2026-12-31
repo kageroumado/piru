@@ -64,6 +64,9 @@ enum ShortcutJournalImport {
         case changesLibrary
         case profiles
         case mergeOnly
+        /// A replace asked of a profile besides this device's own, whose copy Saved Copies would
+        /// not list.
+        case replaceOtherProfile
         case notText
         case noColumns
         case sheetNeedsReview
@@ -84,6 +87,8 @@ enum ShortcutJournalImport {
                 "This backup holds profiles that need a choice. Import it in Piru, under Devices & Backup, to choose where each goes."
             case .mergeOnly:
                 "Only a Piru backup can replace your journal. Choose Merge to add this file's entries to it."
+            case .replaceOtherProfile:
+                "A shortcut can replace only this device's own profile. Choose Merge, or replace this profile's journal in Piru, under Devices & Backup."
             case .notText:
                 "This file isn't text Piru can read. Export the sheet as CSV and try again."
             case .noColumns:
