@@ -98,7 +98,7 @@ struct FixUnitsView: View {
             Section {
                 JournalChangeList(rows: model.rows, unticked: $model.unticked)
                 if model.plan.skipped + model.plan.unchanged > 0 {
-                    JournalCountRow(title: "Skipped", count: model.plan.skipped + model.plan.unchanged)
+                    JournalCountRow(title: "Left As They Are", count: model.plan.skipped + model.plan.unchanged)
                 }
                 if model.collisions > 0 {
                     JournalCountRow(title: "Will Match Another Entry", count: model.collisions, isWarning: true)

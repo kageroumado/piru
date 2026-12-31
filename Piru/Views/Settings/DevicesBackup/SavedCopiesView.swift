@@ -117,7 +117,7 @@ private enum SavedCopyFormat {
         case "prepsid": "Before an Update"
         case StoreRecovery.mergeReason: "Before a Merge"
         case StoreRecovery.mergeUndoReason: "Before a Merge Was Undone"
-        case StoreRecovery.journalToolsReason: "Before Journal Tools"
+        case StoreRecovery.journalToolsReason: "Before a Journal Tool"
         case "empty-before-recovery": "Recovered Data"
         default: "Saved Copy"
         }
