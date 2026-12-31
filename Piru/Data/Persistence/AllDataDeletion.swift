@@ -71,8 +71,8 @@ enum AllDataDeletion {
         SearchHistoryStore.shared.clear()
         QuickLogManager.suppressedRecents = []
         // While the decoy journal shows, Delete Everything deletes the decoy
-        // and nothing behind it: the recovery copies are the owner's store's,
-        // and the hidden profiles' reminders are still due.
+        // and nothing behind it: the owner's recovery copies stay, and so do the
+        // hidden profiles' reminders, which are still due.
         let behindDecoy = DecoyJournal.shared.hiddenProfileIDs
         var cleanupErrors: [String] = []
         var cleanups: [() throws -> Void] = [
@@ -82,12 +82,15 @@ enum AllDataDeletion {
             { try BodyLevelsTrailCache.clear() },
             { try TimelineWidgetCacheWriter.shared.clear() },
         ]
-        if behindDecoy.isEmpty {
+        let copied = storesWithCopiesToDelete(
+            owner: StoreRecovery.ownerStoreURL(), active: StoreRecovery.canonicalStoreURL(), behindDecoy: !behindDecoy.isEmpty,
+        )
+        for store in copied {
             // A recovery copy can hold public links the journal no longer does.
             PublicShareService.shared.storesWillBeDeleted(
-                at: StoreRecovery.recoveryCandidates(excluding: StoreRecovery.ownerStoreURL(), includeIntentional: true),
+                at: StoreRecovery.recoveryCandidates(excluding: store, includeIntentional: true),
             )
-            cleanups.append { try StoreRecovery.deleteRecoveryCopies() }
+            cleanups.append { try StoreRecovery.deleteRecoveryCopies(of: store) }
         }
         for cleanup in cleanups {
             do { try cleanup() } catch { cleanupErrors.append(error.localizedDescription) }
@@ -120,6 +123,15 @@ enum AllDataDeletion {
         }
         WidgetCenter.shared.reloadAllTimelines()
         return cleanupErrors
+    }
+
+    /// The stores whose recovery copies Delete Everything deletes: the journal's own, `active`,
+    /// whose copies were set aside beside it (Journal Tools, a backup's restore, a migration), and
+    /// the owner's, `owner`, whose copies Saved Copies lists, unless the decoy journal shows.
+    static func storesWithCopiesToDelete(owner: URL, active: URL, behindDecoy: Bool) -> [URL] {
+        var stores: [URL] = behindDecoy ? [] : [owner]
+        if active.standardizedFileURL.path != owner.standardizedFileURL.path { stores.append(active) }
+        return stores
     }
 
     /// Remove every pending and delivered notification, except those of the

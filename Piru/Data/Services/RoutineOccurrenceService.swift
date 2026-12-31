@@ -666,6 +666,17 @@ enum RoutineOccurrenceService {
         }
     }
 
+    /// Points each occurrence a removed dose satisfied at the dose kept in its place, `kept[removed]`:
+    /// what removing a duplicate owes the days it was counted on. Left for the caller's save.
+    static func relinkSatisfyingEntries(_ kept: [UUID: UUID], in context: ModelContext) {
+        guard !kept.isEmpty else { return }
+        let occurrences = (try? context.fetch(FetchDescriptor<RoutineOccurrence>())) ?? []
+        for occurrence in occurrences {
+            guard let removed = occurrence.satisfyingEntryID, let replacement = kept[removed] else { continue }
+            occurrence.satisfyingEntryID = replacement
+        }
+    }
+
     // MARK: - Joins
 
     /// Occurrence ↔ (med, slot) correspondence: identity + route + slot.

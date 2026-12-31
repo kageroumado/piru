@@ -86,3 +86,9 @@ Piru/Views/QuickLog/QuickLogSplitLayout.swift
 # all empty.
 Piru/Views/Wardrobe/*
 Piru/Views/Diary/*
+
+# Devices & Backup ▸ Journal Tools: bulk fixes to the journal, each behind a Saved Copy, which is
+# StoreRecovery's SQLite online backup of the store file and has no PortableData form. The row
+# that opens them is left out on Android (DataStorageView).
+Piru/Data/JournalTools/*
+Piru/Views/Settings/JournalTools/*

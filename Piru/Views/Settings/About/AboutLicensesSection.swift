@@ -44,6 +44,11 @@ private struct BundledLicense: Identifiable {
             resource: "License-MIT-StarNest",
         ),
         BundledLicense(
+            name: "MIT License",
+            covers: "Journal Tools in Devices & Backup, based on piru-tools. Copyright © 2026 lammersbjorn.",
+            resource: "License-MIT-PiruTools",
+        ),
+        BundledLicense(
             name: "Apache License 2.0 with Runtime Library Exception",
             covers: "swift-collections and swift-async-algorithms. Copyright © Apple Inc. and the Swift project authors.",
             resource: "License-Apache-2.0-Swift",

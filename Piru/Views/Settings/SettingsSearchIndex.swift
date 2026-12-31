@@ -204,6 +204,7 @@ nonisolated enum SettingsSearchIndex {
                     "devices", "backup", "icloud", "sync", "relay", "server", "webdav", "nextcloud", "nas", "own server",
                     "export", "import", "json", "csv", "spreadsheet", "pdf", "psylog", "restore", "recovery", "snapshots",
                     "storage", "delete", "share server", "public link", "web link", "piruapp", "piru-shares",
+                    "journal tools", "duplicates", "fix units", "shift times", "split out", "piru-tools",
                 ],
                 ownRecordsOnly: true,
             ),
