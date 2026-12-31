@@ -61,8 +61,6 @@ enum EnzymeHubReads {
         substanceName: String,
         coRiskByDrug: [String: EnzymePeerDrug.CoRisk],
     ) -> [EnzymeBridgeHub] {
-        guard (try? db.tableExists("enzyme_transporter_roles")) == true else { return [] }
-
         let roleRows = (try? Row.fetchAll(
             db,
             sql: """

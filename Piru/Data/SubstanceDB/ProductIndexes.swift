@@ -4,37 +4,27 @@ import os
 
 /// The per-product and per-route tables ``SubstanceStore`` reads once when it opens: pill
 /// strengths, release envelopes, effect courses, ester depots and cited Tmax values.
-///
-/// Each table is read on its own, so a bundled database that predates one degrades that one
-/// feature (logged) and keeps the rest.
 struct ProductIndexes {
     /// Lowercased product name → the strengths it ships in (`product_strengths`).
     /// Lets a logged brand ("concerta") be entered as a *pill* by tapping a real
-    /// strength. Display/entry only — see ``ProductStrengths``. Built at load by a
-    /// small separate read so its absence in an older bundled DB degrades to "no
-    /// chips" rather than failing the whole index build.
+    /// strength. Display/entry only — see ``ProductStrengths``.
     private(set) var strengths: [String: ProductStrengths] = [:]
     /// Lowercased product name → its duration-of-effect envelope
     /// (`product_durations`). Lets an extended-release brand ("concerta",
     /// "adderall xr") draw a curve of the labeled length instead of its parent's
     /// immediate-release curve. Keyed by the specific product, not the release-form
-    /// umbrella. Built at load by a small separate read so its absence in an older
-    /// bundled DB degrades to "base curve / marker" rather than failing the build.
+    /// umbrella.
     private(set) var durations: [String: DurationProfile] = [:]
     /// Lowercased product name → how it releases its dose (`product_release`): the
-    /// inputs the body-load model sums for a dose logged under the product. Built at
-    /// load by a small separate read so its absence in an older bundled DB leaves the
-    /// product on the single absorption rate fitted to its effect envelope.
+    /// inputs the body-load model sums for a dose logged under the product.
     private(set) var release: [String: ProductRelease] = [:]
     /// Lowercased product name → its measured time course of effect
     /// (`product_effect_course`): the points the timeline's effect curve passes for a
-    /// dose logged under the product. Built at load by a small separate read so its
-    /// absence in an older bundled DB leaves every product on its duration envelope.
+    /// dose logged under the product.
     private(set) var effectCourses: [String: [EffectCourse.Point]] = [:]
     /// `ester_id` → depot PK parameters for an injectable hormone ester
     /// (`ester_pk`). Feeds the Injection Levels tool's three-compartment serum-level
-    /// curve. Built at load by a small separate read so its absence in an older
-    /// bundled DB degrades to "tool shows no esters" rather than failing the build.
+    /// curve.
     private(set) var esterPK: [String: EsterPKRecord] = [:]
     /// `(substance_id, route)` → cited time-to-peak in minutes from `pk_routes.tmax_min`,
     /// preferring human study rows. Used by `PKResolver` when a substance has no acute
@@ -44,57 +34,38 @@ struct ProductIndexes {
     /// The index of a store that has read nothing.
     init() {}
 
-    /// Reads every table from `db`, leaving a table that fails to read empty.
+    /// Reads every table from `db`, logging any read failure per table.
     init(db: DatabaseQueue) {
-        // Per-product tablet/capsule strengths (`product_strengths`), read
-        // separately: it's a small table used only when the pill editor opens, and
-        // its own do/catch means an older bundled DB that predates the table
-        // degrades to "no pill chips" instead of failing the whole index build.
         do {
             strengths = try db.read { db in try Self.readStrengths(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_strengths unavailable (\(error.localizedDescription, privacy: .public)) — pill chips disabled")
         }
 
-        // Per-product duration envelopes (`product_durations`), read separately for
-        // the same reason: an older bundled DB predating the table degrades to the
-        // base curve / timestamp marker rather than failing the whole index build.
         do {
             durations = try db.read { db in try Self.readDurations(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_durations unavailable (\(error.localizedDescription, privacy: .public)) — extended-release curves fall back")
         }
 
-        // Per-product release inputs (`product_release`), read separately for the same
-        // degrade-gracefully reason: an older bundled DB predating the table leaves
-        // every product on its envelope-fitted absorption.
         do {
             release = try db.read { db in try Self.readRelease(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_release unavailable (\(error.localizedDescription, privacy: .public)) — extended-release body load uses the envelope fit")
         }
 
-        // Per-product effect courses (`product_effect_course`), read separately for the
-        // same reason: an older bundled DB predating the table leaves every product's
-        // effect curve on its duration envelope.
         do {
             effectCourses = try db.read { db in try SubstanceStore.loadEffectCourses(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_effect_course unavailable (\(error.localizedDescription, privacy: .public)) — extended-release effect curves use the envelope")
         }
 
-        // Depot PK parameters for injectable hormone esters (`ester_pk`), read
-        // separately for the same degrade-gracefully reason: a bundled DB predating
-        // the table leaves the Injection Levels tool with no esters to offer rather
-        // than failing the whole index build.
         do {
             esterPK = try db.read { db in try Self.readEsterPK(db) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: ester_pk unavailable (\(error.localizedDescription, privacy: .public)) — Injection Levels tool has no ester data")
         }
 
-        // Per-route cited Tmax values (`pk_routes.tmax_min`), read separately so an
-        // older bundled DB degrades to `PKModel.defaultKa` without failing load.
         do {
             pkRouteTmax = try db.read { db in try SubstanceStore.loadPKRouteTmax(db) }
         } catch {

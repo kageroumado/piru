@@ -246,10 +246,9 @@ struct RegionalBrandAndRegulatoryTests {
     }
 
     @Test
-    func `Regulatory reader probes optional two-axis columns on amended and legacy schemas`() throws {
-        // Amended Schema v7 with two-axis columns and dual source joins.
-        let amended = try DatabaseQueue()
-        try amended.write { db in
+    func `Regulatory reader reads two-axis columns and dual sources`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
             try db.execute(sql: """
                 CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
                 CREATE TABLE manifest (key TEXT PRIMARY KEY, value TEXT);
@@ -275,7 +274,7 @@ struct RegionalBrandAndRegulatoryTests {
             """)
         }
 
-        try amended.read { db in
+        try db.read { db in
             let us = try #require(try SubstanceReadModel.regulatoryEntry(db: db, substanceID: 1, countryCode: "us"))
             #expect(us.legalStatus == .controlled)
             #expect(us.dispensingStatus == .rx)
@@ -297,34 +296,6 @@ struct RegionalBrandAndRegulatoryTests {
             // Local region checked first; falls back to US only when local region has no row.
             #expect(SubstanceReadModel.loadRegulatorySummary(db: db, substanceID: 1, substance: dummySubstance, regionCode: "PT") == "Decriminalized")
             #expect(SubstanceReadModel.loadRegulatorySummary(db: db, substanceID: 1, substance: dummySubstance, regionCode: "JP") == "Rx · Schedule II")
-        }
-
-        // Legacy Schema v7 without the 5 new optional columns.
-        let legacy = try DatabaseQueue()
-        try legacy.write { db in
-            try db.execute(sql: """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
-                CREATE TABLE substance_regulatory (
-                    substance_id INTEGER NOT NULL,
-                    country_code TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    schedule TEXT,
-                    approved_generic_name TEXT,
-                    source_id INTEGER NOT NULL,
-                    PRIMARY KEY (substance_id, country_code)
-                );
-                INSERT INTO sources VALUES (1, 'ansm-bdpm', 'ANSM BDPM');
-                INSERT INTO substance_regulatory VALUES (1, 'FR', 'rx', NULL, 'Sertaline', 1);
-            """)
-        }
-
-        try legacy.read { db in
-            let entries = try SubstanceReadModel.regulatoryEntries(db: db, substanceID: 1)
-            #expect(entries.count == 1)
-            #expect(entries.first?.countryCode == "FR")
-            #expect(entries.first?.legalStatus == nil)
-            #expect(entries.first?.dispensingStatus == nil)
-            #expect(entries.first?.shortBadge == "Rx")
         }
     }
 }

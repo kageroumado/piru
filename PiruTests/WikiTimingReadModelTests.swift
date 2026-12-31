@@ -56,10 +56,4 @@ struct WikiTimingReadModelTests {
         let empty = SubstanceReadModel(db: db, order: [], language: .en)
         #expect(empty.wikiTimings(substanceID: 42).isEmpty)
     }
-
-    @Test
-    func `an older bundle remains readable`() throws {
-        let reader = try SubstanceReadModel(db: DatabaseQueue(), order: ["drug.community"], language: .en)
-        #expect(reader.wikiTimings(substanceID: 42).isEmpty)
-    }
 }

@@ -368,8 +368,8 @@ nonisolated struct SubstanceRegulatoryEntry: Hashable, Sendable {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    /// Resolved dispensing axis, preferring explicit `dispensingStatus` and falling
-    /// back to summary `status` tokens when reading pre-amendment databases.
+    /// Resolved dispensing axis, preferring explicit `dispensingStatus` and deriving
+    /// from summary `status` tokens when constructed without explicit axis fields.
     var effectiveDispensingStatus: DispensingStatus? {
         if let dispensingStatus { return dispensingStatus }
         switch status.lowercased() {
@@ -382,8 +382,8 @@ nonisolated struct SubstanceRegulatoryEntry: Hashable, Sendable {
         }
     }
 
-    /// Resolved legal-control axis, preferring explicit `legalStatus` and falling
-    /// back to summary `status` tokens when reading pre-amendment databases.
+    /// Resolved legal-control axis, preferring explicit `legalStatus` and deriving
+    /// from summary `status` tokens when constructed without explicit axis fields.
     var effectiveLegalStatus: LegalControlStatus? {
         if let legalStatus { return legalStatus }
         let normalized = status.lowercased()
@@ -730,10 +730,9 @@ extension SubstanceReadModel {
             .filter { !$0.isEmpty }
     }
 
-    /// ATC codes assigned to `substanceID`, primary first. Empty on pre-v7 DBs.
+    /// ATC codes assigned to `substanceID`, primary first.
     nonisolated static func atcCodes(db: Database, substanceID: Int64) throws -> [SubstanceATCEntry] {
-        guard try db.tableExists("substance_atc") else { return [] }
-        return try Row.fetchAll(
+        try Row.fetchAll(
             db,
             sql: """
                 SELECT atc_code, is_primary
@@ -752,7 +751,6 @@ extension SubstanceReadModel {
 
     /// ISO calendar date (`YYYY-MM-DD`) of the bundled database snapshot from `manifest`.
     nonisolated static func catalogDataDate(db: Database) -> String? {
-        guard (try? db.tableExists("manifest")) == true else { return nil }
         for key in ["generated_at", "content_version"] {
             if let raw = try? String.fetchOne(db, sql: "SELECT value FROM manifest WHERE key = ?", arguments: [key]),
                raw.count >= 10 {
@@ -765,9 +763,7 @@ extension SubstanceReadModel {
         return nil
     }
 
-    /// Country-scoped regulatory / legal / dispensing entries for `substanceID`,
-    /// probing optional two-axis columns via `PRAGMA table_info(substance_regulatory)`
-    /// so pre-amendment and legacy DBs degrade cleanly.
+    /// Country-scoped regulatory, legal-control, and dispensing entries for `substanceID`.
     nonisolated static func regulatoryEntries(db: Database, substanceID: Int64) throws -> [SubstanceRegulatoryEntry] {
         try fetchRegulatoryEntries(db: db, substanceID: substanceID, countryCode: nil)
     }
@@ -788,40 +784,6 @@ extension SubstanceReadModel {
         substanceID: Int64,
         countryCode: String?,
     ) throws -> [SubstanceRegulatoryEntry] {
-        guard try db.tableExists("substance_regulatory") else { return [] }
-        let cols = try Set(
-            Row.fetchAll(db, sql: "PRAGMA table_info(substance_regulatory)")
-                .compactMap { $0["name"] as String? },
-        )
-        let hasLegalStatus = cols.contains("legal_status")
-        let hasDispensingStatus = cols.contains("dispensing_status")
-        let hasLegalNote = cols.contains("legal_note")
-        let hasDispensingSource = cols.contains("dispensing_source_id")
-        let hasLegalSource = cols.contains("legal_source_id")
-
-        let selectCols = [
-            "sr.country_code",
-            "sr.status",
-            "sr.schedule",
-            "sr.approved_generic_name",
-            "src.slug AS regulator_slug",
-            "src.display_name AS regulator_name",
-            hasLegalStatus ? "sr.legal_status AS legal_status" : "NULL AS legal_status",
-            hasDispensingStatus ? "sr.dispensing_status AS dispensing_status" : "NULL AS dispensing_status",
-            hasLegalNote ? "sr.legal_note AS legal_note" : "NULL AS legal_note",
-            hasDispensingSource ? "dsrc.slug AS dispensing_regulator_slug" : "NULL AS dispensing_regulator_slug",
-            hasDispensingSource ? "dsrc.display_name AS dispensing_regulator_name" : "NULL AS dispensing_regulator_name",
-            hasLegalSource ? "lsrc.slug AS legal_source_slug" : "NULL AS legal_source_slug",
-            hasLegalSource ? "lsrc.display_name AS legal_source_name" : "NULL AS legal_source_name",
-        ]
-        var joins = ["LEFT JOIN sources src ON src.id = sr.source_id"]
-        if hasDispensingSource {
-            joins.append("LEFT JOIN sources dsrc ON dsrc.id = sr.dispensing_source_id")
-        }
-        if hasLegalSource {
-            joins.append("LEFT JOIN sources lsrc ON lsrc.id = sr.legal_source_id")
-        }
-
         let whereCountry = countryCode != nil ? " AND sr.country_code = ? COLLATE NOCASE" : ""
         let arguments: StatementArguments = if let countryCode {
             [substanceID, countryCode]
@@ -833,9 +795,23 @@ extension SubstanceReadModel {
         return try Row.fetchAll(
             db,
             sql: """
-                SELECT \(selectCols.joined(separator: ", "))
+                SELECT sr.country_code,
+                       sr.status,
+                       sr.schedule,
+                       sr.approved_generic_name,
+                       src.slug AS regulator_slug,
+                       src.display_name AS regulator_name,
+                       sr.legal_status,
+                       sr.dispensing_status,
+                       sr.legal_note,
+                       dsrc.slug AS dispensing_regulator_slug,
+                       dsrc.display_name AS dispensing_regulator_name,
+                       lsrc.slug AS legal_source_slug,
+                       lsrc.display_name AS legal_source_name
                   FROM substance_regulatory sr
-                  \(joins.joined(separator: "\n                  "))
+                  LEFT JOIN sources src ON src.id = sr.source_id
+                  LEFT JOIN sources dsrc ON dsrc.id = sr.dispensing_source_id
+                  LEFT JOIN sources lsrc ON lsrc.id = sr.legal_source_id
                  WHERE sr.substance_id = ?\(whereCountry)
                  ORDER BY sr.country_code ASC
             """,
@@ -875,24 +851,13 @@ extension SubstanceReadModel {
         formTitles: Set<String> = [],
     ) throws -> [String: [SubstanceStore.BrandProduct]] {
         try queue.read { db in
-            let cols = try Set(
-                Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
-                    .compactMap { $0["name"] as String? },
-            )
-            let hasCountries = cols.contains("country_codes")
-            let hasRxOTC = cols.contains("rx_otc_status")
-            let hasStrengthsTable = try db.tableExists("product_strengths")
-            let countrySelect = hasCountries ? "a.country_codes AS country_codes" : "NULL AS country_codes"
-            let rxSelect = hasRxOTC ? "a.rx_otc_status AS rx_otc_status" : "NULL AS rx_otc_status"
             let durations = try Set(String.fetchAll(db, sql: "SELECT product_normalized FROM product_durations"))
-            let strengths = try hasStrengthsTable
-                ? Set(String.fetchAll(db, sql: "SELECT product_normalized FROM product_strengths"))
-                : []
+            let strengths = try Set(String.fetchAll(db, sql: "SELECT product_normalized FROM product_strengths"))
 
             let rows = try Row.fetchAll(db, sql: """
                 SELECT s.substance_uid AS uid, s.canonical_name AS canonical, a.alias, a.kind,
                        a.isomer AS iso, a.release_form AS rel, a.brand_rank AS rank,
-                       \(countrySelect), \(rxSelect)
+                       a.country_codes, a.rx_otc_status
                   FROM aliases a
                   JOIN substances s ON s.id = a.substance_id
                  WHERE (a.kind = 'brand' OR (a.kind = 'distinct_substance' AND a.isomer IS NOT NULL))
@@ -939,13 +904,10 @@ extension SubstanceReadModel {
     }
 
     /// Load all bundled multi-ingredient combination products with their components
-    /// and brand/localized aliases. Empty on pre-v7 DBs.
+    /// and brand/localized aliases.
     nonisolated static func loadCombinationProducts(db queue: DatabaseQueue) -> [BundledCombinationProduct] {
         do {
             return try queue.read { db in
-                guard try db.tableExists("combination_products"),
-                      try db.tableExists("combination_components") else { return [] }
-
                 let productRows = try Row.fetchAll(db, sql: """
                     SELECT id, slug, canonical_name, display_name, brand_family, strength_label,
                            category, unit_word, serving_size, default_route, country_codes,
@@ -978,22 +940,20 @@ extension SubstanceReadModel {
                 }
 
                 var aliasesByProduct: [Int64: [BundledCombinationAlias]] = [:]
-                if try db.tableExists("combination_product_aliases") {
-                    for row in try Row.fetchAll(db, sql: """
-                        SELECT product_id, alias, alias_normalized, country_codes, locale, kind, exact_match_only
-                          FROM combination_product_aliases
-                         ORDER BY product_id ASC, alias ASC
-                    """) {
-                        let pid: Int64 = row["product_id"]
-                        aliasesByProduct[pid, default: []].append(BundledCombinationAlias(
-                            alias: row["alias"] as String,
-                            normalized: row["alias_normalized"] as String,
-                            countryCodes: parseCountryCodes(row["country_codes"] as String?),
-                            locale: row["locale"] as String?,
-                            kind: row["kind"] as String? ?? "brand",
-                            exactMatchOnly: (row["exact_match_only"] as Int64? ?? 0) != 0,
-                        ))
-                    }
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT product_id, alias, alias_normalized, country_codes, locale, kind, exact_match_only
+                      FROM combination_product_aliases
+                     ORDER BY product_id ASC, alias ASC
+                """) {
+                    let pid: Int64 = row["product_id"]
+                    aliasesByProduct[pid, default: []].append(BundledCombinationAlias(
+                        alias: row["alias"] as String,
+                        normalized: row["alias_normalized"] as String,
+                        countryCodes: parseCountryCodes(row["country_codes"] as String?),
+                        locale: row["locale"] as String?,
+                        kind: row["kind"] as String? ?? "brand",
+                        exactMatchOnly: (row["exact_match_only"] as Int64? ?? 0) != 0,
+                    ))
                 }
 
                 return productRows.map { row in
@@ -1033,94 +993,86 @@ extension SubstanceReadModel {
         }
     }
 
-    /// Load all four mechanistic DDI tables in a single read transaction. Empty on pre-v7 DBs.
+    /// Load all four mechanistic DDI tables in a single read transaction.
     nonisolated static func loadMechanisticDDITables(db queue: DatabaseQueue) -> MechanisticDDITables {
         do {
             return try queue.read { db in
                 var rolesBySubstanceID: [Int64: [EnzymeTransporterRole]] = [:]
-                if try db.tableExists("enzyme_transporter_roles") {
-                    for row in try Row.fetchAll(db, sql: """
-                        SELECT e.substance_id, s.canonical_name AS substance_name, e.entity_key,
-                               e.pathway, e.role, e.tier, e.is_prodrug_activation, e.fm,
-                               e.kinetics, e.washout_hours, e.confidence, e.notes
-                          FROM enzyme_transporter_roles e
-                          LEFT JOIN substances s ON s.id = e.substance_id
-                    """) {
-                        guard let sid = row["substance_id"] as Int64?,
-                              let role = EnzymeTransporterRole.Role(rawValue: (row["role"] as String).lowercased()),
-                              let tier = EnzymeTransporterRole.Tier(rawValue: (row["tier"] as String).lowercased())
-                        else { continue }
-                        rolesBySubstanceID[sid, default: []].append(EnzymeTransporterRole(
-                            substanceID: sid,
-                            substanceName: row["substance_name"] as String?,
-                            entityKey: row["entity_key"] as String,
-                            pathway: row["pathway"] as String,
-                            role: role,
-                            tier: tier,
-                            isProdrugActivation: (row["is_prodrug_activation"] as Int64? ?? 0) != 0,
-                            fm: row["fm"] as Double?,
-                            kinetics: row["kinetics"] as String?,
-                            washoutHours: row["washout_hours"] as Double?,
-                            confidence: row["confidence"] as String? ?? "medium",
-                            notes: row["notes"] as String?,
-                        ))
-                    }
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT e.substance_id, s.canonical_name AS substance_name, e.entity_key,
+                           e.pathway, e.role, e.tier, e.is_prodrug_activation, e.fm,
+                           e.kinetics, e.washout_hours, e.confidence, e.notes
+                      FROM enzyme_transporter_roles e
+                      LEFT JOIN substances s ON s.id = e.substance_id
+                """) {
+                    guard let sid = row["substance_id"] as Int64?,
+                          let role = EnzymeTransporterRole.Role(rawValue: (row["role"] as String).lowercased()),
+                          let tier = EnzymeTransporterRole.Tier(rawValue: (row["tier"] as String).lowercased())
+                    else { continue }
+                    rolesBySubstanceID[sid, default: []].append(EnzymeTransporterRole(
+                        substanceID: sid,
+                        substanceName: row["substance_name"] as String?,
+                        entityKey: row["entity_key"] as String,
+                        pathway: row["pathway"] as String,
+                        role: role,
+                        tier: tier,
+                        isProdrugActivation: (row["is_prodrug_activation"] as Int64? ?? 0) != 0,
+                        fm: row["fm"] as Double?,
+                        kinetics: row["kinetics"] as String?,
+                        washoutHours: row["washout_hours"] as Double?,
+                        confidence: row["confidence"] as String? ?? "medium",
+                        notes: row["notes"] as String?,
+                    ))
                 }
 
                 var pdProfilesBySubstanceID: [Int64: [String: Int]] = [:]
-                if try db.tableExists("pd_risk_profiles") {
-                    for row in try Row.fetchAll(db, sql: """
-                        SELECT substance_id, trait, grade
-                          FROM pd_risk_profiles
-                    """) {
-                        let sid: Int64 = row["substance_id"]
-                        let trait: String = row["trait"]
-                        let grade = Int(row["grade"] as Int64? ?? 0)
-                        pdProfilesBySubstanceID[sid, default: [:]][trait] = grade
-                    }
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT substance_id, trait, grade
+                      FROM pd_risk_profiles
+                """) {
+                    let sid: Int64 = row["substance_id"]
+                    let trait: String = row["trait"]
+                    let grade = Int(row["grade"] as Int64? ?? 0)
+                    pdProfilesBySubstanceID[sid, default: [:]][trait] = grade
                 }
 
                 var pdRules: [PDInteractionRule] = []
-                if try db.tableExists("pd_interaction_rules") {
-                    for row in try Row.fetchAll(db, sql: """
-                        SELECT rule_key, trait_a, min_grade_a, trait_b, min_grade_b,
-                               severity, mechanism, is_persistent, note
-                          FROM pd_interaction_rules
-                         ORDER BY id ASC
-                    """) {
-                        guard let severity = InteractionSeverity(bundledName: row["severity"] as String) else { continue }
-                        pdRules.append(PDInteractionRule(
-                            ruleKey: row["rule_key"] as String,
-                            traitA: row["trait_a"] as String,
-                            minGradeA: Int(row["min_grade_a"] as Int64? ?? 1),
-                            traitB: row["trait_b"] as String,
-                            minGradeB: Int(row["min_grade_b"] as Int64? ?? 1),
-                            severity: severity,
-                            mechanism: row["mechanism"] as String,
-                            isPersistent: (row["is_persistent"] as Int64? ?? 0) != 0,
-                            note: row["note"] as String,
-                        ))
-                    }
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT rule_key, trait_a, min_grade_a, trait_b, min_grade_b,
+                           severity, mechanism, is_persistent, note
+                      FROM pd_interaction_rules
+                     ORDER BY id ASC
+                """) {
+                    guard let severity = InteractionSeverity(bundledName: row["severity"] as String) else { continue }
+                    pdRules.append(PDInteractionRule(
+                        ruleKey: row["rule_key"] as String,
+                        traitA: row["trait_a"] as String,
+                        minGradeA: Int(row["min_grade_a"] as Int64? ?? 1),
+                        traitB: row["trait_b"] as String,
+                        minGradeB: Int(row["min_grade_b"] as Int64? ?? 1),
+                        severity: severity,
+                        mechanism: row["mechanism"] as String,
+                        isPersistent: (row["is_persistent"] as Int64? ?? 0) != 0,
+                        note: row["note"] as String,
+                    ))
                 }
 
                 var overridesByPair: [SubstanceIDPair: PairInteractionOverride] = [:]
-                if try db.tableExists("pair_interaction_overrides") {
-                    for row in try Row.fetchAll(db, sql: """
-                        SELECT substance_id_a, substance_id_b, verdict, mechanism, note
-                          FROM pair_interaction_overrides
-                    """) {
-                        guard let verdict = PairInteractionOverride.Verdict(rawValue: (row["verdict"] as String).lowercased()) else { continue }
-                        let idA: Int64 = row["substance_id_a"]
-                        let idB: Int64 = row["substance_id_b"]
-                        let pair = SubstanceIDPair(idA, idB)
-                        overridesByPair[pair] = PairInteractionOverride(
-                            substanceIDA: pair.lower,
-                            substanceIDB: pair.upper,
-                            verdict: verdict,
-                            mechanism: row["mechanism"] as String,
-                            note: row["note"] as String,
-                        )
-                    }
+                for row in try Row.fetchAll(db, sql: """
+                    SELECT substance_id_a, substance_id_b, verdict, mechanism, note
+                      FROM pair_interaction_overrides
+                """) {
+                    guard let verdict = PairInteractionOverride.Verdict(rawValue: (row["verdict"] as String).lowercased()) else { continue }
+                    let idA: Int64 = row["substance_id_a"]
+                    let idB: Int64 = row["substance_id_b"]
+                    let pair = SubstanceIDPair(idA, idB)
+                    overridesByPair[pair] = PairInteractionOverride(
+                        substanceIDA: pair.lower,
+                        substanceIDB: pair.upper,
+                        verdict: verdict,
+                        mechanism: row["mechanism"] as String,
+                        note: row["note"] as String,
+                    )
                 }
 
                 return MechanisticDDITables(
@@ -1136,11 +1088,10 @@ extension SubstanceReadModel {
         }
     }
 
-    /// Load ranked top medications per country (`common_medications_by_country`). Empty on pre-v7 DBs.
+    /// Load ranked top medications per country (`common_medications_by_country`).
     nonisolated static func loadCommonMedicationsByCountry(db queue: DatabaseQueue) -> [String: [CountryCommonMedication]] {
         do {
             return try queue.read { db in
-                guard try db.tableExists("common_medications_by_country") else { return [:] }
                 var out: [String: [CountryCommonMedication]] = [:]
                 for row in try Row.fetchAll(db, sql: """
                     SELECT c.country_code, c.rank, c.substance_id, s.canonical_name AS substance_name,
@@ -1177,40 +1128,25 @@ extension SubstanceReadModel {
     }
 
     /// Load Schema v7 alias metadata (`exact_match_only`, `country_codes`, `rx_otc_status`).
-    /// Probes columns via `PRAGMA table_info(aliases)` so older DBs degrade cleanly.
     nonisolated static func loadAliasSearchMetadata(db queue: DatabaseQueue) -> AliasSearchMetadata {
         do {
             return try queue.read { db in
-                let cols = try Set(
-                    Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
-                        .compactMap { $0["name"] as String? },
-                )
-                let hasExact = cols.contains("exact_match_only")
-                let hasCountries = cols.contains("country_codes")
-                let hasRxOTC = cols.contains("rx_otc_status")
-                guard hasExact || hasCountries || hasRxOTC else { return .empty }
-
-                var selectCols = ["alias_normalized"]
-                if hasExact { selectCols.append("exact_match_only") }
-                if hasCountries { selectCols.append("country_codes") }
-                if hasRxOTC { selectCols.append("rx_otc_status") }
-
                 var exactOnly: Set<String> = []
                 var countriesByKey: [String: Set<String>] = [:]
                 var statusByKey: [String: String] = [:]
 
                 for row in try Row.fetchAll(
                     db,
-                    sql: "SELECT \(selectCols.joined(separator: ", ")) FROM aliases WHERE owns_key = 1",
+                    sql: "SELECT alias_normalized, exact_match_only, country_codes, rx_otc_status FROM aliases WHERE owns_key = 1",
                 ) {
                     let key: String = row["alias_normalized"]
-                    if hasExact, (row["exact_match_only"] as Int64? ?? 0) != 0 {
+                    if (row["exact_match_only"] as Int64? ?? 0) != 0 {
                         exactOnly.insert(key)
                     }
-                    if hasCountries, let raw = row["country_codes"] as String?, !raw.isEmpty {
+                    if let raw = row["country_codes"] as String?, !raw.isEmpty {
                         countriesByKey[key, default: []].formUnion(parseCountryCodes(raw))
                     }
-                    if hasRxOTC, let status = row["rx_otc_status"] as String?, !status.isEmpty, statusByKey[key] == nil {
+                    if let status = row["rx_otc_status"] as String?, !status.isEmpty, statusByKey[key] == nil {
                         statusByKey[key] = status
                     }
                 }

@@ -72,8 +72,7 @@ extension SubstanceReadModel {
         rawNames: Set<String>,
         language: ContentLanguage,
     ) throws -> [String: String] {
-        guard !rawNames.isEmpty,
-              try db.tableExists("effect_vocab_labels") else { return [:] }
+        guard !rawNames.isEmpty else { return [:] }
         let names = Array(rawNames)
         let placeholders = Array(repeating: "?", count: names.count).joined(separator: ", ")
         var labelsByLower: [String: String] = [:]
@@ -98,28 +97,26 @@ extension SubstanceReadModel {
             }
         }
 
-        if try db.tableExists("reported_effects") {
-            var reArgs: [any DatabaseValueConvertible] = [language.rawValue]
-            reArgs.append(contentsOf: names)
-            let reRows = try Row.fetchAll(db, sql: """
-                SELECT LOWER(re.name) AS raw_name,
-                       COALESCE(
-                           (SELECT lbl.label FROM effect_vocab_labels lbl
-                             WHERE lbl.vocab_id = re.vocab_id AND lbl.language = ?),
-                           (SELECT lbl.label FROM effect_vocab_labels lbl
-                             WHERE lbl.vocab_id = re.vocab_id AND lbl.language LIKE 'zh%' LIMIT 1)
-                       ) AS zh_label
-                  FROM reported_effects re
-                 WHERE re.vocab_id IS NOT NULL
-                   AND LOWER(re.name) IN (\(placeholders))
-            """, arguments: StatementArguments(reArgs))
-            for row in reRows {
-                if let key = row["raw_name"] as String?,
-                   let label = row["zh_label"] as String?,
-                   !label.isEmpty,
-                   labelsByLower[key] == nil {
-                    labelsByLower[key] = label
-                }
+        var reArgs: [any DatabaseValueConvertible] = [language.rawValue]
+        reArgs.append(contentsOf: names)
+        let reRows = try Row.fetchAll(db, sql: """
+            SELECT LOWER(re.name) AS raw_name,
+                   COALESCE(
+                       (SELECT lbl.label FROM effect_vocab_labels lbl
+                         WHERE lbl.vocab_id = re.vocab_id AND lbl.language = ?),
+                       (SELECT lbl.label FROM effect_vocab_labels lbl
+                         WHERE lbl.vocab_id = re.vocab_id AND lbl.language LIKE 'zh%' LIMIT 1)
+                   ) AS zh_label
+              FROM reported_effects re
+             WHERE re.vocab_id IS NOT NULL
+               AND LOWER(re.name) IN (\(placeholders))
+        """, arguments: StatementArguments(reArgs))
+        for row in reRows {
+            if let key = row["raw_name"] as String?,
+               let label = row["zh_label"] as String?,
+               !label.isEmpty,
+               labelsByLower[key] == nil {
+                labelsByLower[key] = label
             }
         }
 

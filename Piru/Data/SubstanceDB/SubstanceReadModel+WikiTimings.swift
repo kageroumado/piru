@@ -8,7 +8,6 @@ extension SubstanceReadModel {
     func wikiTimings(substanceID: Int64) -> [WikiTimingRecord] {
         do {
             return try db.read { db in
-                guard try db.tableExists("drug_community_timelines") else { return [] }
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT t.* FROM drug_community_timelines t
                     JOIN sources src ON src.id = t.source_id

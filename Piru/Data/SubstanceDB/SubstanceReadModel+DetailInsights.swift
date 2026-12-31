@@ -59,19 +59,17 @@ extension SubstanceReadModel {
         substance: Substance,
         regionCode: String? = Locale.current.region?.identifier,
     ) -> String? {
-        if (try? db.tableExists("substance_regulatory")) == true {
-            let sid = Int64(substanceID)
-            let localCode = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-            if let localCode, !localCode.isEmpty,
-               let localEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: localCode) {
-                if let badge = localEntry.shortBadge {
-                    return badge
-                }
-            } else if localCode != "US",
-                      let usEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: "US"),
-                      let badge = usEntry.shortBadge {
+        let sid = Int64(substanceID)
+        let localCode = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if let localCode, !localCode.isEmpty,
+           let localEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: localCode) {
+            if let badge = localEntry.shortBadge {
                 return badge
             }
+        } else if localCode != "US",
+                  let usEntry = try? SubstanceReadModel.regulatoryEntry(db: db, substanceID: sid, countryCode: "US"),
+                  let badge = usEntry.shortBadge {
+            return badge
         }
         if substance.displayClass == .otc { return "OTC" }
         if substance.isApprovedMedicine { return "Rx" }

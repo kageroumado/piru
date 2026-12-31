@@ -51,14 +51,12 @@ struct WikiDoseReferenceReadModelTests {
     }
 
     @Test
-    func `disabled sources and older bundles remain supported`() throws {
+    func `disabled sources stay disabled`() throws {
         let db = try database()
         let disabled = SubstanceReadModel(db: db, order: ["piru-curated"], language: .en)
         #expect(disabled.wikiDoseReferences(substanceID: 42).isEmpty)
         let empty = SubstanceReadModel(db: db, order: [], language: .en)
         #expect(empty.wikiDoseReferences(substanceID: 42).isEmpty)
-        let older = try SubstanceReadModel(db: DatabaseQueue(), order: ["drug.community"], language: .en)
-        #expect(older.wikiDoseReferences(substanceID: 42).isEmpty)
     }
 
     @Test

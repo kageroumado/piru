@@ -135,11 +135,6 @@ extension SubstanceReadModel {
     func nervewingData(substanceID: Int64) -> NervewingSubstanceData? {
         do {
             return try db.read { db in
-                guard try db.tableExists("nervewing_substance_reports"),
-                      try db.tableExists("nervewing_articles") else {
-                    return nil
-                }
-
                 let reportRows = try Row.fetchAll(
                     db,
                     sql: """
@@ -189,8 +184,7 @@ extension SubstanceReadModel {
                 var fallbackDose: NervewingDoseEstimate?
                 var fallbackDuration: NervewingDurationEstimate?
 
-                if try db.tableExists("nervewing_substance_estimates"),
-                   let estRow = try Row.fetchOne(
+                if let estRow = try Row.fetchOne(
                        db,
                        sql: """
                        SELECT e.fallback_dose_json, e.fallback_duration_json, a.url AS lead_url

@@ -151,23 +151,21 @@ struct SubstanceReadModel {
 
     /// The fully-resolved record for one substance — every per-field resolver
     /// run under this snapshot's source order and language. Uncached and
-    /// ~21 SQL per call; ``SubstanceStore/resolveSubstance`` is the cached
-    /// entry, and `editorialColumns` is the store's per-DB column probe
-    /// (a fixture database may lack some curated columns).
-    func substance(id: Int64, editorialColumns ec: Set<String>) -> Substance? {
-        // Include each curated editorial column only when the opened DB actually
-        // has it — a fixture database may lack some of them.
-        let editorialColumns = [
-            "popular_aliases", "misconceptions", "combinations", "water_heat", "default_route",
-            "is_approved_medicine", "medical_category", "atc_primary", "who_essential",
-        ]
-        .filter { ec.contains($0) }
-        .map { ", \($0)" }
-        .joined()
-
+    /// ~21 SQL per call; ``SubstanceStore/resolveSubstance`` is the cached entry.
+    func substance(id: Int64) -> Substance? {
         do {
             return try db.read { db -> Substance? in
-                guard let coreRow = try Row.fetchOne(db, sql: "SELECT canonical_name, display_name, display_class, regulatory_status, duration_implausible, substance_uid, cas, inchikey, formula, pubchem_cid, molecular_weight, popularity, is_stub, drug_community_slug, freeodwiki_slug, dosewiki_slug, psychonautwiki_page, smiles, iupac_name, logp, tpsa, hba, hbd, ld50_oral_mg_per_kg, ld50_dermal_mg_per_kg, melting_point_c, boiling_point_c\(editorialColumns) FROM substances WHERE id = ?", arguments: [id]) else {
+                guard let coreRow = try Row.fetchOne(db, sql: """
+                    SELECT canonical_name, display_name, display_class, regulatory_status,
+                           duration_implausible, substance_uid, cas, inchikey, formula, pubchem_cid,
+                           molecular_weight, popularity, is_stub, drug_community_slug, freeodwiki_slug,
+                           dosewiki_slug, psychonautwiki_page, smiles, iupac_name, logp, tpsa, hba, hbd,
+                           ld50_oral_mg_per_kg, ld50_dermal_mg_per_kg, melting_point_c, boiling_point_c,
+                           popular_aliases, misconceptions, combinations, water_heat, default_route,
+                           is_approved_medicine, medical_category, atc_primary, who_essential
+                      FROM substances
+                     WHERE id = ?
+                """, arguments: [id]) else {
                     return nil
                 }
                 let name: String = coreRow["canonical_name"]
@@ -200,14 +198,14 @@ struct SubstanceReadModel {
                 // to a language-keyed store (mirror `mechanisms_summary`'s
                 // language PK) — a pipeline + reader change + wholesale rebuild,
                 // not a user-data migration (the substance DB is a build artifact).
-                let popularAliases = ec.contains("popular_aliases") ? Self.decodeJSONBlob([String].self, coreRow["popular_aliases"]) ?? [] : []
-                let misconceptions = ec.contains("misconceptions") ? Self.decodeJSONBlob([MythBust].self, coreRow["misconceptions"]) ?? [] : []
-                let combinations = ec.contains("combinations") ? Self.decodeJSONBlob([Combination].self, coreRow["combinations"]) ?? [] : []
-                let waterHeat = ec.contains("water_heat") ? Self.decodeJSONBlob(WaterHeatGuidance.self, coreRow["water_heat"]) : nil
-                let isApprovedMedicine = ec.contains("is_approved_medicine") ? (coreRow["is_approved_medicine"] as Int64? ?? 0) != 0 : false
-                let medicalCategory: String? = ec.contains("medical_category") ? coreRow["medical_category"] : nil
-                let atcPrimary: String? = ec.contains("atc_primary") ? coreRow["atc_primary"] : nil
-                let whoEssential = ec.contains("who_essential") ? (coreRow["who_essential"] as Int64? ?? 0) != 0 : false
+                let popularAliases = Self.decodeJSONBlob([String].self, coreRow["popular_aliases"]) ?? []
+                let misconceptions = Self.decodeJSONBlob([MythBust].self, coreRow["misconceptions"]) ?? []
+                let combinations = Self.decodeJSONBlob([Combination].self, coreRow["combinations"]) ?? []
+                let waterHeat = Self.decodeJSONBlob(WaterHeatGuidance.self, coreRow["water_heat"])
+                let isApprovedMedicine = (coreRow["is_approved_medicine"] as Int64? ?? 0) != 0
+                let medicalCategory: String? = coreRow["medical_category"]
+                let atcPrimary: String? = coreRow["atc_primary"]
+                let whoEssential = (coreRow["who_essential"] as Int64? ?? 0) != 0
                 let atcCodes = try Self.atcCodes(db: db, substanceID: id)
                 let regulatoryByCountry = try Self.regulatoryEntries(db: db, substanceID: id)
                 let physicochemical = Physicochemical(
@@ -242,7 +240,7 @@ struct SubstanceReadModel {
 
                 routes.sort { Self.routeRank($0.route) < Self.routeRank($1.route) }
                 let defaultRoute = Self.defaultRoute(
-                    curated: ec.contains("default_route") ? coreRow["default_route"] : nil,
+                    curated: coreRow["default_route"],
                     routes: routes, tags: tags,
                 )
 
@@ -898,11 +896,8 @@ struct SubstanceReadModel {
     // MARK: - Batch resolution
 
     /// Hand-picked flagship brands (`aliases.brand_rank = 0`, from `brands.json`)
-    /// by substance id, alphabetical — one substance's when `substanceID` is
-    /// given. Empty on a database that predates the `brand_rank` column.
+    /// by substance id, alphabetical — one substance's when `substanceID` is given.
     nonisolated static func curatedBrands(_ db: Database, substanceID: Int64? = nil) throws -> [Int64: [String]] {
-        let columns = try Row.fetchAll(db, sql: "PRAGMA table_info(aliases)").compactMap { $0["name"] as String? }
-        guard columns.contains("brand_rank") else { return [:] }
         let filter = substanceID == nil ? "" : " AND substance_id = ?"
         let arguments: StatementArguments = substanceID.map { [$0] } ?? []
         var out: [Int64: [String]] = [:]

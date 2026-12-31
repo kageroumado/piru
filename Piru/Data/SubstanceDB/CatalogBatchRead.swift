@@ -151,8 +151,7 @@ nonisolated struct CatalogBatchRead {
         }
     }
 
-    /// The curated editorial columns of `substances`, each probed per DB: a fixture database may
-    /// predate any of them.
+    /// Curated editorial columns of `substances`.
     private nonisolated struct EditorialColumns {
         /// Curated popular aliases — the only aliases a row's secondary line may show
         /// (`Substance.secondaryLine`), and search results are served from this batch.
@@ -164,42 +163,28 @@ nonisolated struct CatalogBatchRead {
         private(set) var whoEssential: [Int64: Bool] = [:]
 
         init(_ db: Database) throws {
-            let substanceColumns = try Row.fetchAll(db, sql: "PRAGMA table_info(substances)")
-                .compactMap { $0["name"] as String? }
-            if substanceColumns.contains("popular_aliases") {
-                for row in try Row.fetchAll(
-                    db, sql: "SELECT id, popular_aliases FROM substances WHERE popular_aliases IS NOT NULL",
-                ) {
-                    guard let raw: String = row["popular_aliases"],
-                          let list = try? JSONDecoder().decode([String].self, from: Data(raw.utf8)),
-                          !list.isEmpty else { continue }
-                    popularAliases[row["id"]] = list
-                }
+            for row in try Row.fetchAll(
+                db, sql: "SELECT id, popular_aliases FROM substances WHERE popular_aliases IS NOT NULL",
+            ) {
+                guard let raw: String = row["popular_aliases"],
+                      let list = try? JSONDecoder().decode([String].self, from: Data(raw.utf8)),
+                      !list.isEmpty else { continue }
+                popularAliases[row["id"]] = list
             }
-            if substanceColumns.contains("default_route") {
-                for row in try Row.fetchAll(db, sql: "SELECT id, default_route FROM substances WHERE default_route IS NOT NULL") {
-                    curatedDefaultRoute[row["id"]] = row["default_route"]
-                }
+            for row in try Row.fetchAll(db, sql: "SELECT id, default_route FROM substances WHERE default_route IS NOT NULL") {
+                curatedDefaultRoute[row["id"]] = row["default_route"]
             }
-            if substanceColumns.contains("is_approved_medicine") {
-                for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE is_approved_medicine = 1") {
-                    isApprovedMedicine[row["id"]] = true
-                }
+            for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE is_approved_medicine = 1") {
+                isApprovedMedicine[row["id"]] = true
             }
-            if substanceColumns.contains("medical_category") {
-                for row in try Row.fetchAll(db, sql: "SELECT id, medical_category FROM substances WHERE medical_category IS NOT NULL") {
-                    medicalCategory[row["id"]] = row["medical_category"]
-                }
+            for row in try Row.fetchAll(db, sql: "SELECT id, medical_category FROM substances WHERE medical_category IS NOT NULL") {
+                medicalCategory[row["id"]] = row["medical_category"]
             }
-            if substanceColumns.contains("atc_primary") {
-                for row in try Row.fetchAll(db, sql: "SELECT id, atc_primary FROM substances WHERE atc_primary IS NOT NULL") {
-                    atcPrimary[row["id"]] = row["atc_primary"]
-                }
+            for row in try Row.fetchAll(db, sql: "SELECT id, atc_primary FROM substances WHERE atc_primary IS NOT NULL") {
+                atcPrimary[row["id"]] = row["atc_primary"]
             }
-            if substanceColumns.contains("who_essential") {
-                for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE who_essential = 1") {
-                    whoEssential[row["id"]] = true
-                }
+            for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE who_essential = 1") {
+                whoEssential[row["id"]] = true
             }
         }
     }

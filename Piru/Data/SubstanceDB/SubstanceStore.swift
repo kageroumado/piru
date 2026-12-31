@@ -879,34 +879,13 @@ final class SubstanceStore {
         )
     }
 
-    /// Which additive editorial columns the opened `substances` table carries,
-    /// probed once via `PRAGMA table_info` and cached. Checked per-column so a
-    /// DB that has `popular_aliases`/`misconceptions` but predates
-    /// `combinations`/`water_heat` still loads what it has.
-    @ObservationIgnored private var editorialColumnSet: Set<String>?
-
-    private func editorialColumns() -> Set<String> {
-        if let editorialColumnSet { return editorialColumnSet }
-        let all: Set = [
-            "popular_aliases", "misconceptions", "combinations", "water_heat", "default_route",
-            "is_approved_medicine", "medical_category", "atc_primary", "who_essential",
-        ]
-        let present: Set<String> = (try? substancesDB.read { db -> Set<String> in
-            let names = try Row.fetchAll(db, sql: "PRAGMA table_info(substances)")
-                .compactMap { $0["name"] as String? }
-            return all.intersection(names)
-        }) ?? []
-        editorialColumnSet = present
-        return present
-    }
-
     private func resolveSubstance(id: Int64, canonicalName _: String?) -> Substance? {
         let reader = self.reader
         // Language is part of the cache key so a mid-session app-language change
         // re-resolves locale-first text instead of serving stale-language rows.
         let cacheKey = "\(id)|\(reader.language.rawValue)"
         if let cached = resolvedCache[cacheKey] { return cached }
-        let resolved = reader.substance(id: id, editorialColumns: editorialColumns())
+        let resolved = reader.substance(id: id)
         if let resolved {
             resolvedCache[cacheKey] = resolved
         }

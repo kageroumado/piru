@@ -8,7 +8,6 @@ extension SubstanceReadModel {
     func wikiDoseReferences(substanceID: Int64) -> [WikiDoseReferenceRecord] {
         do {
             return try db.read { db in
-                guard try db.tableExists("drug_community_dose_references") else { return [] }
                 let rows = try Row.fetchAll(db, sql: """
                     SELECT r.record_key, r.source_name, r.model_json FROM drug_community_dose_references r
                     JOIN sources src ON src.id = r.source_id

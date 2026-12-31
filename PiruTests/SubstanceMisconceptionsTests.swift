@@ -1,5 +1,4 @@
 import Foundation
-import SQLite3
 import Testing
 @testable import Piru
 
@@ -119,58 +118,5 @@ struct SubstanceMisconceptionsTests {
         )
         #expect(caffeine.misconceptions.isEmpty)
         #expect(caffeine.popularAliases.isEmpty)
-    }
-
-    // MARK: - B1 regression: an older DB predating the editorial columns
-
-    @Test
-    @MainActor
-    func `A substance DB missing the editorial columns still resolves`() throws {
-        // A schema-6 DB applied via opt-in OTA *before* popular_aliases /
-        // misconceptions existed lacks those columns. A reader that named them
-        // unconditionally would throw `no such column` on every row and blank
-        // the whole detail surface after an app update. The resolve probes for
-        // the columns and degrades the fields to empty when absent.
-        let fm = FileManager.default
-        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appending(path: "piru-b1-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: tempDir) }
-
-        let bundled = try #require(
-            Bundle(for: SubstanceStore.self).url(forResource: "piru-substances", withExtension: "sqlite"),
-            "Bundled piru-substances.sqlite missing from the test host bundle",
-        )
-        let legacyDB = tempDir.appending(path: "legacy.sqlite")
-        try fm.copyItem(at: bundled, to: legacyDB)
-
-        // Drop an editorial column to reproduce the pre-column schema. Each
-        // editorial column is probed independently, so dropping one leaves the
-        // others still loadable — the dropped column degrades to its empty
-        // default while existing columns resolve normally.
-        var handle: OpaquePointer?
-        #expect(sqlite3_open(legacyDB.path, &handle) == SQLITE_OK)
-        var errmsg: UnsafeMutablePointer<CChar>?
-        let dropped = sqlite3_exec(handle, "ALTER TABLE substances DROP COLUMN popular_aliases", nil, nil, &errmsg)
-        let detail = errmsg.map { String(cString: $0) } ?? "ok"
-        sqlite3_free(errmsg)
-        #expect(dropped == SQLITE_OK, "Failed to drop popular_aliases: \(detail)")
-        sqlite3_close(handle)
-
-        let store = SubstanceStore(
-            substancesDBURL: legacyDB,
-            userPrefsDBURL: tempDir.appending(path: "prefs.sqlite"),
-            prewarmsAllCache: false,
-        )
-
-        // The detail surface still resolves — MDMA comes back (not nil). The
-        // *dropped* column degrades to empty; the remaining columns load fine.
-        let mdma = try #require(
-            store.lookup("MDMA"),
-            "A column-less DB must still resolve substances",
-        )
-        #expect(mdma.popularAliases.isEmpty)
-        // And an ordinary field still resolves, proving the row loaded fully.
-        #expect(!mdma.aliases.isEmpty)
     }
 }

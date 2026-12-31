@@ -170,14 +170,11 @@ extension SubstanceReadModel {
         let langFilter = Self.subjectiveLanguageFilterSQL(language)
         do {
             let rows = try db.read { db in
-                let hasVocab = try db.tableExists("effect_vocab")
-                let categorySelect = hasVocab ? "COALESCE(ev.category, '') AS category" : "'' AS category"
-                let vocabJoin = hasVocab ? "LEFT JOIN effect_vocab ev ON ev.vocab_id = se.vocab_id" : ""
-                return try Row.fetchAll(db, sql: """
-                    SELECT DISTINCT \(label) AS text, \(categorySelect)
+                try Row.fetchAll(db, sql: """
+                    SELECT DISTINCT \(label) AS text, COALESCE(ev.category, '') AS category
                       FROM subjective_effects se
                       JOIN sources src ON src.id = se.source_id
-                      \(vocabJoin)
+                      LEFT JOIN effect_vocab ev ON ev.vocab_id = se.vocab_id
                      WHERE se.substance_id = ?
                        AND src.slug IN (\(enabledSourceListSQL))
                        \(langFilter)

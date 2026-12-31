@@ -421,6 +421,8 @@ struct FreeODLocaleResolutionTests {
                 CREATE TABLE aliases (substance_id INTEGER, source_id INTEGER);
                 CREATE TABLE tags (substance_id INTEGER, source_id INTEGER);
                 CREATE TABLE categories (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE drug_community_timelines (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE drug_community_dose_references (substance_id INTEGER, source_id INTEGER);
                 CREATE TABLE substance_regulatory (
                     substance_id INTEGER NOT NULL,
                     country_code TEXT NOT NULL,

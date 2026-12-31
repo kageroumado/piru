@@ -183,29 +183,15 @@ extension SubstanceReadModel {
         do {
             return try db.read { db in
                 var bySlug: [String: Set<SourceFacet>] = [:]
-                let referenceLeg: String = try db.tableExists("drug_community_timelines")
-                    ? " UNION ALL SELECT source_id AS sid, 'duration' AS facet FROM drug_community_timelines WHERE substance_id = :id"
-                    : ""
-                let doseReferenceLeg: String = try db.tableExists("drug_community_dose_references")
-                    ? " UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id"
-                    : ""
-                var regulatoryLeg: String = ""
-                if try db.tableExists("substance_regulatory") {
-                    let regCols = try Set(
-                        Row.fetchAll(db, sql: "PRAGMA table_info(substance_regulatory)")
-                            .compactMap { $0["name"] as String? },
-                    )
-                    regulatoryLeg += " UNION ALL SELECT source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND source_id IS NOT \(literature)"
-                    if regCols.contains("dispensing_source_id") {
-                        regulatoryLeg += " UNION ALL SELECT dispensing_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND dispensing_source_id IS NOT NULL AND dispensing_source_id IS NOT \(literature)"
-                    }
-                    if regCols.contains("legal_source_id") {
-                        regulatoryLeg += " UNION ALL SELECT legal_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND legal_source_id IS NOT NULL AND legal_source_id IS NOT \(literature)"
-                    }
-                }
-                // Typed, with the legs above: Android's compiler otherwise infers GRDB's `SQL` for
-                // these strings, whose description, not their SQL, lands in the query.
-                let sourceLegs: String = baseSourceLegs + referenceLeg + doseReferenceLeg + regulatoryLeg
+                let extraLegs: String = """
+                 UNION ALL SELECT source_id AS sid, 'duration' AS facet FROM drug_community_timelines WHERE substance_id = :id \
+                 UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id \
+                 UNION ALL SELECT source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND source_id IS NOT \(literature) \
+                 UNION ALL SELECT dispensing_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND dispensing_source_id IS NOT NULL AND dispensing_source_id IS NOT \(literature) \
+                 UNION ALL SELECT legal_source_id AS sid, 'regulatory' AS facet FROM substance_regulatory WHERE substance_id = :id AND legal_source_id IS NOT NULL AND legal_source_id IS NOT \(literature)
+                """
+                // Typed: Android's compiler otherwise infers GRDB's `SQL` for these strings.
+                let sourceLegs: String = baseSourceLegs + extraLegs
                 let sourceRows = try Row.fetchAll(db, sql: """
                     SELECT DISTINCT src.slug AS slug, u.facet AS facet
                       FROM (\(sourceLegs)) AS u

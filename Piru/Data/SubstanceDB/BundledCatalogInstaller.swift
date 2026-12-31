@@ -412,14 +412,8 @@ enum BundledCatalogInstaller {
     /// countries, keyed by lowercased canonical name — see ``LocalBrandName``.
     private nonisolated static func localBrands(db queue: DatabaseQueue) -> [String: [LocalBrandName.Entry]] {
         let rows: [Row] = (try? queue.read { db in
-            let cols = try Set(
-                Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
-                    .compactMap { $0["name"] as String? },
-            )
-            guard cols.contains("brand_rank") else { return [] }
-            let countryExpr = cols.contains("country_codes") ? "a.country_codes" : "NULL"
-            return try Row.fetchAll(db, sql: """
-                SELECT s.canonical_name AS name, a.alias AS brand, \(countryExpr) AS countries
+            try Row.fetchAll(db, sql: """
+                SELECT s.canonical_name AS name, a.alias AS brand, a.country_codes AS countries
                   FROM aliases a
                   JOIN substances s ON s.id = a.substance_id
                  WHERE a.kind = 'brand'

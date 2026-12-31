@@ -45,34 +45,32 @@ enum MixCollisionReads {
         }
 
         // 2. Pair interaction overrides (e.g., Ibuprofen + Methotrexate / Lithium).
-        if (try? db.tableExists("pair_interaction_overrides")) == true {
-            let overrideRows = (try? Row.fetchAll(
-                db,
-                sql: """
-                SELECT COALESCE(s.display_name, s.canonical_name) AS partner_name,
-                       o.verdict, o.mechanism, o.note
-                FROM pair_interaction_overrides o
-                JOIN substances s ON s.id = CASE WHEN o.substance_id_a = ? THEN o.substance_id_b ELSE o.substance_id_a END
-                WHERE o.substance_id_a = ? OR o.substance_id_b = ?
-                """,
-                arguments: [substanceID, substanceID, substanceID],
-            )) ?? []
-            for row in overrideRows {
-                let partner: String = row["partner_name"]
-                let verdict: String = row["verdict"]
-                let sev: MixCollisionSeverity = (verdict == "dangerous" || verdict == "unsafe") ? .avoid : .caution
-                if seenKey.insert(partner.lowercased()).inserted {
-                    collisions.append(
-                        MixCollisionInsight(
-                            severity: sev,
-                            title: partner,
-                            reasonTag: humanMechanismLabel(row["mechanism"] ?? ""),
-                            shortNote: firstSentence(row["note"] ?? ""),
-                            washoutWeeks: nil,
-                            exampleDrugs: [],
-                        ),
-                    )
-                }
+        let overrideRows = (try? Row.fetchAll(
+            db,
+            sql: """
+            SELECT COALESCE(s.display_name, s.canonical_name) AS partner_name,
+                   o.verdict, o.mechanism, o.note
+            FROM pair_interaction_overrides o
+            JOIN substances s ON s.id = CASE WHEN o.substance_id_a = ? THEN o.substance_id_b ELSE o.substance_id_a END
+            WHERE o.substance_id_a = ? OR o.substance_id_b = ?
+            """,
+            arguments: [substanceID, substanceID, substanceID],
+        )) ?? []
+        for row in overrideRows {
+            let partner: String = row["partner_name"]
+            let verdict: String = row["verdict"]
+            let sev: MixCollisionSeverity = (verdict == "dangerous" || verdict == "unsafe") ? .avoid : .caution
+            if seenKey.insert(partner.lowercased()).inserted {
+                collisions.append(
+                    MixCollisionInsight(
+                        severity: sev,
+                        title: partner,
+                        reasonTag: humanMechanismLabel(row["mechanism"] ?? ""),
+                        shortNote: firstSentence(row["note"] ?? ""),
+                        washoutWeeks: nil,
+                        exampleDrugs: [],
+                    ),
+                )
             }
         }
 
@@ -121,87 +119,84 @@ enum MixCollisionReads {
         }
 
         // 4. Schema v7 PD interaction rules + everyday partner drug pills.
-        if (try? db.tableExists("pd_risk_profiles")) == true,
-           (try? db.tableExists("pd_interaction_rules")) == true {
-            let pdRules = (try? Row.fetchAll(
+        let pdRules = (try? Row.fetchAll(
+            db,
+            sql: """
+            SELECT r.severity, r.mechanism, r.note,
+                   CASE WHEN p.trait = r.trait_a THEN r.trait_b ELSE r.trait_a END AS partner_trait,
+                   CASE WHEN p.trait = r.trait_a THEN r.min_grade_b ELSE r.min_grade_a END AS partner_min_grade
+            FROM pd_risk_profiles p
+            JOIN pd_interaction_rules r
+              ON (p.trait = r.trait_a AND p.grade >= r.min_grade_a)
+              OR (p.trait = r.trait_b AND p.grade >= r.min_grade_b)
+            WHERE p.substance_id = ?
+            ORDER BY CASE r.severity WHEN 'dangerous' THEN 0 WHEN 'unsafe' THEN 1 WHEN 'caution' THEN 2 ELSE 3 END
+            """,
+            arguments: [substanceID],
+        )) ?? []
+
+        var usedPerMechanism: Set<String> = []
+        // Partner trait and grade → the partners the query below ranks. Several rules can name one
+        // partner trait, and each query aggregates the whole country-rank table.
+        var rankedPartners: [String: [String]] = [:]
+        for row in pdRules {
+            let partnerTrait: String = row["partner_trait"]
+            let minGrade: Int = row["partner_min_grade"]
+            let sevStr: String = row["severity"]
+            let mech: String = row["mechanism"] ?? ""
+            let note: String = row["note"] ?? ""
+            let title = humanTraitLabel(partnerTrait)
+
+            if curatedCoversSSRI, partnerTrait == "serotonergic_sri" || partnerTrait == "ssri_snri_bleed" {
+                continue
+            }
+            if title == "MAOIs", seenKey.contains(where: { $0.contains("maoi") }) { continue }
+
+            let partnerKey = "\(partnerTrait)|\(minGrade)"
+            var partnerDrugs = rankedPartners[partnerKey] ?? (try? String.fetchAll(
                 db,
                 sql: """
-                SELECT r.severity, r.mechanism, r.note,
-                       CASE WHEN p.trait = r.trait_a THEN r.trait_b ELSE r.trait_a END AS partner_trait,
-                       CASE WHEN p.trait = r.trait_a THEN r.min_grade_b ELSE r.min_grade_a END AS partner_min_grade
+                WITH country_rank AS (
+                    SELECT substance_id, MIN(rank) AS best_rank
+                    FROM common_medications_by_country
+                    GROUP BY substance_id
+                )
+                SELECT COALESCE(s.display_name, s.canonical_name) AS drug_name
                 FROM pd_risk_profiles p
-                JOIN pd_interaction_rules r
-                  ON (p.trait = r.trait_a AND p.grade >= r.min_grade_a)
-                  OR (p.trait = r.trait_b AND p.grade >= r.min_grade_b)
-                WHERE p.substance_id = ?
-                ORDER BY CASE r.severity WHEN 'dangerous' THEN 0 WHEN 'unsafe' THEN 1 WHEN 'caution' THEN 2 ELSE 3 END
+                JOIN substances s ON s.id = p.substance_id
+                LEFT JOIN country_rank cr ON cr.substance_id = s.id
+                WHERE p.trait = ? AND p.grade >= ? AND s.id != ?
+                ORDER BY
+                    (CASE WHEN s.is_approved_medicine = 1 THEN 0.50 ELSE 0.0 END)
+                  + (CASE WHEN cr.best_rank IS NOT NULL THEN 0.15 + 0.25 * (1.0 - MIN(cr.best_rank, 120) / 120.0) ELSE 0.0 END)
+                  + (CASE WHEN s.popularity > 0 THEN s.popularity WHEN cr.best_rank IS NOT NULL THEN 0.70 ELSE 0.0 END) DESC
+                LIMIT 6
                 """,
-                arguments: [substanceID],
+                arguments: [partnerTrait, minGrade, substanceID],
             )) ?? []
+            rankedPartners[partnerKey] = partnerDrugs
 
-            var usedPerMechanism: Set<String> = []
-            // Partner trait and grade → the partners the query below ranks. Several rules can name one
-            // partner trait, and each query aggregates the whole country-rank table.
-            var rankedPartners: [String: [String]] = [:]
-            for row in pdRules {
-                let partnerTrait: String = row["partner_trait"]
-                let minGrade: Int = row["partner_min_grade"]
-                let sevStr: String = row["severity"]
-                let mech: String = row["mechanism"] ?? ""
-                let note: String = row["note"] ?? ""
-                let title = humanTraitLabel(partnerTrait)
+            if partnerTrait == "serotonergic_sri" || partnerTrait == "ssri_snri_bleed" {
+                partnerDrugs.removeAll { $0.caseInsensitiveCompare("Amitriptyline") == .orderedSame }
+            }
+            partnerDrugs = partnerDrugs.filter { usedPerMechanism.insert("\(mech.lowercased())|\($0.lowercased())").inserted }
+            if partnerDrugs.count == 1, partnerDrugs[0].caseInsensitiveCompare(title) == .orderedSame {
+                partnerDrugs = []
+            }
 
-                if curatedCoversSSRI, partnerTrait == "serotonergic_sri" || partnerTrait == "ssri_snri_bleed" {
-                    continue
-                }
-                if title == "MAOIs", seenKey.contains(where: { $0.contains("maoi") }) { continue }
-
-                let partnerKey = "\(partnerTrait)|\(minGrade)"
-                var partnerDrugs = rankedPartners[partnerKey] ?? (try? String.fetchAll(
-                    db,
-                    sql: """
-                    WITH country_rank AS (
-                        SELECT substance_id, MIN(rank) AS best_rank
-                        FROM common_medications_by_country
-                        GROUP BY substance_id
-                    )
-                    SELECT COALESCE(s.display_name, s.canonical_name) AS drug_name
-                    FROM pd_risk_profiles p
-                    JOIN substances s ON s.id = p.substance_id
-                    LEFT JOIN country_rank cr ON cr.substance_id = s.id
-                    WHERE p.trait = ? AND p.grade >= ? AND s.id != ?
-                    ORDER BY
-                        (CASE WHEN s.is_approved_medicine = 1 THEN 0.50 ELSE 0.0 END)
-                      + (CASE WHEN cr.best_rank IS NOT NULL THEN 0.15 + 0.25 * (1.0 - MIN(cr.best_rank, 120) / 120.0) ELSE 0.0 END)
-                      + (CASE WHEN s.popularity > 0 THEN s.popularity WHEN cr.best_rank IS NOT NULL THEN 0.70 ELSE 0.0 END) DESC
-                    LIMIT 6
-                    """,
-                    arguments: [partnerTrait, minGrade, substanceID],
-                )) ?? []
-                rankedPartners[partnerKey] = partnerDrugs
-
-                if partnerTrait == "serotonergic_sri" || partnerTrait == "ssri_snri_bleed" {
-                    partnerDrugs.removeAll { $0.caseInsensitiveCompare("Amitriptyline") == .orderedSame }
-                }
-                partnerDrugs = partnerDrugs.filter { usedPerMechanism.insert("\(mech.lowercased())|\($0.lowercased())").inserted }
-                if partnerDrugs.count == 1, partnerDrugs[0].caseInsensitiveCompare(title) == .orderedSame {
-                    partnerDrugs = []
-                }
-
-                let sev: MixCollisionSeverity = (sevStr == "dangerous" || sevStr == "unsafe") ? .avoid : .caution
-                let washoutWeeks = (substance.name.caseInsensitiveCompare("Fluoxetine") == .orderedSame && title == "MAOIs") ? 5 : nil
-                if seenKey.insert(title.lowercased()).inserted {
-                    collisions.append(
-                        MixCollisionInsight(
-                            severity: sev,
-                            title: title,
-                            reasonTag: humanMechanismLabel(mech),
-                            shortNote: firstSentence(note),
-                            washoutWeeks: washoutWeeks,
-                            exampleDrugs: Array(partnerDrugs.prefix(5)),
-                        ),
-                    )
-                }
+            let sev: MixCollisionSeverity = (sevStr == "dangerous" || sevStr == "unsafe") ? .avoid : .caution
+            let washoutWeeks = (substance.name.caseInsensitiveCompare("Fluoxetine") == .orderedSame && title == "MAOIs") ? 5 : nil
+            if seenKey.insert(title.lowercased()).inserted {
+                collisions.append(
+                    MixCollisionInsight(
+                        severity: sev,
+                        title: title,
+                        reasonTag: humanMechanismLabel(mech),
+                        shortNote: firstSentence(note),
+                        washoutWeeks: washoutWeeks,
+                        exampleDrugs: Array(partnerDrugs.prefix(5)),
+                    ),
+                )
             }
         }
 
