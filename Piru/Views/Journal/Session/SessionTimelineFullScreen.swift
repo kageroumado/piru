@@ -9,7 +9,6 @@ struct SessionTimelineContent: Identifiable {
     let markers: [DoseMarker]
     let noteMarkers: [NoteMarker]
     let vitals: SessionVitals?
-    let hasOngoingDose: Bool
     let showsMilestones: Bool
 
     /// Every dose the graph marks, curve or marker, oldest first, for the
@@ -80,6 +79,11 @@ struct SessionTimelineFullScreen: View {
             .onGeometryChange(for: FullScreenTimelineSpace.self) { proxy in
                 FullScreenTimelineSpace(proxy)
             } action: { space = $0 }
+            // Opens on the whole session, every dose in the lane; the sliders
+            // and a pinch go in from there.
+            .onChange(of: viewport.extent != nil) { _, framed in
+                if framed { viewport.fitAll() }
+            }
             .navigationTitle(content.title)
             .inlineNavigationTitle()
             .toolbar {
@@ -141,7 +145,6 @@ struct SessionTimelineFullScreen: View {
                 dayBounded: true,
                 vitals: content.vitals,
                 vitalsBandEnlarged: true,
-                focusAroundNow: content.hasOngoingDose,
                 chartFrame: true,
                 showsMilestones: content.showsMilestones,
                 viewport: viewport,
@@ -323,7 +326,7 @@ private struct SessionDoseLane: View {
     let doses: [SessionLaneDose]
     let viewport: TimelineGraphViewport
 
-    @ScaledMetric(relativeTo: .caption) private var pillWidth: CGFloat = 108
+    @ScaledMetric(relativeTo: .caption) private var pillWidth: CGFloat = 132
     @ScaledMetric(relativeTo: .caption) private var pillHeight: CGFloat = 36
     @State private var laneWidth: CGFloat = 0
 
@@ -408,13 +411,20 @@ private struct DoseLanePill: View {
         let what = dose.amountText.map { "\(dose.name) \($0)" } ?? dose.name
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: time)
-                    .font(.caption2.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.primary)
-                Text(verbatim: what)
+                HStack(spacing: Spacing.xs) {
+                    Text(verbatim: time)
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .layoutPriority(1)
+                    if let amount = dose.amountText {
+                        Text(verbatim: amount)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Text(verbatim: dose.name)
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
             }
+            .foregroundStyle(.primary)
             .lineLimit(1)
             .padding(.leading, flipped ? Spacing.md : Spacing.lg + 2)
             .padding(.trailing, flipped ? Spacing.lg + 2 : Spacing.md)

@@ -518,7 +518,6 @@ struct SessionDetailView: View {
             markers: mix.markers,
             noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
             vitals: model.sessionVitals,
-            hasOngoingDose: hasOngoingDose(states),
             showsMilestones: !mix.drawsOthers && CurveMilestonePolicy.allows(mix.states),
         )
     }

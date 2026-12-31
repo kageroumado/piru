@@ -208,7 +208,7 @@ struct SessionOptionsMenu: View {
                 actionRow(.fullScreen, title: Text("Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right")
                 actionRow(
                     title: Text(timelineEnlarged ? "Shrink Graph" : "Expand Graph"),
-                    systemImage: timelineEnlarged ? "arrow.down.right.and.arrow.up.left" : "arrow.up.backward.and.arrow.down.forward",
+                    systemImage: timelineEnlarged ? "arrow.down.and.line.horizontal.and.arrow.up" : "arrow.up.and.down",
                 ) {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { timelineEnlarged.toggle() }
                 }

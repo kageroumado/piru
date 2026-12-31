@@ -327,7 +327,14 @@ struct TimelineGraphView: View, Equatable {
     /// reads, rebuilt on every body evaluation so it always reflects the state
     /// being rendered. Never cached in `@State` (that would re-freeze the Live
     /// Activity the way `synchronousDerived`'s doc describes).
+    /// The renderer for every read but the canvas's own draw, without the
+    /// inspection rule: placing the rule (``ruleX``) needs the window, and the
+    /// window's span reads this renderer.
     private var renderer: TimelineGraphRenderer {
+        renderer(ruleX: nil)
+    }
+
+    private func renderer(ruleX: CGFloat?) -> TimelineGraphRenderer {
         TimelineGraphRenderer(
             substances: substances,
             markers: markers,
@@ -1110,7 +1117,7 @@ struct TimelineGraphView: View, Equatable {
 
     private var graphCanvas: some View {
         Canvas { context, size in
-            let r = renderer
+            let r = renderer(ruleX: ruleX)
             r.draw(in: context, size: size, geom: r.geometry(for: size), viewport: window)
         }
         .clipped()
