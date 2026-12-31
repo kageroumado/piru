@@ -226,6 +226,8 @@ struct EntryListView: View {
     }
 
     /// Re-bucket for the current filter/grouping selection — no re-resolve.
+    /// Search finds whole sessions: a day is found by what it was called or
+    /// when it was, and its card shows everything taken in it.
     private func regroup() {
         model.setHiddenCategories(hiddenCategories, entries: entries)
         model.regroup(
@@ -237,6 +239,7 @@ struct EntryListView: View {
             revision: DoseLogService.shared.shownRevision,
             dayBoundaryHour: dayBoundaryHour,
             hiddenTimelineSubstances: hiddenTimelineSubstances,
+            searchesSessions: isSearchSurface,
         )
     }
 
