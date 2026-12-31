@@ -344,9 +344,9 @@ final class PublicShareService {
     /// by the real relay.
     static func isOffered(for id: UUID, directory: ProfileDirectory = .shared) -> Bool {
         #if os(Android)
-            return false
+            false
         #else
-            return directory.lens == .real && !directory.showsLinkedProfile && !directory.showsDemo && directory.canEditShown(id)
+            directory.lens == .real && !directory.showsLinkedProfile && !directory.showsDemo && directory.canEditShown(id)
         #endif
     }
 

@@ -183,9 +183,9 @@ final class DemoJournal {
         screenshotTour: Bool,
     ) -> Bool {
         #if os(Android)
-            return false
+            false
         #else
-            return firstRun && standing == .visitor && !alreadyShown && !screenshotTour
+            firstRun && standing == .visitor && !alreadyShown && !screenshotTour
         #endif
     }
 

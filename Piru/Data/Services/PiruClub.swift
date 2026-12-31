@@ -104,9 +104,9 @@ enum PiruClub {
     /// Whether this install predates Piru Pro (v1.20 / build 106).
     static var isPreProInstall: Bool {
         #if os(Android)
-            return false
+            false
         #else
-            return isPreProInstall(
+            isPreProInstall(
                 originalAppVersion: effectiveOriginalAppVersion,
                 firstBuild: InstallRecord.firstBuild,
                 hasRecordedInstall: Defaults.contains(.installFirstBuild),
@@ -118,9 +118,9 @@ enum PiruClub {
     /// Whether the verified App Store receipt itself proves a pre-1.20 acquisition.
     static var isPreProAppTransaction: Bool {
         #if os(Android)
-            return false
+            false
         #else
-            return isPreProVersion(effectiveOriginalAppVersion)
+            isPreProVersion(effectiveOriginalAppVersion)
         #endif
     }
 
