@@ -91,7 +91,7 @@ def structural_key(smiles: str) -> tuple[str | None, list[str]]:
         return None, failed
     try:
         key = Chem.MolToInchiKey(best)
-    except Exception:  # noqa: BLE001 - rdkit raises bare exceptions here
+    except Exception:
         return None, failed
     return (key or None), failed
 

@@ -34,7 +34,7 @@ _DB = _REPO / "Piru/Data/piru-substances.sqlite"
 _FILE = _REPO / "data/curated/drugbank-adjudications.json"
 
 sys.path.insert(0, str(_REPO / "pipeline/build"))
-from sqlite import normalise  # noqa: E402
+from sqlite import normalise
 
 #: Why a divergence is allowed to stand. Adding one is a deliberate act.
 _VERDICTS = {

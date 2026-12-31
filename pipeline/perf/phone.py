@@ -40,8 +40,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import local_paths  # noqa: E402
-from run import output_root  # noqa: E402
+import local_paths
+from run import output_root
 
 REPO = Path(__file__).resolve().parents[2]
 

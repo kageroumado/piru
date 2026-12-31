@@ -17,18 +17,23 @@ publication type list. Consumed by sqlite.py's post-build is_review derivation.
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import Request, urlopen
 
 import defusedxml.ElementTree as ET
+import httpx
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "pipeline"))
+from http_client import create_client, decompress_if_gzipped, request_with_retry  # noqa: E402
+
 CACHE = REPO / "data/sources/pubmed-pubtypes.json"
 DB = REPO / "Piru/Data/piru-substances.sqlite"
 USER_AGENT = "piru-pubtype-fetch/1.0 (https://github.com/kageroumado/piru)"
+EFETCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
 
 REVIEW_TYPES = frozenset(
     {
@@ -53,44 +58,41 @@ def save_cache(cache: dict[str, list[str]]) -> None:
 
 
 def pmids_from_db() -> list[str]:
-    import sqlite3
-
     if not DB.exists():
         return []
-    con = sqlite3.connect(str(DB))
-    rows = con.execute("SELECT DISTINCT pmid FROM citations WHERE pmid IS NOT NULL").fetchall()
-    con.close()
+    with closing(sqlite3.connect(str(DB))) as con:
+        rows = con.execute("SELECT DISTINCT pmid FROM citations WHERE pmid IS NOT NULL").fetchall()
     return [str(r[0]) for r in rows if r[0]]
 
 
 def fetch_pubtypes(pmids: list[str]) -> dict[str, list[str]]:
-    """Batch efetch — up to 200 PMIDs per request."""
+    """Batch efetch via POST — up to 200 PMIDs per request with retries."""
     out: dict[str, list[str]] = {}
-    for i in range(0, len(pmids), 200):
-        chunk = pmids[i : i + 200]
-        url = (
-            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
-            f"?db=pubmed&retmode=xml&id={','.join(chunk)}"
-        )
-        req = Request(url, headers={"User-Agent": USER_AGENT})
-        try:
-            with urlopen(req, timeout=30) as resp:
-                xml_data = resp.read()
-        except (URLError, TimeoutError) as exc:
-            print(f"  efetch failed for batch {i}-{i + len(chunk)}: {exc}", file=sys.stderr)
-            continue
-        root = ET.fromstring(xml_data)
-        for article in root.findall(".//PubmedArticle"):
-            pmid_el = article.find(".//PMID")
-            if pmid_el is None or not pmid_el.text:
+    with create_client(timeout=30.0, user_agent=USER_AGENT) as client:
+        for i in range(0, len(pmids), 200):
+            chunk = pmids[i : i + 200]
+            try:
+                resp = request_with_retry(
+                    client,
+                    "POST",
+                    EFETCH_URL,
+                    data={"db": "pubmed", "retmode": "xml", "id": ",".join(chunk)},
+                    retries=4,
+                )
+                xml_data = decompress_if_gzipped(resp.content)
+                root = ET.fromstring(xml_data)
+            except (httpx.HTTPError, ET.ParseError) as exc:
+                print(f"  efetch failed for batch {i}-{i + len(chunk)}: {exc}", file=sys.stderr)
                 continue
-            pmid = pmid_el.text
-            types = []
-            for pt in article.findall(".//PublicationType"):
-                if pt.text:
-                    types.append(pt.text)
-            out[pmid] = types
-        time.sleep(0.4)
+            for article in root.findall(".//PubmedArticle"):
+                pmid_el = article.find(".//PMID")
+                if pmid_el is None or not pmid_el.text:
+                    continue
+                pmid = pmid_el.text
+                types = [pt.text for pt in article.findall(".//PublicationType") if pt.text]
+                out[pmid] = types
+            if i + 200 < len(pmids):
+                time.sleep(0.4)
     return out
 
 

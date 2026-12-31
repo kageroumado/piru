@@ -16,8 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # pipeline/build/
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # pipeline/ — shared modules
 
-from chem_ids import obabel_available  # noqa: E402
-from molecule_shapes import (  # noqa: E402
+from chem_ids import obabel_available
+from molecule_shapes import (
     DEFAULT_BOX,
     DEFAULT_MARGIN,
     generate_molecule_shapes,

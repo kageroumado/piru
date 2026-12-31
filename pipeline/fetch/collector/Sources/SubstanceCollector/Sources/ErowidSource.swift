@@ -40,7 +40,7 @@ struct ErowidSource {
         var category: String {
             // PIHKAL = phenethylamines, mostly psychedelics. TIHKAL =
             // tryptamines + a handful of monoamine modulators.
-            self == .pihkal ? "Psychedelic" : "Psychedelic"
+            "Psychedelic"
         }
         var familyTag: String {
             self == .pihkal ? "phenethylamine" : "tryptamine"
@@ -267,11 +267,14 @@ struct ErowidSource {
     /// The route a clause names, or nil when it names none.
     private static func routeWord(in text: String) -> String? {
         let lower = " " + text.lowercased() + " "
-        if lower.contains("smoked") || lower.contains("smoking") || lower.contains("inhalation") { return "inhalation" }
+        if lower.contains("smoked") || lower.contains("smoking") || lower.contains("inhalation")
+            || lower.contains("vaporized") || lower.contains("vapourized") { return "inhalation" }
         if lower.contains("intravenous") || lower.contains(" iv ") || lower.contains("i.v.") { return "intravenous" }
         if lower.contains("intramuscular") || lower.contains(" im ") || lower.contains("i.m.") { return "intramuscular" }
         if lower.contains("sublingual") { return "sublingual" }
-        if lower.contains("insufflated") || lower.contains("intranasal") { return "insufflation" }
+        if lower.contains("buccal") { return "buccal" }
+        if lower.contains("insufflated") || lower.contains("intranasal") || lower.contains("nasal") { return "insufflation" }
+        if lower.contains("rectal") || lower.contains("plugged") { return "rectal" }
         if lower.contains("orally") || lower.contains("oral") { return "oral" }
         return nil
     }
@@ -297,7 +300,10 @@ struct ErowidSource {
 
     /// "8 - 12 h" → onset/total duration approximations.
     private func parseDuration(_ text: String) -> JSONDurationProfile? {
-        let re = try! NSRegularExpression(pattern: #"([0-9]+(?:\.[0-9]+)?)\s*(?:[-–]\s*([0-9]+(?:\.[0-9]+)?))?\s*(h|hr|hour|min|minutes|m)"#, options: .caseInsensitive)
+        let re = try! NSRegularExpression(
+            pattern: #"([0-9]+(?:\.[0-9]+)?)\s*(?:[-–—]\s*([0-9]+(?:\.[0-9]+)?))?\s*(hours?|hrs?|h|minutes?|mins?|min|m)\b"#,
+            options: .caseInsensitive,
+        )
         let r = NSRange(text.startIndex ..< text.endIndex, in: text)
         guard let m = re.firstMatch(in: text, range: r),
               let r0 = Range(m.range(at: 1), in: text),

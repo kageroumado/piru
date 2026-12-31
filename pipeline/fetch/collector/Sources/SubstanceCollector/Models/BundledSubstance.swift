@@ -337,4 +337,30 @@ struct SourcedSubstance: Codable {
     var pubchemCID: Int?
     /// CAS number for cross-referencing.
     var cas: String?
+    /// Isomeric or connectivity SMILES if known.
+    var smiles: String?
+    /// Systematic IUPAC name if known.
+    var iupacName: String?
+    /// Molecular formula if known.
+    var molecularFormula: String?
+
+    init(
+        substance: BundledSubstance,
+        provenance: Provenance,
+        inchiKey: String? = nil,
+        pubchemCID: Int? = nil,
+        cas: String? = nil,
+        smiles: String? = nil,
+        iupacName: String? = nil,
+        molecularFormula: String? = nil,
+    ) {
+        self.substance = substance
+        self.provenance = provenance
+        self.inchiKey = inchiKey
+        self.pubchemCID = pubchemCID
+        self.cas = cas
+        self.smiles = smiles
+        self.iupacName = iupacName
+        self.molecularFormula = molecularFormula
+    }
 }

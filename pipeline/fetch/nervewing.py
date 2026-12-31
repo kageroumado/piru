@@ -8,7 +8,7 @@ if any entry lacks full content, and converts Blogger/Word HTML cleanly to
 readable Markdown with lossless text verification.
 
 Usage:
-    python3 scrape_nervewing.py [--output-dir /path/to/nervewing-data]
+    python3 pipeline/fetch/nervewing.py [--output-dir /path/to/nervewing-data]
 """
 
 from __future__ import annotations
@@ -22,12 +22,16 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+
+import defusedxml.ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from local_paths import piru_data_dir
 
 BLOG_BASE = "https://nervewing.blogspot.com"
 USER_AGENT = "Piru-Nervewing-Scraper/1.0 (authorized by author)"
@@ -112,13 +116,8 @@ class MiniDOMBuilder(HTMLParser):
         attr_dict = {k.lower(): (v if v is not None else "") for k, v in attrs}
         node = Node(tag=tag, attrs=attr_dict)
         # Auto-close unclosed <p> or <li> when a sibling opens.
-        if (
-            tag == "li"
-            and len(self.stack) > 1
-            and self.stack[-1].tag == "li"
-            or tag == "p"
-            and len(self.stack) > 1
-            and self.stack[-1].tag == "p"
+        if (tag == "li" and len(self.stack) > 1 and self.stack[-1].tag == "li") or (
+            tag == "p" and len(self.stack) > 1 and self.stack[-1].tag == "p"
         ):
             self.stack.pop()
         self.stack[-1].children.append(node)
@@ -609,8 +608,8 @@ def fetch_sitemap_urls() -> tuple[list[str], list[str]]:
     page_urls: list[str] = []
     try:
         page_urls, _ = parse_sitemap(f"{BLOG_BASE}/sitemap-pages.xml")
-    except Exception:
-        pass
+    except (RuntimeError, ET.ParseError, OSError) as exc:
+        print(f"NOTE: could not fetch/parse sitemap-pages.xml: {exc}", file=sys.stderr)
 
     return post_urls, page_urls
 
@@ -711,8 +710,8 @@ def main() -> int:
     ap.add_argument(
         "--output-dir",
         type=Path,
-        default=Path(__file__).resolve().parent.parent,
-        help="Target nervewing-data directory (default: parent of scripts/)",
+        default=piru_data_dir() / "nervewing",
+        help="Target nervewing-data directory (default: <piru-data>/nervewing)",
     )
     args = ap.parse_args()
     out_dir: Path = args.output_dir

@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sqlite3
 import sys
@@ -43,22 +42,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
 
-import row_citations  # noqa: E402
-from audit.resolve_fda_label_links import title_names  # noqa: E402
-from audit.source_link_check import (  # noqa: E402
+import row_citations
+from audit.resolve_fda_label_links import title_names
+from audit.source_link_check import (
     HostThrottle,
     fetch,
     visible_text,
 )
-from sqlite import clean_wiki_prose  # noqa: E402
+from local_paths import extract_dir
+from sqlite import clean_wiki_prose
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"
 MECHANISM_LINES = REPO / "data/curated/mechanism-lines.json"
 MEDTAP_PK = REPO / "data/sources/medtap-pk.json"
-MEDTAP_EXTRACT = (
-    Path(os.environ.get("PIRU_EXTERNAL_DIR", "/tmp/piru-extract")) / "medtap.substances.json"
-)
+MEDTAP_EXTRACT = extract_dir() / "medtap.substances.json"
 CACHE = REPO / "data/sources/dailymed-labels.json"
 VIA = "dailymed-ndc"
 SPLS = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?ndc="

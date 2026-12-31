@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dedupe import (  # noqa: E402
+from dedupe import (
     audit,
     dedupe_database,
     find_echoes,

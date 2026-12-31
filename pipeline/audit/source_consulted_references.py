@@ -51,8 +51,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
 
-import row_citations  # noqa: E402
-from audit.citation_topicality import (  # noqa: E402
+import row_citations
+from audit.citation_topicality import (
     ABSTRACT_CACHE,
     ENZYME_PREFIXES,
     TARGET_SYNONYMS,
@@ -65,10 +65,10 @@ from audit.citation_topicality import (  # noqa: E402
     load_substances,
     strict_key,
 )
-from audit.europepmc import EuropePMC  # noqa: E402
-from audit.papers import papers_cache  # noqa: E402
-from audit.verify_citations import load_cache as load_verify_cache  # noqa: E402
-from sqlite import normalise, parse_reference  # noqa: E402
+from audit.europepmc import EuropePMC
+from audit.papers import papers_cache
+from audit.verify_citations import load_cache as load_verify_cache
+from sqlite import normalise, parse_reference
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"

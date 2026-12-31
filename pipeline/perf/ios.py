@@ -208,7 +208,7 @@ def wait_for(
         if progress is not None and progress.exists():
             try:
                 step = json.loads(progress.read_text()).get("step")
-            except (OSError, json.JSONDecodeError):
+            except OSError, json.JSONDecodeError:
                 step = None
             if step and step != last:
                 log(f"  {step}")
@@ -230,7 +230,7 @@ def find_crash(udid: str, since: float) -> dict | None:
         try:
             header, body = path.read_text().split("\n", 1)
             report = json.loads(body)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             continue
         if udid not in report.get("procPath", ""):
             continue

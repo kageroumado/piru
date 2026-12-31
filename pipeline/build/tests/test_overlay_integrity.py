@@ -33,9 +33,9 @@ _DB = _REPO / "Piru/Data/piru-substances.sqlite"
 sys.path.insert(0, str(_REPO / "pipeline/audit"))
 sys.path.insert(0, str(_REPO / "pipeline"))
 
-import collision_registry  # noqa: E402
-import overlay_lib as L  # noqa: E402
-import psid  # noqa: E402
+import collision_registry
+import overlay_lib as L
+import psid
 
 is_chemistry_noise = L.is_chemistry_noise
 

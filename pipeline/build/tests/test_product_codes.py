@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # pipeline/
-import product_codes as pc  # noqa: E402
+import product_codes as pc
 
 
 class GTINTests(unittest.TestCase):

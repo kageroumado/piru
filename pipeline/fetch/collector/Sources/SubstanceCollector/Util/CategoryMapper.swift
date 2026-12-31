@@ -1,7 +1,7 @@
 import Foundation
 
 /// Maps arbitrary source category strings (TripSit, PsychonautWiki, Wikidata
-/// drug-class P5642 values, PubChem MeSH terms) to the iOS
+/// P2868 pharmacological-role values, PubChem MeSH terms) to the iOS
 /// `SubstanceCategory` raw value (the *display* form, e.g. "Stimulant").
 ///
 /// The new cases — `eugeroic`, `ampakine`, `dysdelic` — are handled by
@@ -37,7 +37,9 @@ enum CategoryMapper {
         "antidepressant": "Antidepressant", "antidepressants": "Antidepressant",
         "ssri": "Antidepressant", "snri": "Antidepressant",
         "maoi": "Antidepressant", "rima": "Antidepressant",
-        "anticonvulsant": "Antidepressant", "mood-stabilizer": "Antidepressant",
+        "anticonvulsant": "Anticonvulsant", "mood-stabilizer": "Anticonvulsant",
+        "mood stabilizer": "Anticonvulsant", "antiepileptic": "Anticonvulsant",
+        "anti-epileptic agent": "Anticonvulsant",
         "antipsychotic": "Antipsychotic", "antipsychotics": "Antipsychotic",
         "neuroleptic": "Antipsychotic",
         "antihistamine": "Antihistamine", "deliriant": "Antihistamine",
@@ -50,8 +52,9 @@ enum CategoryMapper {
         "respiratory": "Respiratory",
         "endocrine": "Endocrine",
         "immunological": "Immunological",
+        "peptide": "Peptide",
         "supplement": "Supplement", "vitamin": "Supplement",
-        "steroid": "Supplement",
+        "steroid": "Endocrine", "corticosteroid": "Endocrine",
     ]
 
     /// Modifier labels that should NOT collapse a substance into "Other";
@@ -67,11 +70,12 @@ enum CategoryMapper {
     private static let priority: [String] = [
         "Opioid", "Benzodiazepine", "Dissociative", "Dysdelic",
         "Empathogen", "Psychedelic", "AMPAkine", "Eugeroic",
-        "Stimulant", "Cannabinoid", "GABAergic", "Depressant",
-        "Antidepressant", "Antipsychotic", "Nootropic",
-        "Supplement", "Antihistamine", "Analgesic",
-        "Cardiovascular", "Antimicrobial", "Gastrointestinal",
-        "Respiratory", "Endocrine", "Immunological", "Other",
+        "Stimulant", "Cannabinoid", "GABAergic", "Peptide",
+        "Anticonvulsant", "Depressant", "Antidepressant",
+        "Antipsychotic", "Nootropic", "Supplement", "Antihistamine",
+        "Analgesic", "Cardiovascular", "Antimicrobial",
+        "Gastrointestinal", "Respiratory", "Endocrine",
+        "Immunological", "Other",
     ]
 
     /// Map a list of raw labels to a single category. Name override takes

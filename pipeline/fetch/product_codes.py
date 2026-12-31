@@ -41,7 +41,7 @@ from pathlib import Path
 from urllib import request as urlrequest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/
-from product_codes import (  # noqa: E402
+from product_codes import (
     gtin14_from_ean,
     name_keys,
     parse_fr_presentation,

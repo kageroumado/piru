@@ -60,7 +60,8 @@ def _normalize_doi(raw: str) -> str:
 def _to_cache_key(identifier: str) -> str:
     text = str(identifier).strip()
     if re.match(r"^pmid:?\s*\d+$", text, re.I):
-        return f"pmid_{re.sub(r'^pmid:?\\s*', '', text, flags=re.I)}"
+        pmid_num = re.sub(r"^pmid:?\s*", "", text, flags=re.I)
+        return f"pmid_{pmid_num}"
     if re.match(r"^\d{1,9}$", text):
         return f"pmid_{text}"
     if "10." in text:
@@ -96,7 +97,7 @@ class PapersCache:
             if idx_path.exists():
                 try:
                     self._index = json.loads(idx_path.read_text())
-                except (ValueError, OSError):
+                except ValueError, OSError:
                     self._index = {}
             else:
                 self._index = {}
@@ -253,6 +254,8 @@ class PapersCache:
         self._index = None
         if hasattr(self, "_pmid_to_key"):
             del self._pmid_to_key
+        if hasattr(self, "_pmcid_to_key"):
+            del self._pmcid_to_key
 
 
 _CACHE: PapersCache | None = None

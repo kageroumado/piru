@@ -36,11 +36,11 @@ actor RateLimiter {
 
     func wait() async {
         let now = ContinuousClock.now
-        let target = nextAllowed
-        if target > now {
-            try? await Task.sleep(for: target - now)
+        let scheduled = max(now, nextAllowed)
+        nextAllowed = scheduled + interval
+        if scheduled > now {
+            try? await Task.sleep(for: scheduled - now)
         }
-        nextAllowed = max(now, target) + interval
     }
 }
 
@@ -106,7 +106,6 @@ actor HTTPCache {
         misses += 1
         let host = url.host ?? "default"
         let limiter = limiters[host] ?? defaultLimiter
-        await limiter.wait()
 
         var req = URLRequest(url: url)
         req.httpMethod = method
@@ -115,26 +114,63 @@ actor HTTPCache {
             req.setValue(v, forHTTPHeaderField: k)
         }
 
-        let (data, response) = try await session.data(for: req)
-        guard let http = response as? HTTPURLResponse else {
-            throw HTTPError.badResponse(url: url)
-        }
-        // Retry once on transient errors.
-        if http.statusCode == 429 || (500 ..< 600).contains(http.statusCode) {
-            try? await Task.sleep(for: .seconds(2))
+        let maxRetries = 4
+        var lastStatus = -1
+        for attempt in 0 ... maxRetries {
             await limiter.wait()
-            let (retryData, retryResp) = try await session.data(for: req)
-            guard let rhttp = retryResp as? HTTPURLResponse, (200 ..< 300).contains(rhttp.statusCode) else {
-                throw HTTPError.httpStatus(url: url, status: (retryResp as? HTTPURLResponse)?.statusCode ?? -1)
+            let data: Data
+            let response: URLResponse
+            do {
+                (data, response) = try await session.data(for: req)
+            } catch {
+                if attempt < maxRetries {
+                    let backoff = min(60.0, pow(2.0, Double(attempt))) + Double.random(in: 0.0 ... 0.5)
+                    try? await Task.sleep(for: .seconds(backoff))
+                    continue
+                }
+                throw error
             }
-            try retryData.write(to: cacheFile)
-            return retryData
-        }
-        guard (200 ..< 300).contains(http.statusCode) else {
+            guard let http = response as? HTTPURLResponse else {
+                throw HTTPError.badResponse(url: url)
+            }
+            lastStatus = http.statusCode
+            if (200 ..< 300).contains(http.statusCode) {
+                try data.write(to: cacheFile)
+                return data
+            }
+            let retryable = http.statusCode == 408 || http.statusCode == 429 || (500 ..< 600).contains(http.statusCode)
+            if retryable, attempt < maxRetries {
+                let retryAfter = Self.retryAfterSeconds(http.value(forHTTPHeaderField: "Retry-After"))
+                let delay = retryAfter ?? (min(60.0, pow(2.0, Double(attempt))) + Double.random(in: 0.0 ... 0.5))
+                try? await Task.sleep(for: .seconds(min(60.0, max(0.0, delay))))
+                continue
+            }
             throw HTTPError.httpStatus(url: url, status: http.statusCode)
         }
-        try data.write(to: cacheFile)
-        return data
+        throw HTTPError.httpStatus(url: url, status: lastStatus)
+    }
+
+    private static func retryAfterSeconds(_ header: String?) -> Double? {
+        guard let raw = header?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return nil
+        }
+        if let seconds = Double(raw) {
+            return max(0.0, seconds)
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        for format in [
+            "EEE, dd MMM yyyy HH:mm:ss zzz",
+            "EEEE, dd-MMM-yy HH:mm:ss zzz",
+            "EEE MMM d HH:mm:ss yyyy",
+        ] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: raw) {
+                return max(0.0, date.timeIntervalSinceNow)
+            }
+        }
+        return nil
     }
 
     /// Same as `fetch` but tolerates 404 by returning nil and recording an

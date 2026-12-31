@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from colorimetry import (  # noqa: E402
+from colorimetry import (
     fit_chroma,
     oklch_to_rgb,
     wcag_ratio,

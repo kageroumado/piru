@@ -19,7 +19,7 @@ enum DEAScheduleSource {
         let schedI = [
             "heroin", "lsd", "lysergic acid diethylamide", "marijuana", "cannabis",
             "thc", "mescaline", "peyote", "psilocybin", "psilocin",
-            "mdma", "mdma", "methamphetamine", // (note: only certain meth salts are II)
+            "mdma",
             "mda", "mdea", "dmt", "ibogaine", "ghb",
             "ketamine analogs", "2c-b", "2c-i", "2c-e", "dom", "doi", "dob",
             "5-meo-dmt", "5-meo-dipt", "amt", "5-meo-amt",
@@ -75,7 +75,7 @@ enum DEAScheduleSource {
 
         let schedV = [
             "pregabalin", "lyrica", "ezogabine", "lacosamide",
-            "ezogabine", "brivaracetam", "cenobamate",
+            "brivaracetam", "cenobamate",
             "cough syrups with codeine",
         ]
         for n in schedV {

@@ -147,7 +147,7 @@ jobs:
       - name: Restore the last stage
         id: stage
         if: inputs.bridge_run == '' && !inputs.clean
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.PIRU_CACHE }}/stage
           key: ${{ env.STAGE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -197,7 +197,7 @@ jobs:
       - name: Save the stage for the next run
         if: inputs.bridge_run == ''
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.PIRU_CACHE }}/stage
           key: ${{ env.STAGE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -229,7 +229,7 @@ jobs:
             --exclude ./.build/repositories -czf "$RUNNER_TEMP/bridge.tgz" .
           ls -lh "$RUNNER_TEMP/bridge.tgz"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.bridge_run == ''
         with:
           name: bridge
@@ -237,7 +237,7 @@ jobs:
           compression-level: 0
           retention-days: 7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: inputs.bridge_run != ''
         with:
           name: bridge
@@ -255,7 +255,7 @@ jobs:
       # inputs, so one whose sources did not change is copied out instead of run.
       - name: Restore Gradle's caches
         if: ${{ !inputs.clean }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             ${{ env.PIRU_CACHE }}/gradle-home/caches/modules-2
@@ -283,7 +283,7 @@ jobs:
       - name: Save Gradle's caches
         if: always() && steps.package.outcome != 'skipped'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ${{ env.PIRU_CACHE }}/gradle-home/caches/modules-2

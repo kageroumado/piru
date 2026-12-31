@@ -554,10 +554,10 @@ def fetch(
                 continue
             try:
                 body = decompress(exc.read(max_bytes), exc.headers)
-            except Exception:  # noqa: BLE001 — error bodies are best-effort
+            except Exception:
                 body = b""
             return Response(exc.code, exc.url or url, body)
-        except Exception as exc:  # noqa: BLE001 — transport/timeout → unverifiable
+        except Exception as exc:
             if attempt < retries:
                 throttle.back_off(host, 2.0 * (attempt + 1))
                 continue
@@ -583,10 +583,10 @@ def decompress(raw: bytes, headers) -> bytes:
             return gzip.decompress(raw)
         if "deflate" in encoding:
             return zlib.decompress(raw, -zlib.MAX_WBITS)
-    except Exception:  # noqa: BLE001 — truncated body; salvage what we can
+    except Exception:
         try:
             return zlib.decompressobj(zlib.MAX_WBITS | 32).decompress(raw)
-        except Exception:  # noqa: BLE001
+        except Exception:
             return raw
     return raw
 
@@ -711,8 +711,8 @@ def probe_source(spec: SourceSpec, throttle: HostThrottle) -> HostProbe:
     The sentinel is the error fingerprint. The control is the control: if the
     two look the same, the host renders client-side and its HTML cannot tell us
     whether a page exists — say so rather than condemning every link."""
-    fake = Substance(-1, SENTINEL, None, [], *[SENTINEL] * 5)
-    real = Substance(-2, spec.control, None, [], *[spec.control] * 5)
+    fake = Substance(-1, SENTINEL, None, [], *[SENTINEL] * 4)
+    real = Substance(-2, spec.control, None, [], *[spec.control] * 4)
     sentinel_url = spec.build(fake)
     control_url = spec.build(real)
     if not sentinel_url or not control_url:

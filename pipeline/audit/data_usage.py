@@ -41,7 +41,11 @@ DB = REPO / "Piru" / "Data" / "piru-substances.sqlite"
 SNAPSHOT = REPO / "data" / "snapshots" / "data-usage.json"
 GRAPH = REPO / "data" / "snapshots" / "data-usage-graph.md"
 SURFACES = Path(__file__).resolve().parent / "data_surfaces.json"
-PIRU_DATA = Path.home() / "Developer" / "piru-data"
+
+sys.path.insert(0, str(REPO / "pipeline"))
+from local_paths import piru_data_dir  # noqa: E402
+
+PIRU_DATA = piru_data_dir()
 
 SWIFT_ROOTS = ["Piru", "Shared", "PiruWidget", "PiruLiveActivityExtension", "PiruComplication"]
 VIEW_MARKERS = ("/Views/", "/Components/")

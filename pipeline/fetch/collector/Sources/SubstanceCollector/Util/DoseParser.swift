@@ -9,15 +9,19 @@ enum DoseParser {
         let unit: String
     }
 
+    private static let unitPattern =
+        #"(µg/kg|μg/kg|ug/kg|mcg/kg|µg/hr|μg/hr|ug/hr|mcg/hr|mg/kg|mg/day|mg/hr|µg|μg|ug|mcg|mg|grams?|gm|g|mls?|ml|iu|units?)(?![a-zA-Zµμ/])"#
+
     /// Liberal regex permitting unicode dash variants, optional spaces, decimal
-    /// or whole numbers, and trailing `+` markers for "≥".
+    /// or whole numbers, and trailing `+` markers for "≥", while requiring a
+    /// recognized dose unit so trailing prose words are never captured.
     private static let rangePattern: NSRegularExpression = {
-        let pattern = #"([0-9]+(?:\.[0-9]+)?)\s*(?:[-–—~tо]|to)\s*([0-9]+(?:\.[0-9]+)?)\s*([a-zA-ZµμμΜ/]+)"#
-        return try! NSRegularExpression(pattern: pattern)
+        let pattern = #"([0-9]+(?:\.[0-9]+)?)(?:\s*[-–—−~]\s*|\s+to\s+)([0-9]+(?:\.[0-9]+)?)\+?\s*"# + unitPattern
+        return try! NSRegularExpression(pattern: pattern, options: .caseInsensitive)
     }()
     private static let singlePattern: NSRegularExpression = {
-        let pattern = #"([0-9]+(?:\.[0-9]+)?)\s*([a-zA-ZµμμΜ/]+)"#
-        return try! NSRegularExpression(pattern: pattern)
+        let pattern = #"([0-9]+(?:\.[0-9]+)?)\+?\s*"# + unitPattern
+        return try! NSRegularExpression(pattern: pattern, options: .caseInsensitive)
     }()
 
     static func parse(_ raw: String) -> Parsed? {
@@ -58,8 +62,12 @@ enum DoseParser {
         case "g", "gm", "gram", "grams": return "g"
         case "ml", "mls", "ml.": return "ml"
         case "iu": return "IU"
+        case "unit", "units": return "units"
         case "mg/kg": return "mg/kg"
-        case "ug/kg", "µg/kg", "μg/kg": return "µg/kg"
+        case "mg/day": return "mg/day"
+        case "mg/hr": return "mg/hr"
+        case "ug/kg", "µg/kg", "μg/kg", "mcg/kg": return "µg/kg"
+        case "ug/hr", "µg/hr", "μg/hr", "mcg/hr": return "µg/hr"
         default: return u
         }
     }

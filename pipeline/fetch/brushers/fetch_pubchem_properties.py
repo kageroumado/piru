@@ -38,11 +38,12 @@ import json
 import sqlite3
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
+
+import httpx
 
 REPO = Path(__file__).resolve().parents[3]
 DB = REPO / "Piru/Data/piru-substances.sqlite"
@@ -50,35 +51,16 @@ OUT = REPO / "data/sources/pubchem-properties.json"
 META = REPO / "data/sources/pubchem-properties.meta.json"
 OUT_IK = REPO / "data/sources/pubchem-properties-by-inchikey.json"
 
+sys.path.insert(0, str(REPO / "pipeline"))
+from http_client import create_client, get_json  # noqa: E402
+
 BASE = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid"
 BASE_IK = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey"
 PROPS = "MolecularFormula,MolecularWeight,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,Complexity,IUPACName"
-UA = "Piru-DataFetcher/1.0 (+https://github.com/kageroumado/piru; first-party data snapshot)"
-TIMEOUT = 30
-RETRIES = 2
+TIMEOUT = 30.0
+RETRIES = 4
 BATCH = 100  # CIDs per request — keeps the URL well under PubChem's length cap
-SPACING = 0.25  # polite gap between requests (PubChem allows ~5 req/s)
-
-
-def _get(url: str) -> bytes:
-    last: Exception | None = None
-    for _attempt in range(RETRIES + 1):
-        try:
-            req = urllib.request.Request(
-                url, headers={"User-Agent": UA, "Accept": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                return resp.read()
-        except urllib.error.HTTPError as exc:  # pragma: no cover - network
-            # A 4xx (e.g. 404 = InChIKey unknown to PubChem) won't improve on retry.
-            if 400 <= exc.code < 500:
-                raise
-            last = exc
-            time.sleep(1.0)
-        except (urllib.error.URLError, TimeoutError) as exc:  # pragma: no cover - network
-            last = exc
-            time.sleep(1.0)
-    raise last  # type: ignore[misc]
+SPACING = 0.25  # polite gap between requests (PubChem allows <=5 req/s)
 
 
 def merged(path: Path, fresh: dict) -> dict:
@@ -94,27 +76,24 @@ def merged(path: Path, fresh: dict) -> dict:
 
 
 def cids_from_db() -> list[int]:
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    try:
+    with closing(sqlite3.connect(f"file:{DB}?mode=ro", uri=True)) as con:
         rows = con.execute(
             "SELECT DISTINCT pubchem_cid FROM substances WHERE pubchem_cid IS NOT NULL ORDER BY pubchem_cid"
         ).fetchall()
-    finally:
-        con.close()
     return [int(r[0]) for r in rows]
 
 
 def _num(v, places: int) -> float | None:
     try:
         return round(float(v), places) if v is not None else None
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
 def _int(v) -> int | None:
     try:
         return int(v) if v is not None else None
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -133,10 +112,16 @@ def _row_props(row: dict) -> dict:
     }
 
 
-def fetch_batch(cids: list[int]) -> dict[int, dict]:
+def fetch_batch(cids: list[int], *, client: httpx.Client | None = None) -> dict[int, dict]:
     joined = ",".join(str(c) for c in cids)
     url = f"{BASE}/{joined}/property/{PROPS}/JSON"
-    payload = json.loads(_get(url))
+    payload = get_json(
+        url,
+        client=client,
+        headers={"Accept": "application/json"},
+        timeout=TIMEOUT,
+        retries=RETRIES,
+    )
     out: dict[int, dict] = {}
     for row in payload.get("PropertyTable", {}).get("Properties", []):
         cid = row.get("CID")
@@ -147,27 +132,30 @@ def fetch_batch(cids: list[int]) -> dict[int, dict]:
 
 
 def inchikeys_without_cid() -> list[str]:
-    con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    try:
+    with closing(sqlite3.connect(f"file:{DB}?mode=ro", uri=True)) as con:
         rows = con.execute(
             "SELECT DISTINCT inchikey FROM substances "
             "WHERE inchikey IS NOT NULL AND pubchem_cid IS NULL ORDER BY inchikey"
         ).fetchall()
-    finally:
-        con.close()
     return [r[0] for r in rows]
 
 
-def fetch_by_inchikey(ik: str) -> dict | None:
+def fetch_by_inchikey(ik: str, *, client: httpx.Client | None = None) -> dict | None:
     """Resolve computed descriptors for one InChIKey. Returns None when PubChem
     has no record for it (404). The InChIKey is the structure itself, so the
     record is unambiguously the right molecule — also captures the CID it maps to
     for provenance (the build does not currently backfill it)."""
-    url = f"{BASE_IK}/{urllib.parse.quote(ik)}/property/{PROPS}/JSON"
+    url = f"{BASE_IK}/{urllib.parse.quote(ik, safe='')}/property/{PROPS}/JSON"
     try:
-        payload = json.loads(_get(url))
-    except urllib.error.HTTPError as exc:  # pragma: no cover - network
-        if exc.code == 404:
+        payload = get_json(
+            url,
+            client=client,
+            headers={"Accept": "application/json"},
+            timeout=TIMEOUT,
+            retries=RETRIES,
+        )
+    except httpx.HTTPStatusError as exc:  # pragma: no cover - network
+        if exc.response.status_code == 404:
             return None
         raise
     rows = payload.get("PropertyTable", {}).get("Properties", [])
@@ -186,57 +174,58 @@ def main() -> int:
         raise SystemExit("no pubchem_cid values in the database")
 
     props: dict[int, dict] = {}
-    for i in range(0, len(cids), BATCH):
-        chunk = cids[i : i + BATCH]
-        props.update(fetch_batch(chunk))
-        if i + BATCH < len(cids):
-            time.sleep(SPACING)
+    with create_client(timeout=TIMEOUT, headers={"Accept": "application/json"}) as client:
+        for i in range(0, len(cids), BATCH):
+            chunk = cids[i : i + BATCH]
+            props.update(fetch_batch(chunk, client=client))
+            if i + BATCH < len(cids):
+                time.sleep(SPACING)
 
-    # Sort by CID for a stable, reviewable diff; keys as strings (JSON object keys).
-    ordered = merged(OUT, {str(cid): props[cid] for cid in sorted(props)})
-    ordered = {k: ordered[k] for k in sorted(ordered, key=int)}
-    OUT.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n")
-    META.write_text(
-        json.dumps(
-            {
-                "source": "PubChem PUG REST — formula/weight + computed physicochemical descriptors by CID",
-                "url_pattern": f"{BASE}/{{cids}}/property/{PROPS}/JSON",
-                "fetched_at": fetched_at,
-                "cid_count": len(ordered),
-                "note": (
-                    "Free-base formula/weight (the stored CID is the free base) overrides salt-form "
-                    "values at build time. XLogP/TPSA/HBA/HBD are PubChem-computed descriptors; the "
-                    "build prefers them over NPS-DataHub where the CID is InChIKey-verified."
-                ),
-            },
-            indent=2,
-            ensure_ascii=False,
+        # Sort by CID for a stable, reviewable diff; keys as strings (JSON object keys).
+        ordered = merged(OUT, {str(cid): props[cid] for cid in sorted(props)})
+        ordered = {k: ordered[k] for k in sorted(ordered, key=int)}
+        OUT.write_text(json.dumps(ordered, indent=2, ensure_ascii=False) + "\n")
+        META.write_text(
+            json.dumps(
+                {
+                    "source": "PubChem PUG REST — formula/weight + computed physicochemical descriptors by CID",
+                    "url_pattern": f"{BASE}/{{cids}}/property/{PROPS}/JSON",
+                    "fetched_at": fetched_at,
+                    "cid_count": len(ordered),
+                    "note": (
+                        "Free-base formula/weight (the stored CID is the free base) overrides salt-form "
+                        "values at build time. XLogP/TPSA/HBA/HBD are PubChem-computed descriptors; the "
+                        "build prefers them over NPS-DataHub where the CID is InChIKey-verified."
+                    ),
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n"
         )
-        + "\n"
-    )
 
-    missing = sorted(set(cids) - set(props))
-    print(f"wrote {len(ordered)} CIDs → {OUT.relative_to(REPO)}")
-    if missing:
-        print(f"  no PubChem property for {len(missing)} CID(s): {missing[:20]}")
+        missing = sorted(set(cids) - set(props))
+        print(f"wrote {len(ordered)} CIDs → {OUT.relative_to(REPO)}")
+        if missing:
+            print(f"  no PubChem property for {len(missing)} CID(s): {missing[:20]}")
 
-    # CID-less but structurally-known substances (codeine, many NPS analogues):
-    # resolve computed descriptors directly by InChIKey — the structure gate
-    # itself — so they aren't left blank. Keyed by InChIKey; applied separately.
-    iks = inchikeys_without_cid()
-    ik_props: dict[str, dict] = {}
-    for i, ik in enumerate(iks):
-        rec = fetch_by_inchikey(ik)
-        if rec is not None:
-            ik_props[ik] = rec
-        if i + 1 < len(iks):
-            time.sleep(SPACING)
-    ordered_ik = merged(OUT_IK, ik_props)
-    OUT_IK.write_text(json.dumps(ordered_ik, indent=2, ensure_ascii=False) + "\n")
-    print(
-        f"wrote {len(ordered_ik)} InChIKeys → {OUT_IK.relative_to(REPO)} "
-        f"({len(iks) - len(ik_props)} of {len(iks)} CID-less had no PubChem record)"
-    )
+        # CID-less but structurally-known substances (codeine, many NPS analogues):
+        # resolve computed descriptors directly by InChIKey — the structure gate
+        # itself — so they aren't left blank. Keyed by InChIKey; applied separately.
+        iks = inchikeys_without_cid()
+        ik_props: dict[str, dict] = {}
+        for i, ik in enumerate(iks):
+            rec = fetch_by_inchikey(ik, client=client)
+            if rec is not None:
+                ik_props[ik] = rec
+            if i + 1 < len(iks):
+                time.sleep(SPACING)
+        ordered_ik = merged(OUT_IK, ik_props)
+        OUT_IK.write_text(json.dumps(ordered_ik, indent=2, ensure_ascii=False) + "\n")
+        print(
+            f"wrote {len(ordered_ik)} InChIKeys → {OUT_IK.relative_to(REPO)} "
+            f"({len(iks) - len(ik_props)} of {len(iks)} CID-less had no PubChem record)"
+        )
     return 0
 
 

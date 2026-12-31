@@ -71,9 +71,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from audit.europepmc import client as epmc_client  # noqa: E402
-from audit.verify_citations import SYNONYMS, load_cache  # noqa: E402
-from build.sqlite import normalise  # noqa: E402
+from audit.europepmc import client as epmc_client
+from audit.verify_citations import SYNONYMS, load_cache
+from build.sqlite import normalise
 
 # PubMed's efetch speaks XML. Prefer defusedxml (entity-expansion and XXE hard
 # off); the rest of the pipeline is stdlib-only, so fall back rather than add a
@@ -762,7 +762,7 @@ def _get(url: str, timeout: int = 25) -> bytes | None:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read()
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
+    except urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError:
         return None
 
 
@@ -1272,7 +1272,7 @@ def load_allowlist() -> set[str]:
         return set()
     try:
         return set(json.loads(ALLOWLIST.read_text()))
-    except (ValueError, OSError):
+    except ValueError, OSError:
         return set()
 
 
@@ -1471,7 +1471,7 @@ def main() -> int:
     # licensed for reading is not licensed for redistribution. CI has no papers
     # cache, so it scores on the committed abstracts alone; a finding only full
     # text clears is allowlisted with its reason.
-    from audit.papers import papers_cache  # noqa: E402
+    from audit.papers import papers_cache
 
     fulltext: dict[str, str] = {}
     pc = papers_cache()

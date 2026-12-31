@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from audit.citation_sourcing import DailyMedCache, dailymed_setid  # noqa: E402
+from audit.citation_sourcing import DailyMedCache, dailymed_setid
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"

@@ -400,7 +400,7 @@ def capture_pass(
         if request_file.exists():
             try:
                 request = json.loads(request_file.read_text())
-            except (json.JSONDecodeError, OSError):
+            except json.JSONDecodeError, OSError:
                 time.sleep(0.02)
                 continue
             target = capture_target(leaf, request["file"])
@@ -462,7 +462,7 @@ def capture_pass_macos(
     done = threading.Event()
 
     class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802 — the stdlib's name
+        def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"] or 0)) or b"{}")
             if self.path == "/request":
                 try:

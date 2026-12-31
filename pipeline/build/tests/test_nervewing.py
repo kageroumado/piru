@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-import nervewing  # noqa: E402
+import nervewing
 
 REPO = HERE.parents[2]
 SNAPSHOT = REPO / "data/sources/nervewing.json"

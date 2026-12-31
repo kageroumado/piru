@@ -104,7 +104,7 @@ class TestRemovedSubstances(unittest.TestCase):
         for path in sorted(_CURATED_DIR.glob("*.json")):
             try:
                 name = (json.loads(path.read_text()) or {}).get("name")
-            except (ValueError, OSError):
+            except ValueError, OSError:
                 continue
             if name and _normalise(name) in targets:
                 stale.append(f"{path.name} ({name})")

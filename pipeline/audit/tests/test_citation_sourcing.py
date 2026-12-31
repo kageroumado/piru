@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from audit.citation_sourcing import (  # noqa: E402
+from audit.citation_sourcing import (
     corroboration_strength,
     dailymed_setid,
     extract_quantities,
@@ -28,8 +28,8 @@ from audit.citation_sourcing import (  # noqa: E402
     target_agrees,
     value_matches,
 )
-from audit.citation_topicality import PHARMACOLOGICAL_QUALIFIERS, target_keys  # noqa: E402
-from audit.europepmc import _record_from  # noqa: E402
+from audit.citation_topicality import PHARMACOLOGICAL_QUALIFIERS, target_keys
+from audit.europepmc import _record_from
 
 
 def canonical(text, unit_class):

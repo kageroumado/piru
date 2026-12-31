@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from audit.resolve_fda_label_links import choose, starts_with_name, title_names  # noqa: E402
+from audit.resolve_fda_label_links import choose, starts_with_name, title_names
 
 ORAPRED = "ORAPRED ODT (PREDNISOLONE SODIUM PHOSPHATE) TABLET, ORALLY DISINTEGRATING [ADVANZ PHARMA (US) CORP.]"
 

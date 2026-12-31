@@ -45,7 +45,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from colorimetry import oklch_to_rgb  # noqa: E402
+from colorimetry import oklch_to_rgb
 
 APPEARANCE_SLOTS = ["any", "dark", "any_hc", "dark_hc"]
 

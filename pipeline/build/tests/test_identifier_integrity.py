@@ -5,10 +5,10 @@ InChIKey or SMILES is wrong (LLM-fabricated keys in the enrichment swarm;
 wrong-regioisomer SMILES in the NPS vendor dump).
 
 Two complementary checks:
-  1. Integrity (needs OpenBabel): no substance's stored InChIKey skeleton may
+  1. Integrity (needs RDKit): no substance's stored InChIKey skeleton may
      disagree with the InChIKey recomputed from its own SMILES, beyond the
      documented allowlist. Catches *new* corruption (e.g. a re-fetched enrichment
-     batch). Skipped where obabel is unavailable; CI installs it.
+     batch). Skipped where rdkit is unavailable; CI installs it.
   2. Regression anchors (no tools): a curated set of corrected substances must
      keep their verified InChIKeys. Always runs.
 
@@ -108,8 +108,8 @@ class IdentifierIntegrityTests(unittest.TestCase):
 
     def test_no_unexpected_inchikey_smiles_mismatches(self):
         """Every stored InChIKey agrees with its SMILES, modulo the allowlist."""
-        if not _cii.obabel_available():
-            self.skipTest("OpenBabel (obabel) not installed")
+        if not _cii.rdkit_available():
+            self.skipTest("RDKit not installed")
         mismatches = _cii.find_mismatches(_DB)
         self.assertEqual(
             mismatches,
