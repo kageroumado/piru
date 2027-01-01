@@ -168,6 +168,12 @@ struct PiruApp: App {
             OutfitStore.shared.changed = MascotWidgetPictures.outfitChanged
             MascotWidgetPictures.refreshAtLaunch()
         #endif
+        #if os(iOS)
+            Task(name: "Rest a closed app icon") {
+                await SkinShop.shared.handoverResolved()
+                AppIconView.restIfClosed()
+            }
+        #endif
     }
 
     #if DEBUG

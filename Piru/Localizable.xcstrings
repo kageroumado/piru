@@ -23609,7 +23609,9 @@
         }
       }
     },
-    "%lld°" : {},
+    "%lld°" : {
+
+    },
     "%lld×" : {
       "localizations" : {
         "es" : {
@@ -23869,6 +23871,7 @@
       }
     },
     "%lldd gift left" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -32741,70 +32744,6 @@
         }
       }
     },
-    "4 scenes behind Piru: Garden, Rainy Night, Stars, and Reading Room. They come with Everything, Forever." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 escenas detrás de Piru: Jardín, Noche de lluvia, Estrellas y Sala de lectura. Vienen con Todo, para siempre."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 escenas detrás de Piru: Jardín, Noche de lluvia, Estrellas y Sala de lectura. Vienen con Todo, para siempre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 décors derrière Piru : Jardin, Nuit de pluie, Étoiles et Salle de lecture. Ils sont inclus dans Tout, pour toujours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piruの背景になる4つのシーン：ガーデン、雨の夜、星空、書斎。「すべてを、永遠に」に含まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 뒤의 장면 4개: 정원, 비 오는 밤, 별, 서재. 모든 기능, 영구에 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 cenários atrás do Piru: Jardim, Noite de chuva, Estrelas e Sala de leitura. Eles vêm com Tudo, para sempre."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 сцены за Piru: Сад, Дождливая ночь, Звёзды и Читальня. Они входят во «Всё, навсегда»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru'nun arkasında 4 sahne: Bahçe, Yağmurlu gece, Yıldızlar ve Okuma odası. Her şey, sonsuza dek ile gelir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 身后的 4 个场景：花园、雨夜、星空和书房。它们包含在“全部内容，永久拥有”里。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 身後的 4 個場景：花園、雨夜、星空和書房。它們包含在「全部內容，永久擁有」裡。"
-          }
-        }
-      }
-    },
     "4 Weeks" : {
       "localizations" : {
         "es" : {
@@ -33510,6 +33449,7 @@
       }
     },
     "7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -33573,66 +33513,66 @@
         }
       }
     },
-    "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and the whole wardrobe now need Piru Pro. Nothing you logged or wrote is gone." : {
+    "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and Pro's collections and skins now need Piru Pro. Nothing you logged, wrote, or earned is gone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Efectos en 7 días, las comparaciones largas, el resumen para la cita, las curvas ajustadas y todo el armario ahora necesitan Piru Pro. Nada de lo que registraste o escribiste se ha perdido."
+            "value" : "Efectos en 7 días, las comparaciones largas, el resumen para la cita, las curvas ajustadas y las colecciones y los temas de Pro ahora necesitan Piru Pro. Nada de lo que registraste, escribiste o ganaste se ha perdido."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Efectos en 7 días, las comparaciones largas, el resumen para la cita, las curvas ajustadas y todo el armario ahora necesitan Piru Pro. Nada de lo que registraste o escribiste se ha perdido."
+            "value" : "Efectos en 7 días, las comparaciones largas, el resumen para la cita, las curvas ajustadas y las colecciones y los temas de Pro ahora necesitan Piru Pro. Nada de lo que registraste, escribiste o ganaste se ha perdido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les effets sur 7 jours, les comparaisons longues, le résumé de rendez-vous, les courbes ajustées et toute la garde-robe demandent maintenant Piru Pro. Rien de ce que tu as noté ou écrit n’a disparu."
+            "value" : "Les effets sur 7 jours, les comparaisons longues, le résumé de rendez-vous, les courbes ajustées et les collections et thèmes de Pro demandent maintenant Piru Pro. Rien de ce que tu as noté, écrit ou gagné n’a disparu."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7日間の効果、長い期間の比較、診察用のまとめ、あなたに合わせた曲線、ワードローブのすべては、Piru Pro が必要になりました。記録した内容や書いた内容は消えていません。"
+            "value" : "7日間の効果、長い期間の比較、診察用のまとめ、あなたに合わせた曲線、Pro のコレクションとスキンは、Piru Pro が必要になりました。記録した内容、書いた内容、手に入れたものは消えていません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7일 효과, 긴 비교, 진료 요약, 맞춤 곡선, 옷장 전체는 이제 Piru Pro가 필요합니다. 기록하거나 쓴 내용은 그대로 있습니다."
+            "value" : "7일 효과, 긴 비교, 진료 요약, 맞춤 곡선, Pro의 컬렉션과 테마는 이제 Piru Pro가 필요합니다. 기록하거나 쓰거나 얻은 것은 그대로 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Efeitos em 7 dias, comparações longas, o resumo da consulta, as curvas ajustadas e o guarda-roupa inteiro agora precisam do Piru Pro. Nada do que você registrou ou escreveu sumiu."
+            "value" : "Efeitos em 7 dias, comparações longas, o resumo da consulta, as curvas ajustadas e as coleções e temas do Pro agora precisam do Piru Pro. Nada do que você registrou, escreveu ou ganhou sumiu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эффекты за 7 дней, длинные сравнения, сводка к приёму, подстроенные кривые и весь гардероб теперь требуют Piru Pro. Всё, что ты записал, осталось на месте."
+            "value" : "Эффекты за 7 дней, длинные сравнения, сводка к приёму, подстроенные кривые, коллекции и темы Pro теперь требуют Piru Pro. Всё, что ты записал или получил, осталось на месте."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 günlük etkiler, uzun karşılaştırmalar, randevu özeti, ayarlanan eğriler ve gardırobun tamamı artık Piru Pro gerektirir. Kaydettiğin ve yazdığın hiçbir şey silinmedi."
+            "value" : "7 günlük etkiler, uzun karşılaştırmalar, randevu özeti, ayarlanan eğriler ve Pro'nun koleksiyonları ile temaları artık Piru Pro gerektirir. Kaydettiğin, yazdığın ve kazandığın hiçbir şey silinmedi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 天效应、更长的对比、就诊摘要、校准曲线和整个衣橱现在需要 Piru Pro。你记录和写下的内容都还在。"
+            "value" : "7 天效应、更长的对比、就诊摘要、校准曲线，以及 Pro 的系列和皮肤，现在需要 Piru Pro。你记录、写下和获得的都还在。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 天效應、更長的對比、就診摘要、校準曲線和整個衣櫥現在需要 Piru Pro。你記錄和寫下的內容都還在。"
+            "value" : "7 天效應、更長的對比、就診摘要、校準曲線，以及 Pro 的系列和皮膚，現在需要 Piru Pro。你記錄、寫下和獲得的都還在。"
           }
         }
       }
@@ -33697,134 +33637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7天"
-          }
-        }
-      }
-    },
-    "8 more colors for Piru on your Home Screen." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 colores más para Piru en tu pantalla de inicio."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 colores más para Piru en tu pantalla de inicio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 couleurs de plus pour Piru sur ton écran d’accueil."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面のPiruにあと8色。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "홈 화면의 Piru를 위한 색 8가지."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais 8 cores para o Piru na sua tela de início."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ещё 8 цветов для Piru на экране «Домой»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana ekrandaki Piru için 8 renk daha."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主屏幕上的 Piru 还有 8 种颜色。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主畫面上的 Piru 還有 8 種顏色。"
-          }
-        }
-      }
-    },
-    "8 more colors for Piru on your Home Screen. They come with Everything, Forever." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 colores más para Piru en tu pantalla de inicio. Vienen con Todo, para siempre."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 colores más para Piru en tu pantalla de inicio. Vienen con Todo, para siempre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 couleurs de plus pour Piru sur ton écran d’accueil. Elles sont incluses dans Tout, pour toujours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面のPiruにあと8色。「すべてを、永遠に」に含まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "홈 화면의 Piru를 위한 색 8가지. 모든 기능, 영구에 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais 8 cores para o Piru na sua tela de início. Elas vêm com Tudo, para sempre."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ещё 8 цветов для Piru на экране «Домой». Они входят во «Всё, навсегда»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana ekrandaki Piru için 8 renk daha. Her şey, sonsuza dek ile gelir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主屏幕上的 Piru 还有 8 种颜色。它们包含在“全部内容，永久拥有”里。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主畫面上的 Piru 還有 8 種顏色。它們包含在「全部內容，永久擁有」裡。"
           }
         }
       }
@@ -36647,6 +36459,7 @@
       }
     },
     "A lab level can only be interpreted with its draw time: for cypionate and enanthate, measure midway between injections; for undecanoate, measure at trough, just before the next dose." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -51417,6 +51230,7 @@
       }
     },
     "Adjust if your levels tend to be higher or lower than average. Adding a blood test replaces this manual adjustment." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -56556,6 +56370,7 @@
       }
     },
     "All wardrobe items, every color variant, and saved outfits." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -60672,6 +60487,7 @@
       }
     },
     "An injected ester releases slowly from the oil depot, splits into the free hormone, and clears. This curve sums your logged esters into an illustrative serum estimate, not a lab result." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -62720,7 +62536,72 @@
         }
       }
     },
+    "Anticoagulants and blood-clotting medicines." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticoagulantes y medicamentos de coagulación."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticoagulantes y medicamentos para la coagulación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticoagulants et médicaments de la coagulation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝固薬および血液凝固に関わる薬。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항응고제 및 혈액 응고 관련 약물."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticoagulantes e medicamentos de coagulação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антикоагулянты и препараты, влияющие на свертывание крови."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antikoagülanlar ve pıhtılaşma ilaçları."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝药与血液凝固相关药物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗凝藥與血液凝固相關藥物。"
+          }
+        }
+      }
+    },
     "Anticoagulants, antiplatelets, and blood-clotting medicines." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -63164,6 +63045,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "抗菌藥"
+          }
+        }
+      }
+    },
+    "Antiplatelet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquetario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiagregante"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquettaire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板薬"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항혈소판제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquetário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антиагрегант"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antitrombosit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板药"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板藥"
+          }
+        }
+      }
+    },
+    "Antiplatelets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquetarios"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiagregantes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquettaires"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板薬"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항혈소판제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antiplaquetários"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антиагреганты"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antitrombositler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板药"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗血小板藥"
           }
         }
       }
@@ -64260,6 +64269,7 @@
       }
     },
     "Apixaban, clopidogrel, heparin, rivaroxaban." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -64319,6 +64329,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "阿哌沙班、氯吡格雷、肝素、利伐沙班。"
+          }
+        }
+      }
+    },
+    "Apixaban, heparin, rivaroxaban, warfarin." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apixabán, heparina, rivaroxabán, warfarina."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apixabán, heparina, rivaroxabán, warfarina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apixaban, héparine, rivaroxaban, warfarine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アピキサバン、ヘパリン、リバーロキサバン、ワルファリン。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아픽사반, 헤파린, 리바록사반, 와파린."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apixabana, heparina, rivaroxabana, varfarina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Апиксабан, гепарин, ривароксабан, варфарин."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apiksaban, heparin, rivaroksaban, varfarin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阿哌沙班、肝素、利伐沙班、华法林。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阿哌沙班、肝素、利伐沙班、華法林。"
           }
         }
       }
@@ -68107,6 +68181,134 @@
         }
       }
     },
+    "Aurora and Jellyfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora y Medusa"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora y Medusa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora et Méduse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora と Jellyfish"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오로라와 해파리"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora e Água-viva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora и Jellyfish"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora ve Jellyfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极光与水母"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極光與水母"
+          }
+        }
+      }
+    },
+    "Aurora and Jellyfish in Skins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora y Medusa en Temas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora y Medusa en Temas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora et Méduse dans Thèmes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキンに Aurora と Jellyfish"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테마의 오로라와 해파리"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora e Água-viva em Temas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora и Jellyfish в разделе «Темы»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temalar'da Aurora ve Jellyfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮肤里的极光与水母"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮膚裡的極光與水母"
+          }
+        }
+      }
+    },
     "Auto-checked when you log a dose with the same substance and route." : {
       "localizations" : {
         "es" : {
@@ -70160,6 +70362,7 @@
       }
     },
     "Backgrounds & App Icons" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70609,6 +70812,7 @@
       }
     },
     "Backups and settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70673,6 +70877,7 @@
       }
     },
     "Backups, export, and import are under Tools ▸ Devices & Backup; preferences are under Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -72211,6 +72416,7 @@
       }
     },
     "Because you were here before Piru Pro, it is open to you until %@, with no sign-up and no billing." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -81450,66 +81656,66 @@
         }
       }
     },
-    "Buy a skin once. It is yours to keep. Everything, Forever includes every skin." : {
+    "Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compra un tema una vez. Es tuyo para siempre. Todo, para siempre incluye todos los temas."
+            "value" : "Compra un tema una vez. Es tuyo para siempre. Aurora y Medusa vienen con Piru Pro."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compra un tema una vez. Es tuyo para siempre. Todo, para siempre incluye todos los temas."
+            "value" : "Compra un tema una vez. Es tuyo para siempre. Aurora y Medusa vienen con Piru Pro."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Achète un thème une fois. Il est à toi pour toujours. Tout, pour toujours inclut tous les thèmes."
+            "value" : "Achète un thème une fois. Il est à toi pour toujours. Aurora et Méduse sont inclus dans Piru Pro."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スキンは一度買えばずっと使えます。「すべてを、永遠に」にはすべてのスキンが含まれます。"
+            "value" : "スキンは一度買えばずっと使えます。Aurora と Jellyfish は Piru Pro に含まれます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "테마는 한 번 사면 계속 내 것입니다. 모든 기능, 영구에는 모든 테마가 포함됩니다."
+            "value" : "테마는 한 번 사면 계속 내 것입니다. 오로라와 해파리는 Piru Pro에 포함됩니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compre um tema uma vez. Ele é seu para sempre. Tudo, para sempre inclui todos os temas."
+            "value" : "Compre um tema uma vez. Ele é seu para sempre. Aurora e Água-viva vêm com o Piru Pro."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тему покупают один раз. Она остаётся у тебя навсегда. «Всё, навсегда» включает все темы."
+            "value" : "Тему покупают один раз. Она остаётся у тебя навсегда. Aurora и Jellyfish входят в Piru Pro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir temayı bir kez satın al. Sonsuza dek senin olur. Her şey, sonsuza dek tüm temaları içerir."
+            "value" : "Bir temayı bir kez satın al. Sonsuza dek senin olur. Aurora ve Jellyfish Piru Pro ile gelir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "皮肤买一次，永久归你。“全部内容，永久拥有”包含所有皮肤。"
+            "value" : "皮肤买一次，永久归你。极光和水母随 Piru Pro 提供。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "皮膚買一次，永久歸你。「全部內容，永久擁有」包含所有皮膚。"
+            "value" : "皮膚買一次，永久歸你。極光和水母隨 Piru Pro 提供。"
           }
         }
       }
@@ -94293,6 +94499,70 @@
         }
       }
     },
+    "Clopidogrel, prasugrel, ticagrelor, dipyridamole." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clopidogrel, prasugrel, ticagrélor, dipyridamole."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クロピドグレル、プラスグレル、チカグレロル、ジピリダモール。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클로피도그렐, 프라수그렐, 티카그렐러, 디피리다몰."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клопидогрел, прасугрел, тикагрелор, дипиридамол."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klopidogrel, prasugrel, tikagrelor, dipiridamol."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "氯吡格雷、普拉格雷、替格瑞洛、双嘧达莫。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "氯吡格雷、普拉格雷、替格瑞洛、雙嘧達莫。"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "es" : {
@@ -94486,6 +94756,7 @@
       }
     },
     "Club" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -94550,6 +94821,7 @@
       }
     },
     "Club isn’t open yet. All Club features are unlocked until it opens." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -100189,6 +100461,7 @@
       }
     },
     "Compare weeks, months, or the period since your last appointment, and export a one-page summary." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -105313,6 +105586,7 @@
       }
     },
     "Couldn't open this screen:" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -109224,66 +109498,66 @@
         }
       }
     },
-    "Curves fitted to you, 7-Day Effects, comparisons, and Everything, Forever" : {
+    "Curves fitted to you, 7-Day Effects, comparisons, skins, and collections" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones y Todo, para siempre"
+            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones, temas y colecciones"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones y Todo, para siempre"
+            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones, temas y colecciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courbes ajustées, effets sur 7 jours, comparaisons et Tout, pour toujours"
+            "value" : "Courbes ajustées, effets sur 7 jours, comparaisons, thèmes et collections"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたに合わせた曲線、7日間の効果、比較、「すべてを、永遠に」"
+            "value" : "あなたに合わせた曲線、7日間の効果、比較、スキン、コレクション"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나에게 맞춘 곡선, 7일 효과, 비교, 모든 기능, 영구"
+            "value" : "나에게 맞춘 곡선, 7일 효과, 비교, 테마, 컬렉션"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curvas ajustadas, Efeitos em 7 dias, comparações e Tudo, para sempre"
+            "value" : "Curvas ajustadas, Efeitos em 7 dias, comparações, temas e coleções"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подстроенные кривые, эффекты за 7 дней, сравнения и «Всё, навсегда»"
+            "value" : "Подстроенные кривые, эффекты за 7 дней, сравнения, темы и коллекции"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sana göre eğriler, 7 günlük etkiler, karşılaştırmalar ve Her şey, sonsuza dek"
+            "value" : "Sana göre eğriler, 7 günlük etkiler, karşılaştırmalar, temalar ve koleksiyonlar"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为你校准的曲线、7 天效应、对比和“全部内容，永久拥有”"
+            "value" : "为你校准的曲线、7 天效应、对比、皮肤和系列"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為你校準的曲線、7 天效應、對比和「全部內容，永久擁有」"
+            "value" : "為你校準的曲線、7 天效應、對比、皮膚和系列"
           }
         }
       }
@@ -119864,6 +120138,7 @@
       }
     },
     "Dispensing Status" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -125575,6 +125850,7 @@
       }
     },
     "Drag to pan, pinch to zoom, and press and hold to inspect a point." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -144910,70 +145186,6 @@
         }
       }
     },
-    "Every app icon" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los iconos de la app"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los iconos de la app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les icônes de l’app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのアプリアイコン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 앱 아이콘"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os ícones do app"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все иконки приложения"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm uygulama simgeleri"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有 App 图标"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有 App 圖示"
-          }
-        }
-      }
-    },
     "Every bar is drawn on the same scale. Piru shows the source you rank highest." : {
       "comment" : "Dose source comparison footer",
       "localizations" : {
@@ -145935,198 +146147,6 @@
         }
       }
     },
-    "Every piece in every color. Save outfits under a name." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda en cada color. Guarda conjuntos con un nombre."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda en cada color. Guarda conjuntos con un nombre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque pièce dans chaque couleur. Enregistre des tenues sous un nom."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのアイテムをすべての色で。コーデに名前を付けて保存できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 아이템의 모든 색. 코디에 이름을 붙여 저장합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada peça em todas as cores. Salve looks com um nome."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каждая вещь в каждом цвете. Сохраняй образы под названием."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her parça her renkte. Kombinleri bir adla kaydet."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每件单品的每种颜色。给搭配取名保存。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每件單品的每種顏色。給搭配取名儲存。"
-          }
-        }
-      }
-    },
-    "Every Piru Pro feature. You pay once." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las funciones de Piru Pro. Pagas una vez."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las funciones de Piru Pro. Pagas una vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les fonctions de Piru Pro. Tu paies une fois."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro のすべての機能。支払いは一度だけです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro의 모든 기능. 한 번만 결제합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os recursos do Piru Pro. Você paga uma vez."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все функции Piru Pro. Платишь один раз."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm Piru Pro özellikleri. Bir kez ödersin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 的全部功能。只需付一次。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 的全部功能。只需付一次。"
-          }
-        }
-      }
-    },
-    "Every scene" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las escenas"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todas las escenas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les décors"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのシーン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 장면"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os cenários"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все сцены"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm sahneler"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有场景"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有場景"
-          }
-        }
-      }
-    },
     "Every section your journal has data for" : {
       "localizations" : {
         "es" : {
@@ -146255,134 +146275,6 @@
         }
       }
     },
-    "Every skin" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los temas"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los temas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les thèmes"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのスキン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 테마"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os temas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все темы"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm temalar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有皮肤"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有皮膚"
-          }
-        }
-      }
-    },
-    "Every skin in the shop. New skins are included." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los temas de la tienda. Los temas nuevos están incluidos."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los temas de la tienda. Los temas nuevos están incluidos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les thèmes de la boutique. Les nouveaux thèmes sont inclus."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ショップのすべてのスキン。新しいスキンも含まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상점의 모든 테마. 새 테마도 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os temas da loja. Temas novos estão incluídos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Все темы в магазине. Новые темы тоже входят."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mağazadaki tüm temalar. Yeni temalar da dahil."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "商店里的所有皮肤。新皮肤也包含在内。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "商店裡的所有皮膚。新皮膚也包含在內。"
-          }
-        }
-      }
-    },
     "Every skin supports light and dark modes. Follow System matches your device setting." : {
       "localizations" : {
         "es" : {
@@ -146448,6 +146340,7 @@
       }
     },
     "Every skin there is and every skin still to come." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -146763,134 +146656,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按類別瀏覽所有物質"
-          }
-        }
-      }
-    },
-    "Every wardrobe piece in every color" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda del armario en cada color"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda del armario en cada color"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque pièce de la garde-robe dans chaque couleur"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワードローブのすべてのアイテムをすべての色で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "옷장의 모든 아이템을 모든 색으로"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada peça do guarda-roupa em todas as cores"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каждая вещь гардероба в каждом цвете"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gardıroptaki her parça her renkte"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "衣橱里每件单品的每种颜色"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "衣櫥裡每件單品的每種顏色"
-          }
-        }
-      }
-    },
-    "Every wardrobe piece in every color. Save your outfits." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda del armario en cada color. Guarda tus conjuntos."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada prenda del armario en cada color. Guarda tus conjuntos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque pièce de la garde-robe dans chaque couleur. Enregistre tes tenues."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワードローブのすべてのアイテムをすべての色で。コーデを保存できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "옷장의 모든 아이템을 모든 색으로. 코디를 저장합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada peça do guarda-roupa em todas as cores. Salve seus looks."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каждая вещь гардероба в каждом цвете. Сохраняй свои образы."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gardıroptaki her parça her renkte. Kombinlerini kaydet."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "衣橱里每件单品的每种颜色。保存你的搭配。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "衣櫥裡每件單品的每種顏色。儲存你的搭配。"
           }
         }
       }
@@ -147532,70 +147297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你此前在 Piru 中使用的一切繼續免費。"
-          }
-        }
-      }
-    },
-    "Everything, Forever" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo, para siempre"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo, para siempre"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout, pour toujours"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてを、永遠に"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 기능, 영구"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo, para sempre"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё, навсегда"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her şey, sonsuza dek"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全部内容，永久拥有"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "全部內容，永久擁有"
           }
         }
       }
@@ -151346,70 +151047,6 @@
         }
       }
     },
-    "Family Sharing" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En familia"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En familia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partage familial"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファミリー共有"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가족 공유"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhamento Familiar"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Семейный доступ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aile Paylaşımı"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "家人共享"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "家人共享"
-          }
-        }
-      }
-    },
     "Fast" : {
       "localizations" : {
         "es" : {
@@ -153655,6 +153292,7 @@
       }
     },
     "Find notes, check-ins, and session splitting in this menu." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -157114,6 +156752,70 @@
         }
       }
     },
+    "Forever" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para siempre"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평생"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitalício"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навсегда"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ömür boyu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久"
+          }
+        }
+      }
+    },
     "Form" : {
       "localizations" : {
         "es" : {
@@ -160255,6 +159957,7 @@
       }
     },
     "Full Wardrobe" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -161598,70 +161301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "花園"
-          }
-        }
-      }
-    },
-    "Garden, Rainy Night, Stars, and Reading Room behind Piru." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jardín, Noche de lluvia, Estrellas y Sala de lectura detrás de Piru."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jardín, Noche de lluvia, Estrellas y Sala de lectura detrás de Piru."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jardin, Nuit de pluie, Étoiles et Salle de lecture derrière Piru."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piruの背景に、ガーデン、雨の夜、星空、書斎。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 뒤의 정원, 비 오는 밤, 별, 서재."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jardim, Noite de chuva, Estrelas e Sala de leitura atrás do Piru."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сад, Дождливая ночь, Звёзды и Читальня за Piru."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru'nun arkasında Bahçe, Yağmurlu gece, Yıldızlar ve Okuma odası."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 身后的花园、雨夜、星空和书房。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru 身後的花園、雨夜、星空和書房。"
           }
         }
       }
@@ -163011,6 +162650,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取得 Piru 簡報"
+          }
+        }
+      }
+    },
+    "Get Piru Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener Piru Pro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener Piru Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir Piru Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro を入手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 받기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obter o Piru Pro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить Piru Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro'yu al"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取 Piru Pro"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得 Piru Pro"
           }
         }
       }
@@ -183921,6 +183624,71 @@
         }
       }
     },
+    "Increases active %@" : {
+      "comment" : "Incoming enzyme inducer effect on prodrug",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta la forma activa de %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta la forma activa de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmente la forme active de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の活性型が増える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활성 %@ 생성 증가"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumenta a forma ativa de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повышают активную форму %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif %@ oluşumunu artırır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加活性 %@ 生成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加活性 %@ 生成"
+          }
+        }
+      }
+    },
     "Independent testing services can identify what is in a sample. Check each service's site for current hours and submission rules." : {
       "localizations" : {
         "es" : {
@@ -186037,6 +185805,7 @@
       }
     },
     "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -196835,6 +196604,7 @@
       }
     },
     "Levels vary widely between people, so an uncalibrated curve is a rough estimate, not a lab measurement. Retest after any change in dose, ester, interval, or site." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -203731,6 +203501,7 @@
       }
     },
     "Logging, curves, interactions, reminders, sync, backups, and all safety features are always free. Diary unlocks stay yours with or without Club." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -206617,6 +206388,7 @@
       }
     },
     "Machine-translated from FreeOD Wiki" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -213682,6 +213454,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "午夜藍"
+          }
+        }
+      }
+    },
+    "Midnight and Snow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medianoche y Nieve"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medianoche y Nieve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuit et Neige"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミッドナイトとスノー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미드나이트와 눈"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meia-noite e Neve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Полночь» и «Снежный»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gece yarısı ve Kar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜蓝与雪白"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜藍與雪白"
+          }
+        }
+      }
+    },
+    "Midnight and Snow come with Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medianoche y Nieve vienen con Piru Pro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medianoche y Nieve vienen con Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuit et Neige sont inclus dans Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミッドナイトとスノーは Piru Pro に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미드나이트와 눈은 Piru Pro에 포함됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meia-noite e Neve vêm com o Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Полночь» и «Снежный» входят в Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gece yarısı ve Kar Piru Pro ile gelir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜蓝和雪白随 Piru Pro 提供。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜藍和雪白隨 Piru Pro 提供。"
           }
         }
       }
@@ -225610,6 +225510,7 @@
       }
     },
     "Navigate the timeline" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -241092,6 +240993,7 @@
       }
     },
     "Notes and check-ins" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -246029,6 +245931,7 @@
       }
     },
     "Older studies used radioimmunoassay; modern LC-MS/MS reads lower. Calibrating to your own results absorbs the difference." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -255649,6 +255552,70 @@
         }
       }
     },
+    "Other skins are sold apart from Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los demás temas se venden aparte de Piru Pro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los demás temas se venden aparte de Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les autres thèmes sont vendus à part de Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのスキンは Piru Pro とは別売りです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 테마는 Piru Pro와 따로 판매됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os outros temas são vendidos à parte do Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остальные темы продаются отдельно от Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer temalar Piru Pro'dan ayrı satılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他皮肤不包含在 Piru Pro 里，需要单独购买。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他皮膚不包含在 Piru Pro 裡，需要單獨購買。"
+          }
+        }
+      }
+    },
     "Other sources are listed above under their own terms, and each substance page names the source of each field." : {
       "localizations" : {
         "es" : {
@@ -257632,6 +257599,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "羥二氫可待因酮、嗎啡、特拉瑪竇、二氫可待因酮。"
+          }
+        }
+      }
+    },
+    "P2Y12 inhibitors and other platelet-aggregation inhibitors." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhibidores de P2Y12 y otros inhibidores de la agregación plaquetaria."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhibidores de P2Y12 y otros inhibidores de la agregación plaquetaria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhibiteurs de P2Y12 et autres inhibiteurs de l’agrégation plaquettaire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P2Y12阻害薬およびその他の血小板凝集阻害薬。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P2Y12 억제제 및 기타 혈소판 응집 억제제."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inibidores de P2Y12 e outros inibidores da agregação plaquetária."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ингибиторы P2Y12 и другие ингибиторы агрегации тромбоцитов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P2Y12 inhibitörleri ve diğer trombosit agregasyon inhibitörleri."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P2Y12 抑制剂及其他血小板聚集抑制剂。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P2Y12 抑制劑及其他血小板聚集抑制劑。"
           }
         }
       }
@@ -261167,66 +261198,66 @@
         }
       }
     },
-    "Pay once" : {
+    "Pay once. Piru Pro stays yours." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paga una vez"
+            "value" : "Paga una vez. Piru Pro sigue siendo tuyo."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paga una vez"
+            "value" : "Paga una vez. Piru Pro sigue siendo tuyo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paie une fois"
+            "value" : "Paie une fois. Piru Pro reste à toi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一度だけ支払う"
+            "value" : "一度の支払いで、Piru Pro をずっと使えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한 번 결제"
+            "value" : "한 번 결제하면 Piru Pro를 계속 쓸 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pague uma vez"
+            "value" : "Pague uma vez. O Piru Pro continua seu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Один платёж"
+            "value" : "Один платёж. Piru Pro остаётся у тебя."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir kez öde"
+            "value" : "Bir kez öde. Piru Pro senin kalır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "付一次"
+            "value" : "付一次，Piru Pro 永久归你。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "付一次"
+            "value" : "付一次，Piru Pro 永久歸你。"
           }
         }
       }
@@ -267411,6 +267442,7 @@
       }
     },
     "Piru Club is active. Thanks for supporting Piru." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -269406,6 +269438,7 @@
       }
     },
     "Piru is free, with no ads and no account. If it's useful to you, you can help keep it going." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -270390,70 +270423,6 @@
         }
       }
     },
-    "Piru Pro for good" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro para siempre"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro para siempre"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro pour de bon"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro をずっと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 영구 이용"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro para sempre"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro навсегда"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro kalıcı olarak"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "永久使用 Piru Pro"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "永久使用 Piru Pro"
-          }
-        }
-      }
-    },
     "Piru Pro is active." : {
       "localizations" : {
         "es" : {
@@ -270775,6 +270744,7 @@
       }
     },
     "Piru Pro is unlocked in this build." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -270892,70 +270862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru Pro 一次顯示更多日誌內容。它還會按你來校準曲線。"
-          }
-        }
-      }
-    },
-    "Piru Pro with every skin, scene, and app icon" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro con todos los temas, escenas e iconos de la app"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro con todos los temas, escenas e iconos de la app"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro avec tous les thèmes, décors et icônes de l’app"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro とすべてのスキン、シーン、アプリアイコン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro와 모든 테마, 장면, 앱 아이콘"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro com todos os temas, cenários e ícones do app"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro со всеми темами, сценами и иконками"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro ile tüm temalar, sahneler ve uygulama simgeleri"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro，加上所有皮肤、场景和 App 图标"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro，加上所有皮膚、場景和 App 圖示"
           }
         }
       }
@@ -275264,6 +275170,7 @@
       }
     },
     "Prepare a visit summary with your questions, trends, and diary entries since your last visit. You choose which sections to include." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -282635,6 +282542,7 @@
       }
     },
     "Rain, stars, garden, and library backgrounds for Piru, plus custom app icons." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -282758,6 +282666,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雨夜"
+          }
+        }
+      }
+    },
+    "Rainy Night and Reading Room come with Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche de lluvia y Sala de lectura vienen con Piru Pro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche de lluvia y Sala de lectura vienen con Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit de pluie et Salle de lecture sont inclus dans Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨の夜と書斎は Piru Pro に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비 오는 밤과 서재는 Piru Pro에 포함됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite de chuva e Sala de leitura vêm com o Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Дождливая ночь» и «Читальня» входят в Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yağmurlu gece ve Okuma odası Piru Pro ile gelir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夜和书房随 Piru Pro 提供。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雨夜和書房隨 Piru Pro 提供。"
           }
         }
       }
@@ -287257,6 +287229,7 @@
       }
     },
     "Record the time since your last injection when your blood is drawn. Peak and trough levels differ substantially, and the model compares each result against your logged dose times." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -287385,6 +287358,7 @@
       }
     },
     "Record your first entry" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -290660,6 +290634,7 @@
       }
     },
     "regulatory" : {
+      "comment" : "Sources list — what a source supplies",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -295313,6 +295288,7 @@
       }
     },
     "Renews until you cancel it in the App Store." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -302169,6 +302145,7 @@
       }
     },
     "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -302799,6 +302776,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圓框眼鏡"
+          }
+        }
+      }
+    },
+    "Rounds and Night In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda y Noche en casa"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda y Noche en casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tournée et Soirée chez soi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回診とおうちの夜"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회진과 집콕의 밤"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plantão e Noite em casa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Обход» и «Вечер дома»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vizite ve Evde Gece"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查房与宅家夜"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查房與宅家夜"
           }
         }
       }
@@ -306005,6 +306046,7 @@
       }
     },
     "Save it as a screenshot, a PDF report, or a Markdown summary." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -329514,70 +329556,6 @@
         }
       }
     },
-    "Skins, scenes, and app icons are sold apart from Piru Pro. Everything, Forever has all of them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los temas, las escenas y los iconos de la app se venden aparte de Piru Pro. Todo, para siempre los incluye todos."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los temas, las escenas y los iconos de la app se venden aparte de Piru Pro. Todo, para siempre los incluye todos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les thèmes, décors et icônes de l’app sont vendus à part de Piru Pro. Tout, pour toujours les inclut tous."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキン、シーン、アプリアイコンは Piru Pro とは別売りです。「すべてを、永遠に」にはすべて含まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "테마, 장면, 앱 아이콘은 Piru Pro와 따로 판매됩니다. 모든 기능, 영구에는 모두 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas, cenários e ícones do app são vendidos à parte do Piru Pro. Tudo, para sempre inclui todos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Темы, сцены и иконки продаются отдельно от Piru Pro. «Всё, навсегда» включает их все."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temalar, sahneler ve uygulama simgeleri Piru Pro'dan ayrı satılır. Her şey, sonsuza dek hepsini içerir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "皮肤、场景和 App 图标不包含在 Piru Pro 里，需要单独购买。“全部内容，永久拥有”全部包含。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "皮膚、場景和 App 圖示不包含在 Piru Pro 裡，需要單獨購買。「全部內容，永久擁有」全部包含。"
-          }
-        }
-      }
-    },
     "Skip" : {
       "localizations" : {
         "es" : {
@@ -351559,6 +351537,7 @@
       }
     },
     "Tap here any time to record what you've taken." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -353226,6 +353205,7 @@
       }
     },
     "Testosterone ester curves are fit from label and primary-literature half-lives. There is no community PK simulator for them, so the band stays wide until your lab results calibrate the model." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -353611,6 +353591,7 @@
       }
     },
     "Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -354783,70 +354764,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你自己的邀請。請掃描對方的。"
-          }
-        }
-      }
-    },
-    "The 8 colors come with Everything, Forever." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los 8 colores vienen con Todo, para siempre."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los 8 colores vienen con Todo, para siempre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les 8 couleurs sont incluses dans Tout, pour toujours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8色は「すべてを、永遠に」に含まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "색 8가지는 모든 기능, 영구에 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As 8 cores vêm com Tudo, para sempre."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 цветов входят во «Всё, навсегда»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 renk Her şey, sonsuza dek ile gelir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这 8 种颜色包含在“全部内容，永久拥有”里。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這 8 種顏色包含在「全部內容，永久擁有」裡。"
           }
         }
       }
@@ -357095,6 +357012,7 @@
       }
     },
     "The Endocrine Society / WPATH SOC8 monitoring range for adults on masculinizing testosterone, drawn as reference lines. The range from your clinician or laboratory report takes precedence." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -362130,6 +362048,7 @@
       }
     },
     "The skin unlocks as soon as the purchase is approved." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -363047,70 +362966,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整個場次都在連結本身之中。不會上傳任何內容，連結也無法更新或刪除。"
-          }
-        }
-      }
-    },
-    "The whole wardrobe" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo el armario"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo el armario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toute la garde-robe"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワードローブのすべて"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "옷장 전체"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O guarda-roupa inteiro"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Весь гардероб"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gardırobun tamamı"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "整个衣橱"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "整個衣櫥"
           }
         }
       }
@@ -364138,6 +363993,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些參考不用於設定預設劑量、劑量檔位或計算，也不是用藥建議。"
+          }
+        }
+      }
+    },
+    "These two skins come with Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos dos temas vienen con Piru Pro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos dos temas vienen con Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces deux thèmes sont inclus dans Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この2つのスキンは Piru Pro に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 테마 2개는 Piru Pro에 포함됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes dois temas vêm com o Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти две темы входят в Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iki tema Piru Pro ile gelir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这两款皮肤随 Piru Pro 提供。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這兩款皮膚隨 Piru Pro 提供。"
           }
         }
       }
@@ -369139,6 +369058,7 @@
       }
     },
     "This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws. The reference lines are set by you." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -379422,6 +379342,70 @@
         }
       }
     },
+    "Trying on %@. It comes with Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probando: %@. Viene con Piru Pro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probando: %@. Viene con Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayage : %@. Inclus dans Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を試着中。Piru Pro に含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 입어 보는 중. Piru Pro에 포함됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentando: %@. Vem com o Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерка: %@. Входит в Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneniyor: %@. Piru Pro ile gelir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在试穿%@。它随 Piru Pro 提供。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在試穿%@。它隨 Piru Pro 提供。"
+          }
+        }
+      }
+    },
     "Trying on %@. Pages to go: %lld" : {
       "localizations" : {
         "es" : {
@@ -379482,70 +379466,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在試穿%@，還差 %lld 頁。"
-          }
-        }
-      }
-    },
-    "Trying on %@. With Piru Pro, pages to go: %lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probando: %@. Con Piru Pro, páginas que faltan: %lld"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probando: %@. Con Piru Pro, páginas que faltan: %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essayage : %@. Avec Piru Pro, pages restantes : %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を試着中。Piru Pro ならあと%lldページ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 입어 보는 중. Piru Pro 이용 시 남은 페이지: %lld"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Experimentando: %@. Com o Piru Pro, páginas restantes: %lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Примерка: %@. С Piru Pro осталось страниц: %lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deneniyor: %@. Piru Pro ile kalan sayfa: %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在试穿%@。拥有 Piru Pro 后还差 %lld 页。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在試穿%@。擁有 Piru Pro 後還差 %lld 頁。"
           }
         }
       }
@@ -380641,6 +380561,70 @@
         }
       }
     },
+    "Two app icons for your Home Screen." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos iconos de la app para tu pantalla de inicio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos iconos de la app para tu pantalla de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux icônes de l’app pour ton écran d’accueil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面用のアプリアイコンが2つ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면용 앱 아이콘 2개."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dois ícones do app para sua tela de início."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две иконки приложения для экрана «Домой»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana Ekran için iki uygulama simgesi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两款主屏幕 App 图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩款主畫面 App 圖示。"
+          }
+        }
+      }
+    },
     "Two drugs that act on the same receptor share tolerance. Recent LSD blunts the effects of psilocybin mushrooms because both act at 5-HT2A; tolerance also transfers between benzodiazepines and between opioids. That's why tolerance is tracked per receptor here, and why a different drug in the same class can still feel weak." : {
       "localizations" : {
         "es" : {
@@ -380765,6 +380749,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立刻多兩次翻滾。"
+          }
+        }
+      }
+    },
+    "Two moving skins for the whole app." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos temas animados para toda la app."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos temas animados para toda la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux thèmes animés pour toute l’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ全体に使える、動くスキンが2つ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 전체에 적용되는 움직이는 테마 2개."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dois temas animados para o app inteiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две анимированные темы для всего приложения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm uygulama için iki hareketli tema."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两款动态皮肤，覆盖整个 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩款動態皮膚，覆蓋整個 App。"
           }
         }
       }
@@ -380957,6 +381005,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "µg 的兩種寫法"
+          }
+        }
+      }
+    },
+    "Two wardrobe collections come with Piru Pro. Each has its own scene. Pro also saves your outfits under a name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro incluye dos colecciones del armario. Cada una tiene su propia escena. Pro también guarda tus conjuntos con un nombre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro incluye dos colecciones del armario. Cada una tiene su propia escena. Pro también guarda tus conjuntos con un nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro inclut deux collections de la garde-robe. Chacune a son propre décor. Pro enregistre aussi tes tenues sous un nom."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro にはワードローブのコレクションが2つ付いています。それぞれに専用のシーンがあります。コーデに名前をつけて保存することもできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro에는 옷장 컬렉션 2개가 포함됩니다. 각각 전용 장면이 있습니다. 코디에 이름을 붙여 저장할 수도 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru Pro inclui duas coleções do guarda-roupa. Cada uma tem seu próprio cenário. O Pro também salva seus visuais com um nome."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С Piru Pro идут две коллекции гардероба. У каждой своя сцена. А ещё Pro сохраняет образы под именем."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro ile iki gardırop koleksiyonu gelir. Her birinin kendi sahnesi var. Pro ayrıca kombinlerini bir adla kaydeder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 附带两套衣橱系列，各有自己的场景。Pro 还能给你的造型命名并保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 附帶兩套衣櫥系列，各有自己的場景。Pro 還能為你的造型命名並儲存。"
+          }
+        }
+      }
+    },
+    "Two wardrobe collections in the Diary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario en el diario personal"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario en el diario personal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux collections de la garde-robe dans le journal intime"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイアリーにワードローブのコレクションが2つ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다이어리의 옷장 컬렉션 2개"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas coleções do guarda-roupa no Diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две коллекции гардероба в дневнике"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günce'de iki gardırop koleksiyonu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手账里的两套衣橱系列"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手帳裡的兩套衣櫥系列"
+          }
+        }
+      }
+    },
+    "Two wardrobe collections. Each has its own scene. Save outfits under a name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario. Cada una tiene su propia escena. Guarda conjuntos con un nombre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario. Cada una tiene su propia escena. Guarda conjuntos con un nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux collections de la garde-robe. Chacune a son propre décor. Enregistre tes tenues sous un nom."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワードローブのコレクションが2つ。それぞれに専用のシーンがあります。コーデに名前をつけて保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옷장 컬렉션 2개. 각각 전용 장면이 있습니다. 코디에 이름을 붙여 저장할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas coleções do guarda-roupa. Cada uma tem seu próprio cenário. Salve visuais com um nome."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две коллекции гардероба. У каждой своя сцена. Образы можно сохранять под именем."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki gardırop koleksiyonu. Her birinin kendi sahnesi var. Kombinleri bir adla kaydet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两套衣橱系列，各有自己的场景。还能给造型命名并保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩套衣櫥系列，各有自己的場景。還能為造型命名並儲存。"
           }
         }
       }
@@ -403878,66 +404118,66 @@
         }
       }
     },
-    "You have every wardrobe item." : {
+    "You have every piece the Diary gives." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes todas las prendas del armario."
+            "value" : "Tienes todas las prendas que da el diario personal."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tienes todas las prendas del armario."
+            "value" : "Tienes todas las prendas que da el diario personal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu possèdes tous les éléments de la garde-robe."
+            "value" : "Tu as toutes les pièces que donne le journal intime."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ワードローブのアイテムをすべて集めました。"
+            "value" : "ダイアリーでもらえるアイテムをすべて集めました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 옷장 아이템을 보유하고 있습니다."
+            "value" : "다이어리로 받을 수 있는 아이템을 모두 모았습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você já tem todos os itens do guarda-roupa."
+            "value" : "Você já tem todas as peças que o Diário dá."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У тебя есть все вещи гардероба."
+            "value" : "У тебя есть все вещи, которые даёт дневник."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüm gardırop öğelerine sahipsin."
+            "value" : "Günce'nin verdiği tüm parçalara sahipsin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已拥有全部衣橱单品。"
+            "value" : "手账能给的单品你都有了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已擁有全部衣櫥單品。"
+            "value" : "手帳能給的單品你都有了。"
           }
         }
       }
@@ -404194,6 +404434,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你擁有「全部內容，永久擁有」。"
+          }
+        }
+      }
+    },
+    "You own Piru Pro." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro es tuyo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro es tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro est à toi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro を購入済みです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro를 보유하고 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru Pro é seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro у тебя навсегда."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro senin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已永久拥有 Piru Pro。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已永久擁有 Piru Pro。"
           }
         }
       }
@@ -406053,6 +406357,7 @@
       }
     },
     "Your exclusive Founder app icon is also unlocked permanently on iOS." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -406106,70 +406411,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的專屬創始版 App 圖示也已在 iOS 上永久解鎖。"
-          }
-        }
-      }
-    },
-    "Your Family Sharing group gets it too." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu grupo de En familia también lo recibe."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu grupo de En familia también lo recibe."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton groupe de partage familial l’obtient aussi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファミリー共有のグループも使えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가족 공유 그룹도 함께 씁니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu grupo de Compartilhamento Familiar também recebe."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твоя группа семейного доступа тоже его получает."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aile Paylaşımı grubun da kullanır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的家人共享群组也能使用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的家人共享群組也能使用。"
           }
         }
       }
@@ -406239,6 +406480,7 @@
       }
     },
     "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -411163,455 +411405,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
-          }
-        }
-      }
-    },
-    "Antiplatelet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquetario"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiagregante"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquettaire"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板薬"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "항혈소판제"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquetário"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Антиагрегант"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antitrombosit"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板药"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板藥"
-          }
-        }
-      }
-    },
-    "Antiplatelets" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquetarios"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiagregantes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquettaires"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板薬"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "항혈소판제"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antiplaquetários"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Антиагреганты"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antitrombositler"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板药"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗血小板藥"
-          }
-        }
-      }
-    },
-    "Anticoagulants and blood-clotting medicines." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anticoagulantes y medicamentos de coagulación."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anticoagulantes y medicamentos para la coagulación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anticoagulants et médicaments de la coagulation."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗凝固薬および血液凝固に関わる薬。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "항응고제 및 혈액 응고 관련 약물."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anticoagulantes e medicamentos de coagulação."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Антикоагулянты и препараты, влияющие на свертывание крови."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antikoagülanlar ve pıhtılaşma ilaçları."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗凝药与血液凝固相关药物。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "抗凝藥與血液凝固相關藥物。"
-          }
-        }
-      }
-    },
-    "P2Y12 inhibitors and other platelet-aggregation inhibitors." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inhibidores de P2Y12 y otros inhibidores de la agregación plaquetaria."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inhibidores de P2Y12 y otros inhibidores de la agregación plaquetaria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inhibiteurs de P2Y12 et autres inhibiteurs de l’agrégation plaquettaire."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P2Y12阻害薬およびその他の血小板凝集阻害薬。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P2Y12 억제제 및 기타 혈소판 응집 억제제."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inibidores de P2Y12 e outros inibidores da agregação plaquetária."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ингибиторы P2Y12 и другие ингибиторы агрегации тромбоцитов."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P2Y12 inhibitörleri ve diğer trombosit agregasyon inhibitörleri."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P2Y12 抑制剂及其他血小板聚集抑制剂。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P2Y12 抑制劑及其他血小板聚集抑制劑。"
-          }
-        }
-      }
-    },
-    "Apixaban, heparin, rivaroxaban, warfarin." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apixabán, heparina, rivaroxabán, warfarina."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apixabán, heparina, rivaroxabán, warfarina."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apixaban, héparine, rivaroxaban, warfarine."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アピキサバン、ヘパリン、リバーロキサバン、ワルファリン。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아픽사반, 헤파린, 리바록사반, 와파린."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apixabana, heparina, rivaroxabana, varfarina."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Апиксабан, гепарин, ривароксабан, варфарин."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apiksaban, heparin, rivaroksaban, varfarin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "阿哌沙班、肝素、利伐沙班、华法林。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "阿哌沙班、肝素、利伐沙班、華法林。"
-          }
-        }
-      }
-    },
-    "Clopidogrel, prasugrel, ticagrelor, dipyridamole." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clopidogrel, prasugrel, ticagrélor, dipyridamole."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "クロピドグレル、プラスグレル、チカグレロル、ジピリダモール。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "클로피도그렐, 프라수그렐, 티카그렐러, 디피리다몰."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clopidogrel, prasugrel, ticagrelor, dipiridamol."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Клопидогрел, прасугрел, тикагрелор, дипиридамол."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klopidogrel, prasugrel, tikagrelor, dipiridamol."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "氯吡格雷、普拉格雷、替格瑞洛、双嘧达莫。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "氯吡格雷、普拉格雷、替格瑞洛、雙嘧達莫。"
-          }
-        }
-      }
-    },
-    "Increases active %@" : {
-      "comment" : "Incoming enzyme inducer effect on prodrug",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aumenta la forma activa de %@"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aumenta la forma activa de %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Augmente la forme active de %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@の活性型が増える"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "활성 %@ 생성 증가"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aumenta a forma ativa de %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повышают активную форму %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktif %@ oluşumunu artırır"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加活性 %@ 生成"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加活性 %@ 生成"
           }
         }
       }

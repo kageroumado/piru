@@ -112,6 +112,11 @@ nonisolated extension DefaultsKey {
         .init("skinOwnedProducts", default: [], in: .appGroup)
     }
 
+    /// Whether Piru Pro is open here, mirrored by the app so the extensions can draw a Pro skin.
+    static var proOpen: DefaultsKey<Bool> {
+        .init("proOpen", default: false, in: .appGroup)
+    }
+
     /// Whether the skin follows the system appearance or forces light or dark.
     static var skinColorScheme: DefaultsKey<SkinColorScheme> {
         .init("skinColorScheme", default: SkinDefaults.colorSchemeDefault, in: .appGroup)

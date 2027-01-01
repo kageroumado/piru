@@ -20,7 +20,7 @@ struct DiaryView: View {
     }
 
     private var track: DiaryTrack {
-        DiaryTrack(pages: pages.count(where: \.isWritten), isClubOpen: PiruClub.isOpen, earned: store.outfit.earned)
+        DiaryTrack(pages: pages.count(where: \.isWritten), earned: store.outfit.earned)
     }
 
     var body: some View {
@@ -29,7 +29,7 @@ struct DiaryView: View {
             VStack(spacing: Spacing.xxl) {
                 VStack(spacing: Spacing.sm) {
                     DiarySpeech(isWritten: written.contains(dayKey), dayKey: dayKey)
-                    MascotStage(outfit: store.outfit, mood: .current(), pleased: pleased)
+                    MascotStage(outfit: store.drawn, mood: .current(), pleased: pleased)
                         .frame(height: Metrics.stage)
                         .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius))
                 }
@@ -107,7 +107,7 @@ extension OutfitStore {
     func keepEarned(track: DiaryTrack) {
         // The demo journal's pages earn nothing: they are not the person's.
         guard !DemoJournal.shared.isShowing else { return }
-        let earned = Set(WardrobeCatalog.prizes.filter(track.isEarned).map(\.id))
+        let earned = Set(WardrobeCatalog.trackPrizes.filter(track.isEarned).map(\.id))
         guard !earned.isSubset(of: outfit.earned) else { return }
         outfit.earned.formUnion(earned)
     }
@@ -383,16 +383,16 @@ private struct DiaryNextPiece: View {
     var body: some View {
         NavigationLink(value: PushRoute.wardrobe) {
             HStack(spacing: Spacing.xl) {
-                if let next = track.next(in: WardrobeCatalog.prizes), let piece = WardrobeCatalog.byID[next.id] {
-                    MascotPicture(outfit: OutfitStore.shared.outfit, piece: piece.id, side: Metrics.picture)
+                if let next = track.next(in: WardrobeCatalog.trackPrizes), let piece = WardrobeCatalog.byID[next.id] {
+                    MascotPicture(outfit: OutfitStore.shared.drawn, piece: piece.id, side: Metrics.picture)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text(piece.title).font(.headline)
                         Text("Pages to go: \(track.pagesToGo(next))").font(.subheadline).foregroundStyle(Theme.secondaryLabel)
                         ProgressView(value: Double(track.pages), total: Double(max(1, next.pages)))
                     }
                 } else {
-                    MascotPicture(outfit: OutfitStore.shared.outfit, side: Metrics.picture)
-                    Text("You have every wardrobe item.").font(.headline)
+                    MascotPicture(outfit: OutfitStore.shared.drawn, side: Metrics.picture)
+                    Text("You have every piece the Diary gives.").font(.headline)
                     Spacer(minLength: 0)
                 }
                 GlanceCardChevron()
@@ -526,7 +526,7 @@ struct DiaryToolbarItem: ToolbarContent {
         if isShown {
             ToolbarItem(placement: .platformTopBarLeading) {
                 Button { navigator.open(.diary, home: .tools) } label: {
-                    MascotPicture(outfit: OutfitStore.shared.outfit, side: Metrics.side)
+                    MascotPicture(outfit: OutfitStore.shared.drawn, side: Metrics.side)
                 }
                 .accessibilityLabel(Text("Diary"))
             }

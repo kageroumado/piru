@@ -129,32 +129,30 @@ nonisolated enum Diary {
     static let questionsDefault = stored(DiaryQuestion.asked)
 }
 
-/// How far along the wardrobe's track someone is.
+/// How far along the wardrobe's earned track someone is. Pages earn its pieces
+/// and nothing else does.
 nonisolated struct DiaryTrack: Equatable {
     struct Prize: Equatable {
         let id: String
         let pages: Int
-        let club: Bool
     }
 
     /// Days with something written on them.
     let pages: Int
-    let isClubOpen: Bool
-    /// Pieces earned earlier, which stay whatever happens to a membership.
+    /// Pieces earned earlier, which stay whatever happens to the pages.
     let earned: Set<String>
 
     func isEarned(_ prize: Prize) -> Bool {
-        earned.contains(prize.id) || (prize.pages <= pages && (!prize.club || isClubOpen))
+        earned.contains(prize.id) || prize.pages <= pages
     }
 
     func pagesToGo(_ prize: Prize) -> Int {
         max(0, prize.pages - pages)
     }
 
-    /// What the next page or two leads to. Only what these pages can open: a
-    /// visitor's next piece is never a Club one.
+    /// What the next page or two leads to.
     func next(in prizes: [Prize]) -> Prize? {
-        prizes.filter { !isEarned($0) && (!$0.club || isClubOpen) }.min { $0.pages < $1.pages }
+        prizes.filter { !isEarned($0) }.min { $0.pages < $1.pages }
     }
 }
 

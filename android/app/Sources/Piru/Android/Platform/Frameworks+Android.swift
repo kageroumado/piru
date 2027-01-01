@@ -159,9 +159,9 @@ final class SkinShop {
 
     var ownsEverything: Bool { false }
 
-    func product(for _: Skin) -> Product? { nil }
+    var ownsProForever: Bool { false }
 
-    var everythingProduct: Product? { nil }
+    func product(for _: Skin) -> Product? { nil }
 
     func start() {}
 

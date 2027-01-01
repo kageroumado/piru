@@ -126,32 +126,89 @@ struct DiaryTests {
     // MARK: Track
 
     private let prizes = [
-        DiaryTrack.Prize(id: "ribbon", pages: 0, club: false), DiaryTrack.Prize(id: "sprout", pages: 5, club: false),
-        DiaryTrack.Prize(id: "witch", pages: 6, club: true), DiaryTrack.Prize(id: "crown", pages: 9, club: false),
+        DiaryTrack.Prize(id: "ribbon", pages: 0), DiaryTrack.Prize(id: "sprout", pages: 5), DiaryTrack.Prize(id: "crown", pages: 9),
     ]
 
     @Test
-    func `Pages open pieces, and Club pieces wait for Club`() {
-        let visitor = DiaryTrack(pages: 7, isClubOpen: false, earned: [])
-        #expect(prizes.filter(visitor.isEarned).map(\.id) == ["ribbon", "sprout"])
-        #expect(visitor.next(in: prizes)?.id == "crown")
-        let member = DiaryTrack(pages: 5, isClubOpen: true, earned: [])
-        #expect(member.next(in: prizes)?.id == "witch")
-        #expect(member.pagesToGo(prizes[2]) == 1)
-    }
-
-    @Test
-    func `What was earned stays when a membership ends`() {
-        let lapsed = DiaryTrack(pages: 7, isClubOpen: false, earned: ["witch"])
-        #expect(lapsed.isEarned(prizes[2]))
+    func `Pages open the track's pieces, and what was earned stays`() {
+        let track = DiaryTrack(pages: 7, earned: [])
+        #expect(prizes.filter(track.isEarned).map(\.id) == ["ribbon", "sprout"])
+        #expect(track.next(in: prizes)?.id == "crown")
+        #expect(track.pagesToGo(prizes[2]) == 2)
+        #expect(DiaryTrack(pages: 0, earned: ["crown"]).isEarned(prizes[2]))
     }
 
     @Test
     func `Everyone can earn a wardrobe, and has something on the first day`() {
-        let track = DiaryTrack(pages: 0, isClubOpen: false, earned: [])
-        #expect(!WardrobeCatalog.prizes.filter(track.isEarned).isEmpty)
-        #expect(WardrobeCatalog.prizes.count { !$0.club } >= 15)
-        #expect(Outfit.first.pieces.allSatisfy { piece in WardrobeCatalog.prizes.contains { $0.id == piece && $0.pages == 0 && !$0.club } })
+        let track = DiaryTrack(pages: 0, earned: [])
+        #expect(!WardrobeCatalog.trackPrizes.filter(track.isEarned).isEmpty)
+        #expect(WardrobeCatalog.trackPrizes.count == 16)
+        #expect(Outfit.first.pieces.allSatisfy { piece in WardrobeCatalog.trackPrizes.contains { $0.id == piece && $0.pages == 0 } })
+    }
+
+    /// The crown and the halo are what pages alone give: no collection may hold them.
+    @Test
+    func `Money never buys the earned track`() throws {
+        let track = Set(WardrobeCatalog.trackPrizes.map(\.id))
+        #expect(track.isSuperset(of: ["crown", "halo"]))
+        let collected = WardrobeCatalog.shared.collections.flatMap(\.pieces)
+        #expect(Set(collected).count == collected.count, "a piece is in two collections")
+        #expect(track.isDisjoint(with: collected))
+        let crown = try #require(WardrobeCatalog.byID["crown"])
+        let bought = WardrobeAccess(track: DiaryTrack(pages: 0, earned: []), isProOpen: true, hasEverything: true)
+        #expect(bought.lock(on: crown) == .pages(crown.pages))
+        for piece in WardrobeCatalog.shared.pieces {
+            #expect((piece.collection == nil) == track.contains(piece.id), "\(piece.id)")
+            if let collection = piece.collection { #expect(try #require(WardrobeCatalog.collectionByID[collection]).pieces.contains(piece.id)) }
+        }
+    }
+
+    private func access(pages: Int = 0, earned: Set<String> = [], pro: Bool = false, everything: Bool = false) -> WardrobeAccess {
+        WardrobeAccess(track: DiaryTrack(pages: pages, earned: earned), isProOpen: pro, hasEverything: everything)
+    }
+
+    private func piece(_ id: String) throws -> WardrobeCatalog.Piece {
+        try #require(WardrobeCatalog.byID[id])
+    }
+
+    @Test
+    func `Pro opens its collections and no page count does`() throws {
+        let nurseCap = try piece("nursecap")
+        #expect(access(pages: 1_000).lock(on: nurseCap) == .pro)
+        #expect(access(pro: true).lock(on: nurseCap) == nil)
+        #expect(try access(pages: 3).lock(on: piece("beanie")) == .pages(7))
+        #expect(try access(pro: true).lock(on: piece("beanie")) == .pages(10))
+    }
+
+    /// A collection not on sale yet is on no shelf, except for whoever has it.
+    @Test
+    func `A collection off sale shows only to Everything, Forever and to what was earned`() throws {
+        let tophat = try piece("tophat")
+        #expect(!access(pro: true).shows(tophat))
+        #expect(access(pro: true).lock(on: tophat) == .unsold)
+        #expect(access(everything: true).shows(tophat))
+        #expect(access(everything: true).lock(on: tophat) == nil)
+        #expect(access(earned: ["tophat"]).lock(on: tophat) == nil)
+        #expect(try access().shows(piece("nursecap")))
+    }
+
+    @Test
+    func `A closed collection's piece rests on Piru and comes back`() {
+        var outfit = Outfit(pieces: ["ribbon", "stethoscope", "monocle"])
+        outfit.scenery = MascotScenery.rain.rawValue
+        let closed = access().drawn(outfit)
+        #expect(closed.pieces == ["ribbon"])
+        #expect(closed.scenery == Outfit.sceneryDefault)
+        #expect(access(pro: true).drawn(outfit).pieces == ["ribbon", "stethoscope"])
+        #expect(access(pro: true).drawn(outfit).scenery == MascotScenery.rain.rawValue)
+        #expect(access(everything: true).drawn(outfit) == outfit)
+    }
+
+    @Test
+    func `A look waits for the piece furthest away`() {
+        #expect(access(pages: 12).furthest(of: ["beanie", "nursecap", "crown"])?.id == "nursecap")
+        #expect(access(pages: 12, pro: true).furthest(of: ["beanie", "crown", "catears"])?.id == "crown")
+        #expect(access(pages: 400).furthest(of: ["beanie", "crown"]) == nil)
     }
 
     // MARK: Piru Pro
@@ -178,9 +235,10 @@ struct DiaryTests {
     }
 
     @Test
-    func `A subscription or Everything, forever is a membership; a skin is not`() {
+    func `A subscription, Pro bought once, or Everything, forever is a membership; a skin is not`() {
         #expect(PiruClub.isMember(owning: [ClubProducts.monthly]))
         #expect(PiruClub.isMember(owning: [ClubProducts.annual]))
+        #expect(PiruClub.isMember(owning: [ClubProducts.forever]))
         #expect(PiruClub.isMember(owning: [SkinProducts.everything]))
         #expect(!PiruClub.isMember(owning: [SkinProducts.skinPrefix + "tsuki"]))
         #expect(!PiruClub.isMember(owning: []))

@@ -8,7 +8,20 @@ const SEATS = {ribbon:"clip", sprout:"top", beanie:"top", beret:"top", cap:"top"
   angel:"wings", bat:"wings", fairy:"wings", cape:"cape", cattail:"tail", deviltail:"tail",
   notes:"air-notes", sparkles:"air-sparkles", balloon:"air-balloon", butterfly:"air-butterfly"};
 /* the pieces everyone earns; the rest of the Diary's track belongs to Club */
-const FREE = ["ribbon","glasses","bowtie","sprout","beanie","star","scarf","catears","heartcheeks","cap","cattail","headphones","grad","angel","crown"];
+/* What each piece belongs to. A piece in no collection is on the Diary's earned track, where pages
+   earn it and money never does. `pro` collections come with Piru Pro; `shop` ones are sold whole;
+   a `season` is sold whole between its dates and then never again. Dates are the first and last day. */
+const COLLECTIONS = [
+  {id:"rounds", kind:"pro", pieces:["nursecap","stethoscope","heartglasses"], scene:"library"},
+  {id:"nightIn", kind:"pro", pieces:["nightcap","notes","sparkles"], scene:"rain"},
+  {id:"dapper", kind:"shop", pieces:["tophat","monocle","tie","cape"]},
+  {id:"gardenParty", kind:"shop", pieces:["straw","flowers","butterfly","pearls"], scene:"garden"},
+  {id:"party", kind:"shop", pieces:["party","balloon","beret"]},
+  {id:"spring2027", kind:"season", pieces:["bunny","frog","fairy"], icon:"mint", opens:"2027-03-01", closes:"2027-05-31"},
+  {id:"summer2027", kind:"season", pieces:["shades"], icon:"sky", opens:"2027-06-01", closes:"2027-08-31"},
+  {id:"autumn2027", kind:"season", pieces:["witch","bat","horns","deviltail"], icon:"honey", opens:"2027-09-01", closes:"2027-11-30"},
+  {id:"winter2027", kind:"season", pieces:["santa","bell"], scene:"stars", icon:"berry", opens:"2027-12-01", closes:"2028-02-29"}];
+const collectionOf = (id) => (COLLECTIONS.find((c) => c.pieces.includes(id)) || {}).id || null;
 /* pairs kept apart by hand: they move, or are flat sprites, so the surface test cannot judge them */
 const CLASH = [["balloon","notes"],["balloon","butterfly"]];
 const P = {}; SLOTS.forEach(s=>Object.values(W[s]).forEach(d=>{ d.seat=SEATS[d.id]; P[d.id]=d; }));

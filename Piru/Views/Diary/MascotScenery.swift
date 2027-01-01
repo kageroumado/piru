@@ -24,11 +24,6 @@ enum MascotScenery: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether it comes only with Everything, Forever.
-    var comesWithEverything: Bool {
-        self != .plain && self != .window
-    }
-
     /// Whether Piru stands on a dark ground there, at `hour`. `nil` leaves it to
     /// the color scheme.
     func isDark(hour _: Double) -> Bool? {
@@ -62,11 +57,10 @@ enum MascotScenery: String, CaseIterable, Identifiable {
 }
 
 extension Outfit {
-    /// The scenery, or the plain one while it comes with Everything, Forever and
-    /// this person does not own it.
+    /// The scenery, or the plain one while its collection is closed to this person.
     @MainActor var background: MascotScenery {
         let chosen = MascotScenery(rawValue: scenery) ?? .plain
-        return chosen.comesWithEverything && !PiruClub.hasEverything ? .plain : chosen
+        return WardrobeAccess.drawing.opens(chosen) ? chosen : .plain
     }
 }
 

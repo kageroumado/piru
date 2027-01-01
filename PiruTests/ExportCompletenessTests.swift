@@ -389,6 +389,7 @@ private let excludedSettingKeys: [String: String] = [
     "shareLimits": "when this device ends the shares it made; a restore elsewhere has no such shares to end",
     "alwaysTogether": "who this device keeps in the owner's sessions and the marks it made; a restore elsewhere has no such pairings",
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
+    "proOpen": "the app rewrites it from StoreKit and the gift at launch",
     "skinsPickerSeen": "prompt flag",
     "pro.isFounder": "AppTransaction re-establishes pre-Pro Founder eligibility on this install",
     "pro.graceStartedAt": "device-local start of the automatic 30-day Piru Pro grace window",

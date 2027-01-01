@@ -24,7 +24,8 @@ struct PiruProTests {
         #expect(EffectInsightsEntitlement.enforcesGate)
         #expect(ClubProducts.monthly == "\(AppIdentity.bundleID).club.monthly")
         #expect(ClubProducts.annual == "\(AppIdentity.bundleID).club.annual")
-        #expect(ClubProducts.all == [ClubProducts.annual, ClubProducts.monthly])
+        #expect(ClubProducts.forever == "\(AppIdentity.bundleID).pro.forever")
+        #expect(ClubProducts.all == [ClubProducts.annual, ClubProducts.monthly, ClubProducts.forever])
 
         struct Catalog: Decodable {
             struct Product: Decodable {
@@ -175,38 +176,46 @@ struct PiruProTests {
 
     @Test
     func `Founder icon appears only for Founders and remains selectable after grace expires`() {
-        let nonFounderIcons = PiruAppIcon.visibleCases(isFounder: false)
-        #expect(!nonFounderIcons.contains(.founder))
-        #expect(!PiruAppIcon.founder.isUnlocked(hasEverything: true, isFounder: false))
-        #expect(!PiruAppIcon.founder.isUnlocked(hasEverything: false, isFounder: false))
+        #expect(!PiruAppIcon.visibleCases(isFounder: false, hasEverything: true).contains(.founder))
+        #expect(!PiruAppIcon.founder.isUnlocked(isProOpen: true, hasEverything: true, isFounder: false))
+        #expect(PiruAppIcon.visibleCases(isFounder: true, hasEverything: false).contains(.founder))
+        #expect(PiruAppIcon.founder.isUnlocked(isProOpen: false, hasEverything: false, isFounder: true))
+    }
 
-        let founderIcons = PiruAppIcon.visibleCases(isFounder: true)
-        #expect(founderIcons.contains(.founder))
-        #expect(PiruAppIcon.founder.isUnlocked(hasEverything: false, isFounder: true))
-        #expect(PiruAppIcon.founder.isUnlocked(hasEverything: true, isFounder: true))
-
-        // The default icon is always open; the recolors come with Everything, Forever.
-        #expect(PiruAppIcon.piru.isUnlocked(hasEverything: false, isFounder: false))
-        #expect(!PiruAppIcon.coral.isUnlocked(hasEverything: false, isFounder: true))
-        #expect(PiruAppIcon.coral.isUnlocked(hasEverything: true, isFounder: false))
+    /// At most five icons in front of anyone: Original, Pro's two, Founder, and a season's.
+    @Test
+    func `Pro opens two icons and Everything, Forever keeps the rest`() {
+        #expect(PiruAppIcon.visibleCases(isFounder: false, hasEverything: false) == [.piru, .midnight, .snow])
+        #expect(PiruAppIcon.visibleCases(isFounder: true, hasEverything: true) == PiruAppIcon.allCases)
+        #expect(PiruAppIcon.piru.isUnlocked(isProOpen: false, hasEverything: false, isFounder: false))
+        #expect(!PiruAppIcon.midnight.isUnlocked(isProOpen: false, hasEverything: false, isFounder: true))
+        #expect(PiruAppIcon.midnight.isUnlocked(isProOpen: true, hasEverything: false, isFounder: false))
+        #expect(!PiruAppIcon.coral.isUnlocked(isProOpen: true, hasEverything: false, isFounder: true))
+        #expect(PiruAppIcon.coral.isUnlocked(isProOpen: false, hasEverything: true, isFounder: false))
+        #expect(PiruAppIcon(iconName: "Piru-snow") == .snow)
     }
 
     // MARK: - Everything, Forever
 
     @Test
-    func `A subscription opens no scene that comes with Everything, Forever`() {
+    func `Pro opens its own scenes and no scene of a collection off sale`() {
         var outfit = Outfit(pieces: [])
         outfit.scenery = MascotScenery.stars.rawValue
         PiruClub.$testingStanding.withValue(.member) {
             PiruClub.$testingHasEverything.withValue(false) {
                 #expect(PiruClub.isOpen)
                 #expect(outfit.background == .plain)
+                outfit.scenery = MascotScenery.rain.rawValue
+                #expect(outfit.background == .rain)
+                outfit.scenery = MascotScenery.stars.rawValue
             }
             PiruClub.$testingHasEverything.withValue(true) {
                 #expect(outfit.background == .stars)
             }
         }
-        #expect(MascotScenery.allCases.filter { !$0.comesWithEverything } == [.plain, .window])
+        let open = WardrobeAccess(track: DiaryTrack(pages: 0, earned: []), isProOpen: false, hasEverything: false)
+        #expect(MascotScenery.allCases.filter(open.opens) == [.plain, .window])
+        #expect(MascotScenery.allCases.filter(open.shows) == [.plain, .window, .rain, .library])
     }
 
     // MARK: - First Automatic Offer

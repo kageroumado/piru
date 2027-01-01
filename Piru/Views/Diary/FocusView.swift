@@ -84,7 +84,7 @@ struct FocusView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                MascotStage(outfit: store.outfit, mood: .calm, pleased: pleased, atDesk: true)
+                MascotStage(outfit: store.drawn, mood: .calm, pleased: pleased, atDesk: true)
                     .frame(minHeight: Metrics.stageMinHeight, maxHeight: Metrics.stageMaxHeight)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxWidth: .infinity)
@@ -186,27 +186,28 @@ struct SceneryMenu: View {
     @State private var store = OutfitStore.shared
 
     var body: some View {
+        let access = WardrobeAccess.drawing
         Menu("Background", systemImage: "photo") {
-            ForEach(MascotScenery.allCases) { scenery in
+            ForEach(MascotScenery.allCases.filter(access.shows)) { scenery in
                 // A Toggle draws its checkmark in the menu's own leading column, so the
                 // titles stay aligned.
                 Toggle(isOn: Binding(
                     get: { store.outfit.background == scenery },
-                    set: { _ in choose(scenery) },
+                    set: { _ in choose(scenery, access: access) },
                 )) {
                     Text(scenery.title)
                     // A second Text in a menu item is its subtitle.
-                    if scenery.comesWithEverything, !PiruClub.hasEverything { Text("Everything, Forever") }
+                    if !access.opens(scenery) { Text("Piru Pro") }
                 }
             }
         }
     }
 
-    private func choose(_ scenery: MascotScenery) {
-        if scenery.comesWithEverything, !PiruClub.hasEverything {
-            navigator.present(.club(lead: .scenery))
-        } else {
+    private func choose(_ scenery: MascotScenery, access: WardrobeAccess) {
+        if access.opens(scenery) {
             store.outfit.scenery = scenery.rawValue
+        } else {
+            navigator.present(.club(lead: .scenery))
         }
     }
 }

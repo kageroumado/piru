@@ -246,10 +246,11 @@
                         OutfitStore.shared.outfit = .first
                         await stage.push(.wardrobe, in: .tools)
                     },
-                    // One shelf open, with the colors and styles of a worn piece.
+                    // One shelf open, with the colors and styles of a worn piece. The pictures
+                    // show the earned track and Pro's collections: what 1.20 offers everyone.
                     Screen(name: "wardrobe-colors") { stage in
                         WardrobeShelf.staged = .head
-                        OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
+                        OutfitStore.shared.outfit = Outfit(pieces: ["cap", "heartglasses", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
                         await stage.push(.wardrobe, in: .tools)
                     },
                     Screen(name: "diary") { stage in
@@ -263,13 +264,13 @@
                         await stage.push(.appointment, in: .insights)
                     },
                     Screen(name: "focus") { stage in
-                        OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
+                        OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "nightcap"])
                         OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
                         await stage.push(.focus, in: .tools)
                     },
                     Screen(name: "share-piru") { stage in
-                        OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
-                        OutfitStore.shared.outfit.scenery = MascotScenery.garden.rawValue
+                        OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "sparkles", "angel", "bowtie"])
+                        OutfitStore.shared.outfit.scenery = MascotScenery.rain.rawValue
                         stage.tab(.journal)
                         stage.present(.sharePiru)
                     },

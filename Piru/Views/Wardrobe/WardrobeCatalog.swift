@@ -14,6 +14,7 @@ nonisolated struct WardrobeCatalog: Decodable {
     let slots: [String]
     let skins: [Capsule]
     let pieces: [Piece]
+    let collections: [Collection]
     let parts: [Part]
     let looks: [Look]
     let pairs: [[String]]
@@ -40,17 +41,22 @@ nonisolated struct WardrobeCatalog: Decodable {
     struct Piece: Decodable, Identifiable {
         let id: String
         let slot: String
-        /// How many Diary pages it takes.
+        /// How many Diary pages it takes, when it is on the earned track.
         let pages: Int
-        /// Whether it is on Piru Pro's part of the track.
-        let club: Bool
+        /// The collection it belongs to; `nil` puts it on the Diary's earned track.
+        let collection: String?
         /// Parts of the face this piece takes the place of.
         let hides: [String]
         let colors: [Tint]
         let styles: [Style]
 
         var prize: DiaryTrack.Prize {
-            DiaryTrack.Prize(id: id, pages: pages, club: club)
+            DiaryTrack.Prize(id: id, pages: pages)
+        }
+
+        /// What kind of collection it is in; `nil` on the earned track.
+        var kind: Collection.Kind? {
+            collection.flatMap { WardrobeCatalog.collectionByID[$0]?.kind }
         }
 
         func style(_ id: String?) -> Style {
@@ -60,6 +66,24 @@ nonisolated struct WardrobeCatalog: Decodable {
         func colorIndex(_ name: String?) -> Int {
             colors.firstIndex { $0.name == name } ?? 0
         }
+    }
+
+    /// Pieces that are had together, and the scene that comes with them.
+    struct Collection: Decodable, Identifiable {
+        enum Kind: String, Decodable {
+            /// Comes with Piru Pro.
+            case pro
+            /// Sold whole, once.
+            case shop
+            /// Sold whole between its dates, then never again.
+            case season
+        }
+
+        let id: String
+        let kind: Kind
+        let pieces: [String]
+        /// A `MascotScenery` raw value.
+        let scene: String?
     }
 
     struct Tint: Decodable {
@@ -176,7 +200,10 @@ nonisolated extension WardrobeCatalog {
         }
     }()
 
-    static let prizes = shared.pieces.map(\.prize)
+    /// The Diary's earned track: every piece in no collection.
+    static let trackPrizes = shared.pieces.filter { $0.collection == nil }.map(\.prize)
+
+    static let collectionByID = Dictionary(uniqueKeysWithValues: shared.collections.map { ($0.id, $0) })
 
     static let byID = Dictionary(uniqueKeysWithValues: shared.pieces.map { ($0.id, $0) })
 
@@ -222,16 +249,15 @@ nonisolated extension Outfit {
         }
     }
 
-    /// A few of the pieces in `earned` that go together, in colors of their own
-    /// where any color may be worn.
-    mutating func surprise(from earned: Set<String>, anyColor: Bool = true, using generator: inout some RandomNumberGenerator) {
+    /// A few of the pieces in `earned` that go together, in colors of their own.
+    mutating func surprise(from earned: Set<String>, using generator: inout some RandomNumberGenerator) {
         pieces = []
         let wanted = Int.random(in: 3 ... 6, using: &generator)
         for piece in WardrobeCatalog.shared.pieces.filter({ earned.contains($0.id) }).shuffled(using: &generator) where pieces.count < wanted {
             guard pieces.allSatisfy({ WardrobeCatalog.fit($0, piece.id) }) else { continue }
             pieces.append(piece.id)
             choices[piece.id] = Choice(
-                color: anyColor ? piece.colors.randomElement(using: &generator)?.name : piece.colors.first?.name,
+                color: piece.colors.randomElement(using: &generator)?.name,
                 style: piece.styles.randomElement(using: &generator)?.id,
             )
         }

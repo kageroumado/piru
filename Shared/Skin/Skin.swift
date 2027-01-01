@@ -157,7 +157,8 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         // else, so they are never sold. Glyph is the site's look too, but a
         // skin in its own right with a scene of its own, and it is sold.
         case .elyPink, .doseWiki, .substanceWiki: .free
-        case .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .hanabi, .selenia, .kaleidoscope, .glyph: .animated
+        case .tsuki, .astrelia, .paperGarden, .yuki, .hebi, .kumo, .hanabi, .selenia, .kaleidoscope, .glyph: .animated
+        case .hotaru, .jellyfish: .pro
         case .gatsby, .irie: .vanity
         }
     }
@@ -351,6 +352,9 @@ nonisolated enum SkinTier: Sendable {
     case animated
     /// A still scene, bespoke type and gilded buttons: priced above the rest.
     case vanity
+    /// An animated skin that comes with Piru Pro. Its own product is off sale;
+    /// whoever bought it before keeps it.
+    case pro
 }
 
 /// The App Store product identifiers. In `Shared/` beside `Skin` because the
@@ -361,11 +365,22 @@ nonisolated enum SkinProducts {
     /// check consults, so a skin added later is covered with no store change.
     static let everything = "\(AppIdentity.bundleID).everything.forever"
 
-    /// Every identifier the app sells, for the product request. A shelved skin
-    /// is not on sale.
+    /// The skins on sale one by one, for the product request. A shelved skin and
+    /// a Pro skin are not; Everything, Forever is off sale and only restored.
     static var all: [String] {
-        Skin.allCases.filter { !Skin.shelved.contains($0) }.compactMap(\.productID) + [everything]
+        Skin.allCases.filter { !Skin.shelved.contains($0) && $0.tier != .pro }.compactMap(\.productID)
     }
+}
+
+/// App Store product identifiers of Piru Pro. In `Shared/` beside the skins
+/// because a Pro skin is usable through any of them.
+/// The subscriptions keep `.club.` to match their App Store Connect products.
+nonisolated enum ClubProducts {
+    static let monthly = "\(AppIdentity.bundleID).club.monthly"
+    static let annual = "\(AppIdentity.bundleID).club.annual"
+    /// Piru Pro bought once.
+    static let forever = "\(AppIdentity.bundleID).pro.forever"
+    static let all = [annual, monthly, forever]
 }
 
 /// The skin preference's suite and defaults. One source of truth so the app's
@@ -398,13 +413,15 @@ nonisolated enum SkinDefaults {
     }
 
     /// Whether this person may wear `skin`: it is free, or they own it, or they
-    /// own everything.
+    /// own everything, or it is a Pro skin and Pro is open.
     static func usable(_ skin: Skin, in defaults: UserDefaults? = DefaultsSuite.appGroup.store) -> Bool {
-        usable(skin, owned: ownedProducts(in: defaults))
+        usable(skin, owned: ownedProducts(in: defaults), isProOpen: defaults?[.proOpen] ?? false)
     }
 
-    static func usable(_ skin: Skin, owned: Set<String>) -> Bool {
+    /// `isProOpen` covers what no product id shows: the 30-day gift and a build that sells nothing.
+    static func usable(_ skin: Skin, owned: Set<String>, isProOpen: Bool = false) -> Bool {
         guard let productID = skin.productID else { return true }
-        return owned.contains(productID) || owned.contains(SkinProducts.everything)
+        if owned.contains(productID) || owned.contains(SkinProducts.everything) { return true }
+        return skin.tier == .pro && (isProOpen || !owned.isDisjoint(with: ClubProducts.all))
     }
 }

@@ -261,16 +261,45 @@ struct SkinShopTests {
         let products: [Product]
     }
 
-    /// Catches a mistyped identifier here, before App Store Connect does.
+    /// Catches a mistyped identifier here, before App Store Connect does. The
+    /// catalog also holds what is off sale and only restored: the Pro skins'
+    /// own products and Everything, Forever.
     @Test
-    func `The StoreKit catalog sells exactly what the app asks for`() throws {
+    func `The StoreKit catalog holds what the app sells and what it restores`() throws {
         let url = URL(filePath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "StoreKit/Skins.storekit")
         let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))
+        let restored = Skin.allCases.filter { $0.tier == .pro }.compactMap(\.productID) + [SkinProducts.everything]
         // `pipeline/xc.py` runs the tests under a bundle identifier of its own.
-        let asked = SkinProducts.all.map { $0.replacing(AppIdentity.bundleID, with: "glass.kagerou.piru", maxReplacements: 1) }
-        #expect(Set(catalog.products.map(\.productID)) == Set(asked))
+        let expected = (SkinProducts.all + [ClubProducts.forever] + restored)
+            .map { $0.replacing(AppIdentity.bundleID, with: "glass.kagerou.piru", maxReplacements: 1) }
+        #expect(Set(catalog.products.map(\.productID)) == Set(expected))
         #expect(catalog.products.allSatisfy { $0.type == "NonConsumable" })
+        #expect(!SkinProducts.all.contains(SkinProducts.everything))
+    }
+
+    @Test
+    func `A Pro skin comes with any way of holding Pro`() {
+        for product in ClubProducts.all + [SkinProducts.everything] {
+            let (shop, _) = makeShop(freshDefaults())
+            shop.setOwned([product])
+            #expect(shop.owns(.jellyfish) && shop.owns(.hotaru), "\(product)")
+            #expect(product == SkinProducts.everything || !shop.owns(.tsuki), "\(product)")
+        }
+        let (shop, _) = makeShop(freshDefaults())
+        #expect(!shop.owns(.jellyfish))
+        #expect(SkinDefaults.usable(.jellyfish, owned: [], isProOpen: true))
+        #expect(!SkinDefaults.usable(.tsuki, owned: [], isProOpen: true))
+    }
+
+    /// The 30-day gift shows in no product id, so the extensions read the mirror.
+    @Test
+    func `The extensions draw a Pro skin while Pro is open`() {
+        let defaults = freshDefaults()
+        #expect(!SkinDefaults.usable(.jellyfish, in: defaults))
+        defaults[.proOpen] = true
+        #expect(SkinDefaults.usable(.jellyfish, in: defaults))
+        #expect(!SkinDefaults.usable(.kumo, in: defaults))
     }
 }

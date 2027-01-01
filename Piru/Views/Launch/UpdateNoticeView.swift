@@ -351,7 +351,8 @@ private struct ProGiftContents: View {
         ("calendar", "4 Weeks and Since Appointment in What Changed?"),
         ("doc.text", "A one-page summary in Next Appointment"),
         ("waveform.path.ecg", "Curves fitted to your check-ins"),
-        ("hanger", "Every wardrobe piece in every color"),
+        ("hanger", "Two wardrobe collections in the Diary"),
+        ("paintpalette", "Aurora and Jellyfish in Skins"),
     ]
 
     var body: some View {
@@ -390,7 +391,7 @@ private struct PiruProGiftEndedNoticeView: View {
         } message: {
             VStack(spacing: Spacing.md) {
                 Text("Thank you for being here early. Everything that was free before is still free. The Founder icon stays yours.")
-                Text("7-Day Effects, longer comparisons, the appointment summary, fitted curves, and the whole wardrobe now need Piru Pro. Nothing you logged or wrote is gone.")
+                Text("7-Day Effects, longer comparisons, the appointment summary, fitted curves, and Pro's collections and skins now need Piru Pro. Nothing you logged, wrote, or earned is gone.")
             }
         } actions: {
             GlassPillButton(title: "See Piru Pro", action: openPro)

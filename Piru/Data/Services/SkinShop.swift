@@ -7,7 +7,7 @@ import WidgetKit
 
 /// What this person owns from the App Store, and the way to buy more.
 ///
-/// Manages skins, Piru Pro subscriptions, and "Everything, Forever" through
+/// Manages skins, Piru Pro, and the off-sale "Everything, Forever" through
 /// StoreKit's on-device verified entitlements — no receipt leaves the device.
 /// Owned identifiers are mirrored into the app group so the widget and Live
 /// Activity, which have no StoreKit, resolve the same skin through
@@ -74,7 +74,18 @@ final class SkinShop {
     // MARK: - Ownership
 
     func owns(_ skin: Skin) -> Bool {
-        SkinDefaults.usable(skin, owned: owned)
+        SkinDefaults.usable(skin, owned: owned, isProOpen: isProOpen)
+    }
+
+    /// Whether Pro is open for this shop's owner. Only the shared shop knows the
+    /// 30-day gift and the channel; another one goes by what it owns.
+    private var isProOpen: Bool {
+        PiruClub.isMember(owning: owned) || (self === SkinShop.shared && PiruClub.standing != .visitor)
+    }
+
+    /// Whether Pro is held bought once, so there is no subscription to manage.
+    var ownsProForever: Bool {
+        owned.contains(ClubProducts.forever)
     }
 
     var ownsEverything: Bool {
@@ -86,16 +97,23 @@ final class SkinShop {
         skin.productID.flatMap { products[$0] }
     }
 
-    var everythingProduct: Product? {
-        products[SkinProducts.everything]
-    }
-
     /// Replaces the owned set, mirrors it for the extensions, and lets
     /// ``SkinStore`` re-resolve the skin it is wearing.
     func setOwned(_ productIDs: Set<String>) {
-        guard productIDs != owned else { return }
+        guard productIDs != owned else { return mirrorProOpen() }
         owned = productIDs
         defaults[.skinOwnedProducts] = productIDs.sorted()
+        defaults[.proOpen] = isProOpen
+        skins.ownershipChanged()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Mirrors whether Pro is open, which the 30-day gift changes with no
+    /// purchase, and lets ``SkinStore`` re-resolve a Pro skin it is wearing.
+    func mirrorProOpen() {
+        let open = isProOpen
+        guard defaults[.proOpen] != open else { return }
+        defaults[.proOpen] = open
         skins.ownershipChanged()
         WidgetCenter.shared.reloadAllTimelines()
     }

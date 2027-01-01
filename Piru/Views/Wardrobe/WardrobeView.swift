@@ -5,8 +5,8 @@ import SwiftUI
 ///
 /// Any number of pieces at once. Two are kept apart only when they sit in the
 /// same place or one would go through the other; putting one on then takes the
-/// other off, and the screen says which. A piece the Diary has not reached yet
-/// can be tried on, and comes off again with the screen.
+/// other off, and the screen says which. A piece that is not theirs yet can be
+/// tried on, and comes off again with the screen.
 struct WardrobeView: View {
     @Environment(\.appNavigator) private var navigator
     @Query private var pages: [DiaryPage]
@@ -25,8 +25,8 @@ struct WardrobeView: View {
         static let sideBySideWidth: CGFloat = 700
     }
 
-    private var track: DiaryTrack {
-        DiaryTrack(pages: pages.count(where: \.isWritten), isClubOpen: PiruClub.isOpen, earned: store.outfit.earned)
+    private var access: WardrobeAccess {
+        WardrobeAccess(pages: pages.count(where: \.isWritten))
     }
 
     var body: some View {
@@ -57,11 +57,11 @@ struct WardrobeView: View {
                 }
             }
         }
-        .onAppear { store.keepEarned(track: track) }
+        .onAppear { store.keepEarned(track: access.track) }
     }
 
     private var stage: some View {
-        MascotStage(outfit: fitting ?? store.outfit, mood: .current(), pleased: pleased)
+        MascotStage(outfit: fitting ?? store.drawn, mood: .current(), pleased: pleased)
             .overlay(alignment: .bottom) { WardrobeNoteLabel(note: note) { navigator.present(.club(lead: .wardrobe)) } }
     }
 
@@ -72,7 +72,7 @@ struct WardrobeView: View {
                 VStack(spacing: Spacing.xl) {
                     if let piece = tailored { WardrobeTailor(piece: piece, choice: choice(of: piece.id)) }
                     if shelf == .looks { WardrobeSaved(store: store, wear: wear) }
-                    WardrobeGrid(shelf: shelf, outfit: fitting ?? store.outfit, track: track, toggle: toggle, wear: wear, dye: dye)
+                    WardrobeGrid(shelf: shelf, outfit: fitting ?? store.drawn, access: access, toggle: toggle, wear: wear, dye: dye)
                 }
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.top, Spacing.sm)
@@ -96,13 +96,9 @@ struct WardrobeView: View {
         }
     }
 
-    private func isEarned(_ id: String) -> Bool {
-        WardrobeCatalog.byID[id].map { track.isEarned($0.prize) } ?? false
-    }
-
     private func toggle(_ piece: String) {
-        guard isEarned(piece) else {
-            var trial = fitting ?? store.outfit
+        guard access.canWear(piece) else {
+            var trial = fitting ?? store.drawn
             if trial.wears(piece) { trial.takeOff(piece) } else { trial.putOn(piece) }
             tryOn(trial)
             return
@@ -119,8 +115,8 @@ struct WardrobeView: View {
 
     private func wear(_ look: WardrobeCatalog.Look) {
         tailoring = nil
-        guard look.pieces.allSatisfy(isEarned) else {
-            var trial = store.outfit
+        guard look.pieces.allSatisfy(access.canWear) else {
+            var trial = store.drawn
             trial.wear(look)
             tryOn(trial)
             return
@@ -144,17 +140,19 @@ struct WardrobeView: View {
 
     private func surprise() {
         var generator = SystemRandomNumberGenerator()
-        let earned = Set(WardrobeCatalog.prizes.filter(track.isEarned).map(\.id)), isClubOpen = PiruClub.isOpen
-        change { $0.surprise(from: earned, anyColor: isClubOpen, using: &generator); return [] }
+        let access = access
+        let wearable = Set(WardrobeCatalog.shared.pieces.filter { access.lock(on: $0) == nil }.map(\.id))
+        change { $0.surprise(from: wearable, using: &generator); return [] }
         tailoring = store.outfit.pieces.last
     }
 
     /// Shows an outfit without wearing it, and says what is missing.
     private func tryOn(_ trial: Outfit) {
-        let missing = trial.pieces.filter { !isEarned($0) }
+        let access = access
+        let missing = trial.pieces.filter { !access.canWear($0) }
         fitting = missing.isEmpty ? nil : trial
         withAnimation(.smooth) {
-            note = missing.compactMap { WardrobeCatalog.byID[$0] }.max { $0.pages < $1.pages }.map { .trying($0, pagesToGo: track.pagesToGo($0.prize)) }
+            note = access.furthest(of: missing).map { .trying($0, lock: access.lock(on: $0)) }
         }
         pleased += 1
     }
@@ -180,7 +178,7 @@ extension MascotMood {
 /// What the stage has to say about the last tap.
 private enum WardrobeNote: Equatable {
     case madeRoom([String])
-    case trying(WardrobeCatalog.Piece, pagesToGo: Int)
+    case trying(WardrobeCatalog.Piece, lock: WardrobeAccess.Lock?)
 
     static func == (lhs: WardrobeNote, rhs: WardrobeNote) -> Bool {
         switch (lhs, rhs) {
@@ -202,16 +200,16 @@ private struct WardrobeNoteLabel: View {
                 case let .madeRoom(off):
                     let names = off.compactMap { WardrobeCatalog.byID[$0].map { String(localized: $0.title) } }
                     Text("Took off \(names.formatted(.list(type: .and))) to make room.")
-                case let .trying(piece, pagesToGo):
-                    if pagesToGo > 0, piece.club, !PiruClub.isOpen {
-                        // A Pro piece is earned by pages too, so the line names both.
-                        Text("Trying on \(String(localized: piece.title)). With Piru Pro, pages to go: \(pagesToGo)")
-                    } else if pagesToGo > 0 {
+                case let .trying(piece, lock):
+                    switch lock {
+                    case let .pages(pagesToGo):
                         Text("Trying on \(String(localized: piece.title)). Pages to go: \(pagesToGo)")
-                    } else {
+                    case .pro:
+                        Text("Trying on \(String(localized: piece.title)). It comes with Piru Pro.")
+                        ClubMark()
+                    case .unsold, nil:
                         Text("Trying on \(String(localized: piece.title)).")
                     }
-                    if piece.club, !PiruClub.isOpen { ClubMark() }
                 }
             }
             .captionSecondary()
@@ -221,7 +219,7 @@ private struct WardrobeNoteLabel: View {
             .padding(.bottom, Spacing.sm)
             .transition(.opacity)
 
-            if case let .trying(piece, _) = note, piece.club, !PiruClub.isOpen {
+            if case .trying(_, lock: .pro) = note {
                 Button(action: openClub) { content }
                     .buttonStyle(.plain)
             } else {
@@ -389,7 +387,7 @@ private struct WardrobeShelfPicker: View {
 private struct WardrobeGrid: View {
     let shelf: WardrobeShelf
     let outfit: Outfit
-    let track: DiaryTrack
+    let access: WardrobeAccess
     let toggle: (String) -> Void
     let wear: (WardrobeCatalog.Look) -> Void
     let dye: (String) -> Void
@@ -400,12 +398,11 @@ private struct WardrobeGrid: View {
         LazyVGrid(columns: columns, spacing: Spacing.lg) {
             switch shelf {
             case .looks:
-                ForEach(WardrobeCatalog.shared.looks) { look in
-                    // A look waits for the piece that is furthest away.
-                    let lock = look.pieces.compactMap { WardrobeCatalog.byID[$0]?.prize }.filter { !track.isEarned($0) }.max { $0.pages < $1.pages }
+                // A look shows when every piece of it does, and waits for the one furthest away.
+                ForEach(WardrobeCatalog.shared.looks.filter { $0.pieces.allSatisfy(access.shows) }) { look in
                     WardrobeTile(
                         title: WardrobeNames.looks[look.name], outfit: dressed(in: look), isWorn: Set(look.pieces) == Set(outfit.pieces),
-                        lock: lock, pagesToGo: lock.map(track.pagesToGo) ?? 0,
+                        lock: access.furthest(of: look.pieces).flatMap(access.lock),
                     ) { wear(look) }
                 }
             case .capsule:
@@ -416,10 +413,10 @@ private struct WardrobeGrid: View {
                     ) { dye(capsule.id) }
                 }
             default:
-                ForEach(WardrobeCatalog.shared.pieces.filter { $0.slot == shelf.slot }) { piece in
+                ForEach(WardrobeCatalog.shared.pieces.filter { $0.slot == shelf.slot && access.shows($0) }) { piece in
                     WardrobeTile(
                         title: piece.title, outfit: outfit, piece: piece.id, isWorn: outfit.wears(piece.id),
-                        lock: track.isEarned(piece.prize) ? nil : piece.prize, pagesToGo: track.pagesToGo(piece.prize),
+                        lock: access.lock(on: piece),
                     ) { toggle(piece.id) }
                 }
             }
@@ -439,8 +436,7 @@ private struct WardrobeTile: View {
     var piece: String?
     let isWorn: Bool
     /// What the piece still takes, or `nil` for one that can be worn.
-    var lock: DiaryTrack.Prize?
-    var pagesToGo = 0
+    var lock: WardrobeAccess.Lock?
     let action: () -> Void
 
     private enum Metrics {
@@ -460,15 +456,16 @@ private struct WardrobeTile: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2, reservesSpace: lock == nil)
                 }
-                if let lock {
-                    if pagesToGo > 0 {
-                        Label { Text(pagesToGo, format: .number) } icon: { Image(systemName: "lock.fill") }
-                            .font(.caption2)
-                            .foregroundStyle(Theme.secondaryLabel)
-                            .accessibilityLabel(Text("Pages to go: \(pagesToGo)"))
-                    } else if lock.club {
-                        ClubMark()
-                    }
+                switch lock {
+                case let .pages(pagesToGo):
+                    Label { Text(pagesToGo, format: .number) } icon: { Image(systemName: "lock.fill") }
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .accessibilityLabel(Text("Pages to go: \(pagesToGo)"))
+                case .pro:
+                    ClubMark()
+                case .unsold, nil:
+                    EmptyView()
                 }
             }
             .padding(Spacing.md)
@@ -491,8 +488,6 @@ private struct WardrobeTailor: View {
     let piece: WardrobeCatalog.Piece
     @Binding var choice: Outfit.Choice
 
-    @Environment(\.appNavigator) private var navigator
-
     private enum Metrics {
         static let swatch: CGFloat = 26
     }
@@ -504,7 +499,6 @@ private struct WardrobeTailor: View {
                 Spacer(minLength: Spacing.md)
                 Text(WardrobeNames.colors[color] ?? "")
                     .captionSecondary()
-                if piece.colors.count > 1, !PiruClub.isOpen { ClubMark() }
             }
             if piece.styles.count > 1 {
                 Picker(selection: style) {
@@ -521,7 +515,7 @@ private struct WardrobeTailor: View {
                 HStack(spacing: Spacing.xxs) {
                     ForEach(piece.colors, id: \.name) { tint in
                         Button {
-                            if tint.name == piece.colors[0].name || PiruClub.isOpen { choice.color = tint.name } else { navigator.present(.club(lead: .wardrobe)) }
+                            choice.color = tint.name
                         } label: {
                             WardrobeSwatch(tint: tint, side: Metrics.swatch, isSelected: tint.name == color)
                         }
@@ -595,7 +589,7 @@ struct DiaryToolCard: View {
     var body: some View {
         GlanceCard(icon: "heart", title: Text("Diary"), route: .diary) {
             HStack(spacing: Spacing.xl) {
-                MascotPicture(outfit: store.outfit, side: Metrics.picture)
+                MascotPicture(outfit: store.drawn, side: Metrics.picture)
                 Text("Daily check-ins and Piru’s wardrobe")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)

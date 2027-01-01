@@ -15,13 +15,14 @@ enum MascotWidgetPictures {
         pending = Task(name: "Draw Piru for the widget") {
             try? await Task.sleep(for: settle)
             guard !Task.isCancelled else { return }
-            await write(OutfitStore.shared.outfit)
+            await write(OutfitStore.shared.drawn)
         }
     }
 
     /// Draws them only when the files are missing or the outfit or scenery changed.
     static func refreshAtLaunch() {
-        let outfit = OutfitStore.shared.outfit
+        // The drawn outfit, so a collection that closed since the last launch is drawn off.
+        let outfit = OutfitStore.shared.drawn
         guard needsWrite(for: outfit) else { return }
         outfitChanged()
     }

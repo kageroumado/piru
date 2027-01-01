@@ -129,20 +129,14 @@ struct SkinsView: View {
     @Environment(\.appNavigator) private var navigator
 
     private enum Anchor {
-        static let offer = "offer"
         static let studio = "studio"
         static let grid = "grid"
     }
 
-    private var showsOffer: Bool {
-        shop.ownsEverything || shop.everythingProduct != nil
-    }
-
-    /// The row the All Skins button brings to the top: the offer that sits
-    /// over the grid, so the grid's header lands under it and in view. A
-    /// section header cannot be scrolled to, only a row.
+    /// The row the All Skins button brings to the top. A section header
+    /// cannot be scrolled to, only a row.
     private var allSkinsTarget: AnyHashable {
-        if showsOffer { Anchor.offer } else if layout == .list { Skin.available[0] } else { Anchor.grid }
+        layout == .list ? Skin.available[0] : Anchor.grid
     }
 
     var body: some View {
@@ -213,10 +207,6 @@ struct SkinsView: View {
                             .wrappingFooter()
                     }
 
-                    if showsOffer {
-                        Section { SkinEverythingOffer().id(Anchor.offer) }
-                    }
-
                     Section {
                         if layout == .list {
                             ForEach(Skin.available) { skin in
@@ -247,7 +237,7 @@ struct SkinsView: View {
                             Text("Paid skins are in the App Store version. You can still try any of them on here.")
                                 .wrappingFooter()
                         } else {
-                            Text("Buy a skin once. It is yours to keep. Everything, Forever includes every skin.")
+                            Text("Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro.")
                                 .wrappingFooter()
                         }
                     }

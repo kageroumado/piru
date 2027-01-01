@@ -18,22 +18,53 @@ nonisolated enum PiruAppIcon: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    var isFounderOnly: Bool {
-        self == .founder
+    /// Who has it.
+    enum Holder {
+        case everyone
+        case pro
+        /// Installs from before Piru Pro.
+        case founders
+        /// Off sale, or waiting for its season's collection; Everything, Forever holds them all.
+        case everything
     }
 
-    /// Icons visible in the picker; `.founder` appears only for pre-1.20 Founders.
-    static func visibleCases(isFounder: Bool) -> [PiruAppIcon] {
-        allCases.filter { !$0.isFounderOnly || isFounder }
-    }
-
-    /// Whether `self` can be selected. The recolors come with Everything, Forever.
-    func isUnlocked(hasEverything: Bool, isFounder: Bool) -> Bool {
+    var holder: Holder {
         switch self {
-        case .piru: true
-        case .founder: isFounder
-        default: hasEverything
+        case .piru: .everyone
+        case .midnight, .snow: .pro
+        case .founder: .founders
+        case .coral, .lilac, .honey, .mint, .sky, .berry: .everything
         }
+    }
+
+    var isFounderOnly: Bool {
+        holder == .founders
+    }
+
+    /// Icons in the picker: everyone's, Pro's, and the ones this person has.
+    static func visibleCases(isFounder: Bool, hasEverything: Bool) -> [PiruAppIcon] {
+        allCases.filter { icon in
+            switch icon.holder {
+            case .everyone, .pro: true
+            case .founders: isFounder
+            case .everything: hasEverything
+            }
+        }
+    }
+
+    /// Whether `self` can be selected now.
+    func isUnlocked(isProOpen: Bool, hasEverything: Bool, isFounder: Bool) -> Bool {
+        switch holder {
+        case .everyone: true
+        case .pro: isProOpen || hasEverything
+        case .founders: isFounder
+        case .everything: hasEverything
+        }
+    }
+
+    init?(iconName: String) {
+        guard let icon = Self.allCases.first(where: { $0.iconName == iconName }) else { return nil }
+        self = icon
     }
 
     /// The bundle's name for it; `nil` is the icon the app came with.

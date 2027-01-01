@@ -251,6 +251,21 @@
       "productID": "glass.kagerou.piru.everything.forever",
       "referenceName": "Everything, forever",
       "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "79.99",
+      "familyShareable": true,
+      "internalID": "5B1E07C4",
+      "localizations": [
+        {
+          "description": "Piru Pro for good. You pay once.",
+          "displayName": "Piru Pro Forever",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "glass.kagerou.piru.pro.forever",
+      "referenceName": "Piru Pro Forever",
+      "type": "NonConsumable"
     }
   ],
   "settings": {

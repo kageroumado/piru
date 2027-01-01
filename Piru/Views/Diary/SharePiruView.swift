@@ -48,13 +48,13 @@ struct SharePiruView: View {
                 }
             }
         }
-        .task(id: store.outfit) { await make() }
+        .task(id: store.drawn) { await make() }
     }
 
     private func make() async {
-        let scenery = store.outfit.background
+        let outfit = store.drawn, scenery = outfit.background
         let isDark = scenery.isDark(hour: 12) ?? (colorScheme == .dark)
-        let request = MascotPictures.Request(outfit: store.outfit, dark: isDark, pixels: 1_200)
+        let request = MascotPictures.Request(outfit: outfit, dark: isDark, pixels: 1_200)
         guard let piru = await MascotPictures.shared.picture(request) else { return }
         let renderer = ImageRenderer(content: SharePiruCard(piru: piru, scenery: scenery, isDark: isDark))
         renderer.scale = 3

@@ -2,8 +2,9 @@ import Foundation
 
 /// Piru Pro: entitlements, pre-Pro 30-day grace, Founder status, and StoreKit product IDs.
 ///
-/// Membership is granted by an active Piru Pro subscription (`annual` or `monthly`) or the
-/// one-time "Everything, Forever" purchase; both are read through ``SkinShop``.
+/// Membership is granted by an active Piru Pro subscription (`annual` or `monthly`), Pro
+/// bought once (`forever`), or Everything, Forever, which is off sale and kept by its
+/// owners; all are read through ``SkinShop``.
 /// Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups
 /// stay free for everyone.
 @MainActor
@@ -23,7 +24,7 @@ enum PiruClub {
     nonisolated enum Standing: Equatable, Sendable {
         /// Non-billing Apple distribution (TestFlight or direct Mac download) or debug override.
         case open
-        /// Active Piru Pro subscription or Everything, Forever purchase.
+        /// Active Piru Pro subscription, Pro bought once, or Everything, Forever.
         case member
         /// Automatic 30-day gift for pre-1.20 existing installs; no billing trial started.
         case grace(daysLeft: Int)
@@ -73,8 +74,8 @@ enum PiruClub {
         #endif
     }
 
-    /// Whether the cosmetics sold only with Everything, Forever are open: the scenes behind
-    /// Piru and the recolored app icons. A subscription and the 30-day gift leave them closed.
+    /// Whether Everything, Forever is open: every cosmetic, including the collections, scenes and
+    /// icons that are not on sale yet or no longer on sale. Pro, in any form, leaves it closed.
     static var hasEverything: Bool {
         #if DEBUG
             if let testingHasEverything { return testingHasEverything }
@@ -88,7 +89,7 @@ enum PiruClub {
         #endif
     }
 
-    /// Whether the user holds a paid Piru Pro subscription or Everything, Forever.
+    /// Whether the user holds a paid Piru Pro subscription, Pro bought once, or Everything, Forever.
     static var isPaidMember: Bool {
         #if DEBUG
             if let override = debugStandingOverride { return override == .member }
@@ -289,19 +290,7 @@ nonisolated enum ClubLead: String, Codable, Hashable, Sendable {
     case wardrobe
     case scenery
     case appIcons
+    case skins
     /// Raised by the app itself, once, after the first compared week in What Changed?.
     case firstWeek
-
-    /// Whether the feature comes only with Everything, Forever, so the sheet offers that alone.
-    var comesWithEverything: Bool {
-        self == .scenery || self == .appIcons
-    }
-}
-
-/// App Store product identifiers of the two Piru Pro subscriptions.
-/// Identifiers retain `.club.` to match live App Store Connect products.
-nonisolated enum ClubProducts {
-    static let monthly = "\(AppIdentity.bundleID).club.monthly"
-    static let annual = "\(AppIdentity.bundleID).club.annual"
-    static let all = [annual, monthly]
 }

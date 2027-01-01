@@ -53,7 +53,7 @@ nonisolated enum SettingsSearchIndex {
                 target: .piruPro,
                 baseTitle: "Piru Pro",
                 title: "Piru Pro",
-                subtitle: "Curves fitted to you, 7-Day Effects, comparisons, and Everything, Forever",
+                subtitle: "Curves fitted to you, 7-Day Effects, comparisons, skins, and collections",
                 systemImage: Image.piruProSymbol,
                 keywords: [
                     "pro", "piru pro", "subscription", "upgrade", "forever", "lifetime", "trial", "billing", "restore", "club",

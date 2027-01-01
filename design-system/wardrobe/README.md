@@ -38,7 +38,9 @@ pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
    into the pill while it moves, and the moment it is worst. It should print none.
 6. Export, run the tests, and look at it: front, side, back, on white, in the dark, and asleep.
 
-`pages` is how many Diary pages a piece takes. Pieces not in `FREE` (`view.js`) are on Piru Club's part of the track.
+`pages` is how many Diary pages a piece takes on the earned track. A piece listed in one of `COLLECTIONS` (`view.js`)
+is off the track: a `pro` collection comes with Piru Pro, a `shop` or `season` collection is sold whole, and its
+`pages` is unused. A piece is in one collection at most, and the crown and the halo stay on the track.
 
 `geom.mjs` keeps every operation in its order: a reordered sum moves a float32 by one ulp, and `wardrobe.bin`
 changes though nothing looks different. A new mesh builder goes there, and pieces use only what it has.

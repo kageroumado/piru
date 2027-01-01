@@ -4789,10 +4789,6 @@ T = {
         "解锁 %@ · %@",
         "解鎖 %@ · %@",
     ),
-    "Everything, Forever": (
-        "全部内容，永久拥有",
-        "全部內容，永久擁有",
-    ),
     "Every skin there is and every skin still to come.": (
         "现有的每一款皮肤，以及今后推出的每一款。",
         "現有的每一款皮膚，以及今後推出的每一款。",
@@ -10653,7 +10649,6 @@ T = {
         "你有 %lld 种物质仍沿用之前的颜色。可切换为类别颜色，也可保持原样。",
         "你有 %lld 種物質仍沿用之前的顏色。可切換為類別顏色，也可保持原樣。",
     ),
-    "You have every wardrobe item.": ("你已拥有全部衣橱单品。", "你已擁有全部衣櫥單品。"),
     "You have no entries logged around that time. Once you log one, ask %@ to send the session again.": (
         "你在那段时间前后还没有记录。记录后再请%@重新发送此场次。",
         "你在那段時間前後還沒有記錄。記錄後再請%@重新傳送此場次。",
@@ -13481,10 +13476,6 @@ T = {
         "任何人都能打开的链接",
         "任何人都能打開的連結",
     ),
-    "The whole wardrobe": (
-        "整个衣橱",
-        "整個衣櫥",
-    ),
     "A place for Piru": (
         "给 Piru 一个去处",
         "給 Piru 一個去處",
@@ -13517,10 +13508,6 @@ T = {
         "查看 Piru Pro",
         "查看 Piru Pro",
     ),
-    "Trying on %@. With Piru Pro, pages to go: %lld": (
-        "正在试穿%@。拥有 Piru Pro 后还差 %lld 页。",
-        "正在試穿%@。擁有 Piru Pro 後還差 %lld 頁。",
-    ),
     "14 days free": (
         "免费 14 天",
         "免費 14 天",
@@ -13533,25 +13520,9 @@ T = {
         "“有什么变化？”里的“4 周”和“就诊以来”",
         "「有什麼變化？」裡的「4 週」和「就診以來」",
     ),
-    "4 scenes behind Piru: Garden, Rainy Night, Stars, and Reading Room. They come with Everything, Forever.": (
-        "Piru 身后的 4 个场景：花园、雨夜、星空和书房。它们包含在“全部内容，永久拥有”里。",
-        "Piru 身後的 4 個場景：花園、雨夜、星空和書房。它們包含在「全部內容，永久擁有」裡。",
-    ),
     "7-Day Effects in Insights": (
         "“洞察”里的 7 天效应",
         "「洞察」裡的 7 天效應",
-    ),
-    "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and the whole wardrobe now need Piru Pro. Nothing you logged or wrote is gone.": (
-        "7 天效应、更长的对比、就诊摘要、校准曲线和整个衣橱现在需要 Piru Pro。你记录和写下的内容都还在。",
-        "7 天效應、更長的對比、就診摘要、校準曲線和整個衣櫥現在需要 Piru Pro。你記錄和寫下的內容都還在。",
-    ),
-    "8 more colors for Piru on your Home Screen. They come with Everything, Forever.": (
-        "主屏幕上的 Piru 还有 8 种颜色。它们包含在“全部内容，永久拥有”里。",
-        "主畫面上的 Piru 還有 8 種顏色。它們包含在「全部內容，永久擁有」裡。",
-    ),
-    "8 more colors for Piru on your Home Screen.": (
-        "主屏幕上的 Piru 还有 8 种颜色。",
-        "主畫面上的 Piru 還有 8 種顏色。",
     ),
     "A PDF with your questions, what changed, and your diary notes since the last visit. You choose what goes in.": (
         "一份 PDF，包含你的问题、有什么变化，以及上次就诊以来的日记笔记。放哪些内容由你决定。",
@@ -13560,10 +13531,6 @@ T = {
     "A one-page summary in Next Appointment": (
         "“下次就诊”里的一页摘要",
         "「下次就診」裡的一頁摘要",
-    ),
-    "Buy a skin once. It is yours to keep. Everything, Forever includes every skin.": (
-        "皮肤买一次，永久归你。“全部内容，永久拥有”包含所有皮肤。",
-        "皮膚買一次，永久歸你。「全部內容，永久擁有」包含所有皮膚。",
     ),
     "Buy for %@": (
         "以 %@ 购买",
@@ -13585,10 +13552,6 @@ T = {
         "对比更长的时段",
         "對比更長的時段",
     ),
-    "Curves fitted to you, 7-Day Effects, comparisons, and Everything, Forever": (
-        "为你校准的曲线、7 天效应、对比和“全部内容，永久拥有”",
-        "為你校準的曲線、7 天效應、對比和「全部內容，永久擁有」",
-    ),
     "Curves fitted to you, 7-Day Effects, longer comparisons, and an appointment summary.": (
         "为你校准的曲线、7 天效应、更长的对比和就诊摘要。",
         "為你校準的曲線、7 天效應、更長的對比和就診摘要。",
@@ -13597,42 +13560,6 @@ T = {
         "效应曲线和预计入睡时间会依据你的签到和 Apple 健康。",
         "效應曲線和預計入睡時間會依據你的簽到和 Apple 健康。",
     ),
-    "Every Piru Pro feature. You pay once.": (
-        "Piru Pro 的全部功能。只需付一次。",
-        "Piru Pro 的全部功能。只需付一次。",
-    ),
-    "Every app icon": (
-        "所有 App 图标",
-        "所有 App 圖示",
-    ),
-    "Every piece in every color. Save outfits under a name.": (
-        "每件单品的每种颜色。给搭配取名保存。",
-        "每件單品的每種顏色。給搭配取名儲存。",
-    ),
-    "Every scene": (
-        "所有场景",
-        "所有場景",
-    ),
-    "Every skin in the shop. New skins are included.": (
-        "商店里的所有皮肤。新皮肤也包含在内。",
-        "商店裡的所有皮膚。新皮膚也包含在內。",
-    ),
-    "Every skin": (
-        "所有皮肤",
-        "所有皮膚",
-    ),
-    "Every wardrobe piece in every color": (
-        "衣橱里每件单品的每种颜色",
-        "衣櫥裡每件單品的每種顏色",
-    ),
-    "Every wardrobe piece in every color. Save your outfits.": (
-        "衣橱里每件单品的每种颜色。保存你的搭配。",
-        "衣櫥裡每件單品的每種顏色。儲存你的搭配。",
-    ),
-    "Family Sharing": (
-        "家人共享",
-        "家人共享",
-    ),
     "Free for 14 days. Then %@ a year.": (
         "免费 14 天。之后每年 %@。",
         "免費 14 天。之後每年 %@。",
@@ -13640,10 +13567,6 @@ T = {
     "Free for you for ^[%lld more day](inflect: true).": (
         "你还可以免费使用 %lld 天。",
         "你還可以免費使用 %lld 天。",
-    ),
-    "Garden, Rainy Night, Stars, and Reading Room behind Piru.": (
-        "Piru 身后的花园、雨夜、星空和书房。",
-        "Piru 身後的花園、雨夜、星空和書房。",
     ),
     "Hosted links need Piru Pro. Opening a link is always free. Your own relay is free too.": (
         "托管链接需要 Piru Pro。打开链接一直免费。你自己的中继也免费。",
@@ -13661,14 +13584,6 @@ T = {
         "最近 7 天的心情、专注和躯体。",
         "最近 7 天的心情、專注和軀體。",
     ),
-    "Pay once": (
-        "付一次",
-        "付一次",
-    ),
-    "Piru Pro for good": (
-        "永久使用 Piru Pro",
-        "永久使用 Piru Pro",
-    ),
     "Piru Pro is free for you for 30 days.": (
         "你可以免费使用 Piru Pro 30 天。",
         "你可以免費使用 Piru Pro 30 天。",
@@ -13684,10 +13599,6 @@ T = {
     "Piru Pro shows more of your journal at once. It also fits your curves to you.": (
         "Piru Pro 一次展示更多日志内容。它还会按你来校准曲线。",
         "Piru Pro 一次顯示更多日誌內容。它還會按你來校準曲線。",
-    ),
-    "Piru Pro with every skin, scene, and app icon": (
-        "Piru Pro，加上所有皮肤、场景和 App 图标",
-        "Piru Pro，加上所有皮膚、場景和 App 圖示",
     ),
     "Piru fits its effect curves and Sleep Horizon to your check-ins. It also reads your sleep and heart rate from Apple Health.": (
         "Piru 会按你的签到校准效应曲线和预计入睡时间。它还会读取 Apple 健康里的睡眠和心率。",
@@ -13705,10 +13616,6 @@ T = {
         "把场次分享成实时网页。网页经过端到端加密。打开链接一直免费。",
         "把場次分享成即時網頁。網頁經過端對端加密。開啟連結一直免費。",
     ),
-    "Skins, scenes, and app icons are sold apart from Piru Pro. Everything, Forever has all of them.": (
-        "皮肤、场景和 App 图标不包含在 Piru Pro 里，需要单独购买。“全部内容，永久拥有”全部包含。",
-        "皮膚、場景和 App 圖示不包含在 Piru Pro 裡，需要單獨購買。「全部內容，永久擁有」全部包含。",
-    ),
     "Subscribe for %@ a month": (
         "订阅，每月 %@",
         "訂閱，每月 %@",
@@ -13720,10 +13627,6 @@ T = {
     "Thank you for being here early. Everything that was free before is still free. The Founder icon stays yours.": (
         "感谢你早早来到这里。之前免费的一切仍然免费。创始版图标仍归你所有。",
         "感謝你早早來到這裡。之前免費的一切仍然免費。創始版圖示仍歸你所有。",
-    ),
-    "The 8 colors come with Everything, Forever.": (
-        "这 8 种颜色包含在“全部内容，永久拥有”里。",
-        "這 8 種顏色包含在「全部內容，永久擁有」裡。",
     ),
     "The Founder app icon is yours to keep on iPhone and iPad.": (
         "创始版 App 图标在 iPhone 和 iPad 上永久归你。",
@@ -13760,10 +13663,6 @@ T = {
     "Your App Store subscription is active.": (
         "你的 App Store 订阅正在生效。",
         "你的 App Store 訂閱正在生效。",
-    ),
-    "Your Family Sharing group gets it too.": (
-        "你的家人共享群组也能使用。",
-        "你的家人共享群組也能使用。",
     ),
     "Your first compared week is free. Piru Pro compares every week after it.": (
         "你的第一次周对比免费。Piru Pro 会对比之后的每一周。",
@@ -13824,6 +13723,67 @@ T = {
         "結合你的睡眠與心率個人化校準",
     ),
     "Create Public Link": ("创建公开链接", "建立公開連結"),
+    "Other skins are sold apart from Piru Pro.": (
+        "其他皮肤不包含在 Piru Pro 里，需要单独购买。",
+        "其他皮膚不包含在 Piru Pro 裡，需要單獨購買。",
+    ),
+    "Rounds and Night In": ("查房与宅家夜", "查房與宅家夜"),
+    "Two wardrobe collections. Each has its own scene. Save outfits under a name.": (
+        "两套衣橱系列，各有自己的场景。还能给造型命名并保存。",
+        "兩套衣櫥系列，各有自己的場景。還能為造型命名並儲存。",
+    ),
+    "Aurora and Jellyfish": ("极光与水母", "極光與水母"),
+    "Two moving skins for the whole app.": (
+        "两款动态皮肤，覆盖整个 App。",
+        "兩款動態皮膚，覆蓋整個 App。",
+    ),
+    "Midnight and Snow": ("午夜蓝与雪白", "午夜藍與雪白"),
+    "Two app icons for your Home Screen.": ("两款主屏幕 App 图标。", "兩款主畫面 App 圖示。"),
+    "Two wardrobe collections come with Piru Pro. Each has its own scene. Pro also saves your outfits under a name.": (
+        "Piru Pro 附带两套衣橱系列，各有自己的场景。Pro 还能给你的造型命名并保存。",
+        "Piru Pro 附帶兩套衣櫥系列，各有自己的場景。Pro 還能為你的造型命名並儲存。",
+    ),
+    "Rainy Night and Reading Room come with Piru Pro.": (
+        "雨夜和书房随 Piru Pro 提供。",
+        "雨夜和書房隨 Piru Pro 提供。",
+    ),
+    "Midnight and Snow come with Piru Pro.": (
+        "午夜蓝和雪白随 Piru Pro 提供。",
+        "午夜藍和雪白隨 Piru Pro 提供。",
+    ),
+    "These two skins come with Piru Pro.": (
+        "这两款皮肤随 Piru Pro 提供。",
+        "這兩款皮膚隨 Piru Pro 提供。",
+    ),
+    "You own Piru Pro.": ("你已永久拥有 Piru Pro。", "你已永久擁有 Piru Pro。"),
+    "Forever": ("永久", "永久"),
+    "Pay once. Piru Pro stays yours.": (
+        "付一次，Piru Pro 永久归你。",
+        "付一次，Piru Pro 永久歸你。",
+    ),
+    "Trying on %@. It comes with Piru Pro.": (
+        "正在试穿%@。它随 Piru Pro 提供。",
+        "正在試穿%@。它隨 Piru Pro 提供。",
+    ),
+    "You have every piece the Diary gives.": (
+        "手账能给的单品你都有了。",
+        "手帳能給的單品你都有了。",
+    ),
+    "Get Piru Pro": ("获取 Piru Pro", "取得 Piru Pro"),
+    "Two wardrobe collections in the Diary": ("手账里的两套衣橱系列", "手帳裡的兩套衣櫥系列"),
+    "Aurora and Jellyfish in Skins": ("皮肤里的极光与水母", "皮膚裡的極光與水母"),
+    "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and Pro's collections and skins now need Piru Pro. Nothing you logged, wrote, or earned is gone.": (
+        "7 天效应、更长的对比、就诊摘要、校准曲线，以及 Pro 的系列和皮肤，现在需要 Piru Pro。你记录、写下和获得的都还在。",
+        "7 天效應、更長的對比、就診摘要、校準曲線，以及 Pro 的系列和皮膚，現在需要 Piru Pro。你記錄、寫下和獲得的都還在。",
+    ),
+    "Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro.": (
+        "皮肤买一次，永久归你。极光和水母随 Piru Pro 提供。",
+        "皮膚買一次，永久歸你。極光和水母隨 Piru Pro 提供。",
+    ),
+    "Curves fitted to you, 7-Day Effects, comparisons, skins, and collections": (
+        "为你校准的曲线、7 天效应、对比、皮肤和系列",
+        "為你校準的曲線、7 天效應、對比、皮膚和系列",
+    ),
 }
 
 # Widget translations
@@ -14651,54 +14611,33 @@ def fill(project_root: Path) -> None:
         "14 days free",
         "30 days of Piru Pro free",
         "4 Weeks and Since Appointment in What Changed?",
-        "4 scenes behind Piru: Garden, Rainy Night, Stars, and Reading Room. They come with Everything, Forever.",
         "7-Day Effects in Insights",
-        "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and the whole wardrobe now need Piru Pro. Nothing you logged or wrote is gone.",
-        "8 more colors for Piru on your Home Screen. They come with Everything, Forever.",
-        "8 more colors for Piru on your Home Screen.",
         "A PDF with your questions, what changed, and your diary notes since the last visit. You choose what goes in.",
         "A one-page summary in Next Appointment",
-        "Buy a skin once. It is yours to keep. Everything, Forever includes every skin.",
         "Buy for %@",
         "Check your connection. Then try again.",
         "Compare 4 weeks or everything since your last visit. Export a one-page summary.",
         "Compare 4 weeks with the 4 weeks before. Or compare everything since your last appointment.",
         "Compare longer stretches",
-        "Curves fitted to you, 7-Day Effects, comparisons, and Everything, Forever",
         "Curves fitted to you, 7-Day Effects, longer comparisons, and an appointment summary.",
         "Effect curves and Sleep Horizon follow your check-ins and Apple Health.",
-        "Every Piru Pro feature. You pay once.",
-        "Every app icon",
-        "Every piece in every color. Save outfits under a name.",
-        "Every scene",
-        "Every skin in the shop. New skins are included.",
-        "Every skin",
-        "Every wardrobe piece in every color",
-        "Every wardrobe piece in every color. Save your outfits.",
-        "Family Sharing",
         "Free for 14 days. Then %@ a year.",
         "Free for you for ^[%lld more day](inflect: true).",
-        "Garden, Rainy Night, Stars, and Reading Room behind Piru.",
         "Hosted links need Piru Pro. Opening a link is always free. Your own relay is free too.",
         "Logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.",
         "Mood, Focus, and Body across the whole week. Each day carries into the next.",
         "Mood, Focus, and Body across your last 7 days.",
-        "Pay once",
-        "Piru Pro for good",
         "Piru Pro is free for you for 30 days.",
         "Piru Pro is free for you for ^[%lld more day](inflect: true).",
         "Piru Pro is free for you until %@.",
         "Piru Pro shows more of your journal at once. It also fits your curves to you.",
-        "Piru Pro with every skin, scene, and app icon",
         "Piru fits its effect curves and Sleep Horizon to your check-ins. It also reads your sleep and heart rate from Apple Health.",
         "Public links",
         "Share a live session through an encrypted link.",
         "Share a session as a live web page. The page is end-to-end encrypted. Opening a link is always free.",
-        "Skins, scenes, and app icons are sold apart from Piru Pro. Everything, Forever has all of them.",
         "Subscribe for %@ a month",
         "Subscribe for %@ a year",
         "Thank you for being here early. Everything that was free before is still free. The Founder icon stays yours.",
-        "The 8 colors come with Everything, Forever.",
         "The Founder app icon is yours to keep on iPhone and iPad.",
         "The prices didn’t load.",
         "Try 14 days free",
@@ -14708,7 +14647,6 @@ def fill(project_root: Path) -> None:
         "You own Everything, Forever.",
         "Your 30 free days of Piru Pro have ended.",
         "Your App Store subscription is active.",
-        "Your Family Sharing group gets it too.",
         "Your first compared week is free. Piru Pro compares every week after it.",
         "Your free Piru Pro has ended",
         "Yours to keep. Find it in Settings ▸ App Icon.",
@@ -14730,7 +14668,6 @@ def fill(project_root: Path) -> None:
         "Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours.",
         "7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone.",
         "See Piru Pro",
-        "Trying on %@. With Piru Pro, pages to go: %lld",
         "^[%lld day](inflect: true) of Pro left",
         "Sharp",
         "More Options",
@@ -14827,7 +14764,6 @@ def fill(project_root: Path) -> None:
         "Stop",
         "That was good company.",
         "That’s how it went",
-        "The whole wardrobe",
         "These are your own answers, counted. A difference between two weeks doesn’t say what caused it.",
         "This Week",
         "Time’s up",
@@ -15929,7 +15865,6 @@ def fill(project_root: Path) -> None:
         "Wearing This Skin",
         "Use This Skin",
         "Unlock %@ · %@",
-        "Everything, Forever",
         "Every skin there is and every skin still to come.",
         "Restore Purchases",
         "Waiting for Approval",
@@ -18714,6 +18649,32 @@ def fill(project_root: Path) -> None:
             "Regulatory Status",
             "regulatory",
             "Machine-translated from %@",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Other skins are sold apart from Piru Pro.",
+            "Rounds and Night In",
+            "Two wardrobe collections. Each has its own scene. Save outfits under a name.",
+            "Aurora and Jellyfish",
+            "Two moving skins for the whole app.",
+            "Midnight and Snow",
+            "Two app icons for your Home Screen.",
+            "Two wardrobe collections come with Piru Pro. Each has its own scene. Pro also saves your outfits under a name.",
+            "Rainy Night and Reading Room come with Piru Pro.",
+            "Midnight and Snow come with Piru Pro.",
+            "These two skins come with Piru Pro.",
+            "You own Piru Pro.",
+            "Forever",
+            "Pay once. Piru Pro stays yours.",
+            "Trying on %@. It comes with Piru Pro.",
+            "You have every piece the Diary gives.",
+            "Get Piru Pro",
+            "Two wardrobe collections in the Diary",
+            "Aurora and Jellyfish in Skins",
+            "7-Day Effects, longer comparisons, the appointment summary, fitted curves, and Pro's collections and skins now need Piru Pro. Nothing you logged, wrote, or earned is gone.",
+            "Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro.",
+            "Curves fitted to you, 7-Day Effects, comparisons, skins, and collections",
         }
     )
     NEW_KEYS.update(

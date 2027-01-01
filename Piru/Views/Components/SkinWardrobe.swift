@@ -177,7 +177,7 @@ struct SkinCaption: View {
     }
 }
 
-/// What a skin costs this person: free, already theirs, or its price.
+/// What a skin costs this person: free, already theirs, Pro's, or its price.
 struct SkinStatus: View {
     let skin: Skin
     @State private var shop = SkinShop.shared
@@ -209,6 +209,8 @@ struct SkinStatus: View {
             String(localized: "Free")
         } else if owned {
             String(localized: "Yours")
+        } else if skin.tier == .pro {
+            String(localized: "Piru Pro")
         } else if !shop.sellsSkins {
             String(localized: "On the App Store")
         } else {
@@ -301,6 +303,7 @@ struct SkinPrimaryAction: View {
     @State private var skins = SkinStore.shared
     @State private var shop = SkinShop.shared
     @Environment(\.openURL) private var openURL
+    @Environment(\.appNavigator) private var navigator
 
     private static let height: CGFloat = 52
 
@@ -329,6 +332,8 @@ struct SkinPrimaryAction: View {
                     GlassPillButton(title: "Use This Skin") { use(skin) }
                 }
             }
+        } else if skin.tier == .pro {
+            GlassPillButton(title: "Get Piru Pro") { navigator.present(.club(lead: .skins)) }
         } else if !shop.sellsSkins {
             GlassPillButton(title: "Get on the App Store") { openURL(AppIdentity.appStoreURL) }
         } else if let product = shop.product(for: skin) {
@@ -343,48 +348,6 @@ struct SkinPrimaryAction: View {
         } else {
             GlassPillButton(title: "Paid", prominence: .neutral) {}
                 .disabled(true)
-        }
-    }
-}
-
-/// Every skin at once, and Restore Purchases: the two things that are about the
-/// shop rather than about the skin in front, stacked under onboarding's picker.
-struct SkinShopOffers: View {
-    var body: some View {
-        SkinEverythingOffer()
-        SkinRestoreButton()
-    }
-}
-
-/// "Everything, Forever": the one purchase that covers every skin. To whoever
-/// has bought it, the same row says it is theirs.
-struct SkinEverythingOffer: View {
-    @State private var shop = SkinShop.shared
-
-    var body: some View {
-        if shop.ownsEverything {
-            row { Label("Yours", systemImage: "checkmark.seal.fill") }
-        } else if let product = shop.everythingProduct {
-            Button {
-                shop.buy(product)
-            } label: {
-                row { Text(product.displayPrice) }
-            }
-            .disabled(shop.activity != .idle)
-        }
-    }
-
-    private func row(@ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: Spacing.xl) {
-            CaptionedRowLabel(
-                title: "Everything, Forever",
-                systemImage: Image.piruProSymbol,
-                caption: Text("Piru Pro with every skin, scene, and app icon"),
-            )
-            Spacer(minLength: 0)
-            trailing()
-                .font(.piruLabel(.subheadline, weight: .semibold))
-                .foregroundStyle(Theme.accent)
         }
     }
 }

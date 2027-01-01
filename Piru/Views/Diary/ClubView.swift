@@ -7,10 +7,11 @@ private enum ClubLegalLinks {
     static let manageSubscriptions = URL(string: "https://apps.apple.com/account/subscriptions")!
 }
 
-/// Piru Pro: what it opens, and the ways to join.
+/// Piru Pro: what it opens, and the ways to have it: by the year, by the month,
+/// or once.
 ///
-/// Leads with the feature it was opened from (``ClubLead``), or with the whole
-/// of Pro when opened from Settings, then lists everything else it holds.
+/// Leads with the feature or item it was opened from (``ClubLead``), or with the
+/// whole of Pro when opened from Settings, then lists everything else it holds.
 struct ClubView: View {
     var lead: ClubLead?
 
@@ -20,29 +21,17 @@ struct ClubView: View {
 
     var body: some View {
         let standing = PiruClub.standing
-        // A subscription or the gift never opens these, so the sheet sells the one purchase that does.
-        let sellsEverything = lead?.comesWithEverything == true && !PiruClub.hasEverything
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.xxl) {
                     // Someone who already has Pro is here to see what it holds, not to be sold it.
                     if standing == .visitor || lead != nil { ClubLeadHeader(lead: lead) }
 
-                    if sellsEverything {
-                        EverythingContentsCard()
-                        ClubPlans(
-                            shop: shop,
-                            onlyEverything: true,
-                            showContinueFree: standing == .visitor,
-                            onDismiss: { dismiss() },
-                        )
-                    } else {
-                        ClubFeaturesCard()
-                        standingSection(standing)
-                        Text("Skins, scenes, and app icons are sold apart from Piru Pro. Everything, Forever has all of them.")
-                            .captionSecondary()
-                            .multilineTextAlignment(.center)
-                    }
+                    ClubFeaturesCard()
+                    standingSection(standing)
+                    Text("Other skins are sold apart from Piru Pro.")
+                        .captionSecondary()
+                        .multilineTextAlignment(.center)
 
                     Text("Logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.")
                         .captionSecondary()
@@ -59,7 +48,7 @@ struct ClubView: View {
             }
             .themedPage()
             .skinShopNotices()
-            .navigationTitle(sellsEverything ? "Everything, Forever" : "Piru Pro")
+            .navigationTitle("Piru Pro")
             .inlineNavigationTitle()
             // A free-tier person who has seen this sheet, by any route, has had the offer:
             // What Changed? raises none of its own after that.
@@ -82,7 +71,7 @@ struct ClubView: View {
         case .open:
             ClubNote("Piru Pro is included in this copy of Piru.")
         case .member:
-            ClubActiveCard(ownsEverything: shop.ownsEverything) {
+            ClubActiveCard(holding: shop.ownsEverything ? .everything : shop.ownsProForever ? .forever : .subscription) {
                 showManageSubscriptions = true
             }
         case let .grace(daysLeft):
@@ -118,6 +107,7 @@ private struct ClubLeadHeader: View {
         case .wardrobe: "hanger"
         case .scenery: "photo"
         case .appIcons: "apps.iphone"
+        case .skins: "paintpalette"
         }
     }
 
@@ -130,9 +120,10 @@ private struct ClubLeadHeader: View {
         case .firstWeek: "Keep comparing your weeks"
         case .appointmentSummary: "One page for your appointment"
         case .publicLink: "A link anyone can open"
-        case .wardrobe: "The whole wardrobe"
+        case .wardrobe: "Rounds and Night In"
         case .scenery: "A place for Piru"
         case .appIcons: "Piru in another color"
+        case .skins: "Aurora and Jellyfish"
         }
     }
 
@@ -153,11 +144,13 @@ private struct ClubLeadHeader: View {
         case .publicLink:
             "Share a session as a live web page. The page is end-to-end encrypted. Opening a link is always free."
         case .wardrobe:
-            "Every piece in every color. Save outfits under a name."
+            "Two wardrobe collections come with Piru Pro. Each has its own scene. Pro also saves your outfits under a name."
         case .scenery:
-            "4 scenes behind Piru: Garden, Rainy Night, Stars, and Reading Room. They come with Everything, Forever."
+            "Rainy Night and Reading Room come with Piru Pro."
         case .appIcons:
-            "8 more colors for Piru on your Home Screen. They come with Everything, Forever."
+            "Midnight and Snow come with Piru Pro."
+        case .skins:
+            "These two skins come with Piru Pro."
         }
     }
 
@@ -209,24 +202,13 @@ private struct ClubFeaturesCard: View {
             )
             ClubReason(
                 icon: "hanger",
-                title: "The whole wardrobe",
-                text: "Every wardrobe piece in every color. Save your outfits.",
+                title: "Rounds and Night In",
+                text: "Two wardrobe collections. Each has its own scene. Save outfits under a name.",
             )
-        }
-        .padding(Spacing.xxl)
-        .themeCard()
-    }
-}
-
-/// What the one-time purchase holds: Piru Pro, and everything sold apart from it.
-private struct EverythingContentsCard: View {
-    var body: some View {
-        VStack(spacing: Spacing.xl) {
-            ClubReason(icon: Image.piruProSymbol, title: "Piru Pro for good", text: "Every Piru Pro feature. You pay once.")
-            ClubReason(icon: "paintpalette", title: "Every skin", text: "Every skin in the shop. New skins are included.")
-            ClubReason(icon: "photo", title: "Every scene", text: "Garden, Rainy Night, Stars, and Reading Room behind Piru.")
-            ClubReason(icon: "apps.iphone", title: "Every app icon", text: "8 more colors for Piru on your Home Screen.")
-            ClubReason(icon: "person.2", title: "Family Sharing", text: "Your Family Sharing group gets it too.")
+            ClubReason(icon: "paintpalette", title: "Aurora and Jellyfish", text: "Two moving skins for the whole app.")
+            #if os(iOS)
+                ClubReason(icon: "apps.iphone", title: "Midnight and Snow", text: "Two app icons for your Home Screen.")
+            #endif
         }
         .padding(Spacing.xxl)
         .themeCard()
@@ -276,7 +258,14 @@ private struct ClubNote: View {
 }
 
 private struct ClubActiveCard: View {
-    let ownsEverything: Bool
+    enum Holding {
+        case subscription
+        /// Piru Pro bought once.
+        case forever
+        case everything
+    }
+
+    let holding: Holding
     let manage: () -> Void
 
     @Environment(\.openURL) private var openURL
@@ -289,11 +278,17 @@ private struct ClubActiveCard: View {
                 .accessibilityHidden(true)
             Text("Piru Pro is active.")
                 .font(.headline)
-            Text(ownsEverything ? LocalizedStringKey("You own Everything, Forever.") : "Your App Store subscription is active.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
-                .multilineTextAlignment(.center)
-            if !ownsEverything {
+            Group {
+                switch holding {
+                case .subscription: Text("Your App Store subscription is active.")
+                case .forever: Text("You own Piru Pro.")
+                case .everything: Text("You own Everything, Forever.")
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
+            .multilineTextAlignment(.center)
+            if holding == .subscription {
                 Button("Manage Subscription") {
                     #if os(iOS)
                         manage()
@@ -354,11 +349,9 @@ private struct ClubGiftEndedBanner: View {
     }
 }
 
-/// Annual, Monthly, and Everything, Forever options at the App Store's own localized prices.
+/// Annual, Monthly, and Forever at the App Store's own localized prices.
 private struct ClubPlans: View {
     let shop: SkinShop
-    /// Offers Everything, Forever alone, for what no subscription opens.
-    var onlyEverything = false
     let showContinueFree: Bool
     let onDismiss: () -> Void
 
@@ -368,15 +361,15 @@ private struct ClubPlans: View {
     @State private var isAnnualTrialEligible: Bool?
 
     private var annualProduct: Product? {
-        onlyEverything ? nil : shop.products[ClubProducts.annual]
+        shop.products[ClubProducts.annual]
     }
 
     private var monthlyProduct: Product? {
-        onlyEverything ? nil : shop.products[ClubProducts.monthly]
+        shop.products[ClubProducts.monthly]
     }
 
     private var foreverProduct: Product? {
-        shop.everythingProduct
+        shop.products[ClubProducts.forever]
     }
 
     private var hasAnyProduct: Bool {
@@ -557,9 +550,9 @@ private struct ClubPlanOptions: View {
 
             if let forever = foreverProduct {
                 ClubPlanCard(
-                    title: "Everything, Forever",
-                    badge: "Pay once",
-                    subtitle: "Piru Pro with every skin, scene, and app icon",
+                    title: "Forever",
+                    badge: nil,
+                    subtitle: "Pay once. Piru Pro stays yours.",
                     price: forever.displayPrice,
                     isSelected: activeSelection == .forever,
                 ) {
