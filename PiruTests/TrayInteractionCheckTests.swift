@@ -239,6 +239,29 @@ struct TrayInteractionCheckTests {
     }
 
     @Test
+    func `staging a med logged minutes ago states that record, and an old or planned dose does not`() throws {
+        let now = Date.now
+        func logged(_ minutesAgo: Double, amount: Double = 36) -> DoseEntry {
+            DoseEntry(substance: "Methylphenidate", amount: amount, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-minutesAgo * 60))
+        }
+        let staged = stagedDose("Methylphenidate", amount: 36, unit: "mg", route: .oral)
+
+        // Filed an hour back, beside one logged 12 minutes ago: the newer of two is the one named.
+        let logs = TrayInteractionCheck.recentLogs(
+            staged: [staged], history: [logged(100), logged(12)], at: now.addingTimeInterval(-3600), now: now,
+        )
+        let log = try #require(logs.first)
+        #expect(logs.count == 1)
+        #expect(log.amount == "36 mg")
+        #expect(log.line(now: now).contains("12 min ago"))
+
+        #expect(TrayInteractionCheck.recentLogs(staged: [staged], history: [logged(5 * 60)], at: now, now: now).isEmpty)
+        #expect(TrayInteractionCheck.recentLogs(staged: [staged], history: [logged(-30)], at: now, now: now).isEmpty)
+        let other = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-600))
+        #expect(TrayInteractionCheck.recentLogs(staged: [staged], history: [other], at: now, now: now).isEmpty)
+    }
+
+    @Test
     func `redosing alcohol past heavy warns using zero-order active mass`() throws {
         let now = Date.now
         let priorDrink = DoseEntry(

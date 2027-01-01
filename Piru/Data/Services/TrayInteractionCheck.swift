@@ -36,6 +36,30 @@ struct TrayRedoseWarning: Equatable, Identifiable {
     }
 }
 
+/// A staged dose of something already logged close to the time it is being filed at:
+/// the record, stated before Log is pressed, so one dose isn't entered twice.
+struct TrayRecentLog: Equatable, Identifiable {
+    let substanceName: String
+    let displayName: String
+    /// The logged amount with its unit ("36 mg"), or `nil` for a dose logged without one.
+    let amount: String?
+    let loggedAt: Date
+
+    var id: String {
+        substanceName.lowercased()
+    }
+
+    /// "Concerta: 36 mg logged 12 min ago".
+    func line(now: Date = .now) -> String {
+        let minutes = max(0, Int(now.timeIntervalSince(loggedAt) / 60))
+        let ago = minutes < 1 ? String(localized: "just now") : TrayTime.offsetLabel(minutes: minutes)
+        if let amount {
+            return String(localized: "\(displayName): \(amount) logged \(ago)")
+        }
+        return String(localized: "\(displayName): logged \(ago)")
+    }
+}
+
 /// The interactions the quick-log tray states before Log is pressed.
 ///
 /// Two kinds of pair, held to different floors. Doses staged together are
@@ -114,6 +138,43 @@ enum TrayInteractionCheck {
             }
             guard result.counterpart != nil else { return false }
             return includeMilderActive ? true : result.severity == .dangerous
+        }
+    }
+
+    /// How close to the filed time a logged dose of the same substance counts as
+    /// possibly the same dose. A med taken every few hours stays outside it.
+    static let recentLogWindow: TimeInterval = 2 * 3600
+
+    /// The staged doses whose substance already has a dose on record within
+    /// ``recentLogWindow`` of `time`, each with its latest such dose. A dose
+    /// planned for later is not on record yet and never counts.
+    @MainActor
+    static func recentLogs(
+        staged: [StagedDose],
+        history: [DoseEntry],
+        at time: Date,
+        now: Date = .now,
+    ) -> [TrayRecentLog] {
+        var seen: Set<String> = []
+        return staged.compactMap { dose in
+            let name = dose.substanceName.lowercased()
+            guard seen.insert(name).inserted else { return nil }
+            let latest = history
+                .filter {
+                    !$0.isDeleted && $0.substance.lowercased() == name && $0.timestamp <= now
+                        && abs($0.timestamp.timeIntervalSince(time)) <= recentLogWindow
+                }
+                .max { $0.timestamp < $1.timestamp }
+            guard let latest else { return nil }
+            let amount: String? = latest.isUnknownDose || latest.amount <= 0
+                ? nil
+                : "\(latest.amount.doseFormatted) \(latest.unit.unitDisplay(for: latest.amount))"
+            return TrayRecentLog(
+                substanceName: dose.substanceName,
+                displayName: dose.displayTitle.isEmpty ? dose.substanceName : dose.displayTitle,
+                amount: amount,
+                loggedAt: latest.timestamp,
+            )
         }
     }
 

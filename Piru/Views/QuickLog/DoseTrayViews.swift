@@ -271,8 +271,8 @@ enum TrayInteractionBannerModel {
 
 // MARK: - Warnings
 
-/// Interactions, the meal's onset delay and the late-dose sleep clause share one
-/// element: all are consequences of what the Log button is about to record,
+/// Interactions, a dose of the same thing already on record, the meal's onset delay
+/// and the late-dose sleep clause share one element: all are consequences of what the Log button is about to record,
 /// stated before it is pressed rather than discovered after.
 struct TrayWarningBanner: View {
     let model: DoseTrayModel
@@ -284,6 +284,7 @@ struct TrayWarningBanner: View {
 
     @State private var interactions: [InteractionResult] = []
     @State private var redoseWarnings: [TrayRedoseWarning] = []
+    @State private var recentLogs: [TrayRecentLog] = []
     @State private var sleepWarnings: [SleepWarning] = []
 
     /// A staged dose whose class holds sleep off and whose modeled effects run
@@ -351,7 +352,7 @@ struct TrayWarningBanner: View {
         let mealLines = TrayMealConsequence.lines(staged: model.staged, meal: model.meal)
         return VStack(spacing: 0) {
             Color.clear.frame(height: 0)
-            if !shown.isEmpty || !redoseWarnings.isEmpty || !sleepWarnings.isEmpty || !mealLines.isEmpty {
+            if !shown.isEmpty || !redoseWarnings.isEmpty || !recentLogs.isEmpty || !sleepWarnings.isEmpty || !mealLines.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     ForEach(shown.prefix(3)) { warning in
                         warningRow(
@@ -369,6 +370,12 @@ struct TrayWarningBanner: View {
                             detail: warning.detail,
                         ) {
                             Text(verbatim: warning.headline)
+                        }
+                    }
+                    // The record, in the record's own color: a statement, never a caution.
+                    ForEach(recentLogs) { log in
+                        warningRow(symbol: "clock.arrow.circlepath", color: Theme.secondaryLabel) {
+                            Text(verbatim: log.line())
                         }
                     }
                     ForEach(Array(mealLines.enumerated()), id: \.offset) { _, line in
@@ -455,6 +462,7 @@ struct TrayWarningBanner: View {
             history: history,
             at: time,
         )
+        recentLogs = TrayInteractionCheck.recentLogs(staged: model.staged, history: history, at: time)
     }
 
     /// The staged doses whose effects the model runs into the night. Recomputed
