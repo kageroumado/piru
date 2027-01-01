@@ -1,20 +1,20 @@
 # Piru SQLite build report
 
-Built 2026-12-31.1 → `Piru/Data/piru-substances.sqlite` (52,932,608 bytes, sha256 `2672f9c3b2897c1ef3a6fc8d70482e9dce2f606a23495c8f22d94d2b5e9b27a3`)
+Built 2027-01-01.1 → `Piru/Data/piru-substances.sqlite` (52,944,896 bytes, sha256 `d732e592057ad2b20956152f76391c1c01987425fccd0ac3a43931b8544d10c9`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 2,301 |
-| aliases | 21,826 |
+| aliases | 21,825 |
 | sources | 28 |
 | source_field_priority | 3 |
-| citations | 3,336 |
-| categories | 2,386 |
+| citations | 3,338 |
+| categories | 2,387 |
 | tags | 6,941 |
-| dose_ranges | 2,312 |
-| durations | 10,066 |
+| dose_ranges | 2,309 |
+| durations | 10,068 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
 | nervewing_articles | 240 |
@@ -38,7 +38,7 @@ Built 2026-12-31.1 → `Piru/Data/piru-substances.sqlite` (52,932,608 bytes, sha
 | concentration_effects | 25 |
 | metabolism | 562 |
 | drug_interactions_pk | 205 |
-| pharmacogenetics | 246 |
+| pharmacogenetics | 248 |
 | off_targets | 209 |
 | class_contexts | 50 |
 | substance_classes | 675 |
@@ -175,11 +175,11 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 228 | 457 | 851 | 3,412 |
+| piru-curated | 228 | 457 | 852 | 3,412 |
 | peer-review-primary | 64 | 1,008 | 136 | 2,110 |
-| dosewiki | 448 | 5 | 0 | 0 |
+| dosewiki | 447 | 5 | 0 | 0 |
 | drug.community | 784 | 0 | 0 | 151 |
-| psychonautwiki | 377 | 0 | 212 | 316 |
+| psychonautwiki | 375 | 0 | 212 | 316 |
 | dailymed | 0 | 0 | 0 | 0 |
 | pdsp | 0 | 0 | 0 | 0 |
 | pubchem | 0 | 0 | 0 | 0 |

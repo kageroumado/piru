@@ -29201,7 +29201,6 @@
       "Methylmorphine",
       "Morphine 3-methyl ether",
       "PADERYL",
-      "Syrup",
       "TOSEINA",
       "Toularynx",
       "可待因",
@@ -74940,8 +74939,8 @@
       "保妳蒙",
       "快孕隆"
     ],
-    "category": "Depressant",
-    "display_class": "recreational",
+    "category": "Endocrine",
+    "display_class": "dual_use",
     "tags": [
       "class:steroid"
     ],
@@ -74950,11 +74949,8 @@
       "oral",
       "rectal"
     ],
-    "routes_with_dose": [
-      "oral",
-      "rectal"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -74964,6 +74960,7 @@
       "Endometrin (progesterone) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "half_life_minutes"
     ]
   },
