@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// What the Mac Journal's detail pane shows with nothing open beside the timeline:
