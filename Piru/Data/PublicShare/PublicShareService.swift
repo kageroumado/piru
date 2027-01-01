@@ -1141,21 +1141,24 @@ final class PublicShareService {
     /// (``PublishedShare/localChanges``). Saves made elsewhere (a sync, another process) mark
     /// nothing: the device that made the edit sends it.
     func watch(_ context: ModelContext) {
-        watched.removeAll { $0.context.value == nil }
-        guard !watched.contains(where: { $0.context.value === context }) else { return }
-        let token = NotificationCenter.default.addObserver(
-            forName: ModelContext.willSave, object: context, queue: nil,
-        ) { [weak self] note in
-            let saved = (note.object as? ModelContext).map(ObjectIdentifier.init)
-            // A journal's main context saves on the main thread.
-            MainActor.assumeIsolated {
-                guard let self, let saved,
-                      let context = self.watched.first(where: { $0.context.value.map(ObjectIdentifier.init) == saved })?.context.value
-                else { return }
-                self.markLinks(beforeSaving: context)
+        // Android offers no public link (``isOffered(for:directory:)``), and its SwiftData posts no willSave.
+        #if !os(Android)
+            watched.removeAll { $0.context.value == nil }
+            guard !watched.contains(where: { $0.context.value === context }) else { return }
+            let token = NotificationCenter.default.addObserver(
+                forName: ModelContext.willSave, object: context, queue: nil,
+            ) { [weak self] note in
+                let saved = (note.object as? ModelContext).map(ObjectIdentifier.init)
+                // A journal's main context saves on the main thread.
+                MainActor.assumeIsolated {
+                    guard let self, let saved,
+                          let context = self.watched.first(where: { $0.context.value.map(ObjectIdentifier.init) == saved })?.context.value
+                    else { return }
+                    self.markLinks(beforeSaving: context)
+                }
             }
-        }
-        watched.append((WeakContext(value: context), token))
+            watched.append((WeakContext(value: context), token))
+        #endif
     }
 
     isolated deinit {
@@ -1175,48 +1178,50 @@ final class PublicShareService {
         try? save(context)
     }
 
-    private func markLinks(beforeSaving context: ModelContext) {
-        var records: Set<UUID> = []
-        var bySession: [UUID: Set<UUID>] = [:]
-        var sessions: Set<UUID> = []
-        var everyLink = false
-        for model in context.deletedModelsArray + context.changedModelsArray {
-            switch model {
-            case let dose as DoseEntry:
-                records.insert(dose.id)
-                if let session = dose.session?.id {
-                    sessions.insert(session)
-                    bySession[session, default: []].insert(dose.id)
+    #if !os(Android)
+        private func markLinks(beforeSaving context: ModelContext) {
+            var records: Set<UUID> = []
+            var bySession: [UUID: Set<UUID>] = [:]
+            var sessions: Set<UUID> = []
+            var everyLink = false
+            for model in context.deletedModelsArray + context.changedModelsArray {
+                switch model {
+                case let dose as DoseEntry:
+                    records.insert(dose.id)
+                    if let session = dose.session?.id {
+                        sessions.insert(session)
+                        bySession[session, default: []].insert(dose.id)
+                    }
+                case let note as SessionNote:
+                    records.insert(note.id)
+                    if let session = note.session?.id {
+                        sessions.insert(session)
+                        bySession[session, default: []].insert(note.id)
+                    }
+                case let session as Session:
+                    sessions.insert(session.id)
+                case is CustomSubstanceRecord:
+                    everyLink = true
+                default:
+                    continue
                 }
-            case let note as SessionNote:
-                records.insert(note.id)
-                if let session = note.session?.id {
-                    sessions.insert(session)
-                    bySession[session, default: []].insert(note.id)
+            }
+            if context.insertedModelsArray.contains(where: { $0 is CustomSubstanceRecord }) { everyLink = true }
+            guard everyLink || !records.isEmpty || !sessions.isEmpty else { return }
+            for share in Self.rows(in: context) where share.state == .live {
+                // Every record of the session counts, not only those of the stored page: a page on
+                // its way holds records the stored one does not.
+                let shown = everyRecord(of: share)
+                let touched = records.intersection(shown).union(bySession[share.sessionID] ?? [])
+                guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
+                removalMarks[share.id, default: 0] += 1
+                share.removalCheckOwed = true
+                if !touched.isEmpty {
+                    share.localChanges = Self.encode(Self.localChanges(of: share).union(touched))
                 }
-            case let session as Session:
-                sessions.insert(session.id)
-            case is CustomSubstanceRecord:
-                everyLink = true
-            default:
-                continue
             }
         }
-        if context.insertedModelsArray.contains(where: { $0 is CustomSubstanceRecord }) { everyLink = true }
-        guard everyLink || !records.isEmpty || !sessions.isEmpty else { return }
-        for share in Self.rows(in: context) where share.state == .live {
-            // Every record of the session counts, not only those of the stored page: a page on
-            // its way holds records the stored one does not.
-            let shown = everyRecord(of: share)
-            let touched = records.intersection(shown).union(bySession[share.sessionID] ?? [])
-            guard everyLink || sessions.contains(share.sessionID) || !touched.isEmpty else { continue }
-            removalMarks[share.id, default: 0] += 1
-            share.removalCheckOwed = true
-            if !touched.isEmpty {
-                share.localChanges = Self.encode(Self.localChanges(of: share).union(touched))
-            }
-        }
-    }
+    #endif
 
     /// The dose and note ids every live link of the journal in `container` shows, a page on its
     /// way and one the server may hold included, and the sessions they are of.

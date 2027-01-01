@@ -234,33 +234,35 @@ enum PiruClub {
 
     // MARK: - Helpers
 
-    /// Original app version from ``SkinShop``, filtering Xcode StoreKit's synthetic `"1.0"`
-    /// placeholder in local development builds unless explicitly overridden via launch argument.
-    private static var effectiveOriginalAppVersion: String? {
-        let shop = SkinShop.shared
-        guard let version = shop.originalAppVersion else { return nil }
-        #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-piruOriginalAppVersion") {
-                return version
-            }
-            if shop.handover.channel == .development, version == "1.0" {
-                return nil
-            }
-        #endif
-        return version
-    }
+    #if !os(Android)
+        /// Original app version from ``SkinShop``, filtering Xcode StoreKit's synthetic `"1.0"`
+        /// placeholder in local development builds unless explicitly overridden via launch argument.
+        private static var effectiveOriginalAppVersion: String? {
+            let shop = SkinShop.shared
+            guard let version = shop.originalAppVersion else { return nil }
+            #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-piruOriginalAppVersion") {
+                    return version
+                }
+                if shop.handover.channel == .development, version == "1.0" {
+                    return nil
+                }
+            #endif
+            return version
+        }
 
-    private static func currentGraceDaysRemaining(now: Date = .now) -> Int? {
-        #if DEBUG
-            // When QA explicitly overrides `-piruOriginalAppVersion` to a post-Pro version, ignore
-            // any previously persisted grace timestamp on this simulator.
-            if ProcessInfo.processInfo.arguments.contains("-piruOriginalAppVersion"), !isPreProInstall {
-                return nil
-            }
-        #endif
-        guard let startedAt = Defaults[.proGraceStartedAt] else { return nil }
-        return graceDaysRemaining(startedAt: startedAt, now: now)
-    }
+        private static func currentGraceDaysRemaining(now: Date = .now) -> Int? {
+            #if DEBUG
+                // When QA explicitly overrides `-piruOriginalAppVersion` to a post-Pro version, ignore
+                // any previously persisted grace timestamp on this simulator.
+                if ProcessInfo.processInfo.arguments.contains("-piruOriginalAppVersion"), !isPreProInstall {
+                    return nil
+                }
+            #endif
+            guard let startedAt = Defaults[.proGraceStartedAt] else { return nil }
+            return graceDaysRemaining(startedAt: startedAt, now: now)
+        }
+    #endif
 
     #if DEBUG
         private static var debugStandingOverride: Standing? {

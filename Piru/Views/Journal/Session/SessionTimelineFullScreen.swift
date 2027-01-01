@@ -665,14 +665,17 @@ private struct TimelinePositionControl: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Position"))
         .accessibilityValue(Text(windowDescription))
-        .accessibilityAdjustableAction { direction in
-            let step = viewport.visibleSpan / 4
-            switch direction {
-            case .increment: viewport.setVisibleStart(viewport.visibleStart + step)
-            case .decrement: viewport.setVisibleStart(viewport.visibleStart - step)
-            @unknown default: break
+        // Skip's adjustable action takes an untyped handler it never calls.
+        #if !os(Android)
+            .accessibilityAdjustableAction { direction in
+                let step = viewport.visibleSpan / 4
+                switch direction {
+                case .increment: viewport.setVisibleStart(viewport.visibleStart + step)
+                case .decrement: viewport.setVisibleStart(viewport.visibleStart - step)
+                @unknown default: break
+                }
             }
-        }
+        #endif
     }
 
     private func windowTime(_ minute: Double) -> Text {
