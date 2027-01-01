@@ -59,6 +59,10 @@ enum MixCollisionReads {
         for row in overrideRows {
             let partner: String = row["partner_name"]
             let verdict: String = row["verdict"]
+            if verdict == "suppress" {
+                seenKey.insert(partner.lowercased())
+                continue
+            }
             let sev: MixCollisionSeverity = (verdict == "dangerous" || verdict == "unsafe") ? .avoid : .caution
             if seenKey.insert(partner.lowercased()).inserted {
                 collisions.append(

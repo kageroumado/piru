@@ -237,24 +237,32 @@ private struct IncomingEnzymeCard: View {
     }
 
     private var speedingGroup: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
+        let raisesActive = hub.isProdrugActivation
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.sm) {
                 Label {
-                    Text("Lowers \(subjectName) levels", comment: "Incoming enzyme inducer effect")
+                    if raisesActive {
+                        Text("Increases active \(subjectName)", comment: "Incoming enzyme inducer effect on prodrug")
+                    } else {
+                        Text("Lowers \(subjectName) levels", comment: "Incoming enzyme inducer effect")
+                    }
                 } icon: {
-                    Image(systemName: "arrow.down.circle.fill")
+                    Image(systemName: raisesActive ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
                 }
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(Color.infoText)
+                .foregroundStyle(raisesActive ? Color.cautionText : Color.infoText)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Text(verbatim: hub.pathway)
                     .scaledSystemFont(size: 10, weight: .bold, relativeTo: .caption2)
                     .monospaced()
-                    .foregroundStyle(Color.infoText)
+                    .foregroundStyle(raisesActive ? Color.cautionText : Color.infoText)
                     .padding(.horizontal, Spacing.sm)
                     .padding(.vertical, Spacing.xxs)
-                    .background(Color.infoAccent.opacity(Theme.Opacity.tint), in: skinChipShape())
+                    .background(
+                        (raisesActive ? Color.cautionAccent : Color.infoAccent).opacity(Theme.Opacity.tint),
+                        in: skinChipShape(),
+                    )
                     .fixedSize(horizontal: true, vertical: false)
             }
             FlowLayout(spacing: 5) {

@@ -231,7 +231,8 @@ struct QuickLogSearchResults: View {
            capability.hasDrinkPresets,
            capability.offersVolumeInput(on: substance.defaultRoute) {
             parts.append(String(localized: "By glass or g"))
-        } else if let routeInfo = substance.routes.first(where: { $0.route == substance.defaultRoute }),
+        } else if SubstanceLibrary.releaseForm(for: shownTitle) == nil,
+                  let routeInfo = substance.routes.first(where: { $0.route == substance.defaultRoute }),
                   let common = routeInfo.doses.common {
             let low = common.lowerBound.doseFormatted
             let high = common.upperBound.doseFormatted
