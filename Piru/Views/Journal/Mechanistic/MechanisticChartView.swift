@@ -428,7 +428,7 @@ struct MechanisticChartView: View {
         drawNowReadout(&context, geo, at: CGPoint(x: x, y: y), color: color)
     }
 
-    /// The current-state word ("Good", "Clear", "Elevated", …) pinned to the now-dot —
+    /// The current-state word ("Good", "Sharp", "Elevated", …) pinned to the now-dot —
     /// the glanceable readout, tied to the exact height it describes rather than
     /// floating in the section header. Only for a still-unfolding session, where
     /// "now" is meaningful (a finished session reads its whole shape instead).

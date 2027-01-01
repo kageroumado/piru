@@ -305,13 +305,21 @@ private struct EffectInsightsAxisChart: View {
             [
                 (baselineValue - 0.30, "Foggy"),
                 (baselineValue, "Baseline"),
-                (baselineValue + 1.00, "Clear"),
+                (baselineValue + 1.00, "Sharp"),
                 (baselineValue + 2.00, "Driven"),
             ]
         case .body, .timeline:
             []
         }
-        return candidates.filter { domain.contains($0.0) }
+        // Caption labels closer than about a tenth of the plot's height overlap, so
+        // Baseline is kept and a word too near one already kept is dropped.
+        let minimumGap = (domain.upperBound - domain.lowerBound) * 0.1
+        var kept: [(value: Double, label: LocalizedStringKey)] = []
+        for candidate in candidates.sorted(by: { abs($0.0 - baselineValue) < abs($1.0 - baselineValue) })
+            where domain.contains(candidate.0) && kept.allSatisfy({ abs($0.value - candidate.0) >= minimumGap }) {
+            kept.append((value: candidate.0, label: candidate.1))
+        }
+        return kept.sorted { $0.value < $1.value }
     }
 
     var body: some View {
@@ -320,12 +328,8 @@ private struct EffectInsightsAxisChart: View {
             if lens.isSigned {
                 RuleMark(y: .value("Baseline", baselineValue))
                     .foregroundStyle(Theme.secondaryLabel.opacity(0.45))
+                    // No inline "baseline" label: the axis names this line, and the curve crosses an inline one.
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .annotation(position: .top, alignment: .leading, spacing: 2) {
-                        Text("baseline")
-                            .font(.system(size: 8, weight: .medium))
-                            .foregroundStyle(Theme.secondaryLabel.opacity(0.75))
-                    }
             }
             ForEach(points) { pt in
                 LineMark(

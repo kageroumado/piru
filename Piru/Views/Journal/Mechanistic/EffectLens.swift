@@ -178,7 +178,7 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
             case ...(-0.15): "Foggy"
             case ..<0.15: "Baseline"
             case ..<0.65: "Light"
-            case ..<1.80: "Clear"
+            case ..<1.80: "Sharp"
             default: "Driven"
             }
         case .body:
