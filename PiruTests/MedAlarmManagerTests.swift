@@ -299,7 +299,7 @@ struct MedAlarmManagerTests {
                 items: [med], satisfiedSlots: [], askAgainDefault: [], alarmDeliveryActive: false, now: now,
             )
             #expect(!withAlarms.primaries.isEmpty)
-            #expect(withAlarms.primaries.allSatisfy(\.underAlarm))
+            #expect(withAlarms.primaries.allSatisfy { $0.underAlarm })
             #expect(withAlarms.primaries.map(\.identifier) == fallback.primaries.map(\.identifier))
             #expect(fallback.primaries.allSatisfy { !$0.underAlarm })
         }
