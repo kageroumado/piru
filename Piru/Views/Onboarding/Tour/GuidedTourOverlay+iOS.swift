@@ -326,7 +326,7 @@ private struct CoachCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if isLast {
-                VStack(spacing: Spacing.sm) {
+                VStack(spacing: Spacing.xl) {
                     Button { GuidedTour.shared.explore() } label: {
                         Text("Explore Demo").frame(maxWidth: .infinity)
                     }
@@ -335,7 +335,7 @@ private struct CoachCard: View {
                     Button { DemoJournal.shared.leave() } label: {
                         Text("Start My Journal").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.glass)
                     .controlSize(.large)
                 }
                 .padding(.top, Spacing.xs)
