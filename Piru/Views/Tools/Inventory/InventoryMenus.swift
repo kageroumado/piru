@@ -92,7 +92,7 @@ struct InventoryOptionsMenu: View {
             Image(systemName: "ellipsis")
                 .font(.sectionTitle)
         }
-        .accessibilityLabel(Text("More"))
+        .accessibilityLabel(Text("More Options"))
         .accessibilityValue(optionsValue)
     }
 

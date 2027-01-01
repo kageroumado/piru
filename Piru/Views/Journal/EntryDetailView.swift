@@ -277,7 +277,7 @@ struct EntryDoseMenu: View {
             Image(systemName: "ellipsis")
         }
         .tint(Theme.accent)
-        .accessibilityLabel(Text("More"))
+        .accessibilityLabel(Text("More Options"))
     }
 }
 

@@ -245,7 +245,7 @@ private struct WardrobeMenu: View {
         } label: {
             Image(systemName: "ellipsis")
         }
-        .accessibilityLabel(Text("More"))
+        .accessibilityLabel(Text("More Options"))
     }
 }
 

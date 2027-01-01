@@ -168,7 +168,7 @@ def journal_layout(device: Device, name: str) -> None:
     """Switches the Journal to a layout from its ••• menu (navigation, before the measure)."""
     tab(device, 0)
     time.sleep(1.0)
-    if device.tap_label("More"):
+    if device.tap_label("More Options"):
         time.sleep(1.5)
         device.tap_label(name)
         time.sleep(0.8)

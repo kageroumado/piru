@@ -406,7 +406,7 @@ struct SubstanceDetailView: View {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(Theme.accent)
             }
-            .accessibilityLabel("More")
+            .accessibilityLabel("More Options")
         }
     }
 

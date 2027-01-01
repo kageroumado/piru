@@ -55,7 +55,7 @@ struct SessionMenu: View {
             previousSession = fetchPreviousSession()
             showsOptions = true
         }
-        .accessibilityInputLabels([Text("Session options"), Text("Options"), Text("More")])
+        .accessibilityInputLabels([Text("Session options"), Text("Options"), Text("More Options")])
         .popover(isPresented: $showsOptions) {
             SessionOptionsMenu(session: session, options: options) { action in
                 pendingAction = action

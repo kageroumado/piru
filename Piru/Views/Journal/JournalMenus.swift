@@ -19,7 +19,7 @@ struct JournalOptionsButton: View {
     var body: some View {
         // A titled symbol button, so a vertical bar (iPhone Duo) keeps it as a
         // bar item of its own rather than hosting a custom view.
-        Button("More", systemImage: "ellipsis") {
+        Button("More Options", systemImage: "ellipsis") {
             showsOptions = true
         }
         .font(.sectionTitle)

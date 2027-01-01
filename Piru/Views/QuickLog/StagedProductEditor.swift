@@ -225,7 +225,7 @@ private struct StagedProductEditor: View {
                 model.setUnits(units + 1, of: product)
             }
             .disabled(units >= CombinationComponent.maximumUnits)
-            .accessibilityLabel("More")
+            .accessibilityLabel("More Options")
         }
         .accessibilityElement(children: .contain)
     }

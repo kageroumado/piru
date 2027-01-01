@@ -34,7 +34,7 @@ struct AppOverflowMenu<Extras: View>: View {
         } label: {
             // A titled symbol label, so a vertical bar (iPhone Duo) keeps it
             // as a bar item of its own rather than hosting a bare image view.
-            Label("More", systemImage: "ellipsis")
+            Label("More Options", systemImage: "ellipsis")
                 .font(.sectionTitle)
         }
     }
