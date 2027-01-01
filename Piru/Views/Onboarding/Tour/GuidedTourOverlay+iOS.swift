@@ -53,7 +53,7 @@ final class GuidedTourWindow {
                 + (item.rightBarButtonItems ?? []) + (item.leftBarButtonItems ?? [])
             if let match = items.first(where: { $0.accessibilityIdentifier == identifier }),
                let frame = match.frame(in: app) {
-                return app.convert(frame, to: scene.coordinateSpace)
+                return app.convert(frame, to: scene.effectiveGeometry.coordinateSpace)
             }
         }
         return nil
