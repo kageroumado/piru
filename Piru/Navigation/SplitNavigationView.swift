@@ -268,7 +268,11 @@ nonisolated struct SplitPaneGeometry: Equatable {
                             .id(record)
                     } else {
                         #if os(macOS)
-                            ContentUnavailableView("Nothing Open", systemImage: "sidebar.left", description: Text("Choose something from the list to see it here."))
+                            if tab == .journal {
+                                JournalRestingDetail()
+                            } else {
+                                ContentUnavailableView("Nothing Open", systemImage: "sidebar.left", description: Text("Choose something from the list to see it here."))
+                            }
                         #endif
                     }
                 }
@@ -276,7 +280,7 @@ nonisolated struct SplitPaneGeometry: Equatable {
                 .toolbar {
                     // One pane already has Back to the list; Close is for the record beside it. While
                     // it is being edited, the editor's Cancel is the way out.
-                    if showsBoth, !navigator.isEditingRecord(in: tab) {
+                    if showsBoth, split.record != nil, !navigator.isEditingRecord(in: tab) {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Close record", systemImage: "xmark") {
                                 navigator.closeRecord(in: tab)
