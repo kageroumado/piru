@@ -341,9 +341,8 @@ enum SkinColorScheme: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// What a skin costs. Every feature of the app is free; a paid skin is how the
-/// project takes money, so the tiers are priced as support rather than as a
-/// trinket.
+/// What a skin costs. A skin is a good to own and show, sold beside Piru Pro,
+/// so the tiers are priced as support rather than as a trinket.
 nonisolated enum SkinTier: Sendable {
     case free
     /// A still palette: color, type and texture, with no moving scene.

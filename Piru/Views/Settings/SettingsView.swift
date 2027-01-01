@@ -73,7 +73,7 @@ struct SettingsView: View {
             case .member, .open:
                 "Active"
             case let .grace(daysLeft):
-                "\(daysLeft)d gift left"
+                "^[\(daysLeft) day](inflect: true) of Pro left"
             case .visitor:
                 shop.isAnnualTrialEligible == false ? "Upgrade" : "14-day free trial"
             }

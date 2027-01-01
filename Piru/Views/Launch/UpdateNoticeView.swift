@@ -329,7 +329,7 @@ private struct PiruProLaunchNoticeView: View {
                 #if os(iOS)
                     Text("Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.")
                 #else
-                    Text("Your exclusive Founder app icon is also unlocked permanently on iOS.")
+                    Text("Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.")
                 #endif
             }
         } detail: {

@@ -28,7 +28,7 @@ struct ClubView: View {
 
                     switch standing {
                     case .open:
-                        ClubNote("Piru Pro is unlocked in this build.")
+                        ClubNote("Piru Pro is included in this copy of Piru.")
                     case .member:
                         ClubActiveCard(ownsEverything: shop.ownsEverything) {
                             showManageSubscriptions = true
@@ -89,7 +89,7 @@ private struct ClubFeaturesCard: View {
             ClubReason(
                 icon: "chart.line.uptrend.xyaxis",
                 title: "7-Day Effects",
-                text: "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover.",
+                text: "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next.",
             )
             ClubReason(
                 icon: "stethoscope",
@@ -215,6 +215,7 @@ private struct ClubPlans: View {
 
     @State private var selected: ClubPlanChoice = .annual
     @State private var loading = false
+    @State private var failedLoads = 0
     @State private var isAnnualTrialEligible: Bool?
 
     private var annualProduct: Product? {
@@ -278,13 +279,23 @@ private struct ClubPlans: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             if !hasAnyProduct {
-                Group {
+                VStack(spacing: Spacing.sm) {
                     if loading {
                         ProgressView()
                     } else {
+                        // A retry that fails again says so, or the tap looks like it did nothing.
+                        if failedLoads > 1 {
+                            Text("Still no answer from the App Store.").sectionLabel()
+                        } else {
+                            Text("Piru Pro’s plans didn’t load.").sectionLabel()
+                        }
+                        Text("Check your connection, then try again.")
+                            .captionSecondary()
+                            .multilineTextAlignment(.center)
                         Button("Try Again") {
                             Task(name: "Retry Piru Pro products") { await reload() }
                         }
+                        .padding(.top, Spacing.xs)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -315,10 +326,12 @@ private struct ClubPlans: View {
                     .accessibilityIdentifier("pro.cta.continueFree")
             }
 
-            Text("Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.")
-                .captionSecondary()
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if hasAnyProduct {
+                Text("Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.")
+                    .captionSecondary()
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Button("Restore Purchases") {
                 Task(name: "Restore Piru Pro") { await shop.restore() }
@@ -336,6 +349,7 @@ private struct ClubPlans: View {
         loading = true
         defer { loading = false }
         await shop.loadProducts()
+        if !hasAnyProduct { failedLoads += 1 }
         await checkTrialEligibility()
     }
 
