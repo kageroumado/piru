@@ -330,7 +330,7 @@ struct EffectPersonalizationUpsellRow: View {
 
     var body: some View {
         Button {
-            navigator.present(.club)
+            navigator.present(.club(lead: .calibration))
         } label: {
             HStack(spacing: Spacing.md) {
                 Image(systemName: "waveform.path.ecg")

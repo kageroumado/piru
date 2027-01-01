@@ -183,6 +183,25 @@ enum PiruClub {
         return hasRecordedInstall && hasCompletedOnboarding
     }
 
+    /// The day the 30-day gift ends, once its clock has started.
+    static var giftEndDate: Date? {
+        Defaults[.proGraceStartedAt]?.addingTimeInterval(graceDuration)
+    }
+
+    /// Whether this install had the 30-day gift and it has run out without a purchase.
+    static var giftHasEnded: Bool {
+        #if os(Android)
+            false
+        #else
+            giftHasEnded(startedAt: Defaults[.proGraceStartedAt], isPaidMember: isPaidMember)
+        #endif
+    }
+
+    nonisolated static func giftHasEnded(startedAt: Date?, isPaidMember: Bool, now: Date = .now) -> Bool {
+        guard let startedAt, !isPaidMember else { return false }
+        return graceDaysRemaining(startedAt: startedAt, now: now) == nil
+    }
+
     /// Remaining whole days (rounded up, minimum 1) in a 30-day grace window, or `nil` once expired.
     nonisolated static func graceDaysRemaining(startedAt: Date, now: Date = .now) -> Int? {
         let elapsed = max(0, now.timeIntervalSince(startedAt))
@@ -241,6 +260,20 @@ enum PiruClub {
             return nil
         }
     #endif
+}
+
+/// The feature someone was on when the Piru Pro sheet opened. The sheet leads with it.
+nonisolated enum ClubLead: String, Codable, Hashable, Sendable {
+    case calibration
+    case weekEffects
+    case comparisons
+    case appointmentSummary
+    case publicLink
+    case wardrobe
+    case scenery
+    case appIcons
+    /// Raised by the app itself, once, after the first compared week in What Changed?.
+    case firstWeek
 }
 
 /// App Store product identifiers of the two Piru Pro subscriptions.

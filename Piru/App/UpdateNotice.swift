@@ -25,6 +25,8 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// Piru Pro launch gift for existing pre-1.20 users: 30 days of Piru Pro
     /// and permanent access to the Founder app icon.
     case piruProLaunch
+    /// The 30-day gift ran out without a purchase: what stays, and what Pro held.
+    case piruProGiftEnded
 
     var id: String { rawValue }
 
@@ -35,7 +37,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         switch self {
         case .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
         case .classColors: 53
-        case .piruProLaunch: PiruClub.proLaunchBuild
+        case .piruProLaunch, .piruProGiftEnded: PiruClub.proLaunchBuild
         }
     }
 
@@ -52,7 +54,19 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
             #else
                 !DemoJournal.shared.isShowing && PiruClub.isPreProInstall && !PiruClub.isPaidMember
             #endif
+        case .piruProGiftEnded:
+            #if os(Android)
+                false
+            #else
+                !DemoJournal.shared.isShowing && PiruClub.isPreProInstall && PiruClub.giftHasEnded
+            #endif
         }
+    }
+
+    /// A gift notice is owed by the App Store receipt as well as the install record: a
+    /// reinstall on 1.20 starts a new record and still predates Piru Pro.
+    private var isAboutTheGift: Bool {
+        self == .piruProLaunch || self == .piruProGiftEnded
     }
 
     /// Whether the notice comes back on the first open of each day for as long
@@ -84,7 +98,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         let firstBuild = InstallRecord.firstBuild
         return allCases.first { notice in
             let isNewToInstall: Bool = if let introduced = notice.introducedInBuild {
-                firstBuild < introduced || (notice == .piruProLaunch && PiruClub.isPreProAppTransaction)
+                firstBuild < introduced || (notice.isAboutTheGift && PiruClub.isPreProAppTransaction)
             } else {
                 true
             }

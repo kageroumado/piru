@@ -93,6 +93,18 @@ nonisolated enum DiaryReviewAccess {
         return recordedFirstWeekKey == nil || recordedFirstWeekKey == currentWeekKey
     }
 
+    /// Whether the app owes its one automatic Piru Pro sheet: a free-tier person has just
+    /// read their first compared week. It is raised as they leave the screen.
+    static func owesFirstOffer(
+        standing: PiruClub.Standing,
+        alreadyShown: Bool,
+        hasComparison: Bool,
+        isDemo: Bool,
+        isScreenshotTour: Bool,
+    ) -> Bool {
+        standing == .visitor && !alreadyShown && hasComparison && !isDemo && !isScreenshotTour
+    }
+
     /// Whether `review` contains at least one question rated in both the current and prior stretch.
     static func hasPopulatedComparison(_ review: DiaryReview) -> Bool {
         !review.rows.isEmpty && review.rows.contains { !$0.now.values.isEmpty && !$0.before.values.isEmpty }
@@ -109,10 +121,8 @@ struct DiaryReviewView: View {
     @AppStorage(.proFirstComparisonWeekKey) private var firstComparisonWeekKey
     @State private var model = DiaryReviewModel()
     @State private var range = DiaryReviewRange.week
-    /// Bumped when a locked range is refused: the segmented control keeps its own selection,
-    /// and a binding that refuses a change pushes no update, so the picker is rebuilt.
-    @State private var refusedRangeChoices = 0
-    @State private var showContextualOffer = false
+    /// Set once the first compared week is on screen for someone on the free tier.
+    @State private var owesFirstOffer = false
 
     private var lastAppointment: Date? {
         appointments.last { $0.date <= .now }?.date
@@ -148,13 +158,12 @@ struct DiaryReviewView: View {
         )
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                Picker("Range", selection: rangeBinding) {
-                    ForEach(DiaryReviewRange.allCases.filter { $0 != .appointment || lastAppointment != nil }) { range in
-                        Text(range.title).tag(range)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .id(refusedRangeChoices)
+                DiaryRangePicker(
+                    ranges: DiaryReviewRange.allCases.filter { $0 != .appointment || lastAppointment != nil },
+                    selection: range,
+                    isClubOpen: PiruClub.isOpen,
+                    choose: choose,
+                )
                 if let review = model.review {
                     if review.rows.isEmpty {
                         ContentUnavailableView {
@@ -172,13 +181,6 @@ struct DiaryReviewView: View {
                         if compares, !review.doseChanges.isEmpty { DiaryDoseChanges(changes: review.doseChanges) }
                         if review.routineNow.total > 0 { DiaryRoutineCount(now: review.routineNow, before: compares ? review.routineBefore : nil) }
                         if !review.notes.isEmpty { DiaryNotes(notes: review.notes) }
-                        #if !os(Android)
-                            if showContextualOffer, PiruClub.standing == .visitor {
-                                DiaryContextualProOffer {
-                                    showContextualOffer = false
-                                }
-                            }
-                        #endif
                         Text("Counts of your own ratings. A difference between two periods doesn’t show what caused it.")
                             .captionSecondary()
                             .multilineTextAlignment(.center)
@@ -197,6 +199,13 @@ struct DiaryReviewView: View {
             await model.load(days: range.days(since: lastAppointment), container: modelContext.container)
             recordFirstComparisonIfNeeded()
         }
+        #if !os(Android)
+        .onDisappear {
+            guard owesFirstOffer, !Defaults[.proFirstOfferShown] else { return }
+            owesFirstOffer = false
+            navigator.present(.club(lead: .firstWeek))
+        }
+        #endif
     }
 
     private func recordFirstComparisonIfNeeded() {
@@ -210,72 +219,115 @@ struct DiaryReviewView: View {
             firstComparisonWeekKey = DiaryReviewAccess.weekKey()
         }
         #if !os(Android)
-            if PiruClub.standing == .visitor, !Defaults[.proContextualOfferShown] {
-                Defaults[.proContextualOfferShown] = true
-                showContextualOffer = true
-            }
+            owesFirstOffer = DiaryReviewAccess.owesFirstOffer(
+                standing: PiruClub.standing,
+                alreadyShown: Defaults[.proFirstOfferShown],
+                hasComparison: true,
+                isDemo: false,
+                isScreenshotTour: Self.isScreenshotTour,
+            )
         #endif
     }
 
-    private var rangeBinding: Binding<DiaryReviewRange> {
-        Binding { range } set: { chosen in
-            if chosen == .week || PiruClub.isOpen {
-                range = chosen
-            } else {
-                refusedRangeChoices += 1
-                navigator.present(.club)
-            }
+    private static var isScreenshotTour: Bool {
+        #if DEBUG
+            ScreenshotTour.isRequested
+        #else
+            false
+        #endif
+    }
+
+    private func choose(_ chosen: DiaryReviewRange) {
+        if chosen == .week || PiruClub.isOpen {
+            range = chosen
+        } else {
+            navigator.present(.club(lead: .comparisons))
         }
     }
 }
 
-#if !os(Android)
-    private struct DiaryContextualProOffer: View {
-        let dismissOffer: () -> Void
-        @Environment(\.appNavigator) private var navigator
+/// The range control. A system segmented picker holds a title and nothing else, and a
+/// range that needs Piru Pro carries its mark before it is tapped.
+private struct DiaryRangePicker: View {
+    let ranges: [DiaryReviewRange]
+    let selection: DiaryReviewRange
+    let isClubOpen: Bool
+    let choose: (DiaryReviewRange) -> Void
 
-        var body: some View {
-            VStack(alignment: .leading, spacing: Spacing.md) {
-                HStack(alignment: .top, spacing: Spacing.sm) {
-                    Text("Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.")
-                        .font(.subheadline.weight(.medium))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: Spacing.xs)
-                    Button(action: dismissOffer) {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.secondaryLabel)
-                            .padding(Spacing.xs)
+    private enum Metrics {
+        static let height: CGFloat = 32
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            segments
+            ScrollView(.horizontal) { segments }
+                .scrollIndicators(.hidden)
+        }
+        .background(Color.platformTertiarySystemFill, in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Range"))
+    }
+
+    private var segments: some View {
+        DiaryRangeRow(spacing: Spacing.xxs) {
+            ForEach(ranges) { range in
+                let isSelected = range == selection
+                let needsPro = range != .week && !isClubOpen
+                Button { choose(range) } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Text(range.title)
+                            .font(.footnote.weight(isSelected ? .semibold : .regular))
+                            .fixedSize()
+                        if needsPro { ClubMark() }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Dismiss"))
-                }
-                Button {
-                    navigator.present(.club)
-                } label: {
-                    HStack(spacing: Spacing.sm) {
-                        Text("Explore Piru Pro")
-                            .font(.subheadline.weight(.semibold))
-                        Spacer(minLength: 0)
-                        ClubMark()
-                    }
-                    .foregroundStyle(Theme.accent)
-                    .contentShape(Rectangle())
+                    .padding(.horizontal, Spacing.md)
+                    .frame(maxWidth: .infinity, minHeight: Metrics.height)
+                    .background(isSelected ? AnyShapeStyle(Theme.cardBackground) : AnyShapeStyle(.clear), in: Capsule())
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier("diaryReview.range.\(range.rawValue)")
             }
-            .padding(Spacing.xl)
-            .themeCard()
-            .accessibilityIdentifier("diaryReview.contextualProOffer")
+        }
+        .padding(Spacing.xxs)
+    }
+}
+
+/// A row that gives each segment its own width and shares the room left over equally between them.
+/// Equal columns would clip the longest title while the shortest sat in spare room.
+private struct DiaryRangeRow: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let ideal = idealWidth(of: sizes)
+        let width = proposal.width.map { $0.isFinite ? max($0, ideal) : ideal } ?? ideal
+        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let share = max(0, bounds.width - idealWidth(of: sizes)) / CGFloat(max(1, subviews.count))
+        var x = bounds.minX
+        for (subview, size) in zip(subviews, sizes) {
+            let width = size.width + share
+            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width + spacing
         }
     }
-#endif
+
+    private func idealWidth(of sizes: [CGSize]) -> CGFloat {
+        sizes.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(0, sizes.count - 1))
+    }
+}
 
 private struct DiaryCompareOffer: View {
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
-        Button { navigator.present(.club) } label: {
+        Button { navigator.present(.club(lead: .comparisons)) } label: {
             HStack {
                 Text("Compare with the week before").font(.subheadline.weight(.medium))
                 Spacer()

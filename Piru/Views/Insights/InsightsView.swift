@@ -589,7 +589,7 @@ private func largeCard(
 
         var body: some View {
             Button {
-                navigator.present(.club)
+                navigator.present(.club())
             } label: {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     GlanceCardHeader(icon: "sparkles", iconTint: Theme.accent, title: Text("Piru Pro")) {

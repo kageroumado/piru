@@ -281,7 +281,7 @@
                         OutfitStore.shared.outfit = Outfit(pieces: ["crown", "cape", "pearls"])
                         OutfitStore.shared.outfit.scenery = MascotScenery.stars.rawValue
                         stage.tab(.journal)
-                        stage.present(.club)
+                        stage.present(.club())
                     },
                 ]
             #endif

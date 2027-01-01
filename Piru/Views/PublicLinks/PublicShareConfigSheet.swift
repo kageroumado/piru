@@ -34,7 +34,7 @@ struct PublicShareConfigSheet: View {
                 await draft.refresh(session: session, in: modelContext)
             }
             .sheet(isPresented: $showClub) {
-                ClubView()
+                ClubView(lead: .publicLink)
                 #if os(macOS)
                     .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)
                 #endif

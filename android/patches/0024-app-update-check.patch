@@ -22,7 +22,7 @@ index 826b2dd3..62512129 100644
          }
      }
  }
-@@ -90,12 +96,15 @@ struct LaunchSheetModifier: ViewModifier {
+@@ -90,13 +96,16 @@ struct LaunchSheetModifier: ViewModifier {
              .sheet(item: $sheet, onDismiss: openPostDismissSheetIfAsked) { sheet in
                  switch sheet {
                  case let .updateNotice(notice):
@@ -30,6 +30,7 @@ index 826b2dd3..62512129 100644
                          notice: notice,
                          openSkins: handOverToSkins,
                          openAppIcons: handOverToAppIcons,
+                         openPro: handOverToPro,
                      )
                  case .discordInvite: DiscordPromptView()
 +                #if os(Android)
@@ -38,7 +39,7 @@ index 826b2dd3..62512129 100644
                  }
              }
              .task {
-@@ -115,6 +124,13 @@ struct LaunchSheetModifier: ViewModifier {
+@@ -116,6 +125,13 @@ struct LaunchSheetModifier: ViewModifier {
                  case .skinsPicker: navigator.present(.skins)
                  case nil: break
                  }

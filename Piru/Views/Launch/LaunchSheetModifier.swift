@@ -95,6 +95,7 @@ struct LaunchSheetModifier: ViewModifier {
                         notice: notice,
                         openSkins: handOverToSkins,
                         openAppIcons: handOverToAppIcons,
+                        openPro: handOverToPro,
                     )
                 case .discordInvite: DiscordPromptView()
                 }
@@ -127,6 +128,11 @@ struct LaunchSheetModifier: ViewModifier {
 
     private func handOverToAppIcons() {
         postDismissSheet = .appIcons
+        sheet = nil
+    }
+
+    private func handOverToPro() {
+        postDismissSheet = .club()
         sheet = nil
     }
 

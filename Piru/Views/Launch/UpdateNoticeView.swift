@@ -10,6 +10,8 @@ struct UpdateNoticeView: View {
     let openSkins: () -> Void
     /// Closes the notice and opens the App Icon picker once it has gone.
     var openAppIcons: () -> Void = {}
+    /// Closes the notice and opens the Piru Pro sheet once it has gone.
+    var openPro: () -> Void = {}
 
     var body: some View {
         page.onDisappear { notice.markSeen() }
@@ -23,6 +25,7 @@ struct UpdateNoticeView: View {
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
         case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
         case .piruProLaunch: PiruProLaunchNoticeView(openAppIcons: openAppIcons)
+        case .piruProGiftEnded: PiruProGiftEndedNoticeView(openPro: openPro)
         }
     }
 }
@@ -312,27 +315,35 @@ private struct TestFlightSkinsNoticeView: View {
 // MARK: - Piru Pro launch gift
 
 /// Welcomes existing pre-1.20 users to Piru Pro: assures them everything from
-/// 1.19 stays free, confirms their automatic 30-day gift with no billing, and
-/// surfaces their permanent Founder app icon.
+/// 1.19 stays free, confirms their automatic 30-day gift with no billing and the
+/// day it ends, names what Pro adds, and surfaces their permanent Founder app icon.
 private struct PiruProLaunchNoticeView: View {
     let openAppIcons: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Read once: reading the standing is what starts the gift's clock.
+    @State private var giftEnd: Date? = {
+        PiruClub.syncPreProGrantIfNeeded()
+        return PiruClub.giftEndDate
+    }()
 
     var body: some View {
-        NoticePage(systemImage: "sparkles", estimatedHeight: 560) {
+        NoticePage(systemImage: "sparkles", estimatedHeight: 680) {
             Text("30 days of Piru Pro, on us")
         } message: {
             VStack(spacing: Spacing.md) {
                 Text("Everything you used in Piru stays free.")
-                Text("Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.")
-                #if os(iOS)
-                    Text("Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.")
-                #else
+                if let giftEnd {
+                    Text("Because you were here before Piru Pro, it is open to you until \(giftEnd, format: .dateTime.month(.wide).day()), with no sign-up and no billing.")
+                } else {
+                    Text("Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.")
+                }
+                #if os(macOS)
                     Text("Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.")
                 #endif
             }
         } detail: {
+            ProGiftContents()
             #if os(iOS)
                 HStack(spacing: Spacing.xl) {
                     Image(PiruAppIcon.founder.previewName)
@@ -345,7 +356,7 @@ private struct PiruProLaunchNoticeView: View {
                                 .font(.headline)
                             FounderMark()
                         }
-                        Text("Unlocked permanently for early supporters.")
+                        Text("Yours to keep, in Settings ▸ App Icon.")
                             .font(.footnote)
                             .foregroundStyle(Theme.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
@@ -364,5 +375,60 @@ private struct PiruProLaunchNoticeView: View {
                 GlassPillButton(title: "Continue") { dismiss() }
             #endif
         }
+    }
+}
+
+/// What the gift opens, so the 30 days get used: each line names where to find it.
+private struct ProGiftContents: View {
+    private static let lines: [(icon: String, text: LocalizedStringKey)] = [
+        ("chart.line.uptrend.xyaxis", "7-Day Effects, in Insights"),
+        ("calendar", "4 Weeks and Since Appointment, in What Changed?"),
+        ("doc.text", "A one-page summary, in Next Appointment"),
+        ("waveform.path.ecg", "Curves fitted to your check-ins"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            Text("New with Piru Pro").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryLabel)
+            ForEach(Self.lines, id: \.icon) { line in
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+                    Image(systemName: line.icon)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
+                    Text(line.text)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(Spacing.xl)
+        .background { CardBackground().clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)) }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Tells someone whose 30-day gift ran out that it has, once: what stays theirs,
+/// what Pro held, and that nothing they wrote is gone.
+private struct PiruProGiftEndedNoticeView: View {
+    let openPro: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NoticePage(systemImage: "gift", estimatedHeight: 520) {
+            Text("Your 30 days of Piru Pro have ended")
+        } message: {
+            VStack(spacing: Spacing.md) {
+                Text("Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours.")
+                Text("7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone.")
+            }
+        } actions: {
+            GlassPillButton(title: "See Piru Pro", action: openPro)
+            GlassPillButton(title: "Continue free", prominence: .neutral) { dismiss() }
+        }
+        .accessibilityIdentifier("notice.proGiftEnded")
     }
 }

@@ -42,6 +42,8 @@ struct FocusView: View {
 }
 
 struct ClubView: View {
+    var lead: ClubLead?
+
     var body: some View {
         EmptyView()
     }

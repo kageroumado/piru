@@ -98,7 +98,7 @@ private struct EffectInsightsLockedView: View {
 
             #if !os(Android)
                 GlassPillButton(title: "Unlock with Piru Pro") {
-                    navigator.present(.club)
+                    navigator.present(.club(lead: .weekEffects))
                 }
                 .accessibilityIdentifier("effectInsights.unlockPro")
             #endif

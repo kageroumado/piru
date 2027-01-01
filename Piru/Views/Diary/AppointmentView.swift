@@ -29,7 +29,7 @@ struct AppointmentView: View {
                     AppointmentQuestions(appointment: next)
                     Section {
                         Button {
-                            if PiruClub.isOpen { pageTarget = next } else { navigator.present(.club) }
+                            if PiruClub.isOpen { pageTarget = next } else { navigator.present(.club(lead: .appointmentSummary)) }
                         } label: {
                             HStack {
                                 Label("One-Page Summary", systemImage: "doc.text")

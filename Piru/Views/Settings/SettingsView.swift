@@ -89,7 +89,7 @@ struct SettingsView: View {
         var body: some View {
             Section {
                 Button {
-                    navigator.present(.club)
+                    navigator.present(.club())
                 } label: {
                     HStack(spacing: Spacing.md) {
                         Label("Piru Pro", systemImage: "sparkles")
@@ -540,7 +540,7 @@ private struct SettingsSearchResultsSection: View {
                         case .piruPro:
                             #if !os(Android)
                                 Button {
-                                    navigator.present(.club)
+                                    navigator.present(.club())
                                 } label: {
                                     SettingsSearchResultLabel(entry: entry)
                                 }

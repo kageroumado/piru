@@ -62,7 +62,7 @@ struct WardrobeView: View {
 
     private var stage: some View {
         MascotStage(outfit: fitting ?? store.outfit, mood: .current(), pleased: pleased)
-            .overlay(alignment: .bottom) { WardrobeNoteLabel(note: note) { navigator.present(.club) } }
+            .overlay(alignment: .bottom) { WardrobeNoteLabel(note: note) { navigator.present(.club(lead: .wardrobe)) } }
     }
 
     private var shelves: some View {
@@ -203,7 +203,10 @@ private struct WardrobeNoteLabel: View {
                     let names = off.compactMap { WardrobeCatalog.byID[$0].map { String(localized: $0.title) } }
                     Text("Took off \(names.formatted(.list(type: .and))) to make room.")
                 case let .trying(piece, pagesToGo):
-                    if pagesToGo > 0 {
+                    if pagesToGo > 0, piece.club, !PiruClub.isOpen {
+                        // A Pro piece is earned by pages too, so the line names both.
+                        Text("Trying on \(String(localized: piece.title)). With Piru Pro, pages to go: \(pagesToGo)")
+                    } else if pagesToGo > 0 {
                         Text("Trying on \(String(localized: piece.title)). Pages to go: \(pagesToGo)")
                     } else {
                         Text("Trying on \(String(localized: piece.title)).")
@@ -266,7 +269,7 @@ private struct WardrobeSaved: View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.lg) {
                 Button {
-                    if PiruClub.isOpen { isNaming = true } else { navigator.present(.club) }
+                    if PiruClub.isOpen { isNaming = true } else { navigator.present(.club(lead: .wardrobe)) }
                 } label: {
                     VStack(spacing: Spacing.xs) {
                         Image(systemName: "plus").font(.title2).foregroundStyle(Theme.accent).frame(width: Metrics.picture, height: Metrics.picture)
@@ -518,7 +521,7 @@ private struct WardrobeTailor: View {
                 HStack(spacing: Spacing.xxs) {
                     ForEach(piece.colors, id: \.name) { tint in
                         Button {
-                            if tint.name == piece.colors[0].name || PiruClub.isOpen { choice.color = tint.name } else { navigator.present(.club) }
+                            if tint.name == piece.colors[0].name || PiruClub.isOpen { choice.color = tint.name } else { navigator.present(.club(lead: .wardrobe)) }
                         } label: {
                             WardrobeSwatch(tint: tint, side: Metrics.swatch, isSelected: tint.name == color)
                         }

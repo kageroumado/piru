@@ -103,14 +103,10 @@ nonisolated extension DefaultsKey {
         .init("pro.graceStartedAt", default: nil)
     }
 
-    /// Whether the Piru Pro offer has already been shown after leaving the first-run demo journal.
-    static var proDemoOfferShown: DefaultsKey<Bool> {
-        .init("pro.demoOfferShown", default: false)
-    }
-
-    /// Whether the one-time contextual Piru Pro offer has been shown in What Changed?.
-    static var proContextualOfferShown: DefaultsKey<Bool> {
-        .init("pro.contextualOfferShown", default: false)
+    /// Whether a free-tier person has seen the Piru Pro sheet. The one sheet the app raises
+    /// itself, on leaving What Changed? after its first compared week, waits on this.
+    static var proFirstOfferShown: DefaultsKey<Bool> {
+        .init("pro.firstOfferShown", default: false)
     }
 
     /// ISO week key (e.g. "2026-W53") of the first populated free comparison in What Changed?.

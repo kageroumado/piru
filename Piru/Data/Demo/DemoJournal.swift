@@ -124,9 +124,8 @@ final class DemoJournal {
 
     /// Puts the person's own journal back: Start My Journal, the tour's Skip,
     /// or a link or reminder that has to open in it. Leaving the first run's
-    /// demo ends the first run, offers My Meds setup when it applies, and
-    /// presents the one-time Piru Pro offer for free-tier users.
-    func leave(directory: ProfileDirectory = .shared, navigator: AppNavigator = .shared, offerPro: Bool = true) {
+    /// demo ends the first run and offers My Meds setup when it applies.
+    func leave(directory: ProfileDirectory = .shared, navigator: AppNavigator = .shared) {
         guard !isOff else { return }
         Self.log.notice("Demo journal left")
         guard isShowing else {
@@ -151,42 +150,6 @@ final class DemoJournal {
         if firstRun, let profile {
             FirstRunHandoff.shared.offerSetup(for: profile, in: own)
         }
-        #if !os(Android)
-            let isScreenshotTour: Bool = {
-                #if DEBUG
-                    ScreenshotTour.isRequested
-                #else
-                    false
-                #endif
-            }()
-            if offerPro, Self.shouldOfferProOnLeave(
-                firstRun: firstRun,
-                standing: PiruClub.standing,
-                alreadyShown: Defaults[.proDemoOfferShown],
-                screenshotTour: isScreenshotTour,
-            ) {
-                if FirstRunHandoff.shared.setupKind != nil {
-                    FirstRunHandoff.shared.deferProOffer()
-                } else {
-                    Defaults[.proDemoOfferShown] = true
-                    navigator.present(.club)
-                }
-            }
-        #endif
-    }
-
-    /// Pure eligibility check for presenting Piru Pro when exiting the demo journal.
-    nonisolated static func shouldOfferProOnLeave(
-        firstRun: Bool,
-        standing: PiruClub.Standing,
-        alreadyShown: Bool,
-        screenshotTour: Bool,
-    ) -> Bool {
-        #if os(Android)
-            false
-        #else
-            firstRun && standing == .visitor && !alreadyShown && !screenshotTour
-        #endif
     }
 
     /// Lets the demo go without binding anything back: a profile switch is
@@ -245,8 +208,6 @@ final class FirstRunHandoff {
     private(set) var setupKind: LogKind?
     /// Everything the person said they log, for the setup screen's options.
     private(set) var kinds: Set<LogKind> = []
-    /// Whether Piru Pro should present once the setup cover finishes dismissing.
-    private(set) var pendingProOffer = false
 
     private init() {}
 
@@ -256,16 +217,6 @@ final class FirstRunHandoff {
         guard meds == 0 else { return }
         kinds = profile.kinds
         setupKind = kind
-    }
-
-    func deferProOffer() {
-        pendingProOffer = true
-    }
-
-    func consumePendingProOffer() -> Bool {
-        guard pendingProOffer else { return false }
-        pendingProOffer = false
-        return true
     }
 
     func finished() {

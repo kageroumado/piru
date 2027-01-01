@@ -188,16 +188,25 @@ struct SceneryMenu: View {
     var body: some View {
         Menu("Background", systemImage: "photo") {
             ForEach(MascotScenery.allCases) { scenery in
-                Button {
-                    if scenery.isClub, !PiruClub.isOpen { navigator.present(.club) } else { store.outfit.scenery = scenery.rawValue }
-                } label: {
-                    if store.outfit.background == scenery {
-                        Label { Text(scenery.title) } icon: { Image(systemName: "checkmark") }
-                    } else {
-                        Text(scenery.title)
-                    }
+                // A Toggle draws its checkmark in the menu's own leading column, so the
+                // titles stay aligned.
+                Toggle(isOn: Binding(
+                    get: { store.outfit.background == scenery },
+                    set: { _ in choose(scenery) },
+                )) {
+                    Text(scenery.title)
+                    // A second Text in a menu item is its subtitle.
+                    if scenery.isClub, !PiruClub.isOpen { Text("Piru Pro") }
                 }
             }
+        }
+    }
+
+    private func choose(_ scenery: MascotScenery) {
+        if scenery.isClub, !PiruClub.isOpen {
+            navigator.present(.club(lead: .scenery))
+        } else {
+            store.outfit.scenery = scenery.rawValue
         }
     }
 }

@@ -191,31 +191,35 @@ struct PiruProTests {
         #expect(PiruAppIcon.coral.isUnlocked(isClubOpen: true, isFounder: false))
     }
 
-    // MARK: - Demo-Exit Paywall Eligibility
+    // MARK: - First Automatic Offer
 
     @Test
-    func `Demo-exit paywall shows once for first-run visitors and skips members, grace, replays, and screenshots`() {
-        #expect(DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .visitor, alreadyShown: false, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: false, standing: .visitor, alreadyShown: false, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .member, alreadyShown: false, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .grace(daysLeft: 30), alreadyShown: false, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .open, alreadyShown: false, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .visitor, alreadyShown: true, screenshotTour: false,
-        ))
-        #expect(!DemoJournal.shouldOfferProOnLeave(
-            firstRun: true, standing: .visitor, alreadyShown: false, screenshotTour: true,
-        ))
+    func `The one automatic Pro sheet waits for a visitor's first compared week, and shows once`() {
+        func owes(
+            _ standing: PiruClub.Standing, shown: Bool = false, compared: Bool = true, demo: Bool = false, tour: Bool = false,
+        ) -> Bool {
+            DiaryReviewAccess.owesFirstOffer(
+                standing: standing, alreadyShown: shown, hasComparison: compared, isDemo: demo, isScreenshotTour: tour,
+            )
+        }
+        #expect(owes(.visitor))
+        #expect(!owes(.visitor, compared: false))
+        #expect(!owes(.visitor, shown: true))
+        #expect(!owes(.visitor, demo: true))
+        #expect(!owes(.visitor, tour: true))
+        #expect(!owes(.member))
+        #expect(!owes(.grace(daysLeft: 30)))
+        #expect(!owes(.open))
+    }
+
+    @Test
+    func `The gift has ended only once its 30 days are over and nothing was bought`() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        #expect(!PiruClub.giftHasEnded(startedAt: nil, isPaidMember: false, now: start))
+        #expect(!PiruClub.giftHasEnded(startedAt: start, isPaidMember: false, now: start + 29 * day))
+        #expect(PiruClub.giftHasEnded(startedAt: start, isPaidMember: false, now: start + 30 * day))
+        #expect(!PiruClub.giftHasEnded(startedAt: start, isPaidMember: true, now: start + 31 * day))
     }
 
     // MARK: - Update Notice

@@ -9,11 +9,10 @@ private enum ClubLegalLinks {
 
 /// Piru Pro: what it opens, and the ways to join.
 ///
-/// Leads with personal pharmacology intelligence (calibration, 7-day curves,
-/// comparisons, and appointment briefs), alongside hosted web links, companion
-/// wardrobe, backgrounds, and alternate app icons.
+/// Leads with the feature it was opened from (``ClubLead``), or with the whole
+/// of Pro when opened from Settings, then lists everything else it holds.
 struct ClubView: View {
-    var isOnboardingOffer = false
+    var lead: ClubLead?
 
     @Environment(\.dismiss) private var dismiss
     @State private var shop = SkinShop.shared
@@ -24,6 +23,8 @@ struct ClubView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.xxl) {
+                    // Someone who already has Pro is here to see what it holds, not to be sold it.
+                    if standing == .visitor || lead != nil { ClubLeadHeader(lead: lead) }
                     ClubFeaturesCard()
 
                     switch standing {
@@ -37,10 +38,11 @@ struct ClubView: View {
                         ClubGraceBanner(daysLeft: daysLeft)
                         ClubPlans(
                             shop: shop,
-                            showContinueFree: isOnboardingOffer,
+                            showContinueFree: false,
                             onDismiss: { dismiss() },
                         )
                     case .visitor:
+                        if PiruClub.giftHasEnded { ClubGiftEndedBanner() }
                         ClubPlans(
                             shop: shop,
                             showContinueFree: true,
@@ -65,6 +67,9 @@ struct ClubView: View {
             .skinShopNotices()
             .navigationTitle("Piru Pro")
             .inlineNavigationTitle()
+            // A free-tier person who has seen this sheet, by any route, has had the offer:
+            // What Changed? raises none of its own after that.
+            .onAppear { if standing == .visitor { Defaults[.proFirstOfferShown] = true } }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark").font(.body.weight(.semibold)) }
@@ -75,6 +80,87 @@ struct ClubView: View {
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
             #endif
         }
+    }
+}
+
+/// The sheet's first words: the feature that was tapped, and what it does.
+private struct ClubLeadHeader: View {
+    let lead: ClubLead?
+
+    private var icon: String {
+        switch lead {
+        case nil: "sparkles"
+        case .calibration: "waveform.path.ecg"
+        case .weekEffects: "chart.line.uptrend.xyaxis"
+        case .comparisons, .firstWeek: "calendar"
+        case .appointmentSummary: "doc.text"
+        case .publicLink: "link"
+        case .wardrobe: "hanger"
+        case .scenery: "photo"
+        case .appIcons: "app"
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch lead {
+        case nil: "See further than today"
+        case .calibration: "Curves fitted to you"
+        case .weekEffects: "Your last 7 days as one curve"
+        case .comparisons: "Compare 4 weeks, or since your last visit"
+        case .firstWeek: "Keep comparing your weeks"
+        case .appointmentSummary: "One page for your appointment"
+        case .publicLink: "A link anyone can open"
+        case .wardrobe: "The whole wardrobe"
+        case .scenery: "A place for Piru"
+        case .appIcons: "Piru in another color"
+        }
+    }
+
+    private var text: LocalizedStringKey {
+        switch lead {
+        case nil:
+            "Curves fitted to your own check-ins, a rolling 7-day view, 4-week comparisons, and a one-page summary for your next appointment."
+        case .calibration:
+            "Piru adjusts its effect curves and Sleep Horizon to your own check-ins, and to your sleep and heart rate from Apple Health."
+        case .weekEffects:
+            "Mood, Focus, and Body across the whole week, with each day carried into the next."
+        case .comparisons:
+            "The same questions over a longer stretch: 4 weeks beside the 4 before, or everything since your last appointment."
+        case .firstWeek:
+            "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment."
+        case .appointmentSummary:
+            "Your questions, what changed, and your diary notes since the last visit, as a PDF. You choose which sections go in."
+        case .publicLink:
+            "Share a session as a live, end-to-end encrypted web page. Opening a link is always free."
+        case .wardrobe:
+            "Every piece in every color, and outfits saved under a name."
+        case .scenery:
+            "4 backgrounds behind Piru: a garden, a rainy night, the stars, and a reading room."
+        case .appIcons:
+            "8 more app icons for your Home Screen."
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: Spacing.md) {
+            Image(systemName: icon)
+                .font(.largeTitle)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.piru(.title2, weight: .bold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryLabel)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Spacing.md)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("pro.lead")
     }
 }
 
@@ -94,7 +180,7 @@ private struct ClubFeaturesCard: View {
             ClubReason(
                 icon: "stethoscope",
                 title: "What Changed? & Next Appointment",
-                text: "Compare weeks or since your last visit, and export a one-page PDF summary.",
+                text: "Compare 4 weeks or since your last visit, and export a one-page PDF summary.",
             )
             ClubReason(
                 icon: "link",
@@ -204,6 +290,27 @@ private struct ClubGraceBanner: View {
         .themeCard()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("pro.graceBanner")
+    }
+}
+
+/// Shown to someone whose 30-day gift ran out, so the sheet doesn't greet them as a stranger.
+private struct ClubGiftEndedBanner: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.md) {
+            Image(systemName: "gift")
+                .font(.headline)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            Text("Your 30-day gift has ended. Thank you for being here early.")
+                .font(.subheadline.weight(.medium))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(Spacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .themeCard()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("pro.giftEndedBanner")
     }
 }
 

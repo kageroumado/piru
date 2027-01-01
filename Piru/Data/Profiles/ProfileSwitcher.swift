@@ -166,7 +166,7 @@ enum ProfileSwitcher {
     private static func follow(_ url: URL, directory: ProfileDirectory, route: @escaping @MainActor (URL) -> Void) {
         // A link or a reminder is about the person's own journal.
         if directory === ProfileDirectory.shared {
-            DemoJournal.shared.leave(directory: directory, offerPro: false)
+            DemoJournal.shared.leave(directory: directory)
         }
         guard let named = DeepLink.profileID(in: url) else {
             route(url)

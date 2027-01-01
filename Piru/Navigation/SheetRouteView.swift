@@ -56,8 +56,8 @@ struct SheetRouteView: View {
         case .help:
             HelpView()
 
-        case .club:
-            ClubView()
+        case let .club(lead):
+            ClubView(lead: lead)
 
         case .sharePiru:
             SharePiruView()

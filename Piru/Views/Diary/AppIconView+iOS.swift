@@ -58,7 +58,7 @@ struct AppIconView: View {
 
     private func choose(_ icon: PiruAppIcon) {
         guard icon.isUnlocked(isClubOpen: PiruClub.isOpen, isFounder: PiruClub.isFounder) else {
-            navigator.present(.club)
+            navigator.present(.club(lead: .appIcons))
             return
         }
         UIApplication.shared.setAlternateIconName(icon.iconName) { error in

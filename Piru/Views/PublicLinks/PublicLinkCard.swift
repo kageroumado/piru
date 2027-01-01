@@ -41,17 +41,22 @@ struct PublicLinkCard: View {
         _rows = Query(filter: #Predicate<PublishedShare> { $0.sessionID == id })
     }
 
+    /// Whether a new link here is hosted by Piru and so needs Piru Pro.
+    private var needsPro: Bool {
+        PublicShareHost.resolve().requiresPro(isClubOpen: PiruClub.isOpen)
+    }
+
     var body: some View {
         let link = PublicShareService.shownLink(among: rows)
         VStack(alignment: .leading, spacing: Spacing.xl) {
             header(link)
             if let link, link.hasEnded() {
                 // The server has dropped it: nothing is left to copy, share or update.
-                PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true) { configuring = true }
+                PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true, needsPro: needsPro) { configuring = true }
             } else if let link, let url = link.link {
                 published(link, url: url)
             } else {
-                PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true) { configuring = true }
+                PublicLinkCardButton("Create Link…", icon: "link.badge.plus", prominent: true, needsPro: needsPro) { configuring = true }
             }
             if let message {
                 Text(message.text)
@@ -207,18 +212,24 @@ private struct PublicLinkCardButton: View {
     let title: LocalizedStringKey
     let icon: String
     var prominent = false
+    var needsPro = false
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, icon: String, prominent: Bool = false, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, icon: String, prominent: Bool = false, needsPro: Bool = false, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
         self.prominent = prominent
+        self.needsPro = needsPro
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: icon).publicLinkButtonLabel()
+            HStack(spacing: Spacing.sm) {
+                Label(title, systemImage: icon).sectionLabel().lineLimit(1).minimumScaleFactor(0.8)
+                if needsPro { ClubMark() }
+            }
+            .frame(maxWidth: .infinity)
         }
         .publicLinkButtonStyle(prominent: prominent)
     }

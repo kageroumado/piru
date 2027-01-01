@@ -457,8 +457,8 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case profiles
     case skins
     case help
-    /// What Piru Pro opens (`ClubView`).
-    case club
+    /// What Piru Pro opens (`ClubView`), leading with the feature it was opened from.
+    case club(lead: ClubLead? = nil)
     /// A picture of Piru to send (`SharePiruView`).
     case sharePiru
     /// Piru on the Home Screen (`AppIconView`).
