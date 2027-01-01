@@ -301,7 +301,16 @@ enum MixCollisionReads {
     }
 
     private static func humanMechanismLabel(_ mech: String) -> String {
-        let lower = mech.lowercased().replacingOccurrences(of: "_", with: " ")
+        // A camelCase key ("efficacyLoss") is split into words, as a snake_case one is.
+        var words = ""
+        for character in mech {
+            if character.isUppercase, words.last?.isLowercase == true { words.append(" ") }
+            words.append(character)
+        }
+        let lower = words.lowercased().replacingOccurrences(of: "_", with: " ")
+        // An override that only says the pair is fine ("none") has no reason to show.
+        if lower == "none" { return "" }
+        if lower == "efficacy loss" { return "Less effective" }
         if lower.contains("serotonin") { return "Serotonin toxicity" }
         if lower.contains("bleed") { return "Bleeding risk" }
         if lower.contains("renal") { return "Kidney buildup" }

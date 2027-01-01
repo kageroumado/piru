@@ -168,7 +168,9 @@ private struct IncomingEnzymeCard: View {
     let onSelectDrug: (String) -> Void
 
     private var pathwayTag: String {
-        if let pct = hub.clearanceSharePct {
+        // An activating pathway's fm is the share that becomes the active drug, not the share
+        // it clears (codeine's CYP2D6 is ~5–10%), so a prodrug's pathway shows no "clears".
+        if let pct = hub.clearanceSharePct, !hub.isProdrugActivation {
             let rounded = Int(pct.rounded())
             let suffix = String(localized: "clears \(rounded)%", comment: "Enzyme clearance share badge")
             return "\(hub.pathway) · \(suffix)"

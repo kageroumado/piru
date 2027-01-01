@@ -1222,17 +1222,6 @@
         }
       }
     },
-    "Efficacyloss" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "効果の低下"
-          }
-        }
-      }
-    },
     "Enhanced respiratory depression." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1988,6 +1977,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "薬理学者レスリー・アイバーセン、撤回について『The Scientist』誌に語った言葉"
+          }
+        }
+      }
+    },
+    "Less effective" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効果の低下"
           }
         }
       }

@@ -213,7 +213,7 @@ JA_SAFETY: dict[str, str] = {
     "吸収の低下",
     "Cardiovascular":
     "心血管系",
-    "Efficacyloss":
+    "Less effective":
     "効果の低下",
     "Myopathy":
     "ミオパチー",
