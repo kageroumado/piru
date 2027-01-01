@@ -302,6 +302,13 @@
   "title": "Pharmacokinetics and Pharmacodynamics of Oral Psilocybin Administration in Healthy Participants",
   "year": 2022
  },
+ "doi:10.1002/cpt.2903": {
+  "authors": "Bousman CA, Stevenson JM, Ramsey LB, Sangkuhl K, Hicks JK, Strawn JR, Singh AB, Rua\u00f1o G, Mueller DJ, Tsermpini EE, Brown JT, Bell GC, Leeder JS, Gaedigk A, Scott SA, Klein TE, Caudle KE, Bishop JR.",
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6, CYP2C19, CYP2B6, SLC6A4, and HTR2A Genotypes and Serotonin Reuptake Inhibitor Antidepressants",
+  "year": "2023"
+ },
  "doi:10.1002/cpt.2956": {
   "journal": "Clinical Pharmacology &amp; Therapeutics",
   "subjects": [],
@@ -324,6 +331,13 @@
   "journal": "Clinical pharmacology and therapeutics",
   "subjects": [],
   "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) guideline for CYP2D6 genotype and use of ondansetron and tropisetron",
+  "year": "2017"
+ },
+ "doi:10.1002/cpt.668": {
+  "authors": "Johnson JA, Caudle KE, Gong L, Whirl-Carrillo M, Stein CM, Scott SA, Lee MT, Gage BF, Kimmel SE, Perera MA, Anderson JL, Pirmohamed M, Klein TE, Limdi NA, Cavallari LH, Wadelius M.",
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update",
   "year": "2017"
  },
  "doi:10.1002/cpt1976194_part1532": null,
@@ -18656,6 +18670,30 @@
   "title": "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects.",
   "year": "2017"
  },
+ "pmid:28198005": {
+  "authors": [
+   "Johnson",
+   "Caudle",
+   "Gong",
+   "Whirl-Carrillo",
+   "Stein",
+   "Scott",
+   "Lee",
+   "Gage",
+   "Kimmel",
+   "Perera",
+   "Anderson",
+   "Pirmohamed",
+   "Klein",
+   "Limdi",
+   "Cavallari",
+   "Wadelius"
+  ],
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update.",
+  "year": "2017"
+ },
  "pmid:28215705": {
   "authors": [
    "Burgess",
@@ -23128,6 +23166,32 @@
   "title": "Carfentanil is a \u03b2-arrestin-biased agonist at the \u03bc opioid receptor.",
   "year": "2023"
  },
+ "pmid:37032427": {
+  "authors": [
+   "Bousman",
+   "Stevenson",
+   "Ramsey",
+   "Sangkuhl",
+   "Hicks",
+   "Strawn",
+   "Singh",
+   "Rua\u00f1o",
+   "Mueller",
+   "Tsermpini",
+   "Brown",
+   "Bell",
+   "Leeder",
+   "Gaedigk",
+   "Scott",
+   "Klein",
+   "Caudle",
+   "Bishop"
+  ],
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6, CYP2C19, CYP2B6, SLC6A4, and HTR2A Genotypes and Serotonin Reuptake Inhibitor Antidepressants.",
+  "year": "2023"
+ },
  "pmid:37052231": {
   "authors": [
    "Rejdak",
@@ -23560,6 +23624,16 @@
   "subjects": [],
   "title": "Unique pharmacodynamic properties and low abuse liability of the \u00b5-opioid receptor ligand (S)-methadone.",
   "year": "2024"
+ },
+ "pmid:38146763": {
+  "authors": [
+   "Wu",
+   "Fu"
+  ],
+  "journal": "Arhiv za higijenu rada i toksikologiju",
+  "subjects": [],
+  "title": "Recent findings and advancements in the detection of designer benzodiazepines: a brief review.",
+  "year": "2022"
  },
  "pmid:38154512": {
   "authors": [

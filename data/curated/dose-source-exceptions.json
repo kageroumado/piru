@@ -277,6 +277,11 @@
         "DailyMed Codeine Sulfate Tablets (NDA022402), set_id 010905f9-3bcb-4b50-9fe8-a3ad0010f14c, §2.3",
         "doi:10.1038/sj.tpj.6500406"
       ]
+    },
+    {
+      "name": "Progesterone",
+      "citation": "DailyMed PROMETRIUM (Progesterone Capsules), set_id 1cf237ff-c4f8-4faa-a7aa-77599c856889, §2",
+      "note": "Mirrors PsychonautWiki's clinical HRT dosing (100-200 mg light, 200-400 mg moderate) as a recreational dose ladder; Progesterone is an endocrine hormone and should classify as medical_rx alongside Estradiol."
     }
   ]
 }

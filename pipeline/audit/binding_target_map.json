@@ -3,15 +3,21 @@
   "targets": {
     "(prodrug; no direct affinity)": {
       "base": "prodrug-no-direct-affinity",
-      "cell": "prodrug-no-direct-affinity [entity:prodrug]",
+      "cell": "prodrug-no-direct-affinity [entity:prodrug-no-direct]",
       "dropped": [],
       "kept": [
-        "entity:prodrug"
+        "entity:prodrug-no-direct"
       ]
     },
     "5'-nucleotidase": {
       "base": "5-nucleotidase",
       "cell": "5-nucleotidase",
+      "dropped": [],
+      "kept": []
+    },
+    "5-HT": {
+      "base": "5-ht",
+      "cell": "5-ht",
       "dropped": [],
       "kept": []
     },
@@ -82,6 +88,12 @@
       "kept": [
         "subtype:not-resolved"
       ]
+    },
+    "5-HT2 receptor family": {
+      "base": "5-ht2-family",
+      "cell": "5-ht2-family",
+      "dropped": [],
+      "kept": []
     },
     "5-HT2A": {
       "base": "5-HT2A",
@@ -197,15 +209,59 @@
       "dropped": [],
       "kept": []
     },
+    "5-lipoxygenase": {
+      "base": "5-lipoxygenase",
+      "cell": "5-lipoxygenase",
+      "dropped": [],
+      "kept": []
+    },
     "50S ribosomal subunit": {
       "base": "50s-ribosomal-subunit",
       "cell": "50s-ribosomal-subunit",
       "dropped": [],
       "kept": []
     },
+    "80S ribosome (P. falciparum)": {
+      "base": "80s-ribosome",
+      "cell": "80s-ribosome [subtype:p-falciparum]",
+      "dropped": [],
+      "kept": [
+        "subtype:p-falciparum"
+      ]
+    },
+    "A2A": {
+      "base": "a2a",
+      "cell": "a2a",
+      "dropped": [],
+      "kept": []
+    },
     "A2A adenosine": {
       "base": "a2a-adenosine",
       "cell": "a2a-adenosine",
+      "dropped": [],
+      "kept": []
+    },
+    "ABCB1": {
+      "base": "abcb1",
+      "cell": "abcb1",
+      "dropped": [],
+      "kept": []
+    },
+    "ABCB11": {
+      "base": "abcb11",
+      "cell": "abcb11",
+      "dropped": [],
+      "kept": []
+    },
+    "ABCG2": {
+      "base": "abcg2",
+      "cell": "abcg2",
+      "dropped": [],
+      "kept": []
+    },
+    "AMD1": {
+      "base": "amd1",
+      "cell": "amd1",
       "dropped": [],
       "kept": []
     },
@@ -241,9 +297,39 @@
       "dropped": [],
       "kept": []
     },
+    "AR": {
+      "base": "ar",
+      "cell": "ar",
+      "dropped": [],
+      "kept": []
+    },
+    "AS3MT": {
+      "base": "as3mt",
+      "cell": "as3mt",
+      "dropped": [],
+      "kept": []
+    },
     "ATM kinase": {
       "base": "atm-kinase",
       "cell": "atm-kinase",
+      "dropped": [],
+      "kept": []
+    },
+    "Acetylcholine receptors": {
+      "base": "acetylcholine",
+      "cell": "acetylcholine",
+      "dropped": [],
+      "kept": []
+    },
+    "Acetylcholinesterase": {
+      "base": "acetylcholinesterase",
+      "cell": "acetylcholinesterase",
+      "dropped": [],
+      "kept": []
+    },
+    "Adenosine": {
+      "base": "adenosine",
+      "cell": "adenosine",
       "dropped": [],
       "kept": []
     },
@@ -277,15 +363,33 @@
       "dropped": [],
       "kept": []
     },
+    "Aldehyde oxidase": {
+      "base": "aldehyde-oxidase",
+      "cell": "aldehyde-oxidase",
+      "dropped": [],
+      "kept": []
+    },
     "Alpha adrenergic receptor": {
       "base": "alpha-adrenergic",
       "cell": "alpha-adrenergic",
       "dropped": [],
       "kept": []
     },
+    "Alpha-1": {
+      "base": "alpha-1",
+      "cell": "alpha-1",
+      "dropped": [],
+      "kept": []
+    },
     "Alpha-1 adrenergic": {
       "base": "alpha-1-adrenergic",
       "cell": "alpha-1-adrenergic",
+      "dropped": [],
+      "kept": []
+    },
+    "Alpha-1-acid glycoprotein 1": {
+      "base": "alpha-1-acid-glycoprotein-1",
+      "cell": "alpha-1-acid-glycoprotein-1",
       "dropped": [],
       "kept": []
     },
@@ -313,15 +417,45 @@
       "dropped": [],
       "kept": []
     },
+    "Alpha-2": {
+      "base": "alpha-2",
+      "cell": "alpha-2",
+      "dropped": [],
+      "kept": []
+    },
     "Alpha-2 adrenergic": {
       "base": "alpha-2-adrenergic",
       "cell": "alpha-2-adrenergic",
       "dropped": [],
       "kept": []
     },
+    "Alpha-2 adrenergic receptor": {
+      "base": "alpha-2-adrenergic",
+      "cell": "alpha-2-adrenergic",
+      "dropped": [],
+      "kept": []
+    },
+    "Alpha-2A": {
+      "base": "alpha-2a",
+      "cell": "alpha-2a",
+      "dropped": [],
+      "kept": []
+    },
     "Alpha-2A adrenergic": {
       "base": "alpha-2a-adrenergic",
       "cell": "alpha-2a-adrenergic",
+      "dropped": [],
+      "kept": []
+    },
+    "Alpha-2C": {
+      "base": "alpha-2c",
+      "cell": "alpha-2c",
+      "dropped": [],
+      "kept": []
+    },
+    "Amine oxidase [copper-containing] 3": {
+      "base": "amine-oxidase-copper-containing-3",
+      "cell": "amine-oxidase-copper-containing-3",
       "dropped": [],
       "kept": []
     },
@@ -343,7 +477,25 @@
       "dropped": [],
       "kept": []
     },
+    "BCL-2": {
+      "base": "bcl-2",
+      "cell": "bcl-2",
+      "dropped": [],
+      "kept": []
+    },
+    "BZ1": {
+      "base": "bz1",
+      "cell": "bz1",
+      "dropped": [],
+      "kept": []
+    },
     "Benzodiazepine": {
+      "base": "benzodiazepine",
+      "cell": "benzodiazepine",
+      "dropped": [],
+      "kept": []
+    },
+    "Benzodiazepine receptor": {
       "base": "benzodiazepine",
       "cell": "benzodiazepine",
       "dropped": [],
@@ -381,6 +533,12 @@
       "dropped": [],
       "kept": []
     },
+    "C1 inhibitor": {
+      "base": "c1-inhibitor",
+      "cell": "c1-inhibitor",
+      "dropped": [],
+      "kept": []
+    },
     "CART": {
       "base": "cart",
       "cell": "cart",
@@ -407,6 +565,36 @@
       "dropped": [],
       "kept": []
     },
+    "CBS": {
+      "base": "cbs",
+      "cell": "cbs",
+      "dropped": [],
+      "kept": []
+    },
+    "CES1": {
+      "base": "ces1",
+      "cell": "ces1",
+      "dropped": [],
+      "kept": []
+    },
+    "CFTR": {
+      "base": "cftr",
+      "cell": "cftr",
+      "dropped": [],
+      "kept": []
+    },
+    "CMTR1": {
+      "base": "cmtr1",
+      "cell": "cmtr1",
+      "dropped": [],
+      "kept": []
+    },
+    "COMT": {
+      "base": "comt",
+      "cell": "comt",
+      "dropped": [],
+      "kept": []
+    },
     "COX (central)": {
       "base": "cox",
       "cell": "cox",
@@ -427,9 +615,33 @@
       "dropped": [],
       "kept": []
     },
+    "CXCR1": {
+      "base": "cxcr1",
+      "cell": "cxcr1",
+      "dropped": [],
+      "kept": []
+    },
+    "CXCR2": {
+      "base": "cxcr2",
+      "cell": "cxcr2",
+      "dropped": [],
+      "kept": []
+    },
     "CXCR4": {
       "base": "cxcr4",
       "cell": "cxcr4",
+      "dropped": [],
+      "kept": []
+    },
+    "CYP11A1": {
+      "base": "cyp11a1",
+      "cell": "cyp11a1",
+      "dropped": [],
+      "kept": []
+    },
+    "CYP17A1": {
+      "base": "cyp17a1",
+      "cell": "cyp17a1",
       "dropped": [],
       "kept": []
     },
@@ -441,9 +653,33 @@
         "subtype:aromatase"
       ]
     },
+    "CYP2C19": {
+      "base": "cyp2c19",
+      "cell": "cyp2c19",
+      "dropped": [],
+      "kept": []
+    },
+    "CYP2C9": {
+      "base": "cyp2c9",
+      "cell": "cyp2c9",
+      "dropped": [],
+      "kept": []
+    },
+    "CYP2E1": {
+      "base": "cyp2e1",
+      "cell": "cyp2e1",
+      "dropped": [],
+      "kept": []
+    },
     "Calcium channels": {
       "base": "calcium-channels",
       "cell": "calcium-channels",
+      "dropped": [],
+      "kept": []
+    },
+    "Calcium-dependent inwardly rectifying potassium channels": {
+      "base": "calcium-dependent-inwardly-rectifying-potassium-channels",
+      "cell": "calcium-dependent-inwardly-rectifying-potassium-channels",
       "dropped": [],
       "kept": []
     },
@@ -456,6 +692,12 @@
     "Carbonic anhydrase": {
       "base": "carbonic-anhydrase",
       "cell": "carbonic-anhydrase",
+      "dropped": [],
+      "kept": []
+    },
+    "CatSper": {
+      "base": "catsper",
+      "cell": "catsper",
       "dropped": [],
       "kept": []
     },
@@ -477,9 +719,57 @@
       "dropped": [],
       "kept": []
     },
+    "Connexin hemichannels": {
+      "base": "connexin-hemichannels",
+      "cell": "connexin-hemichannels",
+      "dropped": [],
+      "kept": []
+    },
+    "Creatine kinase B-type": {
+      "base": "creatine-kinase-b-type",
+      "cell": "creatine-kinase-b-type",
+      "dropped": [],
+      "kept": []
+    },
+    "Creatine kinase M-type": {
+      "base": "creatine-kinase-m-type",
+      "cell": "creatine-kinase-m-type",
+      "dropped": [],
+      "kept": []
+    },
+    "Creatine kinase S-type, mitochondrial": {
+      "base": "creatine-kinase-s-type-mitochondrial",
+      "cell": "creatine-kinase-s-type-mitochondrial",
+      "dropped": [],
+      "kept": []
+    },
+    "Creatine kinase U-type, mitochondrial": {
+      "base": "creatine-kinase-u-type-mitochondrial",
+      "cell": "creatine-kinase-u-type-mitochondrial",
+      "dropped": [],
+      "kept": []
+    },
     "CysLT1": {
       "base": "cyslt1",
       "cell": "cyslt1",
+      "dropped": [],
+      "kept": []
+    },
+    "Cystine/glutamate transporter": {
+      "base": "cystine-glutamate-transporter",
+      "cell": "cystine-glutamate-transporter",
+      "dropped": [],
+      "kept": []
+    },
+    "Cytochrome P450": {
+      "base": "cytochrome-p450",
+      "cell": "cytochrome-p450",
+      "dropped": [],
+      "kept": []
+    },
+    "D-amino acid oxidase": {
+      "base": "d-amino-acid-oxidase",
+      "cell": "d-amino-acid-oxidase",
       "dropped": [],
       "kept": []
     },
@@ -647,9 +937,9 @@
         "entity:parent-compound"
       ]
     },
-    "DAT[cite:doi-10-1007-164-2018-124]": {
-      "base": "dat-cite-doi-10-1007-164-2018-124",
-      "cell": "dat-cite-doi-10-1007-164-2018-124",
+    "DAT[citation-needed]": {
+      "base": "dat-citation-needed",
+      "cell": "dat-citation-needed",
       "dropped": [],
       "kept": []
     },
@@ -695,12 +985,26 @@
       "dropped": [],
       "kept": []
     },
+    "Dopamine reuptake inhibitor (moderate)": {
+      "base": "dopamine-reuptake-inhibitor",
+      "cell": "dopamine-reuptake-inhibitor [subtype:moderate]",
+      "dropped": [],
+      "kept": [
+        "subtype:moderate"
+      ]
+    },
     "Dopaminergic (indirect, downstream)": {
       "base": "dopaminergic",
       "cell": "dopaminergic",
       "dropped": [
         "indirect, downstream"
       ],
+      "kept": []
+    },
+    "EAAT2": {
+      "base": "eaat2",
+      "cell": "eaat2",
+      "dropped": [],
       "kept": []
     },
     "EAAT3 (SLC1A1)": {
@@ -735,6 +1039,12 @@
       "dropped": [],
       "kept": []
     },
+    "ERβ": {
+      "base": "erbeta",
+      "cell": "erbeta",
+      "dropped": [],
+      "kept": []
+    },
     "Endocannabinoid reuptake (via AM404)": {
       "base": "endocannabinoid-reuptake",
       "cell": "endocannabinoid-reuptake [entity:via-am404]",
@@ -742,6 +1052,12 @@
       "kept": [
         "entity:via-am404"
       ]
+    },
+    "Endocannabinoid transporter": {
+      "base": "endocannabinoid-transporter",
+      "cell": "endocannabinoid-transporter",
+      "dropped": [],
+      "kept": []
     },
     "Endogenous opioids": {
       "base": "endogenous-opioids",
@@ -758,6 +1074,12 @@
     "Epinephrine transporter": {
       "base": "epinephrine-transporter",
       "cell": "epinephrine-transporter",
+      "dropped": [],
+      "kept": []
+    },
+    "Epithelial sodium channels": {
+      "base": "epithelial-sodium-channels",
+      "cell": "epithelial-sodium-channels",
       "dropped": [],
       "kept": []
     },
@@ -790,6 +1112,21 @@
       "cell": "faah1",
       "dropped": [],
       "kept": []
+    },
+    "FABP2": {
+      "base": "fabp2",
+      "cell": "fabp2",
+      "dropped": [],
+      "kept": []
+    },
+    "Fe(II)-protoporphyrin IX (P. falciparum)": {
+      "base": "fe-protoporphyrin-ix",
+      "cell": "fe-protoporphyrin-ix [subtype:ii; subtype:p-falciparum]",
+      "dropped": [],
+      "kept": [
+        "subtype:ii",
+        "subtype:p-falciparum"
+      ]
     },
     "GABA": {
       "base": "gaba",
@@ -839,7 +1176,31 @@
         "subtype:alpha1"
       ]
     },
+    "GABA-A (α2)": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:alpha2]",
+      "dropped": [],
+      "kept": [
+        "subtype:alpha2"
+      ]
+    },
+    "GABA-A (β subtype)": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:beta]",
+      "dropped": [],
+      "kept": [
+        "subtype:beta"
+      ]
+    },
     "GABA-A (β subunit)": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:beta]",
+      "dropped": [],
+      "kept": [
+        "subtype:beta"
+      ]
+    },
+    "GABA-A (β-subtype)": {
       "base": "GABA-A",
       "cell": "GABA-A [subtype:beta]",
       "dropped": [],
@@ -864,6 +1225,12 @@
       "kept": [
         "subtype:benzodiazepine"
       ]
+    },
+    "GABA-A benzodiazepine binding site": {
+      "base": "gaba-a-benzodiazepine-binding-site",
+      "cell": "gaba-a-benzodiazepine-binding-site",
+      "dropped": [],
+      "kept": []
     },
     "GABA-A benzodiazepine site": {
       "base": "GABA-A",
@@ -1044,6 +1411,14 @@
         "subtype:alpha3beta2gamma2"
       ]
     },
+    "GABA-A α4": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:alpha4]",
+      "dropped": [],
+      "kept": [
+        "subtype:alpha4"
+      ]
+    },
     "GABA-A α4β3δ (extrasynaptic)": {
       "base": "gaba-a-alpha4beta3delta",
       "cell": "gaba-a-alpha4beta3delta [subtype:extrasynaptic]",
@@ -1066,6 +1441,22 @@
       "dropped": [],
       "kept": [
         "subtype:alpha5beta3gamma2"
+      ]
+    },
+    "GABA-A α6": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:alpha6]",
+      "dropped": [],
+      "kept": [
+        "subtype:alpha6"
+      ]
+    },
+    "GABA-A β2": {
+      "base": "GABA-A",
+      "cell": "GABA-A [subtype:beta2]",
+      "dropped": [],
+      "kept": [
+        "subtype:beta2"
       ]
     },
     "GABA-A[cite:who-ecdd-clonazolam-2020]": {
@@ -1097,8 +1488,8 @@
       ]
     },
     "GABA-B + α2δ-1 (rat brain), by close analogy to phenibut": {
-      "base": "gaba-b-alpha2delta-1",
-      "cell": "gaba-b-alpha2delta-1",
+      "base": "gaba-b-alpha2delta-1-by-close-analogy-to-phenibut",
+      "cell": "gaba-b-alpha2delta-1-by-close-analogy-to-phenibut",
       "dropped": [
         "rat brain"
       ],
@@ -1224,6 +1615,12 @@
         "subtype:distinct-gaba-b"
       ]
     },
+    "GIRK": {
+      "base": "girk",
+      "cell": "girk",
+      "dropped": [],
+      "kept": []
+    },
     "GIRK1": {
       "base": "girk1",
       "cell": "girk1",
@@ -1248,9 +1645,27 @@
       "dropped": [],
       "kept": []
     },
+    "GNMT": {
+      "base": "gnmt",
+      "cell": "gnmt",
+      "dropped": [],
+      "kept": []
+    },
+    "GP1BA": {
+      "base": "gp1ba",
+      "cell": "gp1ba",
+      "dropped": [],
+      "kept": []
+    },
     "GPR55": {
       "base": "gpr55",
       "cell": "gpr55",
+      "dropped": [],
+      "kept": []
+    },
+    "GR": {
+      "base": "gr",
+      "cell": "gr",
       "dropped": [],
       "kept": []
     },
@@ -1294,6 +1709,12 @@
         "subtype:kainate"
       ]
     },
+    "GluN1": {
+      "base": "glun1",
+      "cell": "glun1",
+      "dropped": [],
+      "kept": []
+    },
     "GluN2A": {
       "base": "glun2a",
       "cell": "glun2a",
@@ -1315,6 +1736,12 @@
     "GluN2D": {
       "base": "glun2d",
       "cell": "glun2d",
+      "dropped": [],
+      "kept": []
+    },
+    "GluN3A": {
+      "base": "glun3a",
+      "cell": "glun3a",
       "dropped": [],
       "kept": []
     },
@@ -1379,6 +1806,12 @@
     "Glutamine transporter": {
       "base": "glutamine-transporter",
       "cell": "glutamine-transporter",
+      "dropped": [],
+      "kept": []
+    },
+    "Glutathione synthetase": {
+      "base": "glutathione-synthetase",
+      "cell": "glutathione-synthetase",
       "dropped": [],
       "kept": []
     },
@@ -1470,6 +1903,12 @@
       "dropped": [],
       "kept": []
     },
+    "High-affinity choline transporter[cite:doi-10-1007-s00702-008-0049-0]": {
+      "base": "high-affinity-choline-transporter-cite-doi-10-1007-s00702-008-0049-0",
+      "cell": "high-affinity-choline-transporter-cite-doi-10-1007-s00702-008-0049-0",
+      "dropped": [],
+      "kept": []
+    },
     "Histamine": {
       "base": "histamine",
       "cell": "histamine",
@@ -1502,6 +1941,12 @@
       "dropped": [],
       "kept": []
     },
+    "I1": {
+      "base": "i1",
+      "cell": "i1",
+      "dropped": [],
+      "kept": []
+    },
     "I1 imidazoline (rostral ventrolateral medulla)": {
       "base": "i1-imidazoline",
       "cell": "i1-imidazoline [subtype:rostral-ventrolateral-medulla]",
@@ -1519,6 +1964,18 @@
     "IGF-1R": {
       "base": "igf-1r",
       "cell": "igf-1r",
+      "dropped": [],
+      "kept": []
+    },
+    "IKKβ": {
+      "base": "ikkbeta",
+      "cell": "ikkbeta",
+      "dropped": [],
+      "kept": []
+    },
+    "IL-8": {
+      "base": "il-8",
+      "cell": "il-8",
       "dropped": [],
       "kept": []
     },
@@ -1540,9 +1997,21 @@
       "dropped": [],
       "kept": []
     },
+    "Imidazoline receptor": {
+      "base": "imidazoline",
+      "cell": "imidazoline",
+      "dropped": [],
+      "kept": []
+    },
     "Imidazoline-1": {
       "base": "imidazoline-1",
       "cell": "imidazoline-1",
+      "dropped": [],
+      "kept": []
+    },
+    "Influenza nucleoprotein": {
+      "base": "influenza-nucleoprotein",
+      "cell": "influenza-nucleoprotein",
       "dropped": [],
       "kept": []
     },
@@ -1594,6 +2063,12 @@
         "subtype:gluk2"
       ]
     },
+    "L-type Ca2+ channels": {
+      "base": "l-type-ca2-channels",
+      "cell": "l-type-ca2-channels",
+      "dropped": [],
+      "kept": []
+    },
     "L-type calcium channel": {
       "base": "l-type-calcium-channel",
       "cell": "l-type-calcium-channel",
@@ -1603,6 +2078,12 @@
     "L-type calcium channel α1C": {
       "base": "l-type-calcium-channel-alpha1c",
       "cell": "l-type-calcium-channel-alpha1c",
+      "dropped": [],
+      "kept": []
+    },
+    "Ligand-gated ion channels": {
+      "base": "ligand-gated-ion-channels",
+      "cell": "ligand-gated-ion-channels",
       "dropped": [],
       "kept": []
     },
@@ -1692,6 +2173,24 @@
       "dropped": [
         "human"
       ],
+      "kept": []
+    },
+    "MAT1A": {
+      "base": "mat1a",
+      "cell": "mat1a",
+      "dropped": [],
+      "kept": []
+    },
+    "MAT2A": {
+      "base": "mat2a",
+      "cell": "mat2a",
+      "dropped": [],
+      "kept": []
+    },
+    "MCHR1": {
+      "base": "mchr1",
+      "cell": "mchr1",
+      "dropped": [],
       "kept": []
     },
     "MOR": {
@@ -1802,6 +2301,12 @@
       "dropped": [],
       "kept": []
     },
+    "MR": {
+      "base": "mr",
+      "cell": "mr",
+      "dropped": [],
+      "kept": []
+    },
     "MT1": {
       "base": "mt1",
       "cell": "mt1",
@@ -1888,6 +2393,12 @@
       "dropped": [],
       "kept": []
     },
+    "NAPQI": {
+      "base": "napqi",
+      "cell": "napqi",
+      "dropped": [],
+      "kept": []
+    },
     "NET": {
       "base": "NET",
       "cell": "NET",
@@ -1940,9 +2451,9 @@
       "dropped": [],
       "kept": []
     },
-    "NET[cite:doi-10-1007-164-2018-124]": {
-      "base": "net-cite-doi-10-1007-164-2018-124",
-      "cell": "net-cite-doi-10-1007-164-2018-124",
+    "NET[citation-needed]": {
+      "base": "net-citation-needed",
+      "cell": "net-citation-needed",
       "dropped": [],
       "kept": []
     },
@@ -1965,6 +2476,14 @@
       "cell": "NMDA",
       "dropped": [],
       "kept": []
+    },
+    "NMDA (GluN2B)": {
+      "base": "NMDA",
+      "cell": "NMDA [subtype:glun2b]",
+      "dropped": [],
+      "kept": [
+        "subtype:glun2b"
+      ]
     },
     "NMDA (MK-801 site)": {
       "base": "NMDA",
@@ -2074,15 +2593,27 @@
         "subtype:glun2b"
       ]
     },
-    "NMDA[cite:doi-10-1007-164-2018-124]": {
-      "base": "nmda-cite-doi-10-1007-164-2018-124",
-      "cell": "nmda-cite-doi-10-1007-164-2018-124",
+    "NMDA[citation-needed]": {
+      "base": "nmda-citation-needed",
+      "cell": "nmda-citation-needed",
       "dropped": [],
       "kept": []
     },
     "NMDA[cite:doi-10-1016-j-vascn-2019-106583]": {
       "base": "nmda-cite-doi-10-1016-j-vascn-2019-106583",
       "cell": "nmda-cite-doi-10-1016-j-vascn-2019-106583",
+      "dropped": [],
+      "kept": []
+    },
+    "NNMT": {
+      "base": "nnmt",
+      "cell": "nnmt",
+      "dropped": [],
+      "kept": []
+    },
+    "NOP": {
+      "base": "NOP",
+      "cell": "NOP",
       "dropped": [],
       "kept": []
     },
@@ -2110,6 +2641,12 @@
         "subtype:pxr"
       ]
     },
+    "Nav1.2": {
+      "base": "nav1-2",
+      "cell": "nav1-2",
+      "dropped": [],
+      "kept": []
+    },
     "Nav1.2 (voltage-gated Na channel)": {
       "base": "nav1-2",
       "cell": "nav1-2 [subtype:voltage-gated-na]",
@@ -2117,6 +2654,12 @@
       "kept": [
         "subtype:voltage-gated-na"
       ]
+    },
+    "Nav1.4": {
+      "base": "nav1-4",
+      "cell": "nav1-4",
+      "dropped": [],
+      "kept": []
     },
     "Nav1.5 (late Na current, cardiac)": {
       "base": "nav1-5",
@@ -2126,9 +2669,39 @@
         "subtype:late-na-cardiac"
       ]
     },
+    "Nav1.8": {
+      "base": "nav1-8",
+      "cell": "nav1-8",
+      "dropped": [],
+      "kept": []
+    },
     "Na⁺ channels": {
       "base": "na-channels",
       "cell": "na-channels",
+      "dropped": [],
+      "kept": []
+    },
+    "Neuronal acetylcholine receptor": {
+      "base": "neuronal-acetylcholine",
+      "cell": "neuronal-acetylcholine",
+      "dropped": [],
+      "kept": []
+    },
+    "Neuropeptide Y": {
+      "base": "neuropeptide-y",
+      "cell": "neuropeptide-y",
+      "dropped": [],
+      "kept": []
+    },
+    "Nicotinic acetylcholine receptor": {
+      "base": "nicotinic-acetylcholine",
+      "cell": "nicotinic-acetylcholine",
+      "dropped": [],
+      "kept": []
+    },
+    "Nischarin": {
+      "base": "nischarin",
+      "cell": "nischarin",
       "dropped": [],
       "kept": []
     },
@@ -2146,6 +2719,20 @@
       "dropped": [],
       "kept": []
     },
+    "Norepinephrine": {
+      "base": "norepinephrine",
+      "cell": "norepinephrine",
+      "dropped": [],
+      "kept": []
+    },
+    "Norepinephrine reuptake inhibitor (moderate)": {
+      "base": "norepinephrine-reuptake-inhibitor",
+      "cell": "norepinephrine-reuptake-inhibitor [subtype:moderate]",
+      "dropped": [],
+      "kept": [
+        "subtype:moderate"
+      ]
+    },
     "Norepinephrine transporter": {
       "base": "norepinephrine-transporter",
       "cell": "norepinephrine-transporter",
@@ -2159,6 +2746,42 @@
       "kept": [
         "subtype:pxr"
       ]
+    },
+    "OAT1": {
+      "base": "oat1",
+      "cell": "oat1",
+      "dropped": [],
+      "kept": []
+    },
+    "OAT3": {
+      "base": "oat3",
+      "cell": "oat3",
+      "dropped": [],
+      "kept": []
+    },
+    "OATP1B1": {
+      "base": "oatp1b1",
+      "cell": "oatp1b1",
+      "dropped": [],
+      "kept": []
+    },
+    "OATP1B3": {
+      "base": "oatp1b3",
+      "cell": "oatp1b3",
+      "dropped": [],
+      "kept": []
+    },
+    "OCT1": {
+      "base": "oct1",
+      "cell": "oct1",
+      "dropped": [],
+      "kept": []
+    },
+    "OCT2": {
+      "base": "oct2",
+      "cell": "oct2",
+      "dropped": [],
+      "kept": []
     },
     "OX2R (orexin-2)": {
       "base": "ox2r",
@@ -2194,6 +2817,24 @@
       "dropped": [],
       "kept": []
     },
+    "Ornithine decarboxylase": {
+      "base": "ornithine-decarboxylase",
+      "cell": "ornithine-decarboxylase",
+      "dropped": [],
+      "kept": []
+    },
+    "P-glycoprotein": {
+      "base": "p-glycoprotein",
+      "cell": "p-glycoprotein",
+      "dropped": [],
+      "kept": []
+    },
+    "P/Q-type calcium channel": {
+      "base": "p-q-type-calcium-channel",
+      "cell": "p-q-type-calcium-channel",
+      "dropped": [],
+      "kept": []
+    },
     "PBPs (transpeptidases)": {
       "base": "pbps",
       "cell": "pbps [subtype:transpeptidases]",
@@ -2208,9 +2849,127 @@
       "dropped": [],
       "kept": []
     },
+    "PD-L1": {
+      "base": "pd-l1",
+      "cell": "pd-l1",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE1": {
+      "base": "pde1",
+      "cell": "pde1",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE10": {
+      "base": "pde10",
+      "cell": "pde10",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE10A": {
+      "base": "pde10a",
+      "cell": "pde10a",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE11": {
+      "base": "pde11",
+      "cell": "pde11",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE11A": {
+      "base": "pde11a",
+      "cell": "pde11a",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE2": {
+      "base": "pde2",
+      "cell": "pde2",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE2A": {
+      "base": "pde2a",
+      "cell": "pde2a",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE3": {
+      "base": "pde3",
+      "cell": "pde3",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE3A": {
+      "base": "pde3a",
+      "cell": "pde3a",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE4": {
+      "base": "pde4",
+      "cell": "pde4",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE4A": {
+      "base": "pde4a",
+      "cell": "pde4a",
+      "dropped": [],
+      "kept": []
+    },
     "PDE5": {
       "base": "pde5",
       "cell": "pde5",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE6 (cone gamma subunit)": {
+      "base": "pde6",
+      "cell": "pde6 [subtype:cone-gamma]",
+      "dropped": [],
+      "kept": [
+        "subtype:cone-gamma"
+      ]
+    },
+    "PDE6 (rod gamma subunit)": {
+      "base": "pde6",
+      "cell": "pde6 [subtype:rod-gamma]",
+      "dropped": [],
+      "kept": [
+        "subtype:rod-gamma"
+      ]
+    },
+    "PDE6γ": {
+      "base": "pde6gamma",
+      "cell": "pde6gamma",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE7": {
+      "base": "pde7",
+      "cell": "pde7",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE8": {
+      "base": "pde8",
+      "cell": "pde8",
+      "dropped": [],
+      "kept": []
+    },
+    "PDE9": {
+      "base": "pde9",
+      "cell": "pde9",
+      "dropped": [],
+      "kept": []
+    },
+    "PGRMC1": {
+      "base": "pgrmc1",
+      "cell": "pgrmc1",
       "dropped": [],
       "kept": []
     },
@@ -2240,6 +2999,24 @@
       "dropped": [],
       "kept": []
     },
+    "PR": {
+      "base": "pr",
+      "cell": "pr",
+      "dropped": [],
+      "kept": []
+    },
+    "PTGES3": {
+      "base": "ptges3",
+      "cell": "ptges3",
+      "dropped": [],
+      "kept": []
+    },
+    "PXR": {
+      "base": "pxr",
+      "cell": "pxr",
+      "dropped": [],
+      "kept": []
+    },
     "PXR (NR1I2)": {
       "base": "pxr",
       "cell": "pxr [subtype:nr1i2]",
@@ -2248,9 +3025,45 @@
         "subtype:nr1i2"
       ]
     },
+    "Pancreatic alpha-amylase": {
+      "base": "pancreatic-alpha-amylase",
+      "cell": "pancreatic-alpha-amylase",
+      "dropped": [],
+      "kept": []
+    },
+    "Pancreatic triacylglycerol lipase": {
+      "base": "pancreatic-triacylglycerol-lipase",
+      "cell": "pancreatic-triacylglycerol-lipase",
+      "dropped": [],
+      "kept": []
+    },
+    "Pannexons": {
+      "base": "pannexons",
+      "cell": "pannexons",
+      "dropped": [],
+      "kept": []
+    },
+    "Peptostreptococcal albumin-binding protein": {
+      "base": "peptostreptococcal-albumin-binding-protein",
+      "cell": "peptostreptococcal-albumin-binding-protein",
+      "dropped": [],
+      "kept": []
+    },
+    "Peripheral benzodiazepine receptor": {
+      "base": "peripheral-benzodiazepine",
+      "cell": "peripheral-benzodiazepine",
+      "dropped": [],
+      "kept": []
+    },
     "Phosphodiesterase": {
       "base": "phosphodiesterase",
       "cell": "phosphodiesterase",
+      "dropped": [],
+      "kept": []
+    },
+    "Potassium channels": {
+      "base": "potassium-channels",
+      "cell": "potassium-channels",
       "dropped": [],
       "kept": []
     },
@@ -2280,6 +3093,12 @@
       "dropped": [],
       "kept": []
     },
+    "Rho kinase": {
+      "base": "rho-kinase",
+      "cell": "rho-kinase",
+      "dropped": [],
+      "kept": []
+    },
     "Ribosyldihydronicotinamide dehydrogenase [quinone]": {
       "base": "ribosyldihydronicotinamide-dehydrogenase-quinone",
       "cell": "ribosyldihydronicotinamide-dehydrogenase-quinone",
@@ -2289,6 +3108,12 @@
     "Ryanodine receptor 1": {
       "base": "ryanodine-1",
       "cell": "ryanodine-1",
+      "dropped": [],
+      "kept": []
+    },
+    "S100A7": {
+      "base": "s100a7",
+      "cell": "s100a7",
       "dropped": [],
       "kept": []
     },
@@ -2370,15 +3195,33 @@
         "subtype:uptake"
       ]
     },
-    "SERT[cite:doi-10-1007-164-2018-124]": {
-      "base": "sert-cite-doi-10-1007-164-2018-124",
-      "cell": "sert-cite-doi-10-1007-164-2018-124",
+    "SERT/DAT/NET": {
+      "base": "sert-dat-net",
+      "cell": "sert-dat-net",
+      "dropped": [],
+      "kept": []
+    },
+    "SERT/NET": {
+      "base": "sert-net",
+      "cell": "sert-net",
+      "dropped": [],
+      "kept": []
+    },
+    "SERT[citation-needed]": {
+      "base": "sert-citation-needed",
+      "cell": "sert-citation-needed",
       "dropped": [],
       "kept": []
     },
     "SERT[cite:doi-10-1016-j-neuropharm-2023-109704]": {
       "base": "sert-cite-doi-10-1016-j-neuropharm-2023-109704",
       "cell": "sert-cite-doi-10-1016-j-neuropharm-2023-109704",
+      "dropped": [],
+      "kept": []
+    },
+    "SHBG": {
+      "base": "shbg",
+      "cell": "shbg",
       "dropped": [],
       "kept": []
     },
@@ -2394,15 +3237,41 @@
       "dropped": [],
       "kept": []
     },
+    "SULT1E1": {
+      "base": "sult1e1",
+      "cell": "sult1e1",
+      "dropped": [],
+      "kept": []
+    },
     "SV2A": {
       "base": "sv2a",
       "cell": "sv2a",
       "dropped": [],
       "kept": []
     },
+    "Serotonin": {
+      "base": "serotonin",
+      "cell": "serotonin",
+      "dropped": [],
+      "kept": []
+    },
     "Serotonin receptors": {
       "base": "serotonin",
       "cell": "serotonin",
+      "dropped": [],
+      "kept": []
+    },
+    "Serotonin reuptake inhibitor (moderate)": {
+      "base": "serotonin-reuptake-inhibitor",
+      "cell": "serotonin-reuptake-inhibitor [subtype:moderate]",
+      "dropped": [],
+      "kept": [
+        "subtype:moderate"
+      ]
+    },
+    "Serotonin transporter system": {
+      "base": "serotonin-transporter-system",
+      "cell": "serotonin-transporter-system",
       "dropped": [],
       "kept": []
     },
@@ -2433,6 +3302,12 @@
     "Substance P": {
       "base": "substance-p",
       "cell": "substance-p",
+      "dropped": [],
+      "kept": []
+    },
+    "Sweet taste receptor": {
+      "base": "sweet-taste",
+      "cell": "sweet-taste",
       "dropped": [],
       "kept": []
     },
@@ -2471,6 +3346,12 @@
       "kept": [
         "subtype:trace-amine-associated"
       ]
+    },
+    "TLR4": {
+      "base": "tlr4",
+      "cell": "tlr4",
+      "dropped": [],
+      "kept": []
     },
     "TLR4[citation-needed]": {
       "base": "tlr4-citation-needed",
@@ -2518,12 +3399,26 @@
         "subtype:benzodiazepine"
       ]
     },
+    "Thrombomodulin": {
+      "base": "thrombomodulin",
+      "cell": "thrombomodulin",
+      "dropped": [],
+      "kept": []
+    },
     "Thyroid hormone receptors (TRα/TRβ)": {
       "base": "thyroid-hormone",
       "cell": "thyroid-hormone [subtype:tralpha-trbeta]",
       "dropped": [],
       "kept": [
         "subtype:tralpha-trbeta"
+      ]
+    },
+    "Thyroid peroxidase (TPO)": {
+      "base": "thyroid-peroxidase",
+      "cell": "thyroid-peroxidase [subtype:tpo]",
+      "dropped": [],
+      "kept": [
+        "subtype:tpo"
       ]
     },
     "Trace amine receptors": {
@@ -2552,6 +3447,18 @@
         "subtype:ntrk2"
       ]
     },
+    "UDP-glucuronosyltransferases": {
+      "base": "udp-glucuronosyltransferases",
+      "cell": "udp-glucuronosyltransferases",
+      "dropped": [],
+      "kept": []
+    },
+    "UGT2B17": {
+      "base": "ugt2b17",
+      "cell": "ugt2b17",
+      "dropped": [],
+      "kept": []
+    },
     "VDSC": {
       "base": "vdsc",
       "cell": "vdsc",
@@ -2559,14 +3466,20 @@
       "kept": []
     },
     "VKORC1": {
-      "base": "vkorc1",
-      "cell": "vkorc1",
+      "base": "VKORC1",
+      "cell": "VKORC1",
       "dropped": [],
       "kept": []
     },
     "VMAT": {
       "base": "vmat",
       "cell": "vmat",
+      "dropped": [],
+      "kept": []
+    },
+    "VMAT-2": {
+      "base": "vmat-2",
+      "cell": "vmat-2",
       "dropped": [],
       "kept": []
     },
@@ -2597,6 +3510,12 @@
     "Voltage-gated potassium channels": {
       "base": "voltage-gated-potassium-channels",
       "cell": "voltage-gated-potassium-channels",
+      "dropped": [],
+      "kept": []
+    },
+    "Voltage-gated sodium channel": {
+      "base": "voltage-gated-sodium-channel",
+      "cell": "voltage-gated-sodium-channel",
       "dropped": [],
       "kept": []
     },
@@ -2692,6 +3611,12 @@
       "dropped": [],
       "kept": []
     },
+    "human 5-HT2A": {
+      "base": "human-5-ht2a",
+      "cell": "human-5-ht2a",
+      "dropped": [],
+      "kept": []
+    },
     "kappa-opioid": {
       "base": "KOR",
       "cell": "KOR",
@@ -2704,6 +3629,12 @@
       "dropped": [],
       "kept": []
     },
+    "mGluR": {
+      "base": "mglur",
+      "cell": "mglur",
+      "dropped": [],
+      "kept": []
+    },
     "mGluR (group I)": {
       "base": "mglur",
       "cell": "mglur [subtype:group-i]",
@@ -2711,6 +3642,12 @@
       "kept": [
         "subtype:group-i"
       ]
+    },
+    "mPR": {
+      "base": "mpr",
+      "cell": "mpr",
+      "dropped": [],
+      "kept": []
     },
     "mTOR": {
       "base": "mtor",
@@ -2922,6 +3859,12 @@
       "dropped": [],
       "kept": []
     },
+    "α2": {
+      "base": "alpha2",
+      "cell": "alpha2",
+      "dropped": [],
+      "kept": []
+    },
     "α2 adrenergic": {
       "base": "alpha-2",
       "cell": "alpha-2",
@@ -2974,9 +3917,21 @@
       "dropped": [],
       "kept": []
     },
+    "α2B": {
+      "base": "alpha2b",
+      "cell": "alpha2b",
+      "dropped": [],
+      "kept": []
+    },
     "α2B-adrenergic": {
       "base": "alpha2b-adrenergic",
       "cell": "alpha2b-adrenergic",
+      "dropped": [],
+      "kept": []
+    },
+    "α2C": {
+      "base": "alpha2c",
+      "cell": "alpha2c",
       "dropped": [],
       "kept": []
     },
@@ -3343,6 +4298,12 @@
       "kept": [
         "entity:racemate"
       ]
+    },
+    "ω1": {
+      "base": "omega1",
+      "cell": "omega1",
+      "dropped": [],
+      "kept": []
     }
   }
 }
