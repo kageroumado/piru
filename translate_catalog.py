@@ -13471,6 +13471,150 @@ T = {
     "Piru Pro": ("Piru Pro", "Piru Pro"),
     "Pro": ("Pro", "Pro"),
     "Founder": ("创始版", "創始版"),
+    "%@: %@ logged %@": (
+        "%1$@：%3$@记录了 %2$@",
+        "%1$@：%3$@記錄了 %2$@",
+    ),
+    "%@: logged %@": (
+        "%1$@：%2$@已记录",
+        "%1$@：%2$@已記錄",
+    ),
+    "See further than today": (
+        "看得比今天更远",
+        "看得比今天更遠",
+    ),
+    "Curves fitted to you": (
+        "为你校准的曲线",
+        "為你校準的曲線",
+    ),
+    "Your last 7 days as one curve": (
+        "把最近 7 天连成一条曲线",
+        "把最近 7 天連成一條曲線",
+    ),
+    "Compare 4 weeks, or since your last visit": (
+        "对比 4 周，或上次就诊以来",
+        "對比 4 週，或上次就診以來",
+    ),
+    "Keep comparing your weeks": (
+        "继续对比每一周",
+        "繼續對比每一週",
+    ),
+    "One page for your appointment": (
+        "一页带去就诊",
+        "一頁帶去就診",
+    ),
+    "A link anyone can open": (
+        "任何人都能打开的链接",
+        "任何人都能打開的連結",
+    ),
+    "The whole wardrobe": (
+        "整个衣橱",
+        "整個衣櫥",
+    ),
+    "A place for Piru": (
+        "给 Piru 一个去处",
+        "給 Piru 一個去處",
+    ),
+    "Piru in another color": (
+        "换个颜色的 Piru",
+        "換個顏色的 Piru",
+    ),
+    "Curves fitted to your own check-ins, a rolling 7-day view, 4-week comparisons, and a one-page summary for your next appointment.": (
+        "根据你自己的状态打卡校准的曲线、滚动的 7 天视图、4 周对比，以及下次就诊用的一页摘要。",
+        "根據你自己的狀態打卡校準的曲線、滾動的 7 天檢視、4 週對比，以及下次就診用的一頁摘要。",
+    ),
+    "Piru adjusts its effect curves and Sleep Horizon to your own check-ins, and to your sleep and heart rate from Apple Health.": (
+        "Piru 会根据你自己的状态打卡，以及 Apple 健康中的睡眠和心率，调整效应曲线与预计入睡时间。",
+        "Piru 會根據你自己的狀態打卡，以及 Apple 健康中的睡眠與心率，調整效應曲線與預計入睡時間。",
+    ),
+    "Mood, Focus, and Body across the whole week, with each day carried into the next.": (
+        "整周的情绪、专注度与身体，每一天的影响都延续到下一天。",
+        "整週的情緒、專注度與身體，每一天的影響都延續到下一天。",
+    ),
+    "The same questions over a longer stretch: 4 weeks beside the 4 before, or everything since your last appointment.": (
+        "同样的问题，看更长的一段时间：这 4 周对比之前的 4 周，或上次就诊以来的全部。",
+        "同樣的問題，看更長的一段時間：這 4 週對比之前的 4 週，或上次就診以來的全部。",
+    ),
+    "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment.": (
+        "第一次周对比是免费的。Piru Pro 可以对比之后的每一周、一次对比 4 周，以及上次就诊以来的全部。",
+        "第一次週對比是免費的。Piru Pro 可以對比之後的每一週、一次對比 4 週，以及上次就診以來的全部。",
+    ),
+    "Your questions, what changed, and your diary notes since the last visit, as a PDF. You choose which sections go in.": (
+        "你的问题、发生的变化，以及上次就诊以来的手账笔记，生成一份 PDF。要包含哪些部分由你决定。",
+        "你的問題、發生的變化，以及上次就診以來的手帳筆記，製成一份 PDF。要包含哪些區塊由你決定。",
+    ),
+    "Share a session as a live, end-to-end encrypted web page. Opening a link is always free.": (
+        "把一个场次分享为实时、端到端加密的网页。打开链接始终免费。",
+        "把一個場次分享為即時、端對端加密的網頁。開啟連結始終免費。",
+    ),
+    "Every piece in every color, and outfits saved under a name.": (
+        "每件单品的每种颜色，还能给造型命名保存。",
+        "每件單品的每種顏色，還能為造型命名儲存。",
+    ),
+    "4 backgrounds behind Piru: a garden, a rainy night, the stars, and a reading room.": (
+        "Piru 身后的 4 个背景：花园、雨夜、星空和书房。",
+        "Piru 身後的 4 個背景：花園、雨夜、星空和書房。",
+    ),
+    "8 more app icons for your Home Screen.": (
+        "主屏幕上还有 8 个 App 图标可选。",
+        "主畫面上還有 8 個 App 圖示可選。",
+    ),
+    "Compare 4 weeks or since your last visit, and export a one-page PDF summary.": (
+        "对比 4 周或自上次就诊以来的变化，并导出一页式 PDF 摘要。",
+        "對比 4 週或自上次就診以來的變化，並匯出一頁式 PDF 摘要。",
+    ),
+    "Your 30-day gift has ended. Thank you for being here early.": (
+        "你的 30 天赠礼已结束。感谢你从早期起就支持 Piru。",
+        "你的 30 天贈禮已結束。感謝你從早期起就支持 Piru。",
+    ),
+    "Because you were here before Piru Pro, it is open to you until %@, with no sign-up and no billing.": (
+        "因为你在 Piru Pro 推出前就已加入，Piru Pro 将为你开放至 %@，无需注册，也不会扣费。",
+        "因為你在 Piru Pro 推出前就已加入，Piru Pro 將為你開放至 %@，無需註冊，也不會扣款。",
+    ),
+    "Yours to keep, in Settings ▸ App Icon.": (
+        "永久归你，在「设置 ▸ App 图标」中。",
+        "永久歸你，在「設定 ▸ App 圖示」中。",
+    ),
+    "7-Day Effects, in Insights": (
+        "「7 天效应」，在「洞察」中",
+        "「7 天效應」，在「洞察」中",
+    ),
+    "4 Weeks and Since Appointment, in What Changed?": (
+        "「4 周」和「就诊以来」，在「有什么变化？」中",
+        "「4 週」和「就診以來」，在「有什麼變化？」中",
+    ),
+    "A one-page summary, in Next Appointment": (
+        "一页摘要，在「下次就诊」中",
+        "一頁摘要，在「下次就診」中",
+    ),
+    "Curves fitted to your check-ins": (
+        "根据你的状态打卡校准的曲线",
+        "根據你的狀態打卡校準的曲線",
+    ),
+    "New with Piru Pro": (
+        "Piru Pro 带来的新功能",
+        "Piru Pro 帶來的新功能",
+    ),
+    "Your 30 days of Piru Pro have ended": (
+        "你的 30 天 Piru Pro 已结束",
+        "你的 30 天 Piru Pro 已結束",
+    ),
+    "Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours.": (
+        "感谢你从早期起就支持 Piru。Piru Pro 推出前免费的一切依然免费，创始版图标也永久归你。",
+        "感謝你從早期起就支持 Piru。Piru Pro 推出前免費的一切依然免費，創始版圖示也永久歸你。",
+    ),
+    "7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone.": (
+        "「7 天效应」、更长的对比、就诊摘要和校准曲线重新归入 Piru Pro。你记录和写下的内容都还在。",
+        "「7 天效應」、更長的對比、就診摘要和校準曲線重新歸入 Piru Pro。你記錄和寫下的內容都還在。",
+    ),
+    "See Piru Pro": (
+        "查看 Piru Pro",
+        "查看 Piru Pro",
+    ),
+    "Trying on %@. With Piru Pro, pages to go: %lld": (
+        "正在试穿%@。拥有 Piru Pro 后还差 %lld 页。",
+        "正在試穿%@。擁有 Piru Pro 後還差 %lld 頁。",
+    ),
     "Piru Pro is included in this copy of Piru.": (
         "此版本的 Piru 已包含 Piru Pro。",
         "此版本的 Piru 已包含 Piru Pro。",
@@ -13496,10 +13640,6 @@ T = {
         "7 天滾動情緒、專注度與身體曲線，把每一天的影響延續到下一天。",
     ),
     "What Changed? & Next Appointment": ("有什么变化？与下次就诊", "有什麼變化？與下次就診"),
-    "Compare weeks or since your last visit, and export a one-page PDF summary.": (
-        "对比多周或自上次就诊以来的变化，并导出一页式 PDF 摘要。",
-        "對比多週或自上次就診以來的變化，並匯出一頁式 PDF 摘要。",
-    ),
     "Public Links, Wardrobe & Icons": ("公开链接、衣橱与图标", "公開連結、衣櫥與圖示"),
     "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.": (
         "分享实时加密场次链接，并解锁完整衣橱、背景与 App 图标。",
@@ -13564,17 +13704,9 @@ T = {
         "因为你在 Piru Pro 推出前就已加入，30 天 Piru Pro 现已为你自动开启——无需注册，也不会自动扣费。",
         "因為你在 Piru Pro 推出前就已加入，30 天 Piru Pro 現已為你自動開啟——無需註冊，也不會自動扣款。",
     ),
-    "Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.": (
-        "你的专属创始版 App 图标已在「设置 ▸ App 图标」中永久解锁。",
-        "你的專屬創始版 App 圖示已在「設定 ▸ App 圖示」中永久解鎖。",
-    ),
     "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.": (
         "你的专属创始版 App 图标也已在 iPhone 和 iPad 上永久解锁。",
         "你的專屬創始版 App 圖示也已在 iPhone 和 iPad 上永久解鎖。",
-    ),
-    "Unlocked permanently for early supporters.": (
-        "为早期支持者永久解锁。",
-        "為早期支持者永久解鎖。",
     ),
     "Choose Founder Icon": ("选择创始版图标", "選擇創始版圖示"),
     "Sample preview": ("示例预览", "範例預覽"),
@@ -13591,11 +13723,6 @@ T = {
         "结合你的睡眠与心率个性化校准",
         "結合你的睡眠與心率個人化校準",
     ),
-    "Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.": (
-        "觉得「有什么变化？」有用吗？升级 Piru Pro 解锁多周对比与就诊 PDF。",
-        "覺得「有什麼變化？」有用嗎？升級 Piru Pro 解鎖多週對比與就診 PDF。",
-    ),
-    "Explore Piru Pro": ("了解 Piru Pro", "了解 Piru Pro"),
     "Create Public Link": ("创建公开链接", "建立公開連結"),
     "Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.": (
         "托管链接需要 Piru Pro。打开链接始终免费，自建中继服务器也保持免费。",
@@ -14428,6 +14555,42 @@ def fill(project_root: Path) -> None:
         "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.",
         "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next.",
         "Piru Pro is included in this copy of Piru.",
+        # The paywall's lead, the gift notices, the tray's logged line
+        "%@: %@ logged %@",
+        "%@: logged %@",
+        "See further than today",
+        "Curves fitted to you",
+        "Your last 7 days as one curve",
+        "Compare 4 weeks, or since your last visit",
+        "Keep comparing your weeks",
+        "One page for your appointment",
+        "A link anyone can open",
+        "A place for Piru",
+        "Piru in another color",
+        "Curves fitted to your own check-ins, a rolling 7-day view, 4-week comparisons, and a one-page summary for your next appointment.",
+        "Piru adjusts its effect curves and Sleep Horizon to your own check-ins, and to your sleep and heart rate from Apple Health.",
+        "Mood, Focus, and Body across the whole week, with each day carried into the next.",
+        "The same questions over a longer stretch: 4 weeks beside the 4 before, or everything since your last appointment.",
+        "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment.",
+        "Your questions, what changed, and your diary notes since the last visit, as a PDF. You choose which sections go in.",
+        "Share a session as a live, end-to-end encrypted web page. Opening a link is always free.",
+        "Every piece in every color, and outfits saved under a name.",
+        "4 backgrounds behind Piru: a garden, a rainy night, the stars, and a reading room.",
+        "8 more app icons for your Home Screen.",
+        "Compare 4 weeks or since your last visit, and export a one-page PDF summary.",
+        "Your 30-day gift has ended. Thank you for being here early.",
+        "Because you were here before Piru Pro, it is open to you until %@, with no sign-up and no billing.",
+        "Yours to keep, in Settings ▸ App Icon.",
+        "7-Day Effects, in Insights",
+        "4 Weeks and Since Appointment, in What Changed?",
+        "A one-page summary, in Next Appointment",
+        "Curves fitted to your check-ins",
+        "New with Piru Pro",
+        "Your 30 days of Piru Pro have ended",
+        "Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours.",
+        "7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone.",
+        "See Piru Pro",
+        "Trying on %@. With Piru Pro, pages to go: %lld",
         "^[%lld day](inflect: true) of Pro left",
         "Sharp",
         "More Options",
@@ -15985,7 +16148,6 @@ def fill(project_root: Path) -> None:
             "Calibrate effect curves and Sleep Horizon from your check-ins and Apple Health sleep and heart rate.",
             "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover.",
             "What Changed? & Next Appointment",
-            "Compare weeks or since your last visit, and export a one-page PDF summary.",
             "Public Links, Wardrobe & Icons",
             "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.",
             "Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.",
@@ -16014,17 +16176,13 @@ def fill(project_root: Path) -> None:
             "30 days of Piru Pro, on us",
             "Everything you used in Piru stays free.",
             "Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.",
-            "Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.",
             "Your exclusive Founder app icon is also unlocked permanently on iOS.",
-            "Unlocked permanently for early supporters.",
             "Choose Founder Icon",
             "Sample preview",
             "See 7-day rolling Mood, Focus, and Body carryover calibrated to your check-ins and Apple Health sleep and heart rate.",
             "Unlock with Piru Pro",
             "Single-session curves, multi-day tolerance, and Sleep Horizon remain free.",
             "Personalize with your sleep & heart rate",
-            "Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro.",
-            "Explore Piru Pro",
             "Create Public Link",
             "Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.",
         }

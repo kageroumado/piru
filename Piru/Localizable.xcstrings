@@ -13822,6 +13822,70 @@
         }
       }
     },
+    "%@: %@ logged %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ registrados %3$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ registrados %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$@ enregistrés %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@を記録済み（%3$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %3$@ %2$@ 기록됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ registrados %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ записано %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@ kaydedildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%3$@记录了 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%3$@記錄了 %2$@"
+          }
+        }
+      }
+    },
     "%@: %@ on hand" : {
       "localizations" : {
         "es" : {
@@ -14010,6 +14074,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@：劑量%@，%@"
+          }
+        }
+      }
+    },
+    "%@: logged %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: registrado %2$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: registrado %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : enregistré %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：記録済み（%2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ 기록됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: registrado %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: записано %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ kaydedildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@已记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@已記錄"
           }
         }
       }
@@ -14931,6 +15059,12 @@
     },
     "%@/month" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/mes"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15053,6 +15187,12 @@
     },
     "%@/year" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/año"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25113,6 +25253,12 @@
     },
     "^[%lld day](inflect: true) of Pro left" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld día restante](inflect: true) de Pro"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32405,6 +32551,70 @@
         }
       }
     },
+    "4 backgrounds behind Piru: a garden, a rainy night, the stars, and a reading room." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 fondos detrás de Piru: un jardín, una noche de lluvia, las estrellas y una sala de lectura."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 fondos detrás de Piru: un jardín, una noche de lluvia, las estrellas y una sala de lectura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 décors derrière Piru : un jardin, une nuit de pluie, les étoiles et une salle de lecture."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru の後ろに4つの背景：ガーデン、雨の夜、星空、書斎。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 뒤의 배경 4가지: 정원, 비 오는 밤, 별, 서재."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 cenários atrás do Piru: um jardim, uma noite de chuva, as estrelas e uma sala de leitura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 фона за Piru: сад, дождливая ночь, звёзды и читальня."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’nun arkasında 4 arka plan: bir bahçe, yağmurlu bir gece, yıldızlar ve bir okuma odası."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 身后的 4 个背景：花园、雨夜、星空和书房。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 身後的 4 個背景：花園、雨夜、星空和書房。"
+          }
+        }
+      }
+    },
     "4 in 5 doses between %@ and %@" : {
       "localizations" : {
         "es" : {
@@ -32657,6 +32867,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 週"
+          }
+        }
+      }
+    },
+    "4 Weeks and Since Appointment, in What Changed?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 semanas y Desde la cita, en ¿Qué cambió?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 semanas y Desde la cita, en ¿Qué cambió?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 semaines et Depuis le rendez-vous, dans Qu’est-ce qui a changé ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4週間と診察以降（「何が変わりましたか？」内）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4주와 진료 이후, ‘무엇이 달라졌나요?’에서"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 semanas e Desde a consulta, em O que mudou?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 недели и С приёма — в «Что изменилось?»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 hafta ve Randevudan beri, Ne değişti? içinde"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「4 周」和「就诊以来」，在「有什么变化？」中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「4 週」和「就診以來」，在「有什麼變化？」中"
           }
         }
       }
@@ -33173,6 +33447,134 @@
         }
       }
     },
+    "7-Day Effects, in Insights" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días, en Tendencias"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días, en Tendencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effets sur 7 jours, dans Analyses"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日間の効果（「分析」内）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 효과, 인사이트에서"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeitos em 7 dias, em Análises"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эффекты за 7 дней — в Аналитике"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günlük etkiler, Analizler’de"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效应」，在「洞察」中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效應」，在「洞察」中"
+          }
+        }
+      }
+    },
+    "7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días, las comparaciones más largas, el resumen para la cita y las curvas ajustadas vuelven a ser parte de Piru Pro. Nada de lo que registraste o escribiste se ha perdido."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días, las comparaciones más largas, el resumen para la cita y las curvas ajustadas vuelven a ser parte de Piru Pro. Nada de lo que registraste o escribiste se ha perdido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effets sur 7 jours, les comparaisons plus longues, le résumé pour le rendez-vous et les courbes ajustées font de nouveau partie de Piru Pro. Rien de ce que tu as enregistré ou écrit n’a disparu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日間の効果、より長い期間の比較、診察用のまとめ、個別調整された曲線は、再び Piru Pro の機能になります。記録や書いた内容は何も失われていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 효과, 더 긴 비교, 진료 요약, 맞춤 곡선은 다시 Piru Pro 기능이 됩니다. 기록하고 작성한 내용은 그대로 남아 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeitos em 7 dias, as comparações mais longas, o resumo da consulta e as curvas ajustadas voltam a fazer parte do Piru Pro. Nada do que você registrou ou escreveu foi perdido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эффекты за 7 дней, длинные сравнения, сводка к приёму и подстроенные кривые снова входят в Piru Pro. Ничего из записанного и написанного тобой не пропало."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günlük etkiler, daha uzun karşılaştırmalar, randevu özeti ve sana göre ayarlanan eğriler yeniden Piru Pro’nun parçası. Kaydettiğin ya da yazdığın hiçbir şey kaybolmadı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效应」、更长的对比、就诊摘要和校准曲线重新归入 Piru Pro。你记录和写下的内容都还在。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效應」、更長的對比、就診摘要和校準曲線重新歸入 Piru Pro。你記錄和寫下的內容都還在。"
+          }
+        }
+      }
+    },
     "7D" : {
       "localizations" : {
         "es" : {
@@ -33233,6 +33635,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7天"
+          }
+        }
+      }
+    },
+    "8 more app icons for your Home Screen." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 iconos más de la app para tu pantalla de inicio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 iconos más de la app para tu pantalla de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 icônes de l’app en plus pour ton écran d’accueil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面用のアプリアイコンがさらに8種類。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면에 쓸 앱 아이콘 8개 추가."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais 8 ícones do app para a sua Tela de Início."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё 8 иконок приложения для экрана «Домой»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana ekranın için 8 uygulama simgesi daha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕上还有 8 个 App 图标可选。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主畫面上還有 8 個 App 圖示可選。"
           }
         }
       }
@@ -33623,6 +34089,12 @@
     },
     "14 days free, then %@/year" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 días gratis, luego %@/año"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33681,6 +34153,12 @@
     },
     "14-day free trial" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 días gratis"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33739,6 +34217,12 @@
     },
     "14-Day Free Trial" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratis de 14 días"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34053,6 +34537,12 @@
     },
     "30 days of Piru Pro, on us" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días de Piru Pro, por nuestra cuenta"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34175,6 +34665,12 @@
     },
     "30-Day Gift Active · ^[%lld day](inflect: true) remaining — thank you for being here early." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalo de 30 días activo · ^[%lld día restante](inflect: true) — gracias por estar aquí desde el principio."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34257,6 +34753,12 @@
     },
     "30-day gift active · ^[%lld day](inflect: true) remaining." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regalo de 30 días activo · ^[%lld día restante](inflect: true)."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36450,6 +36952,70 @@
         }
       }
     },
+    "A link anyone can open" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace que cualquiera puede abrir"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace que cualquiera puede abrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lien que tout le monde peut ouvrir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰でも開けるリンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누구나 열 수 있는 링크"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um link que qualquer pessoa pode abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ссылка, которую откроет любой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkesin açabileceği bir bağlantı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何人都能打开的链接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何人都能打開的連結"
+          }
+        }
+      }
+    },
     "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it." : {
       "localizations" : {
         "es" : {
@@ -37154,6 +37720,70 @@
         }
       }
     },
+    "A one-page summary, in Next Appointment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un resumen de una página, en Próxima cita"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un resumen de una página, en Próxima cita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un résumé en une page, dans Prochain rendez-vous"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1ページのまとめ（「次の診察」内）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 페이지 요약, 다음 진료에서"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um resumo em uma página, em Próxima consulta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка на одну страницу — в «Следующем приёме»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek sayfalık özet, Sonraki randevu içinde"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一页摘要，在「下次就诊」中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一頁摘要，在「下次就診」中"
+          }
+        }
+      }
+    },
     "A page anyone with the link can open. Encrypted on your device." : {
       "localizations" : {
         "es" : {
@@ -37536,6 +38166,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 檔案、試算表或加密備份"
+          }
+        }
+      }
+    },
+    "A place for Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lugar para Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lugar para Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un endroit pour Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru の居場所"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 머물 곳"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lugar para o Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место для Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru için bir yer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给 Piru 一个去处"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給 Piru 一個去處"
           }
         }
       }
@@ -41801,6 +42495,12 @@
     },
     "Active App Store subscription." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción activa del App Store."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60919,6 +61619,12 @@
     },
     "Annual" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anual"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71620,6 +72326,12 @@
     },
     "Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como ya estabas aquí antes de Piru Pro, tienes 30 días de Piru Pro activos ahora mismo, sin registro ni cobros automáticos."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -71672,6 +72384,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "因為你在 Piru Pro 推出前就已加入，30 天 Piru Pro 現已為你自動開啟——無需註冊，也不會自動扣款。"
+          }
+        }
+      }
+    },
+    "Because you were here before Piru Pro, it is open to you until %@, with no sign-up and no billing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como ya estabas aquí antes de Piru Pro, lo tienes abierto hasta el %@, sin registro y sin cobros."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como ya estabas aquí antes de Piru Pro, lo tienes abierto hasta el %@, sin registro y sin cobros."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parce que tu étais là avant Piru Pro, il t’est ouvert jusqu’au %@, sans inscription ni facturation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 以前からご利用いただいているため、%@まで Piru Pro をお使いいただけます。登録も課金もありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 출시 전부터 함께해 주셔서 %@까지 Piru Pro를 이용할 수 있습니다. 가입도 결제도 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você chegou antes do Piru Pro, ele fica aberto para você até %@, sem cadastro e sem cobrança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поскольку ты с нами ещё до Piru Pro, он открыт для тебя до %@ — без регистрации и списаний."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro’dan önce burada olduğun için %@ tarihine kadar sana açık; kayıt yok, ödeme yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因为你在 Piru Pro 推出前就已加入，Piru Pro 将为你开放至 %@，无需注册，也不会扣费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因為你在 Piru Pro 推出前就已加入，Piru Pro 將為你開放至 %@，無需註冊，也不會扣款。"
           }
         }
       }
@@ -80854,6 +81630,12 @@
     },
     "Buy Everything, Forever · %@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar Todo, para siempre · %@"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -80976,6 +81758,12 @@
     },
     "Buy once, keep forever. Every skin is also included with Everything, Forever." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómpralo una vez, quédatelo para siempre. Todos los temas también están incluidos en Todo, para siempre."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82317,6 +83105,12 @@
     },
     "Calibrate effect curves and Sleep Horizon from your check-ins and Apple Health sleep and heart rate." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibra las curvas de efecto y el Horizonte de sueño con tus seguimientos y los datos de sueño y frecuencia cardíaca de Salud."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90792,6 +91586,12 @@
     },
     "Choose Founder Icon" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir icono de Fundador"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99310,6 +100110,134 @@
         }
       }
     },
+    "Compare 4 weeks or since your last visit, and export a one-page PDF summary." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara 4 semanas o desde tu última consulta y exporta un resumen en PDF de una página."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara 4 semanas o desde tu última consulta y exporta un resumen en PDF de una página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare 4 semaines ou depuis ta dernière visite, et exporte un résumé PDF d’une page."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4週間や前回診察以降を比較し、1ページのPDFサマリーを書き出せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4주나 지난 진료 이후를 비교하고 1페이지 PDF 요약으로 내보내세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare 4 semanas ou desde a última consulta e exporte um resumo em PDF de uma página."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивай 4 недели или время с прошлого приёма и экспортируй сводку в PDF на одну страницу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 haftayı veya son randevundan bu yana olan süreci karşılaştır, tek sayfalık PDF özeti dışa aktar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比 4 周或自上次就诊以来的变化，并导出一页式 PDF 摘要。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對比 4 週或自上次就診以來的變化，並匯出一頁式 PDF 摘要。"
+          }
+        }
+      }
+    },
+    "Compare 4 weeks, or since your last visit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara 4 semanas, o desde tu última consulta"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara 4 semanas, o desde tu última consulta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare 4 semaines, ou depuis ta dernière visite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4週間、または前回の診察以降を比べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4주 또는 지난 진료 이후를 비교"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare 4 semanas, ou desde a última consulta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравни 4 недели или время с прошлого приёма"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 haftayı veya son randevundan bu yanayı karşılaştır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比 4 周，或上次就诊以来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對比 4 週，或上次就診以來"
+          }
+        }
+      }
+    },
     "Compare this quarter's bloodwork with the last one." : {
       "localizations" : {
         "es" : {
@@ -99434,64 +100362,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "當面或通話時，將它與「%@」手機上的代碼對照。一致就表示你們的邀請在途中沒有被調換。"
-          }
-        }
-      }
-    },
-    "Compare weeks or since your last visit, and export a one-page PDF summary." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compara semanas o desde tu última consulta y exporta un resumen en PDF de una página."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare plusieurs semaines ou depuis ta dernière visite, et exporte un résumé PDF d’une page."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "複数週や前回診察以降を比較し、1ページのPDFサマリーを書き出せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여러 주나 지난 진료 이후를 비교하고 1페이지 PDF 요약으로 내보내세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare semanas ou desde a última consulta e exporte um resumo em PDF de uma página."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сравнивай недели или период с прошлого приёма и экспортируй одностраничную PDF-сводку."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haftaları veya son randevundan bu yana olan süreci karşılaştır, tek sayfalık PDF özeti dışa aktar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对比多周或自上次就诊以来的变化，并导出一页式 PDF 摘要。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "對比多週或自上次就診以來的變化，並匯出一頁式 PDF 摘要。"
           }
         }
       }
@@ -102638,6 +103508,12 @@
     },
     "Continue free" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir gratis"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103976,6 +104852,12 @@
     },
     "Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El registro básico, las curvas, las interacciones, la tolerancia, el Horizonte de sueño, los recordatorios, la sincronización y las copias de seguridad siguen siendo gratis."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106468,6 +107350,12 @@
     },
     "Create Public Link" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear enlace público"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108510,6 +109398,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "曲線可跨物質比較：一種物質的大劑量會比另一種的小劑量更高。"
+          }
+        }
+      }
+    },
+    "Curves fitted to you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a ti"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des courbes ajustées à toi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたに合わせた曲線"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나에게 맞춘 곡선"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a você"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые, подстроенные под тебя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sana göre ayarlanan eğriler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你校准的曲线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為你校準的曲線"
+          }
+        }
+      }
+    },
+    "Curves fitted to your check-ins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a tus seguimientos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a tus seguimientos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des courbes ajustées à tes suivis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックインに合わせた曲線"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크인에 맞춘 곡선"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas aos seus check-ins"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые, подстроенные под твои отметки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum kontrollerine göre ayarlanan eğriler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的状态打卡校准的曲线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的狀態打卡校準的曲線"
+          }
+        }
+      }
+    },
+    "Curves fitted to your own check-ins, a rolling 7-day view, 4-week comparisons, and a one-page summary for your next appointment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a tus propios seguimientos, una vista móvil de 7 días, comparaciones de 4 semanas y un resumen de una página para tu próxima cita."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas a tus propios seguimientos, una vista móvil de 7 días, comparaciones de 4 semanas y un resumen de una página para tu próxima cita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des courbes ajustées à tes propres suivis, une vue glissante sur 7 jours, des comparaisons sur 4 semaines et un résumé en une page pour ton prochain rendez-vous."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のチェックインに合わせた曲線、直近7日間の表示、4週間の比較、次の診察のための1ページのまとめ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 체크인에 맞춘 곡선, 최근 7일 보기, 4주 비교, 다음 진료를 위한 한 페이지 요약."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas ajustadas aos seus próprios check-ins, uma visão móvel de 7 dias, comparações de 4 semanas e um resumo de uma página para a próxima consulta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые, подстроенные под твои отметки, скользящий обзор за 7 дней, сравнение за 4 недели и сводка на одну страницу к следующему приёму."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi durum kontrollerine göre ayarlanan eğriler, kayan 7 günlük görünüm, 4 haftalık karşılaştırmalar ve sonraki randevun için tek sayfalık özet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你自己的状态打卡校准的曲线、滚动的 7 天视图、4 周对比，以及下次就诊用的一页摘要。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你自己的狀態打卡校準的曲線、滾動的 7 天檢視、4 週對比，以及下次就診用的一頁摘要。"
           }
         }
       }
@@ -137138,64 +138218,6 @@
         }
       }
     },
-    "Enjoying What Changed? Unlock multi-week comparisons and Appointment PDF with Piru Pro." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te sirve ¿Qué cambió?? Desbloquea comparaciones de varias semanas y el PDF para tu cita con Piru Pro."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu apprécies « Qu’est-ce qui a changé ? » ? Débloque les comparaisons sur plusieurs semaines et le PDF de rendez-vous avec Piru Pro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「何が変わりましたか？」はお役に立っていますか？ Piru Pro で複数週の比較と診察用PDFをロック解除できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무엇이 달라졌나요?가 유용한가요? Piru Pro로 다주 비교와 진료용 PDF를 잠금 해제하세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gostando de O que mudou?? Desbloqueie comparações de várias semanas e o PDF da consulta com o Piru Pro."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нравится «Что изменилось?»? Открой многонедельные сравнения и PDF к приёму с Piru Pro."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne değişti? işine yarıyor mu? Piru Pro ile çok haftalı karşılaştırmaları ve randevu PDF’ini aç."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "觉得「有什么变化？」有用吗？升级 Piru Pro 解锁多周对比与就诊 PDF。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "覺得「有什麼變化？」有用嗎？升級 Piru Pro 解鎖多週對比與就診 PDF。"
-          }
-        }
-      }
-    },
     "Enter a Backup Key" : {
       "localizations" : {
         "es" : {
@@ -144963,6 +145985,70 @@
         }
       }
     },
+    "Every piece in every color, and outfits saved under a name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada prenda en todos sus colores, y conjuntos guardados con nombre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada prenda en todos sus colores, y conjuntos guardados con nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pièce dans toutes ses couleurs, et des tenues enregistrées sous un nom."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのアイテムをすべての色で。コーデは名前を付けて保存できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 아이템의 모든 색상, 그리고 이름을 붙여 저장하는 코디."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada peça em todas as cores, e visuais salvos com nome."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая вещь в каждом цвете и образы, сохранённые под именем."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her parça her renkte, kombinler de adıyla kayıtlı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每件单品的每种颜色，还能给造型命名保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每件單品的每種顏色，還能為造型命名儲存。"
+          }
+        }
+      }
+    },
     "Every section your journal has data for" : {
       "localizations" : {
         "es" : {
@@ -146054,6 +147140,12 @@
     },
     "Everything you used in Piru stays free." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que ya usabas en Piru sigue siendo gratis."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -148138,64 +149230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續瀏覽示範"
-          }
-        }
-      }
-    },
-    "Explore Piru Pro" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver Piru Pro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découvrir Piru Pro"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro を見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 둘러보기"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conhecer o Piru Pro"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Узнать о Piru Pro"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro’yu incele"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "了解 Piru Pro"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "了解 Piru Pro"
           }
         }
       }
@@ -156005,6 +157039,12 @@
     },
     "Founder" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundador"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -172044,6 +173084,12 @@
     },
     "Hosted links require Piru Pro. Opening links is always free, and your own relay stays free." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los enlaces alojados requieren Piru Pro. Abrir enlaces siempre es gratis, y tu propio servidor sigue siendo gratis."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -188922,6 +189968,70 @@
         }
       }
     },
+    "Keep comparing your weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue comparando tus semanas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue comparando tus semanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue à comparer tes semaines"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週ごとの比較を続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주 비교를 이어 가세요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue comparando suas semanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивай недели и дальше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalarını karşılaştırmaya devam et"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续对比每一周"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續對比每一週"
+          }
+        }
+      }
+    },
     "Keep Editing" : {
       "localizations" : {
         "es" : {
@@ -205558,6 +206668,12 @@
     },
     "Manage Subscription" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionar suscripción"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217776,6 +218892,70 @@
         }
       }
     },
+    "Mood, Focus, and Body across the whole week, with each day carried into the next." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ánimo, Concentración y Cuerpo a lo largo de toda la semana, con cada día llevado al siguiente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ánimo, Concentración y Cuerpo a lo largo de toda la semana, con cada día llevado al siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humeur, Concentration et Corps sur toute la semaine, chaque jour reporté sur le suivant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1週間を通した気分・集中・身体。1日の影響は翌日へ持ち越されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 주 전체의 기분, 집중도, 신체. 하루의 영향이 다음 날로 이어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humor, Foco e Corpo ao longo da semana inteira, com cada dia levado para o seguinte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение, Концентрация и Тело за всю неделю: каждый день переходит в следующий."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hafta boyunca Ruh Hali, Odak ve Beden; her günün etkisi ertesi güne taşınır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整周的情绪、专注度与身体，每一天的影响都延续到下一天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整週的情緒、專注度與身體，每一天的影響都延續到下一天。"
+          }
+        }
+      }
+    },
     "Mood: %@" : {
       "localizations" : {
         "es" : {
@@ -227809,6 +228989,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新單位"
+          }
+        }
+      }
+    },
+    "New with Piru Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo con Piru Pro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo con Piru Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau avec Piru Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro の新機能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro의 새로운 기능"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades do Piru Pro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое в Piru Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro ile yeni"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 带来的新功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 帶來的新功能"
           }
         }
       }
@@ -246640,6 +247884,70 @@
         }
       }
     },
+    "One page for your appointment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página para tu cita"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página para tu cita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une page pour ton rendez-vous"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診察に持っていく1ページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진료에 가져갈 한 페이지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma página para a sua consulta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна страница к приёму"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randevun için tek sayfa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一页带去就诊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一頁帶去就診"
+          }
+        }
+      }
+    },
     "one panel" : {
       "comment" : "Signature gate clause — declared comparable set",
       "localizations" : {
@@ -259399,6 +260707,12 @@
     },
     "Pay Once · Family Sharing" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago único · En familia"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262426,6 +263740,12 @@
     },
     "Personalize with your sleep & heart rate" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personaliza con tu sueño y ritmo cardíaco"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262484,6 +263804,12 @@
     },
     "Personalized Curves & Sleep" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas y sueño personalizados"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262542,6 +263868,12 @@
     },
     "Personalized curves, 7-day effects, comparisons, and Everything, Forever" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas personalizadas, efectos en 7 días, comparaciones y Todo, para siempre"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262600,6 +263932,12 @@
     },
     "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas personalizadas, efectos en 7 días, comparaciones de varias semanas y resúmenes en PDF."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265225,6 +266563,70 @@
         }
       }
     },
+    "Piru adjusts its effect curves and Sleep Horizon to your own check-ins, and to your sleep and heart rate from Apple Health." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ajusta sus curvas de efecto y el Horizonte de sueño a tus propios seguimientos, y a tu sueño y frecuencia cardíaca de Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ajusta sus curvas de efecto y el Horizonte de sueño a tus propios seguimientos, y a tu sueño y frecuencia cardíaca de Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ajuste ses courbes d’effet et l’Horizon de sommeil à tes propres suivis, ainsi qu’à ton sommeil et à ta fréquence cardiaque dans Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru が、あなたのチェックインと、Appleのヘルスケアの睡眠・心拍数に合わせて、効果曲線とスリープ・ホライゾンを調整します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 내 체크인과 Apple 건강의 수면·심박수에 맞춰 효과 곡선과 예상 취침 시각을 조정합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru ajusta as curvas de efeito e o Horizonte de sono aos seus próprios check-ins e ao seu sono e frequência cardíaca do Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru подстраивает кривые эффектов и Горизонт сна под твои отметки, а также под сон и пульс из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, etki eğrilerini ve Uyku ufkunu kendi durum kontrollerine ve Sağlık uygulamasındaki uyku ve kalp hızı verilerine göre ayarlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 会根据你自己的状态打卡，以及 Apple 健康中的睡眠和心率，调整效应曲线与预计入睡时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 會根據你自己的狀態打卡，以及 Apple 健康中的睡眠與心率，調整效應曲線與預計入睡時間。"
+          }
+        }
+      }
+    },
     "Piru answered many shortcuts in the last minute. Try again in a minute." : {
       "localizations" : {
         "es" : {
@@ -267540,6 +268942,70 @@
         }
       }
     },
+    "Piru in another color" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru en otro color"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru en otro color"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru dans une autre couleur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の色の Piru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 색의 Piru"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru em outra cor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru в другом цвете"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir renkte Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "换个颜色的 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換個顏色的 Piru"
+          }
+        }
+      }
+    },
     "Piru is a personal record and a general reference, provided as is and without warranty of any kind. It is not medical advice or a medical device, and is not for diagnosis, treatment, dosing decisions, or emergencies." : {
       "localizations" : {
         "es" : {
@@ -268656,6 +270122,12 @@
     },
     "Piru Pro" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268714,6 +270186,12 @@
     },
     "Piru Pro forever + every current and future app skin" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro para siempre + todos los temas actuales y futuros"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268772,6 +270250,12 @@
     },
     "Piru Pro is active." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro está activo."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268830,6 +270314,12 @@
     },
     "Piru Pro is included in this copy of Piru." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de Piru incluye Piru Pro."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268946,6 +270436,12 @@
     },
     "Piru Pro plus every current and future skin." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro y todos los temas actuales y futuros."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275229,6 +276725,12 @@
     },
     "Pro" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -277915,10 +279417,16 @@
     },
     "Public Links, Wardrobe & Icons" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces públicos, armario e iconos"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enlaces públicos, vestuario e iconos"
+            "value" : "Enlaces públicos, armario e iconos"
           }
         },
         "fr" : {
@@ -300264,10 +301772,16 @@
     },
     "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas móviles de 7 días de Ánimo, Concentración y Cuerpo que llevan cada día al siguiente."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Curvas móviles de 7 días de Ánimo, Enfoque y Cuerpo que llevan cada día al siguiente."
+            "value" : "Curvas móviles de 7 días de Ánimo, Concentración y Cuerpo que llevan cada día al siguiente."
           }
         },
         "fr" : {
@@ -303454,6 +304968,12 @@
     },
     "Sample preview" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa de ejemplo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309217,10 +310737,16 @@
     },
     "See 7-day rolling Mood, Focus, and Body carryover calibrated to your check-ins and Apple Health sleep and heart rate." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta el arrastre móvil de 7 días de Ánimo, Concentración y Cuerpo calibrado con tus seguimientos y el sueño y ritmo cardíaco de Salud."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consulta el arrastre móvil de 7 días de Ánimo, Enfoque y Cuerpo calibrado con tus seguimientos y el sueño y ritmo cardíaco de Salud."
+            "value" : "Consulta el arrastre móvil de 7 días de Ánimo, Concentración y Cuerpo calibrado con tus seguimientos y el sueño y ritmo cardíaco de Salud."
           }
         },
         "fr" : {
@@ -309333,6 +310859,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "並排查看彼此的時間軸。"
+          }
+        }
+      }
+    },
+    "See further than today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira más allá de hoy"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira más allá de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vois plus loin qu’aujourd’hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日より先まで見通す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 너머까지 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja além de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотри дальше сегодняшнего дня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün ötesini gör"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看得比今天更远"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看得比今天更遠"
+          }
+        }
+      }
+    },
+    "See Piru Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver Piru Pro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver Piru Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir Piru Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver o Piru Pro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть Piru Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro’ya bak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看 Piru Pro"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看 Piru Pro"
           }
         }
       }
@@ -316586,6 +318240,70 @@
         }
       }
     },
+    "Share a session as a live, end-to-end encrypted web page. Opening a link is always free." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte una sesión como una página web en vivo, cifrada de extremo a extremo. Abrir un enlace siempre es gratis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte una sesión como una página web en vivo, cifrada de extremo a extremo. Abrir un enlace siempre es gratis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage une session sous forme de page web en direct, chiffrée de bout en bout. Ouvrir un lien est toujours gratuit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションを、エンドツーエンドで暗号化されたライブのウェブページとして共有できます。リンクを開くのはいつでも無料です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션을 실시간 종단간 암호화 웹페이지로 공유하세요. 링크 열기는 항상 무료입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhe uma sessão como uma página web ao vivo, criptografada de ponta a ponta. Abrir um link é sempre gratuito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделись сессией как живой веб-страницей со сквозным шифрованием. Открыть ссылку всегда бесплатно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir oturumu canlı, uçtan uca şifreli bir web sayfası olarak paylaş. Bağlantı açmak her zaman ücretsizdir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把一个场次分享为实时、端到端加密的网页。打开链接始终免费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把一個場次分享為即時、端對端加密的網頁。開啟連結始終免費。"
+          }
+        }
+      }
+    },
     "Share Current State…" : {
       "localizations" : {
         "es" : {
@@ -316780,10 +318498,16 @@
     },
     "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte enlaces cifrados en vivo de tus sesiones, además del armario completo, fondos e iconos de la app."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparte enlaces cifrados en vivo de tus sesiones, además del vestuario completo, fondos e iconos de la app."
+            "value" : "Comparte enlaces cifrados en vivo de tus sesiones, además del armario completo, fondos e iconos de la app."
           }
         },
         "fr" : {
@@ -326625,6 +328349,12 @@
     },
     "Single-session curves, multi-day tolerance, and Sleep Horizon remain free." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas de una sesión, la tolerancia de varios días y el Horizonte de sueño siguen siendo gratis."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -336191,6 +337921,12 @@
     },
     "Start 14-Day Free Trial" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar prueba gratis de 14 días"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342421,6 +344157,12 @@
     },
     "Subscribe Annually · %@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse anualmente · %@"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342479,6 +344221,12 @@
     },
     "Subscribe Monthly · %@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscribirse mensualmente · %@"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342537,6 +344285,12 @@
     },
     "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las suscripciones se renuevan automáticamente salvo cancelación al menos 24 horas antes del final del período actual."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -351522,6 +353276,70 @@
         }
       }
     },
+    "Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por estar aquí desde el principio. Todo lo que era gratis antes de Piru Pro sigue siendo gratis, y el icono de Fundador sigue siendo tuyo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por estar aquí desde el principio. Todo lo que era gratis antes de Piru Pro sigue siendo gratis, y el icono de Fundador sigue siendo tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci d’être là depuis le début. Tout ce qui était gratuit avant Piru Pro le reste, et l’icône Fondateur reste à toi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初期からのご利用ありがとうございます。Piru Pro 以前に無料だった機能はすべて無料のままで、ファウンダーアイコンもずっとあなたのものです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기부터 함께해 주셔서 감사합니다. Piru Pro 이전에 무료였던 기능은 모두 계속 무료이며, 파운더 아이콘도 계속 사용할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrigado por estar aqui desde o início. Tudo o que era gratuito antes do Piru Pro continua gratuito, e o ícone de Fundador continua seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спасибо, что ты с нами с самого начала. Всё, что было бесплатным до Piru Pro, остаётся бесплатным, а иконка «Основатель» остаётся твоей."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En başından beri burada olduğun için teşekkürler. Piru Pro’dan önce ücretsiz olan her şey hâlâ ücretsiz ve Kurucu simgesi sende kalıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感谢你从早期起就支持 Piru。Piru Pro 推出前免费的一切依然免费，创始版图标也永久归你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感謝你從早期起就支持 Piru。Piru Pro 推出前免費的一切依然免費，創始版圖示也永久歸你。"
+          }
+        }
+      }
+    },
     "That address doesn't answer as a Piru share server." : {
       "localizations" : {
         "es" : {
@@ -358287,6 +360105,70 @@
         }
       }
     },
+    "The same questions over a longer stretch: 4 weeks beside the 4 before, or everything since your last appointment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas preguntas en un tramo más largo: 4 semanas junto a las 4 anteriores, o todo desde tu última cita."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas preguntas en un tramo más largo: 4 semanas junto a las 4 anteriores, o todo desde tu última cita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mêmes questions sur une plus longue période : 4 semaines à côté des 4 précédentes, ou tout depuis ton dernier rendez-vous."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ質問を、より長い期間で。直近4週間とその前の4週間、または前回の診察以降のすべて。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 질문을 더 긴 기간으로: 최근 4주와 그 전 4주, 또는 지난 진료 이후 전체."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mesmas perguntas em um período mais longo: 4 semanas ao lado das 4 anteriores, ou tudo desde a última consulta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Те же вопросы на более длинном отрезке: 4 недели рядом с 4 предыдущими или всё с прошлого приёма."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı sorular, daha uzun bir dönemde: son 4 hafta önceki 4 haftanın yanında ya da son randevundan bu yana her şey."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同样的问题，看更长的一段时间：这 4 周对比之前的 4 周，或上次就诊以来的全部。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同樣的問題，看更長的一段時間：這 4 週對比之前的 4 週，或上次就診以來的全部。"
+          }
+        }
+      }
+    },
     "The server at %@ is set up under another address." : {
       "localizations" : {
         "es" : {
@@ -360703,6 +362585,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整個場次都在連結本身之中。不會上傳任何內容，連結也無法更新或刪除。"
+          }
+        }
+      }
+    },
+    "The whole wardrobe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el armario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el armario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute la garde-robe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワードローブのすべて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옷장 전체"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O guarda-roupa inteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь гардероб"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardırobun tamamı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个衣橱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整個衣櫥"
           }
         }
       }
@@ -377014,6 +378960,70 @@
         }
       }
     },
+    "Trying on %@. With Piru Pro, pages to go: %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probando: %@. Con Piru Pro, páginas que faltan: %lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probando: %@. Con Piru Pro, páginas que faltan: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayage : %@. Avec Piru Pro, pages restantes : %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を試着中。Piru Pro ならあと%lldページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 입어 보는 중. Piru Pro 이용 시 남은 페이지: %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentando: %@. Com o Piru Pro, páginas restantes: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерка: %@. С Piru Pro осталось страниц: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneniyor: %@. Piru Pro ile kalan sayfa: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在试穿%@。拥有 Piru Pro 后还差 %lld 页。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在試穿%@。擁有 Piru Pro 後還差 %lld 頁。"
+          }
+        }
+      }
+    },
     "Tryptamines I Have Known and Loved, Shulgin & Shulgin (1997)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -381516,6 +383526,12 @@
     },
     "Unlock with Piru Pro" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear con Piru Pro"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -381636,66 +383652,14 @@
         }
       }
     },
-    "Unlocked permanently for early supporters." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloqueado para siempre para quienes estuvieron desde el principio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Débloquée pour toujours pour les premiers soutiens."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初期サポーター向けに永久ロック解除されています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "초기 후원자를 위해 영구 잠금 해제되었습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloqueado para sempre para apoiadores iniciais."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыта навсегда для первых пользователей."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk destekçiler için kalıcı olarak açık."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为早期支持者永久解锁。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為早期支持者永久解鎖。"
-          }
-        }
-      }
-    },
     "Unlocked with Everything, Forever." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueado con Todo, para siempre."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383943,6 +385907,12 @@
     },
     "Upgrade" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejorar"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -392287,6 +394257,12 @@
     },
     "What Changed? & Next Appointment" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué cambió? y Próxima cita"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -402326,6 +404302,134 @@
         }
       }
     },
+    "Your 30 days of Piru Pro have ended" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus 30 días de Piru Pro han terminado"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus 30 días de Piru Pro han terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes 30 jours de Piru Pro sont terminés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30日間の Piru Pro が終了しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 30일이 종료되었습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus 30 dias de Piru Pro terminaram"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои 30 дней Piru Pro закончились"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 günlük Piru Pro’n sona erdi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 30 天 Piru Pro 已结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 30 天 Piru Pro 已結束"
+          }
+        }
+      }
+    },
+    "Your 30-day gift has ended. Thank you for being here early." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu regalo de 30 días ha terminado. Gracias por estar aquí desde el principio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu regalo de 30 días ha terminado. Gracias por estar aquí desde el principio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cadeau de 30 jours est terminé. Merci d’être là depuis le début."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30日間のギフトは終了しました。初期からのご利用ありがとうございます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30일 선물이 종료되었습니다. 초기부터 함께해 주셔서 감사합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu presente de 30 dias terminou. Obrigado por estar aqui desde o início."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подарок на 30 дней закончился. Спасибо, что ты с нами с самого начала."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 günlük hediyen sona erdi. En başından beri burada olduğun için teşekkürler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 30 天赠礼已结束。感谢你从早期起就支持 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 30 天贈禮已結束。感謝你從早期起就支持 Piru。"
+          }
+        }
+      }
+    },
     "Your ALDH2 variant clears acetaldehyde (the first toxic byproduct of alcohol) slowly, so it accumulates. This buildup causes flushing, a racing heart, and nausea. Acetaldehyde is an IARC Group 1 carcinogen, so each drink carries higher long-term throat and esophageal cancer risk for people with alcohol flush. Less alcohol produces less acetaldehyde, and even small amounts clear more slowly than usual." : {
       "localizations" : {
         "es" : {
@@ -403354,6 +405458,12 @@
     },
     "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu icono exclusivo de Fundador también está desbloqueado para siempre en iPhone y iPad."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403406,64 +405516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的專屬創始版 App 圖示也已在 iPhone 和 iPad 上永久解鎖。"
-          }
-        }
-      }
-    },
-    "Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu icono exclusivo de Fundador está desbloqueado para siempre en Ajustes ▸ Icono de la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton icône exclusive Fondateur est débloquée pour toujours dans Réglages ▸ Icône de l’app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "限定のファウンダーアプリアイコンが「設定 ▸ アプリアイコン」で永久に利用可能になりました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전용 파운더 앱 아이콘이 설정 ▸ 앱 아이콘에 영구 잠금 해제되었습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu ícone exclusivo de Fundador está desbloqueado para sempre em Ajustes ▸ Ícone do app."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эксклюзивная иконка «Основатель» навсегда открыта в Настройках ▸ Иконка приложения."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Özel Kurucu uygulama simgen Ayarlar ▸ Uygulama simgesi altında kalıcı olarak açıldı."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的专属创始版 App 图标已在「设置 ▸ App 图标」中永久解锁。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的專屬創始版 App 圖示已在「設定 ▸ App 圖示」中永久解鎖。"
           }
         }
       }
@@ -403528,6 +405580,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的指紋或臉部開啟的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
+    "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primera semana comparada es gratis. Piru Pro compara cada semana que sigue, 4 semanas a la vez y todo desde tu última cita."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primera semana comparada es gratis. Piru Pro compara cada semana que sigue, 4 semanas a la vez y todo desde tu última cita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta première semaine comparée est gratuite. Piru Pro compare chaque semaine suivante, 4 semaines à la fois, et tout depuis ton dernier rendez-vous."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初に比較した1週間は無料です。Piru Pro では、その後のすべての週、4週間単位、前回の診察以降のすべてを比較できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음 비교한 한 주는 무료입니다. Piru Pro는 그 이후의 모든 주, 4주 단위, 지난 진료 이후 전체를 비교합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua primeira semana comparada é gratuita. O Piru Pro compara todas as semanas seguintes, 4 semanas por vez, e tudo desde a última consulta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первое сравнение недели бесплатно. Piru Pro сравнивает каждую следующую неделю, по 4 недели сразу и всё с прошлого приёма."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karşılaştırdığın ilk hafta ücretsiz. Piru Pro sonraki her haftayı, 4 haftayı birden ve son randevundan bu yana her şeyi karşılaştırır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次周对比是免费的。Piru Pro 可以对比之后的每一周、一次对比 4 周，以及上次就诊以来的全部。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次週對比是免費的。Piru Pro 可以對比之後的每一週、一次對比 4 週，以及上次就診以來的全部。"
           }
         }
       }
@@ -405387,6 +407503,70 @@
         }
       }
     },
+    "Your last 7 days as one curve" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 7 días en una sola curva"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 7 días en una sola curva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes 7 derniers jours en une seule courbe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近7日間をひとつの曲線で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 7일을 하나의 곡선으로"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 7 dias em uma só curva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 7 дней одной кривой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 7 günün tek bir eğride"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把最近 7 天连成一条曲线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把最近 7 天連成一條曲線"
+          }
+        }
+      }
+    },
     "Your measured testosterone. Testosterone usually falls on estradiol; Piru plots your measured values rather than modeling suppression." : {
       "localizations" : {
         "es" : {
@@ -406542,6 +408722,12 @@
     },
     "Your purchase unlocks as soon as it is approved." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compra se desbloqueará en cuanto se apruebe."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406594,6 +408780,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購買獲批後將立即解鎖。"
+          }
+        }
+      }
+    },
+    "Your questions, what changed, and your diary notes since the last visit, as a PDF. You choose which sections go in." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus preguntas, lo que cambió y las notas de tu diario personal desde la última consulta, en un PDF. Tú eliges qué secciones entran."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus preguntas, lo que cambió y las notas de tu diario personal desde la última consulta, en un PDF. Tú eliges qué secciones entran."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes questions, ce qui a changé et les notes de ton Journal intime depuis la dernière visite, en PDF. Tu choisis les sections à y mettre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質問、変わったこと、前回の診察以降のダイアリーのメモをPDFに。含めるセクションは自分で選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질문, 달라진 점, 지난 진료 이후의 다이어리 메모를 PDF로. 어떤 섹션을 넣을지는 직접 선택합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas perguntas, o que mudou e as anotações do diário desde a última consulta, em PDF. Você escolhe quais seções entram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои вопросы, что изменилось и заметки из Дневника с прошлого приёма — в PDF. Какие разделы войдут, выбираешь ты."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soruların, nelerin değiştiği ve son randevundan bu yana günce notların, PDF olarak. Hangi bölümlerin gireceğini sen seçersin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的问题、发生的变化，以及上次就诊以来的手账笔记，生成一份 PDF。要包含哪些部分由你决定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的問題、發生的變化，以及上次就診以來的手帳筆記，製成一份 PDF。要包含哪些區塊由你決定。"
           }
         }
       }
@@ -407042,6 +409292,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的"
+          }
+        }
+      }
+    },
+    "Yours to keep, in Settings ▸ App Icon." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyo para siempre, en Configuración ▸ Icono de la app."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyo para siempre, en Ajustes ▸ Icono de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À toi pour de bon, dans Réglages ▸ Icône de l’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ずっとあなたのものです。「設定 ▸ アプリアイコン」にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 ▸ 앱 아이콘에서 계속 사용할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu para sempre, em Ajustes ▸ Ícone do app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаётся твоей: Настройки ▸ Иконка приложения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sende kalır: Ayarlar ▸ Uygulama simgesi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久归你，在「设置 ▸ App 图标」中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久歸你，在「設定 ▸ App 圖示」中。"
           }
         }
       }
