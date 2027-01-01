@@ -119,13 +119,13 @@ private struct ClubLeadHeader: View {
     private var title: LocalizedStringKey {
         switch lead {
         case nil: "Piru Pro"
-        case .calibration: "Curves fitted to you"
-        case .weekEffects: "Your last 7 days as one curve"
-        case .comparisons: "Compare longer stretches"
+        case .calibration: "Know when it wears off for you"
+        case .weekEffects: "See how yesterday carries into today"
+        case .comparisons: "See how this month compares with the last"
         case .firstWeek: "Keep comparing your weeks"
-        case .appointmentSummary: "One page for your appointment"
-        case .publicLink: "A link anyone can open"
-        case .wardrobe: "Rounds and Night In"
+        case .appointmentSummary: "An answer when your doctor asks how it’s been"
+        case .publicLink: "Share a session with someone without Piru"
+        case .wardrobe: "Dress Piru for rounds or a night in"
         case .scenery: "A place for Piru"
         case .appIcons: "Piru in another color"
         case .skins: "Aurora and Jellyfish"
@@ -135,11 +135,11 @@ private struct ClubLeadHeader: View {
     private var text: LocalizedStringKey {
         switch lead {
         case nil:
-            "Piru Pro shows more of your journal at once. It also fits your curves to you."
+            "Know how your weeks are going, and have it on one page when your doctor asks."
         case .calibration:
             "Piru fits its effect curves and Sleep Horizon to your check-ins. It also reads your sleep and heart rate from Apple Health."
         case .weekEffects:
-            "Mood, Focus, and Body across the whole week. Each day carries into the next."
+            "Mood, Focus, and Body across the whole week, drawn as one curve."
         case .comparisons:
             "Compare 4 weeks with the 4 weeks before. Or compare everything since your last appointment."
         case .firstWeek:
@@ -147,7 +147,7 @@ private struct ClubLeadHeader: View {
         case .appointmentSummary:
             "A PDF with your questions, what changed, and your diary notes since the last visit. You choose what goes in."
         case .publicLink:
-            "Share a session as a live web page. The page is end-to-end encrypted. Opening a link is always free."
+            "A live web page of your session, end-to-end encrypted. Opening a link is always free."
         case .wardrobe:
             "Two wardrobe collections come with Piru Pro. Each has its own scene. Pro also saves your outfits under a name."
         case .scenery:
@@ -186,33 +186,37 @@ private struct ClubFeaturesCard: View {
     var body: some View {
         VStack(spacing: Spacing.xl) {
             ClubReason(
+                icon: "stethoscope",
+                title: "An answer when your doctor asks how it’s been",
+                text: "What Changed? compares the weeks since your last visit. Next Appointment puts them on one page.",
+            )
+            ClubReason(
                 icon: "waveform.path.ecg",
-                title: "Curves fitted to you",
-                text: "Effect curves and Sleep Horizon follow your check-ins and Apple Health.",
+                title: "Know when it wears off for you",
+                text: "Curves and Sleep Horizon fitted to your check-ins and Apple Health.",
             )
             ClubReason(
                 icon: "chart.line.uptrend.xyaxis",
-                title: "7-Day Effects",
-                text: "Mood, Focus, and Body across your last 7 days.",
-            )
-            ClubReason(
-                icon: "stethoscope",
-                title: "What Changed? and Next Appointment",
-                text: "Compare 4 weeks or everything since your last visit. Export a one-page summary.",
+                title: "See how yesterday carries into today",
+                text: "7-Day Effects follows Mood, Focus, and Body across the week.",
             )
             ClubReason(
                 icon: "link",
-                title: "Public links",
-                text: "Share a live session through an encrypted link.",
+                title: "Share a session with someone without Piru",
+                text: "A live web page, end-to-end encrypted.",
             )
-            ClubReason(
-                icon: "hanger",
-                title: "Rounds and Night In",
-                text: "Two wardrobe collections. Each has its own scene. Save outfits under a name.",
-            )
-            ClubReason(icon: "paintpalette", title: "Aurora and Jellyfish", text: "Two moving skins for the whole app.")
             #if os(iOS)
-                ClubReason(icon: "apps.iphone", title: "Midnight and Snow", text: "Two app icons for your Home Screen.")
+                ClubReason(
+                    icon: "hanger",
+                    title: "Dress Piru for rounds or a night in",
+                    text: "Two wardrobe collections, the Aurora and Jellyfish skins, two app icons, and saved outfits.",
+                )
+            #else
+                ClubReason(
+                    icon: "hanger",
+                    title: "Dress Piru for rounds or a night in",
+                    text: "Two wardrobe collections, the Aurora and Jellyfish skins, and saved outfits.",
+                )
             #endif
         }
         .padding(Spacing.xxl)

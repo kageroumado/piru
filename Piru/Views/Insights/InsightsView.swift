@@ -584,7 +584,7 @@ private func largeCard(
             if case let .grace(daysLeft) = PiruClub.standing {
                 return "Free for you for ^[\(daysLeft) more day](inflect: true)."
             }
-            return "Curves fitted to you, 7-Day Effects, longer comparisons, and an appointment summary."
+            return "Know how your weeks are going, and have it on one page when your doctor asks."
         }
 
         var body: some View {

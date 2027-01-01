@@ -33320,6 +33320,70 @@
         }
       }
     },
+    "7-Day Effects follows Mood, Focus, and Body across the week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Efectos en 7 días” sigue tu Ánimo, Concentración y Cuerpo a lo largo de la semana."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Efectos en 7 días” sigue tu Ánimo, Concentración y Cuerpo a lo largo de la semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Effets sur 7 jours » suit l’Humeur, la Concentration et le Corps sur la semaine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7日間の効果」で、1週間の気分、集中、身体を追います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘7일 효과’는 한 주 동안의 기분, 집중, 신체를 따라갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Efeitos em 7 dias” acompanha Humor, Foco e Corpo ao longo da semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Эффекты за 7 дней» следят за Настроением, Концентрацией и Телом всю неделю."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“7 günlük etkiler” hafta boyunca Ruh hâlini, Odağı ve Vücudu izler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“7 天效应”追踪一周里的心情、专注和躯体。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效應」追蹤一週裡的心情、專注和軀體。"
+          }
+        }
+      }
+    },
     "7-Day Effects in Insights" : {
       "localizations" : {
         "es" : {
@@ -36651,70 +36715,6 @@
         }
       }
     },
-    "A link anyone can open" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un enlace que cualquiera puede abrir"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un enlace que cualquiera puede abrir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un lien que tout le monde peut ouvrir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "誰でも開けるリンク"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "누구나 열 수 있는 링크"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um link que qualquer pessoa pode abrir"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ссылка, которую откроет любой"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herkesin açabileceği bir bağlantı"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任何人都能打开的链接"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任何人都能打開的連結"
-          }
-        }
-      }
-    },
     "A link opened more often stays up until you delete it. Deleting Piru doesn't delete it." : {
       "localizations" : {
         "es" : {
@@ -36839,6 +36839,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一點點"
+          }
+        }
+      }
+    },
+    "A live web page of your session, end-to-end encrypted. Opening a link is always free." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página web en vivo de tu sesión, con cifrado de extremo a extremo. Abrir un enlace siempre es gratis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página web en vivo de tu sesión, con cifrado de extremo a extremo. Abrir un enlace siempre es gratis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une page web en direct de ta session, chiffrée de bout en bout. Ouvrir un lien est toujours gratuit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションのライブのウェブページを、エンドツーエンドで暗号化。リンクを開くのはいつでも無料です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션의 실시간 웹 페이지, 종단 간 암호화. 링크 열기는 항상 무료입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma página web ao vivo da sua sessão, com criptografia de ponta a ponta. Abrir um link é sempre grátis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живая веб-страница твоей сессии со сквозным шифрованием. Открывать ссылки всегда бесплатно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturumunun uçtan uca şifreli, canlı bir web sayfası. Bağlantı açmak her zaman ücretsiz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的场次的实时网页，端到端加密。打开链接一直免费。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的場次的即時網頁，端對端加密。開啟連結一直免費。"
+          }
+        }
+      }
+    },
+    "A live web page, end-to-end encrypted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página web en vivo, con cifrado de extremo a extremo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una página web en vivo, con cifrado de extremo a extremo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une page web en direct, chiffrée de bout en bout."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンドツーエンドで暗号化されたライブのウェブページ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종단 간 암호화된 실시간 웹 페이지."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma página web ao vivo, com criptografia de ponta a ponta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живая веб-страница со сквозным шифрованием."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uçtan uca şifreli, canlı bir web sayfası."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个实时网页，端到端加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個即時網頁，端對端加密。"
           }
         }
       }
@@ -60226,6 +60354,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代理程式的登入頁面會顯示一組驗證碼。在此輸入它，即可選取你發起的那次登入；對於不是你發起的登入，Piru 不會顯示任何資訊。"
+          }
+        }
+      }
+    },
+    "An answer when your doctor asks how it’s been" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una respuesta cuando tu médico pregunte cómo te ha ido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una respuesta cuando tu médico pregunte cómo te ha ido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une réponse quand ton médecin demande comment ça s’est passé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "医師に「最近どうですか」と聞かれたときの答え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의사가 “요즘 어떠세요?”라고 물을 때의 답"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma resposta quando seu médico perguntar como tem sido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ, когда врач спросит, как всё было"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doktorun “Nasıl gitti?” diye sorduğunda bir cevap"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "医生问“最近怎么样”时，你有答案"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "醫生問「最近怎麼樣」時，你有答案"
           }
         }
       }
@@ -100140,70 +100332,6 @@
         }
       }
     },
-    "Compare 4 weeks or everything since your last visit. Export a one-page summary." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compara 4 semanas o todo desde tu última consulta. Exporta un resumen de una página."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compara 4 semanas o todo desde tu última consulta. Exporta un resumen de una página."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare 4 semaines ou tout depuis ta dernière visite. Exporte un résumé d’une page."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4週間、または前回の診察以降のすべてを比べます。1ページのまとめを書き出せます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4주 또는 지난 진료 이후 전체를 비교합니다. 한 장 요약을 내보냅니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare 4 semanas ou tudo desde a última consulta. Exporte um resumo de uma página."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сравнивай 4 недели или всё с прошлого приёма. Экспортируй сводку на одну страницу."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 haftayı veya son randevundan beri her şeyi karşılaştır. Tek sayfalık bir özet dışa aktar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对比 4 周，或上次就诊以来的全部内容。导出一页摘要。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "對比 4 週，或上次就診以來的全部內容。匯出一頁摘要。"
-          }
-        }
-      }
-    },
     "Compare 4 weeks with the 4 weeks before. Or compare everything since your last appointment." : {
       "localizations" : {
         "es" : {
@@ -100264,70 +100392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "把 4 週和之前的 4 週對比。或者對比上次就診以來的全部內容。"
-          }
-        }
-      }
-    },
-    "Compare longer stretches" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compara periodos más largos"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compara periodos más largos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare des périodes plus longues"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もっと長い期間を比べる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 긴 기간 비교"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compare períodos mais longos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сравнивай более длинные отрезки"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha uzun dönemleri karşılaştır"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对比更长的时段"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "對比更長的時段"
           }
         }
       }
@@ -109370,6 +109434,70 @@
         }
       }
     },
+    "Curves and Sleep Horizon fitted to your check-ins and Apple Health." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas y Horizonte de sueño ajustados a tus registros de estado y a Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas y Horizonte de sueño ajustados a tus registros de estado y a Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courbes et l’Horizon de sommeil ajustés à tes bilans et à Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲線とスリープ・ホライゾンを、チェックインとAppleヘルスケアに合わせます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡선과 예상 취침 시각을 체크인과 Apple 건강에 맞춥니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas e Horizonte de sono ajustados aos seus check-ins e ao Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые и Горизонт сна подстраиваются под твои отметки и Apple Здоровье."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eğriler ve Uyku ufku, kontrollerine ve Apple Sağlık'a göre ayarlanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲线和预计入睡时间依据你的签到和 Apple 健康来校准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲線和預計入睡時間依據你的簽到和 Apple 健康來校準。"
+          }
+        }
+      }
+    },
     "Curves compare across substances: a heavy dose of one stands taller than a light dose of another." : {
       "localizations" : {
         "es" : {
@@ -109434,70 +109562,6 @@
         }
       }
     },
-    "Curves fitted to you" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas a ti"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas a ti"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des courbes ajustées à toi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたに合わせた曲線"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나에게 맞춘 곡선"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas a você"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кривые, подстроенные под тебя"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sana göre ayarlanan eğriler"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为你校准的曲线"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為你校準的曲線"
-          }
-        }
-      }
-    },
     "Curves fitted to you, 7-Day Effects, comparisons, skins, and collections" : {
       "localizations" : {
         "es" : {
@@ -109558,70 +109622,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為你校準的曲線、7 天效應、對比、皮膚和系列"
-          }
-        }
-      }
-    },
-    "Curves fitted to you, 7-Day Effects, longer comparisons, and an appointment summary." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones más largas y un resumen para la cita."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas a ti, Efectos en 7 días, comparaciones más largas y un resumen para la cita."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Courbes ajustées, effets sur 7 jours, comparaisons plus longues et résumé de rendez-vous."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたに合わせた曲線、7日間の効果、長い期間の比較、診察用のまとめ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나에게 맞춘 곡선, 7일 효과, 더 긴 비교, 진료 요약."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curvas ajustadas, Efeitos em 7 dias, comparações mais longas e um resumo da consulta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подстроенные кривые, эффекты за 7 дней, длинные сравнения и сводка к приёму."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sana göre eğriler, 7 günlük etkiler, daha uzun karşılaştırmalar ve randevu özeti."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为你校准的曲线、7 天效应、更长的对比和就诊摘要。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為你校準的曲線、7 天效應、更長的對比和就診摘要。"
           }
         }
       }
@@ -126298,6 +126298,70 @@
         }
       }
     },
+    "Dress Piru for rounds or a night in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viste a Piru para la ronda o una noche en casa"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viste a Piru para la ronda o una noche en casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habille Piru pour la tournée ou une soirée chez soi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回診にも、おうちの夜にも Piru を着せ替え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회진에도 집콕의 밤에도 Piru 꾸미기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista o Piru para o plantão ou uma noite em casa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одень Piru для обхода или вечера дома"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru'yu viziteye ya da evde bir geceye giydir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查房或宅家夜，给 Piru 换装"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查房或宅家夜，幫 Piru 換裝"
+          }
+        }
+      }
+    },
     "Drink" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -132580,70 +132644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "效應曲線"
-          }
-        }
-      }
-    },
-    "Effect curves and Sleep Horizon follow your check-ins and Apple Health." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las curvas de efecto y Horizonte de sueño siguen tus registros de estado y Apple Salud."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las curvas de efecto y Horizonte de sueño siguen tus registros de estado y Apple Salud."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les courbes d’effet et l’Horizon de sommeil suivent tes bilans et Apple Santé."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "効果の曲線とスリープ・ホライゾンが、チェックインとAppleヘルスケアに合わせて変わります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "효과 곡선과 예상 취침 시각이 체크인과 Apple 건강에 맞춰집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As curvas de efeito e o Horizonte de sono seguem seus check-ins e o Apple Saúde."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кривые эффекта и Горизонт сна подстраиваются под твои отметки и Apple Здоровье."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etki eğrileri ve Uyku ufku, kontrollerini ve Apple Sağlık'ı izler."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "效应曲线和预计入睡时间会依据你的签到和 Apple 健康。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "效應曲線和預計入睡時間會依據你的簽到和 Apple 健康。"
           }
         }
       }
@@ -191800,6 +191800,134 @@
         }
       }
     },
+    "Know how your weeks are going, and have it on one page when your doctor asks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende cómo van tus semanas y tenlo en una página cuando tu médico pregunte."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiende cómo van tus semanas y tenlo en una página cuando tu médico pregunte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sache comment se passent tes semaines, et montre-le sur une page quand ton médecin te le demande."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この数週間の様子がわかり、医師に聞かれたら1ページで見せられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요즘 몇 주가 어땠는지 알 수 있고, 의사가 물으면 한 장으로 보여 줄 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saiba como estão indo suas semanas e tenha tudo em uma página quando seu médico perguntar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знай, как проходят твои недели, и покажи это на одной странице, когда спросит врач."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalarının nasıl geçtiğini bil; doktorun sorduğunda hepsi tek sayfada olsun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "了解你这几周过得怎么样，医生问起时，一页纸就能说清。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "了解你這幾週過得怎麼樣，醫生問起時，一頁就能說清楚。"
+          }
+        }
+      }
+    },
+    "Know when it wears off for you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubre cuándo se te pasa el efecto"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubre cuándo se te pasa el efecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sache quand l’effet retombe pour toi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの場合、いつ効果が切れるか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 몸에서 언제 효과가 빠지는지 알기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saiba quando o efeito passa para você"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знай, когда действие проходит именно у тебя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinin sende ne zaman geçtiğini bil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道它在你身上何时消退"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道它在你身上何時消退"
+          }
+        }
+      }
+    },
     "Known risks for any combination" : {
       "localizations" : {
         "es" : {
@@ -213458,70 +213586,6 @@
         }
       }
     },
-    "Midnight and Snow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medianoche y Nieve"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medianoche y Nieve"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minuit et Neige"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ミッドナイトとスノー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "미드나이트와 눈"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meia-noite e Neve"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Полночь» и «Снежный»"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gece yarısı ve Kar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "午夜蓝与雪白"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "午夜藍與雪白"
-          }
-        }
-      }
-    },
     "Midnight and Snow come with Piru Pro." : {
       "localizations" : {
         "es" : {
@@ -219318,130 +219382,66 @@
         }
       }
     },
-    "Mood, Focus, and Body across the whole week. Each day carries into the next." : {
+    "Mood, Focus, and Body across the whole week, drawn as one curve." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ánimo, Concentración y Cuerpo durante toda la semana. Cada día pasa al siguiente."
+            "value" : "Ánimo, Concentración y Cuerpo durante toda la semana, en una sola curva."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ánimo, Concentración y Cuerpo durante toda la semana. Cada día pasa al siguiente."
+            "value" : "Ánimo, Concentración y Cuerpo durante toda la semana, en una sola curva."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Humeur, Concentration et Corps sur toute la semaine. Chaque jour se prolonge dans le suivant."
+            "value" : "Humeur, Concentration et Corps sur toute la semaine, en une seule courbe."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "気分、集中、身体を1週間まとめて。1日が次の日につながります。"
+            "value" : "1週間の気分、集中、身体を1本の曲線で。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기분, 집중, 신체를 한 주 전체로. 하루가 다음 날로 이어집니다."
+            "value" : "한 주 전체의 기분, 집중, 신체를 하나의 곡선으로."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Humor, Foco e Corpo na semana inteira. Cada dia continua no seguinte."
+            "value" : "Humor, Foco e Corpo ao longo de toda a semana, em uma só curva."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настроение, Концентрация и Тело за всю неделю. Каждый день переходит в следующий."
+            "value" : "Настроение, Концентрация и Тело за всю неделю одной кривой."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruh hâli, Odak ve Vücut tüm hafta boyunca. Her gün bir sonrakine aktarılır."
+            "value" : "Bütün hafta boyunca Ruh hâli, Odak ve Vücut, tek bir eğride."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心情、专注和躯体贯穿整周。每一天都延续到下一天。"
+            "value" : "一整周的心情、专注和躯体，画成一条曲线。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "心情、專注和軀體貫穿整週。每一天都延續到下一天。"
-          }
-        }
-      }
-    },
-    "Mood, Focus, and Body across your last 7 days." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ánimo, Concentración y Cuerpo en tus últimos 7 días."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ánimo, Concentración y Cuerpo en tus últimos 7 días."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Humeur, Concentration et Corps sur tes 7 derniers jours."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直近7日間の気分、集中、身体。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 7일의 기분, 집중, 신체."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Humor, Foco e Corpo nos seus últimos 7 dias."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Настроение, Концентрация и Тело за последние 7 дней."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son 7 gününde Ruh hâli, Odak ve Vücut."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 7 天的心情、专注和躯体。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最近 7 天的心情、專注和軀體。"
+            "value" : "一整週的心情、專注和軀體，畫成一條曲線。"
           }
         }
       }
@@ -248313,70 +248313,6 @@
         }
       }
     },
-    "One page for your appointment" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una página para tu cita"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una página para tu cita"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une page pour ton rendez-vous"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "診察に持っていく1ページ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "진료에 가져갈 한 페이지"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma página para a sua consulta"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одна страница к приёму"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Randevun için tek sayfa"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一页带去就诊"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一頁帶去就診"
-          }
-        }
-      }
-    },
     "one panel" : {
       "comment" : "Signature gate clause — declared comparable set",
       "localizations" : {
@@ -270866,70 +270802,6 @@
         }
       }
     },
-    "Piru Pro shows more of your journal at once. It also fits your curves to you." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro muestra más de tu diario a la vez. También ajusta tus curvas a ti."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro muestra más de tu diario a la vez. También ajusta tus curvas a ti."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro montre plus de ton journal à la fois. Il ajuste aussi tes courbes à toi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro は記録を一度にもっと多く見せます。曲線もあなたに合わせます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro는 기록을 한 번에 더 많이 보여 줍니다. 곡선도 나에게 맞춥니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Piru Pro mostra mais do seu diário de uma vez. Ele também ajusta suas curvas a você."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro показывает больше твоего журнала сразу. Он также подстраивает кривые под тебя."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro günlüğünün daha fazlasını bir arada gösterir. Eğrilerini de sana göre ayarlar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 一次展示更多日志内容。它还会按你来校准曲线。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piru Pro 一次顯示更多日誌內容。它還會按你來校準曲線。"
-          }
-        }
-      }
-    },
     "Piru Session" : {
       "localizations" : {
         "es" : {
@@ -279588,70 +279460,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pubchem.ncbi.nlm.nih.gov · 美國國家醫學圖書館"
-          }
-        }
-      }
-    },
-    "Public links" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enlaces públicos"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enlaces públicos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liens publics"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "公開リンク"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "공개 링크"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Links públicos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Публичные ссылки"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herkese açık bağlantılar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "公开链接"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "公開連結"
           }
         }
       }
@@ -302844,70 +302652,6 @@
         }
       }
     },
-    "Rounds and Night In" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ronda y Noche en casa"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ronda y Noche en casa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tournée et Soirée chez soi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回診とおうちの夜"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "회진과 집콕의 밤"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantão e Noite em casa"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Обход» и «Вечер дома»"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vizite ve Evde Gece"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查房与宅家夜"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查房與宅家夜"
-          }
-        }
-      }
-    },
     "Route" : {
       "localizations" : {
         "es" : {
@@ -311303,6 +311047,134 @@
         }
       }
     },
+    "See how this month compares with the last" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo se compara este mes con el anterior"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo se compara este mes con el anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vois comment ce mois se compare au précédent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月を先月と比べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 달을 지난달과 비교하기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como este mês se compara ao anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравни этот месяц с прошлым"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ayı geçen ayla karşılaştır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看这个月和上个月比起来怎样"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看這個月和上個月比起來怎樣"
+          }
+        }
+      }
+    },
+    "See how yesterday carries into today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo lo de ayer sigue hoy"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo lo de ayer sigue hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vois comment hier se prolonge aujourd’hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨日の影響が今日にどう残るか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어제가 오늘에 어떻게 이어지는지 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como ontem se estende até hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотри, как вчерашний день переходит в сегодняшний"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünün bugüne nasıl taşındığını gör"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看昨天如何延续到今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看昨天如何延續到今天"
+          }
+        }
+      }
+    },
     "See Piru Pro" : {
       "localizations" : {
         "es" : {
@@ -318616,130 +318488,66 @@
         }
       }
     },
-    "Share a live session through an encrypted link." : {
+    "Share a session with someone without Piru" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparte una sesión en vivo con un enlace cifrado."
+            "value" : "Comparte una sesión con alguien que no tiene Piru"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparte una sesión en vivo con un enlace cifrado."
+            "value" : "Comparte una sesión con alguien que no tiene Piru"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partage une session en direct avec un lien chiffré."
+            "value" : "Partage une session avec quelqu’un qui n’a pas Piru"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暗号化されたリンクで進行中のセッションを共有できます。"
+            "value" : "Piru を持っていない人ともセッションを共有"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "암호화된 링크로 진행 중인 세션을 공유합니다."
+            "value" : "Piru가 없는 사람과도 세션 공유"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartilhe uma sessão ao vivo por um link criptografado."
+            "value" : "Compartilhe uma sessão com quem não tem o Piru"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Делись текущей сессией по зашифрованной ссылке."
+            "value" : "Делись сессией с теми, у кого нет Piru"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canlı bir oturumu şifreli bir bağlantıyla paylaş."
+            "value" : "Bir oturumu Piru'su olmayan biriyle paylaş"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通过加密链接分享一场进行中的场次。"
+            "value" : "把场次分享给没有 Piru 的人"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透過加密連結分享一場進行中的場次。"
-          }
-        }
-      }
-    },
-    "Share a session as a live web page. The page is end-to-end encrypted. Opening a link is always free." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparte una sesión como una página web en vivo. La página tiene cifrado de extremo a extremo. Abrir un enlace siempre es gratis."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparte una sesión como una página web en vivo. La página tiene cifrado de extremo a extremo. Abrir un enlace siempre es gratis."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partage une session comme une page web en direct. La page est chiffrée de bout en bout. Ouvrir un lien est toujours gratuit."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セッションをライブのウェブページとして共有できます。ページはエンドツーエンドで暗号化されます。リンクを開くのはいつでも無料です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "세션을 실시간 웹 페이지로 공유합니다. 페이지는 종단 간 암호화됩니다. 링크 열기는 항상 무료입니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhe uma sessão como uma página web ao vivo. A página tem criptografia de ponta a ponta. Abrir um link é sempre grátis."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Делись сессией как живой веб-страницей. Страница зашифрована сквозным шифрованием. Открывать ссылки всегда бесплатно."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir oturumu canlı bir web sayfası olarak paylaş. Sayfa uçtan uca şifrelidir. Bağlantı açmak her zaman ücretsiz."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把场次分享成实时网页。网页经过端到端加密。打开链接一直免费。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把場次分享成即時網頁。網頁經過端對端加密。開啟連結一直免費。"
+            "value" : "把場次分享給沒有 Piru 的人"
           }
         }
       }
@@ -380625,70 +380433,6 @@
         }
       }
     },
-    "Two app icons for your Home Screen." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos iconos de la app para tu pantalla de inicio."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos iconos de la app para tu pantalla de inicio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux icônes de l’app pour ton écran d’accueil."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面用のアプリアイコンが2つ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "홈 화면용 앱 아이콘 2개."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dois ícones do app para sua tela de início."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Две иконки приложения для экрана «Домой»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana Ekran için iki uygulama simgesi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "两款主屏幕 App 图标。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "兩款主畫面 App 圖示。"
-          }
-        }
-      }
-    },
     "Two drugs that act on the same receptor share tolerance. Recent LSD blunts the effects of psilocybin mushrooms because both act at 5-HT2A; tolerance also transfers between benzodiazepines and between opioids. That's why tolerance is tracked per receptor here, and why a different drug in the same class can still feel weak." : {
       "localizations" : {
         "es" : {
@@ -380813,70 +380557,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "立刻多兩次翻滾。"
-          }
-        }
-      }
-    },
-    "Two moving skins for the whole app." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos temas animados para toda la app."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos temas animados para toda la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux thèmes animés pour toute l’app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アプリ全体に使える、動くスキンが2つ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱 전체에 적용되는 움직이는 테마 2개."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dois temas animados para o app inteiro."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Две анимированные темы для всего приложения."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm uygulama için iki hareketli tema."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "两款动态皮肤，覆盖整个 App。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "兩款動態皮膚，覆蓋整個 App。"
           }
         }
       }
@@ -381201,66 +380881,130 @@
         }
       }
     },
-    "Two wardrobe collections. Each has its own scene. Save outfits under a name." : {
+    "Two wardrobe collections, the Aurora and Jellyfish skins, and saved outfits." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dos colecciones del armario. Cada una tiene su propia escena. Guarda conjuntos con un nombre."
+            "value" : "Dos colecciones del armario, los temas Aurora y Medusa y conjuntos guardados."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dos colecciones del armario. Cada una tiene su propia escena. Guarda conjuntos con un nombre."
+            "value" : "Dos colecciones del armario, los temas Aurora y Medusa y conjuntos guardados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deux collections de la garde-robe. Chacune a son propre décor. Enregistre tes tenues sous un nom."
+            "value" : "Deux collections de la garde-robe, les thèmes Aurora et Méduse et des tenues enregistrées."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ワードローブのコレクションが2つ。それぞれに専用のシーンがあります。コーデに名前をつけて保存できます。"
+            "value" : "ワードローブのコレクション2つ、スキンの Aurora と Jellyfish、コーデの保存。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "옷장 컬렉션 2개. 각각 전용 장면이 있습니다. 코디에 이름을 붙여 저장할 수 있습니다."
+            "value" : "옷장 컬렉션 2개, 오로라와 해파리 테마, 코디 저장."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duas coleções do guarda-roupa. Cada uma tem seu próprio cenário. Salve visuais com um nome."
+            "value" : "Duas coleções do guarda-roupa, os temas Aurora e Água-viva e visuais salvos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Две коллекции гардероба. У каждой своя сцена. Образы можно сохранять под именем."
+            "value" : "Две коллекции гардероба, темы Aurora и Jellyfish и сохранённые образы."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İki gardırop koleksiyonu. Her birinin kendi sahnesi var. Kombinleri bir adla kaydet."
+            "value" : "İki gardırop koleksiyonu, Aurora ve Jellyfish temaları ve kayıtlı kombinler."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "两套衣橱系列，各有自己的场景。还能给造型命名并保存。"
+            "value" : "两套衣橱系列、极光与水母两款皮肤，还能保存造型。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩套衣櫥系列，各有自己的場景。還能為造型命名並儲存。"
+            "value" : "兩套衣櫥系列、極光與水母兩款皮膚，還能儲存造型。"
+          }
+        }
+      }
+    },
+    "Two wardrobe collections, the Aurora and Jellyfish skins, two app icons, and saved outfits." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario, los temas Aurora y Medusa, dos iconos de la app y conjuntos guardados."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos colecciones del armario, los temas Aurora y Medusa, dos iconos de la app y conjuntos guardados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux collections de la garde-robe, les thèmes Aurora et Méduse, deux icônes de l’app et des tenues enregistrées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワードローブのコレクション2つ、スキンの Aurora と Jellyfish、アプリアイコン2つ、コーデの保存。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옷장 컬렉션 2개, 오로라와 해파리 테마, 앱 아이콘 2개, 코디 저장."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas coleções do guarda-roupa, os temas Aurora e Água-viva, dois ícones do app e visuais salvos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Две коллекции гардероба, темы Aurora и Jellyfish, две иконки приложения и сохранённые образы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki gardırop koleksiyonu, Aurora ve Jellyfish temaları, iki uygulama simgesi ve kayıtlı kombinler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两套衣橱系列、极光与水母两款皮肤、两款 App 图标，还能保存造型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩套衣櫥系列、極光與水母兩款皮膚、兩款 App 圖示，還能儲存造型。"
           }
         }
       }
@@ -395021,66 +394765,66 @@
         }
       }
     },
-    "What Changed? and Next Appointment" : {
+    "What Changed? compares the weeks since your last visit. Next Appointment puts them on one page." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué cambió? y Próxima cita"
+            "value" : "“¿Qué cambió?” compara las semanas desde tu última consulta. “Próxima cita” las reúne en una página."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué cambió? y Próxima cita"
+            "value" : "“¿Qué cambió?” compara las semanas desde tu última consulta. “Próxima cita” las reúne en una página."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qu’est-ce qui a changé ? et Prochain rendez-vous"
+            "value" : "« Qu’est-ce qui a changé ? » compare les semaines depuis ta dernière visite. « Prochain rendez-vous » les réunit sur une page."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「何が変わりましたか？」と次の診察"
+            "value" : "「何が変わりましたか？」で前回の診察以降の週を比べ、「次の診察」で1ページにまとめます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무엇이 달라졌나요?와 다음 진료"
+            "value" : "‘무엇이 달라졌나요?’는 지난 진료 이후의 주를 비교하고, ‘다음 진료’는 이를 한 장에 담습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que mudou? e Próxima consulta"
+            "value" : "“O que mudou?” compara as semanas desde a última consulta. “Próxima consulta” reúne tudo em uma página."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Что изменилось?» и «Следующий приём»"
+            "value" : "«Что изменилось?» сравнивает недели с прошлого приёма. «Следующий приём» собирает их на одной странице."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne değişti? ve Sonraki randevu"
+            "value" : "“Ne değişti?” son randevundan beri geçen haftaları karşılaştırır. “Sonraki randevu” hepsini tek sayfada toplar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“有什么变化？”和“下次就诊”"
+            "value" : "“有什么变化？”对比上次就诊以来的各周，“下次就诊”把它们整理成一页。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「有什麼變化？」和「下次就診」"
+            "value" : "「有什麼變化？」對比上次就診以來的各週，「下次就診」把它們整理成一頁。"
           }
         }
       }
@@ -408587,70 +408331,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回顧你的日記"
-          }
-        }
-      }
-    },
-    "Your last 7 days as one curve" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus últimos 7 días en una sola curva"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus últimos 7 días en una sola curva"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes 7 derniers jours en une seule courbe"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直近7日間をひとつの曲線で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 7일을 하나의 곡선으로"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus últimos 7 dias em uma só curva"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние 7 дней одной кривой"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son 7 günün tek bir eğride"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把最近 7 天连成一条曲线"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把最近 7 天連成一條曲線"
           }
         }
       }
