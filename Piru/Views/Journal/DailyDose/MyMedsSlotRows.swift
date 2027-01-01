@@ -78,6 +78,22 @@ struct MyMedsSupplementsRow: View {
                 .accessibilityHidden(detailOpacity < 0.5)
             }
 
+            // The group's own menu, as on a single med's row: skipping the
+            // whole group never depends on finding the long press.
+            if pendingCount > 0 || skippedCount > 0 {
+                Menu {
+                    groupActions
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .minimumHitTarget()
+                }
+                .accessibilityLabel(Text("More actions"))
+                .accessibilityIdentifier("mymeds.supplements.more")
+                .accessibilityHidden(detailOpacity < 0.5)
+            }
+
             Button {
                 withAnimation(.snappy) { expanded.toggle() }
             } label: {
@@ -91,13 +107,18 @@ struct MyMedsSupplementsRow: View {
         }
         .padding(.vertical, Spacing.xs)
         .opacity(allSkipped ? 0.6 : 1)
-        .contextMenu {
-            if pendingCount > 0 {
-                Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
-            }
-            if skippedCount > 0 {
-                Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
-            }
+        .contextMenu { groupActions }
+    }
+
+    /// What can be done with the whole group today, shared by the row's menu
+    /// and its long press.
+    @ViewBuilder
+    private var groupActions: some View {
+        if pendingCount > 0 {
+            Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
+        }
+        if skippedCount > 0 {
+            Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
         }
     }
 
