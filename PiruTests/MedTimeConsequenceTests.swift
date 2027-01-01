@@ -126,6 +126,26 @@ struct MedTimeConsequenceTests {
     }
 
     @Test
+    func `An extended-release product ends by its own envelope, not the base form's`() throws {
+        // A 12 h product of the 8 h substance: taken at noon it runs to midnight,
+        // where the base form would have cleared by 8 PM and reported nothing.
+        let extended = DurationProfile(
+            onset: DurationRange(min: 50, max: 70),
+            comeup: DurationRange(min: 50, max: 70),
+            peak: DurationRange(min: 420, max: 420),
+            offset: DurationRange(min: 180, max: 180),
+            afterglow: nil,
+            total: DurationRange(min: 720, max: 720),
+        )
+        let noon = try #require(Calendar.current.date(from: DateComponents(year: 2_026, month: 3, day: 12, hour: 12)))
+        #expect(MedTimeConsequence.nightEnd(substance: stimulant(), route: .oral, at: noon) == nil)
+        let end = try #require(
+            MedTimeConsequence.nightEnd(substance: stimulant(), route: .oral, productDuration: extended, at: noon),
+        )
+        #expect(Calendar.current.component(.hour, from: end) == 0)
+    }
+
+    @Test
     func `A late dose of a class that does not hold sleep off reports nothing`() throws {
         let sixPM = try #require(Calendar.current.date(from: DateComponents(year: 2_026, month: 3, day: 12, hour: 18)))
         #expect(MedTimeConsequence.nightEnd(substance: stimulant(category: .antidepressant), route: .oral, at: sixPM) == nil)

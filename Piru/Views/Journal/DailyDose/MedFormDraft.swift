@@ -207,7 +207,10 @@ final class MedFormDraft {
     /// every time row, which differ only in the clock anchor. `nil` for a hand-typed substance or a chronic med with no
     /// acute profile, in which case the rows stay bare.
     var timeConsequence: MedTimeConsequence? {
-        MedTimeConsequence.resolve(substance: selectedSubstance, route: route)
+        MedTimeConsequence.resolve(
+            substance: selectedSubstance, route: route,
+            productDuration: DoseEntry.productDuration(named: productName, releaseForm: nil),
+        )
     }
 
     /// The next time to append: 9:00 for the first, then 6 hours after the

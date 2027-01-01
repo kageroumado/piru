@@ -41,8 +41,13 @@ struct MedTimeConsequence: Equatable {
     /// onset→peak→offset shape is the wrong model for it. A med that steadies a
     /// level over weeks does not "kick in" at 9:35, and inventing a time for it
     /// would be worse than the silence this replaces.
-    static func resolve(substance: Substance?, route: RouteOfAdministration) -> MedTimeConsequence? {
-        guard let substance, let raw = substance.timelineDuration(for: route) else { return nil }
+    /// `productDuration` is the envelope of an extended-release product the dose names
+    /// (``DoseEntry/productDuration(named:releaseForm:)``): the curve is drawn on it, so
+    /// the clock times are read from it too and never from the base form's.
+    static func resolve(
+        substance: Substance?, route: RouteOfAdministration, productDuration: DurationProfile? = nil,
+    ) -> MedTimeConsequence? {
+        guard let substance, let raw = productDuration ?? substance.timelineDuration(for: route) else { return nil }
         // Same phase fill the curve is drawn with, so endpoint-only source data
         // (a `total` with no come-up/peak) still yields a peak boundary instead
         // of collapsing onto the onset.
@@ -109,10 +114,12 @@ extension MedTimeConsequence {
     static func nightEnd(
         substance: Substance?,
         route: RouteOfAdministration,
+        productDuration: DurationProfile? = nil,
         at time: Date,
         calendar: Calendar = .current,
     ) -> Date? {
-        guard let consequence = resolve(substance: substance, route: route), consequence.affectsSleep else { return nil }
+        guard let consequence = resolve(substance: substance, route: route, productDuration: productDuration),
+              consequence.affectsSleep else { return nil }
         let minutesOfDay = calendar.component(.hour, from: time) * 60 + calendar.component(.minute, from: time)
         guard consequence.landsInNight(minutesOfDay: minutesOfDay, on: time, calendar: calendar) else { return nil }
         return consequence.clockTimes(minutesOfDay: minutesOfDay, on: time, calendar: calendar).effectsEnd

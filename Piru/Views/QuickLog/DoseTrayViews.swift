@@ -467,6 +467,7 @@ struct TrayWarningBanner: View {
             guard let end = MedTimeConsequence.nightEnd(
                 substance: dose.librarySubstance,
                 route: dose.route,
+                productDuration: DoseEntry.productDuration(named: dose.productName, releaseForm: dose.releaseForm),
                 at: time,
             ) else { return nil }
             return SleepWarning(name: dose.productName ?? dose.substanceName, end: end)
