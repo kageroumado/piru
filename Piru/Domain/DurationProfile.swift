@@ -17,7 +17,7 @@ struct DurationRange: Codable, Hashable {
         self.max = Self.clamped(max)
     }
 
-    nonisolated init(from decoder: Decoder) throws {
+    nonisolated init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(min: c.decode(Double.self, forKey: .min), max: c.decode(Double.self, forKey: .max))
     }
@@ -87,7 +87,7 @@ struct DurationRange: Codable, Hashable {
     }
 
     private static func fmtHours(_ v: Double) -> String {
-        v == v.rounded(.toNearestOrEven) ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        v.formatted(.number.precision(.fractionLength(v == v.rounded(.toNearestOrEven) ? 0 : 1)).grouping(.never))
     }
 }
 

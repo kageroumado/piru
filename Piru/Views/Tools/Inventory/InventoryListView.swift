@@ -47,7 +47,7 @@ struct InventorySummaryCard: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
         }
         .ownRecordsOnly()
@@ -417,7 +417,7 @@ private struct InventoryRow: View {
         )
         let stockLine: String?
         if item.stockStatus == .out {
-            if let last = InventoryMath.consumption(for: item, in: modelContext).map(\.timestamp).max() {
+            if let last = InventoryMath.lastConsumption(for: item, in: modelContext) {
                 let formatted = last.formatted(.dateTime.month().day())
                 stockLine = String(localized: "last dose \(formatted)")
             } else {

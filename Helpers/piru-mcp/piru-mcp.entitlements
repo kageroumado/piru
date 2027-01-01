@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	piru-mcp is sandboxed on its own, never with com.apple.security.inherit: an agent client
+	starts it, not Piru, so it has no parent sandbox to inherit. It reaches Piru only through
+	the socket in the Team-ID group container, which needs no provisioning profile.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(PIRU_AGENT_GROUP)</string>
+	</array>
+</dict>
+</plist>

@@ -15,6 +15,7 @@ import math
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +36,7 @@ COLORS = {
     "berry": {"hue": 358, "pill": (-0.14, 1.35), "ground": (-0.06, 1.35)},
     "midnight": {"hue": 290, "pill": (-0.13, 1.1), "ground": (-0.52, 0.75)},
     "snow": {"hue": None, "pill": (0.0, 1.0), "ground": (0.16, 0.12)},
+    "founder": {"hue": 72, "pill": (0.08, 0.80), "ground": (-0.61, 0.08)},
 }
 
 
@@ -82,7 +84,8 @@ def parse(text):
     return tuple(int(text[i : i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-PILL_HUE = to_oklch(parse("#E7839D"))[2]
+# The hue of the drawing's pill, in Oklch degrees; each part is turned relative to it.
+PILL_HUE = 4.009
 
 
 def recolored(svg, color, role):
@@ -137,24 +140,45 @@ def preview(name, icon):
         check=True,
         capture_output=True,
     )
-    image = {"filename": "icon.png", "idiom": "universal", "scale": "3x"}
+    images = [
+        {"idiom": "universal", "scale": "1x"},
+        {"idiom": "universal", "scale": "2x"},
+        {"filename": "icon.png", "idiom": "universal", "scale": "3x"},
+    ]
     (folder / "Contents.json").write_text(
-        json.dumps({"images": [image], "info": {"author": "xcode", "version": 1}}, indent=2) + "\n"
+        xcode_json({"images": images, "info": {"author": "xcode", "version": 1}})
     )
 
 
+def xcode_json(contents):
+    """An asset catalog's Contents.json as Xcode writes it, its empty 1x and 2x
+    slots included: Xcode rewrites any other form the next time it opens the
+    project, and the checkout shows the catalog as changed."""
+    return json.dumps(contents, indent=2, separators=(",", " : ")) + "\n"
+
+
 def main():
+    selected = sys.argv[1:]
+    if selected:
+        ICONS.mkdir(parents=True, exist_ok=True)
+        PREVIEWS.mkdir(parents=True, exist_ok=True)
+        for name in selected:
+            color = COLORS[name]
+            shutil.rmtree(ICONS / f"Piru-{name}.icon", ignore_errors=True)
+            shutil.rmtree(PREVIEWS / f"icon-{name}.imageset", ignore_errors=True)
+            preview(name, bundle(name, color))
+            print(name)
+        return
     shutil.rmtree(ICONS, ignore_errors=True)
     shutil.rmtree(PREVIEWS, ignore_errors=True)
     ICONS.mkdir(parents=True)
     PREVIEWS.mkdir(parents=True)
-    (PREVIEWS / "Contents.json").write_text(
-        '{\n  "info" : {\n    "author" : "xcode",\n    "version" : 1\n  }\n}\n'
-    )
+    (PREVIEWS / "Contents.json").write_text(xcode_json({"info": {"author": "xcode", "version": 1}}))
     preview("piru", SOURCE)
     for name, color in COLORS.items():
         preview(name, bundle(name, color))
         print(name)
 
 
-main()
+if __name__ == "__main__":
+    main()

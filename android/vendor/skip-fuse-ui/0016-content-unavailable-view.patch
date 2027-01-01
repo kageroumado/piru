@@ -1,0 +1,186 @@
+Implement ContentUnavailableView, composed from existing views: https://github.com/skiptools/skip-fuse-ui/pull/209 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Commands/Search.swift b/Sources/SkipSwiftUI/Commands/Search.swift
+index b32b5cc..001ffb4 100644
+--- a/Sources/SkipSwiftUI/Commands/Search.swift
++++ b/Sources/SkipSwiftUI/Commands/Search.swift
+@@ -72,19 +72,46 @@ public struct SearchSuggestionsPlacement : Equatable, Sendable {
+ }
+ 
+ public struct SearchUnavailableContent {
+-    @available(*, unavailable)
+     public struct Label : View {
+-        public typealias Body = Never
++        let text: String?
++
++        public var body: some View {
++            if let text {
++                ContentUnavailableLabel(title: Text("No Results for “\(text)”"), icon: Image(systemName: "magnifyingglass"))
++            } else {
++                ContentUnavailableLabel(title: Text("No Results"), icon: Image(systemName: "magnifyingglass"))
++            }
++        }
+     }
+ 
+-    @available(*, unavailable)
+     public struct Description : View {
+-        public typealias Body = Never
++        public var body: some View {
++            Text("Check the spelling or try a new search.")
++        }
+     }
+ 
+-    @available(*, unavailable)
+     public struct Actions : View {
+-        public typealias Body = Never
++        public var body: some View {
++            EmptyView()
++        }
++    }
++}
++
++extension SearchUnavailableContent.Label : SkipUIBridging {
++    public var Java_view: any SkipUI.View {
++        return assumeMainActorUnchecked { body.Java_viewOrEmpty }
++    }
++}
++
++extension SearchUnavailableContent.Description : SkipUIBridging {
++    public var Java_view: any SkipUI.View {
++        return assumeMainActorUnchecked { body.Java_viewOrEmpty }
++    }
++}
++
++extension SearchUnavailableContent.Actions : SkipUIBridging {
++    public var Java_view: any SkipUI.View {
++        return assumeMainActorUnchecked { body.Java_viewOrEmpty }
+     }
+ }
+ 
+diff --git a/Sources/SkipSwiftUI/System/ContentUnavailableView.swift b/Sources/SkipSwiftUI/System/ContentUnavailableView.swift
+new file mode 100644
+index 0000000..d134256
+--- /dev/null
++++ b/Sources/SkipSwiftUI/System/ContentUnavailableView.swift
+@@ -0,0 +1,106 @@
++// Copyright 2026 Skip
++import Foundation
++import SkipFuse
++import SkipUI
++
++/// A label, description and actions for when a view's content is unavailable, centered in the
++/// space it is offered.
++public struct ContentUnavailableView<Label, Description, Actions> : View where Label : View, Description : View, Actions : View {
++    private let label: Label
++    private let description: Description
++    private let actions: Actions
++
++    public init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Description = { EmptyView() }, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
++        self.label = label()
++        self.description = description()
++        self.actions = actions()
++    }
++
++    public var body: some View {
++        VStack(spacing: 16.0) {
++            VStack(spacing: 8.0) {
++                if let label = label as? SkipSwiftUI.Label<Text, Image> {
++                    ContentUnavailableLabel(title: label.title, icon: label.icon)
++                } else {
++                    label
++                        .font(.title2)
++                        .fontWeight(.bold)
++                }
++                description
++                    .font(.subheadline)
++                    .foregroundStyle(.secondary)
++            }
++            actions
++        }
++        .multilineTextAlignment(.center)
++        .padding()
++        .frame(maxWidth: .infinity, maxHeight: .infinity)
++    }
++}
++
++extension ContentUnavailableView : SkipUIBridging {
++    public var Java_view: any SkipUI.View {
++        return assumeMainActorUnchecked { body.Java_viewOrEmpty }
++    }
++}
++
++extension ContentUnavailableView where Label == SkipSwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
++    public init(_ title: LocalizedStringKey, image name: String, description: Text? = nil) {
++        self.init(label: { SkipSwiftUI.Label(title, image: name) }, description: { description })
++    }
++
++    public init(_ title: LocalizedStringKey, systemImage name: String, description: Text? = nil) {
++        self.init(label: { SkipSwiftUI.Label(title, systemImage: name) }, description: { description })
++    }
++
++    @_disfavoredOverload public init(_ titleResource: AndroidLocalizedStringResource, image name: String, description: Text? = nil) {
++        self.init(label: { SkipSwiftUI.Label(titleResource, image: name) }, description: { description })
++    }
++
++    @_disfavoredOverload public init(_ titleResource: AndroidLocalizedStringResource, systemImage name: String, description: Text? = nil) {
++        self.init(label: { SkipSwiftUI.Label(titleResource, systemImage: name) }, description: { description })
++    }
++
++    @_disfavoredOverload public init<S>(_ title: S, image name: String, description: Text? = nil) where S : StringProtocol {
++        self.init(label: { SkipSwiftUI.Label(title, image: name) }, description: { description })
++    }
++
++    @_disfavoredOverload public init<S>(_ title: S, systemImage name: String, description: Text? = nil) where S : StringProtocol {
++        self.init(label: { SkipSwiftUI.Label(title, systemImage: name) }, description: { description })
++    }
++}
++
++extension ContentUnavailableView where Label == SearchUnavailableContent.Label, Description == SearchUnavailableContent.Description, Actions == SearchUnavailableContent.Actions {
++    /// The view for a search that found nothing.
++    public static var search: ContentUnavailableView<SearchUnavailableContent.Label, SearchUnavailableContent.Description, SearchUnavailableContent.Actions> {
++        return ContentUnavailableView(label: { SearchUnavailableContent.Label(text: nil) }, description: { SearchUnavailableContent.Description() }, actions: { SearchUnavailableContent.Actions() })
++    }
++
++    /// The view for a search for `text` that found nothing.
++    public static func search(text: String) -> ContentUnavailableView<SearchUnavailableContent.Label, SearchUnavailableContent.Description, SearchUnavailableContent.Actions> {
++        return ContentUnavailableView(label: { SearchUnavailableContent.Label(text: text) }, description: { SearchUnavailableContent.Description() }, actions: { SearchUnavailableContent.Actions() })
++    }
++}
++
++/// A label's icon stacked above its title, as `ContentUnavailableView` lays it out.
++struct ContentUnavailableLabel : View {
++    let title: Text
++    let icon: Image
++
++    var body: some View {
++        VStack(spacing: 12.0) {
++            icon
++                .font(.system(size: 48.0))
++                .foregroundStyle(.secondary)
++            title
++                .font(.title2)
++                .fontWeight(.bold)
++        }
++    }
++}
++
++extension ContentUnavailableLabel : SkipUIBridging {
++    var Java_view: any SkipUI.View {
++        return assumeMainActorUnchecked { body.Java_viewOrEmpty }
++    }
++}
+diff --git a/Sources/SkipSwiftUI/Text/Label.swift b/Sources/SkipSwiftUI/Text/Label.swift
+index a8561f9..479e3f6 100644
+--- a/Sources/SkipSwiftUI/Text/Label.swift
++++ b/Sources/SkipSwiftUI/Text/Label.swift
+@@ -3,8 +3,8 @@ import SkipFuse
+ import SkipUI
+ 
+ public struct Label<Title, Icon> where Title : View, Icon : View {
+-    private let title: Title
+-    private let icon: Icon
++    let title: Title
++    let icon: Icon
+ 
+     public init(@ViewBuilder title: () -> Title, @ViewBuilder icon: () -> Icon) {
+         self.title = title()

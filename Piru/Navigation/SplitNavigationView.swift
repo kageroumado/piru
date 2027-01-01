@@ -21,21 +21,16 @@ struct SplitNavigationView<Root: View>: View {
     }
 }
 
-extension EnvironmentValues {
-    /// True in the list column of a split tab, where opening a record shows it beside the list.
-    @Entry var opensRecordsBesideList = false
-    /// The record open beside the list, for the list to mark.
-    @Entry var selectedRecord: PushRoute?
-}
-
 extension PushRoute {
     /// Whether this route is a record that opens beside the list, or one more level of the list itself.
     nonisolated var opensBesideList: Bool {
         switch self {
-        case .library, .libraryCategory, .libraryMedicalCategory, .libraryTag, .libraryFavorites, .libraryCustom, .drugClassGroup, .insightGroup:
+        case .library, .libraryCategory, .libraryMedicalCategory, .libraryTag, .libraryFavorites, .libraryCustom, .drugClassGroup,
+             .insightGroup(.toleranceReceptors):
             false
         case .session, .entry, .comedownGuide, .timeline, .substance, .libraryUnits, .libraryColors, .tool,
-             .dataStorage, .wardrobe, .diary, .diaryReview, .appointment, .focus, .drugClass, .insight, .myMeds, .medDetail, .inventoryItem, .substanceData:
+             .dataStorage, .wardrobe, .diary, .diaryReview, .appointment, .focus, .drugClass, .insight,
+             .insightGroup(.inYourBody), .myMeds, .medDetail, .inventoryItem, .substanceData:
             true
         }
     }
@@ -148,15 +143,9 @@ nonisolated struct SplitPaneGeometry: Equatable {
         #if os(iOS)
             /// The active vertical fold of a partly open device, which the list boundary follows.
             static func fold(in proxy: GeometryProxy) -> CGRect? {
-                // Reserved regions exist only in the iOS 27.1 SDK; CI's older Xcode
-                // compiles this without them, and its split simply has no fold.
-                #if compiler(>=6.4)
-                    guard #available(iOS 27.1, *) else { return nil }
-                    return proxy.reservedRegions(kind: .division)
-                        .first { $0.isActive && $0.frame.height > $0.frame.width }?.frame
-                #else
-                    return nil
-                #endif
+                guard #available(iOS 27.1, *) else { return nil }
+                return proxy.reservedRegions(kind: .division)
+                    .first { $0.isActive && $0.frame.height > $0.frame.width }?.frame
             }
         #endif
     }

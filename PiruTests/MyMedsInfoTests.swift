@@ -136,12 +136,12 @@ struct MyMedsInfoTests {
         MissedNoticeDismissals.dismiss("2026-08-31", in: defaults)
         MissedNoticeDismissals.dismiss("2026-08-31", in: defaults)
         #expect(MissedNoticeDismissals.isDismissed("2026-08-31", in: defaults))
-        #expect(defaults.stringArray(forKey: MissedNoticeDismissals.defaultsKey)?.count == 1)
+        #expect(defaults.stringArray(forKey: "myMedsMissedNoticeDismissedDays")?.count == 1)
 
         for day in 1 ... 40 {
             MissedNoticeDismissals.dismiss(String(format: "2026-10-%02d", day), in: defaults)
         }
-        let kept = defaults.stringArray(forKey: MissedNoticeDismissals.defaultsKey) ?? []
+        let kept = defaults.stringArray(forKey: "myMedsMissedNoticeDismissedDays") ?? []
         #expect(kept.count == MissedNoticeDismissals.retainedCount)
         #expect(!kept.contains("2026-08-31"))
         #expect(kept.last == "2026-10-40")

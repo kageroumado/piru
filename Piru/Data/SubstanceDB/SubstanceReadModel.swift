@@ -2,133 +2,6 @@ import Foundation
 import GRDB
 import os
 
-/// The app's resolved content language for substance text. The requested side
-/// of locale resolution — stored rows may also be `und` (undetermined), which
-/// the resolver treats as an English-tier fallback. Carries the SQL fragments
-/// for locale-first text resolution so every text table resolves the same way.
-///
-/// Spanish, French, Korean, Brazilian Portuguese, Russian and Turkish are UI
-/// languages whose substance *text* resolves as English — the bundled DB carries
-/// no prose in them — so only their substance titles differ (see
-/// ``LocalizedSubstanceName``).
-/// Japanese and Korean also resolve database prose as English. The pharmacology
-/// card translates known mechanism text after source resolution.
-/// Every text resolver gates on ``isChinese``, never on `!= .en`.
-nonisolated enum ContentLanguage: String {
-    case en
-    case es
-    case fr
-    case ja
-    case ko
-    case ptBR = "pt-BR"
-    case ru
-    case tr
-    case zhHans = "zh-Hans"
-    case zhHant = "zh-Hant"
-
-    var isChinese: Bool {
-        self == .zhHans || self == .zhHant
-    }
-
-    var isKorean: Bool {
-        self == .ko
-    }
-
-    /// Whether a reader of this UI language can read every letter of `text`:
-    /// Latin, and the Greek of chemical prefixes ("β-keto-amphetamine"), in every
-    /// language; Han ideographs in Chinese and Japanese, kana in Japanese, and
-    /// Hangul in Korean. Digits, punctuation and other non-letters belong to
-    /// every script.
-    func writesScript(of text: String) -> Bool {
-        text.unicodeScalars.allSatisfy { scalar in
-            !scalar.properties.isAlphabetic
-                || Self.isLatinOrGreek(scalar)
-                || ((isChinese || self == .ja) && scalar.properties.isIdeographic)
-                || (isKorean && Self.isHangul(scalar))
-                || (self == .ja && KanaQuery.isKana(scalar))
-        }
-    }
-
-    private static func isHangul(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.value {
-        case 0x1100 ... 0x11FF, // Hangul Jamo
-             0x3130 ... 0x318F, // Hangul Compatibility Jamo
-             0xA960 ... 0xA97F, // Hangul Jamo Extended-A
-             0xAC00 ... 0xD7FF: // Hangul Syllables and Jamo Extended-B
-            true
-        default:
-            false
-        }
-    }
-
-    private static func isLatinOrGreek(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar.value {
-        case 0x0000 ... 0x03FF, // Basic Latin through Greek and Coptic (with IPA and combining marks)
-             0x1E00 ... 0x1FFF, // Latin Extended Additional, Greek Extended
-             0x2C60 ... 0x2C7F, // Latin Extended-C
-             0xA720 ... 0xA7FF, // Latin Extended-D
-             0xFF21 ... 0xFF3A, 0xFF41 ... 0xFF5A: // fullwidth Latin letters
-            true
-        default:
-            false
-        }
-    }
-
-    /// The content language of the language the app runs in (``AppLanguageRuntime``,
-    /// which follows Settings ▸ Language and iOS's per-app language). Held rather
-    /// than derived per read: this sits on the per-row render path, and
-    /// ``refresh()`` updates it when the language changes in the running app.
-    static var current: ContentLanguage {
-        held.withLock { $0 }
-    }
-
-    private static let held = OSAllocatedUnfairLock(initialState: ContentLanguage(localization: AppLanguageRuntime.localization))
-
-    /// Re-read the language in effect. Called after ``AppLanguageRuntime/apply(_:)``.
-    static func refresh() {
-        held.withLock { $0 = ContentLanguage(localization: AppLanguageRuntime.localization) }
-    }
-
-    /// Map a localization identifier ("es-419", "zh-HK", "Base") to a content
-    /// language; anything unrecognized is English.
-    init(localization: String) {
-        let id = localization.lowercased()
-        if id.hasPrefix("es") {
-            self = .es
-        } else if id.hasPrefix("fr") {
-            self = .fr
-        } else if id == "ja" || id.hasPrefix("ja-") || id.hasPrefix("ja_") {
-            self = .ja
-        } else if id.hasPrefix("ko") {
-            self = .ko
-        } else if id.hasPrefix("pt") {
-            self = .ptBR
-        } else if id.hasPrefix("ru") {
-            self = .ru
-        } else if id.hasPrefix("tr") {
-            self = .tr
-        } else if id.hasPrefix("zh") {
-            let traditional = ["hant", "tw", "hk", "mo"].contains { id.contains($0) }
-            self = traditional ? .zhHant : .zhHans
-        } else {
-            self = .en
-        }
-    }
-
-    /// Language-aware `WHERE`/`ORDER BY` fragments for a text table's `language`
-    /// column. In Chinese, matching-language text floats above source priority
-    /// (exact variant first, then any zh), falling back to English when no zh
-    /// row exists. In English, raw zh is excluded — only English (and FreeOD's
-    /// machine-translated en rows) show. `rawValue` is a fixed enum literal, so
-    /// interpolating it carries no injection risk.
-    func clauses(column col: String) -> (whereAnd: String, orderPrefix: String) {
-        if isChinese {
-            return ("", "(\(col) = '\(rawValue)') DESC, (\(col) LIKE 'zh%') DESC, ")
-        }
-        return (" AND \(col) IN ('en', 'und') ", "")
-    }
-}
-
 /// Source-priority-aware resolution over the bundled substances DB: one value
 /// snapshot of the inputs every resolver depends on — the connection, the
 /// user's enabled-source order, and the content language — with the resolvers
@@ -179,90 +52,19 @@ struct SubstanceReadModel {
         Self.enabledSourceListSQL(order)
     }
 
-    /// Pure SQL builders, parameterised by the enabled-source order so they can
-    /// run on a background thread during the off-main batch prewarm (see
-    /// ``loadAllSubstancesBatch(db:order:)``) as well as from the main-actor
-    /// per-substance resolvers.
-    ///
-    /// These are rebuilt on *every* `substance`/`resolveRoutes` call (and
-    /// several times within each), yet the enabled-source order changes only
-    /// when the user reorders sources — so the string-building (per-slug escape +
-    /// join) showed up in launch profiles. A single-entry memo keyed by the
-    /// order (value-compared, cheaper than rebuilding) collapses the repeats.
-    /// The lock keeps it correct across the main-actor resolvers and the
-    /// off-main batch prewarm sharing the same `static`.
-    private nonisolated struct SourceOrderSQL {
-        let order: [String]
-        let priorityCase: String
-        let enabledList: String
-    }
-
-    private nonisolated static let sourceOrderSQLMemo = OSAllocatedUnfairLock<SourceOrderSQL?>(initialState: nil)
-
-    private nonisolated static func sourceOrderSQL(_ order: [String]) -> SourceOrderSQL {
-        sourceOrderSQLMemo.withLock { memo in
-            if let memo, memo.order == order { return memo }
-            let built = SourceOrderSQL(
-                order: order,
-                priorityCase: buildPriorityCaseSQL(order),
-                enabledList: buildEnabledSourceListSQL(order),
-            )
-            memo = built
-            return built
-        }
-    }
-
-    /// Builds a `CASE src.slug WHEN ... THEN ... END` expression that maps
-    /// enabled source slugs to their priority rank. Used in `ORDER BY`.
+    /// See ``SourcePrioritySQL/priorityCase(_:)``.
     nonisolated static func priorityCaseSQL(_ order: [String]) -> String {
-        sourceOrderSQL(order).priorityCase
+        SourcePrioritySQL.priorityCase(order)
     }
 
+    /// See ``SourcePrioritySQL/enabledList(_:)``.
     nonisolated static func enabledSourceListSQL(_ order: [String]) -> String {
-        sourceOrderSQL(order).enabledList
+        SourcePrioritySQL.enabledList(order)
     }
 
-    /// The SQL a source-attributed table is ranked by: the `source_field_priority`
-    /// join and the `ORDER BY` terms. Every resolver of a field builds this from
-    /// the same call, so the value shown and the source attributed to it cannot
-    /// come out of different orderings.
-    nonisolated struct FieldRankSQL {
-        /// `LEFT JOIN source_field_priority …`, spliced in after the `sources`
-        /// join. Empty when the field has no override.
-        let join: String
-        /// Ranking expressions, most significant first.
-        let terms: [String]
+    typealias FieldRankSQL = SourcePrioritySQL.FieldRank
 
-        /// The terms as an `ORDER BY` list.
-        var orderBy: String {
-            terms.map { "\($0) ASC" }.joined(separator: ", ")
-        }
-    }
-
-    /// Ranking SQL for one field of a source-attributed table aliased `alias`.
-    ///
-    /// `field`, when given, names a field in `source_field_priority` — the
-    /// bundled DB's per-field rank overrides. A source with a row there resolves
-    /// that one field at that rank instead of its position in the user's source
-    /// order, which is why the plain priority case stays on as the last term: a
-    /// tie falls back to the ordinary order. Passing nil ranks on the source
-    /// order alone, so an override has to be asked for and a row added to the
-    /// table cannot move a field nobody meant to move.
-    ///
-    /// `doseContextLast` sorts a `dose_context = 'therapeutic'` row behind every
-    /// recreational or unknown one before rank is consulted at all. A therapeutic
-    /// ladder next to a dose somebody logged reads as a recommendation to take
-    /// that much, and it is the recreational ladder their number means anything
-    /// against.
-    ///
-    /// `rangesFirst` sorts a `durations` row that states an interval
-    /// (`max_minutes > min_minutes`) ahead of every single-figure one before rank
-    /// is consulted, so a phase takes the first *range* in priority order and
-    /// falls back to the first point only when no enabled source gives a range.
-    /// substance.wiki derives its phases from curve boundaries, so each is a lone
-    /// figure ("29.5 min") that reads as a measurement it is not.
-    ///
-    /// `field` and `alias` are fixed internal literals (no injection surface).
+    /// See ``SourcePrioritySQL/fieldRank(field:alias:order:doseContextLast:rangesFirst:)``.
     nonisolated static func fieldRankSQL(
         field: String?,
         alias: String,
@@ -270,43 +72,7 @@ struct SubstanceReadModel {
         doseContextLast: Bool = false,
         rangesFirst: Bool = false,
     ) -> FieldRankSQL {
-        let priorityCase = priorityCaseSQL(order)
-        var terms: [String] = []
-        if doseContextLast {
-            terms.append("(\(alias).dose_context = 'therapeutic')")
-        }
-        if rangesFirst {
-            terms.append("(\(alias).max_minutes <= \(alias).min_minutes)")
-        }
-        guard let field else {
-            terms.append(priorityCase)
-            return FieldRankSQL(join: "", terms: terms)
-        }
-        terms.append("COALESCE(sfp.priority, \(priorityCase))")
-        terms.append(priorityCase)
-        return FieldRankSQL(
-            join: """
-            LEFT JOIN source_field_priority sfp
-                   ON sfp.source_id = \(alias).source_id
-                  AND sfp.field = '\(field.replacingOccurrences(of: "'", with: "''"))'
-            """,
-            terms: terms,
-        )
-    }
-
-    private nonisolated static func buildPriorityCaseSQL(_ order: [String]) -> String {
-        guard !order.isEmpty else {
-            return "999"
-        }
-        let cases = order.enumerated().map { idx, slug in
-            "WHEN '\(slug.replacingOccurrences(of: "'", with: "''"))' THEN \(idx)"
-        }.joined(separator: " ")
-        return "CASE src.slug \(cases) ELSE 999 END"
-    }
-
-    private nonisolated static func buildEnabledSourceListSQL(_ order: [String]) -> String {
-        if order.isEmpty { return "''" }
-        return order.map { "'\($0.replacingOccurrences(of: "'", with: "''"))'" }.joined(separator: ", ")
+        SourcePrioritySQL.fieldRank(field: field, alias: alias, order: order, doseContextLast: doseContextLast, rangesFirst: rangesFirst)
     }
 
     /// The app's effective UI language, normalized to a content-language tag
@@ -385,23 +151,21 @@ struct SubstanceReadModel {
 
     /// The fully-resolved record for one substance — every per-field resolver
     /// run under this snapshot's source order and language. Uncached and
-    /// ~21 SQL per call; ``SubstanceStore/resolveSubstance`` is the cached
-    /// entry, and `editorialColumns` is the store's per-DB column probe
-    /// (a fixture database may lack some curated columns).
-    func substance(id: Int64, editorialColumns ec: Set<String>) -> Substance? {
-        // Include each curated editorial column only when the opened DB actually
-        // has it — a fixture database may lack some of them.
-        let editorialColumns = [
-            "popular_aliases", "misconceptions", "combinations", "water_heat", "default_route",
-            "is_approved_medicine", "medical_category", "atc_primary", "who_essential",
-        ]
-        .filter { ec.contains($0) }
-        .map { ", \($0)" }
-        .joined()
-
+    /// ~21 SQL per call; ``SubstanceStore/resolveSubstance`` is the cached entry.
+    func substance(id: Int64) -> Substance? {
         do {
             return try db.read { db -> Substance? in
-                guard let coreRow = try Row.fetchOne(db, sql: "SELECT canonical_name, display_name, display_class, regulatory_status, duration_implausible, substance_uid, cas, inchikey, formula, pubchem_cid, molecular_weight, popularity, is_stub, drug_community_slug, freeodwiki_slug, dosewiki_slug, psychonautwiki_page, smiles, iupac_name, logp, tpsa, hba, hbd, ld50_oral_mg_per_kg, ld50_dermal_mg_per_kg, melting_point_c, boiling_point_c\(editorialColumns) FROM substances WHERE id = ?", arguments: [id]) else {
+                guard let coreRow = try Row.fetchOne(db, sql: """
+                    SELECT canonical_name, display_name, display_class, regulatory_status,
+                           duration_implausible, substance_uid, cas, inchikey, formula, pubchem_cid,
+                           molecular_weight, popularity, is_stub, drug_community_slug, freeodwiki_slug,
+                           dosewiki_slug, psychonautwiki_page, smiles, iupac_name, logp, tpsa, hba, hbd,
+                           ld50_oral_mg_per_kg, ld50_dermal_mg_per_kg, melting_point_c, boiling_point_c,
+                           popular_aliases, misconceptions, combinations, water_heat, default_route,
+                           is_approved_medicine, medical_category, atc_primary, who_essential
+                      FROM substances
+                     WHERE id = ?
+                """, arguments: [id]) else {
                     return nil
                 }
                 let name: String = coreRow["canonical_name"]
@@ -434,14 +198,14 @@ struct SubstanceReadModel {
                 // to a language-keyed store (mirror `mechanisms_summary`'s
                 // language PK) — a pipeline + reader change + wholesale rebuild,
                 // not a user-data migration (the substance DB is a build artifact).
-                let popularAliases = ec.contains("popular_aliases") ? Self.decodeJSONBlob([String].self, coreRow["popular_aliases"]) ?? [] : []
-                let misconceptions = ec.contains("misconceptions") ? Self.decodeJSONBlob([MythBust].self, coreRow["misconceptions"]) ?? [] : []
-                let combinations = ec.contains("combinations") ? Self.decodeJSONBlob([Combination].self, coreRow["combinations"]) ?? [] : []
-                let waterHeat = ec.contains("water_heat") ? Self.decodeJSONBlob(WaterHeatGuidance.self, coreRow["water_heat"]) : nil
-                let isApprovedMedicine = ec.contains("is_approved_medicine") ? (coreRow["is_approved_medicine"] as Int64? ?? 0) != 0 : false
-                let medicalCategory: String? = ec.contains("medical_category") ? coreRow["medical_category"] : nil
-                let atcPrimary: String? = ec.contains("atc_primary") ? coreRow["atc_primary"] : nil
-                let whoEssential = ec.contains("who_essential") ? (coreRow["who_essential"] as Int64? ?? 0) != 0 : false
+                let popularAliases = Self.decodeJSONBlob([String].self, coreRow["popular_aliases"]) ?? []
+                let misconceptions = Self.decodeJSONBlob([MythBust].self, coreRow["misconceptions"]) ?? []
+                let combinations = Self.decodeJSONBlob([Combination].self, coreRow["combinations"]) ?? []
+                let waterHeat = Self.decodeJSONBlob(WaterHeatGuidance.self, coreRow["water_heat"])
+                let isApprovedMedicine = (coreRow["is_approved_medicine"] as Int64? ?? 0) != 0
+                let medicalCategory: String? = coreRow["medical_category"]
+                let atcPrimary: String? = coreRow["atc_primary"]
+                let whoEssential = (coreRow["who_essential"] as Int64? ?? 0) != 0
                 let atcCodes = try Self.atcCodes(db: db, substanceID: id)
                 let regulatoryByCountry = try Self.regulatoryEntries(db: db, substanceID: id)
                 let physicochemical = Physicochemical(
@@ -476,7 +240,7 @@ struct SubstanceReadModel {
 
                 routes.sort { Self.routeRank($0.route) < Self.routeRank($1.route) }
                 let defaultRoute = Self.defaultRoute(
-                    curated: ec.contains("default_route") ? coreRow["default_route"] : nil,
+                    curated: coreRow["default_route"],
                     routes: routes, tags: tags,
                 )
 
@@ -1059,7 +823,7 @@ struct SubstanceReadModel {
             JOIN sources src ON src.id = uses.source_id
             WHERE src.slug IN (\(enabledSourceListSQL))
             ORDER BY src.slug
-        """, arguments: StatementArguments(Array(repeating: substanceID, count: 6) as [DatabaseValueConvertible]))
+        """, arguments: StatementArguments(Array(repeating: substanceID, count: 6) as [any DatabaseValueConvertible]))
     }
 
     // MARK: - Reference dose
@@ -1132,11 +896,8 @@ struct SubstanceReadModel {
     // MARK: - Batch resolution
 
     /// Hand-picked flagship brands (`aliases.brand_rank = 0`, from `brands.json`)
-    /// by substance id, alphabetical — one substance's when `substanceID` is
-    /// given. Empty on a database that predates the `brand_rank` column.
+    /// by substance id, alphabetical — one substance's when `substanceID` is given.
     nonisolated static func curatedBrands(_ db: Database, substanceID: Int64? = nil) throws -> [Int64: [String]] {
-        let columns = try Row.fetchAll(db, sql: "PRAGMA table_info(aliases)").compactMap { $0["name"] as String? }
-        guard columns.contains("brand_rank") else { return [:] }
         let filter = substanceID == nil ? "" : " AND substance_id = ?"
         let arguments: StatementArguments = substanceID.map { [$0] } ?? []
         var out: [Int64: [String]] = [:]
@@ -1150,298 +911,12 @@ struct SubstanceReadModel {
         return out
     }
 
-    /// Batch-load every substance with ~12 SQL queries instead of ~21k
-    /// (12 per-substance × 1785). Uses `ROW_NUMBER() OVER (PARTITION BY …)`
-    /// to pick the highest-priority source per (substance, field) in a
-    /// single query, then groups the rows in memory.
+    /// Batch-load every substance with ~12 SQL queries instead of ~21k. See ``CatalogBatchRead``.
     nonisolated static func loadAllSubstancesBatch(db queue: DatabaseQueue, order: [String]) -> [Substance] {
         guard !order.isEmpty else { return [] }
-        // Build the priority/source SQL fragments once up front so the read
-        // closure captures plain strings (and statics) — that's what lets the
-        // whole resolve run off the main actor.
-        let priorityCaseSQL = priorityCaseSQL(order)
-        let enabledSourceListSQL = enabledSourceListSQL(order)
+        let read = CatalogBatchRead(order: order)
         do {
-            return try queue.read { db in
-                let allRows = try Row.fetchAll(
-                    db,
-                    sql: """
-                    SELECT id, canonical_name, display_name, display_class, regulatory_status,
-                           duration_implausible, popularity, is_stub, substance_uid,
-                           -- Chemical identity travels with the shell. Without it a screen served
-                           -- from this prewarm has no formula, mass, CAS, SMILES or InChIKey, and
-                           -- the Chemistry card renders an empty grid.
-                           cas, inchikey, formula, pubchem_cid, molecular_weight, smiles, iupac_name
-                      FROM substances ORDER BY canonical_name COLLATE NOCASE
-                    """,
-                )
-                let ids: [Int64] = allRows.map { $0["id"] }
-                let names: [Int64: String] = Dictionary(
-                    uniqueKeysWithValues: allRows.map { ($0["id"], $0["canonical_name"] as String) },
-                )
-                // Display-name overrides — browse rows show this as the title when set.
-                var displayNameByID: [Int64: String] = [:]
-                // Curated popularity scores — drives the category-browse sort.
-                var popularityByID: [Int64: Double] = [:]
-                // Display-policy fields — loaded in the cheap batch path because
-                // every browse row needs the class for filtering + dose gating.
-                var displayClassByID: [Int64: CompoundDisplayClass] = [:]
-                var regulatoryByID: [Int64: String] = [:]
-                var durationImplausibleByID: [Int64: Bool] = [:]
-                var isStubByID: [Int64: Bool] = [:]
-                var substanceUIDByID: [Int64: String] = [:]
-                // Chemical identity — see the SELECT above.
-                var casByID: [Int64: String] = [:]
-                var inchikeyByID: [Int64: String] = [:]
-                var formulaByID: [Int64: String] = [:]
-                var pubchemCIDByID: [Int64: Int] = [:]
-                var molarMassByID: [Int64: Double] = [:]
-                var smilesByID: [Int64: String] = [:]
-                var iupacNameByID: [Int64: String] = [:]
-                for row in allRows {
-                    let sid: Int64 = row["id"]
-                    if let raw: String = row["display_class"], let cls = CompoundDisplayClass(rawValue: raw) {
-                        displayClassByID[sid] = cls
-                    }
-                    if let reg: String = row["regulatory_status"] { regulatoryByID[sid] = reg }
-                    durationImplausibleByID[sid] = (row["duration_implausible"] as Int64? ?? 0) != 0
-                    if let dn: String = row["display_name"] { displayNameByID[sid] = dn }
-                    popularityByID[sid] = row["popularity"] as Double? ?? 0
-                    isStubByID[sid] = (row["is_stub"] as Int64? ?? 0) != 0
-                    if let uid: String = row["substance_uid"] { substanceUIDByID[sid] = uid }
-                    if let v: String = row["cas"] { casByID[sid] = v }
-                    if let v: String = row["inchikey"] { inchikeyByID[sid] = v }
-                    if let v: String = row["formula"] { formulaByID[sid] = v }
-                    if let v = row["pubchem_cid"] as Int64? { pubchemCIDByID[sid] = Int(v) }
-                    if let v = row["molecular_weight"] as Double? { molarMassByID[sid] = v }
-                    if let v: String = row["smiles"] { smilesByID[sid] = v }
-                    if let v: String = row["iupac_name"] { iupacNameByID[sid] = v }
-                }
-
-                // Aliases — union across sources.
-                var aliasesByID: [Int64: [String]] = [:]
-                for row in try Row.fetchAll(
-                    db,
-                    sql:
-                    // Brand names first (D.1.7), curated flagships (brand_rank 0,
-                    // e.g. Ritalin) ahead of auto-derived form brands (rank 1, e.g.
-                    // Concerta), then everything else alphabetical — so the "Also
-                    // known as" subtitle leads with the names people know, not the
-                    // alphabetically-first synonym. Findability is unaffected
-                    // (search uses the normalized index).
-                    "SELECT substance_id, alias FROM aliases ORDER BY COALESCE(brand_rank, 9), alias",
-                ) {
-                    let sid: Int64 = row["substance_id"]
-                    aliasesByID[sid, default: []].append(row["alias"])
-                }
-
-                // Curated popular aliases — the only aliases a row's secondary
-                // line may show (`Substance.secondaryLine`), and search results
-                // are served from this batch. Probed per DB: a fixture database
-                // may predate the column.
-                var popularAliasesByID: [Int64: [String]] = [:]
-                let substanceColumns = try Row.fetchAll(db, sql: "PRAGMA table_info(substances)")
-                    .compactMap { $0["name"] as String? }
-                if substanceColumns.contains("popular_aliases") {
-                    for row in try Row.fetchAll(
-                        db, sql: "SELECT id, popular_aliases FROM substances WHERE popular_aliases IS NOT NULL",
-                    ) {
-                        guard let raw: String = row["popular_aliases"],
-                              let list = try? JSONDecoder().decode([String].self, from: Data(raw.utf8)),
-                              !list.isEmpty else { continue }
-                        popularAliasesByID[row["id"]] = list
-                    }
-                }
-                var curatedDefaultRouteByID: [Int64: String] = [:]
-                if substanceColumns.contains("default_route") {
-                    for row in try Row.fetchAll(db, sql: "SELECT id, default_route FROM substances WHERE default_route IS NOT NULL") {
-                        curatedDefaultRouteByID[row["id"]] = row["default_route"]
-                    }
-                }
-                var isApprovedMedicineByID: [Int64: Bool] = [:]
-                if substanceColumns.contains("is_approved_medicine") {
-                    for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE is_approved_medicine = 1") {
-                        isApprovedMedicineByID[row["id"]] = true
-                    }
-                }
-                var medicalCategoryByID: [Int64: String] = [:]
-                if substanceColumns.contains("medical_category") {
-                    for row in try Row.fetchAll(db, sql: "SELECT id, medical_category FROM substances WHERE medical_category IS NOT NULL") {
-                        medicalCategoryByID[row["id"]] = row["medical_category"]
-                    }
-                }
-                var atcPrimaryByID: [Int64: String] = [:]
-                if substanceColumns.contains("atc_primary") {
-                    for row in try Row.fetchAll(db, sql: "SELECT id, atc_primary FROM substances WHERE atc_primary IS NOT NULL") {
-                        atcPrimaryByID[row["id"]] = row["atc_primary"]
-                    }
-                }
-                var whoEssentialByID: [Int64: Bool] = [:]
-                if substanceColumns.contains("who_essential") {
-                    for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE who_essential = 1") {
-                        whoEssentialByID[row["id"]] = true
-                    }
-                }
-                let curatedBrandsByID = try Self.curatedBrands(db)
-
-                // Category — priority-resolved, with the non-informative "Other"
-                // sunk below any specific category (mirrors `resolvedCategory`).
-                let categoryRows = try Row.fetchAll(db, sql: """
-                    SELECT substance_id, category FROM (
-                        SELECT c.substance_id, c.category,
-                               ROW_NUMBER() OVER (PARTITION BY c.substance_id
-                                                  ORDER BY (c.category = 'Other'
-                                                            AND src.slug != 'piru-curated') ASC,
-                                                           \(priorityCaseSQL) ASC) AS rn
-                          FROM categories c
-                          JOIN sources src ON src.id = c.source_id
-                         WHERE src.slug IN (\(enabledSourceListSQL))
-                    ) WHERE rn = 1
-                """)
-                var categoryByID: [Int64: SubstanceCategory] = [:]
-                for row in categoryRows {
-                    let raw: String = row["category"]
-                    let cat = SubstanceCategory(rawValue: raw) ?? SubstanceCategory.from(tripSitCategory: raw)
-                    categoryByID[row["substance_id"]] = cat
-                }
-
-                // Additional browse homes (curated multi-class compounds).
-                var extraCategoriesByID: [Int64: [SubstanceCategory]] = [:]
-                for row in try Row.fetchAll(
-                    db, sql: "SELECT substance_id, category FROM browse_extra_categories",
-                ) {
-                    let raw: String = row["category"]
-                    guard let cat = SubstanceCategory(rawValue: raw) else { continue }
-                    extraCategoriesByID[row["substance_id"], default: []].append(cat)
-                }
-
-                // Tags — union across enabled sources, excluding engine-consumed hidden tags.
-                var tagsByID: [Int64: [String]] = [:]
-                for row in try Row.fetchAll(db, sql: """
-                    SELECT DISTINCT t.substance_id, t.tag
-                      FROM tags t
-                      JOIN sources src ON src.id = t.source_id
-                     WHERE src.slug IN (\(enabledSourceListSQL))
-                       AND t.hidden = 0
-                     ORDER BY t.tag
-                """) {
-                    tagsByID[row["substance_id"], default: []].append(row["tag"])
-                }
-
-                // Routes (dose / duration / protocol / duration-of-action) —
-                // resolved set-based through the single shared resolver. One
-                // windowed query per table over the full id set; per-salt
-                // ladders fold into `SubstanceRoute.saltForms`, and duration-/
-                // protocol-/DOA-only routes are surfaced too.
-                let routesByID = try Self.resolveRoutes(db: db, substanceIDs: Set(ids), order: order)
-
-                // Half-life — priority-resolved.
-                var halfLifeByID: [Int64: HalfLife] = [:]
-                for row in try Row.fetchAll(db, sql: """
-                    SELECT substance_id, half_life_minutes,
-                           half_life_min_minutes, half_life_max_minutes FROM (
-                        SELECT h.substance_id, h.half_life_minutes,
-                               h.half_life_min_minutes, h.half_life_max_minutes,
-                               ROW_NUMBER() OVER (PARTITION BY h.substance_id
-                                                  ORDER BY \(priorityCaseSQL) ASC) AS rn
-                          FROM half_lives h
-                          JOIN sources src ON src.id = h.source_id
-                         WHERE src.slug IN (\(enabledSourceListSQL))
-                    ) WHERE rn = 1
-                """) {
-                    halfLifeByID[row["substance_id"]] = HalfLife(
-                        minutes: row["half_life_minutes"],
-                        lower: row["half_life_min_minutes"],
-                        upper: row["half_life_max_minutes"],
-                    )
-                }
-
-                // Effects — union, localized via the controlled vocabulary so a
-                // zh user sees translated labels even on English-only-source
-                // substances. DISTINCT on the resolved label folds orthography
-                // variants that share a vocab_id into one entry.
-                var effectsByID: [Int64: [String]] = [:]
-                let effectLabelSQL = Self.localizedEffectLabelSQL(Self.contentLanguage)
-                for row in try Row.fetchAll(db, sql: """
-                    SELECT DISTINCT e.substance_id, \(effectLabelSQL) AS text
-                      FROM effects e
-                      JOIN sources src ON src.id = e.source_id
-                     WHERE src.slug IN (\(enabledSourceListSQL))
-                     ORDER BY text
-                """) {
-                    effectsByID[row["substance_id"], default: []].append(row["text"])
-                }
-
-                // Cited sources — distinct slugs touching any per-substance row.
-                var sourcesByID: [Int64: [String]] = [:]
-                for row in try Row.fetchAll(db, sql: """
-                    SELECT DISTINCT uses.substance_id, src.slug FROM (
-                        SELECT substance_id, source_id FROM categories
-                        UNION SELECT substance_id, source_id FROM dose_ranges
-                        UNION SELECT substance_id, source_id FROM durations
-                        UNION SELECT substance_id, source_id FROM half_lives
-                        UNION SELECT substance_id, source_id FROM mechanisms_summary
-                        UNION SELECT substance_id, source_id FROM bindings
-                    ) uses
-                    JOIN sources src ON src.id = uses.source_id
-                    WHERE src.slug IN (\(enabledSourceListSQL))
-                    ORDER BY src.slug
-                """) {
-                    sourcesByID[row["substance_id"], default: []].append(row["slug"])
-                }
-
-                // Assemble. Mechanism / subjective effects / tolerance are
-                // lazily resolved on detail-view open via `lookup()` — they
-                // pull in 20-row binding lists and are too heavy to load for
-                // every substance in the library.
-                return ids.compactMap { sid in
-                    guard let name = names[sid] else { return nil }
-                    let aliases = aliasesByID[sid] ?? []
-                    let tags = tagsByID[sid] ?? []
-                    var routes = routesByID[sid] ?? []
-                    // Sort by RouteOfAdministration.allCases order so the
-                    // default route is the most-common ROA (oral first,
-                    // then sublingual / insufflation / inhalation /
-                    // intravenous / etc.). Without this the dict iteration
-                    // is undefined and substances like Diazepam would
-                    // default to IV instead of oral.
-                    routes.sort { Self.routeRank($0.route) < Self.routeRank($1.route) }
-                    let defaultRoute = Self.defaultRoute(curated: curatedDefaultRouteByID[sid], routes: routes, tags: tags)
-                    return Substance(
-                        name: name, displayName: displayNameByID[sid], aliases: aliases,
-                        category: categoryByID[sid] ?? .other,
-                        extraBrowseCategories: extraCategoriesByID[sid] ?? [],
-                        defaultRoute: defaultRoute, routes: routes,
-                        effects: effectsByID[sid] ?? [],
-                        subjectiveEffects: [],
-                        toleranceInfo: nil,
-                        halfLifeMinutes: halfLifeByID[sid]?.representative,
-                        halfLifeRangeMinutes: halfLifeByID[sid]?.rangeMinutes,
-                        sources: sourcesByID[sid] ?? [],
-                        mechanismOfAction: nil,
-                        tags: tags,
-                        displayClass: displayClassByID[sid] ?? .recreational,
-                        regulatoryStatus: regulatoryByID[sid],
-                        durationImplausible: durationImplausibleByID[sid] ?? false,
-                        substanceUID: substanceUIDByID[sid],
-                        cas: casByID[sid],
-                        inchikey: inchikeyByID[sid],
-                        formula: formulaByID[sid],
-                        pubchemCID: pubchemCIDByID[sid],
-                        popularity: popularityByID[sid] ?? 0,
-                        isStub: isStubByID[sid] ?? false,
-                        molarMass: molarMassByID[sid],
-                        smiles: smilesByID[sid],
-                        iupacName: iupacNameByID[sid],
-                        popularAliases: popularAliasesByID[sid] ?? [],
-                        curatedBrands: curatedBrandsByID[sid] ?? [],
-                        isApprovedMedicine: isApprovedMedicineByID[sid] ?? false,
-                        medicalCategory: medicalCategoryByID[sid],
-                        atcPrimary: atcPrimaryByID[sid],
-                        whoEssential: whoEssentialByID[sid] ?? false,
-                    )
-                }
-            }
+            return try queue.read { db in try read.substances(db) }
         } catch {
             Logger.substanceStore.error("loadAllSubstancesBatch failed: \(error.localizedDescription, privacy: .public)")
             return []

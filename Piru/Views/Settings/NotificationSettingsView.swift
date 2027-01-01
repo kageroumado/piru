@@ -8,11 +8,9 @@ struct NotificationSettingsView: View {
     @State private var prefs = NotificationPreferencesStore.shared
     @State private var authStatus: UNAuthorizationStatus?
     @State private var nextFireDates: [NotificationType: Date] = [:]
-    @AppStorage("liveActivityEnabled") private var autoLiveActivity = false
-    @AppStorage(CheckInScheduler.everySessionKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var checkInEverySession = false
-    @AppStorage(FriendCheckInScheduler.enabledKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var checkOnFriends = false
+    @AppStorage(.liveActivityEnabled) private var autoLiveActivity
+    @AppStorage(.checkInEverySession) private var checkInEverySession
+    @AppStorage(.checkOnFriends) private var checkOnFriends
     @Environment(\.scenePhase) private var scenePhase
 
     private var rowsDisabled: Bool {
@@ -46,13 +44,17 @@ struct NotificationSettingsView: View {
         .themedPage()
         .navigationTitle("Notifications")
         .inlineNavigationTitle()
-        .task { await refresh() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await refresh() } }
+        // Reads again on appear, on every return to the foreground and on a
+        // type switched on or off; a newer read cancels an older one.
+        .task(id: RefreshTrigger(isActive: scenePhase == .active, typeEnabled: prefs.typeEnabled)) {
+            guard scenePhase == .active else { return }
+            await refresh()
         }
-        .onChange(of: prefs.typeEnabled) {
-            Task { await refreshNextFireDates() }
-        }
+    }
+
+    private struct RefreshTrigger: Equatable {
+        let isActive: Bool
+        let typeEnabled: [NotificationType: Bool]
     }
 
     // MARK: - Sections
@@ -91,6 +93,7 @@ struct NotificationSettingsView: View {
             }
         } footer: {
             Text("Check-ins start when you log a dose with duration data, and shift if you log another dose. Edit or stop them from the session menu.")
+                .wrappingFooter()
         }
     }
 
@@ -108,6 +111,7 @@ struct NotificationSettingsView: View {
             }
         } footer: {
             Text("In a shared session, reminds you to check on each participant at key phases of their timeline. Check-ins and quiet hours apply.")
+                .wrappingFooter()
         }
     }
 
@@ -221,6 +225,7 @@ struct NotificationSettingsView: View {
 
     private func refresh() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard !Task.isCancelled else { return }
         authStatus = settings.authorizationStatus
         await refreshNextFireDates()
     }
@@ -240,6 +245,7 @@ struct NotificationSettingsView: View {
             guard let fireDate else { continue }
             next[type] = min(next[type] ?? .distantFuture, fireDate)
         }
+        guard !Task.isCancelled else { return }
         nextFireDates = next
     }
 
@@ -293,6 +299,7 @@ struct NotificationTypeDetailSheet: View {
             }
         } footer: {
             Text(category.sectionFooter)
+                .wrappingFooter()
         }
     }
 
@@ -310,6 +317,7 @@ struct NotificationTypeDetailSheet: View {
             Text("Time Sensitive")
         } footer: {
             Text("Time Sensitive notifications can break through Focus modes and the notification summary. Turn off any you'd rather have wait.")
+                .wrappingFooter()
         }
         .disabled(disabled)
     }
@@ -350,6 +358,7 @@ struct NotificationTypeDetailSheet: View {
             Text("Follow-Up")
         } footer: {
             Text("If a dose isn't logged, send follow-up reminders after these intervals. Applies to all meds unless overridden in a med's settings.")
+                .wrappingFooter()
         }
     }
 
@@ -476,8 +485,10 @@ private struct NotificationPermissionSection: View {
             switch status {
             case .denied:
                 Text("Notifications are turned off in Settings. Alerts below can't be delivered until they're allowed again.")
+                    .wrappingFooter()
             case .notDetermined:
                 Text("Required before Piru can send reminders or alerts.")
+                    .wrappingFooter()
             default:
                 EmptyView()
             }

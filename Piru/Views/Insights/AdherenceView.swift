@@ -106,7 +106,7 @@ struct AdherenceView: View {
         }
         .skinBackdrop()
         .task(id: refreshKey) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.recompute(entries: allEntries, dailyItems: dailyItems, occurrences: skippedOccurrences)
         }
         .sheet(isPresented: $showInteractionSheet) {
@@ -274,7 +274,7 @@ struct AdherenceView: View {
 /// Isolated `@AppStorage` owner so toggling AM/PM halves invalidates only the
 /// toolbar button and calendar cells, not ``AdherenceView``.
 private struct AdherenceSplitToolbarButton: View {
-    @AppStorage(AdherenceCalculator.splitsDayKey) private var splitsDay = true
+    @AppStorage(.adherenceSplitsDay) private var splitsDay
 
     var body: some View {
         Button {

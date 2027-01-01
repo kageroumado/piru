@@ -93,10 +93,13 @@ private struct TabBarSection: View {
         } footer: {
             if !store.canRemove {
                 Text("At least one tab besides Search stays in the bar.")
+                    .wrappingFooter()
             } else if !store.canAddTab {
                 Text("The tab bar is full. Remove a tab to add another.")
+                    .wrappingFooter()
             } else {
                 Text("Up to 4 tabs, plus Search.")
+                    .wrappingFooter()
             }
         }
     }
@@ -119,6 +122,7 @@ private struct SearchTabSection: View {
             }
         } footer: {
             Text("Search stays at the end of the tab bar.")
+                .wrappingFooter()
         }
     }
 }

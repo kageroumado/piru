@@ -30,8 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[1]))
 
-import row_citations  # noqa: E402
-from sqlite import is_identifier_citation, parse_reference  # noqa: E402
+import row_citations
+from sqlite import is_identifier_citation, parse_reference
 
 REPO = HERE.parents[2]
 DB = REPO / "Piru/Data/piru-substances.sqlite"

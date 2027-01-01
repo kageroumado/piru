@@ -21,11 +21,11 @@ struct HormoneLevelsView: View {
     /// Nil until the first sync, so neither the empty card nor the picker flashes.
     @State private var loggedAnalytes: [Analyte]?
 
-    @AppStorage(InjectionLevelsModel.StorageKey.personalMultiplier) private var storedMultiplier = 1.0
-    @AppStorage(InjectionLevelsModel.StorageKey.autoCalibrate) private var storedAutoCalibrate = true
-    @AppStorage(InjectionLevelsModel.StorageKey.fitRates) private var storedFitRates = true
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.estradiol)) private var storedEstradiolConcentration = 0.0
-    @AppStorage(InjectionLevelsModel.StorageKey.volumeConcentration(.testosterone)) private var storedTestosteroneConcentration = 0.0
+    @AppStorage(.injectionLevelsPersonalMultiplier) private var storedMultiplier
+    @AppStorage(.injectionLevelsAutoCalibrate) private var storedAutoCalibrate
+    @AppStorage(.injectionLevelsFitRates) private var storedFitRates
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.estradiol.key)) private var storedEstradiolConcentration
+    @AppStorage(.injectionLevelsVolumeConcentration(Analyte.testosterone.key)) private var storedTestosteroneConcentration
 
     var body: some View {
         ScrollView {
@@ -88,7 +88,7 @@ struct HormoneLevelsView: View {
         }
         .skinBackdrop()
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             model.personalMultiplier = storedMultiplier
             model.autoCalibrateFromLabs = storedAutoCalibrate
             model.fitRates = storedFitRates
@@ -104,14 +104,14 @@ struct HormoneLevelsView: View {
         .sheet(isPresented: $showingAddLab) {
             AddLabResultSheet(analyte: model.analyte, ester: nil) { measurement in
                 modelContext.insert(measurement)
-                try? modelContext.save()
+                modelContext.saveOrLog("add lab result")
                 syncAndRefresh()
             }
         }
         .sheet(item: $addingCompanion) { companion in
             AddCompanionMeasurementSheet(measurement: companion) { measurement in
                 modelContext.insert(measurement)
-                try? modelContext.save()
+                modelContext.saveOrLog("add companion measurement")
             }
         }
     }
@@ -178,13 +178,13 @@ struct HormoneLevelsView: View {
 
     private func toggleExclude(_ lab: LabMeasurement) {
         lab.excludedFromCalibration.toggle()
-        try? modelContext.save()
+        modelContext.saveOrLog("exclude lab result")
         syncAndRefresh()
     }
 
     private func deleteLab(_ lab: LabMeasurement) {
         modelContext.delete(lab)
-        try? modelContext.save()
+        modelContext.saveOrLog("delete lab result")
         syncAndRefresh()
     }
 }
@@ -396,18 +396,18 @@ private struct HormoneLabGuidance: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(Theme.accent)
-            Text("The Endocrine Society / WPATH SOC8 monitoring range for adults on masculinizing testosterone, drawn as reference lines. The range from your clinician or laboratory report takes precedence.")
+            Text("The Endocrine Society and WPATH SOC8 range for masculinizing testosterone. Your clinician's or lab's range comes first.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         }
 
         switch analyte {
         case .testosterone:
-            Text("A lab level can only be interpreted with its draw time: for cypionate and enanthate, measure midway between injections; for undecanoate, measure at trough, just before the next dose.")
+            Text("Draw blood midway between injections, or just before the next one for undecanoate.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         case .estradiol:
-            Text("Record the time since your last injection when your blood is drawn. Peak and trough levels differ substantially, and the model compares each result against your logged dose times.")
+            Text("Note the time since your last injection when blood is drawn: peak and trough levels differ widely.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         }
@@ -418,17 +418,11 @@ private struct HormoneLabGuidance: View {
 
 private struct HormoneLevelsExplanationCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text("An injected ester releases slowly from the oil depot, splits into the free hormone, and clears. This curve sums your logged esters into an illustrative serum estimate, not a lab result.")
-                .captionSecondary()
-            Text("This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws. The reference lines are set by you.")
-                .captionSecondary()
-            Text("Levels vary widely between people, so an uncalibrated curve is a rough estimate, not a lab measurement. Retest after any change in dose, ester, interval, or site.")
-                .captionSecondary()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .themeCard()
+        Text("An estimate from your logged injections, not a lab result. Piru never suggests a dose or target.")
+            .captionSecondary()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .themeCard()
     }
 }
 

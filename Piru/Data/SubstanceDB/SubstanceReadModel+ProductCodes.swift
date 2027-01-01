@@ -62,12 +62,10 @@ extension SubstanceReadModel {
         }
     }
 
-    /// How many barcodes the bundled registry carries — zero for a database
-    /// from before the table existed, which then resolves no barcodes locally.
+    /// How many barcodes the bundled registry carries.
     func productCodeCount() -> Int {
         (try? db.read { db in
-            guard try db.tableExists("product_codes") else { return 0 }
-            return try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM product_codes") ?? 0
+            try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM product_codes") ?? 0
         }) ?? 0
     }
 }

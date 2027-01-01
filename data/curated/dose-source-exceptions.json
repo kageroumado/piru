@@ -233,6 +233,34 @@
         "pmid:11824699",
         "pmid:20942780"
       ]
+    },
+    {
+      "name": "Dalt",
+      "routes": [
+        "oral"
+      ],
+      "note": "dose.wiki's unreviewed oral ladder (20-60 mg) turns TiHKAL's >40 mg no-activity exploration into a dose ladder, placing oral below Piru's smoked HCl reference.",
+      "citation": "TiHKAL (Shulgin & Shulgin, 1997), ISBN 0-9630096-9-9, DALT"
+    },
+    {
+      "name": "Kanna",
+      "routes": [
+        "inhalation",
+        "insufflation"
+      ],
+      "note": "dose.wiki's inhaled and insufflated figures describe raw dried Sceletium tortuosum plant herb (50-100 mg / 20-50 mg), which mixes preparation basis with Piru's curated oral 2:1 standardized extract ladder (8-25 mg, Nell 2013).",
+      "citation": "pmid:23441963"
+    },
+    {
+      "name": "Nicomorphine",
+      "routes": [
+        "oral"
+      ],
+      "note": "dose.wiki's unreviewed oral ladder (2.5-20 mg) sits below clinical IV (10-30 mg, pmid:8462537) and IM (10 mg, pmid:7325347) nicomorphine doses, inverting hepatic first-pass bioavailability.",
+      "citation": [
+        "pmid:8462537",
+        "pmid:7325347"
+      ]
     }
   ]
 }

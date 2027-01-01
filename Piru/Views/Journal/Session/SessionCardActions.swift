@@ -91,7 +91,7 @@ private struct SessionCardActionsModifier: ViewModifier {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.profileDirectory) private var directory
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     private var renameIsPresented: Binding<Bool> {
         Binding(
@@ -126,6 +126,7 @@ private struct SessionCardActionsModifier: ViewModifier {
                     entries: session.orderedDoses,
                     colors: colors,
                     stackRedoses: stackRedoses,
+                    session: session,
                     onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
                         model.sendTarget = session.id
                         model.shareTarget = nil

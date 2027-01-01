@@ -138,6 +138,7 @@ private struct SyncJoinCodeSection: View {
             .padding(.vertical, Spacing.lg)
         } footer: {
             Text("On your other device, open Piru and go to Settings ▸ Devices & Backup ▸ Your Devices ▸ Connect with a Code.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

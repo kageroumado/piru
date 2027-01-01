@@ -72,9 +72,9 @@ final class UsageHeartModel {
         let samples = await heartRate(around: doses.map(\.window.at), from: start, to: end)
         if Task.isCancelled { return }
         let windows = doses
-        let loaded = await Task.detached(priority: .utility) {
+        let loaded = await offMain {
             UsageAnalytics.heartRows(UsageAnalytics.heartReadings(doses: windows, samples: samples))
-        }.value
+        }
         if Task.isCancelled { return }
         loadedKey = key
         days = max(1, Int((end.timeIntervalSince(start) / 86_400).rounded()))

@@ -2,7 +2,7 @@ import Foundation
 
 /// The Piru field a spreadsheet column fills. Every role but ``ignore`` maps
 /// to at most one column.
-enum SpreadsheetColumnRole: String, CaseIterable, Identifiable {
+nonisolated enum SpreadsheetColumnRole: String, CaseIterable, Identifiable, Sendable {
     case ignore
     /// A date, with or without a time of day.
     case date
@@ -147,7 +147,7 @@ enum SpreadsheetColumnRole: String, CaseIterable, Identifiable {
 
 /// What each column of a sheet is taken to be, and the sheet-wide choices a
 /// mapping can't express per column.
-struct SpreadsheetMapping: Equatable {
+nonisolated struct SpreadsheetMapping: Equatable, Sendable {
     var roles: [SpreadsheetColumnRole]
     var dateOrder: SpreadsheetDateOrder
     /// Reads the latitude column as longitude and the longitude column as latitude.

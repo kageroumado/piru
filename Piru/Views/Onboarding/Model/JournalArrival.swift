@@ -29,7 +29,7 @@ final class JournalArrival {
 
     // MARK: A file
 
-    func open(_ result: Result<URL, Error>, in context: ModelContext) async {
+    func open(_ result: Result<URL, any Error>, in context: ModelContext) async {
         if case let .success(url) = result, Self.isSpreadsheet(url) {
             SpreadsheetImportModel.pendingFile = url
             dosesBeforeSpreadsheet = Self.doseCount(in: context)
@@ -70,7 +70,7 @@ final class JournalArrival {
         case let .locked(backup): lockedBackup = backup
         case let .overridesLibrary(overrides): libraryOverrides = overrides
         // Merges: a new journal has nothing to replace.
-        case let .asksStrategy(plaintext): await merge(plaintext, in: context)
+        case let .asksStrategy(plaintext): await merge(plaintext, in: context, sealedWithOwnKey: false)
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending, navigator: sheets) { outcome in
                 switch outcome {
@@ -90,7 +90,7 @@ final class JournalArrival {
 
     func lookInICloud() async {
         guard FileManager.default.ubiquityIdentityToken != nil else { return }
-        hasICloudBackup = await BackupManager.iCloudBackupExists()
+        hasICloudBackup = await ICloudBackupCopy.backupExists()
     }
 
     /// Restores only. Never turn automatic backup on from here: a restore is no
@@ -124,14 +124,16 @@ final class JournalArrival {
 
     // MARK: Unlocked
 
-    func unlocked(_ plaintext: Data, in context: ModelContext) async {
-        await work { await self.merge(plaintext, in: context) }
+    func unlocked(_ unlocked: BackupFileImport.Unlocked, in context: ModelContext) async {
+        await work { await self.merge(unlocked.plaintext, in: context, sealedWithOwnKey: unlocked.sealedWithOwnKey) }
     }
 
-    private func merge(_ plaintext: Data, in context: ModelContext) async {
+    /// `sealedWithOwnKey` says a key this device holds sealed `plaintext`
+    /// (``BackupCrypto/opensWithOwnKey(_:)``).
+    private func merge(_ plaintext: Data, in context: ModelContext, sealedWithOwnKey: Bool) async {
         do {
-            guard let summary = try await BackupManager.shared.restoreWithSummary(
-                plaintext: plaintext, strategy: .merge, context: context,
+            guard let summary = try await BackupRestore.restoreWithSummary(
+                plaintext: plaintext, strategy: .merge, context: context, sealedWithOwnKey: sealedWithOwnKey,
             ) else { return }
             DataExportImport.refreshLiveStores(container: context.container)
             lastSummary = summary

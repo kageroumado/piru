@@ -67,6 +67,7 @@ DURATIONS = ROOT / "durations.json"
 
 # What the project compiles, bundles, or reads from a test.
 MIRRORED = [
+    "Helpers",
     "Piru",
     "Piru.xcodeproj",
     "PiruComplication",

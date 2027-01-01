@@ -165,7 +165,7 @@ struct BundledSubstance: Codable, Hashable {
 
     /// Custom encoder mirrors the iOS app's `Substance.encode(to:)` which
     /// omits `subjectiveEffects`/`sources`/`tags` when empty.
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
         try c.encode(aliases, forKey: .aliases)
@@ -239,7 +239,7 @@ struct BundledSubstance: Codable, Hashable {
         self.peptideProfile = peptideProfile
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         aliases = (try? c.decode([String].self, forKey: .aliases)) ?? []
@@ -337,4 +337,30 @@ struct SourcedSubstance: Codable {
     var pubchemCID: Int?
     /// CAS number for cross-referencing.
     var cas: String?
+    /// Isomeric or connectivity SMILES if known.
+    var smiles: String?
+    /// Systematic IUPAC name if known.
+    var iupacName: String?
+    /// Molecular formula if known.
+    var molecularFormula: String?
+
+    init(
+        substance: BundledSubstance,
+        provenance: Provenance,
+        inchiKey: String? = nil,
+        pubchemCID: Int? = nil,
+        cas: String? = nil,
+        smiles: String? = nil,
+        iupacName: String? = nil,
+        molecularFormula: String? = nil,
+    ) {
+        self.substance = substance
+        self.provenance = provenance
+        self.inchiKey = inchiKey
+        self.pubchemCID = pubchemCID
+        self.cas = cas
+        self.smiles = smiles
+        self.iupacName = iupacName
+        self.molecularFormula = molecularFormula
+    }
 }

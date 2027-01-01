@@ -14,8 +14,13 @@ nonisolated struct PsyLogPendingImport: Identifiable, Sendable {
     /// for every other file, which imports as it always has.
     static func inspect(_ data: Data) -> PsyLogPendingImport? {
         guard (try? DataExportImport.classify(data)) == .psyLog,
-              let file = try? JSONDecoder().decode(PsyLogFile.self, from: data),
-              file.namesAnyone else { return nil }
+              let file = try? JSONDecoder().decode(PsyLogFile.self, from: data) else { return nil }
+        return inspect(file, data: data)
+    }
+
+    /// ``inspect(_:)`` for a file already decoded from `data`.
+    static func inspect(_ file: PsyLogFile, data: Data) -> PsyLogPendingImport? {
+        guard file.namesAnyone else { return nil }
         return PsyLogPendingImport(data: data, consumers: file.consumers, experienceCount: file.experiences.count)
     }
 }

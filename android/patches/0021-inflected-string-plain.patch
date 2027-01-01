@@ -1,9 +1,9 @@
 Skip has no AttributedString(localized:locale:): on Android String(inflecting:) applies AndroidInflection, the grammar-agreement rules for English and Spanish
 
-diff --git a/Piru/Utilities/InflectedString.swift b/Piru/Utilities/InflectedString.swift
+diff --git a/Piru/Extensions/String+Inflecting.swift b/Piru/Extensions/String+Inflecting.swift
 index 4484ccfa..3ce4ec5a 100644
---- a/Piru/Utilities/InflectedString.swift
-+++ b/Piru/Utilities/InflectedString.swift
+--- a/Piru/Extensions/String+Inflecting.swift
++++ b/Piru/Extensions/String+Inflecting.swift
 @@ -10,6 +10,15 @@ extension String {
      /// `AttributedString(localized:)` (and `Text`) parse the markdown and
      /// inflect it, so this resolves through it and keeps the characters.

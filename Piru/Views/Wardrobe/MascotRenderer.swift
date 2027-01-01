@@ -100,19 +100,31 @@ nonisolated struct MascotCamera {
 
 /// Draws Piru with Metal. One instance serves every view: it holds the meshes and
 /// the pipelines and no state of its own, so it can draw from any thread.
-final nonisolated class MascotRenderer: @unchecked Sendable {
+final nonisolated class MascotRenderer: Sendable {
     static let shared = MascotRenderer()
 
+    /// Lit in linear Display P3 and stored under its transfer curve, which is
+    /// sRGB's: what is drawn is tagged `displayP3`.
     static let colorFormat = MTLPixelFormat.bgra8Unorm_srgb
+    static var colorSpace: CGColorSpace? {
+        CGColorSpace(name: CGColorSpace.displayP3)
+    }
     static let depthFormat = MTLPixelFormat.depth32Float
     static let samples = 4
 
     let device: any MTLDevice
     let queue: any MTLCommandQueue
-    private let geometry: any MTLBuffer
+    private let geometry: Geometry
     private let solid, clear, shadow: any MTLRenderPipelineState
     private let writesDepth, readsDepth: any MTLDepthStencilState
     private let catalog = WardrobeCatalog.shared
+
+    /// The meshes' vertices and indices, in shared storage. Metal declares no
+    /// buffer `Sendable`, as its contents can change; this one's are written once
+    /// in `init` and only read after.
+    private struct Geometry: @unchecked Sendable {
+        let buffer: any MTLBuffer
+    }
 
     private struct Frame {
         var viewProjection: simd_float4x4
@@ -162,9 +174,9 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         else { return nil }
         self.device = device
         self.queue = queue
-        self.geometry = geometry
+        self.geometry = Geometry(buffer: geometry)
 
-        func pipeline(_ vertex: String, _ fragment: String, blends: Bool) -> (any MTLRenderPipelineState)? {
+        func pipeline(_ vertex: String, _ fragment: String, blends: Bool) -> any MTLRenderPipelineState? {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = library.makeFunction(name: vertex)
             descriptor.fragmentFunction = library.makeFunction(name: fragment)
@@ -179,7 +191,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
             color?.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             return try? device.makeRenderPipelineState(descriptor: descriptor)
         }
-        func depth(writes: Bool) -> (any MTLDepthStencilState)? {
+        func depth(writes: Bool) -> any MTLDepthStencilState? {
             let descriptor = MTLDepthStencilDescriptor()
             descriptor.depthCompareFunction = .less
             descriptor.isDepthWriteEnabled = writes
@@ -281,7 +293,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         )
         encoder.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
-        encoder.setVertexBuffer(geometry, offset: 0, index: 0)
+        encoder.setVertexBuffer(geometry.buffer, offset: 0, index: 0)
 
         if let lift = scene.lift {
             let shrink = 1 - lift * 0.8
@@ -302,7 +314,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         }
         // The outline is each part drawn again a little larger, inside out, so
         // only its rim shows. The pill needs none on a dark ground: it is light.
-        let edge = Ink(color: scene.dark ? SIMD4(0.478, 0.416, 0.659, 1) : SIMD4(capsule.outline, 1), unlit: 1)
+        let edge = Ink(color: scene.dark ? SIMD4(0.467, 0.418, 0.638, 1) : SIMD4(capsule.outline, 1), unlit: 1)
         for item in scene.dark ? pieces : pieces + body.prefix(2) where item.draw.plain != true && item.paint.opacity == nil {
             submit(item, ink: edge, outline: scene.dark ? 0.011 : 0.016, encoder)
         }
@@ -336,7 +348,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         }
         encoder.setFragmentBytes(&ink, length: MemoryLayout<Ink>.stride, index: 2)
         encoder.drawIndexedPrimitives(
-            type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: geometry, indexBufferOffset: mesh.indices,
+            type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: geometry.buffer, indexBufferOffset: mesh.indices,
         )
     }
 
@@ -344,7 +356,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
 
     /// A still picture on a clear background, `pixels` on a side.
     func picture(_ scene: MascotScene, at moment: MascotMoment, camera: MascotCamera, pixels: Int) async -> CGImage? {
-        func texture(_ format: MTLPixelFormat, samples: Int, _ mode: MTLStorageMode) -> (any MTLTexture)? {
+        func texture(_ format: MTLPixelFormat, samples: Int, _ mode: MTLStorageMode) -> any MTLTexture? {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: pixels, height: pixels, mipmapped: false)
             descriptor.usage = samples > 1 ? .renderTarget : [.renderTarget, .shaderRead]
             descriptor.storageMode = mode
@@ -383,7 +395,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         let stride = pixels * 4
         var bytes = [UInt8](repeating: 0, count: stride * pixels)
         result.getBytes(&bytes, bytesPerRow: stride, from: MTLRegionMake2D(0, 0, pixels, pixels), mipmapLevel: 0)
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData), let space = Self.colorSpace else { return nil }
         return CGImage(
             width: pixels, height: pixels, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: stride, space: space,
             bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),

@@ -85,9 +85,12 @@ final class ProfileDirectory {
         let shown = profiles.first?.lens ?? .real
         return pairedPeople.filter { $0.profile.lens == shown }
     }
-    /// The active profile's store. Set by ``openActiveStore()`` before any view
-    /// reads it.
+    /// The store on screen: the active profile's, set by ``openActiveStore()``
+    /// before any view reads it, or the demo journal while it shows
+    /// (``showDemo(_:)``).
     private(set) var openedActiveContainer: ModelContainer?
+    /// The active profile's own store while the demo journal stands in for it.
+    private var standingInFor: ModelContainer?
 
     @ObservationIgnored private var openContainers: [OpenKey: ModelContainer] = [:]
     /// The photos written ahead of the profile that will name them: one picked in an editor that
@@ -107,16 +110,15 @@ final class ProfileDirectory {
     /// What ``removePerson(id:)`` asks of sync while the person is still
     /// paired (``SyncPeopleModel/unpair(_:)``).
     @ObservationIgnored private let unpairing: @MainActor (UUID) async throws -> Void
+    /// Reads a journal about to be deleted for what must outlive it
+    /// (``PublicShareService/journalWillBeDeleted(in:)``).
+    @ObservationIgnored private let journalWillBeDeleted: @MainActor (ModelContext) -> Void
     /// Whether the registry and the stores can be read yet. While they can't,
     /// the directory lists the owner alone and opens no store.
     @ObservationIgnored let protectedData: ProtectedData
     /// Whether ``profiles``, ``people`` and ``activeProfileID`` were read from
     /// disk, rather than standing in until the files can be read.
     @ObservationIgnored private var registryLoaded = false
-
-    /// Set while inventory items may still name the owner by the legacy id;
-    /// cleared once every journal's items name the owner's own.
-    static let legacySharesPendingKey = "profiles.legacyOwnerSharesPending"
 
     private struct OpenKey: Hashable {
         let id: UUID
@@ -126,8 +128,10 @@ final class ProfileDirectory {
     /// `opener` opens a profile's store for writing; the default runs the
     /// owner's recovery first and publishes an open failure the way launch
     /// always has. `unpairing` runs before a person is removed, and a throw
-    /// keeps the person; the default is sync's. Tests pass a directory and defaults of their own, and a
-    /// `protectedData` they can hold locked.
+    /// keeps the person; the default is sync's. `journalWillBeDeleted` reads
+    /// each journal before its store is deleted; the default owes its public
+    /// links their deletion. Tests pass a directory and defaults of their own,
+    /// and a `protectedData` they can hold locked.
     init(
         directory: URL = ProfileRegistry.containerURL,
         defaults: UserDefaults = ProfileRegistry.groupDefaults,
@@ -135,6 +139,7 @@ final class ProfileDirectory {
         protectedData: ProtectedData = .shared,
         opener: ((PiruProfile, URL) -> ModelContainer)? = nil,
         unpairing: (@MainActor (UUID) async throws -> Void)? = nil,
+        journalWillBeDeleted: (@MainActor (ModelContext) -> Void)? = nil,
     ) {
         self.directory = directory
         self.defaults = defaults
@@ -144,6 +149,7 @@ final class ProfileDirectory {
         self.protectedData = protectedData
         self.opener = opener ?? Self.openStore
         self.unpairing = unpairing ?? { try await SyncPeopleModel.shared.unpair($0) }
+        self.journalWillBeDeleted = journalWillBeDeleted ?? { PublicShareService.shared.journalWillBeDeleted(in: $0) }
         let standIn = PiruProfile.defaultOwner(name: ProfileRegistry.defaultOwnerName)
         registry = [standIn]
         pairedPeople = []
@@ -173,19 +179,27 @@ final class ProfileDirectory {
     /// every per-profile key go by the owner's role, so they stay; the sharing
     /// identity, kept by id, is copied to the new id before the registry names
     /// it and dropped from the old one after, so a launch cut short between the
-    /// steps loses nothing.
+    /// steps loses nothing. A copy that fails leaves the owner on the legacy id
+    /// for a later launch to try again.
     private static func migrateLegacyOwner(in directory: URL, defaults: UserDefaults, identities: ShareIdentityStore) {
         guard ProfileRegistry.loadAll(from: directory)[0].id == PiruProfile.legacyOwnerID else { return }
         let newID = UUID()
         let legacy = PiruProfile.legacyOwnerID
         if let data = identities.storage.read(profileID: legacy) {
-            try? identities.storage.write(data, profileID: newID)
+            do {
+                try identities.storage.write(data, profileID: newID)
+            } catch {
+                Logger.storeRecovery.error(
+                    "Owner id migration put off, sharing identity not copied: \(error.localizedDescription, privacy: .public)",
+                )
+                return
+            }
         }
-        defaults.set(true, forKey: legacySharesPendingKey)
+        defaults[.profilesLegacyOwnerSharesPending] = true
         do {
             guard try ProfileRegistry.migrateLegacyOwner(in: directory, newID: newID) != nil else {
                 identities.forget(profileID: newID)
-                defaults.removeObject(forKey: legacySharesPendingKey)
+                defaults.remove(.profilesLegacyOwnerSharesPending)
                 return
             }
             identities.forget(profileID: legacy)
@@ -196,9 +210,10 @@ final class ProfileDirectory {
         }
     }
 
-    /// Moves the decoy journal's profiles, people and active profile out of
-    /// the files a device backup carries, where a build that kept them beside
-    /// the user's own wrote them.
+    /// Moves the decoy journal's profiles, people, active profile and the
+    /// keys kept per profile for them out of the files and defaults a device
+    /// backup carries, where a build that kept them beside the user's own
+    /// wrote them.
     private static func moveDeviceOnlyEntries(in directory: URL, defaults: UserDefaults) {
         do {
             try ProfileRegistry.moveDeviceOnlyProfiles(in: directory)
@@ -207,6 +222,12 @@ final class ProfileDirectory {
             Logger.storeRecovery.error("Decoy entries not moved: \(error.localizedDescription, privacy: .public)")
         }
         ProfileRegistry.moveDeviceOnlyActiveProfile(defaults: defaults, directory: directory)
+        let decoys = ProfileRegistry.loadAll(from: directory).filter(\.isDecoy).map(\.id)
+            + PeopleRegistry.load(from: directory).filter(\.profile.isDecoy).map(\.id)
+        ProfileScope.moveKeys(
+            of: decoys, from: [(defaults, .appGroup), (.standard, .standard)],
+            into: DeviceOnlyDefaults.beside(defaults).profileValues,
+        )
     }
 
     /// Deletes the stores of deleted profiles and unpaired people that a
@@ -280,6 +301,43 @@ final class ProfileDirectory {
         return openedActiveContainer
     }
 
+    /// The active profile's own store, also while the demo journal shows in
+    /// its place: what runs without the screen (a backup, a wake for sync, a
+    /// reminder's answer) works in it.
+    var journalContainer: ModelContainer? {
+        standingInFor ?? openedActiveContainer
+    }
+
+    /// Whether the demo journal is on screen in place of the active profile's.
+    var showsDemo: Bool {
+        standingInFor != nil
+    }
+
+    // MARK: - Demo journal
+
+    /// Shows `demo` in place of the active profile's store, which stays open
+    /// and stays what ``container(for:writable:)`` answers for that profile, so
+    /// sync, sharing and backups keep to the real journal. The root rebuilds
+    /// on `demo`. ``DemoJournal`` calls this; nothing else may.
+    func showDemo(_ demo: ModelContainer) {
+        guard standingInFor == nil, let real = openedActiveContainer else { return }
+        try? real.mainContext.save()
+        standingInFor = real
+        openedActiveContainer = demo
+        storeEpoch += 1
+    }
+
+    /// Puts the active profile's own store back on screen. Returns it for the
+    /// caller to bind, or `nil` when the demo journal was not showing.
+    @discardableResult
+    func hideDemo() -> ModelContainer? {
+        guard let real = standingInFor else { return nil }
+        standingInFor = nil
+        openedActiveContainer = real
+        storeEpoch += 1
+        return real
+    }
+
     /// A journal's profile, or a paired person's. The legacy owner id finds
     /// the owner.
     func profile(id: UUID) -> PiruProfile? {
@@ -350,7 +408,7 @@ final class ProfileDirectory {
     }
 
     /// The store files of the user's own journals, whatever shows: the
-    /// journals Piru's own backup carries (``DataExportImport/makeBackupFile(context:directory:)``),
+    /// journals Piru's own backup carries (``DataExportImport/makeBackupFile(context:directory:forSealedBackup:)``),
     /// so they leave device backups when that backup can restore them
     /// (``DeviceBackupExclusion``).
     ///
@@ -366,9 +424,14 @@ final class ProfileDirectory {
     /// rather than at the next exclusion pass (``AppLaunch``).
     static var storeOpened: (@MainActor () -> Void)?
 
+    /// Runs with the main context of each journal of this device's opened for writing, the
+    /// decoy's aside, so whatever saves through it is seen by what follows its saves
+    /// (``AppLaunch``).
+    static var journalOpened: (@MainActor (ModelContext) -> Void)?
+
     /// The store files of the people paired with the user's own journals.
     /// Device backups carry them unless the user leaves everything out of
-    /// those backups (``BackupManager/DeviceBackupChoice/nothing``).
+    /// those backups (``DeviceBackups/Choice/nothing``).
     var pairedStoreFileNames: [String] {
         pairedPeople.map(\.profile).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }
@@ -448,12 +511,14 @@ final class ProfileDirectory {
 
     /// Points every inventory item shared with the owner under the legacy id
     /// at the owner's own, once. Only another profile's items can name the
-    /// owner, so a device with one profile has nothing to open.
+    /// owner, so a device with one profile has nothing to open. A journal whose
+    /// save fails keeps the repair pending for the next open.
     private func remapLegacyOwnerShares() {
-        guard defaults.bool(forKey: Self.legacySharesPendingKey) else { return }
+        guard defaults[.profilesLegacyOwnerSharesPending] else { return }
         let legacy = PiruProfile.legacyOwnerID
         // A one-time repair of the user's own journals, whatever shows.
         let ownerID = ProfileRegistry.ownerID(in: directory)
+        var remapped = true
         for profile in registry where !profile.isOwner && !profile.isDecoy {
             let context = writableContainer(for: profile).mainContext
             let items = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
@@ -462,9 +527,9 @@ final class ProfileDirectory {
                 item.sharedWith = item.sharedWith.map { $0 == legacy ? ownerID : $0 }
                 changed = true
             }
-            if changed { try? context.save() }
+            if changed, !context.saveOrLog("remap legacy owner shares") { remapped = false }
         }
-        defaults.removeObject(forKey: Self.legacySharesPendingKey)
+        if remapped { defaults.remove(.profilesLegacyOwnerSharesPending) }
     }
 
     /// A profile's store: the active container for the active profile,
@@ -478,7 +543,7 @@ final class ProfileDirectory {
         loadRegistryIfReadable()
         guard let profile = profile(id: id) else { return nil }
         let id = profile.id
-        if id == activeProfileID, let openedActiveContainer { return openedActiveContainer }
+        if id == activeProfileID, let journalContainer { return journalContainer }
         if let open = openContainers[OpenKey(id: id, writable: true)] { return open }
         if writable { return writableContainer(for: profile) }
         if let open = openContainers[OpenKey(id: id, writable: false)] { return open }
@@ -498,6 +563,7 @@ final class ProfileDirectory {
             excludeDecoyStores()
         } else {
             Self.storeOpened?()
+            Self.journalOpened?(container.mainContext)
         }
         return container
     }
@@ -584,10 +650,13 @@ final class ProfileDirectory {
         guard id != activeProfileID else { return nil }
         let linked = switchableLinkedProfiles.first { $0.id == id }
         guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
-        if let previous = openedActiveContainer {
-            try? previous.mainContext.save()
+        // While the demo journal shows, the profile being left keeps its own store: the demo goes
+        // with the switch and is never filed as anyone's.
+        if let previous = standingInFor ?? openedActiveContainer {
+            previous.mainContext.saveOrLog("switch profile")
             openContainers[OpenKey(id: activeProfileID, writable: true)] = previous
         }
+        standingInFor = nil
         let container = writableContainer(for: profile)
         if linked == nil {
             ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)
@@ -650,13 +719,24 @@ final class ProfileDirectory {
     /// are kept in, and the keys kept under its id. A journal the user
     /// deleted is never moved aside: nothing lists such a copy, so nothing
     /// would ever remove it.
+    ///
+    /// The journal is read first (``journalWillBeDeleted``), through the
+    /// container already open for it or one opened to read it, so the public
+    /// links it holds are owed their deletion before their rows are gone.
     private func deleteJournal(of profile: PiruProfile) {
+        let url = storeURL(for: profile)
+        let open = openContainers[OpenKey(id: profile.id, writable: true)]
+            ?? openContainers[OpenKey(id: profile.id, writable: false)]
+        if let container = open ?? (FileManager.default.fileExists(atPath: url.path) ? Self.openReadOnly(at: url) : nil) {
+            journalWillBeDeleted(container.mainContext)
+        }
         for writable in [true, false] {
             openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
         }
         let store = storeURL(for: profile).lastPathComponent
         let support = Self.externalStorageFolder(ofStore: store)
         Self.deleteFiles(in: directory) { $0.hasPrefix(store) || $0 == support }
+        StoreHealth.forgetCheck(ofStore: store, checkedFiles: DeviceOnlyDefaults.beside(defaults))
         for domain in [defaults, UserDefaults.standard] {
             ProfileScope.removeKeys(for: profile.id, from: domain)
         }

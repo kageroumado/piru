@@ -7,7 +7,7 @@ import os
 import SwiftData
 
 /// Lightweight value snapshot of a DoseEntry, decoupled from SwiftData.
-struct DoseSnapshot {
+struct DoseSnapshot: Equatable {
     /// The source entry's stable ``DoseEntry/id``, used by
     /// `ActiveSessionManager` to match a snapshot back to its entry exactly.
     /// `nil` only for snapshots rebuilt from a running Live Activity
@@ -112,17 +112,27 @@ struct DoseSnapshot {
         static let backgroundTaskIdentifier = "com.piru.app.live-activity-refresh"
 
         private var currentActivity: Activity<PiruActivityAttributes>?
-        private var updateTimer: Timer?
+        @ObservationIgnored private var updateTimer: Task<Void, Never>?
+        /// The latest background-refresh submission, which the next one waits for.
+        @ObservationIgnored private var refreshSubmission: Task<Void, Never>?
         /// Ends sent to ActivityKit and not yet confirmed. The background
         /// refresh awaits them before completing its task, or iOS can suspend
         /// the process with the activity still on the Lock Screen.
         @ObservationIgnored private var pendingEnds: [Task<Void, Never>] = []
+        /// The last ActivityKit call sent (``send(_:to:)``). Each call starts
+        /// once the one before it has landed, so the card never shows an older
+        /// update after a newer one.
+        @ObservationIgnored private var lastCall: Task<Void, Never>?
+        /// The doses of the last update sent, and the activity it went to:
+        /// ``sessionDidChange()`` sends none that would show the same doses
+        /// again. Keyed by the activity so a new one always gets its first.
+        @ObservationIgnored private var pushed: (activityID: String, substances: [ActiveSubstanceState])?
 
         /// Whether a Live Activity is started *automatically* when a session begins.
         /// This gates only auto-start; the user can always start one manually from a
         /// day/entry detail view (see `startLiveActivity()`), regardless of this flag.
         var isAutoStartEnabled: Bool {
-            UserDefaults.standard.object(forKey: "liveActivityEnabled") as? Bool ?? false
+            Defaults[.liveActivityEnabled]
         }
 
         private init() {
@@ -196,6 +206,7 @@ struct DoseSnapshot {
         /// activity (auto or manual) is always kept up to date; a new one is only
         /// started automatically when `isAutoStartEnabled` is set.
         func sessionDidChange() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             guard !session.activeEntries.isEmpty else {
                 if currentActivity != nil { endSession() }
@@ -205,7 +216,10 @@ struct DoseSnapshot {
             let replacesCapped = endFinishedActivities(canReplace: true)
             let state = session.buildContentState(colorMap: session.cachedColorMap)
 
-            if currentActivity != nil {
+            if let currentActivity {
+                // The same doses pushed again draw the same card; the tick
+                // armed with the last push repaints it at the next boundary.
+                if let pushed, pushed.activityID == currentActivity.id, pushed.substances == state.activeSubstances { return }
                 startUpdateTimer()
                 scheduleBackgroundRefresh()
                 pushUpdate(ActivityContent(state: state, staleDate: Self.staleDate(for: state)))
@@ -237,6 +251,7 @@ struct DoseSnapshot {
         func resumeIfRunning() {
             let session = ActiveSessionManager.shared
             session.refresh()
+            guard !DemoJournal.shared.isShowing else { return }
             let replacesCapped = endFinishedActivities(canReplace: true)
             guard !session.activeEntries.isEmpty else {
                 stopUpdateTimer()
@@ -257,6 +272,7 @@ struct DoseSnapshot {
         /// independent of the automatic-start preference. Driven by the Start button
         /// in the day/entry detail views.
         func startLiveActivity() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             guard !session.activeEntries.isEmpty else { return }
 
@@ -276,7 +292,7 @@ struct DoseSnapshot {
 
         /// Called by `ActiveSessionManager` when all entries have been removed.
         func sessionCleared() {
-            if currentActivity != nil {
+            if currentActivity != nil, !DemoJournal.shared.isShowing {
                 endSession()
             }
         }
@@ -285,6 +301,10 @@ struct DoseSnapshot {
 
         /// End the Live Activity widget AND clear all active session entries.
         func endSession() {
+            guard !DemoJournal.shared.isShowing else {
+                ActiveSessionManager.shared.clearSession()
+                return
+            }
             guard currentActivity != nil else { return }
             stopUpdateTimer()
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
@@ -292,6 +312,15 @@ struct DoseSnapshot {
             pushEnd(ActivityContent(state: state, staleDate: nil))
             self.currentActivity = nil
             ActiveSessionManager.shared.clearSession()
+        }
+
+        /// Let the person's own activity be while the demo journal shows: it
+        /// keeps their session's last push, its countdowns run on, and nothing
+        /// from the demo reaches it. Leaving the demo recovers the session,
+        /// which re-arms its updates (``resumeIfRunning()``).
+        func holdForDemo() {
+            stopUpdateTimer()
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
         }
 
         /// End every Piru activity as a profile switch begins: the activity
@@ -302,8 +331,7 @@ struct DoseSnapshot {
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
             currentActivity = nil
             for activity in Activity<PiruActivityAttributes>.activities {
-                nonisolated(unsafe) let ending = activity
-                pendingEnds.append(Task { await ending.end(nil, dismissalPolicy: .immediate) })
+                pendingEnds.append(send(.end(nil), to: activity))
             }
         }
 
@@ -319,7 +347,7 @@ struct DoseSnapshot {
         /// Hide the iOS Live Activity widget while keeping the underlying session
         /// (active substances) intact, so `startLiveActivity()` can re-show it.
         func hideLiveActivity() {
-            guard currentActivity != nil else { return }
+            guard currentActivity != nil, !DemoJournal.shared.isShowing else { return }
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
             let state = ActiveSessionManager.shared.buildContentState(colorMap: ActiveSessionManager.shared.cachedColorMap)
             pushEnd(ActivityContent(state: state, staleDate: nil))
@@ -366,6 +394,8 @@ struct DoseSnapshot {
         /// content is then the only record of the session, so it decides whether
         /// the activity is repainted or ended.
         private func performBackgroundUpdate() async {
+            // The live session follows the screen: over the demo journal it is the demo's.
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             // Pruning ends the activity (`sessionCleared`) when the last dose
             // has run out, and shrinks it (`sessionDidChange`) when one has.
@@ -398,37 +428,68 @@ struct DoseSnapshot {
         func scheduleBackgroundRefresh() {
             let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
             request.earliestBeginDate = Date(timeIntervalSinceNow: max(2 * 60, nextChangeInterval()))
-            do {
-                try BGTaskScheduler.shared.submit(request)
-            } catch {
-                Logger.liveActivity.error("Failed to schedule background refresh: \(error.localizedDescription, privacy: .public)")
+            // Submission blocks, so it runs off the main actor, after the one before it: the last
+            // request submitted is the one iOS keeps. The hold, taken here, keeps a request made
+            // as the app leaves the foreground from being suspended before it reaches iOS.
+            let previous = refreshSubmission
+            let hold = BackgroundActivity.hold("Schedule Live Activity refresh")
+            refreshSubmission = Task(name: "Schedule Live Activity refresh") { @concurrent in
+                defer { hold.end() }
+                await previous?.value
+                do {
+                    try await BGTaskScheduler.shared.submitTaskRequest(request)
+                } catch {
+                    Logger.liveActivity.error("Failed to schedule background refresh: \(error.localizedDescription, privacy: .public)")
+                }
             }
         }
 
         // MARK: - Activity Updates
 
         /// Push a state update to the current live activity.
-        /// `nonisolated(unsafe)` is required because ActivityKit's `Activity<>` is not declared `Sendable` in this SDK.
         private func pushUpdate(_ content: ActivityContent<PiruActivityAttributes.ContentState>) {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            Task { await activity.update(content) }
+            pushed = (currentActivity.id, content.state.activeSubstances)
+            send(.update(content), to: currentActivity)
         }
 
         /// Awaitable counterpart of ``pushUpdate(_:)`` for callers that must not
         /// return until the update has landed (the BGTask refresh path).
         private func pushUpdateAwaiting(_ content: ActivityContent<PiruActivityAttributes.ContentState>) async {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            await activity.update(content)
+            pushed = (currentActivity.id, content.state.activeSubstances)
+            await send(.update(content), to: currentActivity).value
         }
 
         /// Push a final state and end the live activity.
-        /// `nonisolated(unsafe)` is required because ActivityKit's `Activity<>` is not declared `Sendable` in this SDK.
         private func pushEnd(_ content: ActivityContent<PiruActivityAttributes.ContentState>) {
             guard let currentActivity else { return }
-            nonisolated(unsafe) let activity = currentActivity
-            pendingEnds.append(Task { await activity.end(content, dismissalPolicy: .immediate) })
+            pendingEnds.append(send(.end(content), to: currentActivity))
+        }
+
+        /// A call ``send(_:to:)`` makes on an activity.
+        private enum ActivityCall {
+            case update(ActivityContent<PiruActivityAttributes.ContentState>)
+            /// Ends the activity at once, showing the content given (or its last).
+            case end(ActivityContent<PiruActivityAttributes.ContentState>?)
+        }
+
+        /// Makes `call` on `activity` once every call sent before it has landed.
+        @discardableResult
+        private func send(_ call: ActivityCall, to activity: Activity<PiruActivityAttributes>) -> Task<Void, Never> {
+            // ActivityKit does not declare `Activity` Sendable. This one reference
+            // goes to this one task, the only code that touches it off the main actor.
+            nonisolated(unsafe) let activity = activity
+            let previous = lastCall
+            let task = Task(name: "Live Activity call") {
+                await previous?.value
+                switch call {
+                case let .update(content): await activity.update(content)
+                case let .end(content): await activity.end(content, dismissalPolicy: .immediate)
+                }
+            }
+            lastCall = task
+            return task
         }
 
         /// Returns once every end sent so far has landed.
@@ -553,8 +614,7 @@ struct DoseSnapshot {
                     break
                 }
                 if isHeld { releaseCurrentActivity() }
-                nonisolated(unsafe) let ending = activity
-                pendingEnds.append(Task { await ending.end(nil, dismissalPolicy: .immediate) })
+                pendingEnds.append(send(.end(nil), to: activity))
             }
             return replaces
         }
@@ -579,11 +639,11 @@ struct DoseSnapshot {
         /// for the moments that matter. Clamped so a boundary seconds away doesn't
         /// spin and a distant one still refreshes periodically.
         private func startUpdateTimer() {
-            updateTimer?.invalidate()
+            updateTimer?.cancel()
             let delay = min(max(nextChangeInterval(), Self.minimumTick), Self.maximumTick)
-            updateTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-                // Timer fires on the main run loop, so we're already on the main actor.
-                MainActor.assumeIsolated { self?.periodicUpdate() }
+            updateTimer = Task(name: "Next Live Activity update") { [weak self] in
+                guard await (try? Task.sleep(for: .seconds(delay))) != nil else { return }
+                self?.periodicUpdate()
             }
         }
 
@@ -617,11 +677,12 @@ struct DoseSnapshot {
         private static let maximumTick: TimeInterval = 15 * 60
 
         private func stopUpdateTimer() {
-            updateTimer?.invalidate()
+            updateTimer?.cancel()
             updateTimer = nil
         }
 
         private func periodicUpdate() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             session.refresh()
             guard !session.activeEntries.isEmpty else {
@@ -645,11 +706,13 @@ struct DoseSnapshot {
             let content = ActivityContent(state: state, staleDate: Self.staleDate(for: state))
 
             do {
-                currentActivity = try Activity.request(
+                let activity = try Activity.request(
                     attributes: attributes,
                     content: content,
                     pushType: nil,
                 )
+                currentActivity = activity
+                pushed = (activity.id, state.activeSubstances)
                 startUpdateTimer()
                 scheduleBackgroundRefresh()
             } catch {
@@ -701,6 +764,7 @@ struct DoseSnapshot {
         func startLiveActivity() {}
         func hideLiveActivity() {}
         func endForProfileSwitch() {}
+        func holdForDemo() {}
         func deleteJournalActivities() async {}
         func recoverEntriesFromActivity() -> [(snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)]? {
             nil

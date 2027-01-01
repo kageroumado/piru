@@ -185,7 +185,7 @@ struct DoseIntensityCard: View {
                 .padding(.bottom, Spacing.xxs)
             ForEach(band.topEffects.prefix(3), id: \.name) { eff in
                 HStack(spacing: Spacing.lg) {
-                    Text(verbatim: ReferenceProse.localized(eff.name))
+                    Text(verbatim: ReferenceProse.localized(eff.displayName))
                         .font(.subheadline)
                         .lineLimit(1)
                     Spacer(minLength: 8)

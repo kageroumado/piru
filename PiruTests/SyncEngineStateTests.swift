@@ -2,6 +2,7 @@ import CryptoKit
 import Foundation
 import GRDB
 import SwiftData
+import Synchronization
 import Testing
 @testable import Piru
 
@@ -104,8 +105,29 @@ private struct Household {
     }
 }
 
-private enum Crash: Error {
+private nonisolated enum Crash: Error {
     case now
+}
+
+/// A fault that throws the second time a commit comes: a crash between a merge's two commits.
+private nonisolated func crashOnSecondCommit() -> @Sendable (SyncStateStore.Step) throws -> Void {
+    let commits = CommitCount()
+    return { step in
+        guard step == .commit else { return }
+        if commits.next() == 2 { throw Crash.now }
+    }
+}
+
+private final nonisolated class CommitCount: Sendable {
+    private let value = Mutex(0)
+
+    /// One more, answering the count.
+    func next() -> Int {
+        value.withLock { value in
+            value += 1
+            return value
+        }
+    }
 }
 
 @Suite("Sync engine: saved state and catch-up")
@@ -137,12 +159,7 @@ struct SyncEngineStateTests {
         try a.engine.captureLocalChanges(now: home.now)
         let envelope = try #require(a.engine.outbox().first?.envelope)
 
-        var commits = 0
-        b.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        b.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
         b.state.fault = nil
         #expect(try b.doses().count == 1)
@@ -165,12 +182,7 @@ struct SyncEngineStateTests {
         a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
         try a.engine.captureLocalChanges(now: home.now)
         let envelope = try #require(a.engine.outbox().first?.envelope)
-        var commits = 0
-        b.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        b.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
         b.state.fault = nil
         b.engine.membership.devices[a.device] = nil
@@ -463,12 +475,7 @@ struct SyncEngineStateTests {
         try samContext.save()
         try sam.engine.captureLocalChanges(now: home.now + 2)
         let deletion = try #require(sam.engine.outbox().last?.envelope)
-        var commits = 0
-        kiri.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        kiri.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try kiri.engine.receive(deletion, now: home.now + 3) }
         kiri.state.fault = nil
         kiri.restart()
@@ -600,22 +607,22 @@ private extension ModelContext {
 
 @Suite("Sync: waiting for the account's other device")
 struct SyncSameAccountWaitTests {
-    /// The line "Waiting for your other device" shows while `sameAccountSinceKey` is set. It goes
+    /// The line "Waiting for your other device" shows while `DefaultsKey.syncSameAccountSince` is set. It goes
     /// when the first catch-up ends, and the admission stays awaited so a late welcome is taken.
     @Test
     func `The wait ends with the first catch-up and keeps the admission awaited`() throws {
         let suite = "sync-wait-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(1_800_000_000.0, forKey: SyncCoordinator.sameAccountSinceKey)
-        defaults.set("admission", forKey: SyncCoordinator.sameAccountAdmissionKey)
+        defaults[.syncSameAccountSince] = 1_800_000_000.0
+        defaults.set("admission", forKey: "sync.sameAccount.admission")
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: true, defaults: defaults)
-        #expect(defaults.double(forKey: SyncCoordinator.sameAccountSinceKey) > 0)
+        #expect(defaults[.syncSameAccountSince] > 0)
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: false, defaults: defaults)
-        #expect(defaults.object(forKey: SyncCoordinator.sameAccountSinceKey) == nil)
-        #expect(defaults.string(forKey: SyncCoordinator.sameAccountAdmissionKey) == "admission")
+        #expect(!defaults.contains(.syncSameAccountSince))
+        #expect(defaults.string(forKey: "sync.sameAccount.admission") == "admission")
     }
 }
 
@@ -699,7 +706,7 @@ struct SyncReplacementResetTests {
         _ = try saveState(of: synced)
         _ = try saveState(of: linked)
 
-        #expect(SyncCoordinator.resetStates(of: [synced, linked, neverSaved], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [synced, linked, neverSaved], in: directory) { device } == .done)
 
         let reset = try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) }
         for replica in reset {
@@ -708,10 +715,10 @@ struct SyncReplacementResetTests {
         }
         #expect(!FileManager.default.fileExists(atPath: stateFile(neverSaved).path))
         // A start that carries the same replacement out again changes nothing.
-        #expect(SyncCoordinator.resetStates(of: [synced, linked], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [synced, linked], in: directory) { device } == .done)
         #expect(try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) } == reset)
         // Nothing to reset: the Keychain is never asked, locked or not.
-        #expect(SyncCoordinator.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked } == .done)
+        #expect(SyncStateFolder.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked } == .done)
     }
 
     @Test
@@ -720,8 +727,8 @@ struct SyncReplacementResetTests {
         let journal = UUID()
         let saved = try saveState(of: journal)
 
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked } == .waits)
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) } == .failed)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked } == .waits)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) } == .failed)
 
         #expect(try SyncStateStore(url: stateFile(journal)).load(journal: journal, device: device) == saved)
     }
@@ -735,7 +742,7 @@ struct SyncReplacementResetTests {
             try db.execute(sql: "UPDATE sync_header SET header = ?", arguments: [Data("{".utf8)])
         }
 
-        #expect(SyncCoordinator.resetStates(of: [journal], in: directory) { device } == .failed)
+        #expect(SyncStateFolder.resetStates(of: [journal], in: directory) { device } == .failed)
     }
 
     /// A linked journal's file that is no database must not stop the owner's sync for good: no
@@ -749,7 +756,7 @@ struct SyncReplacementResetTests {
         try bytes.write(to: stateFile(damaged))
         _ = try saveState(of: synced)
 
-        #expect(SyncCoordinator.resetStates(of: [damaged, synced], in: directory) { device } == .done)
+        #expect(SyncStateFolder.resetStates(of: [damaged, synced], in: directory) { device } == .done)
 
         #expect(try Data(contentsOf: stateFile(damaged)) == bytes)
         let reset = try SyncStateStore(url: stateFile(synced)).load(journal: synced, device: device)

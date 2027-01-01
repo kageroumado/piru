@@ -37,7 +37,7 @@ private struct SharedParticipantRow: View {
     let experienceID: UUID
 
     @Environment(\.appNavigator) private var navigator
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     var body: some View {
         Button {
@@ -93,8 +93,7 @@ struct FriendCheckInSection: View {
     let participants: [SharedParticipant]
 
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(FriendCheckInScheduler.enabledKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var isOn = false
+    @AppStorage(.checkOnFriends) private var isOn
     @State private var next: Date?
     @State private var isMuted = false
 
@@ -125,7 +124,7 @@ struct FriendCheckInSection: View {
             footer
         }
         .task(id: NextKey(friends: friends, isOn: isOn)) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             next = isOn ? FriendCheckInScheduler.moments(for: friends).first?.date : nil
             isMuted = CheckInScheduler.isMutedByPreferences
         }

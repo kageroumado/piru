@@ -180,7 +180,7 @@ nonisolated extension DoseRange: Codable {
         case heavy
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         threshold = try c.decodeIfPresent(Double.self, forKey: .threshold)
         light = try c.decodeIfPresent(CodableRange.self, forKey: .light)?.closedRange
@@ -189,7 +189,7 @@ nonisolated extension DoseRange: Codable {
         heavy = try c.decodeIfPresent(Double.self, forKey: .heavy)
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encodeIfPresent(threshold, forKey: .threshold)
         if let r = light, r.lowerBound <= r.upperBound { try c.encode(CodableRange(r), forKey: .light) }

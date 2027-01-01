@@ -120,12 +120,6 @@ struct ViewDimensions {
 // substitutions.txt renames each call to its `android` twin here: redeclaring the unavailable
 // signature would be ambiguous with SkipFuseUI's.
 
-enum AndroidAccessibilityChildBehavior {
-    case ignore
-    case combine
-    case contain
-}
-
 enum AndroidImageScale {
     case small
     case medium
@@ -133,20 +127,13 @@ enum AndroidImageScale {
 }
 
 extension View {
-    /// TalkBack groups by Compose semantics; there is no per-view grouping to request.
-    func androidAccessibilityElement(children _: AndroidAccessibilityChildBehavior = .ignore) -> some View { self }
-    func androidAccessibilityHint(_: Text, isEnabled _: Bool = true) -> some View { self }
-    func androidAccessibilityHint(_: LocalizedStringKey, isEnabled _: Bool = true) -> some View { self }
-    func androidAccessibilityHint(_: String, isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [Text], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [LocalizedStringKey], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [String], isEnabled _: Bool = true) -> some View { self }
-    func androidMonospacedDigit() -> some View { self }
+    /// Compose shrinks text through `minimumScaleFactor` alone; there is no tracking to tighten.
+    func androidAllowsTightening(_: Bool) -> some View { self }
     func androidKerning(_: CGFloat) -> some View { self }
-    func androidListRowInsets(_: EdgeInsets?) -> some View { self }
     func androidImageScale(_: AndroidImageScale) -> some View { self }
-    func androidScrollEdgeEffectStyle(_: ScrollEdgeEffectStyle?, for _: Edge.Set) -> some View { self }
-    func androidScrollEdgeEffectHidden(_: Bool = true, for _: Edge.Set = .all) -> some View { self }
 }
 
 enum AndroidControlSize {
@@ -159,7 +146,6 @@ enum AndroidControlSize {
 
 extension View {
     func androidControlSize(_: AndroidControlSize) -> some View { self }
-    func androidTruncationMode(_: Text.TruncationMode) -> some View { self }
 
     /// Liquid Glass is Apple's; on Android the same surface is a quiet translucent fill.
     func androidGlassEffect(_: Glass = .regular, in shape: some Shape, isEnabled _: Bool = true) -> some View {
@@ -183,24 +169,14 @@ struct AndroidGlassEffectContainer<Content: View>: View {
 }
 
 extension ShapeStyle where Self == Color {
-    /// The hierarchical levels SkipFuseUI marks unavailable, as the system draws them.
-    static var androidTertiary: Color { Color.secondary.opacity(0.6) }
-    static var androidQuaternary: Color { Color.secondary.opacity(0.35) }
+    /// The fill levels SkipFuseUI lacks, as the system draws them.
     static var androidFillTertiary: Color { Color.platformTertiarySystemFill }
     static var androidFillSecondary: Color { Color.platformSecondarySystemFill }
-    static var androidFillPrimary: Color { Color.platformSecondarySystemFill.opacity(1.3) }
-    static var androidFillQuaternary: Color { Color.platformTertiarySystemFill.opacity(0.7) }
     static var separator: Color { Color(red: 60 / 255, green: 60 / 255, blue: 67 / 255).opacity(0.29) }
 }
 
 extension Text {
-    func androidMonospacedDigit() -> Text { self }
     func androidKerning(_: CGFloat) -> Text { self }
-}
-
-extension Font {
-    /// Nonisolated as SwiftUI's `Font.monospacedDigit()` is: renderers build fonts off the main actor.
-    nonisolated func androidMonospacedDigit() -> Font { self }
 }
 
 extension Image {
@@ -243,8 +219,6 @@ extension View {
     func androidScrollClipDisabled(_: Bool = true) -> some View { self }
     /// Compose's scroll indicators appear while scrolling and have no flash to request.
     func androidScrollIndicatorsFlash(onAppear _: Bool) -> some View { self }
-    /// SkipFuseUI's bridge has no adjustable action; TalkBack keeps the view's own semantics.
-    func androidAccessibilityAdjustableAction(_: @escaping (AccessibilityAdjustmentDirection) -> Void) -> some View { self }
     func androidSymbolEffect(_: AndroidSymbolEffect, options _: Any? = nil, value _: some Equatable) -> some View { self }
     func androidSymbolEffect(_: AndroidSymbolEffect, options _: Any? = nil, isActive _: Bool = true) -> some View { self }
     func androidTransaction(value _: some Equatable, _: @escaping (inout Transaction) -> Void) -> some View { self }
@@ -256,12 +230,10 @@ extension View {
 
     func androidPresentationBackgroundInteraction(_: AndroidPresentationBackgroundInteraction) -> some View { self }
     func androidPresentationContentInteraction(_: AndroidPresentationContentInteraction) -> some View { self }
-    func androidTransaction(_: @escaping (inout Transaction) -> Void) -> some View { self }
     func androidDynamicTypeSize(_: some Any) -> some View { self }
     func androidAccessibilityRepresentation(@ViewBuilder representation _: () -> some View) -> some View { self }
     /// Gesture locations are already in the view's own space on Compose.
     func androidCoordinateSpace(_: NamedCoordinateSpace) -> some View { self }
-    func androidScrollPosition(id _: Binding<(some Hashable)?>, anchor _: UnitPoint? = nil) -> some View { self }
 
     func accessibilityLabel(_ label: some StringProtocol) -> some View {
         accessibilityLabel(Text(String(label)))
@@ -404,56 +376,6 @@ nonisolated enum AndroidAppStorage {
     static let absent = "\u{1}piru.unset"
 }
 
-// MARK: - ContentUnavailableView
-
-struct ContentUnavailableView<Label: View, Description: View, Actions: View>: View {
-    private let label: Label
-    private let description: Description
-    private let actions: Actions
-
-    init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Description = { EmptyView() }, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-        self.label = label()
-        self.description = description()
-        self.actions = actions()
-    }
-
-    var body: some View {
-        VStack(spacing: 12) {
-            label
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-            description
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            actions
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-    init(_ title: LocalizedStringKey, systemImage name: String, description: Text? = nil) {
-        self.init(label: { SwiftUI.Label(title, systemImage: name) }, description: { description })
-    }
-
-    init(_ title: some StringProtocol, systemImage name: String, description: Text? = nil) {
-        self.init(label: { SwiftUI.Label(String(title), systemImage: name) }, description: { description })
-    }
-
-    static var search: ContentUnavailableView {
-        ContentUnavailableView("No Results", systemImage: "magnifyingglass")
-    }
-
-    static func search(text _: String) -> ContentUnavailableView {
-        ContentUnavailableView(
-            "No Results", systemImage: "magnifyingglass",
-            description: Text("Check the spelling or try a new search."),
-        )
-    }
-}
-
 // MARK: - Grid
 
 /// Rows of cells: columns align as far as each row's cells share widths, which holds for the
@@ -536,77 +458,6 @@ struct AnyLayout {
         case .vertical: VStack(alignment: horizontal, spacing: spacing) { content() }
         case nil: ZStack { content() }
         }
-    }
-}
-
-// MARK: - TimelineView
-
-protocol TimelineSchedule {
-    /// Seconds between redraws.
-    var androidInterval: TimeInterval { get }
-}
-
-struct PeriodicTimelineSchedule: TimelineSchedule {
-    let androidInterval: TimeInterval
-}
-
-struct EveryMinuteTimelineSchedule: TimelineSchedule {
-    var androidInterval: TimeInterval { 60 }
-}
-
-struct AnimationTimelineSchedule: TimelineSchedule {
-    let androidInterval: TimeInterval
-    let paused: Bool
-}
-
-extension TimelineSchedule where Self == PeriodicTimelineSchedule {
-    static func periodic(from _: Date, by interval: TimeInterval) -> PeriodicTimelineSchedule {
-        PeriodicTimelineSchedule(androidInterval: max(interval, 1.0 / 30))
-    }
-}
-
-extension TimelineSchedule where Self == EveryMinuteTimelineSchedule {
-    static var everyMinute: EveryMinuteTimelineSchedule { EveryMinuteTimelineSchedule() }
-}
-
-extension TimelineSchedule where Self == AnimationTimelineSchedule {
-    static var animation: AnimationTimelineSchedule { AnimationTimelineSchedule(androidInterval: 1.0 / 30, paused: false) }
-
-    static func animation(minimumInterval: Double? = nil, paused: Bool = false) -> AnimationTimelineSchedule {
-        AnimationTimelineSchedule(androidInterval: minimumInterval ?? 1.0 / 30, paused: paused)
-    }
-}
-
-struct TimelineViewDefaultContext {
-    let date: Date
-    let cadence: Cadence = .live
-
-    enum Cadence: Comparable { case live, seconds, minutes }
-}
-
-/// Redraws its content on the schedule's interval from a task, which is what the schedule
-/// asks of SwiftUI.
-struct TimelineView<Schedule: TimelineSchedule, Content: View>: View {
-    private let schedule: Schedule
-    private let content: (TimelineViewDefaultContext) -> Content
-    @State private var date = Date()
-
-    init(_ schedule: Schedule, @ViewBuilder content: @escaping (TimelineViewDefaultContext) -> Content) {
-        self.schedule = schedule
-        self.content = content
-    }
-
-    var body: some View {
-        content(TimelineViewDefaultContext(date: date))
-            .task {
-                if let animation = schedule as? AnimationTimelineSchedule, animation.paused { return }
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(schedule.androidInterval))
-                    // Skip's state bridge (syncState) asserts the main thread, and the
-                    // task resumes from its sleep on whatever thread the runtime picks.
-                    await MainActor.run { date = Date() }
-                }
-            }
     }
 }
 
@@ -731,9 +582,10 @@ extension View {
 }
 
 extension View {
-    /// SkipFuseUI has no safeAreaInset: the inset content is stacked against the view's edge,
-    /// which shrinks the view by the content's height as the inset would. The flexible frame
-    /// becomes a Compose weight, so a view that fills (a NavigationStack) leaves the inset room.
+    /// The quick log's dock (QuickLogView.swift): the inset content stacked against the view's
+    /// edge, which shrinks the view by the content's height as an inset would. The flexible frame
+    /// becomes a Compose weight, so a view that fills (a NavigationStack) leaves the dock room,
+    /// and with `fillsAvailableHeight` the dock takes the whole height and the view none.
     func androidSafeAreaInset(
         edge: VerticalEdge, spacing: CGFloat? = nil, fillsAvailableHeight: Bool = false,
         @ViewBuilder content: () -> some View,
@@ -751,17 +603,6 @@ extension View {
     }
 }
 
-extension Binding {
-    /// SkipFuseUI marks `Binding.animation(_:)` unavailable. The same thing written out: a
-    /// binding whose writes run inside `withAnimation`.
-    func androidAnimation(_ animation: Animation? = .default) -> Binding<Value> {
-        Binding(
-            get: { wrappedValue },
-            set: { newValue in withAnimation(animation) { wrappedValue = newValue } },
-        )
-    }
-}
-
 extension LocalizedStringKey.StringInterpolation {
     /// SkipFuseUI's interpolation takes any value by its description, which for an
     /// AttributedString is its runs with their attribute braces. Its characters are the text.
@@ -773,15 +614,6 @@ extension LocalizedStringKey.StringInterpolation {
     /// (`AndroidLocalizedStringResource(_key: nil, …)`): it interpolates as its localized text.
     mutating func appendInterpolation(_ value: LocalizedStringResource) {
         appendInterpolation(String(localized: value))
-    }
-}
-
-extension AttributedString {
-    /// SkipUI draws an AttributedString's text without its SwiftUI attributes, so a run's
-    /// underline has nowhere to go: setting one is accepted and the text draws plain.
-    var underlineStyle: Text.LineStyle? {
-        get { nil }
-        set {}
     }
 }
 

@@ -17,14 +17,11 @@ import SwiftData
 /// 4. ``enteredBackground(container:)`` on every move to the background.
 ///
 /// A host adds only what its platform owns (widgets, Live Activities, the watch,
-/// background tasks, HealthKit, StoreKit, TipKit), around these calls or through
+/// background tasks, HealthKit, StoreKit), around these calls or through
 /// ``Hooks``, so this file compiles without those frameworks.
 enum AppLaunch {
     /// Platform work ``finishLaunching(container:hooks:)`` runs at fixed points.
     struct Hooks {
-        /// Runs once the launch is counted and whether any dose was ever logged
-        /// is known, before the migrations. iOS configures TipKit here.
-        var engagementKnown: (_ hasLoggedDose: Bool) -> Void = { _ in }
         /// Runs after the migrations and the reminder sync, before the DEBUG
         /// fixtures. iOS refreshes the HealthKit body weight here.
         var passesFinished: () -> Void = {}
@@ -63,16 +60,23 @@ enum AppLaunch {
         // Automatic lightweight migration fills the SAME UUID into every
         // pre-existing row when it adds a synced id (the default expression is
         // evaluated once) — uniquify before any UI reads. Idempotent; gated so
-        // the fetches run once per build and store change.
-        LaunchPassGate.run("duplicateEntryIDs", container: container) {
+        // the fetches run once per build and arrival: a new row the app writes
+        // gets its own id.
+        LaunchPassGate.run("duplicateEntryIDs", after: .arrivals, container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
 
         PrivacyEffects.install()
         // The journal files carry their device-backup flag and their file
         // protection from the first open, a paired person's opened later too.
-        BackupManager.shared.refreshDeviceBackupExclusion()
-        ProfileDirectory.storeOpened = { BackupManager.shared.refreshDeviceBackupExclusion() }
+        BackupManager.shared.deviceBackups.refreshExclusion()
+        ProfileDirectory.storeOpened = { BackupManager.shared.deviceBackups.refreshExclusion() }
+        // A deletion marks the public links it reaches in its own save, from whichever path it
+        // comes: a screen, the watch, an intent, a background launch.
+        ProfileDirectory.journalOpened = { PublicShareService.shared.watch($0) }
+        if ProfileDirectory.shared.lens == .real, let opened = ProfileDirectory.shared.openedActiveContainer {
+            PublicShareService.shared.watch(opened.mainContext)
+        }
         PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side
@@ -88,11 +92,24 @@ enum AppLaunch {
     /// linked profile's store is the sharer's mirror, so it takes only the
     /// passes ``openPasses(linkedProfile:)`` leaves it.
     static func profileOpened(container: ModelContainer, directory: ProfileDirectory = .shared) async {
-        BackupManager.shared.refreshDeviceBackupExclusion()
+        BackupManager.shared.deviceBackups.refreshExclusion()
         PrivacyEffects.applySeal()
         for pass in openPasses(linkedProfile: directory.activeLinkedPerson != nil) {
             await run(pass, container: container)
         }
+        followPublicLinks()
+    }
+
+    /// Whether the journal's public links are followed: set once a journal has had its passes.
+    /// Coming forward before then leaves them to the launch, so no link is read from a store
+    /// still being migrated.
+    private static var followsPublicLinks = false
+
+    /// Brings the links that follow a live session up to date and asks again for the link
+    /// deletions a server has not confirmed (``PublicShareAutoUpdater/follow()``).
+    private static func followPublicLinks() {
+        followsPublicLinks = true
+        PublicShareAutoUpdater.shared.follow()
     }
 
     /// What runs over a store as it opens, in order. Each pass is run by
@@ -103,7 +120,7 @@ enum AppLaunch {
         case duplicateEntryIDs
         /// Bring the stored default substance colors in line with the catalog.
         case substanceColorRefresh
-        /// Mint color rows for substances logged where there was no catalog.
+        /// Mint color rows for substances that arrived without one.
         case substanceColorMint
         /// Backfill sessions, break up overlong ones, place legacy summaries.
         case sessions
@@ -145,17 +162,13 @@ enum AppLaunch {
     private static func run(_ pass: OpenPass, container: ModelContainer) async {
         switch pass {
         case .duplicateEntryIDs:
-            LaunchPassGate.run("duplicateEntryIDs", container: container) {
+            LaunchPassGate.run("duplicateEntryIDs", after: .arrivals, container: container) {
                 StoreRecovery.backfillDuplicateEntryIDs(container: container)
             }
         case .substanceColorRefresh:
             SubstanceColorStore.refreshDefaults(in: container.mainContext)
         case .substanceColorMint:
-            await LaunchPassGate.runAsync("substanceColorMint", container: container) {
-                await SubstanceColorStore.mintMissingRows(
-                    container: container, defaults: SubstanceColorStore.backgroundDefaults,
-                )
-            }
+            await mintSubstanceColors(container: container)
         case .sessions:
             runSessionPasses(container: container)
         case .identityBackfills:
@@ -164,6 +177,9 @@ enum AppLaunch {
             // Restore the active session (accessory pill, Active Now card, Live
             // Activity) after the process was killed, once sessions are populated.
             ActiveSessionManager.shared.recoverSession(container: container)
+            // A launch that recovers nothing changes no tracked dose, and the
+            // file an earlier launch wrote may still hold a session.
+            TimelineWidgetCacheWriter.shared.sync()
         case .inventory:
             runInventoryPasses(container: container)
         case .sync:
@@ -187,8 +203,7 @@ enum AppLaunch {
         // Sealed, on a locked phone: there is no journal to run a pass over.
         // They run from ``becameActive(container:)`` once it opens.
         guard !StoreLaunchState.shared.sealedUntilUnlock else {
-            _ = SubstanceStore.shared.count
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             // The notification center needs no store: what the decoy journal
             // hides, and what Hide Details hides, is hidden on this launch too.
             PrivacyEffects.reconcileNotifications()
@@ -197,40 +212,29 @@ enum AppLaunch {
         // After a device restore the journal comes back from the sealed
         // backup, before any pass reads it.
         await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
-        // Touch the store so its singleton init runs (opens the SQLite, seeds
-        // preferences) before the first view query — then await the batch
-        // prefill it kicked off. Everything below (session backfill's per-dose
-        // duration resolve, the PSID backfill, demo seeding) resolves
-        // substances, and a resolve against a cold batch builds it
+        // Open the store and await its batch catalog: everything below (session
+        // backfill's per-dose duration resolve, the PSID backfill, demo seeding)
+        // resolves substances, and a resolve against a cold batch builds it
         // synchronously on the main actor.
-        _ = SubstanceStore.shared.count
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         Signposts.event("catalogWarm")
         // Building the product-med map publishes its mirror, which the widgets
         // and the off-main adherence scans read.
         _ = CustomSubstanceStore.shared.productMeds
         // Publish every substance's class color, bring the stored default rows
-        // in line with it, and mint rows for substances logged where there was
-        // no catalog (watch, widget intent).
+        // in line with it, and mint rows for substances that arrived without
+        // one (sync, imports, the widget's Take button).
         SubstanceColorStore.installCatalogTints()
         SubstanceColorStore.refreshDefaults(in: container.mainContext)
         Task(name: "Mint substance color rows") {
-            await LaunchPassGate.runAsync("substanceColorMint", container: container) {
-                await SubstanceColorStore.mintMissingRows(
-                    container: container, defaults: SubstanceColorStore.backgroundDefaults,
-                )
-            }
+            await mintSubstanceColors(container: container)
         }
-        // First-run nudge sequencing: bump the launch counter and record whether a dose
-        // has ever been logged, so the tips ladder (log a dose → where settings live) and
-        // the Discord invite only surface once the user is genuinely engaged.
-        let launches = UserDefaults.standard.integer(forKey: "appLaunchCount") + 1
-        UserDefaults.standard.set(launches, forKey: "appLaunchCount")
+        // The launch counter, so the Discord invite only surfaces once the user is
+        // genuinely engaged.
+        Defaults[.appLaunchCount] += 1
         #if !os(Android)
             ReviewPrompt.recordFirstLaunch()
         #endif
-        let hasDose = ((try? container.mainContext.fetchCount(FetchDescriptor<DoseEntry>())) ?? 0) > 0
-        hooks.engagementKnown(hasDose)
         // Warm the search-history store (opens its App Group suite + decodes the
         // recent list) at launch so the first Search-tab open doesn't pay the
         // cold first-touch on its hot path.
@@ -244,6 +248,7 @@ enum AppLaunch {
         // A share whose end passed while Piru was closed: the sweep from coming forward ran
         // before sync could read it, so sweep again now that it can.
         ShareLimitSweeper.refresh()
+        followPublicLinks()
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
@@ -280,10 +285,10 @@ enum AppLaunch {
         // experience: without one, the other person's session never shows.
         SessionAudience.giveMarkedSessionsExperiences(in: container.mainContext)
         // Give every pre-notes summary its place on the session
-        // timeline (additive; idempotent). Gated: its walk over every
-        // session with a summary only finds new work after a restore
-        // or an import, both of which bump the store generation.
-        LaunchPassGate.run("sessionNoteSummaries", container: container) {
+        // timeline (additive; idempotent). Gated: the app writes a
+        // summary with its note, so the walk over every session with a
+        // summary only finds work in rows that arrived from elsewhere.
+        LaunchPassGate.run("sessionNoteSummaries", after: .arrivals, container: container) {
             SessionNoteService.migrateLegacySummaries(in: container.mainContext)
         }
     }
@@ -293,20 +298,46 @@ enum AppLaunch {
         // (substanceUID + displayNameSnapshot). Backup-first, additive,
         // never-drop, guarded once (see PSIDBackfillMigration). Runs
         // post-launch, off the critical path; the batch cache was awaited
-        // warm above.
-        PSIDBackfillMigration.runIfNeeded(container: container)
+        // warm above. Gated on what resolves a name: the stragglers left
+        // are names no resolver knows until the catalog or the custom
+        // substances change, and a fetch of them finds nothing new.
+        let context = container.mainContext
+        let pendingDoses = PSIDBackfillMigration.gateInput(in: context)
+        if pendingDoses[0] != 0 {
+            LaunchPassGate.run("psidDoseBackfill", after: .identity(pending: pendingDoses), container: container) {
+                PSIDBackfillMigration.runIfNeeded(container: container)
+            }
+        }
         // Same identity onto the curated rows (recents, favorites,
         // daily meds), so they key on substance identity instead of a
         // name — additive, never-drop, guarded once. See D.2.3.
-        CuratedIdentityBackfillMigration.runIfNeeded(container: container)
-        // One-time: reclassify rows typed as an ester name ("Estradiol
-        // Valerate") onto the base substance + ester facet, so they title,
-        // feed the Injection Levels tool, and dedup like a picker-logged
-        // ester. Snapshot-first for dose history — see EsterIdentityBackfillMigration.
-        // Gated on the store token: its scan of every `saltForm == nil`
-        // row only finds new work after a dose write or an app update.
-        LaunchPassGate.run("esterIdentityBackfill", container: container) {
-            EsterIdentityBackfillMigration.runIfNeeded(container: container)
+        let pendingCurated = CuratedIdentityBackfillMigration.gateInput(in: context)
+        if pendingCurated.dropLast().contains(where: { $0 != 0 }) {
+            LaunchPassGate.run("psidCuratedBackfill", after: .identity(pending: pendingCurated), container: container) {
+                CuratedIdentityBackfillMigration.runIfNeeded(container: container)
+            }
+        }
+        backfillEsterIdentity(container: container)
+    }
+
+    /// Mints a color row for every logged, stocked or scheduled substance
+    /// without one. The app's own writes mint as they write (``NamedRowWrite``),
+    /// so the scan only finds work in rows that arrived from elsewhere.
+    static func mintSubstanceColors(container: ModelContainer, defaults: UserDefaults = .standard) async {
+        await LaunchPassGate.runAsync("substanceColorMint", after: .arrivals, container: container, defaults: defaults) {
+            await SubstanceColorStore.mintMissingRows(container: container, defaults: SubstanceColorStore.backgroundDefaults)
+        }
+    }
+
+    /// Reclassifies rows typed as an ester name ("Estradiol Valerate") onto the
+    /// base substance and its ester facet, so they title, feed the Injection
+    /// Levels tool, and dedup like a picker-logged ester. Snapshot-first for dose
+    /// history (``EsterIdentityBackfillMigration``). The app's own writes stamp
+    /// the identity as they write (``NamedRowWrite``), so the scan of every
+    /// `saltForm == nil` row only finds work in rows that arrived from elsewhere.
+    static func backfillEsterIdentity(container: ModelContainer, defaults: UserDefaults = .standard) {
+        LaunchPassGate.run("esterIdentityBackfill", after: .arrivals, container: container, defaults: defaults) {
+            EsterIdentityBackfillMigration.runIfNeeded(container: container, defaults: defaults)
         }
     }
 
@@ -315,8 +346,9 @@ enum AppLaunch {
         // identity (two scanned boxes, an alias and its canonical
         // name) into one, before the recompute below replays the
         // survivors. `create` enforces the identity at the write,
-        // so this only finds work in a store older than that.
-        LaunchPassGate.run("inventoryIdentityMerge", container: container) {
+        // so this only finds work in rows that arrived from elsewhere
+        // or a rename onto a name already stocked.
+        LaunchPassGate.run("inventoryIdentityMerge", after: .arrivals, container: container) {
             for id in InventoryService.mergeDuplicateItems(in: container.mainContext) {
                 DoseNotificationManager.cancelInventoryLowStock(itemID: id)
             }
@@ -325,7 +357,7 @@ enum AppLaunch {
         // numbers on first paint. Stock edits recompute their own item
         // as they save, so only a dose-log change can leave a stale
         // quantity behind; the gate skips the replay otherwise.
-        LaunchPassGate.run("inventoryRecompute", container: container) {
+        LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
             InventoryService.recomputeAll(in: container.mainContext)
         }
     }
@@ -360,7 +392,7 @@ enum AppLaunch {
                     // Source prefs load after launch and republish
                     // the cache; wait them out, then warm it.
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     AppNavigator.shared.open(.tool(.identify), home: .tools)
                 }
             }
@@ -369,7 +401,7 @@ enum AppLaunch {
             if SpreadsheetImportModel.debugPreloadPath != nil {
                 Task(name: "Spreadsheet import fixture") {
                     try? await Task.sleep(for: .seconds(1))
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     AppNavigator.shared.present(.spreadsheetImport)
                 }
             }
@@ -401,12 +433,20 @@ enum AppLaunch {
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
         if !linked {
-            LaunchPassGate.run("inventoryRecompute", container: container) {
-                InventoryService.recomputeAll(in: container.mainContext)
+            // The replay resolves every substance the log names, and a scene
+            // becomes active before the launch has awaited the batch prefill:
+            // reaching the cold arm of `SubstanceStore.all` here builds the
+            // whole catalog on the main actor (and asserts in DEBUG). Wait for
+            // the prefill, then run the pass.
+            Task(name: "Inventory recompute") {
+                await SubstanceStore.loaded()
+                LaunchPassGate.run("inventoryRecompute", after: .doseLog, container: container) {
+                    InventoryService.recomputeAll(in: container.mainContext)
+                }
             }
         }
         // SQLite made its sidecar files again while away; they get the flag.
-        BackupManager.shared.refreshDeviceBackupExclusion()
+        BackupManager.shared.deviceBackups.refreshExclusion()
         if !linked, BackupManager.shared.pendingRestore == .waitingForKey {
             Task(name: "Retry restore after device restore") {
                 await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
@@ -421,13 +461,14 @@ enum AppLaunch {
         FriendCheckInScheduler.follow()
         // Shares set to end by themselves whose time passed while away end now.
         ShareLimitSweeper.refresh()
+        if followsPublicLinks { followPublicLinks() }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
         // the launch task has warmed it, and a cold `SubstanceStore.all`
         // asserts in DEBUG.
         Task(name: "Sync med reminders") {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             if !linked {
                 await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
             }
@@ -454,11 +495,14 @@ enum AppLaunch {
         }
     }
 
-    /// A move to the background: seals every journal and sync file first, so the phone can lock while
-    /// the passes run, then runs the pre-background sync pass and automatic encrypted backup (while
-    /// GRDB is resumed) and seals again to cover the SQLite WAL/SHM sidecars those passes wrote. The
-    /// upload to the user's backup server comes after that seal: it can outlast the time iOS gives.
+    /// A move to the background: seals every journal and sync file first, then runs the pre-background
+    /// sync pass and automatic encrypted backup (while GRDB is resumed) and seals again to cover the
+    /// SQLite WAL/SHM sidecars those passes wrote. The upload to the user's backup server comes after
+    /// that seal: it can outlast the time iOS gives.
     static func enteredBackground(container: ModelContainer) async {
+        // Before the seal: Combine Repeated Entries and the body weight change
+        // what the Live Timeline widget draws without changing a tracked dose.
+        TimelineWidgetCacheWriter.shared.sync()
         await PrivacyEffects.applySealNow()
         // A journal sealed shut has nothing to back up from, or to sync.
         guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
@@ -466,7 +510,13 @@ enum AppLaunch {
             await DatabaseSuspension.withResumed {
                 await SyncCoordinator.shared.passBeforeBackground()
             }
+            // What the pass wrote is sealed before anything else runs. Setting protection reads no
+            // journal page.
+            await PrivacyEffects.applySealNow()
         }
+        // A sync pass that outlasted the lock finds the sealed journal's key gone, and the backup's
+        // read of it would stop the app (StoreSeal.isShutNow); it runs at the next move instead.
+        guard !StoreSeal.isShutNow else { return }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext) {
             await PrivacyEffects.applySealNow()
         }
@@ -481,7 +531,7 @@ enum AppLaunch {
         guard SyncCoordinator.isConfigured,
               !StoreLaunchState.shared.sealedUntilUnlock,
               !StoreLaunchState.shared.storeUnavailable,
-              !container.isLaunchFallback
+              !container.staysInProcess
         else { return false }
         #if os(iOS)
             if PrivacySettings.sealsWhenLocked(),
@@ -491,13 +541,13 @@ enum AppLaunch {
         #endif
         let directory = ProfileDirectory.shared
         guard directory.syncsOwnerJournal,
-              let journal = syncedJournal(opened: container, directory: directory), !journal.isLaunchFallback
+              let journal = syncedJournal(opened: container, directory: directory), !journal.staysInProcess
         else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
         return await DatabaseSuspension.withResumed {
             // A launch into the background runs no launch passes, and a merge resolves substances
             // (the active session's recovery among them) against the catalog.
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             return await SyncCoordinator.shared.runBackgroundPushPass(
                 container: journal, eligible: true, stateDirectory: stateDirectory,
             )
@@ -513,7 +563,7 @@ enum AppLaunch {
         let journal = syncedJournal(opened: container, directory: directory)
         let readable = directory.lens == .real
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
-        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.isLaunchFallback } ?? false
+        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.staysInProcess } ?? false
         // Ineligible, the container only records the request: sync stops.
         await SyncCoordinator.shared.start(
             container: journal ?? container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
@@ -522,8 +572,8 @@ enum AppLaunch {
     }
 
     /// The store sync runs over when `opened` is the store on screen: `opened` itself, or the
-    /// owner's while a linked profile shows. Never the mirror.
+    /// owner's while a linked profile or the demo journal shows. Never the mirror or the demo.
     static func syncedJournal(opened: ModelContainer, directory: ProfileDirectory = .shared) -> ModelContainer? {
-        directory.activeLinkedPerson == nil ? opened : directory.syncContainer
+        directory.activeLinkedPerson == nil && !opened.isDemoJournal ? opened : directory.syncContainer
     }
 }

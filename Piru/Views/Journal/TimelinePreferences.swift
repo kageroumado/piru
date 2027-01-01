@@ -11,37 +11,29 @@ import SwiftUI
 /// collapsing seven declarations on the view into one.
 struct TimelinePreferences: DynamicProperty {
     /// Points per hour multiplier for the vertical strip.
-    @AppStorage("timelineZoom", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var zoom = 1.0
+    @AppStorage(.timelineZoom) var zoom
 
     /// Collapse the empty stretches between clusters.
-    @AppStorage("timelineCompression", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var compressGaps = true
+    @AppStorage(.timelineCompression) var compressGaps
 
     /// Draw the modeled concentration curves behind the bubbles.
-    @AppStorage("timelinePKCurves", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var pkCurves = false
+    @AppStorage(.timelinePKCurves) var pkCurves
 
     /// What an effect curve's width is measured against.
-    @AppStorage("timelineCurveScale", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var curveScale = TimelineCurveScale.doseStrength
+    @AppStorage(.timelineCurveScale) var curveScale
 
     /// Show the hour axis down the left edge.
-    @AppStorage("timelineShowsAxis", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var showsAxis = true
+    @AppStorage(.timelineShowsAxis) var showsAxis
 
     /// How much of a dose each bubble spells out.
-    @AppStorage("timelineBubbleStyle", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var bubbleStyle = TimelineBubbleStyle.full
+    @AppStorage(.timelineBubbleStyle) var bubbleStyle
 
     /// Overlay heart rate from HealthKit.
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    var showsVitals = false
+    @AppStorage(.showSessionVitals) var showsVitals
 
     /// The day cards' redose-stacking preference. Read here so the timeline
     /// prewarm computes geometry under the same key the cards look up.
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup))
-    var stackRedoses = true
+    @AppStorage(.stackRedoses) var stackRedoses
 
     /// The options the timeline layout is keyed on — folded into the rebuild
     /// key so a display change re-lays the strip and nothing else does.

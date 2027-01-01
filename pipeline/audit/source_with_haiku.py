@@ -94,9 +94,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
 
-import row_citations  # noqa: E402
-from audit.citation_sourcing import extract_quantities  # noqa: E402
-from audit.citation_topicality import (  # noqa: E402
+import row_citations
+from audit.citation_sourcing import extract_quantities
+from audit.citation_topicality import (
     ENZYME_PREFIXES,
     TARGET_SYNONYMS,
     SubstanceNames,
@@ -105,7 +105,7 @@ from audit.citation_topicality import (  # noqa: E402
     load_substances,
     target_keys,
 )
-from audit.resolve_fda_label_links import _contains_run, tokens  # noqa: E402
+from audit.resolve_fda_label_links import _contains_run, tokens
 
 # Label XML comes from DailyMed. Prefer defusedxml (entity expansion and XXE off);
 # stdlib ElementTree refuses undefined entities and never fetches external ones,
@@ -195,7 +195,7 @@ class Http:
                         continue
                     body = None
                     break
-                except (urllib.error.URLError, TimeoutError, ConnectionError):
+                except urllib.error.URLError, TimeoutError, ConnectionError:
                     if attempt < 2:
                         time.sleep(3)
                         continue
@@ -567,7 +567,7 @@ class _ArticleParser(HTMLParser):
             self.heading.append(data)
             return
         if self._role("infobox"):
-            if self.stack and self.stack[-1][0] in ("th", "td") or self._in_cell():
+            if (self.stack and self.stack[-1][0] in ("th", "td")) or self._in_cell():
                 if self.stack and self.stack[-1][0] in ("th", "td") and not self.row_open():
                     self.row.append("")
                 if not self.row:

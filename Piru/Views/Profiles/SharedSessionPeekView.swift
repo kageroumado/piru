@@ -88,7 +88,8 @@ private struct SharedSessionPeekContent: View {
     let onOpenJournal: (() -> Void)?
     let onRemove: () -> Void
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionCurveHeight) private var curveHeight
 
     private var snapshot: SharedSessionSnapshot {
         participant.snapshot
@@ -121,6 +122,7 @@ private struct SharedSessionPeekContent: View {
                         compact: false,
                         markers: participant.markers,
                         stackRedoses: stackRedoses,
+                        curveHeight: curveHeight,
                         dayBounded: true,
                         chartFrame: true,
                     )

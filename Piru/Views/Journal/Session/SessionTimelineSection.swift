@@ -1,10 +1,8 @@
 import SwiftUI
-import TipKit
 
 /// The day-detail's timeline graph — a single headerless, full-bleed section.
 /// No collapse chevron (the graph earns its place at the top of every session)
-/// and no always-on gesture caption: the pan/zoom/inspect hint is a one-time
-/// TipKit popover instead. Enlarge and Live Activity live in the ⋯ toolbar menu,
+/// and no gesture caption. Enlarge and Live Activity live in the ⋯ toolbar menu,
 /// so the graph carries no chrome of its own.
 struct SessionTimelineSection: View {
     let states: [ActiveSubstanceState]
@@ -28,9 +26,10 @@ struct SessionTimelineSection: View {
     var drawsOthers = false
     var hiddenLanes: Binding<Set<SharedTimelineMix.Lane>> = .constant([])
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionCurveHeight) private var curveHeight
+    @AppStorage(.stackedLanesEnabled) private var laneModeEnabled
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
 
     var body: some View {
         Section {
@@ -53,6 +52,7 @@ struct SessionTimelineSection: View {
                     noteMarkers: noteMarkers,
                     onNoteTap: onNoteTap,
                     stackRedoses: stackRedoses,
+                    curveHeight: curveHeight,
                     dayBounded: true,
                     vitals: vitals,
                     vitalsBandEnlarged: timelineEnlarged,
@@ -74,7 +74,6 @@ struct SessionTimelineSection: View {
             .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .popoverTip(GraphGestureTip())
             if !people.isEmpty {
                 SharedTimelineLegend(people: people, ownHasCurves: ownHasCurves, ownDrawsCurve: ownDrawsCurve, hidden: hiddenLanes)
             }

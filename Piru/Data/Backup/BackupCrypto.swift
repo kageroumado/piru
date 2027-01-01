@@ -394,6 +394,39 @@ nonisolated enum BackupCrypto {
         return try open(env.sealed, using: SymmetricKey(data: key), aad: aad)
     }
 
+    /// Whether a key this device holds opens `envelopeData`: the device key,
+    /// which iCloud Keychain carries between the owner's own devices, for a
+    /// device-key backup; the automatic passphrase's derived key kept here for
+    /// a passphrase backup. A backup that opens only with a typed passphrase
+    /// or a typed key answers `false`: anyone who knows that passphrase or key
+    /// could have sealed it. The backup is opened to answer, so a yes is
+    /// certain; it costs one AES-GCM open and no key derivation.
+    static func opensWithOwnKey(_ envelopeData: Data) -> Bool {
+        opensWithOwnKey(envelopeData, storedKey: loadPassphraseKey(), deviceKey: try? readDeviceKey())
+    }
+
+    /// ``opensWithOwnKey(_:)`` with this device's keys passed in; `deviceKey` is read only
+    /// for a device-key backup.
+    static func opensWithOwnKey(
+        _ envelopeData: Data, storedKey: StoredPassphraseKey?, deviceKey: @autoclosure () -> SymmetricKey?,
+    ) -> Bool {
+        guard let env = try? inspect(envelopeData) else { return false }
+        let key: SymmetricKey
+        let aad: Data
+        switch env.kind {
+        case .deviceKey:
+            guard let loaded = deviceKey(), env.keyID.map({ $0 == keyID(of: loaded) }) ?? true else { return false }
+            key = loaded
+            aad = headerAAD(format: env.format, kind: .deviceKey, kdf: nil, keyID: env.keyID)
+        case .passphrase:
+            guard let kdf = env.kdf, let stored = storedKey, stored.salt == kdf.salt, stored.rounds == kdf.rounds
+            else { return false }
+            key = SymmetricKey(data: stored.key)
+            aad = headerAAD(format: env.format, kind: .passphrase, kdf: kdf, keyID: nil)
+        }
+        return (try? open(env.sealed, using: key, aad: aad)) != nil
+    }
+
     // MARK: - Decrypt
 
     /// Decrypt a backup envelope. For ``Envelope/Kind/passphrase`` files a
@@ -401,6 +434,47 @@ nonisolated enum BackupCrypto {
     /// the device's keychain key is used and `passphrase` is ignored.
     static func decrypt(_ envelopeData: Data, passphrase: String?) throws -> Data {
         try decrypt(envelopeData, passphrase: passphrase, storedKey: loadPassphraseKey())
+    }
+
+    /// ``decrypt(_:passphrase:)`` off the caller's actor: a passphrase runs
+    /// ``pbkdf2Rounds`` rounds of PBKDF2, and the device key is a Keychain read.
+    @concurrent
+    static func decryptOffMain(_ envelopeData: Data, passphrase: String?) async throws -> Data {
+        try decrypt(envelopeData, passphrase: passphrase)
+    }
+
+    /// ``decrypt(_:passphrase:)`` off the caller's actor, with whether a key
+    /// this device holds sealed the envelope (``opensWithOwnKey(_:)``): only
+    /// then does a restore take the public links it carries.
+    @concurrent
+    static func openOffMain(
+        _ envelopeData: Data, passphrase: String?,
+    ) async throws -> (plaintext: Data, sealedWithOwnKey: Bool) {
+        try (decrypt(envelopeData, passphrase: passphrase), opensWithOwnKey(envelopeData))
+    }
+
+    /// ``openOffMain(_:passphrase:)`` as on a device that holds none of its
+    /// own keys, the way the decoy journal opens a backup: a backup sealed
+    /// with a device key throws ``BackupError/deviceKeyUnavailable``, and a
+    /// passphrase backup opens only with `passphrase` typed.
+    @concurrent
+    static func openWithoutOwnKeysOffMain(
+        _ envelopeData: Data, passphrase: String?,
+    ) async throws -> (plaintext: Data, sealedWithOwnKey: Bool) {
+        try (decryptWithoutOwnKeys(envelopeData, passphrase: passphrase), false)
+    }
+
+    /// ``decrypt(_:passphrase:)`` without the device key or the stored
+    /// passphrase key (``openWithoutOwnKeysOffMain(_:passphrase:)``).
+    static func decryptWithoutOwnKeys(_ envelopeData: Data, passphrase: String?) throws -> Data {
+        guard try inspect(envelopeData).kind == .passphrase else { throw BackupError.deviceKeyUnavailable }
+        return try decrypt(envelopeData, passphrase: passphrase, storedKey: nil)
+    }
+
+    /// ``decrypt(_:deviceKey:)`` off the caller's actor.
+    @concurrent
+    static func decryptOffMain(_ envelopeData: Data, deviceKey key: Data) async throws -> Data {
+        try decrypt(envelopeData, deviceKey: key)
     }
 
     /// ``decrypt(_:passphrase:)`` with the device's stored passphrase key

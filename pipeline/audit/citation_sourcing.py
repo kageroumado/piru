@@ -59,13 +59,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from audit.citation_topicality import (  # noqa: E402
+from audit.citation_topicality import (
     PHARMACOLOGICAL_QUALIFIERS,
     TARGET_STOPWORDS,
     target_keys,
 )
-from audit.europepmc import Record, client  # noqa: E402
-from audit.papers import papers_cache  # noqa: E402
+from audit.europepmc import Record, client
+from audit.papers import papers_cache
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"
@@ -405,7 +405,7 @@ def _name_in_line(line_low: str, names: set[str]) -> bool:
         if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", line_low):
             return True
         compact = name.replace("-", "")
-        if len(compact) >= 4 and compact != name or "-" in line_low:
+        if (len(compact) >= 4 and compact != name) or "-" in line_low:
             if len(compact) >= 4 and re.search(
                 rf"(?<![a-z0-9]){re.escape(compact)}(?![a-z0-9])", line_compact
             ):
@@ -945,7 +945,7 @@ class ChEMBL:
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 payload = json.loads(response.read())
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
+        except urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError:
             payload = None
         self._cache[key] = payload
         self._dirty = True
@@ -1054,7 +1054,7 @@ def chembl_sources(row: Row, api: ChEMBL) -> list[dict]:
             continue
         try:
             measured = float(raw_value) * CONCENTRATION_NM[units]
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             continue
 
         for column, value, unit_class in row.values:
@@ -1466,7 +1466,7 @@ class DailyMedCache:
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
                 extracted = extract_spl_sections(resp.read())
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
+        except urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError:
             extracted = ""
         self._cache[key] = extracted
         self._dirty = True

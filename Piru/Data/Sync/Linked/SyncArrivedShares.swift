@@ -1,23 +1,21 @@
 import Foundation
+import Synchronization
 
 /// The people who began sharing their journal with the owner and whose share the owner has yet to
 /// see: each is named once at the top of the Journal (``ShareArrivedBanner``), until their journal
 /// is opened or the notice is dismissed. Sync adds and drops from its own actor while the banner
 /// acknowledges from the main actor, so every change is made under one lock.
 nonisolated enum SyncArrivedShares {
-    /// The sharers' ids joined by commas, oldest first, so a view can watch it with `@AppStorage`.
-    static let key = "sync.arrivedShares"
+    private static let lock = Mutex(())
 
-    private static let lock = NSLock()
-
-    /// The ids in a value stored under ``key``.
+    /// The ids in a value stored under `DefaultsKey.syncArrivedShares`.
     static func ids(in stored: String) -> [UUID] {
         stored.split(separator: ",").compactMap { UUID(uuidString: String($0)) }
     }
 
     /// Everyone waiting to be named, oldest first.
     static func all(in defaults: UserDefaults = .standard) -> [UUID] {
-        ids(in: defaults.string(forKey: key) ?? "")
+        ids(in: defaults[.syncArrivedShares])
     }
 
     /// A journal `sharer` shares arrived on this device.
@@ -36,15 +34,15 @@ nonisolated enum SyncArrivedShares {
     }
 
     private static func change(_ defaults: UserDefaults, _ body: ([UUID]) -> [UUID]) {
-        lock.lock()
-        defer { lock.unlock() }
-        let current = all(in: defaults)
-        let next = body(current)
-        guard next != current else { return }
-        if next.isEmpty {
-            defaults.removeObject(forKey: key)
-        } else {
-            defaults.set(next.map(\.uuidString).joined(separator: ","), forKey: key)
+        lock.withLock { _ in
+            let current = all(in: defaults)
+            let next = body(current)
+            guard next != current else { return }
+            if next.isEmpty {
+                defaults.remove(.syncArrivedShares)
+            } else {
+                defaults[.syncArrivedShares] = next.map(\.uuidString).joined(separator: ",")
+            }
         }
     }
 }

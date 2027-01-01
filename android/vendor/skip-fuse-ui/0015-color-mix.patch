@@ -1,0 +1,51 @@
+Implement Color.mix(with:by:in:) through SkipUI, mixing when the view renders: https://github.com/skiptools/skip-fuse-ui/pull/208 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Color/Color.swift b/Sources/SkipSwiftUI/Color/Color.swift
+index 0ca0534..b41072b 100644
+--- a/Sources/SkipSwiftUI/Color/Color.swift
++++ b/Sources/SkipSwiftUI/Color/Color.swift
+@@ -64,6 +64,7 @@ enum ColorType : Hashable, Sendable {
+     case named(String, Bundle?)
+     case systemBackground
+     indirect case saturate(ColorSpec, Double)
++    indirect case mix(ColorSpec, ColorSpec, Double, Gradient.ColorSpace)
+ }
+ 
+ extension Color : View {
+@@ -127,6 +128,8 @@ extension Color : SkipUIBridging {
+             SkipUI.Color._background
+         case .saturate(let spec, let multiplier):
+             Java_color(for: spec).saturate(by: multiplier)
++        case .mix(let spec, let other, let fraction, let colorSpace):
++            Java_color(for: spec).mix(with: Java_color(for: other), by: fraction, bridgedColorSpace: colorSpace.identifier)
+         }
+         guard spec.opacity != 1.0 else {
+             return color
+@@ -240,9 +243,8 @@ extension Color {
+         return Color(spec: spec)
+     }
+ 
+-    @available(*, unavailable)
+     public func mix(with rhs: Color, by fraction: Double, in colorSpace: Gradient.ColorSpace = .perceptual) -> Color {
+-        fatalError()
++        return Color(spec: .init(.mix(spec, rhs.spec, fraction, colorSpace)))
+     }
+ }
+ 
+diff --git a/Sources/SkipSwiftUI/Graphics/Gradient.swift b/Sources/SkipSwiftUI/Graphics/Gradient.swift
+index 7bb6f4c..e46a049 100644
+--- a/Sources/SkipSwiftUI/Graphics/Gradient.swift
++++ b/Sources/SkipSwiftUI/Graphics/Gradient.swift
+@@ -35,8 +35,10 @@ import SkipUI
+ 
+ extension Gradient {
+     public struct ColorSpace : Hashable, Sendable {
+-        public static let device = ColorSpace()
+-        public static let perceptual = ColorSpace()
++        let identifier: Int // For bridging
++
++        public static let device = ColorSpace(identifier: 0)
++        public static let perceptual = ColorSpace(identifier: 1)
+     }
+ 
+     public func colorSpace(_ space: Gradient.ColorSpace) -> AnyGradient {

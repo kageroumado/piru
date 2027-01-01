@@ -69,7 +69,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M1",
           "radioligand_or_probe": "[3H]-NMS or [3H]-QNB (typical for PDSP entries)",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M2",
@@ -84,7 +84,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M2",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M3",
@@ -99,7 +99,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M3",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M4",
@@ -114,7 +114,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M4",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M5",
@@ -129,7 +129,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M5",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "SERT",
@@ -144,7 +144,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293 expressing human SERT",
           "radioligand_or_probe": "[3H]-citalopram or [3H]-paroxetine (compendium entry)",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "NET",
@@ -159,7 +159,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293 expressing human NET",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "DAT",
@@ -174,7 +174,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293 expressing human DAT",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         }
       ],
       "functional": [],
@@ -312,7 +312,7 @@
       "pmid:19885040",
       "pmid:16413139",
       "pmid:11736858",
-      "https://pdsp.unc.edu/databases/kidb.php",
+      "https://pdsp.unc.edu/kidb2/kidb/web/",
       "https://en.wikipedia.org/wiki/Chlorphenamine"
     ]
   },
@@ -358,7 +358,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human H1 receptor (recombinant)",
           "radioligand_or_probe": "[3H]-mepyramine (typical)",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "H2",
@@ -373,7 +373,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human H2",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M1",
@@ -403,7 +403,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M2",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M3",
@@ -418,7 +418,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M3",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M4",
@@ -433,7 +433,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M4",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "M5",
@@ -448,7 +448,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human M5",
           "radioligand_or_probe": "[3H]-NMS",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "D2",
@@ -463,7 +463,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human D2",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "D3",
@@ -478,7 +478,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human D3",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "5-HT2A",
@@ -493,7 +493,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human 5-HT2A",
           "radioligand_or_probe": "[3H]-ketanserin (typical for PDSP)",
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "5-HT2C",
@@ -508,7 +508,7 @@
           "species": "human",
           "tissue_or_cell": "cloned human 5-HT2C",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "α1A",
@@ -523,7 +523,7 @@
           "species": "rat",
           "tissue_or_cell": "cloned rat α1A",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         },
         {
           "target": "α1B",
@@ -538,7 +538,7 @@
           "species": "rat",
           "tissue_or_cell": "cloned rat α1B",
           "radioligand_or_probe": null,
-          "reference": "https://pdsp.unc.edu/databases/kidb.php"
+          "reference": "https://pdsp.unc.edu/kidb2/kidb/web/"
         }
       ],
       "functional": [
@@ -674,7 +674,7 @@
       "pmid:2884340",
       "doi:10.1016/j.phrs.2009.05.008",
       "ncbi:books/NBK544361",
-      "https://pdsp.unc.edu/databases/kidb.php",
+      "https://pdsp.unc.edu/kidb2/kidb/web/",
       "https://en.wikipedia.org/wiki/Promethazine",
       "medscape:viewarticle/406904"
     ]
@@ -928,7 +928,7 @@
       "pmid:26955968",
       "doi:10.1111/j.1365-2125.2011.03936.x",
       "https://en.wikipedia.org/wiki/Scopolamine",
-      "https://pdsp.unc.edu/databases/kidb.php"
+      "https://pdsp.unc.edu/kidb2/kidb/web/"
     ]
   },
   {
@@ -1017,7 +1017,7 @@
       "doi:10.1016/j.phrs.2009.05.008",
       "pmid:25339374",
       "ncbi:books/NBK534844",
-      "https://pdsp.unc.edu/databases/kidb.php"
+      "https://pdsp.unc.edu/kidb2/kidb/web/"
     ]
   },
   {

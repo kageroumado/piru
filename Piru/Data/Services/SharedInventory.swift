@@ -173,8 +173,15 @@ final class SharedInventory {
     }
 
     private static func canonicalPath(_ url: URL) -> String {
-        url.resolvingSymlinksInPath().standardizedFileURL.path
+        if let path = canonicalPaths[url] { return path }
+        let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+        canonicalPaths[url] = path
+        return path
     }
+
+    /// Each store URL's resolved path, by the URL: resolving reads the file system, and every
+    /// recompute asks for every item's store. A store's folder never moves while the app runs.
+    private static var canonicalPaths: [URL: String] = [:]
 
     // MARK: - Writing
 
@@ -185,7 +192,7 @@ final class SharedInventory {
         let owner = profileID(owningStoreOf: item, directory: directory) ?? ProfileScope.currentID
         ProfileScope.$pinned.withValue(owner) { body() }
         if owner != directory.activeProfileID {
-            try? item.modelContext?.save()
+            item.modelContext?.saveOrLog("shared inventory")
         }
     }
 
@@ -195,7 +202,7 @@ final class SharedInventory {
         let others = profiles.filter { $0 != directory.activeProfileID && directory.profile(id: $0) != nil }
         guard Set(others) != Set(item.sharedWith) else { return }
         item.sharedWith = others
-        try? item.modelContext?.save()
+        item.modelContext?.saveOrLog("inventory sharing")
         await refresh()
     }
 
@@ -212,7 +219,7 @@ final class SharedInventory {
             for item in (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? [] where item.sharedWith.contains(id) {
                 item.sharedWith.removeAll { $0 == id }
             }
-            try? context.save()
+            context.saveOrLog("inventory after profile delete")
         }
         await refresh()
     }
@@ -302,7 +309,7 @@ final class SharedInventory {
                 // Every sibling of each substance, so form routing sees them all.
                 let fired = InventoryService.recompute(forSubstances: Set(items.map(\.substance)), in: context, notify: notify)
                 alerts += fired.map { Alert(profileID: ProfileScope.currentID, itemID: $0) }
-                if context.hasChanges { try? context.save() }
+                if context.hasChanges { context.saveOrLog("shared inventory write-back") }
                 next += items.filter { !$0.sharedWith.isEmpty }.map { Entry(ownerID: ownerID, item: $0) }
             }
         }

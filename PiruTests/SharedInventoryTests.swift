@@ -208,7 +208,7 @@ struct SharedInventoryTests {
 
         let data = try DataExportImport.exportBackupJSON(context: mine, directory: source)
         let (restored, _) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
         )
 

@@ -1,6 +1,6 @@
 import Foundation
 import ObjectiveC
-import os
+import Synchronization
 
 /// The language the app runs in, chosen in Settings ▸ Language, or ``system`` to follow
 /// the device. The cases are exactly the localizations the string catalogs ship.
@@ -85,10 +85,6 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 
 /// Where the choice is kept: the app's `AppleLanguages`, mirrored into the app group.
 nonisolated enum AppLanguageStore {
-    /// App group key the widget and the Live Activity read.
-    static let mirrorKey = "appLanguage"
-    static let appleLanguagesKey = "AppleLanguages"
-
     /// The choice as the app's own defaults hold it. `persistentDomain` reads this
     /// app's domain alone, so the device's global language list never reads as a
     /// choice.
@@ -104,26 +100,26 @@ nonisolated enum AppLanguageStore {
             return AppLanguage(appleLanguages: launch)
         }
         let own = domain.flatMap { defaults.persistentDomain(forName: $0) }
-        return AppLanguage(appleLanguages: own?[appleLanguagesKey] as? [String])
+        return AppLanguage(appleLanguages: own?[DefaultsKey<[String]?>.appleLanguages.name] as? [String])
     }
 
     /// `AppleLanguages` as passed on the command line, if it was.
     static func launchArgumentLanguages() -> [String]? {
-        UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[appleLanguagesKey] as? [String]
+        UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[DefaultsKey<[String]?>.appleLanguages.name] as? [String]
     }
 
     /// The choice as the app group mirror holds it, for the extensions.
     static func mirroredChoice(in group: UserDefaults?) -> AppLanguage {
-        group?.string(forKey: mirrorKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        group?[.appLanguage] ?? .system
     }
 
     /// Persist `choice`: `AppleLanguages` for the next launch, the mirror for the
     /// extensions.
     static func save(_ choice: AppLanguage, in defaults: UserDefaults = .standard, group: UserDefaults?) {
         if let localization = choice.localization {
-            defaults.set([localization], forKey: appleLanguagesKey)
+            defaults[.appleLanguages] = [localization]
         } else {
-            defaults.removeObject(forKey: appleLanguagesKey)
+            defaults.remove(.appleLanguages)
         }
         mirror(choice, in: group)
     }
@@ -131,9 +127,9 @@ nonisolated enum AppLanguageStore {
     /// Write only the extensions' copy.
     static func mirror(_ choice: AppLanguage, in group: UserDefaults?) {
         if choice.localization != nil {
-            group?.set(choice.rawValue, forKey: mirrorKey)
+            group?[.appLanguage] = choice
         } else {
-            group?.removeObject(forKey: mirrorKey)
+            group?.remove(.appLanguage)
         }
     }
 
@@ -142,7 +138,7 @@ nonisolated enum AppLanguageStore {
     static var deviceLanguages: [String] {
         if let launch = launchArgumentLanguages() { return launch }
         let global = CFPreferencesCopyValue(
-            appleLanguagesKey as CFString,
+            DefaultsKey<[String]?>.appleLanguages.name as CFString,
             kCFPreferencesAnyApplication,
             kCFPreferencesCurrentUser,
             kCFPreferencesAnyHost,
@@ -173,7 +169,7 @@ nonisolated enum AppLanguageRuntime {
         }
     }
 
-    private static let state = OSAllocatedUnfairLock(initialState: State())
+    private static let state = Mutex(State())
 
     /// The choice in effect.
     static var choice: AppLanguage {
@@ -231,14 +227,14 @@ nonisolated enum AppLanguageRuntime {
     /// the markdown and inflection a key carries still parsed.
     private static let sourceLanguageBundle: Bundle? = {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PiruSourceLanguage.lproj", isDirectory: true)
+            .appending(path: "PiruSourceLanguage.lproj", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return Bundle(path: directory.path)
     }()
 
     /// Apply the app's choice inside an extension, from the app group mirror.
     static func applyMirroredChoice() {
-        apply(AppLanguageStore.mirroredChoice(in: UserDefaults(suiteName: AppIdentity.appGroup)))
+        apply(Defaults[.appLanguage] ?? .system)
     }
 
     fileprivate static var overrideBundle: Bundle? {
@@ -267,6 +263,9 @@ nonisolated enum AppLanguageRuntime {
 /// localization list taken from the launch locale, through other selectors.
 /// Those are answered here too, or every string a body computes would stay in
 /// the launch language until a relaunch.
+///
+/// `@unchecked Sendable` restates what `NSBundle` declares, as Swift requires of
+/// a subclass; the class stores nothing of its own.
 private final nonisolated class LanguageOverrideBundle: Bundle, @unchecked Sendable {
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
         if let bundle = AppLanguageRuntime.overrideBundle {

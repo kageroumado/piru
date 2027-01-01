@@ -64,7 +64,7 @@ struct ClassCardTests {
     @Test
     func `Every curated drug class is accounted for`() {
         let departures: Set = ["melatonergic", "neurosteroid", "opioidergic", "atypical"]
-        let classes = SubstanceReadModel.drugClasses(db: SubstanceStore.shared.substancesDB)
+        let classes = CuratedTableCache.drugClasses(db: SubstanceStore.shared.substancesDB)
         #expect(!classes.isEmpty)
         for (name, curated) in classes {
             #expect(

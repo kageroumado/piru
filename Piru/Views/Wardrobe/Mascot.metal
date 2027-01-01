@@ -30,7 +30,7 @@ struct MascotShape {
 };
 
 struct MascotPaint {
-    float4 color;       // linear, with opacity
+    float4 color;       // linear Display P3, with opacity
     float3 glow;
     float rough;
     float metal;
@@ -115,8 +115,9 @@ fragment float4 mascotFragment(MascotFragment in [[stage_in]],
     float3 body = paint.color.rgb * (1 - paint.metal);
     float3 f0 = mix(float3(0.04), paint.color.rgb, paint.metal);
 
-    const float3 skyColor = float3(1.0, 0.95686, 0.97255), groundColor = float3(0.66275, 0.55294, 0.62745);
-    const float3 rimColor = float3(1.0, 0.81961, 0.8902) * 0.45;
+    // Linear Display P3, like every color here.
+    const float3 skyColor = float3(0.99234, 0.95829, 0.97188), groundColor = float3(0.64325, 0.55659, 0.62266);
+    const float3 rimColor = float3(0.96797, 0.8256, 0.88697) * 0.45;
     const float3 keyWay = normalize(float3(2.5, 4, 5)), rimWay = normalize(float3(-4, 2, -3));
 
     float3 light = body * mix(groundColor, skyColor, 0.5 * n.y + 0.5) * frame.sky;
@@ -145,5 +146,5 @@ vertex MascotShadow mascotShadowVertex(uint id [[vertex_id]],
 
 fragment float4 mascotShadowFragment(MascotShadow in [[stage_in]], constant float4 &shadow [[buffer(2)]]) {
     float strength = saturate(1 - length(in.at)) * shadow.w;
-    return float4(float3(0.061, 0.0097, 0.0319) * strength, strength);
+    return float4(float3(0.05189, 0.0114, 0.03079) * strength, strength);
 }

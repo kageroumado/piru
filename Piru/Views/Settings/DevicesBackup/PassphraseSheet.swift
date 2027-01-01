@@ -28,6 +28,7 @@ struct PassphraseSheet: View {
                         .passphraseEntry()
                 } footer: {
                     strengthFooter
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
 

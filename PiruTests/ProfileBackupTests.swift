@@ -29,18 +29,18 @@ struct ProfileBackupTests {
         let (directory, _) = try makeScratchProfileDirectory()
         let context = directory.activeContainer.mainContext
         let single = try DataExportImport.exportBackupJSON(context: context, directory: directory)
-        #expect(BackupManager.replacesOwnerJournal(single, strategy: .replace, directory: directory))
-        #expect(!BackupManager.replacesOwnerJournal(single, strategy: .merge, directory: directory))
+        #expect(BackupRestore.replacesOwnerJournal(single, strategy: .replace, directory: directory))
+        #expect(!BackupRestore.replacesOwnerJournal(single, strategy: .merge, directory: directory))
 
         let alice = try directory.addProfile(name: "Alice")
         let several = try DataExportImport.exportBackupJSON(context: context, directory: directory)
         _ = try #require(directory.activate(alice.id))
         #expect(!directory.activeProfile.isOwner)
         // One journal goes into the open profile's; several bring the owner's back with them.
-        #expect(!BackupManager.replacesOwnerJournal(single, strategy: .replace, directory: directory))
-        #expect(!BackupManager.replacesOwnerJournal(nil, strategy: .replace, directory: directory))
-        #expect(BackupManager.replacesOwnerJournal(several, strategy: .replace, directory: directory))
-        #expect(!BackupManager.replacesOwnerJournal(several, strategy: .merge, directory: directory))
+        #expect(!BackupRestore.replacesOwnerJournal(single, strategy: .replace, directory: directory))
+        #expect(!BackupRestore.replacesOwnerJournal(nil, strategy: .replace, directory: directory))
+        #expect(BackupRestore.replacesOwnerJournal(several, strategy: .replace, directory: directory))
+        #expect(!BackupRestore.replacesOwnerJournal(several, strategy: .merge, directory: directory))
     }
 
     @Test
@@ -81,7 +81,7 @@ struct ProfileBackupTests {
         #expect(section.journals.map(\.profileID) == [alice.id, bob.id])
 
         let (restored, _) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
         )
         // The source's owner is another device's: by default its journal goes
@@ -127,7 +127,7 @@ struct ProfileBackupTests {
         let (target, _) = try makeScratchProfileDirectory()
         let alice = try target.addProfile(name: "Alice")
         let aliceContainer = try #require(target.activate(alice.id))
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: aliceContainer.mainContext, directory: target,
         )
         #expect(try Self.doses(in: aliceContainer) == ["Caffeine"])
@@ -202,7 +202,7 @@ struct ProfileBackupTests {
         )
 
         let (target, _) = try makeScratchProfileDirectory()
-        #expect(BackupManager.shared.profileConflicts(in: data, directory: target).isEmpty)
+        #expect(BackupRestore.profileConflicts(in: data, directory: target).isEmpty)
         try BackupFileImport.importJSON(data, context: target.activeContainer.mainContext, directory: target)
         #expect(target.profiles.map(\.id) == [target.owner.id, alice.id])
         #expect(try Self.doses(in: target.activeContainer) == ["Caffeine"])
@@ -229,10 +229,10 @@ struct ProfileBackupTests {
         }
 
         let same = try device(renaming: false)
-        #expect(BackupManager.shared.profileConflicts(in: data, directory: same).map(\.kind) == [.otherOwner])
+        #expect(BackupRestore.profileConflicts(in: data, directory: same).map(\.kind) == [.otherOwner])
 
         let kept = try device(renaming: true)
-        let conflicts = BackupManager.shared.profileConflicts(in: data, directory: kept)
+        let conflicts = BackupRestore.profileConflicts(in: data, directory: kept)
         #expect(conflicts.map(\.kind) == [.otherOwner, .details])
         let detail = try #require(conflicts.first { $0.kind == .details })
         #expect(detail.incoming.name == "Alice")
@@ -261,7 +261,7 @@ struct ProfileBackupTests {
         let data = try DataExportImport.exportBackupJSON(context: source.activeContainer.mainContext, directory: source)
 
         let (merged, _) = try makeScratchProfileDirectory()
-        let conflict = try #require(BackupManager.shared.profileConflicts(in: data, directory: merged).first)
+        let conflict = try #require(BackupRestore.profileConflicts(in: data, directory: merged).first)
         #expect(conflict.kind == .otherOwner)
         #expect(conflict.choices == [.keepThisDevice, .useBackup, .newProfile])
         try BackupFileImport.importJSON(data, context: merged.activeContainer.mainContext, directory: merged)

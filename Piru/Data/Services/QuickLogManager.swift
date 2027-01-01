@@ -10,9 +10,6 @@ import SwiftData
 /// "keep a fixed order" preference on, logging never reorders — it only refreshes
 /// recency and appends genuinely new doses at the back.
 enum QuickLogManager {
-    /// `@AppStorage` key for the "keep a fixed order" preference (default off).
-    static let fixedOrderDefaultsKey = "quickLogFixedOrder"
-
     // MARK: - Seeding
 
     /// Populate the curated list from dose history so existing users keep their
@@ -113,7 +110,7 @@ enum QuickLogManager {
                 ))
             }
         }
-        try? context.save()
+        context.saveOrLog("seed quick log")
     }
 
     // MARK: - Maintenance on log
@@ -122,7 +119,7 @@ enum QuickLogManager {
     /// (alcohol) rides along so the chip becomes a re-loggable drink, not a bare
     /// gram amount; `nil` for ordinary mass doses.
     struct LoggedDose {
-        let substance: String
+        var substance: String
         let route: RouteOfAdministration
         let amount: Double
         let unit: String
@@ -151,11 +148,9 @@ enum QuickLogManager {
     /// straight back on the next open. Logging the substance again clears its
     /// entry (see ``apply(_:fixedOrder:all:context:)``), so the suppression is a
     /// statement about the list, not a ban.
-    static let suppressedRecentsDefaultsKey = "quickLogSuppressedRecents"
-
     static var suppressedRecents: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: suppressedRecentsDefaultsKey) ?? []) }
-        set { UserDefaults.standard.set(Array(newValue), forKey: suppressedRecentsDefaultsKey) }
+        get { Set(Defaults[.quickLogSuppressedRecents]) }
+        set { Defaults[.quickLogSuppressedRecents] = Array(newValue) }
     }
 
     /// Remove a whole substance from the quick-log list — every chip, every
@@ -166,7 +161,7 @@ enum QuickLogManager {
             context.delete(dose)
         }
         suppressedRecents.insert(identityKey)
-        try? context.save()
+        context.saveOrLog("remove quick log recent")
     }
 
     /// Record several freshly-logged doses in one pass. Each refreshes recency
@@ -190,7 +185,7 @@ enum QuickLogManager {
             apply(dose, fixedOrder: fixedOrder, all: &all, context: context)
         }
         if save {
-            try? context.save()
+            context.saveOrLog("quick log recents")
         }
     }
 
@@ -203,6 +198,14 @@ enum QuickLogManager {
         all: inout [QuickLogDose],
         context: ModelContext,
     ) {
+        // An ester typed into the name keys on the ester facet, as the logged
+        // dose does (``EsterIdentityBackfillMigration/stampIdentity(on:)``).
+        var dose = dose
+        if dose.saltForm == nil, let ester = EsterIdentityBackfillMigration.esterIdentity(for: dose.substance) {
+            dose.substance = ester.base
+            dose.substanceUID = ester.uid
+            dose.saltForm = ester.ester
+        }
         // Group by substance *identity* (family + form facets), not name, so a
         // Concerta dose floats its own chip rather than merging into Ritalin's.
         let identity = QuickLogDose.identityKey(

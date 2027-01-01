@@ -12,6 +12,7 @@ Shared/Models/InventoryItem.swift
 Shared/Models/LabMeasurement.swift
 Shared/Models/NotificationPreferences.swift
 Shared/Models/PiruSchema.swift
+Shared/Models/PublishedShare.swift
 Shared/Models/QuickLogDose.swift
 Shared/Models/RoutineOccurrence.swift
 Shared/Models/Session.swift
@@ -28,9 +29,13 @@ Shared/Formatting/P3Color.swift
 Shared/Formatting/Oklch.swift
 Shared/Formatting/Oklch+DisplayP3.swift
 Shared/AppLanguage.swift
-Shared/Formatting/DoseFormatting.swift
+Shared/Formatting/DoseReadout.swift
+Shared/Extensions/FixedWidthInteger+Saturating.swift
+Shared/Extensions/Double+DoseFormatting.swift
+Shared/Extensions/String+DoseUnits.swift
+Shared/Extensions/TimeInterval+Duration.swift
 Shared/InjectionSite.swift
-Shared/CalendarSessionDay.swift
+Shared/Extensions/Calendar+JournalDay.swift
 Piru/Data/Sync/SyncPrimitives.swift
 Piru/Data/Sync/SyncChange.swift
 Piru/Data/Sync/SyncLedger.swift

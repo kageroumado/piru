@@ -83,6 +83,7 @@ final class JournalModel {
         let derived: [PersistentIdentifier: EntryDerived]
         let rows: [PersistentIdentifier: CachedRow]
         let fingerprints: [PersistentIdentifier: Int]
+        let fingerprintsReadAt: Int?
         let colorSignature: Int?
         let substances: [UsageSubstanceRef]
         let categories: [SubstanceCategory]
@@ -120,6 +121,13 @@ final class JournalModel {
     /// in its process reads.
     @ObservationIgnored var readSurroundings: () -> Surroundings = { .current }
 
+    /// The doses the journal's commits after a log revision touched, `nil` when
+    /// they are not known (``DoseLogService/dosesTouched(since:)``). A test
+    /// hands its own.
+    @ObservationIgnored var readTouchedDoses: (Int) -> Set<PersistentIdentifier>? = {
+        DoseLogService.shared.dosesTouched(since: $0)
+    }
+
     /// The last finished derive and the store it read. A Journal made after it
     /// (the Search tab's, or every Journal once a chosen skin re-creates the
     /// app's root) starts from this instead of resolving the whole log again.
@@ -132,7 +140,8 @@ final class JournalModel {
         guard let builtLogRevision else { return }
         Self.handoverContext = context
         Self.handover = Resolved(
-            derived: derived, rows: rows, fingerprints: fingerprints, colorSignature: lastColorSignature,
+            derived: derived, rows: rows, fingerprints: fingerprints, fingerprintsReadAt: fingerprintsReadAt,
+            colorSignature: lastColorSignature,
             substances: substances, categories: categories, tags: tags, routes: routes, logRevision: builtLogRevision,
             customRevision: lastCustomRevision, surroundings: resolvedUnder,
         )
@@ -154,6 +163,7 @@ final class JournalModel {
         derived = resolved.derived
         rows = resolved.rows
         fingerprints = resolved.fingerprints
+        fingerprintsReadAt = resolved.fingerprintsReadAt
         lastColorSignature = resolved.colorSignature
         lastCustomRevision = customRevision
         resolvedUnder = surroundings
@@ -262,6 +272,10 @@ final class JournalModel {
     /// decide what to re-resolve — so a new dose against five years of history
     /// resolves *one* entry, not the whole table. See ``rebuildDerived``.
     private var fingerprints: [PersistentIdentifier: Int] = [:]
+    /// The log revision every one of ``fingerprints`` was read at, `nil` when
+    /// the last finished derive was given none. A derive at a later revision
+    /// hashes only the doses the commits since then touched.
+    private var fingerprintsReadAt: Int?
     /// Signature of the color assignments the `derived` states were resolved
     /// under. Under another signature each dose's tint is checked against the
     /// one it resolved to, and the doses whose tint moved are resolved again.
@@ -409,6 +423,7 @@ final class JournalModel {
         guard !seededDerived.isEmpty else { return false }
         derived = seededDerived
         fingerprints = seededFingerprints
+        fingerprintsReadAt = nil
         lastColorSignature = colorSignature
         lastCustomRevision = CustomSubstanceStore.shared.revision
         resolvedUnder = surroundings
@@ -450,13 +465,18 @@ final class JournalModel {
     /// it resolved to carries the tint it was resolved with. A custom-substance
     /// edit resolves the whole set again, and so does a derive under other
     /// ``Surroundings`` than ``resolvedUnder``.
-    /// - Parameter onPrefixReady: Invoked once the newest-first prefix (the
-    ///   visible Day window) has been resolved and published, so the caller can
-    ///   regroup and paint the cards before the tail finishes. Not called when a
-    ///   newer derive has already superseded this one.
+    /// - Parameters:
+    ///   - logRevision: `DoseLogService.shownRevision` when `entries` were read.
+    ///     Given, a dose the commits since the last derive did not touch keeps its
+    ///     fingerprint unread; `nil` fingerprints every dose.
+    ///   - onPrefixReady: Invoked once the newest-first prefix (the visible Day
+    ///     window) has been resolved and published, so the caller can regroup and
+    ///     paint the cards before the tail finishes. Not called when a newer
+    ///     derive has already superseded this one.
     func rebuildDerived(
         entries: [DoseEntry],
         colors: [SubstanceColor],
+        logRevision: Int? = nil,
         onPrefixReady: () -> Void = {},
     ) async {
         deriveGeneration += 1
@@ -475,7 +495,7 @@ final class JournalModel {
         // durations, half-life). Awaiting the off-main prefill started at launch
         // turns the per-entry resolves into dict hits instead of ~50 cold heavy
         // SQL reads on the main actor. A newer derive may land while we wait.
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let rows = await cachedRows
         guard gen == deriveGeneration else { return }
 
@@ -514,13 +534,23 @@ final class JournalModel {
         var newFingerprints: [PersistentIdentifier: Int] = [:]
         newFingerprints.reserveCapacity(entries.count)
         var resolvedCount = 0
+        // The doses moved since the fingerprints were read; the rest keep theirs.
+        let touched: Set<PersistentIdentifier>? = if logRevision != nil, let fingerprintsReadAt {
+            readTouchedDoses(fingerprintsReadAt)
+        } else {
+            nil
+        }
 
         /// Resolve one newest-first slice into the working map, reusing the cached
         /// `EntryDerived` for entries byte-identical to the last derive.
         func resolve(_ slice: ArraySlice<DoseEntry>) {
             for entry in slice {
                 let id = entry.persistentModelID
-                let fp = Self.fingerprint(entry)
+                let fp = if let touched, !touched.contains(id), let known = fingerprints[id] {
+                    known
+                } else {
+                    Self.fingerprint(entry)
+                }
                 newFingerprints[id] = fp
                 if !invalidateAll, fingerprints[id] == fp, let known = newDerived[id],
                    !colorsChanged || keepsTint(known, of: entry) {
@@ -638,6 +668,7 @@ final class JournalModel {
         // moved no dose's tint still re-keys the launch cache, which is read
         // back under the colors' signature.
         if !invalidateAll, resolvedCount == 0, removed.isEmpty {
+            fingerprintsReadAt = logRevision
             if colorsChanged {
                 lastColorSignature = colorSignature
                 saveLaunchCache()
@@ -648,6 +679,7 @@ final class JournalModel {
         resolvedUnder = surroundingsHeld ? surroundings : nil
         derived = newDerived
         fingerprints = newFingerprints
+        fingerprintsReadAt = logRevision
         lastColorSignature = colorSignature
         lastCustomRevision = customRevision
         // Bump the revision when the *tail* (resolved after the phase-1 regroup)
@@ -724,6 +756,7 @@ final class JournalModel {
         revision: Int,
         dayBoundaryHour: Int,
         hiddenTimelineSubstances: Set<String> = [],
+        searchesSessions: Bool = false,
     ) {
         groupedSearchText = searchText
         rebuildGroups(
@@ -740,12 +773,16 @@ final class JournalModel {
             stackRedoses: stackRedoses,
             revision: revision,
             dayBoundaryHour: dayBoundaryHour,
+            searchesSessions: searchesSessions,
         )
     }
 
     /// Re-filter and re-bucket. Pure grouping work — timelines come from
     /// `derived`, so no PK recompute. Guarded so an identical filter/grouping
     /// selection doesn't re-bucket.
+    /// - Parameter searchesSessions: The Search tab's reading of `searchText`:
+    ///   a session matches whole, by one of its doses, its title, summary or
+    ///   notes, or its day. Otherwise the query matches dose by dose.
     func rebuildGroups(
         entries: [DoseEntry],
         grouping: JournalGrouping,
@@ -760,9 +797,11 @@ final class JournalModel {
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        searchesSessions: Bool = false,
     ) {
         var sigHasher = Hasher()
         sigHasher.combine(grouping)
+        sigHasher.combine(searchesSessions)
         // The Day Starts At hour moves entries between day headers.
         sigHasher.combine(dayBoundaryHour)
         sigHasher.combine(groupKey)
@@ -797,15 +836,24 @@ final class JournalModel {
         hasMoreSessions = false
 
         let calendar = Calendar.current
-        let result = filteredEntries(
+        var result = filteredEntries(
             entries: entries,
-            searchText: searchText,
             filterSubstances: filterSubstances,
             filterTags: filterTags,
             filterCategories: filterCategories,
             filterRoutes: filterRoutes,
             hiddenCategories: hiddenCategories,
         )
+        if !searchText.isEmpty, let matches = doseMatcher(for: searchText) {
+            if searchesSessions {
+                result = wholeSessions(
+                    in: result, matching: searchText, doses: matches,
+                    revision: revision, dayBoundaryHour: dayBoundaryHour, calendar: calendar,
+                )
+            } else {
+                result = result.filter(matches)
+            }
+        }
         filtered = result
 
         switch grouping {
@@ -815,8 +863,9 @@ final class JournalModel {
         case .byDay:
             // Group the filtered doses by their persisted session (decided at log
             // time), build one card per session, then bucket the cards under day
-            // headers by each session's start day. A filtered view simply shows
-            // the subset of a session's doses — membership stays correct because
+            // headers by each session's start day. A filtered view shows the
+            // doses of a session that passed (on the Search tab, every dose of a
+            // session the search matched) — membership stays correct because
             // it was decided from *all* doses at assignment time, not here.
             var bySession: [PersistentIdentifier: (session: Session?, entries: [DoseEntry])] = [:]
             var order: [PersistentIdentifier] = []
@@ -846,13 +895,17 @@ final class JournalModel {
                 let sessionEntries = bucket.entries.sorted { $0.timestamp < $1.timestamp }
                 var states: [ActiveSubstanceState] = []
                 var markers: [DoseMarker] = []
+                var titles: [String] = []
+                titles.reserveCapacity(sessionEntries.count)
                 for entry in sessionEntries {
-                    guard let d = derived[entry.persistentModelID] else { continue }
+                    let d = derived[entry.persistentModelID]
+                    titles.append(d?.title ?? DoseTitle.resolve(for: entry))
+                    guard let d else { continue }
                     if TimelineVisibility.hides(entry: entry, hidden: hiddenTimelineSubstances) { continue }
                     if let state = d.state { states.append(state) }
                     if let marker = d.marker { markers.append(marker) }
                 }
-                cards.append(SessionCard(session: bucket.session, entries: sessionEntries, states: states, markers: markers))
+                cards.append(SessionCard(session: bucket.session, entries: sessionEntries, titles: titles, states: states, markers: markers))
             }
 
             // Each session goes under its start's journal day, so with a 4 AM
@@ -869,7 +922,7 @@ final class JournalModel {
 
             // Prewarm each session card's PK geometry off-main so the compact
             // graphs render as synchronous cache hits when scrolled into view —
-            // no placeholder→graph flip, no per-card detached task.
+            // no placeholder→graph flip, no per-card compute.
             TimelineModelCache.shared.prewarm(
                 cards.map { (substances: $0.states, markers: $0.markers) },
                 stackRedoses: stackRedoses,
@@ -903,9 +956,10 @@ final class JournalModel {
         }
     }
 
+    /// `entries` under the facets and Hidden Classes; the search is applied
+    /// after, on what is left.
     private func filteredEntries(
         entries: [DoseEntry],
-        searchText: String,
         filterSubstances: Set<String>,
         filterTags: Set<String>,
         filterCategories: Set<SubstanceCategory>,
@@ -944,32 +998,6 @@ final class JournalModel {
             result = result.filter { filterRoutes.contains($0.route) }
         }
 
-        if !searchText.isEmpty {
-            let query = searchText
-            if query.hasPrefix("#") {
-                let tagQuery = String(query.dropFirst()).lowercased()
-                if !tagQuery.isEmpty {
-                    result = result.filter { entry in
-                        entry.tags.contains { $0.localizedCaseInsensitiveContains(tagQuery) }
-                    }
-                }
-            } else {
-                // The stored name alone misses what the user sees: a Dexamfetamine
-                // dose is stored as Amphetamine with isomer D, and a UK
-                // Paracetamol dose as Acetaminophen.
-                let name = SubstanceNameQuery(query)
-                let canonical = LocalizedSubstanceName.canonicalName(matching: query)
-                let productKey = EffectSubstanceCatalog.profileKey(query)
-                result = result.filter {
-                    $0.substance == canonical || name.matches($0.substance) ||
-                        (derived[$0.persistentModelID].map { name.matches($0.title) } ?? false) ||
-                        ($0.productName.map { name.matches($0) || EffectSubstanceCatalog.profileKey($0) == productKey } ?? false) ||
-                        ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
-                        $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
-                }
-            }
-        }
-
         if !filterCategories.isEmpty {
             result = result.filter { entry in
                 guard let category = derived[entry.persistentModelID]?.category else { return false }
@@ -978,5 +1006,130 @@ final class JournalModel {
         }
 
         return result
+    }
+
+    // MARK: - Search
+
+    /// Whether a dose matches `query`: `#tag` reads its tags alone; any other
+    /// query its stored, canonical or resolved name, its product, its notes
+    /// and its tags. `nil` when the query asks for nothing ("#" alone).
+    private func doseMatcher(for query: String) -> ((DoseEntry) -> Bool)? {
+        if query.hasPrefix("#") {
+            let tagQuery = String(query.dropFirst()).lowercased()
+            guard !tagQuery.isEmpty else { return nil }
+            return { entry in entry.tags.contains { $0.localizedCaseInsensitiveContains(tagQuery) } }
+        }
+        // The stored name alone misses what the user sees: a Dexamfetamine
+        // dose is stored as Amphetamine with isomer D, and a UK
+        // Paracetamol dose as Acetaminophen.
+        let name = SubstanceNameQuery(query)
+        let canonical = LocalizedSubstanceName.canonicalName(matching: query)
+        let productKey = EffectSubstanceCatalog.profileKey(query)
+        let derived = self.derived
+        return { entry in
+            entry.substance == canonical || name.matches(entry.substance) ||
+                (derived[entry.persistentModelID].map { name.matches($0.title) } ?? false) ||
+                (entry.productName.map { name.matches($0) || EffectSubstanceCatalog.profileKey($0) == productKey } ?? false) ||
+                (entry.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
+                entry.tags.contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+    }
+
+    /// The Search tab's journal search, over `pool`: a session matches when one
+    /// of its doses does, when its title, its summary or one of its notes holds
+    /// the query, or when the journal day it opens on falls on the dates the
+    /// query names (``JournalDateQuery``), and it comes back with every dose
+    /// `pool` holds of it, so its card lists all it held. A dose in no session
+    /// matches by itself and by its own day. A `#tag` query reads doses' tags
+    /// alone.
+    private func wholeSessions(
+        in pool: [DoseEntry],
+        matching query: String,
+        doses matches: (DoseEntry) -> Bool,
+        revision: Int,
+        dayBoundaryHour: Int,
+        calendar: Calendar,
+    ) -> [DoseEntry] {
+        let words = query.hasPrefix("#") ? "" : query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let dates = words.isEmpty ? nil : dateQuery(for: words, calendar: calendar)
+        let notes = words.isEmpty ? [:] : noteText(in: pool.first?.modelContext, revision: revision)
+
+        func wordsMatch(_ session: Session, key: PersistentIdentifier) -> Bool {
+            guard !words.isEmpty else { return false }
+            if session.title?.localizedCaseInsensitiveContains(words) == true { return true }
+            if session.note?.localizedCaseInsensitiveContains(words) == true { return true }
+            return notes[key]?.contains { $0.localizedCaseInsensitiveContains(words) } ?? false
+        }
+        /// Whether the journal day `entry` falls in, the one its card sits
+        /// under when it opens its session, is on the query's dates.
+        func dateMatches(_ entry: DoseEntry) -> Bool {
+            guard let dates else { return false }
+            let day = calendar.journalDay(for: entry.timestamp, loggedIn: entry.timeZoneIdentifier, boundaryHour: dayBoundaryHour)
+            return dates.contains(journalDay: day, in: calendar)
+        }
+
+        var verdicts: [PersistentIdentifier: Bool] = [:]
+        var opening: [PersistentIdentifier: DoseEntry] = [:]
+        for entry in pool {
+            guard let session = entry.session else { continue }
+            let key = session.persistentModelID
+            if dates != nil, opening[key].map({ entry.timestamp < $0.timestamp }) ?? true {
+                opening[key] = entry
+            }
+            if verdicts[key] == true { continue }
+            if matches(entry) {
+                verdicts[key] = true
+            } else if verdicts[key] == nil {
+                verdicts[key] = wordsMatch(session, key: key)
+            }
+        }
+        for (key, entry) in opening where verdicts[key] != true && dateMatches(entry) {
+            verdicts[key] = true
+        }
+        return pool.filter { entry in
+            if let session = entry.session { return verdicts[session.persistentModelID] == true }
+            return matches(entry) || dateMatches(entry)
+        }
+    }
+
+    /// The last query read as dates, under the locale it was read in.
+    @ObservationIgnored private var parsedDates: (text: String, locale: String, dates: JournalDateQuery?)?
+
+    /// `text` read as dates, once per query: a regroup for the same query
+    /// (the Day window growing, the derive landing) reads it from here.
+    private func dateQuery(for text: String, calendar: Calendar) -> JournalDateQuery? {
+        let locale = AppLanguageRuntime.locale
+        if let parsedDates, parsedDates.text == text, parsedDates.locale == locale.identifier {
+            return parsedDates.dates
+        }
+        let dates = JournalDateQuery(text, locale: locale, calendar: calendar)
+        parsedDates = (text, locale.identifier, dates)
+        return dates
+    }
+
+    /// The text of every session note in one store, by session.
+    private struct NoteText {
+        weak var context: ModelContext?
+        let revision: Int
+        let text: [PersistentIdentifier: [String]]
+    }
+
+    @ObservationIgnored private var noteTextCache: NoteText?
+
+    /// Every session note's text in `context`'s store, by session, read in
+    /// one fetch per dose-log revision (every note edit bumps it). Read from
+    /// each session instead, the notes fault in one session at a time.
+    private func noteText(in context: ModelContext?, revision: Int) -> [PersistentIdentifier: [String]] {
+        guard let context else { return [:] }
+        if let noteTextCache, noteTextCache.context === context, noteTextCache.revision == revision {
+            return noteTextCache.text
+        }
+        var text: [PersistentIdentifier: [String]] = [:]
+        for note in (try? context.fetch(FetchDescriptor<SessionNote>())) ?? [] where !note.isGone && !note.text.isEmpty {
+            guard let session = note.session else { continue }
+            text[session.persistentModelID, default: []].append(note.text)
+        }
+        noteTextCache = NoteText(context: context, revision: revision, text: text)
+        return text
     }
 }

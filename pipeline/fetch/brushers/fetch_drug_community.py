@@ -199,7 +199,7 @@ def fetch_extra_datasets(release: Release) -> None:
         cleaned.sort(key=lambda d: d["drug_slug"])
         kb = _write_json(SPECTRA_OUT, cleaned)
         print(f"  spectra:      {len(cleaned):4} substances  ({kb} KB) → {SPECTRA_OUT.name}")
-    except Exception as exc:  # noqa: BLE001 - companion data is best-effort
+    except Exception as exc:
         print(f"  ! spectra fetch failed: {exc}", file=sys.stderr)
 
     # Effects: {effectsIndex, drugEffects, effectsMeta}. Keep the per-substance
@@ -215,7 +215,7 @@ def fetch_extra_datasets(release: Release) -> None:
         print(
             f"  effects:      {len(payload['drugEffects']):4} substances  ({kb} KB) → {EFFECTS_OUT.name}"
         )
-    except Exception as exc:  # noqa: BLE001 - companion data is best-effort
+    except Exception as exc:
         print(f"  ! effects fetch failed: {exc}", file=sys.stderr)
 
 

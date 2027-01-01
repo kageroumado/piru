@@ -5,8 +5,8 @@ import SwiftUI
 /// it says it is waiting and offers a code. Otherwise it offers the code alone.
 struct OnboardingSyncScreen: View {
     @Environment(OnboardingFlow.self) private var flow
-    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
-    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
+    @AppStorage(.syncEnabled) private var isOn
+    @AppStorage(.syncSameAccountSince) private var since: Double
     @State private var model = SyncDevicesModel.shared
     @State private var waitedFor: Double = 0
     /// The button is adding this device to the account's journal: the wait is

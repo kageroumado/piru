@@ -7,7 +7,7 @@ import UserNotifications
 /// notification whose tap (or its **Add Note** action) opens the note sheet on
 /// the session, pre-tagged `.checkIn`. Off unless the session asks
 /// (``Session/checkInIntervalMinutes``), or Settings turns them on for every
-/// session (``everySessionKey``).
+/// session (``checksInEverySession``).
 ///
 /// Requests use the `piru.notif.checkIn.<sessionID>.<n>` grammar and the same
 /// 6-hour session thread as the ramp-down notifications, so they collapse into
@@ -165,7 +165,8 @@ enum CheckInScheduler {
         defaults: UserDefaults = .standard,
     ) -> Task<Void, Never> {
         let sessionID = session.id
-        let prompts = prompts(for: session, defaults: defaults)
+        // A demo journal's session only clears its own: the demo raises no notifications.
+        let prompts = session.modelContext?.container.isDemoJournal == true ? [] : prompts(for: session, defaults: defaults)
         let generation = (latestReplacement[sessionID] ?? 0) + 1
         latestReplacement[sessionID] = generation
         let preferences = ObjectIdentifier(defaults)
@@ -324,19 +325,14 @@ enum CheckInScheduler {
     /// a session a day — without this, declining once would mean declining every
     /// morning forever. Two says it clearly enough.
     nonisolated static let maximumDeclines = 2
-    private nonisolated static let declineKey = "checkInOfferDeclines"
-
-    private nonisolated static var defaults: UserDefaults {
-        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
-    }
 
     /// Record that the banner was dismissed rather than accepted.
     nonisolated static func recordOfferDeclined() {
-        defaults.set(defaults.integer(forKey: declineKey) + 1, forKey: declineKey)
+        Defaults[.checkInOfferDeclines] += 1
     }
 
     nonisolated static var isOfferMuted: Bool {
-        defaults.integer(forKey: declineKey) >= maximumDeclines
+        Defaults[.checkInOfferDeclines] >= maximumDeclines
     }
 
     /// Whether a session should be *offered* check-ins: once per session, while
@@ -360,12 +356,10 @@ enum CheckInScheduler {
 
     // MARK: - Following the doses
 
-    /// Settings › Notifications › Check In on Every Session, in the app-group
-    /// defaults. Off by default: check-ins stay something a session asks for.
-    nonisolated static let everySessionKey = "checkInEverySession"
-
+    /// Settings › Notifications › Check In on Every Session. Off by default:
+    /// check-ins stay something a session asks for.
     nonisolated static var checksInEverySession: Bool {
-        defaults.bool(forKey: everySessionKey)
+        Defaults[.checkInEverySession]
     }
 
     /// Bring a session's check-ins up to date with a dose that just landed in
@@ -438,7 +432,7 @@ enum CheckInScheduler {
             ids.compactMap { context.registeredModel(for: $0) as Session? }.filter { !$0.isDeleted }
         }
         Task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             var running: [PersistentIdentifier] = []
             var started = false
             for session in live(ids) {
@@ -448,7 +442,7 @@ enum CheckInScheduler {
                 running.append(session.persistentModelID)
             }
             guard !running.isEmpty else { return }
-            try? context.save()
+            context.saveOrLog("check-in follow")
             if started { _ = await DoseNotificationManager.requestAuthorization() }
             for session in live(running) {
                 sync(session: session)

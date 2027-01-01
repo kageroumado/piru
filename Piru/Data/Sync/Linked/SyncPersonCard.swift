@@ -377,7 +377,7 @@ extension SyncCoordinator {
             return
         }
         if changed {
-            passAgain = true
+            passes.again = true
         }
     }
 }

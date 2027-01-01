@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[1]))
 
-from pgx_genes import gene_keys, mentions, mismatches, names_gene, same_gene  # noqa: E402
+from pgx_genes import gene_keys, mentions, mismatches, names_gene, same_gene
 
 REPO = HERE.parents[2]
 DB = REPO / "Piru/Data/piru-substances.sqlite"

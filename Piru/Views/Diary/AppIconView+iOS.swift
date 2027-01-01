@@ -17,7 +17,7 @@ struct AppIconView: View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: Spacing.xxl) {
-                    ForEach(PiruAppIcon.allCases) { icon in
+                    ForEach(PiruAppIcon.visibleCases(isFounder: PiruClub.isFounder)) { icon in
                         Button { choose(icon) } label: {
                             VStack(spacing: Spacing.sm) {
                                 Image(icon.previewName)
@@ -29,7 +29,11 @@ struct AppIconView: View {
                                             .strokeBorder(Theme.accent, lineWidth: icon.iconName == current ? 3 : 0)
                                     }
                                 Text(icon.title).font(.caption.weight(.medium))
-                                if icon != .piru, !PiruClub.isOpen { ClubMark() }
+                                if icon.isFounderOnly {
+                                    FounderMark()
+                                } else if icon != .piru, !PiruClub.isOpen {
+                                    ClubMark()
+                                }
                             }
                             .contentShape(Rectangle())
                         }
@@ -53,7 +57,7 @@ struct AppIconView: View {
     }
 
     private func choose(_ icon: PiruAppIcon) {
-        guard icon == .piru || PiruClub.isOpen else {
+        guard icon.isUnlocked(isClubOpen: PiruClub.isOpen, isFounder: PiruClub.isFounder) else {
             navigator.present(.club)
             return
         }

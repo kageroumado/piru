@@ -8,8 +8,6 @@ final class FocusTimer {
     static let shared = FocusTimer()
 
     static let lengths = [15, 25, 50]
-    static let endKey = "focusEndsAt"
-    static let lengthKey = "focusMinutes"
     /// Under the app's own identifier grammar, with no type: the decoy journal
     /// puts it away with everything else that is not a med reminder.
     private static let notificationID = "piru.notif.focus.timer"
@@ -20,9 +18,9 @@ final class FocusTimer {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let stored = defaults.integer(forKey: Self.lengthKey)
+        let stored = defaults[.focusMinutes]
         minutes = Self.lengths.contains(stored) ? stored : 25
-        endsAt = defaults.object(forKey: Self.endKey) as? Date
+        endsAt = defaults[.focusEndsAt]
         // An end long past is a session that finished while Piru was away.
         if let endsAt, endsAt < .now { clear() }
     }
@@ -30,13 +28,13 @@ final class FocusTimer {
     func choose(_ minutes: Int) {
         guard endsAt == nil else { return }
         self.minutes = minutes
-        defaults.set(minutes, forKey: Self.lengthKey)
+        defaults[.focusMinutes] = minutes
     }
 
     func start(now: Date = .now) {
         let end = now.addingTimeInterval(TimeInterval(minutes * 60))
         endsAt = end
-        defaults.set(end, forKey: Self.endKey)
+        defaults[.focusEndsAt] = end
         schedule(at: end)
     }
 
@@ -47,7 +45,7 @@ final class FocusTimer {
 
     private func clear() {
         endsAt = nil
-        defaults.removeObject(forKey: Self.endKey)
+        defaults.remove(.focusEndsAt)
     }
 
     /// The share of the session that has gone by.

@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - TripSit JSON Schema (subset)
 
-private struct RawTripSitDrug: Codable {
+private struct RawTripSitDrug: Decodable {
     let aliases: [String]?
     let categories: [String]?
     let formattedDose: [String: [String: String]]?
@@ -24,13 +24,80 @@ private struct RawTripSitDrug: Codable {
     }
 }
 
-private struct RawTiming: Codable {
-    let unit: String?
-    let value: String?
-    enum CodingKeys: String, CodingKey { case unit = "_unit", value }
+private struct DynamicCodingKey: CodingKey {
+    let stringValue: String
+    let intValue: Int?
+
+    init?(stringValue: String) {
+        self.stringValue = stringValue
+        self.intValue = nil
+    }
+
+    init?(intValue: Int) {
+        self.stringValue = String(intValue)
+        self.intValue = intValue
+    }
 }
 
-private struct RawProperties: Codable {
+/// TripSit timing objects come in two shapes:
+///   flat:      `{ "value": "3-5", "_unit": "hours" }`
+///   per-route: `{ "Oral": "3-5", "Insufflated": "1-2", "_unit": "hours" }`
+private struct RawTiming: Decodable {
+    let unit: String?
+    let flatValue: String?
+    let byRoute: [String: String]
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: DynamicCodingKey.self)
+        var unit: String?
+        var flatValue: String?
+        var byRoute: [String: String] = [:]
+        for key in container.allKeys {
+            guard let str = try? container.decode(String.self, forKey: key) else { continue }
+            switch key.stringValue {
+            case "_unit": unit = str
+            case "value": flatValue = str
+            default: byRoute[key.stringValue] = str
+            }
+        }
+        self.unit = unit
+        self.flatValue = flatValue
+        self.byRoute = byRoute
+    }
+
+    /// Map a TripSit timing route key (e.g. "Insufflated_IR", "Oral_MAOI") to a
+    /// canonical route name. Non-route keys like "Parent" / "Metabolites" map to "other".
+    static func mapRouteKey(_ key: String) -> String {
+        let direct = RouteMapper.map(key)
+        if direct != "other" { return direct }
+        let base = key.lowercased().split(separator: "_").first.map(String.init) ?? key
+        return RouteMapper.map(base)
+    }
+
+    func value(forRawRoute rawRoute: String, mappedRoute: String) -> String? {
+        if let flatValue { return flatValue }
+        let lowerRaw = rawRoute.lowercased()
+        let sortedKeys = byRoute.keys.sorted()
+        if let exact = sortedKeys.first(where: { $0.lowercased() == lowerRaw }) {
+            return byRoute[exact]
+        }
+        // Prefer immediate-release / plain keys over extended-release variants when
+        // collapsing multiple timing keys onto one canonical route.
+        let matching = sortedKeys.filter { Self.mapRouteKey($0) == mappedRoute }
+        if let preferred = matching.first(where: {
+            let l = $0.lowercased()
+            return !l.hasSuffix("_er") && !l.hasSuffix("_xr") && !l.hasSuffix("_maoi")
+        }) {
+            return byRoute[preferred]
+        }
+        if let first = matching.first {
+            return byRoute[first]
+        }
+        return nil
+    }
+}
+
+private struct RawProperties: Decodable {
     let summary: String?
     let halfLife: String?
     let bioavailability: String?
@@ -65,6 +132,9 @@ struct TripSitSource {
             let hasAnyData = (raw.aliases?.isEmpty == false)
                 || (raw.categories?.isEmpty == false)
                 || (raw.formattedDose?.isEmpty == false)
+                || raw.formattedDuration != nil
+                || raw.formattedOnset != nil
+                || raw.formattedAftereffects != nil
                 || (raw.properties?.summary != nil)
             guard hasAnyData else { continue }
 
@@ -75,13 +145,16 @@ struct TripSitSource {
             let name = displayName(rawName)
             let aliases = (raw.aliases ?? []).filter { !$0.isEmpty }
 
-            // Route → DoseRange. TripSit gives us dose by named tier in mg/g/µg.
+            // Route → DoseRange + per-route timings. TripSit gives us dose by named tier
+            // in mg/g/µg and timings either flat or keyed by route.
             // Iterate routes in sorted order so output is deterministic.
             var routes: [JSONRoute] = []
+            var seenMappedRoutes = Set<String>()
             if let doseByRoute = raw.formattedDose {
                 for rawRoute in doseByRoute.keys.sorted() {
                     let levels = doseByRoute[rawRoute]!
                     let route = RouteMapper.map(rawRoute)
+                    seenMappedRoutes.insert(route)
                     var dose = JSONDoseRange()
                     var unit = "mg"
                     // Sort level keys so the final `unit` value (last write
@@ -95,15 +168,64 @@ struct TripSitSource {
                         case "threshold": dose.threshold = p.min
                         case "light": dose.light = range ?? JSONRange(p.min, p.min)
                         case "common": dose.common = range ?? JSONRange(p.min, p.min)
-                        case "strong":
-                            if let range { dose.strong = range } else { dose.heavy = p.min }
+                        case "strong": dose.strong = range ?? JSONRange(p.min, p.min)
                         case "heavy": dose.heavy = p.min
                         default: break
                         }
                     }
-                    let duration = parseDuration(value: raw.formattedDuration, onset: raw.formattedOnset, after: raw.formattedAftereffects)
+                    let duration = parseDuration(
+                        rawRoute: rawRoute,
+                        mappedRoute: route,
+                        value: raw.formattedDuration,
+                        onset: raw.formattedOnset,
+                        after: raw.formattedAftereffects,
+                    )
                     routes.append(JSONRoute(
                         route: route, unit: unit, doses: dose, duration: duration,
+                    ))
+                }
+            }
+
+            // Recover per-route timings for routes that have no formatted_dose entry,
+            // plus flat timings when formatted_dose is absent.
+            let timingRouteKeys = Set(
+                (raw.formattedDuration?.byRoute.keys.map(\.self) ?? [])
+                    + (raw.formattedOnset?.byRoute.keys.map(\.self) ?? [])
+                    + (raw.formattedAftereffects?.byRoute.keys.map(\.self) ?? []),
+            )
+            var extraByMapped: [String: String] = [:]
+            for rawKey in timingRouteKeys.sorted() {
+                let mapped = RawTiming.mapRouteKey(rawKey)
+                guard mapped != "other", !seenMappedRoutes.contains(mapped) else { continue }
+                if extraByMapped[mapped] == nil {
+                    extraByMapped[mapped] = rawKey
+                }
+            }
+            for mapped in extraByMapped.keys.sorted() {
+                let rawKey = extraByMapped[mapped]!
+                if let duration = parseDuration(
+                    rawRoute: rawKey,
+                    mappedRoute: mapped,
+                    value: raw.formattedDuration,
+                    onset: raw.formattedOnset,
+                    after: raw.formattedAftereffects,
+                ) {
+                    routes.append(JSONRoute(
+                        route: mapped, unit: "mg", doses: JSONDoseRange(), duration: duration,
+                    ))
+                    seenMappedRoutes.insert(mapped)
+                }
+            }
+            if routes.isEmpty {
+                if let duration = parseDuration(
+                    rawRoute: "Oral",
+                    mappedRoute: "oral",
+                    value: raw.formattedDuration,
+                    onset: raw.formattedOnset,
+                    after: raw.formattedAftereffects,
+                ) {
+                    routes.append(JSONRoute(
+                        route: "oral", unit: "mg", doses: JSONDoseRange(), duration: duration,
                     ))
                 }
             }
@@ -153,13 +275,8 @@ struct TripSitSource {
 
     // MARK: - Helpers
 
-    private func displayName(_ raw: String) -> String {
-        // TripSit names are usually lowercase ("2c-b"). Title-case but preserve
-        // recognizable acronyms.
-        let s = raw.trimmingCharacters(in: .whitespaces)
-        if s.isEmpty { return s }
-        // Compact common prefixes/abbreviations
-        let acronyms: Set = [
+    private static let canonicalAcronyms: [String: String] = {
+        let names = [
             "LSD",
             "MDMA",
             "MDA",
@@ -186,9 +303,15 @@ struct TripSitSource {
             "DPT",
             "DiPT",
         ]
-        let upper = s.uppercased()
-        if acronyms.contains(upper) { return upper }
-        // For names containing dashes, just titlecase each segment intelligently.
+        return Dictionary(uniqueKeysWithValues: names.map { ($0.uppercased(), $0) })
+    }()
+
+    private func displayName(_ raw: String) -> String {
+        // TripSit names are usually lowercase ("2c-b"). Title-case but preserve
+        // recognizable acronyms with their exact chemistry casing.
+        let s = raw.trimmingCharacters(in: .whitespaces)
+        if s.isEmpty { return s }
+        if let canonical = Self.canonicalAcronyms[s.uppercased()] { return canonical }
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
@@ -228,14 +351,31 @@ struct TripSitSource {
         return out.sorted()
     }
 
-    private func parseDuration(value: RawTiming?, onset: RawTiming?, after: RawTiming?) -> JSONDurationProfile? {
-        /// Convert "{value: '3-5', _unit: 'hours'}" → JSONDurationRange in minutes.
+    private func parseDuration(
+        rawRoute: String,
+        mappedRoute: String,
+        value: RawTiming?,
+        onset: RawTiming?,
+        after: RawTiming?,
+    ) -> JSONDurationProfile? {
+        /// Convert "{value: '3-5', _unit: 'hours'}" or per-route map → JSONDurationRange in minutes.
         func toMinutes(_ t: RawTiming?) -> JSONDurationRange? {
-            guard let t, let v = t.value, let unit = t.unit?.lowercased() else { return nil }
-            let parts = v.replacingOccurrences(of: "+", with: "").components(separatedBy: CharacterSet(charactersIn: "-–"))
+            guard let t,
+                  let v = t.value(forRawRoute: rawRoute, mappedRoute: mappedRoute),
+                  let rawUnit = t.unit?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+                  !rawUnit.isEmpty else { return nil }
+            let parts = v.replacingOccurrences(of: "+", with: "")
+                .components(separatedBy: CharacterSet(charactersIn: "-–—"))
             guard let lo = Double(parts[0].trimmingCharacters(in: .whitespaces)) else { return nil }
             let hi = parts.count > 1 ? (Double(parts[1].trimmingCharacters(in: .whitespaces)) ?? lo) : lo
-            let factor: Double = unit.contains("hour") ? 60 : (unit.contains("min") ? 1 : (unit.contains("day") ? 1_440 : 60))
+            let factor: Double
+            switch rawUnit {
+            case "h", "hr", "hrs", "hour", "hours": factor = 60
+            case "m", "min", "mins", "minute", "minutes": factor = 1
+            case "s", "sec", "secs", "second", "seconds": factor = 1.0 / 60.0
+            case "d", "day", "days": factor = 1_440
+            default: return nil
+            }
             return JSONDurationRange(min: lo * factor, max: hi * factor)
         }
         let p = JSONDurationProfile(

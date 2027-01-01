@@ -10,8 +10,6 @@
     /// resolved, so the result screen can be driven and screenshotted on a
     /// simulator. Barcodes are real registry codes (openFDA / BDPM).
     enum ScanFixtures {
-        static let launchArgumentKey = "piruScanFixture"
-
         static let all: [String: BoxReading] = [
             // A US box, resolved by its NDC barcode (UPC-A 3 + NDC-10 + check).
             "concerta": BoxReading(
@@ -40,7 +38,8 @@
 
         /// The reading the launch argument or the tour names, or `nil`.
         static func launchReading() -> BoxReading? {
-            guard let name = tourFixture ?? UserDefaults.standard.string(forKey: launchArgumentKey) else { return nil }
+            let launchArgument = Defaults[.debugScanFixture]
+            guard let name = tourFixture ?? launchArgument else { return nil }
             guard let reading = all[name] else {
                 print("ScanFixtures: unknown fixture '\(name)' — known: \(all.keys.sorted().joined(separator: ", "))")
                 return nil
@@ -49,7 +48,7 @@
         }
 
         static var isRequested: Bool {
-            UserDefaults.standard.string(forKey: launchArgumentKey) != nil
+            Defaults[.debugScanFixture] != nil
         }
     }
 #endif

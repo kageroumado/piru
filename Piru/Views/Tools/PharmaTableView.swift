@@ -507,7 +507,7 @@ private enum PharmaCellFormat {
         }
         return value >= 100
             ? String(Int(value.rounded()))
-            : String(format: "%.1f", value)
+            : value.formatted(.number.precision(.fractionLength(1)))
     }
 
     static func rowAccessibilityLabel(

@@ -382,7 +382,7 @@ def _get_json(url: str, timeout: int = 20) -> dict | None:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8", "replace"))
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
+    except urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError:
         return None
 
 
@@ -516,7 +516,7 @@ def main() -> int:
     cache = {} if args.refresh else load_cache()
 
     # ── papers cache: resolve from local full-text cache first ────────────
-    from audit.papers import papers_cache  # noqa: E402
+    from audit.papers import papers_cache
 
     pc = papers_cache()
     if pc.available:

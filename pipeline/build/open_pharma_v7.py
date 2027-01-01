@@ -27,6 +27,10 @@ CURATED_DIR = REPO / "data" / "curated"
 
 OPEN_PHARMA_CATALOG = SOURCES_DIR / "open-pharma-catalog.json"
 REGIONAL_REGULATORY = SOURCES_DIR / "regional-regulatory.json"
+DOSEWIKI_LEGALITY = SOURCES_DIR / "dosewiki-legality.json"
+DOSEWIKI_EN = SOURCES_DIR / "dosewiki.json"
+DOSEWIKI_IDS = CURATED_DIR / "dosewiki-ids.json"
+REGULATORY_OVERRIDES = CURATED_DIR / "regulatory-overrides.json"
 REGIONAL_BRANDS = SOURCES_DIR / "regional-brands.json"
 COMBINATION_PRODUCTS = SOURCES_DIR / "combination-products.json"
 WIKIDATA_LOCALIZED = SOURCES_DIR / "localized-names-wikidata.json"
@@ -49,18 +53,26 @@ CREATE TABLE substance_atc (
 );
 CREATE INDEX idx_substance_atc_code ON substance_atc(atc_code);
 
--- Per-country regulatory & Rx/OTC status (drives Medical mode filtering, OTC badges, and
--- country-scoped naming like UK Diamorphine or US-only Desoxyn).
+-- Per-country legal control + Rx/OTC dispensing status (Schema v7, amended pre-release).
+-- Answers both whether a substance is legal at all (`legal_status`) and, when medically
+-- authorized, whether dispensing is OTC / pharmacy-only / Rx (`dispensing_status`), with
+-- independent provenance for pharmaceutical regulators and drug-control legality sources.
 CREATE TABLE substance_regulatory (
     substance_id          INTEGER NOT NULL REFERENCES substances(id),
     country_code          TEXT NOT NULL,
+    legal_status          TEXT,
+    dispensing_status     TEXT,
     status                TEXT NOT NULL,
     schedule              TEXT,
     approved_generic_name TEXT,
+    legal_note            TEXT,
     source_id             INTEGER NOT NULL REFERENCES sources(id),
+    dispensing_source_id  INTEGER REFERENCES sources(id),
+    legal_source_id       INTEGER REFERENCES sources(id),
     PRIMARY KEY (substance_id, country_code)
 );
 CREATE INDEX idx_substance_regulatory_country ON substance_regulatory(country_code, status);
+CREATE INDEX idx_substance_regulatory_axes ON substance_regulatory(country_code, legal_status, dispensing_status);
 
 -- Bundled multi-ingredient combination medications (Vicodin, Percocet, Ultracet, Co-codamol,
 -- Augmentin, Excedrin, Pan-D, イブA錠, etc.). Maps 1:1 onto Swift's CombinationComponent model.
@@ -372,6 +384,447 @@ def ingest_catalog(build) -> dict[str, int]:
     }
 
 
+_SCHEDULE_CONTROLLED_RE = re.compile(
+    r"\b(?:schedule\s*(?:[ivx]+|\d)|class\s*[abc]\b|stup[eé]fiant|psychotrop|narcotic|"
+    r"controlled|anlage\s*[ivx]+|tabella|category\s*[1-4]|liste\s*(?:i|1)\b|"
+    r"btmg|cdsa|opium|misuse\s+of\s+drugs|cd\s*benz|cd\s*\d|s[489]\b)\b|"
+    r"麻薬|向精神薬|第一类|第二类|管制|毒品",
+    re.I,
+)
+_OTC_HINT_RE = re.compile(
+    r"\b(?:over[- ]the[- ]counter|otc|general\s+sales\s+list|gsl|non[- ]prescription)\b",
+    re.I,
+)
+_PHARMACY_ONLY_HINT_RE = re.compile(r"\b(?:pharmacy[- ]only|pharmacist[- ]only)\b", re.I)
+_DEA_SCHEDULE_ROMAN = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V"}
+_MAX_SCHEDULE_LEN = 64
+
+
+def clean_schedule_label(raw: str | None) -> str | None:
+    """Keep concise statutory schedule/class labels (<= 64 chars); drop paragraph prose."""
+    if not raw:
+        return None
+    text = re.sub(r"\s+", " ", raw).strip(" ;,.")
+    if not text or len(text) > _MAX_SCHEDULE_LEN:
+        return None
+    # Drop full sentences stuffed into dose.wiki's designation column.
+    if ". " in text and len(text) > 36:
+        return None
+    return text
+
+
+def derive_summary_status(legal_status: str | None, dispensing_status: str | None) -> str:
+    """Deterministic backward-compatible summary status derived from the two orthogonal axes."""
+    if dispensing_status == "otc":
+        return "otc"
+    if dispensing_status == "pharmacy_only":
+        return "pharmacy_only"
+    if dispensing_status == "rx_otc_dependent":
+        return "rx_otc_dependent"
+    if dispensing_status == "rx":
+        return "controlled_rx" if legal_status == "controlled" else "rx"
+    if dispensing_status == "approved_unspecified":
+        return "approved_unspecified"
+    if legal_status == "prohibited":
+        return "prohibited"
+    if legal_status == "analog_covered":
+        return "analog_covered"
+    if legal_status == "decriminalized":
+        return "decriminalized"
+    if legal_status == "precursor_controlled":
+        return "precursor_controlled"
+    if legal_status == "restricted":
+        return "restricted"
+    if legal_status == "controlled":
+        return "controlled"
+    return "unscheduled"
+
+
+def _dosewiki_is_controlled_schedule(
+    designation: str | None, status: str | None, notes: str | None
+) -> bool:
+    for text in (designation, status, notes):
+        if text and _SCHEDULE_CONTROLLED_RE.search(text):
+            return True
+    return False
+
+
+def merge_regulatory_axes(
+    *,
+    pharma_status: str | None,
+    dw_canonical: str | None,
+    dw_status: str | None = None,
+    dw_designation: str | None = None,
+    dw_notes: str | None = None,
+) -> tuple[str | None, str | None]:
+    """Merge pharmaceutical dispensing status with dose.wiki criminal-control status.
+
+    Returns ``(legal_status, dispensing_status)``. Pharmaceutical registries are authoritative
+    for whether a licensed Rx/OTC medicine exists; dose.wiki is authoritative for drug-control
+    scheduling/prohibition and upgrades ``approved_unspecified`` to concrete ``rx`` when
+    ``canonicalStatus == 'prescription_only'``.
+    """
+    # Normalize pharma status into (dispensing, pharma_controlled_flag)
+    pharma_controlled = pharma_status == "controlled_rx"
+    if pharma_status in ("otc", "pharmacy_only", "rx_otc_dependent", "rx", "approved_unspecified"):
+        dispensing: str | None = pharma_status
+    elif pharma_status == "controlled_rx":
+        dispensing = "rx"
+    else:
+        dispensing = None
+
+    if dw_canonical is None:
+        if dispensing is None:
+            return (None, None)
+        return ("controlled" if pharma_controlled else "legal", dispensing)
+
+    is_sched = pharma_controlled or _dosewiki_is_controlled_schedule(
+        dw_designation, dw_status, dw_notes
+    )
+
+    if dispensing in ("otc", "pharmacy_only", "rx_otc_dependent"):
+        if dw_canonical in ("unscheduled", "legal_regulated"):
+            return ("legal", dispensing)
+        if dw_canonical == "precursor_controlled":
+            return ("precursor_controlled", dispensing)
+        if dw_canonical == "decriminalized":
+            return ("decriminalized", dispensing)
+        return ("controlled", dispensing)
+
+    if dispensing == "rx":
+        if dw_canonical in ("prohibited", "restricted_other", "analog_covered"):
+            # Licensed prescription medicine in this country: illegal without authorization,
+            # lawful by prescription -> controlled + rx (never prohibited + none).
+            return ("controlled", "rx")
+        if dw_canonical == "precursor_controlled":
+            return ("precursor_controlled", "rx")
+        if dw_canonical == "decriminalized":
+            return ("decriminalized", "rx")
+        if dw_canonical == "prescription_only":
+            return ("controlled" if is_sched else "legal", "rx")
+        # unscheduled / legal_regulated alongside an Rx registry entry (e.g. Bupropion US)
+        return ("controlled" if pharma_controlled else "legal", "rx")
+
+    if dispensing == "approved_unspecified":
+        if dw_canonical == "prescription_only":
+            return ("controlled" if is_sched else "legal", "rx")
+        if dw_canonical in ("prohibited", "restricted_other", "analog_covered"):
+            return ("controlled", "approved_unspecified")
+        if dw_canonical == "precursor_controlled":
+            return ("precursor_controlled", "approved_unspecified")
+        if dw_canonical == "decriminalized":
+            return ("decriminalized", "approved_unspecified")
+        if dw_status and _OTC_HINT_RE.search(dw_status):
+            return ("legal", "otc")
+        if dw_status and _PHARMACY_ONLY_HINT_RE.search(dw_status):
+            return ("legal", "pharmacy_only")
+        return ("legal", "approved_unspecified")
+
+    # No pharmaceutical registry entry in this country: dose.wiki supplies legal status
+    # (and concrete rx/otc when stated).
+    if dw_canonical == "prohibited":
+        return ("prohibited", "none")
+    if dw_canonical == "analog_covered":
+        return ("analog_covered", "none")
+    if dw_canonical == "decriminalized":
+        return ("decriminalized", "none")
+    if dw_canonical == "restricted_other":
+        return ("restricted", "none")
+    if dw_canonical == "precursor_controlled":
+        return ("precursor_controlled", "none")
+    if dw_canonical == "prescription_only":
+        return ("controlled" if is_sched else "legal", "rx")
+    if dw_canonical == "legal_regulated":
+        if dw_status and _OTC_HINT_RE.search(dw_status):
+            return ("legal", "otc")
+        if dw_status and _PHARMACY_ONLY_HINT_RE.search(dw_status):
+            return ("legal", "pharmacy_only")
+        return ("legal", None)
+    if dw_canonical == "unscheduled":
+        if dw_status and _OTC_HINT_RE.search(dw_status):
+            return ("legal", "otc")
+        return ("legal", None)
+    return ("restricted", None)
+
+
+def _select_canonical_dosewiki_legality_slugs(
+    build,
+    lookup: dict[str, int],
+) -> dict[int, str]:
+    """Choose one deterministic dose.wiki slug per Piru substance for legality ingestion.
+
+    Handles the 7 multi-slug fan-ins (e.g. amphetamine+dextroamphetamine, modafinil+armodafinil)
+    by preferring the slug matching the canonical name, then `substances.dosewiki_slug`, then
+    completed review_state, then priority (`high` > `normal` > `low`), then slug order.
+    """
+    if not DOSEWIKI_IDS.exists():
+        return {}
+    id_map = json.loads(DOSEWIKI_IDS.read_text())
+    meta_by_slug: dict[str, tuple[str, str]] = {}
+    if DOSEWIKI_EN.exists():
+        for rec in json.loads(DOSEWIKI_EN.read_text()).get("records") or []:
+            meta_by_slug[rec["slug"]] = (
+                rec.get("review_state")
+                or ("completed" if rec.get("expert_reviewed") else "needed"),
+                rec.get("priority") or "low",
+            )
+
+    sub_info: dict[int, tuple[str, str | None]] = {
+        sid: (cname, dw_slug)
+        for sid, cname, dw_slug in build.cur.execute(
+            "SELECT id, canonical_name, dosewiki_slug FROM substances"
+        ).fetchall()
+    }
+    prio_rank = {"high": 0, "normal": 1, "low": 2}
+    rev_rank = {"completed": 0, "in_progress": 1, "needed": 2, "stale": 3}
+
+    candidates: dict[int, list[tuple[tuple, str]]] = {}
+    for slug, entry in id_map.items():
+        if slug.startswith("_") or not isinstance(entry, dict) or not entry.get("substance_uid"):
+            continue
+        name = entry.get("name")
+        sid = _resolve(name, lookup)
+        if sid is None or sid not in sub_info:
+            continue
+        cname, primary_dw = sub_info[sid]
+        rev, prio = meta_by_slug.get(slug, ("needed", "low"))
+        slug_norm = _norm_key(slug.replace("-", " "))
+        cname_norm = _norm_key(cname)
+        score = (
+            0 if slug_norm == cname_norm else 1,
+            0 if slug == primary_dw else 1,
+            rev_rank.get(rev, 9),
+            prio_rank.get(prio, 9),
+            slug,
+        )
+        candidates.setdefault(sid, []).append((score, slug))
+
+    return {sid: min(cands)[1] for sid, cands in candidates.items()}
+
+
+def _ingest_unified_regulatory(build, lookup: dict[str, int]) -> dict[str, int]:
+    """Reconcile national pharma registries, dose.wiki legality, US DEA schedules, and curated
+    overrides into `substance_regulatory`."""
+    # Working state per (substance_id, country_code)
+    merged: dict[tuple[int, str], dict] = {}
+
+    # 1. National pharmaceutical registries (authoritative for Rx/OTC dispensing)
+    pharma_rows = 0
+    if REGIONAL_REGULATORY.exists():
+        reg_data = json.loads(REGIONAL_REGULATORY.read_text())
+        for row in reg_data.get("rows") or []:
+            src_slug = row.get("source_slug") or "juriscription"
+            # Curated overrides live in data/curated/regulatory-overrides.json and apply last.
+            if src_slug == "piru-curated" and REGULATORY_OVERRIDES.exists():
+                continue
+            sid = _resolve(row.get("substance"), lookup)
+            if not sid:
+                continue
+            cc = (row.get("country_code") or "").strip().upper()
+            if not cc:
+                continue
+            src_id = _src_id(build, src_slug)
+            pharma_status = row.get("status")
+            legal_s, disp_s = merge_regulatory_axes(pharma_status=pharma_status, dw_canonical=None)
+            merged[(sid, cc)] = {
+                "pharma_status": pharma_status,
+                "legal_status": legal_s,
+                "dispensing_status": disp_s,
+                "schedule": clean_schedule_label(row.get("schedule")),
+                "approved_generic_name": row.get("approved_generic_name"),
+                "legal_note": None,
+                "dispensing_source_id": src_id,
+                "legal_source_id": src_id if pharma_status == "controlled_rx" else None,
+            }
+            pharma_rows += 1
+
+    # 2. dose.wiki global legality (authoritative for drug-control law, schedules & EEA rx upgrades)
+    dw_rows = 0
+    dw_merged_overlap = 0
+    dw_upgraded_rx = 0
+    dw_src_id = build.source_ids.get("dosewiki")
+    if DOSEWIKI_LEGALITY.exists() and dw_src_id is not None:
+        canonical_slug_by_sid = _select_canonical_dosewiki_legality_slugs(build, lookup)
+        sids_by_slug: dict[str, list[int]] = {}
+        for sid, slug in canonical_slug_by_sid.items():
+            sids_by_slug.setdefault(slug, []).append(sid)
+
+        leg_data = json.loads(DOSEWIKI_LEGALITY.read_text())
+        for rec in leg_data.get("records") or []:
+            slug = rec.get("slug")
+            sids = sids_by_slug.get(slug)
+            if not sids:
+                continue
+            countries = rec.get("countries") or {}
+            for cc, entry in countries.items():
+                if not isinstance(entry, dict):
+                    continue
+                if entry.get("citationNeeded"):
+                    continue
+                dw_canon = entry.get("canonicalStatus")
+                if not dw_canon:
+                    continue
+                dw_status = entry.get("status")
+                dw_desig = entry.get("designation")
+                dw_note = (entry.get("notes") or "").strip() or None
+                clean_sched = clean_schedule_label(dw_desig)
+                for sid in sids:
+                    key = (sid, cc)
+                    existing = merged.get(key)
+                    if existing is not None:
+                        prev_disp = existing["dispensing_status"]
+                        legal_s, disp_s = merge_regulatory_axes(
+                            pharma_status=existing["pharma_status"],
+                            dw_canonical=dw_canon,
+                            dw_status=dw_status,
+                            dw_designation=dw_desig,
+                            dw_notes=dw_note,
+                        )
+                        existing["legal_status"] = legal_s
+                        existing["dispensing_status"] = disp_s
+                        if not existing["schedule"] and clean_sched:
+                            existing["schedule"] = clean_sched
+                        if dw_note and not existing["legal_note"]:
+                            existing["legal_note"] = dw_note
+                        existing["legal_source_id"] = dw_src_id
+                        dw_merged_overlap += 1
+                        if prev_disp == "approved_unspecified" and disp_s == "rx":
+                            dw_upgraded_rx += 1
+                    else:
+                        legal_s, disp_s = merge_regulatory_axes(
+                            pharma_status=None,
+                            dw_canonical=dw_canon,
+                            dw_status=dw_status,
+                            dw_designation=dw_desig,
+                            dw_notes=dw_note,
+                        )
+                        merged[key] = {
+                            "pharma_status": None,
+                            "legal_status": legal_s,
+                            "dispensing_status": disp_s,
+                            "schedule": clean_sched,
+                            "approved_generic_name": None,
+                            "legal_note": dw_note,
+                            "dispensing_source_id": None,
+                            "legal_source_id": dw_src_id,
+                        }
+                    dw_rows += 1
+
+    # 3. Backfill US DEA schedules from `substances.regulatory_status` (controlled_schedule_2..5)
+    dea_backfilled = 0
+    dea_src_id = build.source_ids.get("dea-orange-book") or build.source_ids["piru-curated"]
+    for sid, reg_status in build.cur.execute(
+        "SELECT id, regulatory_status FROM substances WHERE regulatory_status LIKE 'controlled_schedule_%'"
+    ).fetchall():
+        num = reg_status.rsplit("_", 1)[-1]
+        roman = _DEA_SCHEDULE_ROMAN.get(num)
+        if not roman:
+            continue
+        sched_label = f"Schedule {roman}"
+        key = (sid, "US")
+        existing = merged.get(key)
+        if existing is not None:
+            changed = False
+            if existing["legal_status"] in (None, "legal"):
+                existing["legal_status"] = "controlled"
+                changed = True
+            if not existing["schedule"]:
+                existing["schedule"] = sched_label
+                changed = True
+            if existing["legal_source_id"] is None:
+                existing["legal_source_id"] = dea_src_id
+            if changed:
+                dea_backfilled += 1
+        else:
+            merged[key] = {
+                "pharma_status": "controlled_rx",
+                "legal_status": "controlled",
+                "dispensing_status": "rx",
+                "schedule": sched_label,
+                "approved_generic_name": None,
+                "legal_note": None,
+                "dispensing_source_id": dea_src_id,
+                "legal_source_id": dea_src_id,
+            }
+            dea_backfilled += 1
+
+    # 4. Curated overrides always win last
+    curated_applied = 0
+    curated_src_id = build.source_ids["piru-curated"]
+    if REGULATORY_OVERRIDES.exists():
+        ov_data = json.loads(REGULATORY_OVERRIDES.read_text())
+        for row in ov_data.get("rows") or []:
+            sid = _resolve(row.get("substance"), lookup)
+            if not sid:
+                continue
+            cc = (row.get("country_code") or "").strip().upper()
+            if not cc:
+                continue
+            key = (sid, cc)
+            existing = merged.get(key) or {}
+            src_id = _src_id(build, row.get("source_slug") or "piru-curated")
+            legal_s = row.get("legal_status")
+            disp_s = row.get("dispensing_status")
+            merged[key] = {
+                "pharma_status": existing.get("pharma_status"),
+                "legal_status": legal_s,
+                "dispensing_status": disp_s,
+                "schedule": row.get("schedule")
+                if row.get("schedule") is not None
+                else existing.get("schedule"),
+                "approved_generic_name": (
+                    row.get("approved_generic_name")
+                    if row.get("approved_generic_name") is not None
+                    else existing.get("approved_generic_name")
+                ),
+                "legal_note": row.get("legal_note") or existing.get("legal_note"),
+                "dispensing_source_id": (
+                    existing.get("dispensing_source_id")
+                    or (src_id if disp_s not in (None, "none") else None)
+                ),
+                "legal_source_id": curated_src_id,
+                "override_status": row.get("status"),
+            }
+            curated_applied += 1
+
+    # Write final reconciled rows
+    for (sid, cc), entry in sorted(merged.items()):
+        summary_status = entry.get("override_status") or derive_summary_status(
+            entry["legal_status"], entry["dispensing_status"]
+        )
+        primary_source = entry["dispensing_source_id"] or entry["legal_source_id"] or curated_src_id
+        build.cur.execute(
+            """INSERT OR REPLACE INTO substance_regulatory
+               (substance_id, country_code, legal_status, dispensing_status, status,
+                schedule, approved_generic_name, legal_note,
+                source_id, dispensing_source_id, legal_source_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                sid,
+                cc,
+                entry["legal_status"],
+                entry["dispensing_status"],
+                summary_status,
+                entry["schedule"],
+                entry["approved_generic_name"],
+                entry["legal_note"],
+                primary_source,
+                entry["dispensing_source_id"],
+                entry["legal_source_id"],
+            ),
+        )
+
+    return {
+        "substance_regulatory": len(merged),
+        "regulatory_pharma_rows": pharma_rows,
+        "regulatory_dosewiki_rows": dw_rows,
+        "regulatory_overlaps_merged": dw_merged_overlap,
+        "regulatory_eea_upgraded_rx": dw_upgraded_rx,
+        "regulatory_dea_backfilled": dea_backfilled,
+        "regulatory_curated_overrides": curated_applied,
+    }
+
+
 def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict[str, int]:
     """
     Runs after dedup/folds/PSIDs settle and before final resolve_alias_owners():
@@ -409,29 +862,9 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 ),
             )
 
-    # 2. Regional regulatory status
-    reg_n = 0
-    if REGIONAL_REGULATORY.exists():
-        reg_data = json.loads(REGIONAL_REGULATORY.read_text())
-        for row in reg_data.get("rows") or []:
-            sid = _resolve(row.get("substance"), lookup)
-            if not sid:
-                continue
-            build.cur.execute(
-                """INSERT OR REPLACE INTO substance_regulatory
-                   (substance_id, country_code, status, schedule, approved_generic_name, source_id)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (
-                    sid,
-                    row["country_code"],
-                    row["status"],
-                    row.get("schedule"),
-                    row.get("approved_generic_name"),
-                    _src_id(build, row.get("source_slug") or "juriscription"),
-                ),
-            )
-            reg_n += 1
-    stats["substance_regulatory"] = reg_n
+    # 2. Unified per-country legal control + Rx/OTC dispensing merge
+    reg_stats = _ingest_unified_regulatory(build, lookup)
+    stats.update(reg_stats)
 
     # 3. Wikidata CC0 localized names FIRST (curated always wins; enforce unique titles per language
     # and skip identity translations where localized title == canonical_name).
@@ -578,7 +1011,11 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 (sid, anorm),
             ).fetchone()
             if existing:
-                old_alias, _old_kind, _old_rank, old_cc = existing
+                old_alias, old_kind, _old_rank, old_cc = existing
+                # Curated generic/international names stay non-brand synonyms
+                # even when a regional registry lists them as a product title.
+                if old_kind == "generic":
+                    continue
                 new_cc_set = {c for c in (old_cc or "").split(",") if c} | {
                     c for c in (b.get("country_codes") or "").split(",") if c
                 }

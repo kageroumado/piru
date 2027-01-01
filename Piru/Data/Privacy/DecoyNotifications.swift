@@ -103,7 +103,7 @@ nonisolated enum DecoyNotifications {
     /// Where held requests wait, beside the stores and under the same
     /// protection: they name what the stores name. Kept out of device backups.
     static var holdFileURL: URL {
-        ProfileRegistry.containerURL.appendingPathComponent("held-notifications.json")
+        ProfileRegistry.containerURL.appending(path: "held-notifications.json")
     }
 
     /// A withdrawn one-shot, as plain values: what it said, when it fires and

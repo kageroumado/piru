@@ -162,6 +162,7 @@ struct SyncShareAskSection: View {
                     .listRowInsets(EdgeInsets())
             } footer: {
                 Text("Check that \(name) shows these three words.")
+                    .wrappingFooter()
             }
             .listRowBackground(Color.clear)
         }
@@ -200,6 +201,7 @@ struct SyncShareQuestionSection: View {
                 Text("You already share with someone called \(person.profile.name)")
             } footer: {
                 Text("This is a different device. Choose a distinct name for this person.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         case let .keyChanged(person):
@@ -211,6 +213,7 @@ struct SyncShareQuestionSection: View {
                 Text("\(person.profile.name) is on a new phone or reinstalled Piru")
             } footer: {
                 Text("Replace only if \(person.profile.name) is with you.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         }

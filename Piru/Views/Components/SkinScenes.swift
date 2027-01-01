@@ -359,12 +359,6 @@ nonisolated extension SceneRenderer {
     }
 }
 
-private nonisolated extension Path {
-    func offsetBy(dx: CGFloat, dy: CGFloat) -> Path {
-        applying(CGAffineTransform(translationX: dx, y: dy))
-    }
-}
-
 // MARK: - Hebi's city
 
 /// A skyline on Hebi's horizon, in front of the sun: two rows of buildings

@@ -44,27 +44,22 @@ struct TrayRedoseWarning: Equatable, Identifiable {
 /// by default only when it is `dangerous`: the tray is a place to record, the
 /// journal is the place to review, and a logged dose is out of sight here — so
 /// that row names the dose it means (``InteractionCounterpart/trayLine``). When
-/// the user enables ``warnMilderActiveKey`` in Journal settings, milder active
+/// the user enables `DefaultsKey.warnMilderActiveInteractions` in Journal settings, milder active
 /// interactions (`.unsafe` and `.caution`) also surface in the tray.
 ///
 /// The gate itself is the checker's ``InteractionPolicy/warn``: a pair whose
 /// curves never meet, or with a confidently trivial dose on either side, is
 /// gone before either floor is applied.
 enum TrayInteractionCheck {
-    /// How long before the filed time a logged dose is read at all. The same
-    /// window the daily-dose log checks against; ``InteractionChecker/activeEntries(from:at:)``
-    /// then keeps only what is still running.
-    static let lookback: TimeInterval = 48 * 3_600
-
-    /// Opt-in preference key stored in the app-group defaults. When `true`,
-    /// `.unsafe` and `.caution` interactions against active doses also surface
-    /// in the Quick Log tray alongside `.dangerous` ones.
-    static let warnMilderActiveKey = "warnMilderActiveInteractions"
-    static let settingsSuite = AppIdentity.appGroup
+    /// How long before the filed time a logged dose is read at all. Covers
+    /// long-half-life compounds (such as fluoxetine's ~10-day clearance);
+    /// ``InteractionChecker/activeEntries(from:at:)`` then keeps only doses
+    /// still pharmacologically active at the filed time.
+    static let lookback: TimeInterval = 14 * 86_400
 
     /// Current value of the opt-in milder active-interaction warning setting.
     static var warnMilderActive: Bool {
-        UserDefaults(suiteName: settingsSuite)?.bool(forKey: warnMilderActiveKey) ?? false
+        Defaults[.warnMilderActiveInteractions]
     }
 
     /// - Parameters:

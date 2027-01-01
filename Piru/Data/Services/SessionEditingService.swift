@@ -66,6 +66,7 @@ final class SessionEditingService {
         let name = entry.substance
         let timestamp = entry.timestamp
         let session = entry.session
+        let modelID = entry.persistentModelID
 
         DoseNotificationManager.doseDeleted(entryID: id)
         withAnimation {
@@ -74,6 +75,11 @@ final class SessionEditingService {
         if let session, session.isEditableHere {
             session.refreshDoseBounds()
             Self.settleCheckIns(of: session)
+            // Nothing in the journal shows a session with no dose, so its public link could be
+            // deleted from nowhere.
+            if session.orderedDoses.isEmpty {
+                PublicShareService.shared.sessionRemoved(session.id, in: context)
+            }
         }
 
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
@@ -83,14 +89,14 @@ final class SessionEditingService {
             timestamp: timestamp,
             allColors: colors,
         )
-        try? context.save()
-        DoseLogService.shared.changed()
+        let saved = context.saveOrLog("delete session")
+        DoseLogService.shared.changed(touching: saved ? [modelID] : nil)
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
     }
 
     /// Bring a session's check-ins to its doses after one was deleted: a session
     /// left with no dose stops asking, and any other asks from its new last dose.
-    private static func settleCheckIns(of session: Session) {
+    static func settleCheckIns(of session: Session) {
         if session.orderedDoses.isEmpty {
             SessionService.endCheckIns(of: session)
         } else if session.checkInIntervalMinutes != nil {
@@ -121,11 +127,14 @@ final class SessionEditingService {
         guard draft.canCommit, entry.isEditableHere else { return false }
         let previousTimestamp = entry.timestamp
         let previousMeal = entry.meal
+        let previousSubstance = entry.substance
 
         write(draft, to: entry, substance: substance)
+        NamedRowWrite.prepare(entry, in: context)
         resync(
             entry,
             previousTimestamp: previousTimestamp,
+            previousSubstance: previousSubstance,
             mealChanged: previousMeal != entry.meal,
             substance: substance,
             in: context,
@@ -192,9 +201,12 @@ final class SessionEditingService {
     }
 
     /// Carry a changed `entry` to everything that reads it outside SwiftData.
+    /// `previousSubstance` is the name it had, when the edit's ester stamp
+    /// (``NamedRowWrite``) moved it.
     private func resync(
         _ entry: DoseEntry,
         previousTimestamp: Date,
+        previousSubstance: String? = nil,
         mealChanged: Bool = false,
         substance: Substance?,
         in context: ModelContext,
@@ -209,7 +221,7 @@ final class SessionEditingService {
         // snapshot of the dose.
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         ActiveSessionManager.shared.updateDose(
-            previousSubstanceName: entry.substance,
+            previousSubstanceName: previousSubstance ?? entry.substance,
             previousTimestamp: previousTimestamp,
             entry: entry,
             substance: substance,
@@ -219,19 +231,22 @@ final class SessionEditingService {
 
         // Pending reminders are keyed to the old timestamp: a moved dose drops
         // them and reschedules from its new time.
-        DoseNotificationManager.doseRescheduled(entry: entry, previousTimestamp: previousTimestamp, mealChanged: mealChanged)
+        // The demo journal's doses are drawn and never reminded of.
+        if entry.modelContext?.container.isDemoJournal != true {
+            DoseNotificationManager.doseRescheduled(entry: entry, previousTimestamp: previousTimestamp, mealChanged: mealChanged)
+        }
 
         // Flush edits before signaling so @DatabaseActor readers (such as
         // SharedInventory.scan) observe the committed state immediately.
-        try? context.save()
+        let saved = context.saveOrLog("resync session")
 
         // The tick every derived surface keys its rebuild on; the timeline
         // strip lays a moved dose out at its new time only after this.
-        DoseLogService.shared.changed()
+        DoseLogService.shared.changed(touching: saved ? [entry.persistentModelID] : nil)
         // Inventory replays doses by time, routines match them to a day's slots
         // and the widgets print the latest dose's time, so a moved dose owes
         // the same off-screen pass as an edited or deleted one.
-        DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [entry.substance], in: context)
+        DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [entry.substance, previousSubstance ?? entry.substance], in: context)
     }
 
     /// Keep a retimed dose's session one coherent span. While the new time is
@@ -257,8 +272,4 @@ final class SessionEditingService {
         guard let session = entry.session else { return }
         withAnimation { _ = SessionService.split(session, at: entry, in: context) }
     }
-}
-
-extension EnvironmentValues {
-    @Entry var sessionEditingService: SessionEditingService = .shared
 }

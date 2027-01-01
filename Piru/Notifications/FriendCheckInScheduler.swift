@@ -25,11 +25,9 @@ import UserNotifications
 enum FriendCheckInScheduler {
     nonisolated static let categoryID = "friendCheckIn"
 
-    /// Settings › Notifications › Check on Friends, in the app-group defaults.
-    nonisolated static let enabledKey = "checkOnFriends"
-
+    /// Settings › Notifications › Check on Friends.
     nonisolated static var isEnabled: Bool {
-        (UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard).bool(forKey: enabledKey)
+        Defaults[.checkOnFriends]
     }
 
     /// How far back a shared session may have started and still have a
@@ -144,8 +142,8 @@ enum FriendCheckInScheduler {
 
     /// The sessions the last sync left reminders pending for, per profile, so
     /// the next one can clear a session that is no longer shared.
-    private nonisolated static var scheduledKey: String {
-        ProfileScope.key("friendCheckInSessions")
+    private nonisolated static var scheduledKey: DefaultsKey<[String]> {
+        .friendCheckInSessions.perProfile
     }
 
     /// Advanced by every ``sync(center:store:directory:defaults:now:)``; one
@@ -168,7 +166,7 @@ enum FriendCheckInScheduler {
         let current = generation
         var prompts: [UUID: [CheckInScheduler.Prompt]] = [:]
         if isEnabled, NotificationPreferencesStore.allows(.checkIn, defaults: defaults), !directory.showsLinkedProfile {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await store.refreshIndex()
             guard generation == current else { return }
             for session in recentSharedSessions(directory: directory, now: now) {
@@ -184,12 +182,12 @@ enum FriendCheckInScheduler {
             }
         }
 
-        let previous = (defaults.stringArray(forKey: scheduledKey) ?? []).compactMap(UUID.init(uuidString:))
+        let previous = defaults[scheduledKey].compactMap(UUID.init(uuidString:))
         guard !previous.isEmpty || !prompts.isEmpty else { return }
         for sessionID in Set(previous).union(prompts.keys) {
             center.removePendingRequests(withIdentifiers: identifiers(sessionID: sessionID))
         }
-        defaults.set(prompts.keys.map(\.uuidString).sorted(), forKey: scheduledKey)
+        defaults[scheduledKey] = prompts.keys.map(\.uuidString).sorted()
         for prompt in prompts.values.flatMap(\.self) {
             guard generation == current else { return }
             let interval = prompt.date.timeIntervalSince(now)
@@ -212,10 +210,10 @@ enum FriendCheckInScheduler {
         let startDate: Date
     }
 
-    /// The shared sessions of the journal on screen recent enough to have a
-    /// reminder ahead.
+    /// The shared sessions of the active profile's journal recent enough to
+    /// have a reminder ahead: its own, also while the demo journal shows.
     private static func recentSharedSessions(directory: ProfileDirectory, now: Date) -> [SharedSessionRef] {
-        guard let container = directory.openedActiveContainer else { return [] }
+        guard let container = directory.journalContainer else { return [] }
         let earliest = now.addingTimeInterval(-lookback)
         let descriptor = FetchDescriptor<Session>(
             predicate: #Predicate { $0.sharedExperienceID != nil && $0.startDate >= earliest },

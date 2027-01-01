@@ -190,12 +190,12 @@ final class SyncPeopleModel {
     /// Someone was just added on this device. Adding someone turns Send & Receive Journal on, or
     /// what they share could never arrive: an invite is read only while it runs. `true` asks
     /// first instead: the switch was turned off by hand while this journal had other devices
-    /// (``SyncCoordinator/offWithDevicesKey``). `false` when it was on already, is on now, or
+    /// (``DefaultsKey/syncOffWithOtherDevices``). `false` when it was on already, is on now, or
     /// this journal exchanges nothing (the decoy, another profile).
     func personAdded() async -> Bool {
         let step = AddedPersonSwitch.step(
             offersSync: ProfileDirectory.shared.syncsOwnerJournal, isOn: SyncCoordinator.isEnabled,
-            turnedOffByHand: UserDefaults.standard.bool(forKey: SyncCoordinator.offWithDevicesKey),
+            turnedOffByHand: Defaults[.syncOffWithOtherDevices],
         )
         if step == .turnOn {
             await SyncDevicesModel.shared.turnOn()

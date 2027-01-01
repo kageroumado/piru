@@ -116,7 +116,7 @@ final class EffectInsightsModel {
         let resolvedBed = habitualBedClockHour ?? profileStore.effectiveBedtimeClockHour
         let canPersonalize = EffectInsightsEntitlement.isUnlocked(.personalCalibration)
         let defaultHealthOn = HealthKitVitals.shared.isOn(
-            overlay: HealthKitVitals.settingsStore?.bool(forKey: HealthKitVitals.overlayKey) ?? false,
+            overlay: Defaults[.showSessionVitals],
         )
         let canUseHealthKit = canPersonalize
             && ((useHealthKitCalibration ?? defaultHealthOn) || healthKitObservations != nil)
@@ -159,7 +159,7 @@ final class EffectInsightsModel {
             relevant.append(entry)
         }
 
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !Task.isCancelled else { return }
         let resolved = SessionResolveModel.resolvedMechanisticDoses(relevant)
         let names = await Self.distinctNames(resolved)

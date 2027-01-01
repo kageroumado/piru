@@ -1,13 +1,13 @@
 TimelineGraphView: on Android the graph pans with a plain drag, and a touch held still for 0.3 s scrubs, through a simultaneous min-distance-0 drag that holds the touch from enclosing scroll views once armed; pinch-zoom and the sequenced long press need gesture composition SkipFuseUI does not provide. Double-tap zooms in and back out.
 
 diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
-index e5065097..fcad81f6 100644
+index 28f64c2..112b90b 100644
 --- a/Shared/TimelineGraphView.swift
 +++ b/Shared/TimelineGraphView.swift
-@@ -86,6 +86,12 @@ struct TimelineGraphView: View, Equatable {
-     /// stays nil until the finger *moves* — so a stationary hold had nothing to
-     /// position the rule with. This lets a motionless hold inspect at the touch.
-     @State private var lastTouchX: CGFloat = 0
+@@ -112,6 +112,12 @@ struct TimelineGraphView: View, Equatable {
+     /// as it is now — a host's slider may have moved it since the last one.
+     @State private var panInProgress = false
+     @State private var pinchInProgress = false
 +    #if os(Android)
 +    /// Arms the scrub once a touch has held still long enough.
 +    @State private var holdToScrub: Task<Void, Never>?
@@ -17,23 +17,30 @@ index e5065097..fcad81f6 100644
  
      // MARK: - Memoized geometry
  
-@@ -555,8 +561,15 @@ struct TimelineGraphView: View, Equatable {
-                     graphCanvas
-                         .contentShape(Rectangle())
-                         .gesture(panZoomGesture(graphWidth: geom.width))
-+                    #if os(Android)
-+                        .simultaneousGesture(holdToScrubGesture(geom: geom))
-+                        // The drag above reads touches without taking them, so an enclosing
-+                        // scroll view would scroll under a finger moving the scrub rule.
-+                        .holdsTouch(scrubX != nil)
-+                    #else
-                         .highPriorityGesture(scrubGesture(geom: geom))
-                         .simultaneousGesture(touchTrackingGesture())
-+                    #endif
-                         .onTapGesture(count: 2) { location in
-                             withAnimation(.easeInOut(duration: 0.3)) {
-                                 toggleZoom(atX: location.x, geom: geom)
-@@ -645,6 +658,19 @@ struct TimelineGraphView: View, Equatable {
+@@ -640,13 +646,22 @@ struct TimelineGraphView: View, Equatable {
+                         graphCanvas
+                             .contentShape(Rectangle())
+                             .gesture(inspectGesture(geom: geom))
++                        #if !os(Android)
+                             .simultaneousGesture(pinchGesture())
++                        #endif
+                     } else {
+                         graphCanvas
+                             .contentShape(Rectangle())
+                             .gesture(panZoomGesture(graphWidth: geom.width))
++                        #if os(Android)
++                            .simultaneousGesture(holdToScrubGesture(geom: geom))
++                            // The drag above reads touches without taking them, so an enclosing
++                            // scroll view would scroll under a finger moving the scrub rule.
++                            .holdsTouch(scrubX != nil)
++                        #else
+                             .highPriorityGesture(scrubGesture(geom: geom))
+                             .simultaneousGesture(touchTrackingGesture())
++                        #endif
+                             .onTapGesture(count: 2) { location in
+                                 withAnimation(.easeInOut(duration: 0.3)) {
+                                     toggleZoom(atX: location.x, geom: geom)
+@@ -745,6 +760,23 @@ struct TimelineGraphView: View, Equatable {
      /// drag maps screen translation → minutes through the live `visibleSpan`,
      /// anchored on `gestureStartPan` so the mapping is absolute, not cumulative.
      private func panZoomGesture(graphWidth: CGFloat) -> some Gesture {
@@ -43,21 +50,41 @@ index e5065097..fcad81f6 100644
 +            DragGesture(minimumDistance: 8)
 +                .onChanged { value in
 +                    guard graphWidth > 0, scrubX == nil else { return }
++                    if !panInProgress {
++                        panInProgress = true
++                        gestureStartPan = visibleStart
++                    }
 +                    let dxMinutes = -Double(value.translation.width) / Double(graphWidth) * visibleSpan
-+                    panOffset = min(max(0, gestureStartPan + dxMinutes), maxPanOffset)
++                    setWindow(pan: min(max(0, gestureStartPan + dxMinutes), maxPanOffset))
 +                }
 +                .onEnded { _ in
-+                    gestureStartPan = panOffset
++                    panInProgress = false
 +                }
 +        #else
          SimultaneousGesture(
              DragGesture(minimumDistance: 8)
                  .onChanged { value in
-@@ -675,8 +701,41 @@ struct TimelineGraphView: View, Equatable {
-                     gestureStartPan = panOffset
+@@ -761,8 +793,10 @@ struct TimelineGraphView: View, Equatable {
                  },
+             pinchGesture(),
          )
 +        #endif
+     }
+ 
++    #if !os(Android)
+     /// Two-finger pinch zooms around the point between the fingers.
+     private func pinchGesture() -> some Gesture {
+         MagnifyGesture()
+@@ -788,6 +822,7 @@ struct TimelineGraphView: View, Equatable {
+                 pinchInProgress = false
+             }
+     }
++    #endif
+ 
+     /// With a ``viewport``: a touch reads the graph at the finger, and the
+     /// reading stays where the finger lifts.
+@@ -801,6 +836,40 @@ struct TimelineGraphView: View, Equatable {
+             }
      }
  
 +    #if os(Android)
@@ -68,9 +95,10 @@ index e5065097..fcad81f6 100644
 +    private func holdToScrubGesture(geom: TimelineGraphRenderer.GraphGeometry) -> some Gesture {
 +        DragGesture(minimumDistance: 0)
 +            .onChanged { value in
-+                lastTouchX = value.location.x
++                lastTouch = value.location
 +                if scrubX != nil {
 +                    scrubX = min(max(value.location.x, geom.inset), geom.inset + geom.width)
++                    scrubTouchY = value.location.y
 +                } else if value.translation.width * value.translation.width
 +                    + value.translation.height * value.translation.height > 144 {
 +                    holdToScrub?.cancel()
@@ -80,7 +108,8 @@ index e5065097..fcad81f6 100644
 +                    holdToScrub = Task { @MainActor in
 +                        try? await Task.sleep(for: .milliseconds(300))
 +                        guard !Task.isCancelled else { return }
-+                        scrubX = min(max(lastTouchX, geom.inset), geom.inset + geom.width)
++                        scrubX = min(max(lastTouch.x, geom.inset), geom.inset + geom.width)
++                        scrubTouchY = lastTouch.y
 +                    }
 +                }
 +            }
@@ -95,11 +124,11 @@ index e5065097..fcad81f6 100644
      /// Hold-then-drag to inspect: a long press arms the scrub so a quick drag
      /// still pans, then the finger position becomes `scrubX`. High-priority so
      /// it pre-empts the pan once armed; releasing clears the rule.
-@@ -704,6 +763,7 @@ struct TimelineGraphView: View, Equatable {
+@@ -829,6 +898,7 @@ struct TimelineGraphView: View, Equatable {
          DragGesture(minimumDistance: 0)
-             .onChanged { lastTouchX = $0.location.x }
+             .onChanged { lastTouch = $0.location }
      }
 +    #endif
  
-     /// The floating readout above the scrub rule: scrubbed clock time, the time
+     /// The floating readout beside the scrub rule: scrubbed clock time, the time
      /// since the first dose, each present curve's name and how far up its own

@@ -86,7 +86,7 @@ final class InsightsModel {
             }
             return
         }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let cal = calendar
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let cells = computeMonthCells(
@@ -127,6 +127,11 @@ final class InsightsModel {
             entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
         }
 
+        // The interval schedules count from a med's last dose, which can be
+        // older than the month: the history reads the whole journal, once.
+        let history = AdherenceCalculator.MedHistory(
+            items: dailyItems, entries: entries, calendar: cal, boundaryHour: boundaryHour,
+        )
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
         let leadingBlanks = (firstWeekday + 7) % 7
         var cells: [DayAdherence?] = Array(repeating: nil, count: leadingBlanks)
@@ -134,7 +139,8 @@ final class InsightsModel {
             guard let date = cal.date(byAdding: .day, value: dayOffset - 1, to: start) else { continue }
             let dayStart = cal.startOfDay(for: date)
             cells.append(AdherenceCalculator.adherence(
-                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems, scheduleOpens: scheduleOpens,
+                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
+                calendar: cal, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens, medHistory: history,
             ))
         }
         return cells
@@ -176,7 +182,7 @@ struct InsightsView: View {
     /// Settings ▸ Journal ▸ Hide Meds & Other Classes, which the Usage card
     /// follows as the Usage screen does. On the view, as in the Journal, so
     /// Android observes it.
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(.journalHidesMeds) private var hidesMeds
 
     private var leftOutOfUsage: Set<SubstanceCategory> {
         JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds)
@@ -209,12 +215,20 @@ struct InsightsView: View {
                 }
                 inYourBodyCard
                     .accessibilityIdentifier("insights.inYourBody")
-                largeCard(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "7-Day Effects", route: .insight(.effectInsights)) {
-                    Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
-                        .captionSecondary()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityIdentifier("insights.7DayEffects")
+                #if !os(Android)
+                    largeCard(
+                        icon: "chart.line.uptrend.xyaxis",
+                        tint: .orange,
+                        title: "7-Day Effects",
+                        route: .insight(.effectInsights),
+                        showsProMark: !EffectInsightsEntitlement.isUnlocked(.multiDayEffects),
+                    ) {
+                        Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
+                            .captionSecondary()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("insights.7DayEffects")
+                #endif
                 InsightsToleranceCard()
                     .accessibilityIdentifier("insights.tolerance")
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
@@ -270,6 +284,13 @@ struct InsightsView: View {
                     )
                     .accessibilityIdentifier("insights.reports")
                 }
+
+                #if !os(Android)
+                    if !PiruClub.isPaidMember, PiruClub.standing != .open {
+                        InsightsPiruProCard()
+                            .accessibilityIdentifier("insights.piruPro")
+                    }
+                #endif
             }
             .padding(.horizontal)
             .padding(.top, Spacing.xs)
@@ -498,10 +519,45 @@ private func largeCard(
     tint: Color,
     title: LocalizedStringKey,
     route: PushRoute,
+    showsProMark: Bool = false,
     @ViewBuilder content: @escaping () -> some View,
 ) -> some View {
-    GlanceCard(icon: icon, tint: tint, title: Text(title), route: route, content: content)
+    GlanceCard(icon: icon, tint: tint, title: Text(title), route: route, showsProMark: showsProMark, content: content)
 }
+
+#if !os(Android)
+    private struct InsightsPiruProCard: View {
+        @Environment(\.appNavigator) private var navigator
+
+        private var subtitle: LocalizedStringKey {
+            if case let .grace(daysLeft) = PiruClub.standing {
+                return "30-day gift active · ^[\(daysLeft) day](inflect: true) remaining."
+            }
+            return "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries."
+        }
+
+        var body: some View {
+            Button {
+                navigator.present(.club)
+            } label: {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    GlanceCardHeader(icon: "sparkles", iconTint: Theme.accent, title: Text("Piru Pro")) {
+                        GlanceCardChevron()
+                    }
+                    Text(subtitle)
+                        .captionSecondary()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.xxl)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .themeCard()
+                .skinFrameCorners()
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+#endif
 
 /// Tolerance states worth surfacing on a glance card, worst first.
 private var notableToleranceStates: [ClassTolerance] {

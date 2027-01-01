@@ -110,7 +110,6 @@ enum MyMedsInfo {
 /// never returns for that day. Stored as a small set of ISO day keys in the
 /// app-group defaults, pruned so it never grows past a month of dismissals.
 enum MissedNoticeDismissals {
-    static let defaultsKey = "myMedsMissedNoticeDismissedDays"
     static let retainedCount = 31
 
     /// "2026-08-31" in the calendar's own time zone — the same key on every
@@ -121,16 +120,16 @@ enum MissedNoticeDismissals {
     }
 
     static func isDismissed(_ dayKey: String, in defaults: UserDefaults) -> Bool {
-        (defaults.stringArray(forKey: defaultsKey) ?? []).contains(dayKey)
+        defaults[.myMedsMissedNoticeDismissedDays].contains(dayKey)
     }
 
     static func dismiss(_ dayKey: String, in defaults: UserDefaults) {
-        var keys = defaults.stringArray(forKey: defaultsKey) ?? []
+        var keys = defaults[.myMedsMissedNoticeDismissedDays]
         guard !keys.contains(dayKey) else { return }
         keys.append(dayKey)
         if keys.count > retainedCount {
             keys.removeFirst(keys.count - retainedCount)
         }
-        defaults.set(keys, forKey: defaultsKey)
+        defaults[.myMedsMissedNoticeDismissedDays] = keys
     }
 }

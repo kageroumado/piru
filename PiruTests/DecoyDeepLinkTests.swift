@@ -138,9 +138,9 @@ struct LockedOpeningIntentTests {
         }
 
         let lock = try await locked()
-        var journal = before
+        let journal = ShownJournal(before)
         // No session in the journal showing: the shortcut still answers plainly.
-        try AddSessionNoteIntent.open(.note, navigator: navigator, lock: lock) { journal }
+        try AddSessionNoteIntent.open(.note, navigator: navigator, lock: lock) { journal.container }
         #expect(navigator.sheetStack.isEmpty)
 
         // The code typed opens a journal with a session: the note opens on it.
@@ -150,7 +150,7 @@ struct LockedOpeningIntentTests {
         after.mainContext.insert(dose)
         dose.session = session
         try after.mainContext.save()
-        journal = after
+        journal.container = after
         #expect(await lock.submit("111111") == .accepted)
         guard case let .sessionNoteEditor(sessionID, _, _, _)? = navigator.sheetStack.last else {
             Issue.record("no note sheet: \(navigator.sheetStack)")
@@ -196,5 +196,14 @@ struct LockedOpeningIntentTests {
         #expect(await lock.submit("111111") == .accepted)
         #expect(navigator.path(for: .tools).isEmpty)
         #expect(navigator.sheetStack == [sheet])
+    }
+}
+
+/// The journal the unlock code shows, which the intent reads only once the code is typed.
+private final class ShownJournal {
+    var container: ModelContainer
+
+    init(_ container: ModelContainer) {
+        self.container = container
     }
 }

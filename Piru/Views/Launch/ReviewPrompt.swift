@@ -16,12 +16,6 @@
     /// already raised a sheet, and the system may still decline to show either ask.
     @MainActor
     enum ReviewPrompt {
-        private enum Key {
-            static let firstSeen = "reviewPrompt.firstSeen"
-            static let lastAsked = "reviewPrompt.lastAsked"
-            static let askCount = "reviewPrompt.askCount"
-        }
-
         private enum Threshold {
             static let daysInUse = 4.0
             static let doses = 5
@@ -35,35 +29,32 @@
         /// Dates the install's first launch with this prompt in it, so the wait
         /// counts from when the app was in use.
         static func recordFirstLaunch() {
-            let defaults = UserDefaults.standard
-            if defaults.object(forKey: Key.firstSeen) == nil {
-                defaults.set(Date.now, forKey: Key.firstSeen)
+            if !Defaults.contains(.reviewPromptFirstSeen) {
+                Defaults[.reviewPromptFirstSeen] = Date.now
             }
         }
 
         static func isDue(in context: ModelContext, now: Date = .now) -> Bool {
-            let defaults = UserDefaults.standard
             #if DEBUG
                 // Debug builds raise it only on request, like the launch sheets.
-                guard defaults.bool(forKey: "piruShowTips"), !ScreenshotTour.isRequested else { return false }
+                guard Defaults[.debugShowTips], !ScreenshotTour.isRequested else { return false }
             #endif
             #if !DEBUG
                 // TestFlight shows no prompt, and an ask there would still count.
                 guard SkinShop.shared.handover.channel == .appStore else { return false }
             #endif
             guard !LaunchPick.shared.raisedSheet else { return false }
-            guard let firstSeen = defaults.object(forKey: Key.firstSeen) as? Date,
+            guard let firstSeen = Defaults[.reviewPromptFirstSeen],
                   now.timeIntervalSince(firstSeen) >= Threshold.daysInUse * 86400 else { return false }
-            guard defaults.integer(forKey: Key.askCount) < Threshold.asks else { return false }
-            if let lastAsked = defaults.object(forKey: Key.lastAsked) as? Date,
+            guard Defaults[.reviewPromptAskCount] < Threshold.asks else { return false }
+            if let lastAsked = Defaults[.reviewPromptLastAsked],
                now.timeIntervalSince(lastAsked) < Threshold.daysBetweenAsks * 86400 { return false }
             return ((try? context.fetchCount(FetchDescriptor<DoseEntry>())) ?? 0) >= Threshold.doses
         }
 
         static func markAsked(now: Date = .now) {
-            let defaults = UserDefaults.standard
-            defaults.set(now, forKey: Key.lastAsked)
-            defaults.set(defaults.integer(forKey: Key.askCount) + 1, forKey: Key.askCount)
+            Defaults[.reviewPromptLastAsked] = now
+            Defaults[.reviewPromptAskCount] += 1
         }
     }
 

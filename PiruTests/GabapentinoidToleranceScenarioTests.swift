@@ -12,7 +12,7 @@ struct GabapentinoidToleranceScenarioTests {
     private static let now = Date(timeIntervalSince1970: 1_790_000_000)
 
     private func alpha2Delta(_ entries: [DoseEntry], at now: Date = now) -> ClassTolerance? {
-        ToleranceStore.simulate(entries: entries, now: now, weightKg: 60) {
+        ToleranceReplay.simulate(entries: entries, now: now, weightKg: 60) {
             SubstanceStore.shared.pharmacologyParameters(forSubstanceName: $0)
         }[.alpha2Delta]
     }

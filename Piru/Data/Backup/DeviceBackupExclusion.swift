@@ -8,7 +8,7 @@ import os
 /// device backup), where it would sit as plain SQLite for anyone who can
 /// read the backup.
 ///
-/// **The user's choice** (``BackupManager/DeviceBackupChoice``). With the
+/// **The user's choice** (``DeviceBackups/Choice``). With the
 /// encrypted backup chosen, the journal leaves device backups only while
 /// Piru's own encrypted backup can bring it back: the last automatic backup
 /// succeeded, its file is on the device, no journal file changed after it

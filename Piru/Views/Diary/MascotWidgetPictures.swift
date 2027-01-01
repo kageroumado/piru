@@ -8,11 +8,6 @@ enum MascotWidgetPictures {
     private static let pixels = 520
     /// Someone trying on hats changes clothes faster than a widget needs to know.
     private static let settle: Duration = .seconds(2)
-    private static let stampKey = "mascotWidgetStamp"
-
-    private static var store: UserDefaults {
-        UserDefaults(suiteName: SkinDefaults.suite) ?? .standard
-    }
 
     /// Draws the pictures again shortly after the last change.
     static func outfitChanged() {
@@ -31,8 +26,8 @@ enum MascotWidgetPictures {
         outfitChanged()
     }
 
-    static func needsWrite(for outfit: Outfit, in defaults: UserDefaults = store) -> Bool {
-        guard defaults.data(forKey: stampKey) == stamp(for: outfit) else { return true }
+    static func needsWrite(for outfit: Outfit, in defaults: UserDefaults = DefaultsKey<Data?>.mascotWidgetStamp.store) -> Bool {
+        guard defaults[.mascotWidgetStamp] == stamp(for: outfit) else { return true }
         for asleep in [false, true] {
             for dark in [false, true] {
                 guard let url = MascotWidgetFiles.url(asleep: asleep, dark: dark),
@@ -83,7 +78,7 @@ enum MascotWidgetPictures {
             }
         }
         if wroteAll {
-            store.set(stamp(for: outfit), forKey: stampKey)
+            Defaults[.mascotWidgetStamp] = stamp(for: outfit)
         }
         WidgetCenter.shared.reloadTimelines(ofKind: MascotWidgetFiles.widgetKind)
     }

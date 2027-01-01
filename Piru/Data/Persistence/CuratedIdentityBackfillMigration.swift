@@ -23,17 +23,23 @@ import SwiftData
 /// convenience rows, and every write is additive, so there is nothing to lose.
 @MainActor
 enum CuratedIdentityBackfillMigration {
-    /// Field kill-switch: when `true`, the backfill is skipped entirely.
-    static let disabledKey = "psid.curatedBackfill.v1.disabled"
-
     /// Run unless disabled. Cheap and safe every launch — a migrated store finds
     /// nothing pending and returns after three counts.
     static func runIfNeeded(container: ModelContainer, defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: disabledKey) else {
+        guard !defaults[.psidCuratedBackfillDisabled] else {
             Logger.curatedIdentityBackfill.notice("Curated identity backfill skipped (kill-switch set); will re-evaluate next launch.")
             return
         }
         run(context: container.mainContext)
+    }
+
+    /// How many rows of each kind still lack an identity, and whether the kill
+    /// switch is set: what ``LaunchPassGate/Source/identity(pending:)`` weighs.
+    static func gateInput(in context: ModelContext, defaults: UserDefaults = .standard) -> [Int] {
+        let chips = try? context.fetchCount(FetchDescriptor<QuickLogDose>(predicate: #Predicate { $0.substanceUID == nil }))
+        let favorites = try? context.fetchCount(FetchDescriptor<FavoriteSubstance>(predicate: #Predicate { $0.substanceUID == nil }))
+        let meds = try? context.fetchCount(FetchDescriptor<DailyDoseItem>(predicate: #Predicate { $0.substanceUID == nil }))
+        return [chips ?? -1, favorites ?? -1, meds ?? -1, defaults[.psidCuratedBackfillDisabled] ? 1 : 0]
     }
 
     static func run(context: ModelContext) {

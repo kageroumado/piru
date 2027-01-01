@@ -131,7 +131,7 @@ struct SubstanceColorsListView: View {
             Text("Colors you picked yourself are replaced.")
         }
         .task(id: substanceColors.map(\.substance)) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             categories = Dictionary(
                 substanceColors.map { ($0.substance, SubstanceLibrary.lookup($0.substance)?.category ?? .other) },
                 uniquingKeysWith: { first, _ in first },

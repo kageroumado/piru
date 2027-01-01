@@ -163,7 +163,7 @@ struct UsageCollapsibleCard<Content: View>: View {
         self.title = title
         self.subtitle = subtitle
         self.content = content
-        _isExpanded = AppStorage(wrappedValue: defaultExpanded, "usageSection.\(storageKey)")
+        _isExpanded = AppStorage(.usageSectionExpanded(storageKey, expandedByDefault: defaultExpanded))
     }
 
     var body: some View {

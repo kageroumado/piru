@@ -30,16 +30,43 @@ nonisolated enum SettingKind: Sendable {
 }
 
 nonisolated struct ExportedSetting: Sendable {
-    /// The key in an exported file.
+    /// The key in an exported file: the registry key's stored name, the owner's copy of
+    /// it when the key is kept per profile.
     let key: String
     let domain: SettingsDomain
     let kind: SettingKind
     /// Kept once per profile: the export carries the open journal's value.
-    var perProfile = false
+    let perProfile: Bool
+
+    /// The setting stored under `defaultsKey`, in the key's own suite. `kind` names the
+    /// getter an export reads it with and the type an import writes back.
+    init(_ defaultsKey: DefaultsKey<some DefaultsValue>, kind: SettingKind, perProfile: Bool = false) {
+        key = defaultsKey.name
+        domain = switch defaultsKey.suite {
+        case .standard: .standard
+        case .appGroup: .appGroup
+        }
+        self.kind = kind
+        self.perProfile = perProfile
+    }
 
     /// The key in `UserDefaults`, for the profile whose journal is open.
     var storedKey: String {
         perProfile ? ProfileScope.key(key) : key
+    }
+
+    /// The device-only file that keeps the open journal's copy in place of `defaults`, and
+    /// its name there, for a key kept per profile while a profile the user's own journal does
+    /// not list is open (``ProfileScope/deviceOnlyStore(for:beside:)``).
+    func deviceOnlyPlace(beside defaults: UserDefaults) -> (store: DeviceOnlyDefaults, name: String)? {
+        let id = ProfileScope.currentID
+        guard perProfile, !ProfileRegistry.isOwner(id),
+              let store = ProfileScope.deviceOnlyStore(for: id, beside: defaults) else { return nil }
+        let suite: DefaultsSuite = switch domain {
+        case .standard: .standard
+        case .appGroup: .appGroup
+        }
+        return (store, ProfileScope.deviceOnlyName(storedKey, in: suite))
     }
 }
 
@@ -66,79 +93,80 @@ enum ExportedSettings {
     static let all: [ExportedSetting] = appGroup + standard
 
     static let appGroup: [ExportedSetting] = [
-        .init(key: SkinDefaults.skinKey, domain: .appGroup, kind: .string),
-        .init(key: SkinDefaults.colorSchemeKey, domain: .appGroup, kind: .string),
-        .init(key: SkinDefaults.decorationsKey, domain: .appGroup, kind: .bool),
-        .init(key: SkinDefaults.kaleidoscopeKey, domain: .appGroup, kind: .data),
-        .init(key: Outfit.defaultsKey, domain: .appGroup, kind: .data),
-        .init(key: "dockShortcuts", domain: .appGroup, kind: .data),
-        .init(key: "dockLabels", domain: .appGroup, kind: .data),
-        .init(key: "stackRedoses", domain: .appGroup, kind: .bool),
-        .init(key: "showSessionVitals", domain: .appGroup, kind: .bool),
-        .init(key: CheckInScheduler.everySessionKey, domain: .appGroup, kind: .bool),
-        .init(key: FriendCheckInScheduler.enabledKey, domain: .appGroup, kind: .bool),
-        .init(key: "timelineZoom", domain: .appGroup, kind: .double),
-        .init(key: "timelineCompression", domain: .appGroup, kind: .bool),
-        .init(key: "timelinePKCurves", domain: .appGroup, kind: .bool),
-        .init(key: "timelineCurveScale", domain: .appGroup, kind: .string),
-        .init(key: "timelineShowsAxis", domain: .appGroup, kind: .bool),
-        .init(key: "timelineBubbleStyle", domain: .appGroup, kind: .string),
-        .init(key: "journalGrouping", domain: .appGroup, kind: .string),
-        .init(key: "journalGroupKey", domain: .appGroup, kind: .string),
-        .init(key: Calendar.dayBoundaryHourKey, domain: .appGroup, kind: .int),
-        .init(key: JournalVisibility.hidesSupplementsKey, domain: .appGroup, kind: .bool),
-        .init(key: JournalVisibility.hidesMedsKey, domain: .appGroup, kind: .bool),
-        .init(key: TimelineVisibility.hiddenSubstancesKey, domain: .appGroup, kind: .string),
-        .init(key: LaneModeDefaults.enabledKey, domain: .appGroup, kind: .bool),
-        .init(key: LaneModeDefaults.thresholdKey, domain: .appGroup, kind: .int),
-        .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
-        .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
-        .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
-        .init(key: DoseTimeDefaults.durationChoicesKey, domain: .appGroup, kind: .string),
-        .init(key: TrayInteractionCheck.warnMilderActiveKey, domain: .appGroup, kind: .bool),
-        .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
+        .init(.skin, kind: .string),
+        .init(.skinColorScheme, kind: .string),
+        .init(.skinDecorations, kind: .bool),
+        .init(.skinKaleidoscope, kind: .data),
+        .init(.piruOutfit, kind: .data),
+        .init(.dockShortcuts, kind: .data),
+        .init(.dockLabels, kind: .data),
+        .init(.stackRedoses, kind: .bool),
+        .init(.sessionCurveHeight, kind: .string),
+        .init(.showSessionVitals, kind: .bool),
+        .init(.checkInEverySession, kind: .bool),
+        .init(.checkOnFriends, kind: .bool),
+        .init(.timelineZoom, kind: .double),
+        .init(.timelineCompression, kind: .bool),
+        .init(.timelinePKCurves, kind: .bool),
+        .init(.timelineCurveScale, kind: .string),
+        .init(.timelineShowsAxis, kind: .bool),
+        .init(.timelineBubbleStyle, kind: .string),
+        .init(.journalGrouping, kind: .string),
+        .init(.journalGroupKey, kind: .string),
+        .init(.dayBoundaryHour, kind: .int),
+        .init(.journalHidesSupplements, kind: .bool),
+        .init(.journalHidesMeds, kind: .bool),
+        .init(.timelineHiddenSubstances, kind: .string),
+        .init(.stackedLanesEnabled, kind: .bool),
+        .init(.laneModeThreshold, kind: .int),
+        .init(.sessionGraphEnlarged, kind: .bool),
+        .init(.sessionGraphEveryone, kind: .bool),
+        .init(.doseTimeOffsetChoices, kind: .string),
+        .init(.doseTimeDurationChoices, kind: .string),
+        .init(.warnMilderActiveInteractions, kind: .bool),
+        .init(.searchHistory, kind: .data, perProfile: true),
     ]
 
     static let standard: [ExportedSetting] = [
-        .init(key: SkinGridLayout.storageKey, domain: .standard, kind: .string),
-        .init(key: TogetherQuestion.enabledKey, domain: .standard, kind: .bool),
-        .init(key: "injLevelsPersonalMultiplier", domain: .standard, kind: .double),
-        .init(key: "injLevelsAutoCalibrate", domain: .standard, kind: .bool),
-        .init(key: "injLevelsFitRates", domain: .standard, kind: .bool),
-        .init(key: "injLevelsVolumeConcentration.estradiol", domain: .standard, kind: .double),
-        .init(key: "injLevelsVolumeConcentration.testosterone", domain: .standard, kind: .double),
-        .init(key: "quickLogFixedOrder", domain: .standard, kind: .bool),
-        .init(key: TabLayoutStore.layoutKey, domain: .standard, kind: .strings),
-        .init(key: TabLayoutStore.namesKey, domain: .standard, kind: .data),
-        .init(key: "quickLogSuppressedRecents", domain: .standard, kind: .strings),
-        .init(key: "alcoholEditorByDrink", domain: .standard, kind: .bool),
-        .init(key: "caffeineEditorByVolume", domain: .standard, kind: .bool),
-        .init(key: "esterEditorByVolume", domain: .standard, kind: .bool),
-        .init(key: "byVolumePreferredVolumeUnit", domain: .standard, kind: .string),
-        .init(key: "liveActivityEnabled", domain: .standard, kind: .bool),
-        .init(key: MedAlarmSound.storageKey, domain: .standard, kind: .string),
-        .init(key: "substanceNamesInEnglish", domain: .standard, kind: .bool),
-        .init(key: AdherenceCalculator.splitsDayKey, domain: .standard, kind: .bool),
-        .init(key: Diary.goalKey, domain: .standard, kind: .int),
-        .init(key: Diary.questionsKey, domain: .standard, kind: .string),
-        .init(key: "piruInJournal", domain: .standard, kind: .bool),
-        .init(key: "inventory.sort", domain: .standard, kind: .string),
-        .init(key: "inventory.grouped", domain: .standard, kind: .bool),
-        .init(key: "inventory.collapsedCategories", domain: .standard, kind: .strings),
-        .init(key: "inventory.categoryOrder", domain: .standard, kind: .strings),
-        .init(key: "usageSection.coUse", domain: .standard, kind: .bool),
-        .init(key: "usageSection.doseLevels", domain: .standard, kind: .bool),
-        .init(key: "usageSection.routes", domain: .standard, kind: .bool),
-        .init(key: "usageSection.hourRows", domain: .standard, kind: .bool),
-        .init(key: "usageSection.runs", domain: .standard, kind: .bool),
-        .init(key: "usageSection.dayStack", domain: .standard, kind: .bool),
-        .init(key: "usageSection.tags", domain: .standard, kind: .bool),
-        .init(key: "usageSection.meals", domain: .standard, kind: .bool),
-        .init(key: "usageSection.places", domain: .standard, kind: .bool),
-        .init(key: "usageSection.sites", domain: .standard, kind: .bool),
-        .init(key: UsageLayoutStore.orderKey, domain: .standard, kind: .strings),
-        .init(key: UsageLayoutStore.hiddenKey, domain: .standard, kind: .strings),
-        .init(key: ArcadeCabinet.bestKey, domain: .standard, kind: .int),
+        .init(.skinsGridLayout, kind: .string),
+        .init(.togetherQuestionEnabled, kind: .bool),
+        .init(.injectionLevelsPersonalMultiplier, kind: .double),
+        .init(.injectionLevelsAutoCalibrate, kind: .bool),
+        .init(.injectionLevelsFitRates, kind: .bool),
+        .init(.injectionLevelsVolumeConcentration("estradiol"), kind: .double),
+        .init(.injectionLevelsVolumeConcentration("testosterone"), kind: .double),
+        .init(.quickLogFixedOrder, kind: .bool),
+        .init(.tabLayout, kind: .strings),
+        .init(.tabNames, kind: .data),
+        .init(.quickLogSuppressedRecents, kind: .strings),
+        .init(.alcoholEditorByDrink, kind: .bool),
+        .init(.caffeineEditorByVolume, kind: .bool),
+        .init(.esterEditorByVolume, kind: .bool),
+        .init(.byVolumePreferredVolumeUnit, kind: .string),
+        .init(.liveActivityEnabled, kind: .bool),
+        .init(.medAlarmSound, kind: .string),
+        .init(.substanceNamesInEnglish, kind: .bool),
+        .init(.adherenceSplitsDay, kind: .bool),
+        .init(.diaryGoal, kind: .int),
+        .init(.diaryQuestions, kind: .string),
+        .init(.piruInJournal, kind: .bool),
+        .init(.inventorySort, kind: .string),
+        .init(.inventoryGrouped, kind: .bool),
+        .init(.inventoryCollapsedCategories, kind: .strings),
+        .init(.inventoryCategoryOrder, kind: .strings),
+        .init(.usageSectionExpanded("coUse", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("doseLevels", expandedByDefault: false), kind: .bool),
+        .init(.usageSectionExpanded("routes", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("hourRows", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("runs", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("dayStack", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("tags", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("meals", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("places", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionExpanded("sites", expandedByDefault: true), kind: .bool),
+        .init(.usageSectionOrder, kind: .strings),
+        .init(.usageSectionsHidden, kind: .strings),
+        .init(.arcadeBestScore, kind: .int),
     ]
 }
 
@@ -344,9 +372,15 @@ extension DataExportImport {
     /// import reads app preferences from; empty for any other file and for one
     /// without the table.
     nonisolated static func sourcePreferences(in data: Data) -> [SubstanceStore.SourcePreference] {
-        guard case .piruNative = try? classify(data) else { return [] }
-        let table = (try? JSONDecoder().decode(PiruFile.self, from: data))?.settings?.sourcePreferences ?? []
-        return table.map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
+        guard case .piruNative = try? classify(data),
+              let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
+        return sourcePreferences(of: file)
+    }
+
+    /// The source priority a Piru file carries.
+    nonisolated static func sourcePreferences(of file: PiruFile) -> [SubstanceStore.SourcePreference] {
+        (file.settings?.sourcePreferences ?? [])
+            .map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
     }
 
     /// Whether importing `table` could leave `sources` different. A merge takes
@@ -376,6 +410,15 @@ extension DataExportImport {
             let defaults = scope.defaults(setting.domain)
             let fileValues = setting.domain == .standard ? settings.standard : settings.appGroup
             guard let entry = fileValues[setting.key] else { continue }
+            if let place = setting.deviceOnlyPlace(beside: defaults) {
+                if mode == .merge, place.store.object(forKey: place.name) != nil { continue }
+                if let value = entry, value.matches(setting.kind) {
+                    place.store.setPropertyList(value.object, forKey: place.name)
+                } else if entry == nil, mode == .replace {
+                    place.store.setPropertyList(nil, forKey: place.name)
+                }
+                continue
+            }
             if mode == .merge, defaults.object(forKey: setting.storedKey) != nil { continue }
             if case let .strings(strings)? = entry, setting.kind == .strings {
                 // Typed, so Android's `set(_: [String], forKey:)` stores it; as `Any` it is dropped.
@@ -395,6 +438,9 @@ extension DataExportImport {
     }
 
     private static func read(_ setting: ExportedSetting, from defaults: UserDefaults) -> PiruSettingValue? {
+        if let place = setting.deviceOnlyPlace(beside: defaults) {
+            return PiruSettingValue(propertyList: place.store.object(forKey: place.name), as: setting.kind)
+        }
         guard defaults.object(forKey: setting.storedKey) != nil else { return nil }
         switch setting.kind {
         case .bool: return .bool(defaults.bool(forKey: setting.storedKey))
@@ -408,6 +454,20 @@ extension DataExportImport {
 }
 
 private extension PiruSettingValue {
+    /// A value kept in a device-only file, read as `kind`; `nil` when there is none of it.
+    init?(propertyList: Any?, as kind: SettingKind) {
+        let value: Self? = switch kind {
+        case .bool: Bool(propertyList: propertyList).map(Self.bool)
+        case .int: Int(propertyList: propertyList).map(Self.int)
+        case .double: Double(propertyList: propertyList).map(Self.double)
+        case .string: String(propertyList: propertyList).map(Self.string)
+        case .strings: [String](propertyList: propertyList).map(Self.strings)
+        case .data: Data(propertyList: propertyList).map(Self.data)
+        }
+        guard let value else { return nil }
+        self = value
+    }
+
     /// Whether the value has the type the key is read as — a hand-edited file
     /// cannot put a string where the app reads a bool.
     func matches(_ kind: SettingKind) -> Bool {

@@ -203,6 +203,7 @@ private struct ServerAddressSection: View {
                 .onSubmit { setup.connect() }
         } footer: {
             Text("Any WebDAV server works: Nextcloud, a NAS, or [piru-backup](https://github.com/kageroumado/piru-backup), which you can run yourself. Your journal is encrypted before it leaves this device, and the server can't read it.")
+                .wrappingFooter()
         }
         .disabled(setup.isWorking)
         .listRowBackground(CardBackground())
@@ -224,6 +225,7 @@ private struct ServerAddressSection: View {
         } footer: {
             if let problem = setup.problem {
                 Text(problem).foregroundStyle(.red)
+                    .wrappingFooter()
             }
         }
         .disabled(setup.isWorking)
@@ -261,8 +263,8 @@ private struct ServerBackupQuestions: ViewModifier {
             } message: { _ in
                 Text("Backing up here replaces the existing backup. Merge first to keep entries that are only in the backup. If another device backs up here, use a separate folder or account for this device.")
             }
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                Task(name: "Merge the server's backup") { await merge(plaintext) }
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                Task(name: "Merge the server's backup") { await merge(unlocked) }
             }
             .onChange(of: setup.ready?.server) { _, server in
                 guard server != nil, let found = setup.ready else { return }
@@ -302,12 +304,14 @@ private struct ServerBackupQuestions: ViewModifier {
     }
 
     /// The server's backup joins the journal before this device's copy replaces it.
-    private func merge(_ plaintext: Data) async {
+    private func merge(_ unlocked: BackupFileImport.Unlocked) async {
         guard let found = merging else { return }
         merging = nil
         do {
-            guard try await BackupManager.shared.restore(plaintext: plaintext, strategy: .merge, context: modelContext)
-            else { return }
+            guard try await BackupRestore.restore(
+                plaintext: unlocked.plaintext, strategy: .merge, context: modelContext,
+                sealedWithOwnKey: unlocked.sealedWithOwnKey,
+            ) else { return }
             DataExportImport.refreshLiveStores(container: modelContext.container)
             setup.settle(found)
         } catch {
@@ -364,8 +368,8 @@ private struct ConnectedServerSection: View {
             .disabled(isOpening)
             // On one row, never on the section: a presentation on a `Section` is made once per
             // row, and the copies collide.
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                restore.prepareRestore(plaintext: plaintext)
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                restore.prepareRestore(unlocked)
                 showingStrategyDialog = true
             }
             .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: restore)
@@ -385,6 +389,7 @@ private struct ConnectedServerSection: View {
             }
         } footer: {
             Text("Saved each time you leave the app, encrypted on this device first. Turning this off leaves the last backup on the server.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

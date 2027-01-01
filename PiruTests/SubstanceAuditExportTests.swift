@@ -57,7 +57,7 @@ struct SubstanceAuditExportTests {
     /// same source the pipeline ingests) via the `#filePath`-resolved repo root.
     static func flagshipNames() -> [String] {
         let url = repoRoot()
-            .appendingPathComponent("data/curated/pharmacology-flagship.json")
+            .appending(path: "data/curated/pharmacology-flagship.json")
         guard let data = try? Data(contentsOf: url),
               let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
         return arr.compactMap { $0["name"] as? String }

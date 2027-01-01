@@ -10,7 +10,7 @@ import Testing
 @Suite("ToleranceStore log snapshots", .serialized)
 struct ToleranceLogSnapshotTests {
     static let now = Date(timeIntervalSince1970: 1_700_000_000)
-    static let cutoff = now.addingTimeInterval(-ToleranceStore.defaultLookbackDays * 86_400)
+    static let cutoff = now.addingTimeInterval(-ToleranceReplay.defaultLookbackDays * 86_400)
 
     /// Absent from the substance library, so the tests are independent of bundled data.
     private let unknown = "ZZToleranceLogSnapshotSubstance"

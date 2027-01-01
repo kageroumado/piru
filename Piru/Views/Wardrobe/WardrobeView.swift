@@ -563,14 +563,21 @@ private struct WardrobeSwatch: View {
             .contentShape(Rectangle())
     }
 
-    /// `#rrggbb`, or a role of the capsule Piru has on.
     private func color(_ index: Int) -> Color {
-        let name = tint.swatch[index]
-        if let role = WardrobeCatalog.shared.capsule(OutfitStore.shared.outfit.capsule).color(name) {
-            return Color(.sRGB, red: Double(role.x), green: Double(role.y), blue: Double(role.z))
+        switch tint.swatch[index] {
+        case let .color(p3):
+            return p3.color
+        case let .role(name):
+            // The capsule's colors are linear light, for the renderer; SwiftUI takes them encoded.
+            let linear = WardrobeCatalog.shared.capsule(OutfitStore.shared.outfit.capsule).color(name) ?? .one
+            return P3Color(red: Self.encoded(linear.x), green: Self.encoded(linear.y), blue: Self.encoded(linear.z)).color
         }
-        let value = Int(name.dropFirst(), radix: 16) ?? 0
-        return Color(.sRGB, red: Double(value >> 16 & 255) / 255, green: Double(value >> 8 & 255) / 255, blue: Double(value & 255) / 255)
+    }
+
+    /// The transfer curve Display P3 shares with sRGB.
+    private static func encoded(_ linear: Float) -> Double {
+        let v = Double(min(max(linear, 0), 1))
+        return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4) - 0.055
     }
 }
 

@@ -226,7 +226,7 @@ struct PSIDBackfillMigrationTests {
     func `The kill-switch skips the run and re-runs once cleared`() throws {
         let context = try makeContext()
         let defaults = makeDefaults()
-        defaults.set(true, forKey: PSIDBackfillMigration.disabledKey)
+        defaults.set(true, forKey: "psid.doseBackfill.v1.disabled")
         context.insert(DoseEntry(substance: "Caffeine", amount: 100))
         try context.save()
 
@@ -234,7 +234,7 @@ struct PSIDBackfillMigrationTests {
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).first?.substanceUID == nil)
 
         // Clear the switch → it now runs and resolves.
-        defaults.set(false, forKey: PSIDBackfillMigration.disabledKey)
+        defaults.set(false, forKey: "psid.doseBackfill.v1.disabled")
         PSIDBackfillMigration.runIfNeeded(container: context.container, defaults: defaults)
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).first?.substanceUID != nil)
     }
@@ -245,6 +245,6 @@ struct PSIDBackfillMigrationTests {
         let defaults = makeDefaults()
         PSIDBackfillMigration.run(context: context, defaults: defaults, snapshotsStore: false)
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).isEmpty)
-        #expect(!defaults.bool(forKey: PSIDBackfillMigration.snapshotDoneKey))
+        #expect(!defaults.bool(forKey: "psid.doseBackfill.v1.snapshotTaken"))
     }
 }

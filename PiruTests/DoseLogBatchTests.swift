@@ -143,4 +143,29 @@ struct DoseLogBatchTests {
         #expect(saved.map(\.combinationName) == ["Co-codamol", nil, "Co-codamol"])
         #expect(Set(saved.compactMap(\.session?.id)).count == 1)
     }
+
+    /// A batch names the doses it logged, so a listener re-reads those and
+    /// keeps the rest; a commit that names none makes every listener read the
+    /// whole log. Another suite's commit in between widens the answer, so the
+    /// exact sets are checked only when none landed.
+    @Test
+    func `A batch names the doses it logged to the change listeners`() throws {
+        let context = try makeContext()
+        let service = DoseLogService.shared
+        let before = service.shownRevision
+        let doses: [(entry: DoseEntry, substance: Substance?)] = [
+            (entry(unknown), nil),
+            (entry(unknown, hoursFromNow: 1), nil),
+        ]
+        service.logBatch(doses, colors: [], in: context)
+        let logged = Set(doses.map(\.entry.persistentModelID))
+        #expect(service.dosesTouched(since: service.shownRevision) == [])
+        guard service.shownRevision == before + 1 else { return }
+        #expect(service.dosesTouched(since: before) == logged)
+
+        service.changed()
+        guard service.shownRevision == before + 2 else { return }
+        #expect(service.dosesTouched(since: before) == nil)
+        #expect(service.dosesTouched(since: before + 1) == nil)
+    }
 }

@@ -94,6 +94,18 @@ _ORTHOGRAPHY_ALIASES: dict[str, str] = {
     "panic attack": "panic attacks",
     "emotional amplification": "emotion enhancement",
     "cognitive amplification": "analysis enhancement",
+    "empathy, love and sociability enhancement": "empathy, love, and sociability enhancement",
+    "acceleration of thought": "thought acceleration",
+    "connectivity of thought": "thought connectivity",
+    "bruxism": "teeth grinding",
+    "deja-vu": "déjà vu",
+    "deja vu": "déjà vu",
+    "enhancement of touch": "tactile enhancement",
+    "decreased bodily weight": "perception of decreased weight",
+    "temperature regulation loss": "temperature regulation suppression",
+    "states of unity and interconnectedness": "unity and interconnectedness",
+    "ego suppression, loss and death": "ego dissolution",
+    "insomnia": "wakefulness",
 }
 
 

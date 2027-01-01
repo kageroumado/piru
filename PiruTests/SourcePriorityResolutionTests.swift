@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import Piru
 
@@ -160,20 +161,28 @@ struct SourceFieldPriorityTests {
 
     @Test
     @MainActor
-    func `A Chinese reader still gets FreeOD's native prose`() throws {
+    func `A Chinese reader gets dose.wiki Chinese prose first and FreeOD fallback when absent`() throws {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
         // The language clause is ordered ahead of any rank, so an override
         // cannot float English text above matching-language text.
+        // zh.dose.wiki is ingested under `dosewiki` (field priority 1 for
+        // `descriptions`), so MDMA resolves Chinese dose.wiki prose, while a
+        // FreeOD-only substance still resolves `freeodwiki`.
         store.languageOverride = .zhHans
-        let overview = try #require(store.lookup("MDMA")?.overview)
-        #expect(overview.sourceSlug == "freeodwiki")
+        let mdmaOverview = try #require(store.lookup("MDMA")?.overview)
+        #expect(mdmaOverview.sourceSlug == "dosewiki")
+        #expect(mdmaOverview.text.unicodeScalars.contains { (0x4E00 ... 0x9FFF).contains($0.value) })
+
+        let freeodOverview = try #require(store.lookup("2C-EF")?.overview)
+        #expect(freeodOverview.sourceSlug == "freeodwiki")
+        #expect(freeodOverview.text.unicodeScalars.contains { (0x4E00 ... 0x9FFF).contains($0.value) })
     }
 }
 
-/// Locale-first text resolution: FreeOD Wiki's native Chinese descriptions and
-/// effects win when the app runs in Chinese, while English never shows raw zh.
+/// Locale-first text resolution: Chinese descriptions and effects win when the
+/// app runs in Chinese, while English never shows raw zh.
 @Suite("FreeOD locale resolution")
 struct FreeODLocaleResolutionTests {
     private func hasHan(_ s: String) -> Bool {
@@ -182,14 +191,18 @@ struct FreeODLocaleResolutionTests {
 
     @Test
     @MainActor
-    func `Chinese app shows native FreeOD overview`() throws {
+    func `Chinese app shows native Chinese overview`() throws {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
         store.languageOverride = .zhHans
-        let overview = try #require(store.lookup("MDMA")?.overview)
-        #expect(hasHan(overview.text))
-        #expect(overview.machineTranslated == false)
+        let mdmaOverview = try #require(store.lookup("MDMA")?.overview)
+        #expect(hasHan(mdmaOverview.text))
+
+        let freeodOverview = try #require(store.lookup("2C-EF")?.overview)
+        #expect(freeodOverview.sourceSlug == "freeodwiki")
+        #expect(hasHan(freeodOverview.text))
+        #expect(freeodOverview.machineTranslated == false)
     }
 
     @Test
@@ -250,10 +263,10 @@ struct FreeODLocaleResolutionTests {
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
         store.languageOverride = .en
-        // Doxylamine has an English overview only via FreeOD's machine-translated
+        // 2C-EF has an English overview only via FreeOD's machine-translated
         // Chinese — present, no Han, flagged machine-translated, and attributed
         // to FreeOD.
-        let overview = try #require(store.lookup("Doxylamine")?.overview)
+        let overview = try #require(store.lookup("2C-EF")?.overview)
         #expect(!hasHan(overview.text))
         #expect(overview.machineTranslated == true)
         #expect(overview.sourceSlug == "freeodwiki")
@@ -320,5 +333,151 @@ struct FreeODLocaleResolutionTests {
         // The vocab maps "Dizziness" → 头晕 for every substance, regardless of source.
         #expect(zh.contains("头晕"))
         #expect(!zh.contains("Dizziness"))
+    }
+
+    @Test
+    @MainActor
+    func `Spectrum top effects localize through effect_vocab_labels in Chinese`() throws {
+        let (store, tempDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+
+        store.languageOverride = .zhHans
+        let bands = store.spectrumBands(forSubstanceName: "MDMA")
+        #expect(!bands.isEmpty)
+        let displayNames = bands.flatMap(\.topEffects).map(\.displayName)
+        #expect(displayNames.contains { hasHan($0) })
+    }
+
+    @Test
+    @MainActor
+    func `Provenance honors mechanism language and non-Other category tie-breaker`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
+            try db.execute(sql: """
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
+                CREATE TABLE source_field_priority (source_id INTEGER, field TEXT, priority INTEGER);
+                CREATE TABLE categories (substance_id INTEGER, source_id INTEGER, category TEXT);
+                CREATE TABLE half_lives (substance_id INTEGER, source_id INTEGER, half_life_minutes REAL);
+                CREATE TABLE mechanisms_summary (substance_id INTEGER, source_id INTEGER, language TEXT, summary TEXT, description TEXT);
+                CREATE TABLE dose_ranges (substance_id INTEGER, source_id INTEGER, route TEXT, salt_form TEXT, isomer TEXT, isomer_display_name TEXT, salt_rank INTEGER, elemental_fraction REAL, dose_context TEXT, unit TEXT, threshold REAL, light_lower REAL, light_upper REAL, common_lower REAL, common_upper REAL, strong_lower REAL, strong_upper REAL, heavy REAL);
+                CREATE TABLE durations (substance_id INTEGER, source_id INTEGER, route TEXT, salt_form TEXT, isomer TEXT, phase TEXT, min_minutes REAL, max_minutes REAL);
+                CREATE TABLE protocol_dosing (substance_id INTEGER, source_id INTEGER, route TEXT, unit TEXT, low_amount REAL, high_amount REAL, frequency TEXT, titration_json TEXT, course_duration TEXT, notes TEXT);
+                CREATE TABLE durations_of_action (substance_id INTEGER, source_id INTEGER, route TEXT, min_minutes REAL, max_minutes REAL);
+                INSERT INTO sources VALUES
+                    (1, 'piru-curated', 'Piru editors'),
+                    (2, 'psychonautwiki', 'PsychonautWiki'),
+                    (3, 'freeodwiki', 'FreeOD Wiki');
+                INSERT INTO categories VALUES
+                    (1, 2, 'Other'),
+                    (1, 3, 'Dissociative');
+                INSERT INTO mechanisms_summary VALUES
+                    (1, 1, 'en', 'English summary', ''),
+                    (1, 3, 'zh-Hans', '中文机制摘要', '');
+            """)
+        }
+
+        let order = ["piru-curated", "psychonautwiki", "freeodwiki"]
+        let zhReader = SubstanceReadModel(db: db, order: order, language: .zhHans)
+        let zhProv = try #require(zhReader.provenance(substanceID: 1))
+        #expect(zhProv.mechanismSource == "freeodwiki")
+        #expect(zhProv.categorySource == "freeodwiki")
+        #expect(zhReader.sourcesProviding(.mechanism, substanceID: 1).first == "freeodwiki")
+        #expect(zhReader.sourcesProviding(.category, substanceID: 1).first == "freeodwiki")
+
+        let enReader = SubstanceReadModel(db: db, order: order, language: .en)
+        let enProv = try #require(enReader.provenance(substanceID: 1))
+        #expect(enProv.mechanismSource == "piru-curated")
+        #expect(enReader.sourcesProviding(.mechanism, substanceID: 1) == ["piru-curated"])
+    }
+
+    @Test
+    @MainActor
+    func `Source contributions attribute substance_regulatory dispensing and legal sources`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
+            try db.execute(sql: """
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
+                CREATE TABLE citations (id INTEGER PRIMARY KEY, doi TEXT, pmid INTEGER, url TEXT, title TEXT);
+                CREATE TABLE dose_ranges (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE protocol_dosing (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE durations (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE durations_of_action (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE effects (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE reported_effects (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE subjective_effects (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE spectrum_levels (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE descriptions (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE nervewing_substance_reports (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE mechanisms_summary (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE bindings (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE off_targets (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE functional_assays (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE half_lives (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE pk_routes (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE metabolism (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE pharmacogenetics (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE tolerance (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE drug_interactions_pk (substance_id INTEGER, source_id INTEGER, citation_id INTEGER);
+                CREATE TABLE aliases (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE tags (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE categories (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE drug_community_timelines (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE drug_community_dose_references (substance_id INTEGER, source_id INTEGER);
+                CREATE TABLE substance_regulatory (
+                    substance_id INTEGER NOT NULL,
+                    country_code TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    source_id INTEGER NOT NULL,
+                    dispensing_source_id INTEGER,
+                    legal_source_id INTEGER
+                );
+                INSERT INTO sources VALUES
+                    (1, 'openfda-ndc', 'openFDA NDC'),
+                    (2, 'dosewiki', 'dose.wiki'),
+                    (3, 'ansm-bdpm', 'ANSM BDPM');
+                INSERT INTO substance_regulatory VALUES
+                    (1, 'US', 'controlled_rx', 1, 1, 2),
+                    (1, 'FR', 'rx', 3, 3, NULL);
+            """)
+        }
+
+        let reader = SubstanceReadModel(db: db, order: ["openfda-ndc", "dosewiki", "ansm-bdpm"], language: .en)
+        let contributions = reader.sourceContributions(substanceID: 1)
+        #expect(contributions.bySourceSlug["openfda-ndc"]?.contains(.regulatory) == true)
+        #expect(contributions.bySourceSlug["dosewiki"]?.contains(.regulatory) == true)
+        #expect(contributions.bySourceSlug["ansm-bdpm"]?.contains(.regulatory) == true)
+    }
+
+    @Test
+    @MainActor
+    func `Subjective effect groups resolve and categorize FreeOD effects when effects table is empty`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
+            try db.execute(sql: """
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
+                CREATE TABLE effect_vocab (vocab_id TEXT PRIMARY KEY, category TEXT);
+                CREATE TABLE effect_vocab_labels (vocab_id TEXT NOT NULL, language TEXT NOT NULL, label TEXT NOT NULL);
+                CREATE TABLE subjective_effects (substance_id INTEGER, source_id INTEGER, name TEXT, description TEXT, language TEXT, vocab_id TEXT);
+                INSERT INTO sources VALUES (1, 'freeodwiki', 'FreeOD Wiki');
+                INSERT INTO effect_vocab VALUES ('sedation', 'Physical'), ('anxiety', 'Cognitive');
+                INSERT INTO effect_vocab_labels VALUES
+                    ('sedation', 'en', 'Sedation'), ('sedation', 'zh-Hans', '镇静'),
+                    ('anxiety', 'en', 'Anxiety'), ('anxiety', 'zh-Hans', '焦虑');
+                INSERT INTO subjective_effects VALUES
+                    (1, 1, '镇静', '', 'zh-Hans', 'sedation'),
+                    (1, 1, '焦虑', '', 'zh-Hans', 'anxiety'),
+                    (2, 1, '肌肉松弛', '', 'zh-Hans', NULL);
+            """)
+        }
+
+        let zhReader = SubstanceReadModel(db: db, order: ["freeodwiki"], language: .zhHans)
+        let categorized = zhReader.subjectiveEffectGroups(substanceID: 1)
+        #expect(categorized.map(\.category) == ["Physical", "Cognitive"])
+        #expect(categorized[0].effects == ["镇静"])
+        #expect(categorized[1].effects == ["焦虑"])
+
+        let uncategorized = zhReader.subjectiveEffectGroups(substanceID: 2)
+        #expect(uncategorized.count == 1)
+        #expect(uncategorized[0].effects == ["肌肉松弛"])
     }
 }

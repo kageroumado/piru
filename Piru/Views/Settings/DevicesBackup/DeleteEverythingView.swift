@@ -8,7 +8,7 @@ struct DeleteEverythingView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
 
     var body: some View {
         NavigationStack {
@@ -26,6 +26,7 @@ struct DeleteEverythingView: View {
                         title: "Your journal, profiles, medications, inventory, and quick-log shortcuts",
                         detail: "Includes Saved Copies and your encrypted iCloud Drive backup. Folder Backup turns off, leaving its last file in the folder. Your Apple Watch clears its copy when it reconnects.",
                     )
+                    PublicLinksRow()
                 } header: {
                     Text("Deleted on This Device")
                 }
@@ -63,6 +64,25 @@ struct DeleteEverythingView: View {
                 }
             }
         }
+    }
+}
+
+/// The journal's public web links, which are deleted from their servers with it. A server that
+/// can't be reached now is asked again later (``PublicShareService/resume(directory:)``).
+private struct PublicLinksRow: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var count = 0
+
+    var body: some View {
+        Group {
+            if count > 0 {
+                DeleteScopeRow(
+                    title: "Your ^[\(count) public web link](inflect: true)",
+                    detail: "Deleted from the server too, so they stop opening. A server that can't be reached now is asked again later.",
+                )
+            }
+        }
+        .task { count = PublicShareService.shared.links(in: modelContext).count }
     }
 }
 
@@ -141,7 +161,7 @@ enum OtherDevices {
     }
 
     /// The journal's other devices. `syncOn` is the switch as the caller observes it
-    /// (`@AppStorage(SyncCoordinator.enabledKey)`): the defaults it lives in are not observed.
+    /// (`@AppStorage(.syncEnabled)`): the defaults it lives in are not observed.
     static func count(syncOn: Bool) -> Int {
         guard ProfileDirectory.shared.showsSyncedOwnerJournal, syncOn else { return 0 }
         return max(SyncDevicesModel.shared.devices.count - 1, 0)

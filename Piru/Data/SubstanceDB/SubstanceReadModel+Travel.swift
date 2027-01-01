@@ -97,32 +97,31 @@ nonisolated struct TravelMedicationLookupResult: Equatable, Sendable {
 // MARK: - GRDB Queries
 
 extension SubstanceReadModel {
-    /// All two-letter ISO country codes represented in `substance_regulatory` or
-    /// `aliases.country_codes` (excluding the `"EU"` supranational marker since
-    /// individual member states carry their own ISO codes).
+    /// Two-letter ISO country codes with pharmaceutical dispensing or brand coverage
+    /// (excluding the `"EU"` supranational marker since individual member states carry
+    /// their own ISO codes). Legality-only jurisdictions without dispensing/brand
+    /// catalogs are excluded from the Medication Abroad picker, while `travelLookup`
+    /// still resolves legal + dispensing status for any country code.
     nonisolated static func availableTravelCountries(db queue: DatabaseQueue) -> [String] {
         do {
             return try queue.read { db in
                 var codes: Set<String> = []
-                if try db.tableExists("substance_regulatory") {
-                    for code in try String.fetchAll(db, sql: "SELECT DISTINCT country_code FROM substance_regulatory") {
-                        let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
-                        if upper.count == 2, upper != "EU" { codes.insert(upper) }
-                    }
+                let regSQL = """
+                    SELECT DISTINCT country_code FROM substance_regulatory
+                     WHERE dispensing_source_id IS NOT NULL
+                        OR (dispensing_status IS NOT NULL AND dispensing_status != 'none')
+                """
+                for code in try String.fetchAll(db, sql: regSQL) {
+                    let upper = code.trimmingCharacters(in: .whitespaces).uppercased()
+                    if upper.count == 2, upper != "EU" { codes.insert(upper) }
                 }
-                let aliasCols = try Set(
-                    Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
-                        .compactMap { $0["name"] as String? },
-                )
-                if aliasCols.contains("country_codes") {
-                    for raw in try String.fetchAll(
-                        db,
-                        sql: "SELECT DISTINCT country_codes FROM aliases WHERE country_codes IS NOT NULL AND country_codes != ''",
-                    ) {
-                        for part in raw.split(separator: ",") {
-                            let upper = part.trimmingCharacters(in: .whitespaces).uppercased()
-                            if upper.count == 2, upper != "EU" { codes.insert(upper) }
-                        }
+                for raw in try String.fetchAll(
+                    db,
+                    sql: "SELECT DISTINCT country_codes FROM aliases WHERE country_codes IS NOT NULL AND country_codes != ''",
+                ) {
+                    for part in raw.split(separator: ",") {
+                        let upper = part.trimmingCharacters(in: .whitespaces).uppercased()
+                        if upper.count == 2, upper != "EU" { codes.insert(upper) }
                     }
                 }
                 return codes.sorted()
@@ -144,14 +143,6 @@ extension SubstanceReadModel {
         let country = countryCode.uppercased()
         guard !country.isEmpty else { return [] }
 
-        let aliasCols = try Set(
-            Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
-                .compactMap { $0["name"] as String? },
-        )
-        let hasCountries = aliasCols.contains("country_codes")
-        let hasRxOTC = aliasCols.contains("rx_otc_status")
-        let hasStrengths = try db.tableExists("product_strengths")
-
         var byLower: [String: RegionalBrandListing] = [:]
 
         // Curated household brands first so they always carry flagship priority.
@@ -169,102 +160,95 @@ extension SubstanceReadModel {
             )
         }
 
-        if hasCountries {
-            let rxSelect = hasRxOTC ? "a.rx_otc_status AS rx_otc_status" : "NULL AS rx_otc_status"
-            let strengthSelect = hasStrengths ? "ps.strengths_mg AS strengths_mg, ps.form AS dosage_form" : "NULL AS strengths_mg, NULL AS dosage_form"
-            let strengthJoin = hasStrengths ? "LEFT JOIN product_strengths ps ON ps.product_normalized = a.alias_normalized" : ""
+        let rows = try Row.fetchAll(
+            db,
+            sql: """
+                SELECT a.alias, a.release_form, a.brand_rank, a.country_codes,
+                       a.rx_otc_status, ps.strengths_mg, ps.form AS dosage_form
+                  FROM aliases a
+                  LEFT JOIN product_strengths ps ON ps.product_normalized = a.alias_normalized
+                 WHERE a.substance_id = ?
+                   AND a.kind = 'brand'
+                   AND a.country_codes IS NOT NULL
+                   AND a.country_codes != ''
+            """,
+            arguments: [substanceID],
+        )
+        for row in rows {
+            guard let rawCountries = row["country_codes"] as String? else { continue }
+            let rowCountries = rawCountries
+                .split(separator: ",")
+                .map { $0.trimmingCharacters(in: .whitespaces).uppercased() }
+            guard rowCountries.contains(country) else { continue }
 
-            let rows = try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT a.alias, a.release_form, a.brand_rank, a.country_codes, \(rxSelect), \(strengthSelect)
-                      FROM aliases a
-                      \(strengthJoin)
-                     WHERE a.substance_id = ?
-                       AND a.kind = 'brand'
-                       AND a.country_codes IS NOT NULL
-                       AND a.country_codes != ''
-                """,
-                arguments: [substanceID],
-            )
-            for row in rows {
-                guard let rawCountries = row["country_codes"] as String? else { continue }
-                let rowCountries = rawCountries
+            let alias: String = row["alias"]
+            let rel = (row["release_form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
+            let rank = (row["brand_rank"] as Int64?).map(Int.init)
+            let rx = (row["rx_otc_status"] as String?).flatMap { $0.isEmpty ? nil : $0 }
+            let strengths = (row["strengths_mg"] as String?).flatMap { raw -> String? in
+                let trimmed = raw.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.isEmpty else { return nil }
+                let formatted = trimmed
                     .split(separator: ",")
-                    .map { $0.trimmingCharacters(in: .whitespaces).uppercased() }
-                guard rowCountries.contains(country) else { continue }
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: ", ")
+                return formatted.isEmpty ? nil : "\(formatted) mg"
+            }
+            let dosageForm = (row["dosage_form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
+            let isFlagship = (rank == 0) || (byLower[alias.lowercased()]?.isFlagship == true)
 
-                let alias: String = row["alias"]
-                let rel = (row["release_form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
-                let rank = (row["brand_rank"] as Int64?).map(Int.init)
-                let rx = (row["rx_otc_status"] as String?).flatMap { $0.isEmpty ? nil : $0 }
+            let candidate = RegionalBrandListing(
+                brandName: alias,
+                countryCode: country,
+                releaseForm: rel,
+                rxOTCStatus: rx,
+                strengthsText: strengths,
+                dosageForm: dosageForm,
+                isFlagship: isFlagship,
+            )
+            let key = alias.lowercased()
+            if let existing = byLower[key] {
+                byLower[key] = RegionalBrandListing(
+                    brandName: existing.isFlagship ? existing.brandName : candidate.brandName,
+                    countryCode: country,
+                    releaseForm: existing.releaseForm ?? candidate.releaseForm,
+                    rxOTCStatus: existing.rxOTCStatus ?? candidate.rxOTCStatus,
+                    strengthsText: existing.strengthsText ?? candidate.strengthsText,
+                    dosageForm: existing.dosageForm ?? candidate.dosageForm,
+                    isFlagship: existing.isFlagship || candidate.isFlagship,
+                )
+            } else {
+                byLower[key] = candidate
+            }
+        }
+
+        // Enrich any curated brand that lacks strengths from `product_strengths`.
+        for (key, listing) in byLower where listing.strengthsText == nil {
+            if let row = try Row.fetchOne(
+                db,
+                sql: "SELECT strengths_mg, form FROM product_strengths WHERE product_normalized = ? LIMIT 1",
+                arguments: [key],
+            ) {
                 let strengths = (row["strengths_mg"] as String?).flatMap { raw -> String? in
-                    let trimmed = raw.trimmingCharacters(in: .whitespaces)
-                    guard !trimmed.isEmpty else { return nil }
-                    let formatted = trimmed
+                    let formatted = raw
                         .split(separator: ",")
                         .map { $0.trimmingCharacters(in: .whitespaces) }
                         .filter { !$0.isEmpty }
                         .joined(separator: ", ")
                     return formatted.isEmpty ? nil : "\(formatted) mg"
                 }
-                let dosageForm = (row["dosage_form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
-                let isFlagship = (rank == 0) || (byLower[alias.lowercased()]?.isFlagship == true)
-
-                let candidate = RegionalBrandListing(
-                    brandName: alias,
-                    countryCode: country,
-                    releaseForm: rel,
-                    rxOTCStatus: rx,
-                    strengthsText: strengths,
-                    dosageForm: dosageForm,
-                    isFlagship: isFlagship,
-                )
-                let key = alias.lowercased()
-                if let existing = byLower[key] {
+                let form = (row["form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
+                if strengths != nil || form != nil {
                     byLower[key] = RegionalBrandListing(
-                        brandName: existing.isFlagship ? existing.brandName : candidate.brandName,
-                        countryCode: country,
-                        releaseForm: existing.releaseForm ?? candidate.releaseForm,
-                        rxOTCStatus: existing.rxOTCStatus ?? candidate.rxOTCStatus,
-                        strengthsText: existing.strengthsText ?? candidate.strengthsText,
-                        dosageForm: existing.dosageForm ?? candidate.dosageForm,
-                        isFlagship: existing.isFlagship || candidate.isFlagship,
+                        brandName: listing.brandName,
+                        countryCode: listing.countryCode,
+                        releaseForm: listing.releaseForm,
+                        rxOTCStatus: listing.rxOTCStatus,
+                        strengthsText: strengths,
+                        dosageForm: form ?? listing.dosageForm,
+                        isFlagship: listing.isFlagship,
                     )
-                } else {
-                    byLower[key] = candidate
-                }
-            }
-        }
-
-        // Enrich any curated brand that lacks strengths from `product_strengths`.
-        if hasStrengths {
-            for (key, listing) in byLower where listing.strengthsText == nil {
-                if let row = try Row.fetchOne(
-                    db,
-                    sql: "SELECT strengths_mg, form FROM product_strengths WHERE product_normalized = ? LIMIT 1",
-                    arguments: [key],
-                ) {
-                    let strengths = (row["strengths_mg"] as String?).flatMap { raw -> String? in
-                        let formatted = raw
-                            .split(separator: ",")
-                            .map { $0.trimmingCharacters(in: .whitespaces) }
-                            .filter { !$0.isEmpty }
-                            .joined(separator: ", ")
-                        return formatted.isEmpty ? nil : "\(formatted) mg"
-                    }
-                    let form = (row["form"] as String?).flatMap { $0.isEmpty ? nil : $0 }
-                    if strengths != nil || form != nil {
-                        byLower[key] = RegionalBrandListing(
-                            brandName: listing.brandName,
-                            countryCode: listing.countryCode,
-                            releaseForm: listing.releaseForm,
-                            rxOTCStatus: listing.rxOTCStatus,
-                            strengthsText: strengths,
-                            dosageForm: form ?? listing.dosageForm,
-                            isFlagship: listing.isFlagship,
-                        )
-                    }
                 }
             }
         }

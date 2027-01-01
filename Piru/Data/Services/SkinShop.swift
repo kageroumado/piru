@@ -7,12 +7,11 @@ import WidgetKit
 
 /// What this person owns from the App Store, and the way to buy more.
 ///
-/// Every feature of Piru is free. Skins are the one thing sold, as a way to
-/// support the project, so this store gates nothing but which skins
-/// ``SkinStore`` will wear. Ownership is read from StoreKit's on-device verified
-/// entitlements — there is no server and no receipt leaves the device — and
-/// mirrored into the app group so the widget and Live Activity, which have no
-/// StoreKit, resolve the same skin through ``SkinDefaults/usable(_:in:)``.
+/// Manages skins, Piru Pro subscriptions, and "Everything, Forever" through
+/// StoreKit's on-device verified entitlements — no receipt leaves the device.
+/// Owned identifiers are mirrored into the app group so the widget and Live
+/// Activity, which have no StoreKit, resolve the same skin through
+/// ``SkinDefaults/usable(_:in:)``.
 @Observable
 @MainActor
 final class SkinShop {
@@ -37,14 +36,28 @@ final class SkinShop {
         case nothingToRestore
     }
 
+    /// Verified install metadata read from `AppTransaction.shared`.
+    nonisolated struct AppTransactionInfo: Equatable, Sendable {
+        var channel: SkinHandover.Channel
+        var originalAppVersion: String?
+        var originalPurchaseDate: Date?
+    }
+
     /// Loaded products by identifier; empty until the App Store answers.
     private(set) var products: [String: Product] = [:]
+    /// Whether the Apple Account is eligible for the annual Piru Pro introductory free trial.
+    private(set) var isAnnualTrialEligible: Bool?
     private(set) var owned: Set<String>
     private(set) var activity: Activity = .idle
     var notice: Notice?
     /// Where this build came from and which TestFlight skins it left behind;
     /// ``SkinHandover/unknown`` until ``handoverResolved()`` returns.
     private(set) var handover = SkinHandover.unknown
+    /// Original app version from `AppTransaction.shared` (`CFBundleVersion` on
+    /// iOS, `CFBundleShortVersionString` on macOS).
+    private(set) var originalAppVersion: String?
+    /// When this Apple Account first acquired Piru, from `AppTransaction.shared`.
+    private(set) var originalPurchaseDate: Date?
 
     private let defaults: UserDefaults
     private let skins: SkinStore
@@ -55,6 +68,7 @@ final class SkinShop {
         self.defaults = defaults
         self.skins = skins
         owned = SkinDefaults.ownedProducts(in: defaults)
+        originalAppVersion = Self.launchOriginalAppVersionOverride(in: ProcessInfo.processInfo.arguments)
     }
 
     // MARK: - Ownership
@@ -81,7 +95,7 @@ final class SkinShop {
     func setOwned(_ productIDs: Set<String>) {
         guard productIDs != owned else { return }
         owned = productIDs
-        defaults.set(productIDs.sorted(), forKey: SkinDefaults.ownedProductsKey)
+        defaults[.skinOwnedProducts] = productIDs.sorted()
         skins.ownershipChanged()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -96,13 +110,16 @@ final class SkinShop {
         // Read before the first refresh rewrites the mirror: what the last run
         // could wear, which after a TestFlight install is its test copies.
         let lastOwned = owned
-        // The channel comes first: a TestFlight build owns nothing, whatever
-        // sandbox purchases it holds.
+        // The channel comes first: a TestFlight or direct build owns nothing,
+        // whatever cached purchases it holds.
         handoverCheck = Task(name: "Skin handover") {
-            let channel = await Self.channel()
-            handover = SkinHandover(channel: channel, stranded: [], strandedWorn: nil)
+            let info = await Self.appTransactionInfo()
+            applyAppTransaction(info)
+            if self === SkinShop.shared {
+                PiruClub.syncPreProGrantIfNeeded()
+            }
             await refreshOwned()
-            await resolveHandover(channel: channel, lastOwned: lastOwned)
+            await resolveHandover(channel: info.channel, lastOwned: lastOwned)
         }
         updates = Task(name: "Skin transactions") { [weak self] in
             for await update in Transaction.updates {
@@ -122,6 +139,11 @@ final class SkinShop {
             let onSale = SkinProducts.all + (PiruClub.isOnSale ? ClubProducts.all : [])
             let loaded = try await Product.products(for: onSale)
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
+            if let annual = products[ClubProducts.annual], let subscription = annual.subscription {
+                isAnnualTrialEligible = await subscription.isEligibleForIntroOffer
+            } else {
+                isAnnualTrialEligible = false
+            }
         } catch {
             Logger.skinShop.error("Product request failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -155,11 +177,16 @@ final class SkinShop {
         await handoverCheck?.value
     }
 
-    /// Whether this build sells skins. TestFlight builds do not: their
-    /// purchases are free sandbox copies, so paid skins live in the App Store
-    /// version, and TestFlight offers them only to try on.
+    /// Whether this build sells skins and Pro. TestFlight builds carry only
+    /// sandbox copies, and direct-download Mac builds ship outside the App Store.
     var sellsSkins: Bool {
-        handover.channel != .testFlight
+        handover.channel != .testFlight && handover.channel != .direct
+    }
+
+    func applyAppTransaction(_ info: AppTransactionInfo) {
+        originalAppVersion = info.originalAppVersion
+        originalPurchaseDate = info.originalPurchaseDate
+        handover = SkinHandover(channel: info.channel, stranded: [], strandedWorn: nil)
     }
 
     private func resolveHandover(channel: SkinHandover.Channel, lastOwned: Set<String>) async {
@@ -183,32 +210,105 @@ final class SkinShop {
         )
     }
 
-    private static func channel() async -> SkinHandover.Channel {
+    nonisolated static func channel(for environment: AppStore.Environment) -> SkinHandover.Channel {
+        switch environment {
+        case .production: .appStore
+        case .sandbox: .testFlight
+        case .xcode: .development
+        default: .unknown
+        }
+    }
+
+    nonisolated static func resolveAppTransactionInfo(
+        environment: AppStore.Environment?,
+        verifiedOriginalAppVersion: String?,
+        verifiedOriginalPurchaseDate: Date?,
+        missingChannel: SkinHandover.Channel,
+        arguments: [String] = [],
+    ) -> AppTransactionInfo {
+        let channelOverride = launchChannelOverride(in: arguments)
+        let versionOverride = launchOriginalAppVersionOverride(in: arguments)
+        let resolvedChannel = channelOverride ?? environment.map(channel(for:)) ?? missingChannel
+        return AppTransactionInfo(
+            channel: resolvedChannel,
+            originalAppVersion: versionOverride ?? verifiedOriginalAppVersion,
+            originalPurchaseDate: verifiedOriginalPurchaseDate,
+        )
+    }
+
+    private nonisolated static func launchChannelOverride(in arguments: [String]) -> SkinHandover.Channel? {
         #if DEBUG
-            // `-piruStoreChannel appStore|testFlight` runs a debug build as
-            // that channel, to see its notices and shop lines.
-            let args = ProcessInfo.processInfo.arguments
-            if let i = args.firstIndex(of: "-piruStoreChannel"), args.indices.contains(i + 1) {
-                switch args[i + 1] {
+            // `-piruStoreChannel appStore|testFlight|development|direct` runs a
+            // debug build as that channel, to see its notices and shop lines.
+            if let i = arguments.firstIndex(of: "-piruStoreChannel"), arguments.indices.contains(i + 1) {
+                switch arguments[i + 1] {
                 case "appStore": return .appStore
                 case "testFlight": return .testFlight
+                case "development": return .development
+                case "direct": return .direct
                 default: break
                 }
             }
         #endif
-        #if os(iOS)
+        return nil
+    }
+
+    private nonisolated static func launchOriginalAppVersionOverride(in arguments: [String]) -> String? {
+        #if DEBUG
+            // `-piruOriginalAppVersion <ver>` simulates an existing install from
+            // an earlier App Store version for grace-grant and Founder checks.
+            if let i = arguments.firstIndex(of: "-piruOriginalAppVersion"), arguments.indices.contains(i + 1) {
+                return arguments[i + 1]
+            }
+        #endif
+        return nil
+    }
+
+    private static func appTransactionInfo(
+        arguments: [String] = ProcessInfo.processInfo.arguments,
+    ) async -> AppTransactionInfo {
+        #if os(iOS) || os(macOS)
+            let missingChannel: SkinHandover.Channel = {
+                #if os(macOS)
+                    .direct
+                #else
+                    .unknown
+                #endif
+            }()
             // The environment is read from the payload whether or not it
             // verifies: it decides which notice shows, never what is owned.
-            guard let transaction = try? await AppTransaction.shared else { return .unknown }
-            switch transaction.unsafePayloadValue.environment {
-            case .production: return .appStore
-            case .sandbox: return .testFlight
-            case .xcode: return .development
-            default: return .unknown
+            // Original version and purchase date require verification because
+            // they feed entitlement grants.
+            guard let transaction = try? await AppTransaction.shared else {
+                return resolveAppTransactionInfo(
+                    environment: nil,
+                    verifiedOriginalAppVersion: nil,
+                    verifiedOriginalPurchaseDate: nil,
+                    missingChannel: missingChannel,
+                    arguments: arguments,
+                )
             }
+            var verifiedVersion: String?
+            var verifiedDate: Date?
+            if case let .verified(verified) = transaction {
+                verifiedVersion = verified.originalAppVersion
+                verifiedDate = verified.originalPurchaseDate
+            }
+            return resolveAppTransactionInfo(
+                environment: transaction.unsafePayloadValue.environment,
+                verifiedOriginalAppVersion: verifiedVersion,
+                verifiedOriginalPurchaseDate: verifiedDate,
+                missingChannel: missingChannel,
+                arguments: arguments,
+            )
         #else
-            // The Mac app ships as a Developer ID DMG, outside any store.
-            return .unknown
+            return resolveAppTransactionInfo(
+                environment: nil,
+                verifiedOriginalAppVersion: nil,
+                verifiedOriginalPurchaseDate: nil,
+                missingChannel: .unknown,
+                arguments: arguments,
+            )
         #endif
     }
 
@@ -272,6 +372,6 @@ extension View {
     /// Apple's sheet for redeeming an App Store offer code. A redeemed skin
     /// arrives through `Transaction.updates`, like any other purchase.
     func skinCodeRedemption(isPresented: Binding<Bool>) -> some View {
-        offerCodeRedemption(isPresented: isPresented)
+        offerCodeRedemption(options: [], isPresented: isPresented) { _ in }
     }
 }

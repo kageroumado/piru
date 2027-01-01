@@ -1,9 +1,17 @@
 (function(){
 "use strict";
-window.addEventListener("error", e=>{ document.body.dataset.err = (document.body.dataset.err||"") + " | " + e.message + " @" + e.lineno; });
-const T = THREE;
-const C = {pink:0xFF86B4, pinkDeep:0xEE5F95, cream:0xFFF6F1, ink:0x3A2230, blush:0xFF7FA6, white:0xFFFFFF,
-  teal:0x2F8FA5, berry:0xD8407A, plum:0x5B3F8C, navy:0x2B2748, soot:0x3A3050, gold:0xF2C46B, rose:0xF0628F, leaf:0x7CC98B, edge:0xCDB9CF};
+const T = Geom;
+/* a color from Oklch (L 0..1, C, h in degrees), as Display P3 components under P3's transfer curve (the sRGB one).
+   A color P3 cannot show keeps its lightness and hue and gives up chroma until it fits, as design-system/color/colorimetry.py's fit_chroma does. */
+const ok = (L, C, h) => { const p3 = c => { const a=c*Math.cos(h*Math.PI/180), b=c*Math.sin(h*Math.PI/180);
+    const l=(L+0.3963377922*a+0.2158037581*b)**3, m=(L-0.1055613423*a-0.0638541748*b)**3, s=(L-0.0894841821*a-1.2914855379*b)**3;
+    return [3.1281105290*l-2.2570750184*m+0.1293047884*s, -1.0911281609*l+2.4132667618*m-0.3221681709*s, -0.0260136497*l-0.5080276490*m+1.5333166822*s]; };
+  const fits = v => v.every(x => x>=-1e-4 && x<=1+1e-4); let v=p3(C);
+  if(!fits(v)){ let lo=0, hi=C; for(let i=0;i<48;i++){ const mid=(lo+hi)/2; if(fits(p3(mid))) lo=mid; else hi=mid; } v=p3(lo); }
+  const enc=x=>{ x=Math.min(1,Math.max(0,x)); return x<=0.0031308 ? 12.92*x : 1.055*x**(1/2.4)-0.055; };
+  return new T.Color().setRGB(enc(v[0]), enc(v[1]), enc(v[2])); };
+const C = {pink:ok(0.7666, 0.1542, 357.26), pinkDeep:ok(0.6822, 0.1828, 359.65), cream:ok(0.9788, 0.0118, 51.32), ink:ok(0.2881, 0.043, 344.24), blush:ok(0.7524, 0.1598, 2.38), white:ok(1, 0, 0),
+  teal:ok(0.6043, 0.0926, 216.31), berry:ok(0.6068, 0.193, 1.61), plum:ok(0.4374, 0.1236, 297.87), navy:ok(0.2941, 0.059, 287.76), soot:ok(0.3349, 0.0564, 297.66), gold:ok(0.843, 0.1195, 82.4), rose:ok(0.6869, 0.1789, 3.31), leaf:ok(0.7696, 0.117, 149.25), edge:ok(0.8093, 0.0376, 323.1)};
 const R = 0.5, HALF = 0.45, SEAM = 0.06, PI = Math.PI, TAU = Math.PI*2;
 const mat = (color, o={}) => new T.MeshStandardMaterial(Object.assign({color, roughness:0.42, metalness:0}, o));
 const flat = (color, o={}) => mat(color, Object.assign({roughness:0.55, flatShading:true}, o));
@@ -24,18 +32,16 @@ const node = (parent, pos, rot) => { const g=new T.Group(); if(pos) g.position.s
 
 /* ---------- shared state ---------- */
 const SLOTS = ["head","face","neck","back","tail","extra"];
-const SLOT_NAMES = {head:"Head", face:"Face", neck:"Neck", back:"Back", tail:"Tail", extra:"Floating"};
-const S = {mood:"auto", time:"day", backdrop:"mauve", skin:"classic", paused:false, worn:[], opt:{}};
-/* a skin recolors the capsule only; accessories keep their own colours, except the few whose first colour is "Match Piru" */
+/* a skin recolors the capsule only; accessories keep their own colors, except the few whose first color is "Match Piru" */
 const SKINS = {
-  classic:  {top:0xFF86B4, bot:0xFFF6F1, seam:0xEE5F95, heart:0xFFFFFF, outline:0xE3A3BF, line:0x3A2230},
-  coral:    {top:0xFF957A, bot:0xFFF8EE, seam:0xE8735A, heart:0xFFFFFF, outline:0xF0B4A4, line:0x29243C},
-  mint:     {top:0x7FD6B5, bot:0xF6FFF9, seam:0x4FB592, heart:0xFFFFFF, outline:0xA9DCC8, line:0x23413A},
-  lilac:    {top:0xC3A6F2, bot:0xFBF7FF, seam:0xA385DB, heart:0xFFFFFF, outline:0xD3C2EF, line:0x33284A},
-  sky:      {top:0x8CC8F2, bot:0xF6FBFF, seam:0x5FA6D8, heart:0xFFFFFF, outline:0xB4D6EE, line:0x233349},
-  honey:    {top:0xFFC766, bot:0xFFFAEF, seam:0xE5A33B, heart:0xFFFFFF, outline:0xF0CF95, line:0x3B2A1C},
-  berry:    {top:0xD8407A, bot:0xFFF0F5, seam:0xA9275C, heart:0xFFFFFF, outline:0xE79DB9, line:0x3A1D2C},
-  midnight: {top:0x5B4B9A, bot:0xE9E4F7, seam:0x3E3270, heart:0xFFFFFF, outline:0xB6A9DE, line:0x241C3A}};
+  classic:  {top:ok(0.8718, 0.0798, 351.5), bot:ok(0.9905, 0.0051, 51.2), seam:ok(0.8114, 0.1077, 351.59), heart:ok(1, 0, 0), outline:ok(0.8935, 0.0418, 348.26), line:ok(0.5455, 0.0452, 340.96)},
+  coral:    {top:ok(0.8792, 0.0661, 38.35), bot:ok(0.9919, 0.0067, 77.57), seam:ok(0.8232, 0.0814, 36.53), heart:ok(1, 0, 0), outline:ok(0.9125, 0.0351, 37.16), line:ok(0.5371, 0.0443, 295.59)},
+  mint:     {top:ok(0.9045, 0.0553, 172.08), bot:ok(0.9963, 0.0054, 158.53), seam:ok(0.8409, 0.0743, 174.25), heart:ok(1, 0, 0), outline:ok(0.93, 0.0306, 171.36), line:ok(0.6057, 0.0403, 181.06)},
+  lilac:    {top:ok(0.8912, 0.0544, 303.74), bot:ok(0.9918, 0.0051, 307.45), seam:ok(0.8354, 0.0681, 302.35), heart:ok(1, 0, 0), outline:ok(0.9261, 0.0307, 303.39), line:ok(0.565, 0.0573, 301.23)},
+  sky:      {top:ok(0.9043, 0.0449, 234.34), bot:ok(0.9936, 0.0035, 241.98), seam:ok(0.8425, 0.061, 232.95), heart:ok(1, 0, 0), outline:ok(0.9337, 0.0242, 236.28), line:ok(0.5769, 0.0417, 251.26)},
+  honey:    {top:ok(0.9285, 0.0804, 86.62), bot:ok(0.9937, 0.0068, 86.87), seam:ok(0.8736, 0.1031, 86.53), heart:ok(1, 0, 0), outline:ok(0.9373, 0.0447, 84.73), line:ok(0.5609, 0.0379, 67.52)},
+  berry:    {top:ok(0.7504, 0.1327, 351.28), bot:ok(0.9858, 0.0077, 353.66), seam:ok(0.67, 0.1431, 349.72), heart:ok(1, 0, 0), outline:ok(0.8877, 0.0475, 351.63), line:ok(0.529, 0.0557, 344.11)},
+  midnight: {top:ok(0.6974, 0.0829, 295.15), bot:ok(0.9677, 0.0119, 298.04), seam:ok(0.6134, 0.0824, 294.6), heart:ok(1, 0, 0), outline:ok(0.8859, 0.0379, 297.44), line:ok(0.505, 0.0609, 298.45)}};
 
 /* ---------- smooth shapes ---------- */
 /* a smooth value along 0..1 through [u,value] pairs, without overshoot (monotone cubic) */
@@ -139,16 +145,13 @@ function halfLathe(top){
     pts.push(new T.Vector2(R, -HALF)); pts.push(new T.Vector2(R, SEAM)); }
   return new T.LatheGeometry(pts, 64);
 }
-/* heart outline, centred, about 0.32 wide at scale 1 */
+/* heart outline, centered, about 0.32 wide at scale 1 */
 function heartPath(sc){ const s=new T.Shape(); const X=x=>x*sc, Y=y=>(y-0.015)*sc;
   s.moveTo(X(0),Y(-0.12)); s.bezierCurveTo(X(-0.03),Y(-0.09),X(-0.16),Y(-0.02),X(-0.16),Y(0.05));
   s.bezierCurveTo(X(-0.16),Y(0.12),X(-0.1),Y(0.15),X(-0.06),Y(0.15)); s.bezierCurveTo(X(-0.02),Y(0.15),X(0),Y(0.12),X(0),Y(0.09));
   s.bezierCurveTo(X(0),Y(0.12),X(0.02),Y(0.15),X(0.06),Y(0.15)); s.bezierCurveTo(X(0.1),Y(0.15),X(0.16),Y(0.12),X(0.16),Y(0.05));
   s.bezierCurveTo(X(0.16),Y(-0.02),X(0.03),Y(-0.09),X(0),Y(-0.12)); return s; }
 const HEART = (()=>{ const g = new T.ExtrudeGeometry(heartPath(1),{depth:0.035,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:3,curveSegments:24}); g.center(); return g; })();
-const SHADOW_TEX = (()=>{ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
-  const gr=x.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,"rgba(70,25,50,0.38)"); gr.addColorStop(1,"rgba(70,25,50,0)");
-  x.fillStyle=gr; x.fillRect(0,0,128,128); return new T.CanvasTexture(c); })();
 /* place something on the pill's front (cylinder part): x across, y up, off = how far it stands off the surface */
 function onFront(m, x, y, off){ const z=Math.sqrt(Math.max(0,R*R-x*x)); m.position.set(x*(1+off/R), y, z+off); m.rotation.y=Math.asin(x/R); return m; }
 /* hats live in "dome space": origin at the centre of the top dome, so a tilt keeps them hugging the dome */
@@ -156,24 +159,21 @@ function dome(g, tiltZ, tiltX){ return node(g,[0,HALF,0],[tiltX||0,0,tiltZ||0]);
 const dR = yd => Math.sqrt(Math.max(0,R*R-yd*yd));
 
 /* ---------- the pill ---------- */
-function buildPill(K, backdrop){
+function buildPill(K){
   const root = new T.Group(); const body = new T.Group(); root.add(body);
   const top = new T.Mesh(halfLathe(true), mat(K.top,{roughness:0.32}));
   const bot = new T.Mesh(halfLathe(false), mat(K.bot,{roughness:0.36}));
   const seam = new T.Mesh(new T.TorusGeometry(R+0.0005,0.0045,6,96), mat(K.seam,{roughness:0.5})); seam.rotation.x=PI/2; seam.position.y=SEAM;
   body.add(top,bot,seam);
-  if (backdrop==="white"){ // sticker outline for a white app background (inverted hull)
-    const om = basic(K.outline,{side:T.BackSide});
-    [top,bot].forEach(h=>{ const o=new T.Mesh(h.geometry, om); o.scale.setScalar(1.035); o.userData.hull=true; body.add(o); }); }
   const face = {open:[],happy:[],sleepy:[],mouth:null}; const holder = new T.Group(); root.add(holder);
   const arcEye = up => { const m=new T.Mesh(new T.TorusGeometry(0.055,0.017,8,24,PI), mat(K.line,{roughness:0.3})); if(!up) m.rotation.z=PI; return m; };
   const dotEye = () => { const m=new T.Mesh(new T.SphereGeometry(0.066,24,16), mat(K.line,{roughness:0.2})); m.scale.set(1,1.22,0.45);
-    const h=new T.Mesh(new T.SphereGeometry(0.022,12,8), mat(C.white,{emissive:0xffffff,emissiveIntensity:0.6})); h.position.set(0.022,0.03,0.05); m.add(h); return m; };
+    const h=new T.Mesh(new T.SphereGeometry(0.022,12,8), mat(C.white,{emissive:ok(1, 0, 0),emissiveIntensity:0.6})); h.position.set(0.022,0.03,0.05); m.add(h); return m; };
   const eO=[dotEye(),dotEye()], eH=[arcEye(true),arcEye(true)], eS=[arcEye(false),arcEye(false)];
   [-1,1].forEach((s,i)=>{ [eO[i],eH[i],eS[i]].forEach(e=>{ onFront(e, s*0.17, -0.16, 0.012); holder.add(e); }); });
   face.open.push(...eO); face.happy.push(...eH); face.sleepy.push(...eS);
   const mouth = new T.Mesh(new T.TorusGeometry(0.045,0.014,8,20,PI), mat(K.line)); onFront(mouth,0,-0.29,0.012); mouth.rotation.z = PI; holder.add(mouth);
-  const blush = [-1,1].map(s=>{ const b=new T.Mesh(new T.SphereGeometry(0.07,16,12), mat(C.blush,{transparent:true,opacity:0.65})); b.scale.set(1.35,0.8,0.3); onFront(b, s*0.3, -0.3, 0.005); holder.add(b); return b; });
+  const blush = [-1,1].map(s=>{ const b=new T.Mesh(new T.SphereGeometry(0.07,16,12), mat(ok(0.8615, 0.0834, 356.13),{transparent:true,opacity:0.65})); b.scale.set(1.35,0.8,0.3); onFront(b, s*0.3, -0.3, 0.005); holder.add(b); return b; });
   const h = new T.Mesh(HEART, mat(K.heart,{roughness:0.3})); onFront(h,0,0.3,0.01); holder.add(h);
   root.traverse(o=>{ o.userData.pill = true; });
   root.userData.face = face; root.userData.blush = blush;

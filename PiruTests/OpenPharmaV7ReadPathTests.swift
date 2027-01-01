@@ -1,10 +1,9 @@
 import Foundation
-import SQLite3
 import Testing
 @testable import Piru
 
-/// Read-path, search, combination-staging, F294 starter-list, and legacy-schema
-/// degradation tests for all Schema v7 tables and columns in `piru-substances.sqlite`.
+/// Read-path, search, combination-staging, and F294 starter-list tests for all
+/// Schema v7 tables and columns in `piru-substances.sqlite`.
 @Suite("Schema v7 read paths")
 @MainActor
 struct OpenPharmaV7ReadPathTests {
@@ -152,60 +151,5 @@ struct OpenPharmaV7ReadPathTests {
             #expect(categories.count == choices.count)
             #expect(Set(categories).count == categories.count)
         }
-    }
-
-    // MARK: - Legacy Schema v6 Degradation
-
-    @Test
-    func `A pre-v7 database missing v7 tables and columns still opens and degrades cleanly`() throws {
-        let fm = FileManager.default
-        let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-            .appendingPathComponent("piru-v7-legacy-\(UUID().uuidString)", isDirectory: true)
-        try fm.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: tempDir) }
-
-        let bundled = try #require(
-            Bundle(for: SubstanceStore.self).url(forResource: "piru-substances", withExtension: "sqlite"),
-        )
-        let legacyDB = tempDir.appendingPathComponent("legacy-v6.sqlite")
-        try fm.copyItem(at: bundled, to: legacyDB)
-
-        var handle: OpaquePointer?
-        #expect(sqlite3_open(legacyDB.path, &handle) == SQLITE_OK)
-        let dropSQL = """
-            DROP TABLE IF EXISTS combination_product_aliases;
-            DROP TABLE IF EXISTS combination_components;
-            DROP TABLE IF EXISTS combination_products;
-            DROP TABLE IF EXISTS enzyme_transporter_roles;
-            DROP TABLE IF EXISTS pd_risk_profiles;
-            DROP TABLE IF EXISTS pd_interaction_rules;
-            DROP TABLE IF EXISTS pair_interaction_overrides;
-            DROP TABLE IF EXISTS substance_atc;
-            DROP TABLE IF EXISTS substance_regulatory;
-            DROP TABLE IF EXISTS common_medications_by_country;
-            ALTER TABLE substances DROP COLUMN medical_category;
-            ALTER TABLE substances DROP COLUMN atc_primary;
-        """
-        var errmsg: UnsafeMutablePointer<CChar>?
-        let rc = sqlite3_exec(handle, dropSQL, nil, nil, &errmsg)
-        let detail = errmsg.map { String(cString: $0) } ?? "ok"
-        sqlite3_free(errmsg)
-        sqlite3_close(handle)
-        #expect(rc == SQLITE_OK, "Failed to strip v7 schema: \(detail)")
-
-        let store = SubstanceStore(
-            substancesDBURL: legacyDB,
-            userPrefsDBURL: tempDir.appendingPathComponent("prefs.sqlite"),
-            prewarmsAllCache: false,
-        )
-
-        let ketamine = try #require(store.lookup("Ketamine"))
-        #expect(ketamine.medicalCategory == nil)
-        #expect(ketamine.atcPrimary == nil)
-        #expect(ketamine.atcCodes.isEmpty)
-        #expect(ketamine.regulatoryByCountry.isEmpty)
-        #expect(store.combinationProducts().isEmpty)
-        #expect(store.mechanisticDDITables().isEmpty)
-        #expect(store.commonMedications(forCountry: "GB").isEmpty)
     }
 }

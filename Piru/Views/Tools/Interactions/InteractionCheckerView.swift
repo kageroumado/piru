@@ -21,6 +21,9 @@ private struct InteractionCheckerContent: View {
     @State private var selected: [InteractionCheckerPick] = []
     @State private var results: [InteractionResult] = []
     @State private var combinationMetabolites: [CombinationMetabolite.Formation] = []
+    /// The enzyme hubs of the one picked substance, read when the pick changes: about 25 database
+    /// reads, which a body pass per keystroke must not repeat.
+    @State private var enzymePreview: EnzymePreview?
     @State private var searchText = ""
     @State private var searchResults: [SubstanceMatch] = []
     @State private var showSearchResults = false
@@ -98,7 +101,7 @@ private struct InteractionCheckerContent: View {
         .scrollDismissesKeyboard(.interactively)
         .skinBackdrop()
         .task(id: DoseLogService.shared.shownRevision) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
             rebuildUsedCounts()
         }
@@ -198,24 +201,20 @@ private struct InteractionCheckerContent: View {
 
     @ViewBuilder
     private var singleDrugEnzymeSection: some View {
-        if selected.count == 1, let pick = selected.first, let substance = SubstanceLibrary.lookup(pick.name) {
-            let hubs = SubstanceStore.shared.detailInsights(for: substance).enzymeHubs
-            let outgoing = hubs.filter { $0.direction == .blocksOthers || $0.direction == .speedsOthers }
-            let incoming = hubs.filter { $0.direction == .clearedBy }
-            if !outgoing.isEmpty || !incoming.isEmpty {
-                DirectionalEnzymeBridgeView(
-                    substanceName: pick.title,
-                    outgoingHubs: outgoing,
-                    incomingHubs: incoming,
-                    isInteractive: { _ in true },
-                    onSelectDrug: { partner in
-                        addSubstance(partner)
-                    },
-                )
-                .padding(Spacing.xxl)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .themeCard()
-            }
+        if selected.count == 1, let pick = selected.first, let enzymePreview,
+           !enzymePreview.outgoing.isEmpty || !enzymePreview.incoming.isEmpty {
+            DirectionalEnzymeBridgeView(
+                substanceName: pick.title,
+                outgoingHubs: enzymePreview.outgoing,
+                incomingHubs: enzymePreview.incoming,
+                isInteractive: { _ in true },
+                onSelectDrug: { partner in
+                    addSubstance(partner)
+                },
+            )
+            .padding(Spacing.xxl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .themeCard()
         }
     }
 
@@ -476,6 +475,7 @@ private struct InteractionCheckerContent: View {
     }
 
     private func recheckInteractions() {
+        enzymePreview = selected.count == 1 ? selected.first.map { EnzymePreview(name: $0.name) } : nil
         guard selected.count >= 2 else {
             results = []
             combinationMetabolites = []
@@ -519,6 +519,18 @@ private struct InteractionCheckerContent: View {
 }
 
 // MARK: - Picker Item & Pinned Substances
+
+/// The enzymes one substance blocks or speeds for others, and the ones that clear it.
+private struct EnzymePreview {
+    let outgoing: [EnzymeBridgeHub]
+    let incoming: [EnzymeBridgeHub]
+
+    init(name: String) {
+        let hubs = SubstanceLibrary.lookup(name).map { SubstanceStore.shared.detailInsights(for: $0).enzymeHubs } ?? []
+        outgoing = hubs.filter { $0.direction == .blocksOthers || $0.direction == .speedsOthers }
+        incoming = hubs.filter { $0.direction == .clearedBy }
+    }
+}
 
 /// A substance in the picker: the name the checker matches on, and what the
 /// user calls it (``Substance/displayTitle``) for the chip.

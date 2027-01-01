@@ -27,7 +27,7 @@ extension SyncCoordinator {
     }
 
     /// Whether `transport` is a relay that can wake this device with a push: Piru's.
-    nonisolated static func pushReaches(_ transport: (any SyncTransport)?) -> Bool {
+    nonisolated static func pushReaches(_ transport: any SyncTransport?) -> Bool {
         (transport as? SyncRelayTransport).flatMap { RelayHost(base: $0.base) } == .piru
     }
 
@@ -67,7 +67,7 @@ extension SyncCoordinator {
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return false }
             await announce(engine)
         }
-        await SyncWake.passAndWait(pass: { await self.pass() }, inFlight: { self.passInFlight })
+        await passAndWait()
         let merged = lastPassMergedChanges
         if !wasRunning {
             stopListening()
@@ -79,7 +79,15 @@ extension SyncCoordinator {
     /// Answers whether any new data landed.
     func pushArrived() async -> Bool {
         guard running != nil else { return false }
-        await SyncWake.passAndWait(pass: { await self.pass() }, inFlight: { self.passInFlight })
+        await passAndWait()
         return lastPassMergedChanges
+    }
+
+    /// One pass, joined with any pass already running, finished when this returns. A pass asked
+    /// for while another runs makes the running one go round again, so waiting until none runs
+    /// waits for the round this asked for, and never starts a second pass beside it.
+    private func passAndWait() async {
+        await pass()
+        await passes.waitUntilIdle()
     }
 }

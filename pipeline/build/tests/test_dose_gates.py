@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "pipeline/build"))
-import dose_gates  # noqa: E402
+import dose_gates
 
 _spec = importlib.util.spec_from_file_location("piru_build", REPO / "pipeline/build/sqlite.py")
 build_module = importlib.util.module_from_spec(_spec)

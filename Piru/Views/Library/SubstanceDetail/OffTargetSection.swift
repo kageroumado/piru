@@ -80,9 +80,8 @@ struct OffTargetRow: View {
     private func concentrationText(_ value: Double) -> String {
         if value < 1_000 { return "\(formatNm(value)) nM" }
         let micromolar = value / 1_000
-        return micromolar >= 10
-            ? "\(String(format: "%.0f", micromolar)) µM"
-            : "\(String(format: "%.1f", micromolar)) µM"
+        let fraction = micromolar >= 10 ? 0 : 1
+        return "\(micromolar.formatted(.number.precision(.fractionLength(fraction)).grouping(.never))) µM"
     }
 }
 

@@ -19,7 +19,7 @@ enum AllDataDeletion {
     /// ``sharingEndTimeout``: with no connection the delete goes ahead.
     static func endSharing() async {
         let directory = ProfileDirectory.shared
-        guard directory.lens == .real, directory.activeProfile.isOwner else { return }
+        guard directory.lens == .real, directory.activeProfile.isOwner, !directory.showsDemo else { return }
         let ending = Task(name: "End sharing before Delete Everything") {
             await SyncCoordinator.shared.endSharingForDeleteEverything()
         }
@@ -34,14 +34,25 @@ enum AllDataDeletion {
 
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
-    static func deleteJournal(context: ModelContext) throws {
+    /// Refuses the demo journal: the rest of Delete Everything acts on the
+    /// person's own state, whichever journal shows.
+    ///
+    /// Answers how many of the journal's public links could not be recorded as
+    /// owed their deletion; the person is told when it is above zero
+    /// (``PublicShareService/unrevokedLinkCount``).
+    @discardableResult
+    static func deleteJournal(context: ModelContext) throws -> Int {
+        guard !context.container.isDemoJournal else { throw DemoJournalOnlyError() }
         // Only the owner's real journal syncs, so only its deletion turns sync off.
         let directory = ProfileDirectory.shared
         if directory.lens == .real, directory.activeProfile.isOwner {
             SyncCoordinator.journalWillBeReplaced(.deleteEverything)
         }
         DoseLogService.shared.cancelPendingBookkeeping()
+        // The journal's public links lose their rows with it: each is owed a deletion from here on.
+        let unrecorded = PublicShareService.shared.journalWillBeDeleted(in: context)
         try DataExportImport.deleteAll(context: context)
+        return unrecorded
     }
 
     /// Resets the in-memory stores, the on-disk caches and recovery copies, the
@@ -63,8 +74,8 @@ enum AllDataDeletion {
         SearchHistoryStore.shared.clear()
         QuickLogManager.suppressedRecents = []
         // While the decoy journal shows, Delete Everything deletes the decoy
-        // and nothing behind it: the recovery copies are the owner's store's,
-        // and the hidden profiles' reminders are still due.
+        // and nothing behind it: the owner's recovery copies stay, and so do the
+        // hidden profiles' reminders, which are still due.
         let behindDecoy = DecoyJournal.shared.hiddenProfileIDs
         var cleanupErrors: [String] = []
         var cleanups: [() throws -> Void] = [
@@ -72,9 +83,17 @@ enum AllDataDeletion {
             { try JournalDeriveCache.clear() },
             { try TimelineStripCache.clear() },
             { try BodyLevelsTrailCache.clear() },
+            { try TimelineWidgetCacheWriter.shared.clear() },
         ]
-        if behindDecoy.isEmpty {
-            cleanups.append { try StoreRecovery.deleteRecoveryCopies() }
+        let copied = storesWithCopiesToDelete(
+            owner: StoreRecovery.ownerStoreURL(), active: StoreRecovery.canonicalStoreURL(), behindDecoy: !behindDecoy.isEmpty,
+        )
+        for store in copied {
+            // A recovery copy can hold public links the journal no longer does.
+            PublicShareService.shared.storesWillBeDeleted(
+                at: StoreRecovery.recoveryCandidates(excluding: store, includeIntentional: true),
+            )
+            cleanups.append { try StoreRecovery.deleteRecoveryCopies(of: store) }
         }
         for cleanup in cleanups {
             do { try cleanup() } catch { cleanupErrors.append(error.localizedDescription) }
@@ -84,11 +103,18 @@ enum AllDataDeletion {
         await removeNotifications(keeping: behindDecoy)
         await MedAlarmManager.cancelAll(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
-        await BackupManager.shared.disableAndRemoveBackup()
+        // A sealed copy left in iCloud Drive or on this device still holds the journal.
+        cleanupErrors += await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared
         #if os(Android)
             // The backup in the folder stays: the next one would replace it with an empty journal.
             if directory.lens == .real { FolderBackupManager.shared.disable() }
+        #endif
+        #if !os(Android)
+            // An agent's grant ends with the journal of the lens it was made in.
+            if directory.activeProfileID == directory.owner.id {
+                AgentPolicyEnforcer.shared.forgetJournal(owner: directory.owner.id)
+            }
         #endif
         if directory.lens == .real, directory.activeProfile.isOwner {
             // The shares end with the journal; a time left behind would end a later one.
@@ -100,6 +126,15 @@ enum AllDataDeletion {
         }
         WidgetCenter.shared.reloadAllTimelines()
         return cleanupErrors
+    }
+
+    /// The stores whose recovery copies Delete Everything deletes: the journal's own, `active`,
+    /// whose copies were set aside beside it (Journal Tools, a backup's restore, a migration). The
+    /// owner's copies hold only the owner's journal, so they go only with it, and never while the
+    /// decoy journal shows.
+    static func storesWithCopiesToDelete(owner: URL, active: URL, behindDecoy: Bool) -> [URL] {
+        let isOwners = active.standardizedFileURL.path == owner.standardizedFileURL.path
+        return behindDecoy && isOwners ? [] : [active]
     }
 
     /// Remove every pending and delivered notification, except those of the

@@ -3,6 +3,11 @@ import os
 import SwiftData
 import WidgetKit
 
+private enum Limits {
+    /// How many commits ``DoseLogService/dosesTouched(since:)`` can look back over.
+    static let touchHistory = 64
+}
+
 /// The single choke point for **mutating the dose log**, and the one place a "the dose log changed"
 /// signal is emitted. Derived caches (the tolerance engine) subscribe via ``changeStream()`` and refresh
 /// in the background, so no user-interactive path ever triggers a heavy recompute.
@@ -37,6 +42,25 @@ final class DoseLogService {
     /// leaves it. The Journal's list and timeline, which rebuild the whole journal on screen from
     /// their key, read this one.
     private(set) var shownRevision = 0
+
+    /// The doses each recent commit to the journal on screen touched, oldest first, under the
+    /// ``shownRevision`` it moved to: `nil` for a commit that did not name them. Emptied when the
+    /// store on screen switches.
+    @ObservationIgnored private var touchHistory: [(revision: Int, doses: Set<PersistentIdentifier>?)] = []
+
+    /// Every dose the journal on screen's commits after `revision` touched, or `nil` when one of
+    /// them named none or the history no longer reaches back that far. Empty when nothing moved.
+    func dosesTouched(since revision: Int) -> Set<PersistentIdentifier>? {
+        guard revision <= shownRevision else { return nil }
+        guard revision < shownRevision else { return [] }
+        guard let oldest = touchHistory.first, oldest.revision <= revision + 1 else { return nil }
+        var touched = Set<PersistentIdentifier>()
+        for record in touchHistory where record.revision > revision {
+            guard let doses = record.doses else { return nil }
+            touched.formUnion(doses)
+        }
+        return touched
+    }
 
     /// ``OutsideDoseWrites`` as of the last time the app announced them.
     @ObservationIgnored private var outsideWritesSeen = OutsideDoseWrites.count(
@@ -93,29 +117,32 @@ final class DoseLogService {
 
     /// Canonical single-dose log: insert, assign its session, save, fire harm-reduction notifications,
     /// then signal. For the entry-form path and the Watch receiver — callers that log exactly one dose.
-    func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
+    /// Returns whether the dose was saved; a failed save schedules no notification or check-in.
+    @discardableResult
+    func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) -> Bool {
         let logging = Signposts.begin("logDose")
         defer { logging.end() }
         context.insert(entry)
+        NamedRowWrite.prepare(entry, in: context)
         SessionService.assignSession(for: entry, in: context)
-        if !JournalEditor.of().isLinked {
-            let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-            SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
-        }
-        try? context.save()
+        guard context.saveOrLog("log dose") else { return false }
         if Self.takesBookkeeping(ProfileScope.currentID) {
             let names = Set([entry.substance] + [entry.combinationName].compactMap(\.self))
             InventoryService.recompute(forSubstances: names, in: context)
-            try? context.save()
+            context.saveOrLog("inventory after dose")
         }
-        DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
-        CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
-        MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: [entry], in: context)
+        // The demo journal's doses are drawn and never reminded of.
+        if !context.container.isDemoJournal {
+            DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
+            CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
+            MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: [entry], in: context)
+        }
         // A logged dose may satisfy a routine — reconcile so its remaining
         // follow-up re-asks for today are cancelled.
         DoseNotificationManager.syncMedReminders(in: context)
-        changed()
+        changed(touching: [entry.persistentModelID])
         WidgetCenter.shared.reloadAllTimelines()
+        return true
     }
 
     /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
@@ -152,6 +179,10 @@ final class DoseLogService {
                 entry.id = SyncAuthorship.id(for: linkedAuthor)
             }
             context.insert(entry)
+            // The ester identity and, for a brand-new substance, its class-color
+            // row up front, tracked in the local snapshot so the live session
+            // picks it up without a store round-trip.
+            NamedRowWrite.prepare(entry, colors: &colors, mintsColor: mintsColors, in: context)
             SessionService.assignSession(for: entry, in: context)
             // A session this dose opened is the linked author's too: bound to them, so the sharer's
             // devices accept it from their device and Stop Sharing moves it with their doses.
@@ -159,16 +190,12 @@ final class DoseLogService {
                context.insertedModelsArray.contains(where: { $0.persistentModelID == session.persistentModelID }) {
                 session.id = SyncAuthorship.id(for: linkedAuthor)
             }
-            // A brand-new substance gets its class-color row up front, tracked
-            // in the local snapshot so the live session picks it up without a
-            // store round-trip.
-            if mintsColors, let newColor = SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context) {
-                colors.append(newColor)
-            }
         }
         beforeSave()
+        var touched: Set<PersistentIdentifier>?
         do {
             try context.save()
+            touched = Set(doses.map(\.entry.persistentModelID))
         } catch {
             // Callers fire their success feedback and dismissal before this
             // commit (deliberately — the sheet must slide immediately), so a
@@ -178,7 +205,8 @@ final class DoseLogService {
             // them; record it loudly instead of vanishing the evidence.
             Logger.doseLog.fault("Batch dose commit save failed for \(doses.count) dose(s): \(error)")
         }
-        if fromThisScreen { dosesLogged += 1 }
+        let isDemo = context.container.isDemoJournal
+        if fromThisScreen, !isDemo { dosesLogged += 1 }
         // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
         // live session, Live Activity, check-in, reminder or inventory of the owner's answers to
         // it, whether it was picked with the For chip or is on screen as a linked profile.
@@ -189,14 +217,24 @@ final class DoseLogService {
             ActiveSessionManager.shared.addDoses(entries: doses, allColors: colors)
         }
         guard takesBookkeeping else {
+            changed(touching: touched)
+            return
+        }
+        // The demo journal's doses are drawn and never reminded of: its stock
+        // is replayed, and nothing is scheduled.
+        guard !isDemo else {
             changed()
+            scheduleDeferredBookkeeping(
+                forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),
+                in: context,
+            )
             return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
         if fromThisScreen {
             MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: doses.map(\.entry), in: context)
         }
-        changed()
+        changed(touching: touched)
         scheduleDeferredBookkeeping(
             forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),
             in: context,
@@ -204,25 +242,17 @@ final class DoseLogService {
         )
     }
 
-    /// Announce that the dose log changed after a commit the caller performed itself — an in-place edit,
-    /// the quick-log tray's batched multi-insert, or an import. The caller owns insert/edit + `save()`;
-    /// this only emits the change tick that wakes the derived caches.
     /// Persistent counterpart of ``revision``: bumped on every commit and kept
     /// in the app-group defaults, so a cache written in one launch can be
     /// validated in the next (``revision`` restarts at 0 per process).
     /// Kept per profile (``ProfileScope``): each store has its own commits.
     nonisolated static var storeGeneration: Int {
-        UserDefaults(suiteName: AppIdentity.appGroup)?.integer(forKey: storeGenerationKey) ?? 0
-    }
-
-    private nonisolated static var storeGenerationKey: String {
-        ProfileScope.key("doseLogStoreGeneration")
+        Defaults[.doseLogStoreGeneration.perProfile]
     }
 
     /// ``storeGeneration`` of any profile's store, active or not.
     nonisolated static func storeGeneration(for profileID: UUID) -> Int {
-        UserDefaults(suiteName: AppIdentity.appGroup)?
-            .integer(forKey: ProfileScope.key("doseLogStoreGeneration", for: profileID)) ?? 0
+        Defaults[.doseLogStoreGeneration.forProfile(profileID)]
     }
 
     /// Record a commit to `profileID`'s store made from outside its own screens
@@ -243,11 +273,17 @@ final class DoseLogService {
         changed()
     }
 
+    /// How many times ``storeSwitched()`` has moved ``revision``: a switch of journal is no edit
+    /// (``SyncLocalChangeGate``).
+    private(set) var storeSwitches = 0
+
     /// The active profile changed: everything memoized on ``revision`` is about
     /// another store now, and every change-stream subscriber re-reads.
     func storeSwitched() {
+        storeSwitches += 1
         revision += 1
         shownRevision += 1
+        touchHistory.removeAll()
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -260,12 +296,24 @@ final class DoseLogService {
         pendingBookkeeping = []
     }
 
-    func changed() {
+    /// Announce that the dose log changed after a commit the caller performed itself — an in-place edit,
+    /// the quick-log tray's batched multi-insert, or an import. The caller owns insert/edit + `save()`;
+    /// this only emits the change tick that wakes the derived caches.
+    ///
+    /// `doses` names every dose the commit inserted, edited or deleted, read after the save so each
+    /// identifier is permanent; a listener then re-reads those doses and keeps the rest of what it
+    /// derived. `nil` (an import, a sync, a merge) says nothing about which moved, and every listener
+    /// reads the whole log again.
+    func changed(touching doses: Set<PersistentIdentifier>? = nil) {
         revision += 1
-        if ProfileScope.isActive { shownRevision += 1 }
-        if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
-            defaults.set(defaults.integer(forKey: Self.storeGenerationKey) + 1, forKey: Self.storeGenerationKey)
+        if ProfileScope.isActive {
+            shownRevision += 1
+            touchHistory.append((shownRevision, doses))
+            if touchHistory.count > Limits.touchHistory {
+                touchHistory.removeFirst(touchHistory.count - Limits.touchHistory)
+            }
         }
+        Defaults[.doseLogStoreGeneration.perProfile] += 1
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -373,7 +421,7 @@ final class DoseLogService {
         from previous: QuickLogEditSnapshot,
         to entry: DoseEntry,
         in context: ModelContext,
-        fixedOrder: Bool = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey),
+        fixedOrder: Bool = Defaults[.quickLogFixedOrder],
     ) {
         guard !JournalEditor.of().isLinked else { return }
         let updated = QuickLogEditSnapshot(entry)
@@ -399,7 +447,7 @@ final class DoseLogService {
         if otherEntryUsesOldChip {
             guard updated.isChipEligible else { return }
             QuickLogManager.record([Self.loggedDose(from: updated)], fixedOrder: fixedOrder, context: context, save: false)
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -408,7 +456,7 @@ final class DoseLogService {
             for chip in matchingOldChips {
                 context.delete(chip)
             }
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -436,7 +484,7 @@ final class DoseLogService {
             } else if let earliestOldOrder {
                 existingNewChip.sortOrder = min(existingNewChip.sortOrder, earliestOldOrder)
             }
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -485,7 +533,7 @@ final class DoseLogService {
             }
         }
 
-        try? context.save()
+        context.saveOrLog("quick log after edit")
         changed()
     }
 

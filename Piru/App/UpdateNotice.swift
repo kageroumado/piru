@@ -22,6 +22,9 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// A TestFlight build, which sells no skins, took off the paid skins an
     /// earlier one had.
     case skinsLeftTestFlight
+    /// Piru Pro launch gift for existing pre-1.20 users: 30 days of Piru Pro
+    /// and permanent access to the Founder app icon.
+    case piruProLaunch
 
     var id: String { rawValue }
 
@@ -32,6 +35,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         switch self {
         case .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
         case .classColors: 53
+        case .piruProLaunch: PiruClub.proLaunchBuild
         }
     }
 
@@ -42,6 +46,12 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         case .appStoreRelease: SkinShop.shared.handover.channel == .testFlight
         case .testFlightSkins: SkinShop.shared.handover.channel == .appStore && !SkinShop.shared.handover.stranded.isEmpty
         case .skinsLeftTestFlight: SkinShop.shared.handover.channel == .testFlight && !SkinShop.shared.handover.stranded.isEmpty
+        case .piruProLaunch:
+            #if os(Android)
+                false
+            #else
+                !DemoJournal.shared.isShowing && PiruClub.isPreProInstall && !PiruClub.isPaidMember
+            #endif
         }
     }
 
@@ -53,22 +63,18 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
 
     // MARK: - Bookkeeping
 
-    private var seenKey: String { "updateNotice.\(rawValue).seen" }
-    private var lastSeenKey: String { "updateNotice.\(rawValue).lastSeen" }
-
     /// Seen at all for a one-time notice; seen today for one that repeats daily.
     var hasBeenSeen: Bool {
-        let defaults = UserDefaults.standard
-        guard repeatsDaily else { return defaults.bool(forKey: seenKey) }
-        guard let lastSeen = defaults.object(forKey: lastSeenKey) as? Date else { return false }
+        guard repeatsDaily else { return Defaults[.updateNoticeSeen(rawValue)] }
+        guard let lastSeen = Defaults[.updateNoticeLastSeen(rawValue)] else { return false }
         return Calendar.current.isDateInToday(lastSeen)
     }
 
     func markSeen() {
         if repeatsDaily {
-            UserDefaults.standard.set(Date.now, forKey: lastSeenKey)
+            Defaults[.updateNoticeLastSeen(rawValue)] = Date.now
         } else {
-            UserDefaults.standard.set(true, forKey: seenKey)
+            Defaults[.updateNoticeSeen(rawValue)] = true
         }
     }
 
@@ -77,7 +83,11 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     static func next(in context: ModelContext) -> UpdateNotice? {
         let firstBuild = InstallRecord.firstBuild
         return allCases.first { notice in
-            let isNewToInstall = notice.introducedInBuild.map { firstBuild < $0 } ?? true
+            let isNewToInstall: Bool = if let introduced = notice.introducedInBuild {
+                firstBuild < introduced || (notice == .piruProLaunch && PiruClub.isPreProAppTransaction)
+            } else {
+                true
+            }
             return !notice.hasBeenSeen && isNewToInstall && notice.isEligible(in: context)
         }
     }
@@ -93,23 +103,20 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
 /// The build this install first ran, so a fresh install is never walked
 /// through changes to an app it has only just met.
 enum InstallRecord {
-    private static let key = "install.firstBuild"
-
     /// Records the first build when none is on file. An install that has
     /// already finished onboarding predates the record and counts as build 0.
     /// A fresh install also starts with ``freshInstallSettings``, and with
     /// device backups that carry its settings and no journal
-    /// (``BackupManager/startFreshInstall()``).
+    /// (``DeviceBackups/startFreshInstall()``).
     static func recordIfNeeded(hasCompletedOnboarding: Bool) {
-        let defaults = UserDefaults.standard
-        guard defaults.object(forKey: key) == nil else { return }
-        let current = Int(LaunchCacheInputs.appBuild) ?? 0
-        defaults.set(hasCompletedOnboarding ? 0 : current, forKey: key)
+        guard !Defaults.contains(.installFirstBuild) else { return }
+        let current = max(Int(LaunchCacheInputs.appBuild) ?? 0, PiruClub.proLaunchBuild)
+        Defaults[.installFirstBuild] = hasCompletedOnboarding ? 0 : current
         guard !hasCompletedOnboarding else { return }
-        for (setting, value) in freshInstallSettings where defaults.object(forKey: setting) == nil {
-            defaults.set(value, forKey: setting)
+        for (setting, value) in freshInstallSettings where !Defaults.contains(setting) {
+            Defaults[setting] = value
         }
-        BackupManager.shared.startFreshInstall()
+        BackupManager.shared.deviceBackups.startFreshInstall()
     }
 
     /// Settings whose starting value differs between a fresh install and an
@@ -118,11 +125,11 @@ enum InstallRecord {
     /// behavior, and a choice the user made is never overwritten.
     ///
     /// - `liveActivityEnabled`: Automatic Live Activity starts on.
-    private static let freshInstallSettings: [String: Bool] = [
-        "liveActivityEnabled": true,
+    private static let freshInstallSettings: [(DefaultsKey<Bool>, Bool)] = [
+        (.liveActivityEnabled, true),
     ]
 
     static var firstBuild: Int {
-        UserDefaults.standard.integer(forKey: key)
+        Defaults[.installFirstBuild]
     }
 }

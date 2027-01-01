@@ -7,7 +7,7 @@ import Testing
 @Suite("Receptor Load trails")
 @MainActor
 struct ReceptorLoadTrailTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
 
@@ -19,10 +19,10 @@ struct ReceptorLoadTrailTests {
         ]
     }
 
-    private var doses: [ToleranceStore.SimDose] {
+    private var doses: [ToleranceReplay.SimDose] {
         Cal.dailyDoses("Alprazolam", mg: 1, days: 20, endingHoursBeforeNow: 3, relativeTo: Self.now)
             + Cal.dailyDoses("Morphine", mg: 20, days: 10, endingHoursBeforeNow: 30, relativeTo: Self.now)
-            + [ToleranceStore.SimDose(substance: "Ketamine", amountMg: 80, timestamp: Self.now.addingTimeInterval(-5 * 3_600))]
+            + [ToleranceReplay.SimDose(substance: "Ketamine", amountMg: 80, timestamp: Self.now.addingTimeInterval(-5 * 3_600))]
     }
 
     @Test
@@ -30,13 +30,13 @@ struct ReceptorLoadTrailTests {
         let classes: Set<ReceptorClasses.ReceptorClass> = [.gaba, .muOpioid, .nmdaAntagonist]
         let past = 7.0 * 24 * 60
         let step = 3.0 * 60
-        let trails = ToleranceStore.loadTrails(
+        let trails = ToleranceLoadTrails.loadTrails(
             doses: doses, params: params, now: Self.now, weightKg: Self.weightKg,
             classes: classes, stepMinutes: step, pastHorizonMinutes: past,
         )
         #expect(Set(trails.keys) == classes)
         for receptorClass in classes {
-            let single = ToleranceStore.loadTrail(
+            let single = ToleranceLoadTrails.loadTrail(
                 doses: doses, params: params, now: Self.now, weightKg: Self.weightKg,
                 receptorClass: receptorClass, horizonMinutes: 0, stepMinutes: step, pastHorizonMinutes: past,
             )
@@ -51,7 +51,7 @@ struct ReceptorLoadTrailTests {
 
     @Test
     func `A class no dose drives gets no trail`() {
-        let trails = ToleranceStore.loadTrails(
+        let trails = ToleranceLoadTrails.loadTrails(
             doses: doses, params: params, now: Self.now, weightKg: Self.weightKg,
             classes: [.adenosine, .gaba], stepMinutes: 180, pastHorizonMinutes: 7 * 24 * 60,
         )
@@ -63,8 +63,8 @@ struct ReceptorLoadTrailTests {
     /// would hold only the dose's own instant, where nothing is absorbed yet, and read as no load.
     @Test
     func `A dose two hours old closes on now and draws a load`() throws {
-        let fresh = [ToleranceStore.SimDose(substance: "Alprazolam", amountMg: 1, timestamp: Self.now.addingTimeInterval(-2 * 3_600))]
-        let trails = ToleranceStore.loadTrails(
+        let fresh = [ToleranceReplay.SimDose(substance: "Alprazolam", amountMg: 1, timestamp: Self.now.addingTimeInterval(-2 * 3_600))]
+        let trails = ToleranceLoadTrails.loadTrails(
             doses: fresh, params: params, now: Self.now, weightKg: Self.weightKg,
             classes: [.gaba], stepMinutes: 180, pastHorizonMinutes: 7 * 24 * 60,
         )
@@ -89,9 +89,11 @@ struct ReceptorLoadTrailTests {
         await store.recompute(from: entries, now: now)
         let classes = Set(store.states.keys)
         #expect(classes.count >= 2)
-        let trails = await store.loadTrails(for: classes, from: entries, now: now, pastHorizon: 7 * 86_400, step: 1_800)
+        let trails = await ToleranceLoadTrails.loadTrails(
+            for: classes, from: entries, store: store, now: now, pastHorizon: 7 * 86_400, step: 1_800,
+        )
         #expect(Set(trails.keys) == classes)
-        _ = try await store.loadTrail(for: #require(classes.first), from: entries, now: now)
+        _ = try await ToleranceLoadTrails.loadTrail(for: #require(classes.first), from: entries, store: store, now: now)
         #expect(store.parameterReadCount == 1)
     }
 }
@@ -126,7 +128,7 @@ struct ModeledChartWindowTests {
     /// rather than drawing the years before it as empty.
     @Test
     func `All on a log older than the replay starts where the replay does`() {
-        let reach = ToleranceStore.defaultLookbackDays * 86_400
+        let reach = ToleranceReplay.defaultLookbackDays * 86_400
         let all = ModeledChartWindow(range: .all, firstDose: now.addingTimeInterval(-3 * 365 * 86_400), now: now, reach: reach)
         #expect(all.start == now.addingTimeInterval(-reach))
         let young = ModeledChartWindow(range: .all, firstDose: now.addingTimeInterval(-10 * 86_400), now: now, reach: reach)

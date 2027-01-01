@@ -77,12 +77,10 @@ final class ArcadeCabinet {
     #endif
 
     private let defaults: UserDefaults
-    /// Backed up with the other settings (`ExportedSettings`).
-    nonisolated static let bestKey = "arcadeBestScore"
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
-        best = defaults.integer(forKey: Self.bestKey)
+        best = defaults[.arcadeBestScore]
     }
 
     /// Coins, the hangar, the difficulty and the bests. Read on first use,
@@ -371,7 +369,7 @@ final class ArcadeCabinet {
             outcome.coins = profile.bank(score: game.score, wave: game.wave, difficulty: profile.difficulty, keepBest: !assisted)
             if !assisted, game.score > best {
                 best = game.score
-                defaults.set(best, forKey: Self.bestKey)
+                defaults[.arcadeBestScore] = best
             }
         }
         self.outcome = outcome
@@ -384,7 +382,7 @@ final class ArcadeCabinet {
         return """
         Hebi \(today)
         🌊 \(game.wave)   ✦ \(game.spellsCaptured)   💫 \(game.grazes)
-        🐍 ×\(String(format: "%.1f", game.peakMultiplier))   ⭐ \(score)\(game.cleared ? "   🏆" : "")
+        🐍 ×\(game.peakMultiplier.formatted(.number.precision(.fractionLength(1))))   ⭐ \(score)\(game.cleared ? "   🏆" : "")
         """
     }
 
@@ -729,7 +727,7 @@ private struct ArcadePlayView: View {
             // line, so they sit below both while one is up.
             HStack(spacing: 14) {
                 if game.multiplier > 1.05 {
-                    Text(verbatim: String(format: "×%.1f", game.multiplier)).foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
+                    Text(verbatim: "×\(game.multiplier.formatted(.number.precision(.fractionLength(1))))").foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
                 }
                 if game.comboMultiplier > 1 {
                     Text(verbatim: "×\(game.comboMultiplier.formatted(.number.precision(.fractionLength(0 ... 1)))) · \(game.comboCount)")

@@ -55,27 +55,23 @@ struct SkinsSheet: View {
 /// Whether this person has had the Skins picker in front of them. The app
 /// raises it once for whoever has not (``LaunchSheetModifier``).
 enum SkinsPickerRecord {
-    private static let key = "skinsPickerSeen"
-
     static var seen: Bool {
-        UserDefaults.standard.bool(forKey: key)
+        Defaults[.skinsPickerSeen]
     }
 
     static func markSeen() {
-        UserDefaults.standard.set(true, forKey: key)
+        Defaults[.skinsPickerSeen] = true
     }
 }
 
 /// How the full-height picker lays every skin out.
-enum SkinGridLayout: String, CaseIterable, Identifiable {
+enum SkinGridLayout: String, CaseIterable, Identifiable, Sendable {
     /// Pictures only, four across: all of them in one screen.
     case grid
     /// Two across, each with its name and what it costs.
     case large
     /// One row each.
     case list
-
-    static let storageKey = "skinsGridLayout"
 
     var id: String {
         rawValue
@@ -129,7 +125,7 @@ struct SkinsView: View {
     /// Set by the All Skins button, so the list goes to the grid once the
     /// sheet has grown.
     @State private var opensGrid = false
-    @AppStorage(SkinGridLayout.storageKey) private var layout: SkinGridLayout = .grid
+    @AppStorage(.skinsGridLayout) private var layout: SkinGridLayout
     @Environment(\.appNavigator) private var navigator
 
     private enum Anchor {
@@ -168,6 +164,7 @@ struct SkinsView: View {
                                         .fill(skins.current.background.opacity(0.82))
                                 }
                             }
+                            .wrappingFooter()
                     }
 
                     // Under the carousel and its button, so a change shows in
@@ -199,6 +196,7 @@ struct SkinsView: View {
                         .disabled(skins.current.decorations == nil)
                     } footer: {
                         Text("Background stars, hearts, and stickers. Off automatically with Reduce Motion.")
+                            .wrappingFooter()
                     }
 
                     Section {
@@ -212,6 +210,7 @@ struct SkinsView: View {
                         .pickerStyle(.menu)
                     } footer: {
                         Text("Every skin supports light and dark modes. Follow System matches your device setting.")
+                            .wrappingFooter()
                     }
 
                     if showsOffer {
@@ -246,8 +245,10 @@ struct SkinsView: View {
                     } footer: {
                         if shop.handover.channel == .testFlight {
                             Text("Paid skins are in the App Store version. You can still try any of them on here.")
+                                .wrappingFooter()
                         } else {
-                            Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
+                            Text("Buy once, keep forever. Every skin is also included with Everything, Forever.")
+                                .wrappingFooter()
                         }
                     }
 

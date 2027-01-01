@@ -153,7 +153,7 @@ struct InteractionsSummaryCard: View {
     /// but only after the batch cache is warm — the active filter resolves a
     /// substance per entry, and a cold cache pays a synchronous batch build.
     private func recompute() async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let active = InteractionChecker.activeEntries(from: entries)
         let names = Array(Set(active.map(\.substance)))
         guard names.count >= 2 else {

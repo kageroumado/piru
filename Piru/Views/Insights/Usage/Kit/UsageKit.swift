@@ -229,14 +229,6 @@ struct UsageShowAllButton: View {
     }
 }
 
-extension Array {
-    /// The rows a list with a ``UsageShowAllButton`` draws: the first
-    /// `collapsed`, or once opened the first `limit`.
-    func shown(expanded: Bool, collapsed: Int, limit: Int = UsageShowAllButton.defaultLimit) -> [Element] {
-        Array(prefix(expanded ? limit : collapsed))
-    }
-}
-
 // MARK: - Legend
 
 /// A static legend: a swatch and a name per series.

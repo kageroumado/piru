@@ -59,15 +59,18 @@ ADJUDICATIONS = REPO / "data/curated/drugbank-adjudications.json"
 #: older version is re-extracted rather than read: the checks below report
 #: ABSENCE, so a cache silently missing a field would report "nothing to fix".
 CACHE_VERSION = 2
-PIRU_DATA = Path.home() / "Developer/piru-data"
-XML_DEFAULT = PIRU_DATA / "external_database.xml"
-CACHE_DEFAULT = PIRU_DATA / "drugbank-extract.json"
 
+sys.path.insert(0, str(REPO / "pipeline"))  # local_paths
 sys.path.insert(0, str(REPO / "pipeline/build"))  # canonical name normalization
 sys.path.insert(0, str(REPO / "pipeline/fetch/brushers"))  # shared quantity normalizer
 
 from _common import normalize_quantity_text  # noqa: E402
+from local_paths import piru_data_dir  # noqa: E402
 from sqlite import normalise  # noqa: E402
+
+PIRU_DATA = piru_data_dir()
+XML_DEFAULT = PIRU_DATA / "external_database.xml"
+CACHE_DEFAULT = PIRU_DATA / "drugbank-extract.json"
 
 NS = "{http://www.drugbank.ca}"
 
@@ -200,8 +203,7 @@ def strip_citation_tokens(text: str) -> str:
 
 
 def unit_factor(unit: str) -> float:
-    u = unit.lower().rstrip("s")
-    return _UNIT_MINUTES[u if u in _UNIT_MINUTES else u]
+    return _UNIT_MINUTES[unit.lower().rstrip("s")]
 
 
 def parse_half_life(text: str) -> tuple[float, float] | None:
@@ -304,7 +306,7 @@ def classify_ik_conflict(piru_name: str, db_name: str) -> str:
 
 
 def extract(xml_path: Path, cache_path: Path) -> None:
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
 
     def txt(el, tag):
         c = el.find(NS + tag)
@@ -467,7 +469,7 @@ def main() -> int:
         try:
             cached = json.loads(args.cache.read_text(encoding="utf-8"))
             stale = cached.get("cache_version", 1) < CACHE_VERSION
-        except (json.JSONDecodeError, OSError):
+        except json.JSONDecodeError, OSError:
             stale = True
         if stale:
             print(

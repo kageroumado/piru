@@ -116,7 +116,30 @@ private struct AppointmentFields: View {
                 .accessibilityIdentifier("appointment.with")
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
-        .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
+        .modifier(SavesWhenTypingStops(text: appointment.who))
+    }
+}
+
+/// Saves the journal a moment after `text` stops changing, and on leaving,
+/// so typing a name saves it once rather than at every keystroke.
+private struct SavesWhenTypingStops: ViewModifier {
+    @Environment(\.modelContext) private var modelContext
+    let text: String
+
+    private enum Timing {
+        static let quiet: Duration = .seconds(1)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: text) {
+                try? await Task.sleep(for: Timing.quiet)
+                guard !Task.isCancelled, modelContext.hasChanges else { return }
+                Appointments.save(in: modelContext)
+            }
+            .onDisappear {
+                if modelContext.hasChanges { Appointments.save(in: modelContext) }
+            }
     }
 }
 
@@ -139,7 +162,7 @@ private struct PastAppointmentSection: View {
                 .accessibilityIdentifier("appointment.past.delete")
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
-        .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
+        .modifier(SavesWhenTypingStops(text: appointment.who))
     }
 }
 
@@ -238,7 +261,7 @@ private struct AppointmentPageSheet: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await model.load(days: DiaryReviewRange.appointment.days(since: since), container: modelContext.container)
             write()
         }

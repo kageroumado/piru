@@ -57,6 +57,13 @@ nonisolated enum EverydayForm: String, CaseIterable, Identifiable, Hashable, Cod
         self = form
     }
 
+    /// Whether a dose in `unit` on `route` already says its route: every form
+    /// is inhaled, so a row reads "Usual vape" or "2 joints" with no
+    /// "inhalation" after it. A form logged on another route keeps the word.
+    static func impliesRoute(unit: String, route: RouteOfAdministration) -> Bool {
+        route == .inhalation && Self(unit: unit) != nil
+    }
+
     /// The forms `substance` is inhaled in, in the order the unit menu lists them.
     static func forms(of substance: String, route: RouteOfAdministration) -> [Self] {
         route == .inhalation ? forms(of: substance) : []

@@ -154,12 +154,27 @@ struct DiaryTests {
         #expect(Outfit.first.pieces.allSatisfy { piece in WardrobeCatalog.prizes.contains { $0.id == piece && $0.pages == 0 && !$0.club } })
     }
 
-    // MARK: Club
+    // MARK: Piru Pro
 
     @Test
-    func `Nothing is locked while Club is not sold`() {
-        guard !PiruClub.isOnSale else { return }
-        #expect(PiruClub.isOpen)
+    func `Piru Pro is on sale and enforces standing rules`() {
+        #expect(PiruClub.isOnSale)
+        PiruClub.$testingStanding.withValue(.visitor) {
+            #expect(!PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.grace(daysLeft: 14)) {
+            #expect(PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.member) {
+            #expect(PiruClub.isOpen)
+            #expect(PiruClub.isPaidMember)
+        }
+        PiruClub.$testingStanding.withValue(.open) {
+            #expect(PiruClub.isOpen)
+            #expect(!PiruClub.isPaidMember)
+        }
     }
 
     @Test
@@ -187,10 +202,10 @@ struct DiaryTests {
         let suite = "DiaryTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(Date.now.addingTimeInterval(-60), forKey: FocusTimer.endKey)
+        defaults.set(Date.now.addingTimeInterval(-60), forKey: "focusEndsAt")
         #expect(FocusTimer(defaults: defaults).endsAt == nil)
-        defaults.set(Date.now.addingTimeInterval(600), forKey: FocusTimer.endKey)
-        defaults.set(15, forKey: FocusTimer.lengthKey)
+        defaults.set(Date.now.addingTimeInterval(600), forKey: "focusEndsAt")
+        defaults.set(15, forKey: "focusMinutes")
         let timer = FocusTimer(defaults: defaults)
         #expect(timer.endsAt != nil)
         #expect(abs(timer.progress(at: .now) - 1.0 / 3) < 0.01)
@@ -232,7 +247,7 @@ struct DiaryTests {
 
     @Test
     func `Piru in the Journal toolbar defaults to off`() {
-        #expect(!DiaryToolbarItem.defaultShown)
+        #expect(!DefaultsKey<Bool>.piruInJournal.defaultValue)
     }
 
     @Test

@@ -161,6 +161,58 @@ extension SubstanceReadModel {
             return []
         }
     }
+
+    /// Fallback grouped effects from `subjective_effects` (e.g. FreeOD Wiki / dose.wiki)
+    /// when a substance has no `reported_effects` or `effects` rows. Uses `effect_vocab.category`
+    /// when available, or a single "Reported effects" group when entries are uncategorized.
+    func subjectiveEffectGroups(substanceID: Int64) -> [EffectGroup] {
+        let label = Self.subjectiveLabelSQL(language)
+        let langFilter = Self.subjectiveLanguageFilterSQL(language)
+        do {
+            let rows = try db.read { db in
+                try Row.fetchAll(db, sql: """
+                    SELECT DISTINCT \(label) AS text, COALESCE(ev.category, '') AS category
+                      FROM subjective_effects se
+                      JOIN sources src ON src.id = se.source_id
+                      LEFT JOIN effect_vocab ev ON ev.vocab_id = se.vocab_id
+                     WHERE se.substance_id = ?
+                       AND src.slug IN (\(enabledSourceListSQL))
+                       \(langFilter)
+                     ORDER BY text COLLATE NOCASE
+                """, arguments: [substanceID])
+            }
+            guard !rows.isEmpty else { return [] }
+
+            let hasAnyCategory = rows.contains { !(($0["category"] as String?) ?? "").isEmpty }
+            if !hasAnyCategory {
+                var seen: Set<String> = []
+                let names = rows.compactMap { $0["text"] as String? }.filter { !$0.isEmpty && seen.insert($0).inserted }
+                return names.isEmpty ? [] : [EffectGroup(category: String(localized: "Reported effects"), effects: names)]
+            }
+
+            var byCategory: [String: [String]] = [:]
+            var seenByCategory: [String: Set<String>] = [:]
+            for row in rows {
+                guard let text = row["text"] as String?, !text.isEmpty else { continue }
+                let raw = (row["category"] as String?) ?? ""
+                let category = raw.isEmpty ? "Other" : raw
+                if seenByCategory[category, default: []].insert(text).inserted {
+                    byCategory[category, default: []].append(text)
+                }
+            }
+            let order = Self.effectCategoryOrder
+            return byCategory.keys
+                .sorted { a, b in
+                    let ia = order.firstIndex(of: a) ?? order.count
+                    let ib = order.firstIndex(of: b) ?? order.count
+                    return ia != ib ? ia < ib : a < b
+                }
+                .map { EffectGroup(category: $0, effects: byCategory[$0] ?? []) }
+        } catch {
+            Logger.substanceStore.error("subjectiveEffectGroups(substanceID:) failed: \(error.localizedDescription, privacy: .public)")
+            return []
+        }
+    }
 }
 
 extension SubstanceStore {
@@ -169,5 +221,11 @@ extension SubstanceStore {
     func effectsByCategory(forSubstanceName name: String) -> [EffectGroup] {
         guard let substanceID = substanceID(forNameOrAlias: name) else { return [] }
         return reader.effectGroups(substanceID: substanceID)
+    }
+
+    /// Name-keyed entry to ``SubstanceReadModel/subjectiveEffectGroups(substanceID:)``.
+    func subjectiveEffectsByCategory(forSubstanceName name: String) -> [EffectGroup] {
+        guard let substanceID = substanceID(forNameOrAlias: name) else { return [] }
+        return reader.subjectiveEffectGroups(substanceID: substanceID)
     }
 }

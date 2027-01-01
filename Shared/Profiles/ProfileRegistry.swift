@@ -16,7 +16,6 @@ import Synchronization
 /// until the app mints the owner's own id (``migrateLegacyOwner(in:newID:)``).
 nonisolated enum ProfileRegistry {
     static let fileName = "profiles.json"
-    static let activeProfileKey = "activeProfileID"
 
     /// Bumped when the file changes shape, so an older build reading a newer
     /// file falls back to the owner instead of half-decoding it. 2: the owner
@@ -39,7 +38,7 @@ nonisolated enum ProfileRegistry {
     }
 
     static func deviceOnlyFolder(in directory: URL) -> URL {
-        directory.appendingPathComponent(deviceOnlyFolderName, isDirectory: true)
+        directory.appending(path: deviceOnlyFolderName, directoryHint: .isDirectory)
     }
 
     /// Make the folder holding `file` and flag it out of device backups. The
@@ -177,6 +176,58 @@ nonisolated enum ProfileRegistry {
         loadAll(from: directory).contains(where: \.isDecoy)
     }
 
+    // MARK: - The user's own people
+
+    /// `PeopleRegistry`'s `people.json`, which lists the people the user's own
+    /// journal paired with.
+    private static func sharedPeopleURL(in directory: URL) -> URL {
+        directory.appending(path: "people.json")
+    }
+
+    /// The part of `PeopleRegistry`'s file read here: each person's profile id and role.
+    private struct PeopleIDs: Decodable {
+        struct Person: Decodable {
+            struct Profile: Decodable {
+                let id: UUID
+                let role: String?
+            }
+
+            let profile: Profile
+        }
+
+        let people: [Person]
+    }
+
+    private struct CachedPeople {
+        let path: String
+        let modified: Date?
+        let ids: Set<UUID>
+    }
+
+    private static let peopleCache = Mutex<CachedPeople?>(nil)
+
+    /// Whether `people.json` in `directory` lists `id` as a person of the
+    /// user's own journal. `false` when the file can't be read. Re-read only
+    /// when its modification date moves, and a missing file is remembered as
+    /// listing no one, so asking costs a `stat`.
+    static func listsOwnPerson(_ id: UUID, in directory: URL = containerURL) -> Bool {
+        let url = sharedPeopleURL(in: directory)
+        let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        if let hit = peopleCache.withLock({ $0 }), hit.path == url.path, hit.modified == modified {
+            return hit.ids.contains(id)
+        }
+        let ids: Set<UUID>
+        if modified == nil, !FileManager.default.fileExists(atPath: url.path) {
+            ids = []
+        } else {
+            guard let data = try? Data(contentsOf: url) else { return false }
+            let people = (try? JSONDecoder().decode(PeopleIDs.self, from: data))?.people ?? []
+            ids = Set(people.filter { $0.profile.role == nil }.map(\.profile.id))
+        }
+        peopleCache.withLock { $0 = CachedPeople(path: url.path, modified: modified, ids: ids) }
+        return ids.contains(id)
+    }
+
     static func isOwner(_ id: UUID, in directory: URL = containerURL) -> Bool {
         id == PiruProfile.legacyOwnerID || id == ownerID(in: directory)
     }
@@ -263,8 +314,8 @@ nonisolated enum ProfileRegistry {
     static func activeProfileID(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> UUID {
         let shown = load(from: directory, defaults: defaults)
         let stored = PrivacySettings.lens(defaults: defaults) == .decoy
-            ? DeviceOnlyDefaults.beside(defaults).string(forKey: activeProfileKey)
-            : defaults.string(forKey: activeProfileKey)
+            ? DeviceOnlyDefaults.beside(defaults)[.deviceOnlyActiveProfileID]
+            : defaults[.activeProfileID]
         if let stored, let id = UUID(uuidString: stored),
            shown.contains(where: { $0.id == canonical(id, in: directory) }) {
             return canonical(id, in: directory)
@@ -278,22 +329,24 @@ nonisolated enum ProfileRegistry {
     /// the user's own journal keeps the one it was left on.
     static func setActiveProfileID(_ id: UUID, defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
         if profile(id: id, in: directory)?.lens == .decoy {
-            DeviceOnlyDefaults.beside(defaults).set(id.uuidString, forKey: activeProfileKey)
+            let device = DeviceOnlyDefaults.beside(defaults)
+            device[.deviceOnlyActiveProfileID] = id.uuidString
         } else if isOwner(id, in: directory) {
-            defaults.removeObject(forKey: activeProfileKey)
+            defaults.remove(.activeProfileID)
         } else {
-            defaults.set(id.uuidString, forKey: activeProfileKey)
+            defaults[.activeProfileID] = id.uuidString
         }
     }
 
     /// Drops a decoy profile recorded as active in the defaults, where a
     /// build that kept it there wrote it.
     static func moveDeviceOnlyActiveProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
-        guard let stored = defaults.string(forKey: activeProfileKey), let id = UUID(uuidString: stored),
+        guard let stored = defaults[.activeProfileID], let id = UUID(uuidString: stored),
               profile(id: id, in: directory)?.lens == .decoy
         else { return }
-        DeviceOnlyDefaults.beside(defaults).set(stored, forKey: activeProfileKey)
-        defaults.removeObject(forKey: activeProfileKey)
+        let device = DeviceOnlyDefaults.beside(defaults)
+        device[.deviceOnlyActiveProfileID] = stored
+        defaults.remove(.activeProfileID)
     }
 
     static func activeProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> PiruProfile {
@@ -315,6 +368,8 @@ nonisolated enum ProfileRegistry {
 /// Everything keyed per profile goes through here: notification identifiers,
 /// the dose log's store generation, launch-pass tokens and caches. The owner's
 /// keys are unscoped, so an owner's existing identifiers and caches keep working.
+/// The decoy journal's keys are kept on this device alone
+/// (``deviceOnlyStore(for:beside:)``).
 ///
 /// While the app shows a linked profile (a paired person's journal, mirrored
 /// here), ``linkedProfile`` names it, and it is the active profile for the
@@ -379,15 +434,76 @@ nonisolated enum ProfileScope {
     }
 
     static func key(_ base: String, for id: UUID) -> String {
-        ProfileRegistry.isOwner(id) ? base : "\(base).\(id.uuidString.lowercased())"
+        key(base, for: id, isOwner: ProfileRegistry.isOwner(id))
     }
 
-    /// Remove every key kept for `id` from `defaults`, once its profile is
-    /// deleted. The owner's keys are unscoped, and the owner is never deleted.
+    /// ``key(_:for:)`` for a caller that already knows whether `id` is the owner's.
+    static func key(_ base: String, for id: UUID, isOwner: Bool) -> String {
+        isOwner ? base : "\(base).\(id.uuidString.lowercased())"
+    }
+
+    /// Where the keys kept for `id` and read and written through `defaults`
+    /// live instead of in them: `nil`, keeping them in `defaults`, only for a
+    /// profile or person the user's own journal lists in a readable
+    /// `profiles.json` or `people.json` of the container those defaults pair
+    /// with. Every other id (the decoy journal's profiles and people, an id no
+    /// file lists, a profile just removed) keeps them in the device-only file
+    /// beside them (``DeviceOnlyDefaults/profileValues(in:)``), so no key named
+    /// for a decoy ever reaches a suite that device backups carry.
+    ///
+    /// Before the device is first unlocked neither file can be read, so every
+    /// profile but the owner on its unscoped keys goes to the device-only
+    /// file, which can't be read either and refuses the write: a launch-pass
+    /// token, an arrivals count, a store generation or a tracked-alarm list
+    /// written then is lost, and the pass it records runs again. Losing one is
+    /// a rerun; a guess that kept it in the defaults could name the decoy in
+    /// a device backup.
+    static func deviceOnlyStore(for id: UUID, beside defaults: UserDefaults) -> DeviceOnlyDefaults? {
+        let container = DeviceOnlyDefaults.beside(defaults).container
+        let listed = ProfileRegistry.loadAll(from: container).contains { $0.id == id && !$0.isDecoy }
+            || ProfileRegistry.listsOwnPerson(id, in: container)
+        return listed ? nil : DeviceOnlyDefaults.profileValues(in: DeviceOnlyDefaults.unlistedProfilesContainer ?? container)
+    }
+
+    /// The name a key stored as `name` in `suite` has in the device-only file.
+    /// The App Group's carry a prefix, so its keys and the standard defaults'
+    /// never share an entry; where the two suites are one store (Android),
+    /// neither does.
+    static func deviceOnlyName(_ name: String, in suite: DefaultsSuite) -> String {
+        suite == .appGroup && DefaultsSuite.appGroup.store !== UserDefaults.standard ? "appGroup:\(name)" : name
+    }
+
+    /// Remove every key kept for `id` from `defaults` and from the device-only
+    /// file beside them, once its profile is deleted. The owner's keys are
+    /// unscoped, and the owner is never deleted.
     static func removeKeys(for id: UUID, from defaults: UserDefaults) {
         let suffix = ".\(id.uuidString.lowercased())"
         for key in defaults.dictionaryRepresentation().keys where key.hasSuffix(suffix) {
             defaults.removeObject(forKey: key)
+        }
+        DeviceOnlyDefaults.beside(defaults).profileValues.removeObjects(forKeysWithSuffix: suffix)
+    }
+
+    /// Move the keys kept for each of `ids` (the decoy journal's profiles and
+    /// people) out of `suites`, each with the suite it is, into `store`, where
+    /// a build that kept them in the defaults wrote them. The defaults' copy
+    /// wins over one `store` already holds: it was written after the last move
+    /// (by a downgraded build, or before the first unlock). A key leaves a
+    /// suite only once `store` holds it.
+    static func moveKeys(
+        of ids: some Sequence<UUID>, from suites: [(defaults: UserDefaults, suite: DefaultsSuite)],
+        into store: DeviceOnlyDefaults,
+    ) {
+        let suffixes = ids.map { ".\($0.uuidString.lowercased())" }
+        guard !suffixes.isEmpty else { return }
+        var seen: [ObjectIdentifier] = []
+        for (defaults, suite) in suites where !seen.contains(ObjectIdentifier(defaults)) {
+            seen.append(ObjectIdentifier(defaults))
+            for (key, value) in defaults.dictionaryRepresentation() where suffixes.contains(where: { key.hasSuffix($0) }) {
+                if store.setPropertyList(value, forKey: deviceOnlyName(key, in: suite)) {
+                    defaults.removeObject(forKey: key)
+                }
+            }
         }
     }
 
@@ -424,13 +540,11 @@ nonisolated enum ProfileScope {
 /// button, counted in the App Group's defaults. The app tells its screens about them when it
 /// comes back, since a commit in another process moves none of its own counters.
 nonisolated enum OutsideDoseWrites {
-    private static let key = "outsideDoseWrites"
-
     static func count(in defaults: UserDefaults?) -> Int {
-        defaults?.integer(forKey: key) ?? 0
+        defaults?[.outsideDoseWrites] ?? 0
     }
 
     static func record(in defaults: UserDefaults?) {
-        defaults?.set(count(in: defaults) + 1, forKey: key)
+        defaults?[.outsideDoseWrites] = count(in: defaults) + 1
     }
 }

@@ -18,176 +18,9 @@ import UIKit
 /// `ReportsView`'s PDF export, which builds the snapshot on main and
 /// renders + writes the file from a detached task.
 nonisolated enum PDFReportGenerator {
-    // MARK: - Layout
-
-    private enum Layout {
-        static let pageSize = CGSize(width: 612, height: 792)
-        static let margin: CGFloat = 50
-        static let contentWidth: CGFloat = pageSize.width - margin * 2
-        static let lineSpacing: CGFloat = 4
-        static let sectionSpacing: CGFloat = 24
-        static let rowHeight: CGFloat = 18
-    }
-
-    private enum Fonts {
-        static let title = UIFont.systemFont(ofSize: 22, weight: .bold)
-        static let subtitle = UIFont.systemFont(ofSize: 11, weight: .regular)
-        static let sectionHeader = UIFont.systemFont(ofSize: 14, weight: .semibold)
-        static let body = UIFont.systemFont(ofSize: 10, weight: .regular)
-        static let bodyBold = UIFont.systemFont(ofSize: 10, weight: .semibold)
-        static let caption = UIFont.systemFont(ofSize: 8.5, weight: .regular)
-    }
-
-    private enum Colors {
-        static let accent = UIColor(red: 0.93, green: 0.34, blue: 0.53, alpha: 1)
-        static let text = UIColor.black
-        static let secondaryText = UIColor.darkGray
-        static let lightGray = UIColor(white: 0.92, alpha: 1)
-        static let zebraStripe = UIColor(white: 0.96, alpha: 1)
-        static let tableHeaderBg = UIColor(white: 0.94, alpha: 1)
-        static let accentLight = UIColor(red: 0.93, green: 0.34, blue: 0.53, alpha: 0.08)
-        static let dangerousBg = UIColor(red: 1.0, green: 0.90, blue: 0.90, alpha: 1)
-        static let unsafeBg = UIColor(red: 1.0, green: 0.95, blue: 0.88, alpha: 1)
-        static let cautionBg = UIColor(red: 1.0, green: 0.98, blue: 0.88, alpha: 1)
-        static let dangerousRed = UIColor(red: 0.85, green: 0.15, blue: 0.15, alpha: 1)
-        static let unsafeOrange = UIColor(red: 0.90, green: 0.55, blue: 0.10, alpha: 1)
-        static let cautionYellow = UIColor(red: 0.65, green: 0.55, blue: 0.10, alpha: 1)
-    }
-
-    // MARK: - Snapshots
-
-    struct EntrySnapshot {
-        let substance: String
-        /// User-facing dose title (relabel, brand product, or localized name);
-        /// `nil` falls back to ``substance`` for legacy test callers.
-        var displayName: String?
-        /// User-facing substance-level title when a substance group mixes
-        /// distinct product brands (relabel or localized canonical name).
-        var substanceDisplayName: String?
-        let amount: Double
-        let unit: String
-        let route: String
-        let timestamp: Date
-        let notes: String?
-        /// A dose with no amount: printed as `?`, left out of the average.
-        var isUnknownDose = false
-
-        var resolvedDisplayName: String {
-            displayName ?? substance
-        }
-
-        var amountDisplay: String {
-            isUnknownDose ? "?" : amount.doseFormatted
-        }
-        /// Adherence-join fields mirroring ``MedSchedule`` —
-        /// the PSID identity key plus the raw route, so the PDF's adherence
-        /// table credits exactly what the in-app screen credits.
-        var identityKey: String = ""
-        var routeRaw: String = ""
-        /// The substance this name resolves to, resolved on the main actor at
-        /// snapshot-build time. Two logged names sharing one id are the same drug
-        /// under two spellings, which is the whole of the duplicate check.
-        var substanceID: Int64?
-        /// Elimination half-life, resolved on the main actor alongside the id. The PK chart section
-        /// needs it and this renderer cannot reach the store — same reason `substanceID` rides here.
-        var halfLifeMinutes: Double?
-        /// Per-dose plasma kinetics (including extended-release ``ProductRelease``
-        /// timing when logged under a modeled ER brand), resolved on main.
-        var kinetics: DoseKinetics?
-        /// ``DoseEntry/combinationName``, for crediting a product med.
-        var combinationName: String?
-    }
-
-    struct DailyDoseSnapshot {
-        let substance: String
-        /// User-facing medication title (brand product or personal relabel);
-        /// `nil` falls back to ``substance``.
-        var displayName: String?
-        let amount: Double
-        let unit: String
-        let route: String
-        let sortOrder: Int
-
-        var resolvedDisplayName: String {
-            displayName ?? substance
-        }
-        /// See ``EntrySnapshot/identityKey``.
-        var identityKey: String = ""
-        var routeRaw: String = ""
-        /// The combination product this med names, credited by
-        /// ``MedSchedule/productMatches(entryName:entryCombination:product:)``.
-        var product: MedSchedule.ProductMed?
-    }
-
-    struct InteractionSnapshot {
-        let severity: InteractionSeverity
-        let substanceA: String
-        let substanceB: String
-        let description: String
-        /// Drug classes resolved on the main actor at snapshot-build time —
-        /// `InteractionChecker.drugClasses(for:)` is MainActor-bound, so the
-        /// draw pass consumes these instead of looking classes up itself.
-        let drugClassesA: [DrugClass]
-        let drugClassesB: [DrugClass]
-    }
-
-    struct ReportData {
-        let entries: [EntrySnapshot]
-        let dailyDoseItems: [DailyDoseSnapshot]
-        let interactions: [InteractionSnapshot]
-        let startDate: Date
-        let endDate: Date
-        let notes: String
-        let patientName: String
-        var clinical: JournalSummary?
-        var findings: [Finding] = []
-        var compressedInteractions: [CompressedInteraction] = []
-    }
-
-    // MARK: - Page Tracking
-
-    private struct Cursor {
-        let context: UIGraphicsPDFRendererContext
-        var y: CGFloat = 0
-        var pageNumber: Int = 0
-
-        mutating func newPage() {
-            if pageNumber > 0 {
-                drawPageNumber()
-            }
-            context.beginPage()
-            pageNumber += 1
-            y = Layout.margin
-        }
-
-        mutating func ensureSpace(_ needed: CGFloat) {
-            if y + needed > Layout.pageSize.height - Layout.margin - 30 {
-                newPage()
-            }
-        }
-
-        private func drawPageNumber() {
-            let attr: [NSAttributedString.Key: Any] = [
-                .font: Fonts.caption,
-                .foregroundColor: Colors.secondaryText,
-            ]
-            let text = "Page \(pageNumber)"
-            let size = (text as NSString).size(withAttributes: attr)
-            let x = (Layout.pageSize.width - size.width) / 2
-            text.draw(at: CGPoint(x: x, y: Layout.pageSize.height - 30), withAttributes: attr)
-        }
-
-        func drawFinalPageNumber() {
-            let attr: [NSAttributedString.Key: Any] = [
-                .font: Fonts.caption,
-                .foregroundColor: Colors.secondaryText,
-            ]
-            let text = "Page \(pageNumber)"
-            let size = (text as NSString).size(withAttributes: attr)
-            let x = (Layout.pageSize.width - size.width) / 2
-            text.draw(at: CGPoint(x: x, y: Layout.pageSize.height - 30), withAttributes: attr)
-        }
-    }
+    private typealias Layout = PDFReportStyle.Layout
+    private typealias Fonts = PDFReportStyle.Fonts
+    private typealias Colors = PDFReportStyle.Colors
 
     // MARK: - Generate
 
@@ -195,34 +28,34 @@ nonisolated enum PDFReportGenerator {
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: Layout.pageSize))
 
         return renderer.pdfData { context in
-            var cursor = Cursor(context: context)
+            var cursor = PDFPage(context: context)
 
             drawHeader(&cursor, data: data)
 
             // Current Medications
             if !data.dailyDoseItems.isEmpty {
-                drawSectionHeader(&cursor, title: "Current Medications")
+                cursor.drawSectionHeader(title: "Current Medications")
                 drawMedicationsTable(&cursor, items: data.dailyDoseItems)
             }
 
             // Key Findings — the headline for the prescriber
             if !data.findings.isEmpty {
-                drawSectionHeader(&cursor, title: "Key Findings")
+                cursor.drawSectionHeader(title: "Key Findings")
                 drawKeyFindings(&cursor, findings: data.findings)
             }
 
             // Adherence
             if !data.dailyDoseItems.isEmpty, !data.entries.isEmpty {
-                drawSectionHeader(&cursor, title: "Adherence")
+                cursor.drawSectionHeader(title: "Adherence")
                 drawAdherence(&cursor, entries: data.entries, dailyDoses: data.dailyDoseItems, startDate: data.startDate, endDate: data.endDate)
             }
 
             // Interactions — class-deduped table when compressed data is available, full cards otherwise
             if !data.compressedInteractions.isEmpty {
-                drawSectionHeader(&cursor, title: "Significant Interactions")
+                cursor.drawSectionHeader(title: "Significant Interactions")
                 drawCompressedInteractions(&cursor, interactions: data.compressedInteractions)
             } else if !data.interactions.isEmpty {
-                drawSectionHeader(&cursor, title: "Interaction Alerts")
+                cursor.drawSectionHeader(title: "Interaction Alerts")
                 drawInteractions(&cursor, interactions: data.interactions)
             }
 
@@ -230,14 +63,14 @@ nonisolated enum PDFReportGenerator {
 
             let duplicates = findDuplicates(in: data.entries)
             if !duplicates.isEmpty {
-                drawSectionHeader(&cursor, title: "Possible Duplicate Substances")
+                cursor.drawSectionHeader(title: "Possible Duplicate Substances")
                 drawDuplicates(&cursor, duplicates: duplicates)
             }
 
             let sortedEntries = data.entries.sorted { $0.timestamp < $1.timestamp }
             if !sortedEntries.isEmpty {
                 let summary = buildSubstanceSummary(from: sortedEntries)
-                drawSectionHeader(&cursor, title: "Substance Summary")
+                cursor.drawSectionHeader(title: "Substance Summary")
                 drawSubstanceSummary(&cursor, summary: summary)
 
                 let topForPK = summary.prefix(5)
@@ -246,21 +79,21 @@ nonisolated enum PDFReportGenerator {
                     return (name: stat.name, halfLife: hl, kinetics: stat.kinetics)
                 }
                 if !pkSubstances.isEmpty {
-                    drawSectionHeader(&cursor, title: "Pharmacokinetic Profiles")
+                    cursor.drawSectionHeader(title: "Pharmacokinetic Profiles")
                     for pk in pkSubstances {
-                        drawPKChart(&cursor, substanceName: pk.name, halfLifeMinutes: pk.halfLife, kinetics: pk.kinetics)
+                        PDFConcentrationChart.draw(on: &cursor, substanceName: pk.name, halfLifeMinutes: pk.halfLife, kinetics: pk.kinetics)
                     }
                 }
             }
 
             if !sortedEntries.isEmpty {
-                drawSectionHeader(&cursor, title: "Usage Log")
+                cursor.drawSectionHeader(title: "Usage Log")
                 drawUsageLog(&cursor, entries: sortedEntries)
             }
 
             if !data.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                drawSectionHeader(&cursor, title: "Notes")
-                drawWrappedText(&cursor, text: data.notes, font: Fonts.body, color: Colors.text)
+                cursor.drawSectionHeader(title: "Notes")
+                cursor.drawWrappedText(text: data.notes, font: Fonts.body, color: Colors.text)
             }
 
             drawFooter(&cursor)
@@ -270,7 +103,7 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - Header
 
-    private static func drawHeader(_ cursor: inout Cursor, data: ReportData) {
+    private static func drawHeader(_ cursor: inout PDFPage, data: ReportData) {
         cursor.newPage()
 
         let titleAttr: [NSAttributedString.Key: Any] = [
@@ -287,9 +120,7 @@ nonisolated enum PDFReportGenerator {
         linePath.stroke()
         cursor.y += 10
 
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .medium
-        dateFormatter.locale = Locale(identifier: "en_US")
+        let dateFormatter = Date.FormatStyle(date: .abbreviated, locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
 
         let subtitleAttr: [NSAttributedString.Key: Any] = [
             .font: Fonts.subtitle, .foregroundColor: Colors.secondaryText,
@@ -302,11 +133,11 @@ nonisolated enum PDFReportGenerator {
             cursor.y += 16
         }
 
-        "Period: \(dateFormatter.string(from: data.startDate)) – \(dateFormatter.string(from: data.endDate))".draw(
+        "Period: \(dateFormatter.format(data.startDate)) – \(dateFormatter.format(data.endDate))".draw(
             at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: subtitleAttr,
         )
         cursor.y += 16
-        "Generated: \(dateFormatter.string(from: .now))".draw(
+        "Generated: \(dateFormatter.format(.now))".draw(
             at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: subtitleAttr,
         )
         cursor.y += 10
@@ -329,7 +160,7 @@ nonisolated enum PDFReportGenerator {
                 stats.append("\(mme.roundedForDisplay) peak MME/day")
             }
             if let de = clinical.benzoDiazepamPerDay {
-                stats.append(String(format: "%.1f mg DE/day", de))
+                stats.append("\(de.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(PDFReportStyle.locale))) mg DE/day")
             }
         }
         var badgeX = Layout.margin
@@ -344,82 +175,31 @@ nonisolated enum PDFReportGenerator {
         cursor.y += Layout.sectionSpacing
     }
 
-    // MARK: - Section Header
-
-    private static func drawSectionHeader(_ cursor: inout Cursor, title: String) {
-        cursor.ensureSpace(80)
-        cursor.y += 12
-
-        // Left accent bar
-        let attr: [NSAttributedString.Key: Any] = [.font: Fonts.sectionHeader, .foregroundColor: Colors.text]
-        let titleSize = (title as NSString).size(withAttributes: attr)
-        let barRect = CGRect(x: Layout.margin, y: cursor.y + 1, width: 3, height: titleSize.height - 2)
-        Colors.accent.setFill()
-        UIBezierPath(roundedRect: barRect, cornerRadius: 1.5).fill()
-
-        title.draw(at: CGPoint(x: Layout.margin + 10, y: cursor.y), withAttributes: attr)
-        cursor.y += titleSize.height + 6
-
-        let path = UIBezierPath()
-        path.move(to: CGPoint(x: Layout.margin, y: cursor.y))
-        path.addLine(to: CGPoint(x: Layout.margin + Layout.contentWidth, y: cursor.y))
-        Colors.lightGray.setStroke()
-        path.lineWidth = 0.5
-        path.stroke()
-        cursor.y += 8
-    }
-
-    // MARK: - Alternating Row Background
-
-    private static func drawRowBackground(_ cursor: inout Cursor, rowIndex: Int, height: CGFloat) {
-        if rowIndex % 2 == 1 {
-            let rect = CGRect(x: Layout.margin - 4, y: cursor.y - 1, width: Layout.contentWidth + 8, height: height)
-            Colors.zebraStripe.setFill()
-            UIBezierPath(roundedRect: rect, cornerRadius: 2).fill()
-        }
-    }
-
-    private static func drawTableHeaderRow(_ cursor: inout Cursor) {
-        let rect = CGRect(x: Layout.margin - 4, y: cursor.y - 2, width: Layout.contentWidth + 8, height: Layout.rowHeight)
-        Colors.tableHeaderBg.setFill()
-        UIBezierPath(roundedRect: rect, cornerRadius: 2).fill()
-    }
-
-    private static func drawTableHeaderSeparator(_ cursor: inout Cursor) {
-        let path = UIBezierPath()
-        path.move(to: CGPoint(x: Layout.margin, y: cursor.y))
-        path.addLine(to: CGPoint(x: Layout.margin + Layout.contentWidth, y: cursor.y))
-        Colors.secondaryText.withAlphaComponent(0.3).setStroke()
-        path.lineWidth = 0.5
-        path.stroke()
-        cursor.y += 4
-    }
-
     // MARK: - Medications Table
 
-    private static func drawMedicationsTable(_ cursor: inout Cursor, items: [DailyDoseSnapshot]) {
+    private static func drawMedicationsTable(_ cursor: inout PDFPage, items: [DailyDoseSnapshot]) {
         let sorted = items.sorted { $0.sortOrder < $1.sortOrder }
         let colWidths: [CGFloat] = [Layout.contentWidth * 0.50, Layout.contentWidth * 0.25, Layout.contentWidth * 0.25]
         let headerAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.secondaryText]
         let nameAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.text]
         let rowAttr: [NSAttributedString.Key: Any] = [.font: Fonts.body, .foregroundColor: Colors.text]
 
-        drawTableHeaderRow(&cursor)
+        cursor.drawTableHeaderRow()
         var x = Layout.margin
         for (i, header) in ["Substance", "Dose", "Route"].enumerated() {
             header.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: headerAttr)
             x += colWidths[i]
         }
         cursor.y += Layout.rowHeight
-        drawTableHeaderSeparator(&cursor)
+        cursor.drawTableHeaderSeparator()
 
         for (idx, item) in sorted.enumerated() {
             cursor.ensureSpace(Layout.rowHeight)
-            drawRowBackground(&cursor, rowIndex: idx, height: Layout.rowHeight)
+            cursor.drawRowBackground(rowIndex: idx, height: Layout.rowHeight)
             x = Layout.margin
             item.resolvedDisplayName.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
-            "\(item.amount.doseFormatted) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
+            "\(item.amount.doseFormatted(locale: PDFReportStyle.locale)) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[1]
             item.route.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             cursor.y += Layout.rowHeight
@@ -429,7 +209,7 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - Adherence
 
-    private static func drawAdherence(_ cursor: inout Cursor, entries: [EntrySnapshot], dailyDoses: [DailyDoseSnapshot], startDate: Date, endDate: Date) {
+    private static func drawAdherence(_ cursor: inout PDFPage, entries: [EntrySnapshot], dailyDoses: [DailyDoseSnapshot], startDate: Date, endDate: Date) {
         let calendar = Calendar.current
         let headerAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.secondaryText]
         let nameAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.text]
@@ -443,18 +223,18 @@ nonisolated enum PDFReportGenerator {
 
         let colWidths: [CGFloat] = [Layout.contentWidth * 0.40, Layout.contentWidth * 0.20, Layout.contentWidth * 0.20, Layout.contentWidth * 0.20]
 
-        drawTableHeaderRow(&cursor)
+        cursor.drawTableHeaderRow()
         var x = Layout.margin
         for (i, h) in ["Medication", "Days Taken", "Days Total", "Adherence"].enumerated() {
             h.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: headerAttr)
             x += colWidths[i]
         }
         cursor.y += Layout.rowHeight
-        drawTableHeaderSeparator(&cursor)
+        cursor.drawTableHeaderSeparator()
 
         for (idx, dose) in dailyDoses.sorted(by: { $0.sortOrder < $1.sortOrder }).enumerated() {
             cursor.ensureSpace(Layout.rowHeight)
-            drawRowBackground(&cursor, rowIndex: idx, height: Layout.rowHeight)
+            cursor.drawRowBackground(rowIndex: idx, height: Layout.rowHeight)
 
             // The same predicate as the in-app Adherence screen
             // (`MedSchedule.matches`): a product med by its lead component,
@@ -497,7 +277,7 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - Interactions (improved)
 
-    private static func drawInteractions(_ cursor: inout Cursor, interactions: [InteractionSnapshot]) {
+    private static func drawInteractions(_ cursor: inout PDFPage, interactions: [InteractionSnapshot]) {
         var seen = Set<String>()
         let unique = interactions.filter { i in
             let key = [i.substanceA, i.substanceB].sorted().joined(separator: "|")
@@ -585,7 +365,7 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - Key Findings
 
-    private static func drawKeyFindings(_ cursor: inout Cursor, findings: [Finding]) {
+    private static func drawKeyFindings(_ cursor: inout PDFPage, findings: [Finding]) {
         let dotAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold]
         let textAttr: [NSAttributedString.Key: Any] = [.font: Fonts.body, .foregroundColor: Colors.text]
 
@@ -624,7 +404,7 @@ nonisolated enum PDFReportGenerator {
     // MARK: - Compressed Interactions (class-deduped table)
 
     private static func drawCompressedInteractions(
-        _ cursor: inout Cursor, interactions: [CompressedInteraction],
+        _ cursor: inout PDFPage, interactions: [CompressedInteraction],
     ) {
         let significant = interactions.filter { $0.severity == .dangerous || $0.severity == .unsafe }
         let cautionCount = interactions.count(where: { $0.severity == .caution })
@@ -654,7 +434,7 @@ nonisolated enum PDFReportGenerator {
 
             let rowHeight: CGFloat = 28
             cursor.ensureSpace(rowHeight)
-            drawRowBackground(&cursor, rowIndex: index, height: rowHeight)
+            cursor.drawRowBackground(rowIndex: index, height: rowHeight)
 
             let coloredDotAttr = dotAttr.merging([.foregroundColor: dotColor]) { _, new in new }
             dot.draw(at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: coloredDotAttr)
@@ -713,13 +493,13 @@ nonisolated enum PDFReportGenerator {
             .sorted { $0.names.lexicographicallyPrecedes($1.names) }
     }
 
-    private static func drawDuplicates(_ cursor: inout Cursor, duplicates: [DuplicateGroup]) {
+    private static func drawDuplicates(_ cursor: inout PDFPage, duplicates: [DuplicateGroup]) {
         let noteAttr: [NSAttributedString.Key: Any] = [.font: Fonts.body, .foregroundColor: Colors.text]
         let captionAttr: [NSAttributedString.Key: Any] = [.font: Fonts.caption, .foregroundColor: Colors.secondaryText]
 
         for (idx, group) in duplicates.enumerated() {
             cursor.ensureSpace(30)
-            drawRowBackground(&cursor, rowIndex: idx, height: 28)
+            cursor.drawRowBackground(rowIndex: idx, height: 28)
 
             let names = group.names.joined(separator: "  ↔  ")
             "⚠️  \(names)".draw(at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: noteAttr)
@@ -779,10 +559,9 @@ nonisolated enum PDFReportGenerator {
         }.sorted { $0.totalDoses > $1.totalDoses }
     }
 
-    private static func drawSubstanceSummary(_ cursor: inout Cursor, summary: [SubstanceStat]) {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateStyle = .short
-        dateFormatter.locale = Locale(identifier: "en_US")
+    private static func drawSubstanceSummary(_ cursor: inout PDFPage, summary: [SubstanceStat]) {
+        let dateFormatter = Date.FormatStyle(locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
+            .month(.defaultDigits).day(.defaultDigits).year(.twoDigits)
 
         let headerAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.secondaryText]
         let nameAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.text]
@@ -793,18 +572,18 @@ nonisolated enum PDFReportGenerator {
             Layout.contentWidth * 0.25,
         ]
 
-        drawTableHeaderRow(&cursor)
+        cursor.drawTableHeaderRow()
         var x = Layout.margin
         for (i, h) in ["Substance", "Entries", "Avg Dose", "Route", "Period"].enumerated() {
             h.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: headerAttr)
             x += colWidths[i]
         }
         cursor.y += Layout.rowHeight
-        drawTableHeaderSeparator(&cursor)
+        cursor.drawTableHeaderSeparator()
 
         for (idx, stat) in summary.enumerated() {
             cursor.ensureSpace(Layout.rowHeight)
-            drawRowBackground(&cursor, rowIndex: idx, height: Layout.rowHeight)
+            cursor.drawRowBackground(rowIndex: idx, height: Layout.rowHeight)
             x = Layout.margin
             stat.name.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
@@ -814,7 +593,7 @@ nonisolated enum PDFReportGenerator {
             x += colWidths[2]
             stat.route.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[3]
-            "\(dateFormatter.string(from: stat.firstTaken)) – \(dateFormatter.string(from: stat.lastTaken))".draw(
+            "\(dateFormatter.format(stat.firstTaken)) – \(dateFormatter.format(stat.lastTaken))".draw(
                 at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr,
             )
             cursor.y += Layout.rowHeight
@@ -822,207 +601,15 @@ nonisolated enum PDFReportGenerator {
         cursor.y += Layout.lineSpacing
     }
 
-    // MARK: - PK Concentration Chart
-
-    /// Pure PK curve sampling for a PDF chart: normalized `[0, 1]` values over
-    /// `[0, totalMinutes]`, honoring extended-release ``DoseKinetics`` when
-    /// provided and falling back to one-compartment default-ka otherwise.
-    static func pkChartSeries(
-        halfLifeMinutes: Double,
-        kinetics: DoseKinetics? = nil,
-        steps: Int = 200,
-    ) -> (totalMinutes: Double, values: [Double])? {
-        let resolved: DoseKinetics
-        if let kinetics, kinetics.zeroOrder == nil {
-            resolved = kinetics
-        } else {
-            let ke = PKModel.ke(fromHalfLifeMinutes: halfLifeMinutes)
-            let ka = PKModel.defaultKa(ke: ke)
-            resolved = .immediate(ke: ke, ka: ka)
-        }
-        let peakVal = resolved.peakConcentration
-        guard peakVal > 0 else { return nil }
-        let maxHorizon = max(50_000, resolved.tailMinutes(halfLives: 10))
-        let totalMinutes = resolved.minutesUntilConcentration(0.05, maxMinutes: maxHorizon)
-        guard totalMinutes > 0 else { return nil }
-        var values: [Double] = []
-        values.reserveCapacity(steps + 1)
-        for i in 0 ... steps {
-            let t = totalMinutes * Double(i) / Double(steps)
-            values.append(min(1, max(0, resolved.concentration(at: t) / peakVal)))
-        }
-        return (totalMinutes, values)
-    }
-
-    private static func drawPKChart(
-        _ cursor: inout Cursor,
-        substanceName: String,
-        halfLifeMinutes: Double,
-        kinetics: DoseKinetics? = nil,
-    ) {
-        let chartWidth = Layout.contentWidth
-        let chartHeight: CGFloat = 80
-        let totalHeight: CGFloat = chartHeight + 30 // title + chart + bottom margin
-        cursor.ensureSpace(totalHeight)
-
-        // Title
-        let titleAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.text]
-        substanceName.draw(at: CGPoint(x: Layout.margin, y: cursor.y), withAttributes: titleAttr)
-
-        // Half-life label
-        let hlText = formatHalfLifeLabel(halfLifeMinutes)
-        let hlAttr: [NSAttributedString.Key: Any] = [.font: Fonts.caption, .foregroundColor: Colors.secondaryText]
-        let hlSize = (hlText as NSString).size(withAttributes: hlAttr)
-        hlText.draw(at: CGPoint(x: Layout.margin + chartWidth - hlSize.width, y: cursor.y + 2), withAttributes: hlAttr)
-        cursor.y += 16
-
-        let chartOriginX = Layout.margin
-        let chartOriginY = cursor.y
-
-        guard let series = pkChartSeries(halfLifeMinutes: halfLifeMinutes, kinetics: kinetics) else {
-            cursor.y += chartHeight + 10
-            return
-        }
-        let totalMinutes = series.totalMinutes
-
-        // Grid background
-        let gridRect = CGRect(x: chartOriginX, y: chartOriginY, width: chartWidth, height: chartHeight)
-        Colors.zebraStripe.setFill()
-        UIBezierPath(roundedRect: gridRect, cornerRadius: 3).fill()
-
-        // Horizontal grid lines (25%, 50%, 75%, 100%)
-        let gridPath = UIBezierPath()
-        Colors.lightGray.setStroke()
-        gridPath.lineWidth = 0.5
-        for fraction in [0.25, 0.5, 0.75, 1.0] {
-            let gy = chartOriginY + chartHeight - (CGFloat(fraction) * chartHeight)
-            gridPath.move(to: CGPoint(x: chartOriginX, y: gy))
-            gridPath.addLine(to: CGPoint(x: chartOriginX + chartWidth, y: gy))
-        }
-        gridPath.stroke()
-
-        // Y-axis percentage labels
-        let yLabelAttr: [NSAttributedString.Key: Any] = [.font: Fonts.caption, .foregroundColor: Colors.secondaryText]
-        for (fraction, label) in [(1.0, "100%"), (0.5, "50%")] as [(Double, String)] {
-            let gy = chartOriginY + chartHeight - (CGFloat(fraction) * chartHeight)
-            label.draw(at: CGPoint(x: chartOriginX + 2, y: gy), withAttributes: yLabelAttr)
-        }
-
-        // Vertical grid lines and hour labels
-        let hourIntervalMinutes = bestHourInterval(totalMinutes: totalMinutes)
-        var gridMinutes = hourIntervalMinutes
-        while gridMinutes < totalMinutes {
-            let gx = chartOriginX + CGFloat(gridMinutes / totalMinutes) * chartWidth
-            let vLine = UIBezierPath()
-            Colors.lightGray.setStroke()
-            vLine.lineWidth = 0.5
-            vLine.move(to: CGPoint(x: gx, y: chartOriginY))
-            vLine.addLine(to: CGPoint(x: gx, y: chartOriginY + chartHeight))
-            vLine.stroke()
-
-            let hourLabel = formatTimeLabel(gridMinutes)
-            let labelSize = (hourLabel as NSString).size(withAttributes: yLabelAttr)
-            hourLabel.draw(
-                at: CGPoint(x: gx - labelSize.width / 2, y: chartOriginY + chartHeight + 1),
-                withAttributes: yLabelAttr,
-            )
-            gridMinutes += hourIntervalMinutes
-        }
-
-        // Draw PK curve
-        let curvePath = UIBezierPath()
-        let steps = max(1, series.values.count - 1)
-        for (i, c) in series.values.enumerated() {
-            let px = chartOriginX + CGFloat(Double(i) / Double(steps)) * chartWidth
-            let py = chartOriginY + chartHeight - CGFloat(c) * chartHeight
-            if i == 0 {
-                curvePath.move(to: CGPoint(x: px, y: py))
-            } else {
-                curvePath.addLine(to: CGPoint(x: px, y: py))
-            }
-        }
-        Colors.accent.setStroke()
-        curvePath.lineWidth = 1.5
-        curvePath.lineCapStyle = .round
-        curvePath.lineJoinStyle = .round
-        curvePath.stroke()
-
-        // Filled area under curve
-        let fillPath = UIBezierPath()
-        fillPath.move(to: CGPoint(x: chartOriginX, y: chartOriginY + chartHeight))
-        for (i, c) in series.values.enumerated() {
-            let px = chartOriginX + CGFloat(Double(i) / Double(steps)) * chartWidth
-            let py = chartOriginY + chartHeight - CGFloat(c) * chartHeight
-            fillPath.addLine(to: CGPoint(x: px, y: py))
-        }
-        fillPath.addLine(to: CGPoint(x: chartOriginX + chartWidth, y: chartOriginY + chartHeight))
-        fillPath.close()
-        Colors.accentLight.setFill()
-        fillPath.fill()
-
-        // Border around chart
-        let borderPath = UIBezierPath(roundedRect: gridRect, cornerRadius: 3)
-        Colors.lightGray.setStroke()
-        borderPath.lineWidth = 0.5
-        borderPath.stroke()
-
-        cursor.y += chartHeight + 18
-    }
-
-    /// Choose a sensible hour-grid interval based on the total time range.
-    private static func bestHourInterval(totalMinutes: Double) -> Double {
-        let totalHours = totalMinutes / 60
-        if totalHours <= 6 { return 60 } // every 1h
-        if totalHours <= 24 { return 120 } // every 2h
-        if totalHours <= 48 { return 360 } // every 6h
-        if totalHours <= 168 { return 1_440 } // every 24h
-        return 2_880 // every 48h
-    }
-
-    /// Format a time in minutes as a concise label (e.g. "2h", "12h", "2d").
-    private static func formatTimeLabel(_ minutes: Double) -> String {
-        let hours = minutes / 60
-        if hours < 24 {
-            return hours.truncatingRemainder(dividingBy: 1) == 0
-                ? "\(Int(hours))h"
-                : String(format: "%.1fh", hours)
-        }
-        let days = hours / 24
-        return days.truncatingRemainder(dividingBy: 1) == 0
-            ? "\(Int(days))d"
-            : String(format: "%.1fd", days)
-    }
-
-    /// Format half-life as a human-readable string.
-    private static func formatHalfLifeLabel(_ minutes: Double) -> String {
-        if minutes < 60 {
-            return "t\u{00BD} = \(Int(minutes)) min"
-        }
-        let hours = minutes / 60
-        if hours < 24 {
-            return hours.truncatingRemainder(dividingBy: 1) == 0
-                ? "t\u{00BD} = \(Int(hours))h"
-                : String(format: "t\u{00BD} = %.1fh", hours)
-        }
-        let days = hours / 24
-        return days.truncatingRemainder(dividingBy: 1) == 0
-            ? "t\u{00BD} = \(Int(days))d"
-            : String(format: "t\u{00BD} = %.1fd", days)
-    }
-
     // MARK: - Usage Log (bold substance names)
 
-    private static func drawUsageLog(_ cursor: inout Cursor, entries: [EntrySnapshot]) {
+    private static func drawUsageLog(_ cursor: inout PDFPage, entries: [EntrySnapshot]) {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: entries) { calendar.sessionDayStart(for: $0.timestamp) }
 
-        let dayFormatter = DateFormatter()
-        dayFormatter.dateFormat = "EEEE, MMM d, yyyy"
-        dayFormatter.locale = Locale(identifier: "en_US")
-
-        let timeFormatter = DateFormatter()
-        timeFormatter.dateFormat = "h:mm a"
-        timeFormatter.locale = Locale(identifier: "en_US")
+        let dayFormatter = Date.FormatStyle(locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
+            .weekday(.wide).month(.abbreviated).day().year()
+        let timeFormatter = Date.FormatStyle(time: .shortened, locale: PDFReportStyle.locale, calendar: PDFReportStyle.calendar)
 
         let dayAttr: [NSAttributedString.Key: Any] = [.font: Fonts.bodyBold, .foregroundColor: Colors.accent]
         let timeAttr: [NSAttributedString.Key: Any] = [.font: Fonts.body, .foregroundColor: Colors.secondaryText]
@@ -1034,7 +621,7 @@ nonisolated enum PDFReportGenerator {
             let dayEntries = grouped[day]!.sorted { $0.timestamp < $1.timestamp }
             cursor.ensureSpace(CGFloat(24 + dayEntries.count * 16))
 
-            let dayText = dayFormatter.string(from: day)
+            let dayText = dayFormatter.format(day)
             let daySize = (dayText as NSString).size(withAttributes: dayAttr)
             let dayBgRect = CGRect(x: Layout.margin - 4, y: cursor.y - 2, width: daySize.width + 12, height: daySize.height + 4)
             Colors.accentLight.setFill()
@@ -1044,9 +631,9 @@ nonisolated enum PDFReportGenerator {
 
             for (idx, entry) in dayEntries.enumerated() {
                 cursor.ensureSpace(18)
-                drawRowBackground(&cursor, rowIndex: idx, height: 15)
+                cursor.drawRowBackground(rowIndex: idx, height: 15)
 
-                let time = timeFormatter.string(from: entry.timestamp)
+                let time = timeFormatter.format(entry.timestamp)
                 var xPos = Layout.margin + 10
 
                 // Time
@@ -1079,7 +666,7 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - Footer
 
-    private static func drawFooter(_ cursor: inout Cursor) {
+    private static func drawFooter(_ cursor: inout PDFPage) {
         let disclaimerText = "This report was generated by Piru for informational purposes. It is not medical advice. Always consult a qualified healthcare provider regarding substance use and medication management."
         let attr: [NSAttributedString.Key: Any] = [.font: Fonts.caption, .foregroundColor: Colors.secondaryText]
         let textHeight = (disclaimerText as NSString).boundingRect(
@@ -1106,31 +693,12 @@ nonisolated enum PDFReportGenerator {
         cursor.y += textHeight + 12
     }
 
-    // MARK: - Utilities
-
-    private static func drawWrappedText(_ cursor: inout Cursor, text: String, font: UIFont, color: UIColor, indent: CGFloat = 0, maxWidth: CGFloat? = nil) {
-        let width = (maxWidth ?? Layout.contentWidth) - indent
-        let attr: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
-        let nsText = text as NSString
-        let boundingRect = nsText.boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: attr, context: nil,
-        )
-        cursor.ensureSpace(boundingRect.height + 4)
-        nsText.draw(
-            in: CGRect(x: Layout.margin + indent, y: cursor.y, width: width, height: boundingRect.height + 4),
-            withAttributes: attr,
-        )
-        cursor.y += boundingRect.height + 4
-    }
-
     private static func formatAvgDose(_ value: Double) -> String {
         if value >= 100 {
-            return String(format: "%.0f", value.rounded())
+            return value.rounded().formatted(.number.precision(.fractionLength(0)).grouping(.never).locale(PDFReportStyle.locale))
         } else if value >= 10 {
-            return ((value * 10).rounded() / 10).doseFormatted
+            return ((value * 10).rounded() / 10).doseFormatted(locale: PDFReportStyle.locale)
         }
-        return value.doseFormatted
+        return value.doseFormatted(locale: PDFReportStyle.locale)
     }
 }

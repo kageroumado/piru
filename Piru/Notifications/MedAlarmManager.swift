@@ -21,19 +21,10 @@ nonisolated enum MedAlarmAuthorizationStatus: Equatable, Sendable {
 /// Platform-independent AlarmKit planning and deterministic alarm identity for
 /// opt-in medication alarms (`DailyDoseItem.useAlarm`).
 ///
-/// The iOS 26.1+ `AlarmKit` driver lives in `MedAlarmManager+iOS.swift` (excluded on
+/// The `AlarmKit` driver lives in `MedAlarmManager+iOS.swift` (excluded on
 /// macOS and Android); non-iOS platforms use the no-op stubs at the bottom of this file.
 @MainActor
 enum MedAlarmManager {
-    /// Local-only UserDefaults key holding tracked alarm UUID strings per profile so
-    /// removed, edited, or paused meds cancel cleanly.
-    nonisolated static let scheduledIDsKey = "medAlarmScheduledIDs"
-
-    /// Local-only UserDefaults key holding, per profile, the med and slot each
-    /// tracked alarm rings for: what a resync reads to tell whether a snoozed
-    /// alarm is still owed.
-    nonisolated static let scheduledSlotsKey = "medAlarmScheduledSlots"
-
     /// Conservative ceiling under iOS's per-app AlarmKit limit.
     nonisolated static let maxScheduledAlarms = 24
 
@@ -432,52 +423,43 @@ enum MedAlarmManager {
 
     // MARK: - Tracked ID storage
 
+    /// What a plan's run does with the alarms it scheduled, once its awaits return.
+    enum PlanOutcome: Equatable {
+        /// Keep them, and track them under the profile.
+        case record
+        /// Cancel them. With `forgetTracked`, also forget what the profile tracked: a
+        /// reset moved the generation. A profile removed meanwhile has nothing recorded
+        /// under its id, which nothing would ever clear.
+        case cancel(forgetTracked: Bool)
+    }
+
+    static func planOutcome(
+        profileID: UUID, generation: Int, currentGeneration: Int, directory: URL = ProfileRegistry.containerURL,
+    ) -> PlanOutcome {
+        if currentGeneration != generation { return .cancel(forgetTracked: true) }
+        if ProfileRegistry.profile(id: profileID, in: directory) == nil { return .cancel(forgetTracked: false) }
+        return .record
+    }
+
     static func trackedIDs(for profileID: UUID, defaults: UserDefaults = .standard) -> Set<UUID> {
-        let key = ProfileScope.key(scheduledIDsKey, for: profileID)
-        let raw = defaults.stringArray(forKey: key) ?? []
-        return Set(raw.compactMap(UUID.init(uuidString:)))
+        Set(defaults[.medAlarmScheduledIDs.forProfile(profileID)].compactMap(UUID.init(uuidString:)))
     }
 
     static func saveTrackedIDs(_ ids: Set<UUID>, for profileID: UUID, defaults: UserDefaults = .standard) {
-        let key = ProfileScope.key(scheduledIDsKey, for: profileID)
+        let key: DefaultsKey<[String]> = .medAlarmScheduledIDs.forProfile(profileID)
         if ids.isEmpty {
-            defaults.removeObject(forKey: key)
+            defaults.remove(key)
         } else {
-            defaults.set(ids.map(\.uuidString).sorted(), forKey: key)
+            defaults[key] = ids.map(\.uuidString).sorted()
         }
     }
 
     static func trackedSlots(for profileID: UUID, defaults: UserDefaults = .standard) -> [UUID: TrackedSlot] {
-        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
-        let raw = defaults.dictionary(forKey: key) as? [String: [String: Any]] ?? [:]
-        var slots: [UUID: TrackedSlot] = [:]
-        for (id, fields) in raw {
-            guard let alarm = UUID(uuidString: id),
-                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
-                  let privacy = fields["privacy"] as? Int
-            else { continue }
-            slots[alarm] = TrackedSlot(
-                medSyncID: med,
-                occurrenceSlot: fields["slot"] as? Int,
-                titlePrivacy: TitlePrivacy(rawValue: privacy),
-            )
-        }
-        return slots
+        defaults[.medAlarmScheduledSlots.forProfile(profileID)].slots
     }
 
     static func saveTrackedSlots(_ slots: [UUID: TrackedSlot], for profileID: UUID, defaults: UserDefaults = .standard) {
-        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
-        guard !slots.isEmpty else {
-            defaults.removeObject(forKey: key)
-            return
-        }
-        var raw: [String: [String: Any]] = [:]
-        for (id, slot) in slots {
-            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
-            fields["slot"] = slot.occurrenceSlot
-            raw[id.uuidString] = fields
-        }
-        defaults.set(raw, forKey: key)
+        defaults[.medAlarmScheduledSlots.forProfile(profileID)] = TrackedSlots(slots: slots)
     }
 
     #if !os(iOS)
@@ -502,4 +484,55 @@ enum MedAlarmManager {
 
         static func cancelAll(keeping _: Set<UUID> = []) async {}
     #endif
+}
+
+/// The alarms a profile tracks, stored as a property list: alarm id → `med` (the med's sync id),
+/// `privacy` (its title privacy) and `slot` (its occurrence slot, when it has one). TestFlight
+/// builds wrote this form, so it stays. An empty set removes the key.
+nonisolated struct TrackedSlots: DefaultsValue {
+    var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
+
+    static func read(from defaults: UserDefaults, name: String) -> Self? {
+        Self(propertyList: defaults.dictionary(forKey: name))
+    }
+
+    func write(to defaults: UserDefaults, name: String) {
+        guard let raw = propertyList else {
+            defaults.removeObject(forKey: name)
+            return
+        }
+        defaults.set(raw, forKey: name)
+    }
+
+    /// `nil` for an empty set, which removes the key.
+    var propertyList: Any? {
+        guard !slots.isEmpty else { return nil }
+        var raw: [String: [String: Any]] = [:]
+        for (id, slot) in slots {
+            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
+            fields["slot"] = slot.occurrenceSlot
+            raw[id.uuidString] = fields
+        }
+        return raw
+    }
+}
+
+// An extension, so the struct keeps its memberwise initializer.
+nonisolated extension TrackedSlots {
+    init?(propertyList: Any?) {
+        guard let raw = propertyList as? [String: [String: Any]] else { return nil }
+        var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
+        for (id, fields) in raw {
+            guard let alarm = UUID(uuidString: id),
+                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
+                  let privacy = fields["privacy"] as? Int
+            else { continue }
+            slots[alarm] = MedAlarmManager.TrackedSlot(
+                medSyncID: med,
+                occurrenceSlot: fields["slot"] as? Int,
+                titlePrivacy: MedAlarmManager.TitlePrivacy(rawValue: privacy),
+            )
+        }
+        self.init(slots: slots)
+    }
 }

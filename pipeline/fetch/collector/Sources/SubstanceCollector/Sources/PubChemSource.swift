@@ -17,7 +17,8 @@ private struct PCProperties: Codable {
     enum CodingKeys: String, CodingKey { case propertyTable = "PropertyTable" }
     struct Row: Codable {
         let CID: Int
-        let CanonicalSMILES: String?
+        let SMILES: String?
+        let ConnectivitySMILES: String?
         let InChIKey: String?
         let IUPACName: String?
         let MolecularFormula: String?
@@ -37,20 +38,20 @@ private struct PCSynonyms: Codable {
     }
 }
 
-/// Looks up InChIKey/CID/synonyms for Wikidata compounds that lack a
-/// structural identifier. Rate-limited to 5 req/sec per PubChem's policy
-/// (we use 250 ms = 4 req/sec to leave headroom).
+/// Looks up InChIKey/CID/SMILES/IUPACName/MolecularFormula/synonyms for
+/// Wikidata compounds that lack a structural identifier. Rate-limited to
+/// 5 req/sec per PubChem's policy (250 ms = 4 req/sec to leave headroom).
 struct PubChemSource {
     let cache: HTTPCache
 
-    init(cache: HTTPCache) {
-        self.cache = cache
-        Task { await cache.configureLimiter(host: "pubchem.ncbi.nlm.nih.gov", interval: .milliseconds(250)) }
-    }
+    private static let pathSegmentAllowed = CharacterSet.urlPathAllowed
+        .subtracting(CharacterSet(charactersIn: "/?#%"))
 
     /// Enrich a list of Wikidata compounds in place by querying PubChem
     /// for any that lack an InChIKey. Returns the modified array.
     func enrich(_ compounds: [WikidataCompound]) async -> [WikidataCompound] {
+        await cache.configureLimiter(host: "pubchem.ncbi.nlm.nih.gov", interval: .milliseconds(250))
+
         var result: [WikidataCompound] = []
         result.reserveCapacity(compounds.count)
         var enrichedCount = 0
@@ -69,13 +70,16 @@ struct PubChemSource {
                     try await lookupCID(name: c.name)
                 }
                 guard let cid else { result.append(c); failedCount += 1; continue }
-                let (inchiKey, smiles, synonyms) = try await fetchProperties(cid: cid)
+                let props = try await fetchProperties(cid: cid)
                 let merged = WikidataCompound(
-                    item: c.item, name: c.name,
-                    aliases: dedupAliases(existing: c.aliases, additions: synonyms),
+                    item: c.item,
+                    name: c.name,
+                    aliases: dedupAliases(existing: c.aliases, additions: props.synonyms),
                     cas: c.cas,
-                    inchiKey: inchiKey ?? c.inchiKey,
-                    smiles: smiles ?? c.smiles,
+                    inchiKey: props.inchiKey ?? c.inchiKey,
+                    smiles: props.smiles ?? c.smiles,
+                    iupacName: props.iupacName ?? c.iupacName,
+                    molecularFormula: props.molecularFormula ?? c.molecularFormula,
                     pubchemCID: cid,
                     drugClass: c.drugClass,
                     seedCategory: c.seedCategory,
@@ -95,8 +99,9 @@ struct PubChemSource {
     }
 
     private func lookupCID(name: String) async throws -> Int? {
-        let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? name
-        guard let url = URL(string: "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/\(encoded)/cids/JSON") else {
+        guard let encoded = name.addingPercentEncoding(withAllowedCharacters: Self.pathSegmentAllowed),
+              let url = URL(string: "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/\(encoded)/cids/JSON")
+        else {
             return nil
         }
         guard let data = try await cache.fetchOptional(url: url, scope: "pubchem-cid") else { return nil }
@@ -104,15 +109,27 @@ struct PubChemSource {
         return decoded?.identifierList?.cid.first
     }
 
-    private func fetchProperties(cid: Int) async throws -> (inchiKey: String?, smiles: String?, synonyms: [String]) {
-        let propsURL = URL(string: "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\(cid)/property/InChIKey,CanonicalSMILES,IUPACName,MolecularFormula/JSON")!
+    private struct FetchedProperties {
+        let inchiKey: String?
+        let smiles: String?
+        let iupacName: String?
+        let molecularFormula: String?
+        let synonyms: [String]
+    }
+
+    private func fetchProperties(cid: Int) async throws -> FetchedProperties {
+        let propsURL = URL(string: "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\(cid)/property/InChIKey,SMILES,ConnectivitySMILES,IUPACName,MolecularFormula/JSON")!
         var inchiKey: String?
         var smiles: String?
+        var iupacName: String?
+        var molecularFormula: String?
         if let data = try await cache.fetchOptional(url: propsURL, scope: "pubchem-props"),
            let decoded = try? JSONDecoder().decode(PCProperties.self, from: data),
            let row = decoded.propertyTable?.properties.first {
             inchiKey = row.InChIKey
-            smiles = row.CanonicalSMILES
+            smiles = row.SMILES ?? row.ConnectivitySMILES
+            iupacName = row.IUPACName
+            molecularFormula = row.MolecularFormula
         }
         let synonyms: [String]
         let synURL = URL(string: "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/\(cid)/synonyms/JSON")!
@@ -126,7 +143,13 @@ struct PubChemSource {
         } else {
             synonyms = []
         }
-        return (inchiKey, smiles, synonyms)
+        return FetchedProperties(
+            inchiKey: inchiKey,
+            smiles: smiles,
+            iupacName: iupacName,
+            molecularFormula: molecularFormula,
+            synonyms: synonyms,
+        )
     }
 
     private func dedupAliases(existing: [String], additions: [String]) -> [String] {

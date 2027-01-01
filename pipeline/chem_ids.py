@@ -1,16 +1,16 @@
 """Shared chemical-identifier utilities for the whole pipeline — the fetch
 brushers *and* the build/audit layer.
 
-Kept stdlib-only and side-effect-free on import so both `pipeline/build/` and
+Side-effect-free on import so both `pipeline/build/` and
 `pipeline/fetch/brushers/` can import it (via a `sys.path` insert of the
 `pipeline/` dir) without pulling in build state.
 
 Two concerns live here:
 
-* ``obabel_inchikey`` — the project's structural-identity oracle: recompute an
-  InChIKey from a SMILES via OpenBabel. The reconciler, the enrichment
-  key-fixer and the CI integrity check share this one copy, so a flag or
-  invocation change reaches all three.
+* ``smiles_to_inchikey`` — the project's structural-identity oracle: recompute
+  an InChIKey from a SMILES in-process via RDKit. The reconciler, the
+  enrichment key-fixer and the CI integrity check share this one copy, matching
+  ``pipeline/build/sqlite.py``.
 * InChIKey layer accessors — ``inchikey_block1`` (the 14-char connectivity
   skeleton, the dedup/fold key) and ``inchikey_block2`` (the stereo/isotope
   layer, whose sentinel ``UHFFFAOYSA`` marks "no stereo specified"). These make
@@ -19,15 +19,18 @@ Two concerns live here:
 
 from __future__ import annotations
 
+import importlib.util
 import shutil
-import subprocess
+from typing import Any
 
 # InChIKey block 2 for an empty stereo layer — i.e. racemic / unspecified
 # stereochemistry. Every non-stereo InChIKey carries it; a resolved enantiomer
 # carries a distinct block 2 instead.
 UNSPECIFIED_STEREO_BLOCK = "UHFFFAOYSA"
 
-_OBABEL_CACHE: dict[str, str | None] = {}
+_INCHIKEY_CACHE: dict[str, str | None] = {}
+_RDKIT_FUNCS: tuple[Any, Any] | None = None
+_RDKIT_LOADED = False
 
 
 def obabel_available() -> bool:
@@ -35,26 +38,44 @@ def obabel_available() -> bool:
     return shutil.which("obabel") is not None
 
 
-def obabel_inchikey(smiles: str | None) -> str | None:
-    """InChIKey computed from ``smiles`` via OpenBabel, or ``None`` when
-    ``smiles`` is empty, obabel is missing, or the conversion fails. Cached per
+def rdkit_available() -> bool:
+    """True when the ``rdkit`` package can be imported."""
+    return importlib.util.find_spec("rdkit") is not None
+
+
+def _load_rdkit() -> tuple[Any, Any] | None:
+    global _RDKIT_FUNCS, _RDKIT_LOADED
+    if not _RDKIT_LOADED:
+        _RDKIT_LOADED = True
+        try:
+            from rdkit import Chem, RDLogger
+            from rdkit.Chem.inchi import MolToInchiKey
+
+            RDLogger.DisableLog("rdApp.*")
+            _RDKIT_FUNCS = (Chem.MolFromSmiles, MolToInchiKey)
+        except ImportError:
+            _RDKIT_FUNCS = None
+    return _RDKIT_FUNCS
+
+
+def smiles_to_inchikey(smiles: str | None) -> str | None:
+    """InChIKey computed from ``smiles`` in-process via RDKit, or ``None`` when
+    ``smiles`` is empty, RDKit is unavailable, or parsing fails. Cached per
     SMILES for the process lifetime."""
     if not smiles:
         return None
-    if smiles in _OBABEL_CACHE:
-        return _OBABEL_CACHE[smiles]
+    if smiles in _INCHIKEY_CACHE:
+        return _INCHIKEY_CACHE[smiles]
+    funcs = _load_rdkit()
+    if funcs is None:
+        return None
+    mol_from_smiles, mol_to_inchikey = funcs
     try:
-        p = subprocess.run(
-            ["obabel", f"-:{smiles}", "-oinchikey"],
-            capture_output=True,
-            text=True,
-            timeout=20,
-        )
-        out = [ln.strip() for ln in p.stdout.splitlines() if ln.strip() and ln.strip() != "*"]
-        key = out[0] if out else None
+        mol = mol_from_smiles(smiles)
+        key = (mol_to_inchikey(mol) or None) if mol is not None else None
     except Exception:
         key = None
-    _OBABEL_CACHE[smiles] = key
+    _INCHIKEY_CACHE[smiles] = key
     return key
 
 

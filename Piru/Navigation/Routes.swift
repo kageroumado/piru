@@ -365,7 +365,7 @@ nonisolated enum Insight: String, Hashable, Codable, CaseIterable, Identifiable 
     /// `BodyLevelsManager`.
     case bodyLoad
     /// The historic counterpart to `tolerance`: per-mechanism receptor load
-    /// traced across a time range, off `ToleranceStore.loadTrail`.
+    /// traced across a time range, off `ToleranceLoadTrails.loadTrail`.
     case receptorLoad
     /// Where a regularly-dosed substance settles: steady-state plateau projected
     /// from the log's own inferred median dose + interval, off `SteadyStateModel`.
@@ -457,12 +457,18 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case profiles
     case skins
     case help
-    /// What Piru Club opens (`ClubView`).
+    /// What Piru Pro opens (`ClubView`).
     case club
     /// A picture of Piru to send (`SharePiruView`).
     case sharePiru
     /// Piru on the Home Screen (`AppIconView`).
     case appIcons
+    /// The changes agents have waiting for the person (`AgentApprovalsSheet`),
+    /// from the Mac menu bar.
+    case agentApprovals
+    /// A remote agent's sign-in waiting for the person's yes
+    /// (`AgentConnectSheet`), raised by the sign-in itself on a Mac.
+    case agentConnect
 
     /// Session / entries
     case sessionDetail

@@ -12,10 +12,6 @@ import Foundation
 /// the curves read. A med made Quiet later leaves its earlier doses showing,
 /// and a med made not Quiet leaves its earlier doses hidden.
 enum JournalVisibility {
-    static let suite = AppIdentity.appGroup
-    static let hidesSupplementsKey = "journalHidesSupplements"
-    static let hidesMedsKey = "journalHidesMeds"
-
     /// The Library families each switch covers, by ``LibraryFamily/id``. Read
     /// from the taxonomy so a class that moves between families moves here too.
     private static let supplementFamilies: Set<String> = ["supplement"]
@@ -46,7 +42,7 @@ enum JournalVisibility {
     /// `entries` without the hidden classes, each resolved the way the Journal
     /// resolves a category (an unknown substance is `.other`). A dict hit per
     /// distinct substance over the batch projection, so the caller awaits
-    /// `SubstanceStore.shared.ensureAllLoaded()` first.
+    /// `SubstanceStore.loaded()` first.
     static func visible(_ entries: [DoseEntry], hiding hidden: Set<SubstanceCategory>) -> [DoseEntry] {
         guard !hidden.isEmpty else { return entries }
         var categories: [String: SubstanceCategory] = [:]
@@ -67,9 +63,6 @@ enum JournalVisibility {
 /// whose curves stay off the vertical timeline and session graphs while their
 /// entries remain visible in the Journal log, Search, exports, and Insights.
 enum TimelineVisibility {
-    static let suite = AppIdentity.appGroup
-    static let hiddenSubstancesKey = "timelineHiddenSubstances"
-
     /// Decodes the persisted newline-separated list into a normalized
     /// (lowercased) set of canonical substance keys. Newlines keep commas in
     /// chemical names (`2,5-DMA`, `1,4-Butanediol`) intact.

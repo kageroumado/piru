@@ -53,6 +53,7 @@ struct DockSearchBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Scan a label")
+                    .tourAnchor(.quickLogScanner)
                 }
             }
             .padding(.horizontal, 14)

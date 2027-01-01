@@ -19,8 +19,6 @@ import SwiftData
 final class AlwaysTogetherStore {
     static let shared = AlwaysTogetherStore()
 
-    nonisolated static let defaultsKey = "alwaysTogether"
-
     /// What this device keeps about one person.
     nonisolated struct Person: Codable, Equatable, Sendable {
         /// Always Together is on for them.
@@ -37,7 +35,7 @@ final class AlwaysTogetherStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        people = defaults.data(forKey: Self.defaultsKey)
+        people = defaults[.alwaysTogether]
             .flatMap { try? JSONDecoder().decode([UUID: Person].self, from: $0) } ?? [:]
     }
 
@@ -103,7 +101,7 @@ final class AlwaysTogetherStore {
 
     private func save() {
         if let data = try? JSONEncoder().encode(people) {
-            defaults.set(data, forKey: Self.defaultsKey)
+            defaults[.alwaysTogether] = data
         }
     }
 }
@@ -146,7 +144,8 @@ enum AlwaysTogether {
         store: AlwaysTogetherStore = .shared,
         scopes: ([UUID]) async -> [UUID: SyncShareScope]? = liveScopes,
     ) async {
-        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, !store.together.isEmpty else { return }
+        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, !directory.showsDemo,
+              !store.together.isEmpty else { return }
         guard let sees = await scopes(store.together) else { return }
         for person in store.together where sees[person] != .everything {
             stop(person, directory: directory, store: store)
@@ -171,7 +170,7 @@ enum AlwaysTogether {
         }
         let found = await read(SweepInput(owner: directory.activeContainer, people: inputs, declined: declined, reach: SharedExperienceLinker.reach))
         // A switch while reading leaves the marks for a journal that is no longer on screen.
-        guard directory.activeProfileID == owner, directory.showsSyncedOwnerJournal else { return }
+        guard directory.activeProfileID == owner, directory.showsSyncedOwnerJournal, !directory.showsDemo else { return }
         for (person, sessions) in found.takenOutElsewhere {
             store.keepOut(sessions: sessions, person: person)
         }
@@ -326,7 +325,7 @@ enum AlwaysTogether {
                 if session.audiencePeople.contains(person) { marked[person, default: []].append(session.id) }
             }
         }
-        guard !marked.isEmpty, (try? context.save()) != nil else { return }
+        guard !marked.isEmpty, context.saveOrLog("always together marks") else { return }
         for (person, sessions) in marked {
             store.recordMarked(sessions, for: person)
         }
@@ -348,7 +347,7 @@ enum AlwaysTogether {
             for session in sessions where session.audiencePeople.contains(person) {
                 SessionAudience.takeOut(person, from: session, directory: directory)
             }
-            guard (try? ProfileScope.$pinned.withValue(owner) { try context.save() }) != nil else { return }
+            guard ProfileScope.$pinned.withValue(owner, operation: { context.saveOrLog("always together stop") }) else { return }
             SharedExperienceStore.shared.invalidate()
             DoseLogService.shared.changed(in: owner)
         }

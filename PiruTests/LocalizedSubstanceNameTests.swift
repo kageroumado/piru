@@ -55,6 +55,18 @@ struct LocalizedSubstanceNameTests {
     }
 
     @Test
+    func `Traditional Chinese falls back to Simplified Chinese when no distinct zh-Hant title exists`() {
+        let partial: [String: [String: String]] = [
+            "ketamine": ["zh-Hans": "氯胺酮", "zh-Hant": "愷他命"],
+            "2-aminoindane": ["zh-Hans": "2-氨基茚满"],
+            "hant-only": ["zh-Hant": "僅繁體"],
+        ]
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "zh-Hant", in: partial) == "愷他命")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "2-Aminoindane", language: "zh-Hant", in: partial) == "2-氨基茚满")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "hant-only", language: "zh-Hans", in: partial) == nil)
+    }
+
+    @Test
     func `Lookup is case-insensitive on the canonical name`() {
         #expect(LocalizedSubstanceName.resolve(canonicalName: "KETAMINE", language: "es", in: names) == "Ketamina")
     }
@@ -80,13 +92,13 @@ struct LocalizedSubstanceNameTests {
     }
 
     @Test
-    func `Every Japanese name in the app's own table titles a substance and finds it`() async {
+    func `The database carries Japanese titles and finds them`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
-        for (key, japanese) in JapaneseSubstanceNames.names {
-            #expect(SubstanceStore.shared.nameIndex[key] != nil, "\(key) is not a canonical name")
-            #expect(LocalizedSubstanceName.resolve(canonicalName: key, language: "ja") == japanese)
-            #expect(SubstanceStore.shared.aliasIndex[SubstanceStore.searchKey(japanese)] != nil)
-        }
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Doxycycline", language: "ja") == "ドキシサイクリン")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Methadone", language: "ja") == "メサドン")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "2C-B", language: "ja") == nil)
+        let hit = try #require(SubstanceLibrary.searchMatches("ドキシサイクリン", limit: 5).first)
+        #expect(hit.substance.name == "Doxycycline")
     }
 
     @Test

@@ -9,7 +9,7 @@ import Testing
 @MainActor
 @Suite("Tolerance — scheduled-med projection")
 struct ToleranceScheduledProjectionTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
     static let horizon = ToleranceStore.projectionHorizonMinutes
@@ -34,11 +34,11 @@ struct ToleranceScheduledProjectionTests {
         let future = ToleranceStore.futureDoses([Self.med(frequency: .daily)], from: Self.now, horizonMinutes: Self.horizon)
 
         let projection = try #require(
-            ToleranceStore.projection(past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant],
+            ToleranceProjector.projection(past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant],
         )
         let projectedEnd = try #require(projection.points.last).percent
 
-        let snapshot = try #require(ToleranceStore.simulate(doses: past, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant])
+        let snapshot = try #require(ToleranceReplay.simulate(doses: past, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant])
         let decayRow = ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: .catecholamineStimulant))
         let decayEnd = decayRow.tolerancePercent(afterMinutes: Self.horizon)
 
@@ -65,7 +65,7 @@ struct ToleranceScheduledProjectionTests {
     func `No scheduled contributor means no projection`() {
         let params = Self.stimulantParams()
         let past = Cal.dailyDoses("Stim", mg: 20, days: 120, relativeTo: Self.now)
-        let projection = ToleranceStore.projection(past: past, future: [], params: params, now: Self.now, weightKg: Self.weightKg)
+        let projection = ToleranceProjector.projection(past: past, future: [], params: params, now: Self.now, weightKg: Self.weightKg)
         #expect(projection.isEmpty)
     }
 
@@ -112,10 +112,10 @@ struct ToleranceScheduledProjectionTests {
         let past = Cal.dailyDoses("Stim", mg: 20, days: 60, relativeTo: Self.now)
         let full = ToleranceStore.futureDoses([Self.med(frequency: .daily)], from: Self.now, horizonMinutes: Self.horizon)
         let projection = try #require(
-            ToleranceStore.projection(past: past, future: full, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant],
+            ToleranceProjector.projection(past: past, future: full, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant],
         )
         let lastMinutes = try #require(projection.points.last).minutesFromNow
-        #expect(lastMinutes <= Self.horizon + ToleranceStore.defaultTimestepMinutes)
+        #expect(lastMinutes <= Self.horizon + ToleranceReplay.defaultTimestepMinutes)
         #expect(lastMinutes > Self.horizon - 2 * 1_440, "the projection reaches the end of its horizon")
     }
 
@@ -128,14 +128,14 @@ struct ToleranceScheduledProjectionTests {
         let daily = ToleranceStore.futureDoses([Self.med(frequency: .daily)], from: Self.now, horizonMinutes: Self.horizon)
         let everyOther = ToleranceStore.futureDoses([Self.med(frequency: .everyOtherDay)], from: Self.now, horizonMinutes: Self.horizon)
 
-        let dailyEnd = try #require(ToleranceStore.projection(past: past, future: daily, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant]?.points.last).percent
-        let everyOtherEnd = try #require(ToleranceStore.projection(past: past, future: everyOther, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant]?.points.last).percent
+        let dailyEnd = try #require(ToleranceProjector.projection(past: past, future: daily, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant]?.points.last).percent
+        let everyOtherEnd = try #require(ToleranceProjector.projection(past: past, future: everyOther, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant]?.points.last).percent
         #expect(dailyEnd > everyOtherEnd + 1, "halving the schedule must lower where the curve settles")
     }
 
     // MARK: - 6. Settled means steady over several cycles
 
-    private static let step = ToleranceStore.defaultTimestepMinutes
+    private static let step = ToleranceReplay.defaultTimestepMinutes
     private static let stepCount = Int(horizon / step)
 
     /// Levels every step across the horizon from `level(minutes)`.
@@ -203,7 +203,7 @@ struct ToleranceScheduledProjectionTests {
             let past = Cal.dailyDoses("Stim", mg: 20, days: 120, endingHoursBeforeNow: 1 + hours, relativeTo: now)
             let future = ToleranceStore.futureDoses([Self.med(frequency: .daily)], from: now, horizonMinutes: Self.horizon)
             let projection = try #require(
-                ToleranceStore.projection(past: past, future: future, params: params, now: now, weightKg: Self.weightKg)[.catecholamineStimulant],
+                ToleranceProjector.projection(past: past, future: future, params: params, now: now, weightKg: Self.weightKg)[.catecholamineStimulant],
             )
             try settled.append(#require(projection.settlesPercent, "opened \(hours) h later, the curve did not settle"))
         }
@@ -399,7 +399,11 @@ struct ToleranceScheduledProjectionTests {
 
         let store = ToleranceStore()
         let replay = Task { await store.recompute(from: entries, now: noon) }
-        let trail = Task { await store.loadTrail(for: .catecholamineStimulant, from: entries, now: noon) }
+        let trail = Task {
+            await ToleranceLoadTrails.loadTrail(
+                for: .catecholamineStimulant, from: entries, store: store, now: noon,
+            )
+        }
         await replay.value
         _ = await trail.value
         #expect(store.parameterReadCount == 1)

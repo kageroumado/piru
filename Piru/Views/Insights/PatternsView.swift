@@ -58,7 +58,7 @@ struct PatternsView: View {
             }
         }
         .task(id: token) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await load()
         }
     }
@@ -86,12 +86,16 @@ struct PatternsView: View {
         }
         let substances = SummaryStatsResolver.substances(of: resolved, tintMap: substanceColors.tintMap)
         let doses = resolved.doses
-        report = await Task.detached(name: "Patterns report") {
+        let computed = await offMain {
             SummaryStats.report(
                 substances: substances, doses: doses, start: start, end: now,
                 journalStart: journalStart, calendar: .current,
             )
-        }.value
+        }
+        // A new token (another range, a new dose) cancels this task, and its
+        // report must not land over the newer one.
+        guard !Task.isCancelled else { return }
+        report = computed
         loaded = true
     }
 
@@ -378,17 +382,6 @@ private struct OverlapCard: View {
 }
 
 // MARK: - Formatting
-
-private extension Double {
-    /// Exposure numbers span MME (tens), diazepam-mg (tens), common-doses (single
-    /// digits) and raw mg (up to thousands) — round to whole units above 10, one
-    /// decimal below.
-    var exposureFormatted: String {
-        self >= 10
-            ? formatted(.number.precision(.fractionLength(0)))
-            : formatted(.number.precision(.fractionLength(0 ... 1)))
-    }
-}
 
 private extension OverlapStat {
     var hoursText: String {

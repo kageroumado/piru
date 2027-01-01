@@ -31,19 +31,28 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+import httpx
+
 REPO = Path(__file__).resolve().parents[2]
+_PIPELINE_DIR = str(REPO / "pipeline")
+if _PIPELINE_DIR not in sys.path:
+    sys.path.insert(0, _PIPELINE_DIR)
+
+from http_client import create_client, decompress_if_gzipped, request_with_retry  # noqa: E402
+
 CACHE = REPO / "data/sources/europepmc-cache.json"
 BASE = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 USER_AGENT = "piru-citation-sourcing/1.0 (https://github.com/kageroumado/piru)"
 #: Europe PMC asks for courtesy rate limiting; it does not publish a hard cap.
 DELAY_SECONDS = 0.15
+#: HTTP statuses representing a definitive miss (safe to cache as None).
+_CACHEABLE_MISS_STATUSES = frozenset({404, 410})
 
 
 @dataclass
@@ -152,11 +161,22 @@ class EuropePMC:
         self.offline = offline
         self._cache: dict[str, object] = {}
         self._dirty = False
+        self._http: httpx.Client | None = None
         if cache_path.exists():
             try:
                 self._cache = json.loads(cache_path.read_text())
             except ValueError:
                 self._cache = {}
+
+    def _http_client(self) -> httpx.Client:
+        if self._http is None:
+            self._http = create_client(timeout=30.0, user_agent=USER_AGENT)
+        return self._http
+
+    def close(self) -> None:
+        if self._http is not None:
+            self._http.close()
+            self._http = None
 
     # ------------------------------------------------------------------ cache
 
@@ -168,20 +188,32 @@ class EuropePMC:
         self._dirty = False
 
     def _get(self, key: str, url: str, *, raw_text: bool = False) -> object | None:
-        """Cache-first fetch. A cached `None` is a remembered miss and is honored,
-        so a re-run never re-asks for something the API does not have."""
+        """Cache-first fetch. Definitive misses (404/410) are cached as ``None``;
+        transient HTTP 429/5xx, transport, timeout, and parse errors stay
+        uncached so a later run can retry them."""
         if key in self._cache:
             return self._cache[key]
         if self.offline:
             return None
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        payload: object | None = None
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                body = response.read()
-            payload = body.decode("utf-8", "replace") if raw_text else json.loads(body)
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
-            payload = None
+            resp = request_with_retry(self._http_client(), "GET", url, retries=4)
+        except httpx.HTTPStatusError as exc:
+            time.sleep(DELAY_SECONDS)
+            if exc.response.status_code in _CACHEABLE_MISS_STATUSES:
+                self._cache[key] = None
+                self._dirty = True
+            return None
+        except httpx.TransportError, httpx.TimeoutException:
+            time.sleep(DELAY_SECONDS)
+            return None
+
+        body = decompress_if_gzipped(resp.content)
+        try:
+            payload: object = body.decode("utf-8", "replace") if raw_text else json.loads(body)
+        except ValueError:
+            time.sleep(DELAY_SECONDS)
+            return None
+
         self._cache[key] = payload
         self._dirty = True
         time.sleep(DELAY_SECONDS)

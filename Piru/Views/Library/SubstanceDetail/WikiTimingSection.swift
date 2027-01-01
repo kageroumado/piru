@@ -226,7 +226,7 @@ struct WikiTimingSection: View {
 
 private func wikiTimingNumber(_ value: Double?) -> String {
     guard let value, value.isFinite else { return String(localized: "Unknown") }
-    return String(format: "%.6g", value)
+    return value.formatted(.number.precision(.significantDigits(1 ... 6)).grouping(.never))
 }
 
 /// The API's time units are an enum; anything else reads as unknown.

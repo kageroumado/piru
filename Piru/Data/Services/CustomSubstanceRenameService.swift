@@ -242,10 +242,16 @@ enum CustomSubstanceRenameService {
             }
         }
 
-        try? context.save()
+        context.saveOrLog("rename custom substance")
 
         if outcome.inventoryItemsRenamed > 0 {
             InventoryService.recompute(forSubstances: [newTrimmed], in: context, notify: false)
+        }
+        // A renamed row carries a name no write path met: the new name may
+        // already be stocked (the identity merge folds the two) or have no color
+        // row (the color mint gives it one).
+        if outcome.inventoryItemsRenamed + outcome.dosesRenamed + outcome.dailyItemsRenamed > 0 {
+            LaunchPassGate.recordArrivals()
         }
         if outcome.unitPresetsRenamed > 0 {
             CustomUnitStore.shared.reloadIfBound(to: context)
@@ -260,7 +266,9 @@ enum CustomSubstanceRenameService {
         return outcome
     }
 
-    private static func occurrenceKey(_ occurrence: RoutineOccurrence, substance: String) -> String {
+    /// A routine occurrence's natural key with its substance written as `substance`: two rows
+    /// with one key would be one occurrence counted twice.
+    static func occurrenceKey(_ occurrence: RoutineOccurrence, substance: String) -> String {
         let daySeconds = Int64(occurrence.dueDay.timeIntervalSince1970.rounded())
         let slot = occurrence.slotMinutes.map(String.init) ?? ""
         return "\(occurrence.routineName)\u{1F}\(substance.lowercased())\u{1F}\(occurrence.routeRaw)\u{1F}\(daySeconds)\u{1F}\(slot)"

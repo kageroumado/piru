@@ -8,12 +8,11 @@ import SwiftUI
 struct VitalsOfferBanner: View {
     /// Opt-in: overlay Apple Health heart rate / blood pressure on the session.
     /// Stored in the app-group suite so it's consistent app-wide.
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
     /// One-time discovery flag: set once the user turns the overlay on OR dismisses
     /// the banner, after which it never reappears. Main-app UI state, so the default
     /// suite (not the app group) is fine.
-    @AppStorage("didOfferSessionVitals") private var didOfferSessionVitals = false
+    @AppStorage(.didOfferSessionVitals) private var didOfferSessionVitals
     /// Drives the banner's connect button while its Health sheet is up.
     @State private var isConnectingVitals = false
 

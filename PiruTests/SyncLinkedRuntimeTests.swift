@@ -417,13 +417,13 @@ struct SyncArrivedSharesTests {
         SyncArrivedShares.add(alex, in: defaults)
         SyncArrivedShares.add(sam, in: defaults)
         #expect(SyncArrivedShares.all(in: defaults) == [sam, alex])
-        #expect(SyncArrivedShares.ids(in: defaults.string(forKey: SyncArrivedShares.key) ?? "") == [sam, alex])
+        #expect(SyncArrivedShares.ids(in: defaults[.syncArrivedShares]) == [sam, alex])
 
         SyncArrivedShares.acknowledge(sam, in: defaults)
         #expect(SyncArrivedShares.all(in: defaults) == [alex])
         // Alex stopped sharing before the owner looked.
         SyncArrivedShares.keep(only: [sam], in: defaults)
         #expect(SyncArrivedShares.all(in: defaults).isEmpty)
-        #expect(defaults.object(forKey: SyncArrivedShares.key) == nil)
+        #expect(!defaults.contains(.syncArrivedShares))
     }
 }

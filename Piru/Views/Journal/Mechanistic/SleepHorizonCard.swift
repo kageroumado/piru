@@ -48,6 +48,12 @@ struct SleepHorizonCard: View {
             .padding(.vertical, Spacing.xs)
             .listRowBackground(CardBackground())
             .accessibilityElement(children: .combine)
+            #if !os(Android)
+                if !EffectInsightsEntitlement.isUnlocked(.personalCalibration) {
+                    EffectPersonalizationUpsellRow()
+                        .listRowBackground(CardBackground())
+                }
+            #endif
         } header: {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "moon.zzz.fill")

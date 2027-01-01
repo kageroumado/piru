@@ -9,6 +9,9 @@ Piru/PiruApp.swift
 # SyncPushHost.provider, so it syncs only while open.
 Piru/App/RemoteWake.swift
 
+# Key-value observing, which swift-corelibs-foundation does not implement; only UIKit code reads it.
+Piru/Extensions/NSObject+KeyValueChanges.swift
+
 # macOS-only companions (the iOS target excludes these the same way).
 *+macOS.swift
 
@@ -24,12 +27,12 @@ Piru/iOS/*
 Piru/Utilities/PlatformCompat.swift
 
 # Built on Apple frameworks Android lacks; Android/Platform/Frameworks+Android.swift declares
-# the same API with the feature off (Health, StoreKit, MapKit search, TipKit).
+# the same API with the feature off (Health, StoreKit, MapKit search).
 Piru/Integrations/HealthKitVitals.swift
 Piru/Integrations/HealthKitBodyMass.swift
 Piru/Data/Services/SkinShop.swift
 Piru/Views/Journal/DailyDose/LocationPickerView.swift
-Piru/Integrations/OnboardingTips.swift
+Piru/Extensions/CLLocationCoordinate2D+Extensions.swift
 
 # Custom ShapeStyles, which SkipFuseUI cannot bridge; Android/ContrastAwareStyles+Android.swift.
 Shared/ContrastAwareStyles.swift
@@ -42,6 +45,13 @@ Piru/Views/Components/ShareSheetPresenter.swift
 # App Intents (the Shortcuts actions); only PiruApp.swift names them. The `piru://quicklog`
 # prefill they share stays in the navigation and quick-log code, which Android compiles.
 Piru/Intents/*
+
+# The agent interface: built on the Shortcuts actions' logger above, and its transports
+# (App Intents, the Mac app's MCP server) are Apple's.
+Piru/Agent/*
+# Settings ▸ AI & Agents and the waiting-changes sheet, all over the agent interface above.
+# Settings lists no such screen on Android, and the sheet route draws nothing there.
+Piru/Views/Settings/Agents/*
 
 # The folder copy holds a security-scoped bookmark, which Android has no form of; Android backs
 # up to a folder through its own grant (Android/Backup/FolderBackup+Android.swift).
@@ -75,3 +85,9 @@ Piru/Views/QuickLog/QuickLogSplitLayout.swift
 # all empty.
 Piru/Views/Wardrobe/*
 Piru/Views/Diary/*
+
+# Devices & Backup ▸ Journal Tools: bulk fixes to the journal, each behind a Saved Copy, which is
+# StoreRecovery's SQLite online backup of the store file and has no PortableData form. The row
+# that opens them is left out on Android (DataStorageView).
+Piru/Data/JournalTools/*
+Piru/Views/Settings/JournalTools/*

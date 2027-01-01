@@ -105,6 +105,8 @@ private struct DiaryBar: ViewModifier {
 
 extension OutfitStore {
     func keepEarned(track: DiaryTrack) {
+        // The demo journal's pages earn nothing: they are not the person's.
+        guard !DemoJournal.shared.isShowing else { return }
         let earned = Set(WardrobeCatalog.prizes.filter(track.isEarned).map(\.id))
         guard !earned.isSubset(of: outfit.earned) else { return }
         outfit.earned.formUnion(earned)
@@ -144,7 +146,7 @@ private struct DiarySpeech: View {
 private struct DiaryWeek: View {
     let written: Set<String>
     @Binding var dayKey: String
-    @AppStorage(Diary.goalKey) private var goal = Diary.goalDefault
+    @AppStorage(.diaryGoal) private var goal
 
     private enum Metrics {
         static let mark: CGFloat = 34
@@ -208,7 +210,7 @@ private struct DiaryPageCard: View {
 
     @Environment(\.modelContext) private var modelContext
     @Query private var pages: [DiaryPage]
-    @AppStorage(Diary.questionsKey) private var questions = Diary.questionsDefault
+    @AppStorage(.diaryQuestions) private var questions
     @State private var note = ""
     @FocusState private var isWriting: Bool
 
@@ -484,9 +486,9 @@ private struct DiaryDoorCard: View {
 
 /// Which questions the page asks, and how many days a week to aim for.
 private struct DiaryOptions: View {
-    @AppStorage(Diary.goalKey) private var goal = Diary.goalDefault
-    @AppStorage(Diary.questionsKey) private var stored = Diary.questionsDefault
-    @AppStorage(DiaryToolbarItem.shownKey) private var showsInJournal = DiaryToolbarItem.defaultShown
+    @AppStorage(.diaryGoal) private var goal
+    @AppStorage(.diaryQuestions) private var stored
+    @AppStorage(.piruInJournal) private var showsInJournal
 
     var body: some View {
         Section("Questions") {
@@ -514,10 +516,7 @@ private struct DiaryOptions: View {
 /// Piru in the Journal's bar, dressed as they are today: the way into the Diary.
 struct DiaryToolbarItem: ToolbarContent {
     @Environment(\.appNavigator) private var navigator
-    @AppStorage(DiaryToolbarItem.shownKey) private var isShown = DiaryToolbarItem.defaultShown
-
-    static let shownKey = "piruInJournal"
-    static let defaultShown = false
+    @AppStorage(.piruInJournal) private var isShown
 
     private enum Metrics {
         static let side: CGFloat = 40

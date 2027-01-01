@@ -1,0 +1,217 @@
+Implement TimelineView with periodic, every-minute, animation and explicit schedules: https://github.com/skiptools/skip-fuse-ui/pull/210 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Animation/TimelineView.swift b/Sources/SkipSwiftUI/Animation/TimelineView.swift
+new file mode 100644
+index 0000000..0f0fe97
+--- /dev/null
++++ b/Sources/SkipSwiftUI/Animation/TimelineView.swift
+@@ -0,0 +1,209 @@
++// Copyright 2026 Skip
++import Foundation
++import SkipFuse
++import SkipUI
++
++/// A sequence of dates at which a `TimelineView` redraws its content.
++public protocol TimelineSchedule {
++    typealias Mode = TimelineScheduleMode
++
++    associatedtype Entries : Sequence where Self.Entries.Element == Date
++
++    func entries(from startDate: Date, mode: Self.Mode) -> Self.Entries
++}
++
++public enum TimelineScheduleMode : Sendable {
++    case normal
++    case lowFrequency
++}
++
++extension TimelineSchedule {
++    /// The first of this schedule's dates after `date`.
++    func nextDate(after date: Date) -> Date? {
++        return entries(from: date, mode: .normal).first { $0 > date }
++    }
++
++    /// The values whose change restarts the timeline: an animation paused or resumed, a new
++    /// interval. A periodic schedule's start date is left out, because `.periodic(from: .now, by:)`
++    /// written in a body takes a new start date on every render, and restarting on it would move
++    /// the next date an interval out each time the surrounding view renders.
++    var restartKey: String {
++        if let periodic = self as? PeriodicTimelineSchedule {
++            return "periodic \(periodic.interval)"
++        }
++        return String(describing: self)
++    }
++}
++
++extension TimelineSchedule where Self == PeriodicTimelineSchedule {
++    public static func periodic(from startDate: Date, by interval: TimeInterval) -> PeriodicTimelineSchedule {
++        return PeriodicTimelineSchedule(from: startDate, by: interval)
++    }
++}
++
++extension TimelineSchedule where Self == EveryMinuteTimelineSchedule {
++    public static var everyMinute: EveryMinuteTimelineSchedule {
++        return EveryMinuteTimelineSchedule()
++    }
++}
++
++extension TimelineSchedule where Self == AnimationTimelineSchedule {
++    public static var animation: AnimationTimelineSchedule {
++        return AnimationTimelineSchedule()
++    }
++
++    public static func animation(minimumInterval: Double? = nil, paused: Bool = false) -> AnimationTimelineSchedule {
++        return AnimationTimelineSchedule(minimumInterval: minimumInterval, paused: paused)
++    }
++}
++
++extension TimelineSchedule {
++    public static func explicit<S>(_ dates: S) -> ExplicitTimelineSchedule<S> where Self == ExplicitTimelineSchedule<S>, S : Sequence, S.Element == Date {
++        return ExplicitTimelineSchedule(dates)
++    }
++}
++
++/// Dates a fixed interval apart, aligned to a start date.
++public struct PeriodicTimelineSchedule : TimelineSchedule, Sendable {
++    private let startDate: Date
++    fileprivate let interval: TimeInterval
++
++    public init(from startDate: Date, by interval: TimeInterval) {
++        self.startDate = startDate
++        self.interval = interval
++    }
++
++    /// Starts at the schedule's last date at or before `startDate`, or at the schedule's start
++    /// when that is later.
++    public func entries(from startDate: Date, mode: TimelineScheduleMode) -> PeriodicTimelineSchedule.Entries {
++        guard interval > 0.0, startDate > self.startDate else {
++            return Entries(date: self.startDate, interval: interval)
++        }
++        let elapsed = (startDate.timeIntervalSince(self.startDate) / interval).rounded(.down)
++        return Entries(date: self.startDate.addingTimeInterval(elapsed * interval), interval: interval)
++    }
++
++    public struct Entries : Sequence, IteratorProtocol, Sendable {
++        var date: Date?
++        let interval: TimeInterval
++
++        public mutating func next() -> Date? {
++            let current = date
++            // A schedule without a positive interval has only its start date.
++            date = interval > 0.0 ? current?.addingTimeInterval(interval) : nil
++            return current
++        }
++    }
++}
++
++/// The start of every minute.
++public struct EveryMinuteTimelineSchedule : TimelineSchedule, Sendable {
++    public init() {
++    }
++
++    /// Starts at the start of the minute that holds `startDate`.
++    public func entries(from startDate: Date, mode: TimelineScheduleMode) -> EveryMinuteTimelineSchedule.Entries {
++        let minute = Calendar.current.dateInterval(of: .minute, for: startDate)?.start ?? startDate
++        return Entries(date: minute)
++    }
++
++    public struct Entries : Sequence, IteratorProtocol, Sendable {
++        var date: Date
++
++        public mutating func next() -> Date? {
++            defer {
++                date = Calendar.current.date(byAdding: .minute, value: 1, to: date) ?? date.addingTimeInterval(60.0)
++            }
++            return date
++        }
++    }
++}
++
++/// Dates as often as the display redraws, or no more often than a minimum interval, until paused.
++public struct AnimationTimelineSchedule : TimelineSchedule, Sendable {
++    private let minimumInterval: Double?
++    private let paused: Bool
++
++    public init(minimumInterval: Double? = nil, paused: Bool = false) {
++        self.minimumInterval = minimumInterval
++        self.paused = paused
++    }
++
++    /// Starts at `startDate`; a paused schedule has no other date.
++    public func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnimationTimelineSchedule.Entries {
++        return Entries(date: startDate, interval: max(minimumInterval ?? Self.frameInterval, Self.frameInterval), paused: paused)
++    }
++
++    public struct Entries : Sequence, IteratorProtocol, Sendable {
++        var date: Date?
++        let interval: TimeInterval
++        let paused: Bool
++
++        public mutating func next() -> Date? {
++            let current = date
++            date = paused ? nil : current?.addingTimeInterval(interval)
++            return current
++        }
++    }
++
++    private static let frameInterval = 1.0 / 60.0
++}
++
++/// The dates of a given sequence.
++public struct ExplicitTimelineSchedule<Entries> : TimelineSchedule where Entries : Sequence, Entries.Element == Date {
++    private let dates: Entries
++
++    public init(_ dates: Entries) {
++        self.dates = dates
++    }
++
++    public func entries(from startDate: Date, mode: TimelineScheduleMode) -> Entries {
++        return dates
++    }
++}
++
++/// A view that redraws its content at each date of a schedule.
++public struct TimelineView<Schedule, Content> where Schedule : TimelineSchedule {
++    private let schedule: Schedule
++    private let content: (TimelineViewDefaultContext) -> Content
++
++    public struct Context {
++        public enum Cadence : Comparable, Sendable {
++            case live
++            case seconds
++            case minutes
++        }
++
++        /// The date of the schedule entry being drawn.
++        public let date: Date
++
++        /// How often the content is redrawn; Android always draws it live.
++        public let cadence: Cadence
++
++        @available(*, unavailable)
++        public func invalidateTimelineContent() {
++            fatalError()
++        }
++    }
++}
++
++public typealias TimelineViewDefaultContext = TimelineView<EveryMinuteTimelineSchedule, Never>.Context
++
++extension TimelineView : View where Content : View {
++    public typealias Body = Never
++
++    public init(_ schedule: Schedule, @ViewBuilder content: @escaping (TimelineViewDefaultContext) -> Content) {
++        self.schedule = schedule
++        self.content = content
++    }
++}
++
++extension TimelineView : SkipUIBridging {
++    public var Java_view: any SkipUI.View {
++        let schedule = self.schedule
++        let content = self.content
++        return SkipUI.TimelineView(bridgedNextDate: { schedule.nextDate(after: $0) }, bridgedScheduleKey: schedule.restartKey, bridgedContent: { date in
++            (content(TimelineViewDefaultContext(date: date, cadence: .live)) as? any View)?.Java_viewOrEmpty ?? SkipUI.EmptyView()
++        })
++    }
++}

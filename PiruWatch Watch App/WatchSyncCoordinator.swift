@@ -41,15 +41,13 @@ final class WatchSyncCoordinator: NSObject {
     /// delivered long before it is answered, and the app relaunched in between. One
     /// whose transfer failed unseen is never answered: it shows for its own day only
     /// (``isTaken(_:in:)``), and goes when a later change is answered.
-    private var holds = UserDefaults.standard.data(forKey: WatchSyncCoordinator.holdsKey)
+    private var holds = Defaults[.watchMedHolds]
         .flatMap { try? JSONDecoder().decode([String: Hold].self, from: $0) } ?? [:] {
         didSet {
             guard holds != oldValue else { return }
-            UserDefaults.standard.set(try? JSONEncoder().encode(holds), forKey: Self.holdsKey)
+            Defaults[.watchMedHolds] = try? JSONEncoder().encode(holds)
         }
     }
-
-    private static let holdsKey = "watchMedHolds"
 
     func activate() {
         guard WCSession.isSupported() else { return }
@@ -139,7 +137,7 @@ final class WatchSyncCoordinator: NSObject {
         let generation = manifest.journalGeneration ?? 0
         guard JournalResetGeneration.accepts(manifest, after: self.manifest, minimumGeneration: JournalResetGeneration.current()) else { return }
         if generation > JournalResetGeneration.current() {
-            UserDefaults.standard.set(generation, forKey: JournalResetGeneration.key)
+            Defaults[.journalResetGeneration] = generation
             for transfer in WCSession.default.outstandingUserInfoTransfers {
                 if let payload = WatchDosePayload(userInfo: transfer.userInfo),
                    !JournalResetGeneration.accepts(payload, generation: generation) {
@@ -163,7 +161,7 @@ extension WatchSyncCoordinator: WCSessionDelegate {
     nonisolated func session(
         _ session: WCSession,
         activationDidCompleteWith _: WCSessionActivationState,
-        error _: Error?,
+        error _: any Error?,
     ) {
         // Decode off the delegate queue: the context dictionary isn't Sendable, the
         // manifest is — so only the manifest crosses onto the main actor.
@@ -179,7 +177,7 @@ extension WatchSyncCoordinator: WCSessionDelegate {
     nonisolated func session(
         _: WCSession,
         didFinish userInfoTransfer: WCSessionUserInfoTransfer,
-        error: Error?,
+        error: any Error?,
     ) {
         // A med change that never reached the phone is never answered: its hold lets go,
         // and the phone's state shows again. Decoded off the delegate queue, so only

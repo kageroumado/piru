@@ -129,6 +129,21 @@ struct TrayInteractionCheckTests {
         #expect(warning.counterpart?.entryID == alcohol.id)
     }
 
+    @Test
+    func `a long-half-life substance logged over 48h ago still warns against an interacting staged dose`() throws {
+        // Fluoxetine's ~48 h half-life keeps it pharmacologically active for ~10 days.
+        let fluoxetine = entry("Fluoxetine", amount: 20, hoursAgo: 4 * 24)
+        let warnings = TrayInteractionCheck.warnings(
+            stagedDoses: [InteractionChecker.ProspectiveDose(substanceName: "Tranylcypromine", amount: 10, unit: "mg", route: .oral)],
+            history: [fluoxetine],
+            at: .now,
+        )
+
+        let warning = try #require(warnings.first)
+        #expect(warning.severity == .dangerous)
+        #expect(warning.counterpart?.entryID == fluoxetine.id)
+    }
+
     // MARK: - Opt-in milder active interactions
 
     @Test

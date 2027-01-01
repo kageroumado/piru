@@ -12,7 +12,7 @@ struct GraphMilestoneClearanceTests {
     private let labelWidth: CGFloat = 49
 
     private func centerY(x: CGFloat, curve: @escaping (CGFloat) -> Double?) -> CGFloat? {
-        TimelineGraphRenderer.milestoneCenterY(
+        TimelineGraphAnnotations.centerY(
             x: x,
             labelCenterX: TimelineGraphRenderer.milestoneLabelCenterX(x, labelWidth: labelWidth, geom: geom),
             labelWidth: labelWidth,

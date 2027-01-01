@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import SwiftData
 import Testing
 @testable import Piru
@@ -153,5 +154,148 @@ struct RegionalBrandAndRegulatoryTests {
         #expect(usSertraline.regulatorDisplayName != nil)
         #expect(usSertraline.dataDate != nil)
         #expect(usSertraline.attributionLine?.contains("·") == true)
+    }
+
+    @Test
+    func `Two-axis shortBadge and fullDescription keep dispensing, legal status, and schedule distinct`() {
+        let usAdderall = SubstanceRegulatoryEntry(
+            countryCode: "US",
+            status: "controlled_rx",
+            legalStatus: .controlled,
+            dispensingStatus: .rx,
+            schedule: "Schedule II",
+            dispensingRegulatorSlug: "openfda-ndc",
+            legalSourceSlug: "dosewiki",
+            dataDate: "2026-12-31",
+        )
+        #expect(usAdderall.shortBadge == "Rx · Schedule II")
+        #expect(usAdderall.localizedFullDescription.contains("Controlled prescription"))
+        #expect(usAdderall.localizedFullDescription.contains("Schedule II"))
+        #expect(usAdderall.attributionLine == "FDA (openFDA NDC) · dose.wiki · 2026-12-31")
+
+        let ukDiamorphine = SubstanceRegulatoryEntry(
+            countryCode: "GB",
+            status: "controlled_rx",
+            legalStatus: .controlled,
+            dispensingStatus: .rx,
+            schedule: "Class A",
+        )
+        #expect(ukDiamorphine.shortBadge == "POM · Class A")
+        #expect(ukDiamorphine.localizedFullDescription.contains("POM"))
+        #expect(ukDiamorphine.localizedFullDescription.contains("Class A"))
+
+        let usMDMA = SubstanceRegulatoryEntry(
+            countryCode: "US",
+            status: "prohibited",
+            legalStatus: .prohibited,
+            dispensingStatus: .notDispensed,
+            schedule: "Schedule I",
+            legalSourceSlug: "dosewiki",
+        )
+        #expect(usMDMA.shortBadge == "Prohibited · Schedule I")
+        #expect(usMDMA.shortBadge?.localizedCaseInsensitiveContains("Controlled") != true)
+        #expect(usMDMA.localizedFullDescription == "Prohibited (Schedule I)")
+        #expect(SubstanceRegulatoryStatusFormatter.shortBadge(status: "prohibited", countryCode: "US") == "Prohibited")
+        #expect(SubstanceRegulatoryStatusFormatter.shortBadge(status: "prohibited", countryCode: "GB") == "Prohibited")
+        #expect(SubstanceRegulatoryStatusFormatter.fullDescription(status: "prohibited", countryCode: "US") == "Prohibited")
+
+        let deAnalog = SubstanceRegulatoryEntry(
+            countryCode: "DE",
+            status: "analog_covered",
+            legalStatus: .analogCovered,
+            dispensingStatus: .notDispensed,
+            schedule: "NpSG",
+        )
+        #expect(deAnalog.shortBadge == "Analog ban · NpSG")
+
+        let ptDecrim = SubstanceRegulatoryEntry(
+            countryCode: "PT",
+            status: "decriminalized",
+            legalStatus: .decriminalized,
+            dispensingStatus: .notDispensed,
+        )
+        #expect(ptDecrim.shortBadge == "Decriminalized")
+
+        let otcPrecursor = SubstanceRegulatoryEntry(
+            countryCode: "US",
+            status: "otc",
+            legalStatus: .precursorControlled,
+            dispensingStatus: .otc,
+        )
+        #expect(otcPrecursor.shortBadge == "OTC · Precursor")
+
+        let ukPharmacyScheduled = SubstanceRegulatoryEntry(
+            countryCode: "GB",
+            status: "pharmacy_only",
+            legalStatus: .controlled,
+            dispensingStatus: .pharmacyOnly,
+            schedule: "Group 2",
+        )
+        #expect(ukPharmacyScheduled.shortBadge == "P · Group 2")
+
+        let unscheduled = SubstanceRegulatoryEntry(
+            countryCode: "US",
+            status: "unscheduled",
+            legalStatus: .legal,
+            dispensingStatus: .notDispensed,
+        )
+        #expect(unscheduled.shortBadge == "Unscheduled")
+
+        #expect(SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: "dosewiki", displayName: nil) == "dose.wiki")
+        #expect(SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: "piru-curated", displayName: nil) == "Piru")
+    }
+
+    @Test
+    func `Regulatory reader reads two-axis columns and dual sources`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
+            try db.execute(sql: """
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
+                CREATE TABLE manifest (key TEXT PRIMARY KEY, value TEXT);
+                CREATE TABLE substance_regulatory (
+                    substance_id INTEGER NOT NULL,
+                    country_code TEXT NOT NULL,
+                    legal_status TEXT,
+                    dispensing_status TEXT,
+                    status TEXT NOT NULL,
+                    schedule TEXT,
+                    approved_generic_name TEXT,
+                    legal_note TEXT,
+                    source_id INTEGER NOT NULL,
+                    dispensing_source_id INTEGER,
+                    legal_source_id INTEGER,
+                    PRIMARY KEY (substance_id, country_code)
+                );
+                INSERT INTO manifest VALUES ('generated_at', '2026-12-31T00:00:00Z');
+                INSERT INTO sources VALUES (1, 'openfda-ndc', 'openFDA NDC'), (2, 'dosewiki', 'dose.wiki');
+                INSERT INTO substance_regulatory VALUES
+                    (1, 'US', 'controlled', 'rx', 'controlled_rx', 'Schedule II', 'Amphetamine', 'Prescription stimulant', 1, 1, 2),
+                    (1, 'PT', 'decriminalized', 'none', 'decriminalized', NULL, NULL, 'Personal possession decriminalized', 2, NULL, 2);
+            """)
+        }
+
+        try db.read { db in
+            let us = try #require(try SubstanceReadModel.regulatoryEntry(db: db, substanceID: 1, countryCode: "us"))
+            #expect(us.legalStatus == .controlled)
+            #expect(us.dispensingStatus == .rx)
+            #expect(us.schedule == "Schedule II")
+            #expect(us.legalNote == "Prescription stimulant")
+            #expect(us.dispensingRegulatorSlug == "openfda-ndc")
+            #expect(us.legalSourceSlug == "dosewiki")
+            #expect(us.shortBadge == "Rx · Schedule II")
+            #expect(us.attributionLine == "FDA (openFDA NDC) · dose.wiki · 2026-12-31")
+
+            let dummySubstance = Substance(
+                name: "Amphetamine",
+                aliases: [],
+                category: .stimulant,
+                defaultRoute: .oral,
+                routes: [],
+                effects: [],
+            )
+            // Local region checked first; falls back to US only when local region has no row.
+            #expect(SubstanceReadModel.loadRegulatorySummary(db: db, substanceID: 1, substance: dummySubstance, regionCode: "PT") == "Decriminalized")
+            #expect(SubstanceReadModel.loadRegulatorySummary(db: db, substanceID: 1, substance: dummySubstance, regionCode: "JP") == "Rx · Schedule II")
+        }
     }
 }

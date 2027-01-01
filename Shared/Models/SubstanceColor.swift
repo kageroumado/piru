@@ -1,6 +1,6 @@
 import Foundation
-import os
 import SwiftData
+import Synchronization
 
 /// The color of one substance the user has met.
 ///
@@ -110,7 +110,7 @@ extension [SubstanceColor] {
 /// name. The app installs it once the catalog is loaded; the widget and the
 /// Live Activity have no catalog and leave it empty.
 nonisolated enum CatalogTints {
-    private static let storage = OSAllocatedUnfairLock<[String: P3Color]>(initialState: [:])
+    private static let storage = Mutex<[String: P3Color]>([:])
 
     static func install(_ tints: [String: P3Color]) {
         storage.withLock { $0 = tints }

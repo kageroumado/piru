@@ -29,7 +29,12 @@ struct SavedCopiesView: View {
         .alert("Restored", isPresented: $restoreComplete) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Your data was restored. Restart Piru to load it.")
+            if let linksUp = model.restoredLinksUp {
+                let message = "\(String(localized: "Your data was restored. Restart Piru to load it.")) \(linksUp.message)"
+                Text(message)
+            } else {
+                Text("Your data was restored. Restart Piru to load it.")
+            }
         }
     }
 
@@ -39,7 +44,9 @@ struct SavedCopiesView: View {
 
     private func restore(_ store: RecoverableStore) {
         pendingRestore = nil
-        restoreComplete = model.restoreRecoverable(store)
+        Task(name: "Restore saved copy") {
+            restoreComplete = await model.restoreRecoverable(store)
+        }
     }
 }
 
@@ -64,6 +71,7 @@ private struct SavedCopiesSection: View {
             }
         } footer: {
             Text("Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file.")
+                .wrappingFooter()
         }
     }
 }
@@ -109,6 +117,7 @@ private enum SavedCopyFormat {
         case "prepsid": "Before an Update"
         case StoreRecovery.mergeReason: "Before a Merge"
         case StoreRecovery.mergeUndoReason: "Before a Merge Was Undone"
+        case StoreRecovery.journalToolsReason: "Before a Journal Tool"
         case "empty-before-recovery": "Recovered Data"
         default: "Saved Copy"
         }

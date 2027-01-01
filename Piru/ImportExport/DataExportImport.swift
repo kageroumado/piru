@@ -6,21 +6,6 @@ import WidgetKit
 
 // MARK: - Millisecond Timestamps
 
-extension Date {
-    /// Whole milliseconds since 1970, at the nearest end of `Int64` for a time
-    /// past it: `Int64(_:)` traps there, and a stored date can be that far out.
-    nonisolated var msSince1970: Int64 {
-        Int64(saturating: timeIntervalSince1970 * 1_000)
-    }
-
-    /// A file's millisecond timestamp, held to `distantPast ... distantFuture`.
-    /// That keeps `.distantPast`, which a model stores for "no date", exactly
-    /// as written, and every date inside it converts back to milliseconds.
-    nonisolated init(ms: Int64) {
-        self = min(max(Date(timeIntervalSince1970: Double(ms) / 1_000.0), .distantPast), .distantFuture)
-    }
-}
-
 /// Structured counts returned by every journal import so completion screens
 /// can report exactly what arrived, what was skipped, and why.
 nonisolated struct ImportSummary: Equatable, Sendable {
@@ -198,31 +183,36 @@ enum DataExportImport {
         }
     }
 
-    /// Gather on the main actor, then encode off it. Lets the caller show a
-    /// spinner that actually animates while the heavy `JSONEncoder` work runs on
-    /// a background task.
+    /// Gathers on the main actor, or every journal on ``DatabaseActor`` from
+    /// what is saved, then encodes off it. Lets the caller show a spinner that
+    /// actually animates while the heavy `JSONEncoder` work runs.
     @MainActor
     static func exportJSONInBackground(
         format: ExportFormat,
         context: ModelContext,
         customStore: CustomSubstanceStore = .shared,
     ) async throws -> Data {
+        let file: any Encodable & Sendable
         switch format {
         case .piru:
-            let file = try makePiruFile(context: context, customStore: customStore, settings: .live)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePiruFile(context: context, customStore: customStore, settings: .live)
         case .piruEveryone:
-            let file = try makeBackupFile(context: context)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            context.saveOrLog("export every journal")
+            file = try await captureBackupFile(context: context)
         case .psyLog:
-            let file = try makePsyLogFile(context: context, customStore: customStore)
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePsyLogFile(context: context, customStore: customStore)
         case .psyLogEveryone:
-            let file = try makePsyLogFile(people: everyone(activeContext: context, customStore: customStore))
-            return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
+            file = try makePsyLogFile(people: everyone(activeContext: context, customStore: customStore))
         case .spreadsheet:
             return try spreadsheetCSV(context: context)
         }
+        return try await encodeJSONOffMain(file)
+    }
+
+    /// ``encodeJSON(_:)`` off the caller's actor.
+    @concurrent
+    nonisolated static func encodeJSONOffMain(_ value: any Encodable & Sendable) async throws -> Data {
+        try encodeJSON(value)
     }
 
     nonisolated static func encodeJSON(_ value: some Encodable & Sendable) throws -> Data {
@@ -314,6 +304,9 @@ enum DataExportImport {
     /// profiles' stores (``PsyLogImportMapping``); without it only the file
     /// owner's doses import. Each store written into is finished and committed
     /// under its own profile's scope.
+    ///
+    /// A Piru file's public links are taken only under `links`, which only the
+    /// restore of a backup sealed with this device's own key passes (``importNativeRecords(_:context:links:)``).
     @MainActor
     @discardableResult
     static func importJSON(
@@ -323,6 +316,7 @@ enum DataExportImport {
         mode: ImportMode = .merge,
         settings: SettingsScope = .live,
         psyLogRouting: PsyLogRouting? = nil,
+        links: PublicShareRestorePolicy? = nil,
     ) throws -> ImportSummary {
         var fileSettings: PiruSettingsData?
         var otherStores: [PsyLogImportedStore] = []
@@ -330,7 +324,7 @@ enum DataExportImport {
         switch try classify(data) {
         case let .piruNative(appVersion):
             do {
-                let result = try importPiruNative(data: data, context: context, customStore: customStore)
+                let result = try importPiruNative(data: data, context: context, customStore: customStore, links: links)
                 fileSettings = result.settings
                 summary = result.summary
             } catch let error as DecodingError {
@@ -398,6 +392,7 @@ enum DataExportImport {
     static func commitImport(context: ModelContext) throws {
         try context.save()
         DoseLogService.shared.changed()
+        LaunchPassGate.recordArrivals()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -418,7 +413,7 @@ enum DataExportImport {
         UsageLayoutStore.shared.reloadFromDefaults()
         SearchHistoryStore.shared.reloadFromDefaults()
         DoseNotificationManager.syncMedReminders(in: container.mainContext)
-        Task(name: "Rewarm substance catalog") { await SubstanceStore.shared.ensureAllLoaded() }
+        Task(name: "Rewarm substance catalog") { await SubstanceStore.loaded() }
     }
 
     /// A user-facing message for an import failure: what the file is when no
@@ -426,7 +421,7 @@ enum DataExportImport {
     /// `DecodingError`'s stock `localizedDescription` ("The data couldn't be
     /// read because it is missing.") names neither the field nor the file
     /// shape, which made real user reports undiagnosable.
-    nonisolated static func importErrorMessage(for error: Error) -> String {
+    nonisolated static func importErrorMessage(for error: any Error) -> String {
         switch error {
         case ImportFileError.empty:
             String(localized: "The file is empty. Export again and wait for the save to finish before importing.")
@@ -490,11 +485,16 @@ enum DataExportImport {
     /// Every custom substance a Piru file carries, in each of its profiles'
     /// journals, or an older Piru PsychonautWiki-format export does; empty for
     /// any other file.
+    /// The custom substances a Piru file holds, in every profile's journal.
+    nonisolated static func customSubstances(of file: PiruFile) -> [PiruCustomSubstanceData] {
+        file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+    }
+
     nonisolated static func customSubstances(in data: Data) -> [PiruCustomSubstanceData] {
         switch try? classify(data) {
         case .piruNative:
             guard let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
-            return file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+            return customSubstances(of: file)
         case .psyLog:
             return (try? JSONDecoder().decode(PsyLogFile.self, from: data))?.piruCustomSubstances ?? []
         default:

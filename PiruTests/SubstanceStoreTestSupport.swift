@@ -16,7 +16,7 @@ import Testing
 @MainActor
 func makeIsolatedSubstanceStore() throws -> (store: SubstanceStore, tempDir: URL) {
     let tempDir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
-        .appendingPathComponent("piru-store-tests-\(UUID().uuidString)", isDirectory: true)
+        .appending(path: "piru-store-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     let bundledDB = try #require(
         Bundle(for: SubstanceStore.self).url(forResource: "piru-substances", withExtension: "sqlite"),
@@ -24,7 +24,7 @@ func makeIsolatedSubstanceStore() throws -> (store: SubstanceStore, tempDir: URL
     )
     let store = SubstanceStore(
         substancesDBURL: bundledDB,
-        userPrefsDBURL: tempDir.appendingPathComponent("piru-user-prefs.sqlite"),
+        userPrefsDBURL: tempDir.appending(path: "piru-user-prefs.sqlite"),
         prewarmsAllCache: false,
     )
     return (store, tempDir)

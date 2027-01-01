@@ -49,7 +49,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import overlay_lib as L  # noqa: E402
+import overlay_lib as L
 
 
 def build_survey(db: dict) -> dict:

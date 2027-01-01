@@ -5,7 +5,7 @@ extension FileManager {
     /// its temporary folder out of every backup, so there it is a folder in Application Support.
     var backedUpTemporaryDirectory: URL {
         #if os(macOS)
-            let root = urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("tests")
+            let root = URL.applicationSupportDirectory.appending(path: "tests", directoryHint: .isDirectory)
             try? createDirectory(at: root, withIntermediateDirectories: true)
             return root
         #else

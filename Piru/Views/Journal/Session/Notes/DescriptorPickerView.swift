@@ -218,12 +218,3 @@ struct DescriptorHitLabel: View {
         .accessibilityElement(children: .combine)
     }
 }
-
-extension String {
-    /// The string with its first character uppercased: the vocabulary stores
-    /// names in lowercase ("body load").
-    var capitalizedFirst: String {
-        guard let first else { return self }
-        return first.uppercased() + dropFirst()
-    }
-}

@@ -7,11 +7,11 @@ import UIKit
 private extension SessionStateExport.Phase {
     var color: Color {
         switch self {
-        case .onset: Color(hex: "9B9BA1")
-        case .comeup: Color(hex: "3A8DEF")
-        case .peak: Color(hex: "34C759")
-        case .offset: Color(hex: "FF9F0A")
-        case .after: Color(hex: "9B9BA1")
+        case .onset: Oklch(l: 0.6914, c: 0.0087, h: 286.17).displayP3.color
+        case .comeup: Oklch(l: 0.6416, c: 0.1672, h: 254.76).displayP3.color
+        case .peak: Oklch(l: 0.7303, c: 0.1944, h: 147.44).displayP3.color
+        case .offset: Oklch(l: 0.7824, c: 0.1711, h: 67.22).displayP3.color
+        case .after: Oklch(l: 0.6914, c: 0.0087, h: 286.17).displayP3.color
         }
     }
 }
@@ -54,10 +54,10 @@ enum SessionReportPDF {
 struct SessionReportView: View {
     let export: SessionStateExport
 
-    private let ink = Color(hex: "201519")
-    private let ink2 = Color(hex: "6B5860")
-    private let hair = Color(hex: "E7D8DE")
-    private let panel = Color(hex: "FBF4F6")
+    private let ink = Oklch(l: 0.2115, c: 0.0193, h: 355.24).displayP3.color
+    private let ink2 = Oklch(l: 0.4820, c: 0.0276, h: 350.96).displayP3.color
+    private let hair = Oklch(l: 0.8960, c: 0.0183, h: 351.19).displayP3.color
+    private let panel = Oklch(l: 0.9731, c: 0.0079, h: 357.80).displayP3.color
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -144,10 +144,7 @@ struct SessionReportView: View {
     }
 
     private func shortTime(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.timeStyle = .short
-        f.dateStyle = .none
-        return f.string(from: date)
+        date.formatted(date: .omitted, time: .shortened)
     }
 
     private func sectionHeader(_ key: LocalizedStringKey) -> some View {
@@ -216,10 +213,10 @@ struct SessionReportView: View {
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(Color(hex: "FBF0E4"))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: "F0D9B8"), lineWidth: 1))
+        .background(Oklch(l: 0.9605, c: 0.0199, h: 70.00).displayP3.color)
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Oklch(l: 0.8958, c: 0.0505, h: 76.86).displayP3.color, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 10))
-        .foregroundStyle(Color(hex: "7C5210"))
+        .foregroundStyle(Oklch(l: 0.4740, c: 0.0944, h: 72.36).displayP3.color)
     }
 
     // MARK: Subjective
@@ -347,7 +344,7 @@ struct SessionReportView: View {
     }
 
     private func fmt(_ v: Double, _ unit: String) -> String {
-        let s = v >= 100 ? String(format: "%.0f", v) : String(format: "%.1f", v)
+        let s = v.formatted(.number.precision(.fractionLength(v >= 100 ? 0 : 1)).grouping(.never))
         return "\(s) \(unit)"
     }
 
@@ -360,9 +357,8 @@ struct SessionReportView: View {
     }
 
     private func milestones(_ group: SessionStateExport.EliminationGroup) -> [(String, String)] {
-        let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
         func clock(_ d: Date) -> String {
-            f.string(from: d)
+            d.formatted(date: .omitted, time: .shortened)
         }
         switch group.model {
         case let .firstOrder(_, _, _, t50, t90, cleared):
@@ -416,7 +412,7 @@ private struct PhaseTimelineBar: View {
                 }
                 // Intensity curve.
                 intensityPath(width: w, height: barY - 2)
-                    .stroke(Color(hex: "201519").opacity(0.35), lineWidth: 0.8)
+                    .stroke(Oklch(l: 0.2115, c: 0.0193, h: 355.24).displayP3.color.opacity(0.35), lineWidth: 0.8)
                 // Now marker (live only).
                 if showNow {
                     Rectangle()

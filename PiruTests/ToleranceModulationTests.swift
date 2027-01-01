@@ -33,7 +33,7 @@ struct ToleranceModulationTests {
     }
 
     static func simulate(_ entries: [DoseEntry]) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
-        ToleranceStore.simulate(entries: entries, now: now, weightKg: 70) {
+        ToleranceReplay.simulate(entries: entries, now: now, weightKg: 70) {
             SubstanceStore.shared.pharmacologyParameters(forSubstanceName: $0)
         }
     }

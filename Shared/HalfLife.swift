@@ -111,7 +111,7 @@ nonisolated struct HalfLife: Hashable, Codable, Sendable {
         }
         return value == value.rounded()
             ? String(Int(value.rounded()))
-            : String(format: "%.1f", value)
+            : value.formatted(.number.precision(.fractionLength(1)).grouping(.never))
     }
 
     /// One half-life as text, in the unit it reads best in: `"14 h"`, `"45 min"`, `"3.1 days"`.

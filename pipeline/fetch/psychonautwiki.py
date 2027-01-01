@@ -19,22 +19,31 @@ schema as `data/intermediate/sourced-substances.json`, with
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
 from pathlib import Path
 from typing import Any
-from urllib import request as urlrequest
-from urllib.error import HTTPError, URLError
+
+import httpx
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "pipeline"))
+from http_client import create_client, post_json  # noqa: E402
 
 ENDPOINT = "https://api.psychonautwiki.org/"
-OUTPUT = Path(__file__).resolve().parents[2] / "data" / "sources" / "psychonautwiki.json"
+OUTPUT = REPO / "data" / "sources" / "psychonautwiki.json"
+PAGE_SIZE = 100
+#: Minimum usable records required before overwriting the committed snapshot.
+MIN_RECORDS = 200
+TIMEOUT = 30.0
+RETRIES = 4
+SPACING = 0.25
 
-LIST_QUERY = "{ substances(limit: 5000) { name } }"
-
-DETAIL_QUERY_TEMPLATE = """
+PAGE_QUERY_TEMPLATE = """
 {
-  substances(query: %s) {
+  substances(limit: %d, offset: %d) {
     name
     url
     commonNames
@@ -66,33 +75,29 @@ DETAIL_QUERY_TEMPLATE = """
 """.strip()
 
 
-def post(query: str, timeout: int = 20) -> dict[str, Any]:
-    body = json.dumps({"query": query}).encode("utf-8")
-    req = urlrequest.Request(
-        ENDPOINT,
-        data=body,
-        method="POST",
-        headers={"Content-Type": "application/json", "User-Agent": "piru-pw-snapshot/1.0"},
-    )
-    with urlrequest.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read())
-
-
-def fetch_with_retry(query: str, *, attempts: int = 4) -> dict[str, Any] | None:
-    delay = 1.5
-    for attempt in range(1, attempts + 1):
-        try:
-            payload = post(query)
-        except (HTTPError, URLError, TimeoutError) as exc:
-            print(f"  retry {attempt}/{attempts}: {exc}", file=sys.stderr)
-            time.sleep(delay)
-            delay *= 2
-            continue
-        if "errors" in payload:
-            print(f"  GraphQL errors: {payload['errors']}", file=sys.stderr)
-            return None
-        return payload.get("data") or {}
-    return None
+def fetch_page(client: httpx.Client, *, limit: int, offset: int) -> list[dict[str, Any]] | None:
+    query = PAGE_QUERY_TEMPLATE % (limit, offset)
+    try:
+        payload = post_json(
+            ENDPOINT,
+            {"query": query},
+            client=client,
+            retries=RETRIES,
+        )
+    except (httpx.HTTPError, ValueError) as exc:
+        print(f"  page offset={offset} failed: {exc}", file=sys.stderr)
+        return None
+    if not isinstance(payload, dict):
+        print(f"  page offset={offset}: unexpected payload type", file=sys.stderr)
+        return None
+    if "errors" in payload:
+        print(f"  GraphQL errors at offset={offset}: {payload['errors']}", file=sys.stderr)
+        return None
+    substances = (payload.get("data") or {}).get("substances")
+    if not isinstance(substances, list):
+        print(f"  page offset={offset}: missing substances list", file=sys.stderr)
+        return None
+    return [s for s in substances if isinstance(s, dict)]
 
 
 # ---------------------------------------------------------------------------
@@ -302,59 +307,71 @@ def to_record(substance: dict) -> dict | None:
 
 
 def main() -> int:
-    print(
-        f"Fetching PsychonautWiki snapshot → {OUTPUT.relative_to(Path.cwd()) if OUTPUT.is_relative_to(Path.cwd()) else OUTPUT}",
-        file=sys.stderr,
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="fetch and validate without writing the snapshot",
     )
-    list_data = fetch_with_retry(LIST_QUERY)
-    if not list_data:
-        print("Failed to list PW substances.", file=sys.stderr)
-        return 1
-    names = sorted(
-        {
-            (s.get("name") or "").strip()
-            for s in (list_data.get("substances") or [])
-            if s.get("name")
-        }
-    )
-    print(f"  {len(names)} substances to fetch", file=sys.stderr)
+    args = parser.parse_args()
 
-    records: list[dict] = []
-    failed: list[str] = []
-    for i, name in enumerate(names, start=1):
-        # Quote-escape the name for the inline GraphQL query.
-        escaped = json.dumps(name)
-        query = DETAIL_QUERY_TEMPLATE % escaped
-        data = fetch_with_retry(query)
-        if not data:
-            failed.append(name)
-            continue
-        for substance in data.get("substances") or []:
-            if not isinstance(substance, dict):
-                continue
-            # PW search can return prefix matches — keep only the exact name.
-            if (substance.get("name") or "").strip().lower() != name.lower():
-                continue
-            record = to_record(substance)
-            if record:
-                records.append({"provenance": "psychonautwiki", "substance": record})
-        if i % 25 == 0:
+    target = OUTPUT.relative_to(Path.cwd()) if OUTPUT.is_relative_to(Path.cwd()) else OUTPUT
+    print(f"Fetching PsychonautWiki snapshot → {target}", file=sys.stderr)
+
+    by_name: dict[str, dict[str, Any]] = {}
+    total_fetched = 0
+    offset = 0
+
+    with create_client(timeout=TIMEOUT) as client:
+        while True:
+            page = fetch_page(client, limit=PAGE_SIZE, offset=offset)
+            if page is None:
+                print(
+                    f"Aborting: failed to fetch page at offset={offset}; snapshot left untouched.",
+                    file=sys.stderr,
+                )
+                return 1
+            if not page:
+                break
+            total_fetched += len(page)
+            for substance in page:
+                record = to_record(substance)
+                if record:
+                    by_name[record["name"].lower()] = {
+                        "provenance": "psychonautwiki",
+                        "substance": record,
+                    }
             print(
-                f"  {i}/{len(names)}: {len(records)} records, {len(failed)} failures",
+                f"  offset={offset}: +{len(page)} raw ({len(by_name)} usable records)",
                 file=sys.stderr,
             )
-        # Polite rate limit — PW has historically been ratelimited under load.
-        time.sleep(0.15)
+            if len(page) < PAGE_SIZE:
+                break
+            offset += len(page)
+            time.sleep(SPACING)
 
-    records.sort(key=lambda r: r["substance"]["name"].lower())
+    records = sorted(by_name.values(), key=lambda r: r["substance"]["name"].lower())
+    if len(records) < MIN_RECORDS:
+        print(
+            f"Aborting: only {len(records)} usable records (minimum {MIN_RECORDS}); "
+            "refusing to overwrite snapshot.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.dry_run:
+        print(
+            f"\n✓ Dry run OK: {len(records)} usable records from {total_fetched} substances",
+            file=sys.stderr,
+        )
+        return 0
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
-
-    print(f"\n✓ Wrote {len(records)} records to {OUTPUT}", file=sys.stderr)
-    if failed:
-        print(f"  ! {len(failed)} substances failed:", file=sys.stderr)
-        for n in failed:
-            print(f"    - {n}", file=sys.stderr)
+    print(
+        f"\n✓ Wrote {len(records)} records (from {total_fetched} substances) to {OUTPUT}",
+        file=sys.stderr,
+    )
     return 0
 
 

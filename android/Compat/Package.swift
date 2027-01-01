@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 import CompilerPluginSupport
 import PackageDescription
 
@@ -7,9 +7,20 @@ import PackageDescription
 /// `.when(platforms: [.android, .linux])`.
 let portable: [Platform] = [.android, .linux]
 
+/// The app's Swift settings, as in PiruCore, so a linked-in app file means what it means there.
+let appSwiftSettings: [SwiftSetting] = [
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("ImmutableWeakCaptures"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+]
+
 let package = Package(
     name: "PiruCompat",
-    platforms: [.iOS(.v26), .macOS(.v26)],
+    platforms: [.iOS(.v27), .macOS(.v27)],
     products: [
         .library(name: "os", targets: ["os"]),
         .library(name: "OSLog", targets: ["OSLog"]),
@@ -77,80 +88,45 @@ let package = Package(
                 .product(name: "Crypto", package: "swift-crypto"),
             ],
             exclude: ["staged-sources.txt", "stage_file.py"],
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
             plugins: ["StageSources"],
         ),
         // The update check's release picking and version order: the app's own file, linked in from
         // app/Sources/Piru/Android/Update, which needs nothing past Foundation.
         .testTarget(
             name: "AppReleaseTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         // Grammar agreement for counted phrases: the app's own file, linked in from
         // app/Sources/Piru/Android/Platform, which needs nothing past Foundation.
         .testTarget(
             name: "InflectionTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         // The pairing QR code as Android draws it, read back with Core Image: the app's own file,
         // linked in from app/Sources/Piru/Android/Platform, which needs only Foundation.
         .testTarget(
             name: "QRCodeTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         // A share's compressed body as Android writes and reads it, against Apple's Compression:
         // the app's own file, linked in from app/Sources/Piru/Android/Platform, which needs only
         // Foundation and zlib.
         .testTarget(
             name: "ShareCompressionTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         // The launch-arguments file a debug build reads: the app's own file, linked in from
         // app/Sources/Piru/Android/Platform, which needs only Foundation.
         .testTarget(
             name: "LaunchArgumentsTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         // The collections the Android defaults store as JSON text: the app's own file, linked in
         // from app/Sources/Piru/Android/Platform, which needs only Foundation.
         .testTarget(
             name: "UserDefaultsTests",
-            swiftSettings: [
-                .defaultIsolation(MainActor.self),
-                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-                .enableUpcomingFeature("InferIsolatedConformances"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-            ],
+            swiftSettings: appSwiftSettings,
         ),
         .plugin(name: "StageSources", capability: .buildTool()),
     ],

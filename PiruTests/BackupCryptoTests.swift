@@ -286,8 +286,8 @@ struct BackupCryptoForeignDeviceKeyTests {
     @Test
     func `The key as that device shows it unlocks a picked file`() async throws {
         let text = BackupCrypto.keyText(foreignKeyBytes)
-        #expect(try await BackupFileImport.unlock(locked(), keyText: text) == plaintext)
-        #expect(try await BackupFileImport.unlock(locked(), keyText: text.lowercased()) == plaintext)
+        #expect(try await BackupFileImport.unlock(locked(), keyText: text).plaintext == plaintext)
+        #expect(try await BackupFileImport.unlock(locked(), keyText: text.lowercased()).plaintext == plaintext)
     }
 
     @Test
@@ -309,5 +309,85 @@ struct BackupCryptoForeignDeviceKeyTests {
             guard case .notABackupKey = error as? BackupManager.ManagerError else { return false }
             return true
         }
+    }
+}
+
+/// Whose key sealed a backup decides whether its public links come back: only a key this
+/// device holds says the owner sealed it. A passphrase or a key typed in could be anyone's.
+@Suite("BackupCrypto — sealed with this device's own key")
+struct BackupCryptoOwnKeyTests {
+    let plaintext = Data("a journal and its links".utf8)
+
+    @Test
+    func `A backup the device key sealed is the device's own, and only under that key`() throws {
+        let deviceKey = SymmetricKey(size: .bits256)
+        let sealed = try BackupCrypto.encrypt(plaintext, deviceKey: deviceKey)
+        #expect(BackupCrypto.opensWithOwnKey(sealed, storedKey: nil, deviceKey: deviceKey))
+        #expect(!BackupCrypto.opensWithOwnKey(sealed, storedKey: nil, deviceKey: SymmetricKey(size: .bits256)))
+        #expect(!BackupCrypto.opensWithOwnKey(sealed, storedKey: nil, deviceKey: nil))
+    }
+
+    @Test
+    func `An automatic backup under the stored passphrase key is the device's own, and an export with the same passphrase is not`() throws {
+        let stored = try BackupCrypto.makePassphraseKey("own words", rounds: 100_000)
+        let automatic = try BackupCrypto.encrypt(plaintext, with: stored)
+        #expect(BackupCrypto.opensWithOwnKey(automatic, storedKey: stored, deviceKey: nil))
+        #expect(!BackupCrypto.opensWithOwnKey(automatic, storedKey: nil, deviceKey: SymmetricKey(size: .bits256)))
+
+        let exported = try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: "own words", rounds: 100_000)
+        #expect(!BackupCrypto.opensWithOwnKey(exported, storedKey: stored, deviceKey: nil))
+    }
+
+    @Test
+    func `A backup that names the stored key's salt but was sealed under another key is not the device's own`() throws {
+        let stored = try BackupCrypto.makePassphraseKey("own words", rounds: 100_000)
+        let other = try BackupCrypto.makePassphraseKey("someone else's", rounds: 100_000)
+        let forged = try BackupCrypto.encrypt(
+            plaintext, with: BackupCrypto.StoredPassphraseKey(salt: stored.salt, rounds: stored.rounds, key: other.key),
+        )
+        #expect(!BackupCrypto.opensWithOwnKey(forged, storedKey: stored, deviceKey: nil))
+    }
+
+    @Test
+    func `A backup opened with a typed passphrase or a typed key is not the device's own`() async throws {
+        let exported = try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: "pw", rounds: 100_000)
+        let byPassphrase = try await BackupFileImport.unlock(
+            BackupFileImport.LockedBackup(envelope: exported, needsPassphrase: true), passphrase: "pw",
+        )
+        #expect(byPassphrase.plaintext == plaintext)
+        #expect(!byPassphrase.sealedWithOwnKey)
+
+        let key = SymmetricKey(size: .bits256)
+        let sealed = try BackupCrypto.encrypt(plaintext, deviceKey: key)
+        let byKey = try await BackupFileImport.unlock(
+            BackupFileImport.LockedBackup(envelope: sealed, needsPassphrase: false),
+            keyText: BackupCrypto.keyText(key.withUnsafeBytes { Data($0) }),
+        )
+        #expect(byKey.plaintext == plaintext)
+        #expect(!byKey.sealedWithOwnKey)
+    }
+}
+
+/// The decoy journal opens a backup as a device without its own keys would.
+@Suite("Backups opened without this device's keys")
+nonisolated struct BackupOpenWithoutOwnKeysTests {
+    private let plaintext = Data("journal".utf8)
+
+    @Test
+    func `A device-key backup reads as sealed with a key this device lacks`() throws {
+        let envelope = try BackupCrypto.encrypt(plaintext, deviceKey: SymmetricKey(size: .bits256))
+        #expect(throws: BackupCrypto.BackupError.deviceKeyUnavailable) {
+            try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: "anything")
+        }
+    }
+
+    @Test
+    func `An automatic backup asks for its passphrase instead of opening with the kept key`() throws {
+        let stored = try BackupCrypto.makePassphraseKey("correct horse", rounds: 100_000)
+        let envelope = try BackupCrypto.encrypt(plaintext, with: stored)
+        #expect(throws: BackupCrypto.BackupError.emptyPassphrase) {
+            try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: nil)
+        }
+        #expect(try BackupCrypto.decryptWithoutOwnKeys(envelope, passphrase: "correct horse") == plaintext)
     }
 }

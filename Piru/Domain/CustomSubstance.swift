@@ -127,7 +127,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         case createdAt
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
@@ -147,7 +147,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         createdAt = try c.decode(Date.self, forKey: .createdAt)
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)
@@ -442,17 +442,13 @@ extension Substance {
 /// use.
 ///
 /// A lightweight `[canonicalName.lowercased(): displayName]` map is still
-/// mirrored into the app group (``displayNameMapKey``) so the widget/Live-Activity
+/// mirrored into the app group (`DefaultsKey.substanceDisplayNames`) so the widget/Live-Activity
 /// targets can apply personal display names without reading the store.
 @Observable @MainActor
 final class CustomSubstanceStore {
     static let shared = CustomSubstanceStore()
 
     private static let appGroupID = AppIdentity.appGroup
-    /// Lightweight `[canonicalName.lowercased(): displayName]` map mirrored into
-    /// the app group so the widget/Live-Activity targets can apply personal
-    /// display names without linking the full custom-substance model.
-    static let displayNameMapKey = "piru.substanceDisplayNames.v1"
 
     private(set) var all: [CustomSubstanceEntry] = []
 
@@ -535,6 +531,11 @@ final class CustomSubstanceStore {
 
     // MARK: - Mutations
 
+    /// An edit of the person's own: a relabel can take a name off what a public link shows.
+    private func edited() {
+        PublicShareAutoUpdater.shared.relabeled()
+    }
+
     func add(_ entry: CustomSubstanceEntry) {
         guard let context else { return }
         // Enforce unique lowercased names — replace any existing same-named
@@ -546,6 +547,7 @@ final class CustomSubstanceStore {
         context.insert(CustomSubstanceRecord(entry))
         save()
         reload()
+        edited()
     }
 
     func update(_ entry: CustomSubstanceEntry) {
@@ -557,6 +559,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     func delete(_ entry: CustomSubstanceEntry) {
@@ -566,6 +569,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     func delete(at offsets: IndexSet) {
@@ -578,6 +582,7 @@ final class CustomSubstanceStore {
         }
         save()
         reload()
+        edited()
     }
 
     // MARK: - Queries
@@ -630,10 +635,30 @@ final class CustomSubstanceStore {
 
     @ObservationIgnored private var productMedCache: (revision: Int, map: [String: MedSchedule.ProductMed])?
 
+    @ObservationIgnored private var heldSignature: (revision: Int, value: Int)?
+
+    /// ``all`` signed over its encoding, so any edit changes it: what a launch cache folds in for
+    /// the custom-substance overlay (relabels, duration overrides, dose ladders). Keys are sorted
+    /// because a dictionary's encoded order otherwise follows the process's hash seed, and the
+    /// signature would change on every launch. Held until ``revision`` moves, since ``all``
+    /// changes only in ``reload()``.
+    var signature: Int {
+        if let heldSignature, heldSignature.revision == revision { return heldSignature.value }
+        var hasher = StableHasher()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        if let data = try? encoder.encode(all) {
+            hasher.combine(bytes: data)
+        }
+        let value = hasher.finalize()
+        heldSignature = (revision, value)
+        return value
+    }
+
     /// The combination products as meds, keyed by lowercased name and label,
     /// for the dose↔med join (``MedSchedule/matches(entryKey:entryName:entryCombination:entryRoute:itemKey:itemName:itemRoute:products:)``).
     /// Built once per ``revision`` and mirrored into the app group then
-    /// (``MedSchedule/productMedMapKey``) for the widgets and the off-main
+    /// (`DefaultsKey.productMeds`) for the widgets and the off-main
     /// scans. Lazy for the same reason as ``byCanonicalKey``: the lead's staged
     /// name reads the substance catalog, which is cold while this store loads.
     var productMeds: [String: MedSchedule.ProductMed] {
@@ -649,7 +674,7 @@ final class CustomSubstanceStore {
         }
         productMedCache = (revision, map)
         if publishesMirror {
-            mirrorDefaults.set(MedSchedule.encodeProductMeds(map), forKey: MedSchedule.productMedMapKey)
+            mirrorDefaults[.productMeds] = MedSchedule.encodeProductMeds(map)
         }
         return map
     }
@@ -793,7 +818,7 @@ final class CustomSubstanceStore {
     }
 
     private func save() {
-        try? context?.save()
+        context?.saveOrLog("custom substances")
     }
 
     /// Refresh the in-memory `all` projection from the store and re-publish the
@@ -825,7 +850,7 @@ final class CustomSubstanceStore {
             },
             uniquingKeysWith: { first, _ in first },
         )
-        mirrorDefaults.set(displayMap, forKey: Self.displayNameMapKey)
+        mirrorDefaults[.substanceDisplayNames] = displayMap
     }
 }
 

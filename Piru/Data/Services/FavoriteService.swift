@@ -40,6 +40,7 @@ enum FavoriteService {
         productName: String? = nil,
         in context: ModelContext,
     ) -> Bool {
+        let (substance, substanceUID, saltForm) = esterIdentity(substance: substance, substanceUID: substanceUID, saltForm: saltForm)
         let favorites = fetchAll(in: context)
         let identity = QuickLogDose.identityKey(
             substanceUID: substanceUID, substance: substance,
@@ -67,19 +68,32 @@ enum FavoriteService {
     @discardableResult
     static func add(substance: String, substanceUID: String? = nil, in context: ModelContext) -> Bool {
         guard changes(in: context) else { return false }
+        let (substance, substanceUID, saltForm) = esterIdentity(substance: substance, substanceUID: substanceUID, saltForm: nil)
         let favorites = fetchAll(in: context)
         let identity = QuickLogDose.identityKey(
             substanceUID: substanceUID, substance: substance,
-            isomer: nil, releaseForm: nil, saltForm: nil,
+            isomer: nil, releaseForm: nil, saltForm: saltForm,
         )
         guard !favorites.contains(where: { $0.identityKey == identity }) else { return false }
         insert(
             substance: substance, substanceUID: substanceUID, isomer: nil,
-            releaseForm: nil, saltForm: nil, productName: nil,
+            releaseForm: nil, saltForm: saltForm, productName: nil,
             after: favorites, in: context,
         )
         commit(context)
         return true
+    }
+
+    /// The name, family and salt form a favorite is kept under: an ester typed
+    /// into the name keys on its ester facet, as a logged dose does
+    /// (``EsterIdentityBackfillMigration/stampIdentity(on:)``).
+    private static func esterIdentity(
+        substance: String, substanceUID: String?, saltForm: String?,
+    ) -> (substance: String, substanceUID: String?, saltForm: String?) {
+        guard saltForm == nil, let ester = EsterIdentityBackfillMigration.esterIdentity(for: substance) else {
+            return (substance, substanceUID, saltForm)
+        }
+        return (ester.base, ester.uid, ester.ester)
     }
 
     private static func insert(
@@ -103,7 +117,7 @@ enum FavoriteService {
     /// Saves the change, then reflects it on the watch at once: the
     /// favorites/recents manifest otherwise only refreshes on a dose log.
     private static func commit(_ context: ModelContext) {
-        try? context.save()
+        context.saveOrLog("favorites")
         #if os(iOS)
             PhoneSyncCoordinator.shared.pushManifest()
         #endif

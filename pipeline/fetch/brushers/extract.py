@@ -1,56 +1,45 @@
 #!/usr/bin/env python3
-"""Extract the four ~/Developer/piru-data raw files into
-Piru-`Substance`-shaped JSON artifacts, written OUT OF the repo.
+"""Extract the three private ``piru-data`` raw files (Pyrls, MedTAP, NPS DataHub)
+into Piru-`Substance`-shaped JSON artifacts, written out of the repo.
 
-These artifacts (and the raw source files) are intentionally kept out of the
-repo — only the built SQLite is committed. Run this before `pipeline/build/
-sqlite.py`, which reads the JSON from the same out-of-repo directory.
+These artifacts (and the raw source files) are kept out of the repo — only the
+built SQLite is published. Run this before `pipeline/build/sqlite.py`, which
+reads the JSON from the same out-of-repo directory.
 
 Core fields match the `Substance` Codable struct exactly (so a Swift decoder
 accepts each record). Source-unique data that doesn't fit the core model is
 preserved under `x_*` keys so nothing is discarded before review.
 
-Reuses `_common.py` (category/route mapping, HTML stripping, range parsing).
+Reuses `_common.py` (category/route mapping, HTML stripping, quantity
+normalisation) and `local_paths.py` for path resolution.
 
 Paths (override with env vars):
-  PIRU_DATASOURCES — raw input dir   (default ../piru-data, beside the repo)
-  PIRU_EXTERNAL_DIR — JSON output dir (default /tmp/piru-extract; must match sqlite.py)
+  PIRU_DATASOURCES  — raw input dir   (default: local_paths.piru_data_dir())
+  PIRU_EXTERNAL_DIR — JSON output dir (default: local_paths.extract_dir())
 """
 
 from __future__ import annotations
 
 import csv
 import json
-import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(_REPO_ROOT / "pipeline"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (  # noqa: E402
     normalize_quantity_text,
-    parse_range,
     piru_category,
     piru_route,
     strip_html,
 )
+from local_paths import extract_dir, piru_data_dir  # noqa: E402
 
-# Repo-relative by default: this file is pipeline/fetch/brushers/extract.py, so
-# the repo root is parents[3] and the raw datasets live in its sibling
-# `../piru-data` (kept out of the public repo). Resolving relative to the
-# checkout rather than a hardcoded home path keeps a user folder out of public
-# code and finds the data wherever the repo is cloned, as long as piru-data sits
-# beside it. Override with PIRU_DATASOURCES if it lives elsewhere.
-#
-# A wrong path here is not a harmless miss: every ingest_* reader does
-# `if not path.exists(): return`, so a silent no-op extract costs ~1150
-# indications, ~1658 contraindications, 33 diazepam equivalents and the NPS
-# identifier set — and the build still succeeds, just thinner.
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-DS = Path(os.environ.get("PIRU_DATASOURCES", _REPO_ROOT.parent / "piru-data"))
-OUT = Path(os.environ.get("PIRU_EXTERNAL_DIR", "/tmp/piru-extract"))
-OUT.mkdir(parents=True, exist_ok=True)
+DS = piru_data_dir()
+OUT = extract_dir()
 
 # ---------------------------------------------------------------------------
 # Shared builders for the Substance Codable JSON shape
@@ -92,54 +81,6 @@ def parse_dose_cell(text):
     return lo, hi, unit
 
 
-def cr(lo, hi):
-    """CodableRange dict, or None."""
-    if lo is None:
-        return None
-    if hi is None:
-        hi = lo
-    return {"lower": lo, "upper": hi}
-
-
-def dose_range(threshold=None, light=None, common=None, strong=None, heavy=None):
-    """Assemble a DoseRange dict, dropping nil keys (matches Substance encode)."""
-    d = {}
-    if threshold is not None:
-        d["threshold"] = threshold
-    if light is not None:
-        d["light"] = light
-    if common is not None:
-        d["common"] = common
-    if strong is not None:
-        d["strong"] = strong
-    if heavy is not None:
-        d["heavy"] = heavy
-    return d
-
-
-def to_minutes(text):
-    """'5-8 hours' / '15-40 minutes' -> (min, max) in minutes, or (None, None)."""
-    lo, hi, unit = parse_range(text)
-    if not lo:
-        return None, None
-    try:
-        lo_f = float(lo)
-        hi_f = float(hi) if hi else lo_f
-    except ValueError:
-        return None, None
-    if unit.startswith("hour") or unit in ("h", "hr", "hrs"):
-        lo_f *= 60
-        hi_f *= 60
-    return lo_f, hi_f
-
-
-def dur_range(text):
-    lo, hi = to_minutes(text)
-    if lo is None:
-        return None
-    return {"min": lo, "max": hi}
-
-
 def substance(
     name,
     *,
@@ -178,6 +119,7 @@ def substance(
 
 
 def write_out(name, records, meta):
+    OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{name}.substances.json"
     path.write_text(json.dumps(records, ensure_ascii=False, indent=1))
     cats = Counter(r["category"] for r in records)
@@ -191,13 +133,6 @@ def write_out(name, records, meta):
         "file": str(path),
     }
     print(f"  {name}: {len(records)} records  (dose={with_dose}, mech={with_mech})  -> {path}")
-
-
-def _fmt_dur(d):
-    if not isinstance(d, dict):
-        return ""
-    v, u = d.get("value"), d.get("_unit")
-    return f"{v} {u}" if v is not None and u else ""
 
 
 # ---------------------------------------------------------------------------
@@ -636,12 +571,12 @@ def extract_nps():
             # over the hazard-sheet block (see NPS_POS). These are predicted /
             # rodent-assay values, never clinical — carried with the substance's
             # NPS-DataHub source and surfaced as forensic in the app.
-            mp = _nps_num(_nps_cell(row, C.get("mp_phys"))) or _nps_num(
-                _nps_cell(row, C.get("mp_haz"))
-            )
-            bp = _nps_num(_nps_cell(row, C.get("bp_phys"))) or _nps_num(
-                _nps_cell(row, C.get("bp_haz"))
-            )
+            mp = _nps_num(_nps_cell(row, C.get("mp_phys")))
+            if mp is None:
+                mp = _nps_num(_nps_cell(row, C.get("mp_haz")))
+            bp = _nps_num(_nps_cell(row, C.get("bp_phys")))
+            if bp is None:
+                bp = _nps_num(_nps_cell(row, C.get("bp_haz")))
             out.append(
                 substance(
                     name,
@@ -676,16 +611,34 @@ def extract_nps():
     return out
 
 
-def main():
+def main() -> int:
+    if not DS.is_dir():
+        print(
+            f"WARNING: piru-data directory not found at {DS}; skipping private extracts",
+            file=sys.stderr,
+        )
+        return 0
+
     meta = {}
-    print("Extracting -> /tmp/piru-extract/")
-    write_out("pyrls", extract_pyrls(), meta)
-    write_out("medtap", extract_medtap(), meta)
-    write_out("nps_datahub", extract_nps(), meta)
-    (OUT / "_summary.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
-    print("\nSummary:")
-    print(json.dumps(meta, ensure_ascii=False, indent=1))
+    print(f"Extracting -> {OUT}/")
+    sources = [
+        ("pyrls", DS / "pyrls[N=378].json", extract_pyrls),
+        ("medtap", DS / "Medtap-App-Pharma-DB.json", extract_medtap),
+        ("nps_datahub", DS / "nps-datahub.com-full-database[N=6405].csv", extract_nps),
+    ]
+    for name, src_path, extractor in sources:
+        if not src_path.is_file():
+            print(f"WARNING: missing {src_path}; skipping {name}", file=sys.stderr)
+            continue
+        write_out(name, extractor(), meta)
+
+    if meta:
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / "_summary.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+        print("\nSummary:")
+        print(json.dumps(meta, ensure_ascii=False, indent=1))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

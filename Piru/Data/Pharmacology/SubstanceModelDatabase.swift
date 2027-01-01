@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// Builds the mechanistic effect engine's per-substance ``SubstanceModelParams`` from **hard data**
 /// (the bundled pharmacology DB) plus a curated override layer (`data/curated/model-overrides.json`).
@@ -88,7 +88,7 @@ nonisolated enum SubstanceModelDatabase {
         var cypRolesBySubstance: [String: [EffectCYPRole]] = [:]
     }
 
-    private static let tables = OSAllocatedUnfairLock<Tables>(initialState: Tables())
+    private static let tables = Mutex<Tables>(Tables())
 
     private static func stereoCode(_ isomer: String?) -> String? {
         guard let code = isomer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), !code.isEmpty else {
@@ -116,7 +116,7 @@ nonisolated enum SubstanceModelDatabase {
     }
 
     /// Install the override rows read from `model_overrides`. Called once per store init.
-    static func loadOverrides(_ rows: [SubstanceReadModel.ModelOverrideRow]) {
+    static func loadOverrides(_ rows: [BundledCatalogInstaller.ModelOverrideRow]) {
         var defaults: [String: Overrides] = [:]
         var isomers: [String: [String: Overrides]] = [:]
         let decoder = JSONDecoder()
@@ -200,7 +200,7 @@ nonisolated enum SubstanceModelDatabase {
     }
 
     /// Install the PD-inheritance relation read from `model_alias`. Called once per store init.
-    static func loadModelAliases(_ aliases: [String: SubstanceReadModel.ModelAliasTarget]) {
+    static func loadModelAliases(_ aliases: [String: BundledCatalogInstaller.ModelAliasTarget]) {
         tables.withLock {
             $0.aliases = aliases.mapValues(\.canonicalKey)
             $0.aliasIsomers = aliases.compactMapValues { stereoCode($0.isomer) }
@@ -581,7 +581,7 @@ nonisolated enum SubstanceModelDatabase {
         params.wDAT > 0 || params.wNET > 0 || params.mu > 0 || params.releaser
     }
 
-    private static let calibrated = OSAllocatedUnfairLock<Set<String>>(initialState: [])
+    private static let calibrated = Mutex<Set<String>>([])
 
     static func loadCalibrated(_ names: Set<String>) {
         calibrated.withLock { $0 = names }

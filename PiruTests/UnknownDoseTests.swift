@@ -121,10 +121,10 @@ struct UnknownDoseTests {
 
     @Test
     func `TimelineGraphRenderer strokes unscaled shape-only curves dotted and measured curves solid`() throws {
-        let dottedFull = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: true, compact: false)
-        let dottedCompact = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: true, compact: true)
-        let solidFull = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: false, compact: false)
-        let solidLane = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: false, compact: false, laneMode: true)
+        let dottedFull = TimelineGraphPaths.curveStrokeStyle(isUnscaled: true, compact: false)
+        let dottedCompact = TimelineGraphPaths.curveStrokeStyle(isUnscaled: true, compact: true)
+        let solidFull = TimelineGraphPaths.curveStrokeStyle(isUnscaled: false, compact: false)
+        let solidLane = TimelineGraphPaths.curveStrokeStyle(isUnscaled: false, compact: false, laneMode: true)
 
         #expect(!dottedFull.dash.isEmpty)
         #expect(!dottedCompact.dash.isEmpty)
@@ -177,13 +177,13 @@ struct UnknownDoseTests {
         let onlyUnknown = (0 ..< 10).map { day in
             unknown("Caffeine", at: Self.now.addingTimeInterval(-Double(day) * 86_400 - 24 * 3_600))
         }
-        #expect(ToleranceStore.simulate(entries: onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve).isEmpty)
+        #expect(ToleranceReplay.simulate(entries: onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve).isEmpty)
 
         let known = (0 ..< 10).map { day in
             DoseEntry(substance: "Caffeine", amount: 200, unit: "mg", route: .oral, timestamp: Self.now.addingTimeInterval(-Double(day) * 86_400 - 24 * 3_600))
         }
-        let alone = ToleranceStore.simulate(entries: known, now: Self.now, weightKg: 70, resolve: resolve)
-        let mixed = ToleranceStore.simulate(entries: known + onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve)
+        let alone = ToleranceReplay.simulate(entries: known, now: Self.now, weightKg: 70, resolve: resolve)
+        let mixed = ToleranceReplay.simulate(entries: known + onlyUnknown, now: Self.now, weightKg: 70, resolve: resolve)
         #expect(alone[.adenosine]?.shiftFactor == mixed[.adenosine]?.shiftFactor)
     }
 

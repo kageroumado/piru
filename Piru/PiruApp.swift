@@ -65,16 +65,17 @@ struct PiruApp: App {
         // connection opens (the store probe in `openStore` is one): a lock held
         // into suspension is a 0xdead10cc kill. See DatabaseSuspension.
         DatabaseSuspension.install()
+        SubstanceStore.beginLoading()
 
         // The lock screen and the app-switcher blur, over every scene from
         // its first frame.
         #if os(iOS)
             PrivacyShieldWindows.shared.install()
             // Seal When iPhone Locks: what waited for the unlock happens now.
-            NotificationCenter.default.addObserver(
-                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            Self.unlockObserver = NotificationCenter.default.addObserver(
+                of: UIApplication.self, for: .protectedDataDidBecomeAvailable,
             ) { _ in
-                Task(name: "Protected data available") { @MainActor in
+                Task(name: "Protected data available") {
                     await PrivacyEffects.protectedDataBecameAvailable()
                 }
             }
@@ -93,6 +94,16 @@ struct PiruApp: App {
         UNUserNotificationCenter.current().delegate = DoseNotificationDelegate.shared
         RemoteWake.install()
 
+        #if os(macOS)
+            // App Lock runs with or without a window open: the menu bar item
+            // reads the journal without one.
+            MacAppLock.install()
+            Self.installMenuBar()
+            AgentMenuBarPending.install()
+            // Off until the person turns it on in Settings ▸ AI & Agents.
+            AgentHost.shared.install()
+        #endif
+
         #if os(iOS)
             BGTaskScheduler.shared.register(
                 forTaskWithIdentifier: LiveActivityManager.backgroundTaskIdentifier,
@@ -106,6 +117,10 @@ struct PiruApp: App {
     }
 
     #if os(iOS)
+        /// Seal When iPhone Locks' unlock observer. The center removes an
+        /// observer once its token is released.
+        private static var unlockObserver: NotificationCenter.ObservationToken?
+
         /// Returns once the app is active: at once if it is.
         private static func untilActive() async {
             let activations = NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification)
@@ -160,62 +175,134 @@ struct PiruApp: App {
             ProcessInfo.processInfo.arguments.contains("-piruDifferentiateWithoutColor")
     #endif
 
+    #if os(macOS)
+        /// The journal window's scene, which ``MainWindow`` opens again once
+        /// every window was closed.
+        static let mainWindowID = "main"
+    #endif
+
     var body: some Scene {
-        WindowGroup {
-            if Self.isRunningUnitTests {
-                Color.clear
-                    .task {
-                        await SubstanceStore.shared.ensureAllLoaded()
-                    }
-            } else {
-                ProfileRoot {
-                    SkinnedRoot {
-                        root
-                    }
-                }
-                #if !os(iOS)
-                .privacyShield()
-                #endif
-                #if DEBUG && os(iOS)
-                .statusBarHidden(ScreenshotTour.wantsWallpapers)
-                #endif
-                .task {
-                    #if os(iOS)
-                        // A push or background task woke the app: its own handler does that
-                        // work with background time to cover it. The launch passes write the
-                        // journal and sync files with none, and a write still running when iOS
-                        // suspends the app is a 0xdead10cc kill, so they wait for the user.
-                        if DatabaseSuspension.launchedInBackground() {
-                            await Self.untilActive()
-                            guard !Task.isCancelled else { return }
-                        }
-                    #endif
-                    await ProtectedData.shared.waitUntilAvailable()
-                    guard let container = profiles.openedActiveContainer else { return }
-                    WidgetCenter.shared.reloadAllTimelines()
-                    await AppLaunch.finishLaunching(container: container, hooks: Self.launchHooks)
-                }
-            }
-        }
         #if os(macOS)
-        // Room for the sidebar, a journal column and the Log sheet over it.
-        .defaultSize(width: 1100, height: 760)
-        .commands { ProfileCommands(directory: profiles) }
-        #endif
-        .onChange(of: scenePhase) { _, phase in
-            guard !Self.isRunningUnitTests else { return }
-            // Only an unlocked device brings the app forward, so this is also
-            // where a missed availability notification is caught up on.
-            if phase == .active { ProtectedData.shared.refresh() }
-            if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
-            if phase == .active, let container = profiles.openedActiveContainer {
-                AppLaunch.becameActive(container: container)
+            WindowGroup(id: Self.mainWindowID) {
+                window
             }
-            if phase == .background {
-                enterBackground()
+            // Room for the sidebar, a journal column and the Log sheet over it.
+            .defaultSize(width: 1100, height: 760)
+            .commands { ProfileCommands(directory: profiles) }
+            .onChange(of: scenePhase) { _, phase in scenePhaseChanged(phase) }
+
+            PiruMenuBar()
+        #else
+            WindowGroup {
+                window
+            }
+            .onChange(of: scenePhase) { _, phase in scenePhaseChanged(phase) }
+        #endif
+    }
+
+    @ViewBuilder
+    private var window: some View {
+        if Self.isRunningUnitTests {
+            Color.clear
+                .task {
+                    await SubstanceStore.loaded()
+                }
+        } else {
+            ProfileRoot {
+                SkinnedRoot {
+                    root
+                }
+            }
+            #if !os(iOS)
+            .privacyShield()
+            #endif
+            #if DEBUG && os(iOS)
+            .statusBarHidden(ScreenshotTour.wantsWallpapers)
+            #endif
+            .task {
+                #if os(iOS)
+                    // A push or background task woke the app: its own handler does that
+                    // work with background time to cover it. The launch passes write the
+                    // journal and sync files with none, and a write still running when iOS
+                    // suspends the app is a 0xdead10cc kill, so they wait for the user.
+                    if DatabaseSuspension.launchedInBackground() {
+                        await Self.untilActive()
+                        guard !Task.isCancelled else { return }
+                    }
+                #elseif os(macOS)
+                    // Piru opened at login into the menu bar ran them without a window.
+                    Self.windowOpened = true
+                    if let windowless = Self.windowlessLaunch {
+                        await windowless.value
+                        return
+                    }
+                #endif
+                await Self.runLaunchPasses()
             }
         }
     }
+
+    private func scenePhaseChanged(_ phase: ScenePhase) {
+        guard !Self.isRunningUnitTests else { return }
+        // Only an unlocked device brings the app forward, so this is also
+        // where a missed availability notification is caught up on.
+        if phase == .active {
+            ProtectedData.shared.refresh()
+            StoreSeal.runWaitingWork()
+        }
+        if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
+        if phase == .active, let container = profiles.journalContainer {
+            AppLaunch.becameActive(container: container)
+        }
+        if phase == .background {
+            enterBackground()
+        }
+    }
+
+    /// The launch passes over the open journal, once its files can be read.
+    private static func runLaunchPasses() async {
+        await ProtectedData.shared.waitUntilAvailable()
+        guard ProtectedData.shared.isAvailable,
+              let container = ProfileDirectory.shared.openedActiveContainer else { return }
+        WidgetCenter.shared.reloadAllTimelines()
+        await AppLaunch.finishLaunching(container: container, hooks: launchHooks)
+    }
+
+    #if os(macOS)
+        /// A journal window ran the launch passes, or is waiting on the ones
+        /// run without it.
+        private static var windowOpened = false
+        /// The launch passes run while no window had opened: Piru opened at
+        /// login into the menu bar.
+        private static var windowlessLaunch: Task<Void, Never>?
+
+        private enum MenuBarLaunch {
+            /// How long a launch with the menu bar item waits for its window
+            /// before running the launch passes without one. A window macOS
+            /// restores or opens at launch is up well inside it.
+            static let windowGrace: Duration = .seconds(3)
+        }
+
+        /// Puts Piru in the menu bar while Settings ▸ Show Piru in Menu Bar
+        /// is on, and runs the launch passes if no window opens to run them.
+        private static func installMenuBar() {
+            let settings = MenuBarSettings.shared
+            settings.shownChanged = { shown in
+                if shown {
+                    MenuBarModel.shared.start()
+                } else {
+                    MenuBarModel.shared.stop()
+                }
+            }
+            guard settings.isShown else { return }
+            MenuBarModel.shared.start()
+            Task(name: "Launch passes without a window") {
+                try? await Task.sleep(for: MenuBarLaunch.windowGrace)
+                guard !Self.windowOpened, Self.windowlessLaunch == nil else { return }
+                Self.windowlessLaunch = Task(name: "Launch passes") { await Self.runLaunchPasses() }
+            }
+        }
+    #endif
 
     @ViewBuilder
     private var root: some View {
@@ -237,15 +324,9 @@ struct PiruApp: App {
         #endif
     }
 
-    /// TipKit and HealthKit work at the launch task's fixed points.
+    /// HealthKit work at the launch task's fixed points.
     private static var launchHooks: AppLaunch.Hooks {
         AppLaunch.Hooks(
-            engagementKnown: { hasLoggedDose in
-                // First-run contextual tips (gated on onboarding completion),
-                // then the tips ladder (log a dose → where settings live).
-                OnboardingTips.configure()
-                OnboardingTips.updateEngagement(hasLoggedDose: hasLoggedDose)
-            },
             passesFinished: {
                 // If the user connected Apple Health for body weight, silently refresh it
                 // (no prompt). On a revoked/empty read we deliberately KEEP the last-known weight
@@ -277,7 +358,7 @@ struct PiruApp: App {
         // shortcut and wake finds bound while the app is out of sight.
         let leaving = ProfileSwitcher.leaveLinkedProfile(directory: profiles)
         // A journal never opened has nothing to back up.
-        guard let container = profiles.openedActiveContainer else { return }
+        guard let container = profiles.journalContainer else { return }
         // Hold a background-execution assertion across the await so
         // iOS can't suspend the process mid-write; ended on completion
         // or expiration, whichever comes first. The owner's journal

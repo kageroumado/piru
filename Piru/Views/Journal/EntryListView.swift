@@ -1,7 +1,6 @@
 import os
 import SwiftData
 import SwiftUI
-import TipKit
 
 struct EntryListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -30,24 +29,24 @@ struct EntryListView: View {
     /// searching the Library instead when a query finds no journal entries.
     var onSwitchToLibrary: (() -> Void)?
 
-    @AppStorage("journalGrouping", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var chosenGrouping: JournalGrouping = .timeline
+    @AppStorage(.journalGrouping) private var chosenGrouping: JournalGrouping
 
     /// The grouping on screen. Search always lists entries by day: a search asks
     /// when something was taken, and the answer is a row with a date on it.
     private var grouping: JournalGrouping {
         isSearchSurface ? .byDay : chosenGrouping
     }
-    @AppStorage("journalGroupKey", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var groupKey: JournalGroupKey = .substance
+    @AppStorage(.journalGroupKey) private var groupKey: JournalGroupKey
 
     /// Settings ▸ Journal's Day Starts At hour (`Calendar.journalDay`). Observed
     /// on the view itself, never through `TimelinePreferences`: on Android a
     /// wrapper nested in a DynamicProperty is read but not observed, so a change
     /// made in Settings would not re-group the Journal until relaunch.
-    @AppStorage(Calendar.dayBoundaryHourKey, store: UserDefaults(suiteName: AppIdentity.appGroup)) private var dayBoundaryHour = 4
+    @AppStorage(.dayBoundaryHour) private var dayBoundaryHour
     /// Settings ▸ Journal ▸ Hidden Classes. On the view for the same reason.
-    @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.journalHidesSupplements) private var hidesSupplements
+    @AppStorage(.journalHidesMeds) private var hidesMeds
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     /// The classes kept out of the list. Search still finds them: a search
     /// asks when something was taken, hidden or not.
@@ -68,9 +67,7 @@ struct EntryListView: View {
     /// Runs once per process, ahead of the first `@AppStorage` read above — a
     /// raw value the enum no longer has would otherwise silently read as Days.
     private static let persistedGroupingMigrated: Void = {
-        if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
-            JournalGroupingMigration.migrate(in: defaults)
-        }
+        _ = JournalGroupingMigration.migrate(in: DefaultsKey<JournalGrouping>.journalGrouping.store)
     }()
 
     init(searchText: Binding<String>, isSearchSurface: Bool = false, onSwitchToLibrary: (() -> Void)? = nil) {
@@ -89,10 +86,13 @@ struct EntryListView: View {
     @State private var timelineModel = UnifiedTimelineModel()
     /// Advanced by ``TimelineClockTick`` so the strip's "now" follows the clock.
     @State private var clockTick = 0
-    /// Set once the first built strip has been scrolled to Now, so later
-    /// rebuilds leave the reader where they scrolled.
     /// A derive the background refused to run, owed at the next activation.
     @State private var derivesWhenActive = false
+    /// The surroundings the derive last ran under (``DeriveTrigger``); `nil`
+    /// until the first appearance records them.
+    @State private var derivedTrigger: DeriveTrigger?
+    /// Set once the first built strip has been scrolled to Now, so later
+    /// rebuilds leave the reader where they scrolled.
     @State private var hasOpenedAtNow = false
     /// When the strip opened at Now. The pinned header can still settle
     /// (the filter bar, My Meds) in the moment after, and the strip
@@ -195,7 +195,8 @@ struct EntryListView: View {
 
     private func derive(animated: Bool) async {
         model.refreshColorMap(substanceColors)
-        await model.rebuildDerived(entries: entries, colors: substanceColors) {
+        let revision = DoseLogService.shared.shownRevision
+        await model.rebuildDerived(entries: entries, colors: substanceColors, logRevision: revision) {
             applyRegroup(animated: animated)
         }
         applyRegroup(animated: animated)
@@ -224,6 +225,8 @@ struct EntryListView: View {
     }
 
     /// Re-bucket for the current filter/grouping selection — no re-resolve.
+    /// Search finds whole sessions: a day is found by what it was called or
+    /// when it was, and its card shows everything taken in it.
     private func regroup() {
         model.setHiddenCategories(hiddenCategories, entries: entries)
         model.regroup(
@@ -235,6 +238,7 @@ struct EntryListView: View {
             revision: DoseLogService.shared.shownRevision,
             dayBoundaryHour: dayBoundaryHour,
             hiddenTimelineSubstances: hiddenTimelineSubstances,
+            searchesSessions: isSearchSurface,
         )
     }
 
@@ -334,12 +338,21 @@ struct EntryListView: View {
         // The model's generation guard makes a newer run supersede an in-flight
         // one, so the overlap on first appear can't corrupt state.
         .refreshesSharedSessionMarks()
-        .task(id: DoseLogService.shared.shownRevision) {
+        .task(id: DeriveKey(revision: DoseLogService.shared.shownRevision, whenQuiet: derivesWhenQuiet)) {
             // A `.task(id:)` also fires on re-appearance (a tab switch, a
             // pop back) with the id unchanged; the derived data is still
             // current then, and re-deriving it costs a ~400 ms hang.
             let revision = DoseLogService.shared.shownRevision
             if model.isDerived(atLogRevision: revision) { return }
+            if derivesWhenQuiet, model.hasDerivedOnce {
+                // The plain timeline lays out the log itself; it reads the
+                // derive only through the funnel's facets. The list follows
+                // the commit now, and the derive waits for the log to settle,
+                // or for a grouping, filter or search that reads it.
+                regroup()
+                try? await Task.sleep(for: Self.quietDerive)
+                guard !Task.isCancelled else { return }
+            }
             let isFirst = !model.hasStartedLoading
             model.hasStartedLoading = true
             // A Journal made after another has derived this store (the Search
@@ -462,17 +475,21 @@ struct EntryListView: View {
             else { return }
             proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
         }
-        .onChange(of: colorSignature) {
-            Task {
-                await rebuildAll(animated: true)
-                model.handOver(in: modelContext)
+        // One driver for what the derive reads besides the log: a newer change
+        // cancels a rebuild still running for an older one, so the last to
+        // finish is always the newest. The first appearance only records them;
+        // the log's task above owns the first derive.
+        .task(id: deriveTrigger) {
+            let trigger = deriveTrigger
+            guard let previous = derivedTrigger else {
+                derivedTrigger = trigger
+                return
             }
-        }
-        .onChange(of: CustomSubstanceStore.shared.revision) {
-            Task {
-                await rebuildAll(animated: false)
-                model.handOver(in: modelContext)
-            }
+            guard previous != trigger else { return }
+            await rebuildAll(animated: previous.colors != trigger.colors)
+            guard !Task.isCancelled else { return }
+            derivedTrigger = trigger
+            model.handOver(in: modelContext)
         }
         .onChange(of: scenePhase) {
             guard scenePhase == .active, derivesWhenActive else { return }
@@ -481,12 +498,6 @@ struct EntryListView: View {
                 let revision = DoseLogService.shared.shownRevision
                 guard await rebuildAll(animated: false) else { return }
                 model.markDerived(logRevision: revision)
-                model.handOver(in: modelContext)
-            }
-        }
-        .onChange(of: resolutionSignature) {
-            Task(name: "Journal derive under new surroundings") {
-                await rebuildAll(animated: false)
                 model.handOver(in: modelContext)
             }
         }
@@ -642,9 +653,11 @@ struct EntryListView: View {
                 content()
             }
             .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 0)
+            #if !os(Android)
+                .environment(\.defaultMinListRowHeight, 0)
+            #endif
             #if canImport(UIKit)
-                .listSectionSpacing(.custom(2))
+            .listSectionSpacing(.custom(2))
             #endif
         } else {
             ScrollView {
@@ -664,6 +677,40 @@ struct EntryListView: View {
 
     private var timelineRebuildKey: String {
         "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(resolutionSignature)"
+    }
+
+    /// The log revision the derive is owed for, and whether it may wait for
+    /// the log to settle (``derivesWhenQuiet``): a filter or search turning on
+    /// runs a waiting derive at once.
+    private struct DeriveKey: Equatable {
+        let revision: Int
+        let whenQuiet: Bool
+    }
+
+    /// How long the plain timeline's derive waits after a commit.
+    private static let quietDerive: Duration = .seconds(2)
+
+    /// Whether the list shows the log as it is: the timeline with no filter,
+    /// search or hidden class, which reads no category or title.
+    private var derivesWhenQuiet: Bool {
+        grouping == .timeline && !isSearchSurface && !model.filters.hasActiveFilters && searchText.isEmpty
+            && hiddenCategories.isEmpty
+    }
+
+    /// What the derive reads besides the log; a change re-derives. A recolor
+    /// slides the change in, the rest repaint in place.
+    private struct DeriveTrigger: Equatable {
+        let colors: Int
+        let customSubstances: Int
+        let resolution: String
+    }
+
+    private var deriveTrigger: DeriveTrigger {
+        DeriveTrigger(
+            colors: colorSignature,
+            customSubstances: CustomSubstanceStore.shared.revision,
+            resolution: resolutionSignature,
+        )
     }
 
     /// What every title, curve label and dose intensity was resolved under

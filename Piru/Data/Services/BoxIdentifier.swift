@@ -73,7 +73,7 @@ enum BoxIdentifier {
     /// Awaits the batch cache first: the name index and the Library rows the
     /// result screen shows both read it, and a cold cache asserts.
     static func identify(_ reading: BoxReading) async -> BoxIdentification {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         var chips: [ReadChip] = []
         var name: String?
         var psid: String?
@@ -121,11 +121,11 @@ enum BoxIdentifier {
         //    so a clean "Methylphenidate" line beats a smudged brand guess.
         var textConfidence: ReadChip.Confidence = .high
         if name == nil {
-            if let resolved = firstMatch(in: reading.texts, highConfidenceOnly: true) {
+            if let resolved = firstMatch(in: reading.texts, matching: .exact) {
                 name = resolved.canonicalName
                 brand = resolved.brandName
                 origin = .text
-            } else if let resolved = firstMatch(in: reading.texts, highConfidenceOnly: false) {
+            } else if let resolved = firstMatch(in: reading.texts, matching: .fuzzy) {
                 name = resolved.canonicalName
                 brand = resolved.brandName
                 origin = .text
@@ -174,9 +174,11 @@ enum BoxIdentifier {
         return nil
     }
 
-    private static func firstMatch(in lines: [String], highConfidenceOnly: Bool) -> ResolvedDrug? {
+    /// The first line that resolves. The fuzzy pass runs only after the exact one found nothing on
+    /// any line, so it skips the exact lookups.
+    private static func firstMatch(in lines: [String], matching: LabelMatcher.Matching) -> ResolvedDrug? {
         for line in lines {
-            if let resolved = LabelMatcher.resolve(ocrText: line, highConfidenceOnly: highConfidenceOnly) {
+            if let resolved = LabelMatcher.resolve(ocrText: line, matching: matching) {
                 return resolved
             }
         }

@@ -130,6 +130,26 @@ struct AppSourcesTests {
             AppSources.dosewikiURL(slug: "4-meo-butyrfentanyl")?.absoluteString
                 == "https://dose.wiki/4-meo-butyrfentanyl?from=piru",
         )
+        #expect(
+            AppSources.dosewikiURL(slug: "mdma", language: .zhHans)?.absoluteString
+                == "https://zh.dose.wiki/mdma?from=piru",
+        )
+        #expect(
+            AppSources.dosewikiURL(slug: "mdma", language: .zhHant)?.absoluteString
+                == "https://zh.dose.wiki/mdma?from=piru",
+        )
+        #expect(
+            AppSources.dosewikiURL(slug: "mdma", language: .en)?.absoluteString
+                == "https://dose.wiki/mdma?from=piru",
+        )
+    }
+
+    @Test
+    func `Source displayName resolves known database slugs cleanly`() {
+        #expect(AppSources.displayName(for: "dosewiki") == "dose.wiki")
+        #expect(AppSources.displayName(for: "freeodwiki") == "FreeOD Wiki")
+        #expect(AppSources.displayName(for: "openfda-ndc") == "FDA (openFDA NDC)")
+        #expect(AppSources.displayName(for: "piru-curated") == "Piru")
     }
 
     @Test

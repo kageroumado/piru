@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from effect_vocab import EFFECT_VOCAB, vocab_id_for  # noqa: E402
+from effect_vocab import EFFECT_VOCAB, vocab_id_for
 
 REPO = Path(__file__).resolve().parents[2]
 FREEOD = REPO / "data/sources/freeodwiki.json"
@@ -393,14 +393,17 @@ def main() -> int:
             for vid, zh in sorted(ZH_HANS.items())
             if vid in EFFECT_VOCAB
         }
-        payload = {
-            "_meta": {
-                "source": "Hand-authored against PsychonautWiki zh SEI; 76 native "
-                "FreeODwiki 药效 mutual-best anchors used verbatim. zh-Hant via OpenCC s2twp.",
-                "machine_translated": {"zh-Hans": 0, "zh-Hant": 1},
-            },
-            "labels": labels,
-        }
+        existing: dict = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+        meta = dict(existing.get("_meta") or {})
+        meta["source"] = (
+            "Hand-authored against PsychonautWiki zh SEI; 76 native "
+            "FreeODwiki 药效 mutual-best anchors used verbatim. zh-Hant via OpenCC s2twp."
+        )
+        meta["machine_translated"] = {"zh-Hans": 0, "zh-Hant": 1}
+        payload: dict = {"_meta": meta, "labels": labels}
+        for key, value in existing.items():
+            if key not in ("_meta", "labels"):
+                payload[key] = value
         OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"\nwrote {OUT}  ({len(labels)} vocab_ids)")
     return 0

@@ -11,7 +11,7 @@ struct WhatTheySeeView: View {
     let asksSwitch: Bool
     let onDone: () -> Void
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
     private let devices = SyncDevicesModel.shared
     @State private var invite = OwnInvite()
 
@@ -96,6 +96,7 @@ private struct InviteBackSection: View {
                         .accessibilityLabel(Text("Your invite"))
                 } footer: {
                     Text("Let \(name) scan your invite too.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
             } else {
@@ -106,6 +107,7 @@ private struct InviteBackSection: View {
                 } footer: {
                     if isNeeded {
                         Text("\(name) needs your invite to add you back.")
+                            .wrappingFooter()
                     }
                 }
                 .listRowBackground(CardBackground())
@@ -152,6 +154,7 @@ private struct ShareChoiceSection: View {
         } footer: {
             if let failure = model.failures[personID] {
                 SyncFailureLine(text: failure.message)
+                    .wrappingFooter()
             }
         }
         .listRowBackground(CardBackground())

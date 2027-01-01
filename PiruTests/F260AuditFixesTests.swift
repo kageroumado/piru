@@ -142,8 +142,8 @@ struct F260AuditFixesTests {
                 halfLifeMinutes: halfLife, isDepot: false, release: concertaRelease,
                 baseDuration: mph.resolveDuration(for: .oral), duration: mph.resolveDuration(for: .oral),
             )
-            let irSeries = try #require(PDFReportGenerator.pkChartSeries(halfLifeMinutes: halfLife, kinetics: irKinetics))
-            let erSeries = try #require(PDFReportGenerator.pkChartSeries(halfLifeMinutes: halfLife, kinetics: erKinetics))
+            let irSeries = try #require(PDFConcentrationChart.pkChartSeries(halfLifeMinutes: halfLife, kinetics: irKinetics))
+            let erSeries = try #require(PDFConcentrationChart.pkChartSeries(halfLifeMinutes: halfLife, kinetics: erKinetics))
             #expect(erSeries.totalMinutes > irSeries.totalMinutes)
             let irPeakIdx = try #require(irSeries.values.enumerated().max(by: { $0.element < $1.element })?.offset)
             let erPeakIdx = try #require(erSeries.values.enumerated().max(by: { $0.element < $1.element })?.offset)
@@ -208,15 +208,15 @@ struct F260AuditFixesTests {
         let t0 = Date(timeIntervalSinceReferenceDate: 810_000_000)
         let later = t0.addingTimeInterval(8 * 3_600)
 
-        let ir = try #require(ToleranceStore.simulate(
+        let ir = try #require(ToleranceReplay.simulate(
             doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])
-        let er = try #require(ToleranceStore.simulate(
+        let er = try #require(ToleranceReplay.simulate(
             doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0, release: concerta)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])
-        let prodrug = try #require(ToleranceStore.simulate(
+        let prodrug = try #require(ToleranceReplay.simulate(
             doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0, release: azstarys)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])

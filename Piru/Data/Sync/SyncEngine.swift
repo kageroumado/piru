@@ -8,13 +8,24 @@ nonisolated struct SyncStoreChanges: Hashable, Sendable {
     var deleted: Set<UUID> = []
     /// Sync types (`SyncRecord.syncType`) touched by creates, updates, or deletions.
     var types: Set<String> = []
+    /// Ids of the records it created, by sync type: records with no earlier state here.
+    var created: [String: Set<UUID>] = [:]
+    /// Sync types of the records it updated or deleted, whose earlier values are gone.
+    var rewritten: Set<String> = []
 
     mutating func record(_ applications: [SyncApplication]) {
         guard !applications.isEmpty else { return }
         changed = true
         for application in applications {
-            types.insert(application.record.type)
-            if case let .delete(key, _) = application {
+            let key = application.record
+            types.insert(key.type)
+            switch application {
+            case .create:
+                created[key.type, default: []].insert(key.id)
+            case .update:
+                rewritten.insert(key.type)
+            case .delete:
+                rewritten.insert(key.type)
                 deleted.insert(key.id)
             }
         }
@@ -25,6 +36,7 @@ nonisolated struct SyncStoreChanges: Hashable, Sendable {
         changed = true
         for key in keys {
             types.insert(key.type)
+            rewritten.insert(key.type)
             deleted.insert(key.id)
         }
     }
@@ -197,7 +209,7 @@ final nonisolated class SyncEngine {
                 return []
             case .batch, .reconcile(.state, _):
                 let id = try state.enqueue(envelope, now: now, verified: true)
-                return try processInboxItems(now: now, replyingTo: id)
+                return try processInboxItems(now: now, replyingTo: (id, opened))
             }
         }
     }
@@ -324,19 +336,22 @@ final nonisolated class SyncEngine {
         }
     }
 
-    private func processInboxItems(now: Int64, replyingTo: Int64?) throws -> [SyncReply] {
+    /// `replyingTo` is the envelope just received, already opened under the same membership:
+    /// it is merged without opening it again.
+    private func processInboxItems(now: Int64, replyingTo: (id: Int64, opened: SyncOpened)?) throws -> [SyncReply] {
         try state.pruneInbox(now: now)
         var replies: [SyncReply] = []
         for item in try state.inbox() {
-            let answers = try process(item, now: now)
-            if item.id == replyingTo { replies = answers }
+            let reply = item.id == replyingTo?.id
+            let answers = try process(item, opened: reply ? replyingTo?.opened : nil, now: now)
+            if reply { replies = answers }
         }
         return replies
     }
 
     /// Merges one inbox envelope, and answers what to send back to its sender.
-    private func process(_ item: SyncStateStore.InboxItem, now: Int64) throws -> [SyncReply] {
-        switch codec.open(item.envelope, membership: membership) {
+    private func process(_ item: SyncStateStore.InboxItem, opened: SyncOpened?, now: Int64) throws -> [SyncReply] {
+        switch opened ?? codec.open(item.envelope, membership: membership) {
         case .deferred:
             return []
         case .refused, .reconcile(.summary, _), .reconcile(.prints, _):

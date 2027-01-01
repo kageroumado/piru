@@ -406,11 +406,12 @@ enum SessionNotificationScheduler {
         }
 
         let request = NotificationDisclosure.oneShot(identifier: id, content: content, after: timeInterval)
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error {
-                Logger.sessionNotifications.error("Failed to schedule \(category) notification: \(error.localizedDescription)")
-            } else {
+        Task(name: "Schedule \(category) notification") {
+            do {
+                try await UNUserNotificationCenter.current().add(request)
                 Logger.sessionNotifications.debug("\(category) notification scheduled in \(Int(timeInterval / 60)) min")
+            } catch {
+                Logger.sessionNotifications.error("Failed to schedule \(category) notification: \(error.localizedDescription)")
             }
         }
     }

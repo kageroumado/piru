@@ -179,7 +179,7 @@ nonisolated extension EffectCourse: Codable {
         case fallExponent = "p"
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let minutes = try c.decode([Double].self, forKey: .minutes)
         let effect = try c.decode([Double].self, forKey: .effect)
@@ -190,7 +190,7 @@ nonisolated extension EffectCourse: Codable {
         )
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(points.map(\.minutes), forKey: .minutes)
         try c.encode(points.map(\.effect), forKey: .effect)

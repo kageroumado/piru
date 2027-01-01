@@ -13,7 +13,8 @@ import UniformTypeIdentifiers
 /// a session **Image** (always), a current-state **PDF**, and current-state
 /// **Markdown** (both only while a session is active) — each with a rasterized
 /// preview plus quick Copy and full Share — the trip report when the session has
-/// notes, and the sealed file for paired people when the host can send one.
+/// notes, the sealed file for paired people when the host can send one, and the session's
+/// public web link where the journal is the owner's own (``PublicLinkCard``).
 struct SessionShareSheet: View {
     let title: String
     let dateText: String
@@ -33,6 +34,7 @@ struct SessionShareSheet: View {
     var onSendToPeople: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.profileDirectory) private var directory
 
     @State private var image: PlatformImage?
     @State private var pdfData: Data?
@@ -65,6 +67,9 @@ struct SessionShareSheet: View {
                 if let onSendToPeople {
                     peopleCard(onSendToPeople)
                 }
+                if let session, PublicShareService.isOffered(for: session.id, directory: directory) {
+                    PublicLinkCard(session: session)
+                }
                 if tripReport != nil {
                     tripReportCard
                 }
@@ -88,13 +93,7 @@ struct SessionShareSheet: View {
         // thumbnail opens QuickLook instantly — the ~@3x PNG encode is the lag,
         // not QuickLook itself.
         if let rendered {
-            imageFileURL = await Task.detached(priority: .userInitiated) {
-                guard let data = rendered.pngData() else { return nil }
-                let url = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("piru-session-image.png")
-                try? data.write(to: url)
-                return url
-            }.value
+            imageFileURL = await Self.writePNG(rendered)
         }
         if let export = SessionStateExport.build(from: entries, colors: colors, notes: session?.orderedNotes ?? []) {
             #if canImport(UIKit)
@@ -110,6 +109,20 @@ struct SessionShareSheet: View {
             if !report.isEmpty { tripReport = report.markdown() }
         }
         preparing = false
+    }
+
+    /// The image as a PNG in the temporary directory, or `nil` when it could not
+    /// be encoded or written.
+    @concurrent
+    private nonisolated static func writePNG(_ image: PlatformImage) async -> URL? {
+        guard let data = image.pngData() else { return nil }
+        let url = FileManager.default.temporaryDirectory.appending(path: "piru-session-image.png")
+        do {
+            try data.write(to: url)
+            return url
+        } catch {
+            return nil
+        }
     }
 
     // MARK: Cards
@@ -357,10 +370,8 @@ struct SessionShareSheet: View {
     }
 
     private func write(_ data: Data, ext: String, stem: String = "piru-session") -> URL? {
-        let stamp = DateFormatter()
-        stamp.dateFormat = "yyyy-MM-dd-HHmm"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(stem)-\(stamp.string(from: .now)).\(ext)")
+            .appendingPathComponent("\(stem)-\(Date.now.fileStamp).\(ext)")
         do { try data.write(to: url); return url } catch { return nil }
     }
 }

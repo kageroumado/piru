@@ -24,6 +24,41 @@ final class UnifiedTimelineModel {
     /// and the options it was built under: the next build keeps the slices
     /// ``TimelineStripBuilder/layouts(keptFrom:layouts:)`` finds unmoved.
     @ObservationIgnored private var lastBuild: (builder: TimelineStripBuilder, layouts: [Date: TimelineDayLayout], preferences: String)?
+    /// The last curve tables and what they were made from: the log revision,
+    /// the doses in order, the style, the curve scale and the hidden curve
+    /// substances. A build from all of these again, at a later clock, keeps
+    /// them (``TimelineStripBuilder/Curves/reused(for:)``).
+    @ObservationIgnored private var lastCurves: (key: CurvesKey, curves: TimelineStripBuilder.Curves)?
+    /// Every session of the store, by identifier, as of a log revision of a
+    /// context: a session is made, moved or deleted only by a commit.
+    @ObservationIgnored private var lastSessions: (context: ObjectIdentifier, logRevision: Int, sessions: [PersistentIdentifier: Session])?
+    /// The heart rate last read, the window it covers and when the whole
+    /// window was last read (``heartRate(entries:)``).
+    @ObservationIgnored private var heartRateRead: (start: Date, end: Date, readWhole: Date, samples: [HeartRateSample])?
+    /// The launch cache's last write: its key and the clock it was built at.
+    @ObservationIgnored private var cacheWritten: (key: TimelineStripCache.Key, builtAt: Date)?
+    @ObservationIgnored private var pendingCacheWrite: Task<Void, Never>?
+
+    /// What a build's curve tables are made from besides its resolve.
+    private struct CurvesKey: Equatable {
+        let logRevision: Int
+        let doses: [PersistentIdentifier]
+        let style: TimelineDayLayout.Style
+        let curveScale: TimelineCurveScale
+        let hiddenCurveSubstances: Set<String>
+    }
+
+    private enum Timing {
+        /// How long the strip waits after a build before writing the launch
+        /// cache, so a run of commits writes it once.
+        static let cacheWriteQuiet: Duration = .seconds(3)
+        /// How far before the last read's end the next one starts: a watch
+        /// syncs its samples to the phone minutes after it records them.
+        static let heartRateOverlap: TimeInterval = 2 * 3_600
+        /// How often the whole heart-rate window is read again, for samples
+        /// that arrived later than the overlap.
+        static let heartRateWholeRead: TimeInterval = 3_600
+    }
 
     /// Whether a build has run to the end. With `days` empty, it tells a log
     /// whose every entry is hidden from one still being laid out.
@@ -78,7 +113,7 @@ final class UnifiedTimelineModel {
         let now = DebugClock.now
         let entryCount = entries.count
         let newestTimestamp = entries.map(\.timestamp).max()
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !logMoved() else { return }
         // Read with the store loaded, as the resolve below reads it.
         let cacheKey = TimelineStripCache.key(
@@ -90,17 +125,19 @@ final class UnifiedTimelineModel {
             now: now,
         )
         let entries = JournalVisibility.visible(entries, hiding: hiddenCategories)
-        let sessions = Self.sessionsByID(of: entries)
+        let sessions = sessionsByID(of: entries, logRevision: logRevision)
 
         // A linked profile's timeline is the sharer's: the device owner's heart rate stays off it.
         let readsHealth = options.showsAxis && ProfileScope.linkedProfile == nil && HealthKitVitals.shared.isOn(overlay: options.showsVitals)
-        let heartRate = readsHealth ? await Self.recentHeartRate(entries: entries) : []
+        let heartRate = readsHealth ? await heartRate(entries: entries) : []
         guard !logMoved() else { return }
         // The per-dose work (catalog, bubbles, days, sessions), in yielding
         // chunks: one pass over a multi-year log is too long to hold the main
         // actor for.
         guard let resolved = await TimelineStripBuilder.resolve(
-            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved, shouldStop: logMoved,
+            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved,
+            logRevision: logRevision, readTouchedDoses: { DoseLogService.shared.dosesTouched(since: $0) },
+            shouldStop: logMoved,
         ), !logMoved() else { return }
         lastResolved = resolved
 
@@ -110,24 +147,35 @@ final class UnifiedTimelineModel {
         // milliseconds, and run together they hold a frame for all of it.
         await Task.yield()
         guard !logMoved() else { return }
-        guard let curves = TimelineStripBuilder.curves(
+        let style = TimelineDayLayout.Style(
+            showsAxis: options.showsAxis,
+            bubbleStyle: options.bubbleStyle,
+            pkMode: options.pkCurves,
+        )
+        let curvesKey = CurvesKey(
+            logRevision: logRevision,
+            doses: entries.map(\.persistentModelID),
+            style: style,
+            curveScale: options.curveScale,
+            hiddenCurveSubstances: hiddenCurveSubstances,
+        )
+        let kept = lastCurves.flatMap { $0.key == curvesKey ? $0.curves.reused(for: resolved) : nil }
+        guard let curves = kept ?? TimelineStripBuilder.curves(
             entries: entries,
             colors: colors,
             colorMap: colorMap,
-            style: TimelineDayLayout.Style(
-                showsAxis: options.showsAxis,
-                bubbleStyle: options.bubbleStyle,
-                pkMode: options.pkCurves,
-            ),
+            style: style,
             curveScale: options.curveScale,
             sessions: sessions,
             resolved: resolved,
             hiddenCurveSubstances: hiddenCurveSubstances,
         ) else {
+            lastCurves = nil
             days = []
             builtKey = key
             return
         }
+        lastCurves = (curvesKey, curves)
         await Task.yield()
         guard !logMoved() else { return }
         guard var builder = TimelineStripBuilder(
@@ -153,9 +201,9 @@ final class UnifiedTimelineModel {
         let previous = days
         // A commit or a clock tick moves the newest slices and leaves the
         // years below them as they were: those keep the last build's layouts.
-        var kept: [TimelineDayLayout?] = []
+        var keptLayouts: [TimelineDayLayout?] = []
         if let lastBuild, lastBuild.preferences == preferences {
-            kept = builder.layouts(keptFrom: lastBuild.builder, layouts: lastBuild.layouts)
+            keptLayouts = builder.layouts(keptFrom: lastBuild.builder, layouts: lastBuild.layouts)
             await Task.yield()
             guard !logMoved() else { return }
         }
@@ -163,7 +211,7 @@ final class UnifiedTimelineModel {
         built.reserveCapacity(builder.sliceCount)
         var laidOut = 0
         for index in 0 ..< builder.sliceCount {
-            if index < kept.count, let layout = kept[index] {
+            if index < keptLayouts.count, let layout = keptLayouts[index] {
                 built.append(layout)
                 continue
             }
@@ -183,7 +231,23 @@ final class UnifiedTimelineModel {
         builtPreferences = preferences
         lastBuild = (builder, Dictionary(built.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first }), preferences)
         if cacheable, hiddenCategories.isEmpty, hiddenCurveSubstances.isEmpty {
-            TimelineStripCache.save(built, key: cacheKey, now: now)
+            writeCache(built, key: cacheKey, now: now)
+        }
+    }
+
+    /// Writes `built` as the launch cache once the strip has gone a few
+    /// seconds without another build. A strip for the same key is written
+    /// again only once half the cache's age limit has passed: a clock tick
+    /// moves only the bubbles' phases and shares, which the limit allows for.
+    private func writeCache(_ built: [TimelineDayLayout], key: TimelineStripCache.Key, now: Date) {
+        if let cacheWritten, cacheWritten.key == key,
+           now.timeIntervalSince(cacheWritten.builtAt) < TimelineStripCache.maxAge / 2 { return }
+        pendingCacheWrite?.cancel()
+        pendingCacheWrite = Task(name: "Timeline strip cache write") {
+            try? await Task.sleep(for: Timing.cacheWriteQuiet)
+            guard !Task.isCancelled else { return }
+            TimelineStripCache.save(built, key: key, now: now)
+            cacheWritten = (key, now)
         }
     }
 
@@ -219,11 +283,18 @@ final class UnifiedTimelineModel {
     }
 
     /// Every `Session` in one fetch, keyed by identifier, for the builder's
-    /// session reads (see `TimelineStripBuilder.session(of:in:)`).
-    private static func sessionsByID(of entries: [DoseEntry]) -> [PersistentIdentifier: Session] {
-        guard let context = entries.first?.modelContext,
-              let sessions = try? context.fetch(FetchDescriptor<Session>()) else { return [:] }
-        return Dictionary(sessions.map { ($0.persistentModelID, $0) }, uniquingKeysWith: { first, _ in first })
+    /// session reads (see `TimelineStripBuilder.session(of:in:)`). Fetched
+    /// once per log revision of the doses' context.
+    private func sessionsByID(of entries: [DoseEntry], logRevision: Int) -> [PersistentIdentifier: Session] {
+        guard let context = entries.first?.modelContext else { return [:] }
+        let contextID = ObjectIdentifier(context)
+        if let lastSessions, lastSessions.context == contextID, lastSessions.logRevision == logRevision {
+            return lastSessions.sessions
+        }
+        guard let fetched = try? context.fetch(FetchDescriptor<Session>()) else { return [:] }
+        let sessions = Dictionary(fetched.map { ($0.persistentModelID, $0) }, uniquingKeysWith: { first, _ in first })
+        lastSessions = (contextID, logRevision, sessions)
+        return sessions
     }
 
     /// How far back the heart-rate trace is read. A wrist sensor records
@@ -235,10 +306,15 @@ final class UnifiedTimelineModel {
     /// it: a plain query with no authorization prompt, empty when there is no
     /// access or nothing recorded. The caller has already asked
     /// ``HealthKitVitals/isOn(overlay:)``.
-    private static func recentHeartRate(entries: [DoseEntry]) async -> [HeartRateSample] {
+    ///
+    /// A build within the window the last one read reads only from shortly
+    /// before that read's end, keeps the samples before it, and marks every
+    /// sample against the window's workouts again; the whole window is read
+    /// again each ``Timing/heartRateWholeRead``.
+    private func heartRate(entries: [DoseEntry]) async -> [HeartRateSample] {
         let now = DebugClock.now
         guard let oldest = entries.map(\.timestamp).min() else { return [] }
-        let start = max(oldest, Calendar.current.date(byAdding: .day, value: -heartRateLookbackDays, to: now) ?? now)
+        let start = max(oldest, Calendar.current.date(byAdding: .day, value: -Self.heartRateLookbackDays, to: now) ?? now)
         guard start < now else { return [] }
 
         #if DEBUG
@@ -248,6 +324,17 @@ final class UnifiedTimelineModel {
                 return DebugVitals.synthetic(doses: doses, start: start, end: now).heartRate
             }
         #endif
-        return await HealthKitVitals.shared.vitals(from: start, to: now).heartRate
+        let vitals = HealthKitVitals.shared
+        if let last = heartRateRead, start >= last.start, now >= last.end,
+           now.timeIntervalSince(last.readWhole) < Timing.heartRateWholeRead {
+            let tailStart = max(start, last.end.addingTimeInterval(-Timing.heartRateOverlap))
+            let head = last.samples.filter { $0.date >= start && $0.date < tailStart }
+            let samples = await vitals.heartRate(from: tailStart, to: now, after: head, workoutsFrom: start)
+            heartRateRead = (start, now, last.readWhole, samples)
+            return samples
+        }
+        let samples = await vitals.heartRate(from: start, to: now)
+        heartRateRead = (start, now, now, samples)
+        return samples
     }
 }

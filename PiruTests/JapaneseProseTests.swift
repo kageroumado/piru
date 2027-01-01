@@ -39,8 +39,8 @@ struct JapaneseProseTests {
     @Test
     func `A safety note is not cut inside a number`() {
         let note = "Four deaths were reported with 5-IT at 0.4-1.2 mg/L in blood. Three involved others."
-        #expect(SubstanceReadModel.firstSentence(note) == "Four deaths were reported with 5-IT at 0.4-1.2 mg/L in blood.")
-        #expect(SubstanceReadModel.firstSentence("Life-threatening serotonin toxicity. Do not combine.")
+        #expect(MixCollisionReads.firstSentence(note) == "Four deaths were reported with 5-IT at 0.4-1.2 mg/L in blood.")
+        #expect(MixCollisionReads.firstSentence("Life-threatening serotonin toxicity. Do not combine.")
             == "Life-threatening serotonin toxicity.")
     }
 

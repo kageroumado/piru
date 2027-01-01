@@ -301,7 +301,7 @@ def load_curated_files() -> list[tuple[Path, dict]]:
     for fp in sorted(CURATED_DIR.glob("*.json")):
         try:
             out.append((fp, json.loads(fp.read_text())))
-        except (ValueError, OSError):
+        except ValueError, OSError:
             out.append((fp, None))
     return out
 

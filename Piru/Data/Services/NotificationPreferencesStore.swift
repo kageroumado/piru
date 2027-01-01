@@ -148,23 +148,17 @@ final class NotificationPreferencesStore {
 
     // MARK: - Scheduler gate
 
-    private nonisolated static let masterMirrorKey = "notificationMasterEnabled"
-
-    private nonisolated static func mirrorKey(_ type: NotificationType) -> String {
-        "notificationTypeEnabled_\(type.rawValue)"
+    private nonisolated static func mirrorKey(_ type: NotificationType) -> DefaultsKey<Bool> {
+        .notificationTypeEnabled(type.rawValue, enabledByDefault: type.defaultEnabled)
     }
 
     /// Synchronous gate for the schedulers, readable from any isolation —
     /// backed by the `UserDefaults` write-through mirror, so it agrees with
     /// the SwiftData record after `configure` has run once.
     nonisolated static func allows(_ type: NotificationType, defaults: UserDefaults = .standard) -> Bool {
-        let master = defaults.object(forKey: masterMirrorKey) as? Bool ?? true
-        let enabled = defaults.object(forKey: mirrorKey(type)) as? Bool ?? type.defaultEnabled
+        let master = defaults[.notificationMasterEnabled]
+        let enabled = defaults[mirrorKey(type)]
         return master && enabled
-    }
-
-    private nonisolated static func timeSensitiveMirrorKey(_ type: NotificationType) -> String {
-        "notificationTimeSensitive_\(type.rawValue)"
     }
 
     /// The interruption level a type should schedule with — Time Sensitive
@@ -175,14 +169,10 @@ final class NotificationPreferencesStore {
         defaults: UserDefaults = .standard,
     ) -> UNNotificationInterruptionLevel {
         guard type.supportsTimeSensitive,
-              defaults.object(forKey: timeSensitiveMirrorKey(type)) as? Bool ?? true
+              defaults[.notificationTimeSensitive(type.rawValue)]
         else { return .active }
         return .timeSensitive
     }
-
-    private nonisolated static let quietEnabledMirrorKey = "notificationQuietHoursEnabled"
-    private nonisolated static let quietStartMirrorKey = "notificationQuietHoursStart"
-    private nonisolated static let quietEndMirrorKey = "notificationQuietHoursEnd"
 
     /// Whether a fire time falls inside the user's quiet window. Schedulers
     /// consult this for dose reminders and session nudges; cumulative safety
@@ -194,9 +184,9 @@ final class NotificationPreferencesStore {
         defaults: UserDefaults = .standard,
         calendar: Calendar = .current,
     ) -> Bool {
-        guard defaults.bool(forKey: quietEnabledMirrorKey) else { return false }
-        let start = defaults.object(forKey: quietStartMirrorKey) as? Int ?? 23 * 60
-        let end = defaults.object(forKey: quietEndMirrorKey) as? Int ?? 7 * 60
+        guard defaults[.notificationQuietHoursEnabled] else { return false }
+        let start = defaults[.notificationQuietHoursStart]
+        let end = defaults[.notificationQuietHoursEnd]
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         let minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         if start == end { return false }
@@ -255,20 +245,20 @@ final class NotificationPreferencesStore {
     }
 
     private func mirrorAll() {
-        defaults.set(masterEnabled, forKey: Self.masterMirrorKey)
+        defaults[.notificationMasterEnabled] = masterEnabled
         for type in NotificationType.allCases {
-            defaults.set(isTypeEnabled(type), forKey: Self.mirrorKey(type))
+            defaults[Self.mirrorKey(type)] = isTypeEnabled(type)
             if type.supportsTimeSensitive {
-                defaults.set(isTimeSensitiveEnabled(type), forKey: Self.timeSensitiveMirrorKey(type))
+                defaults[.notificationTimeSensitive(type.rawValue)] = isTimeSensitiveEnabled(type)
             }
         }
         mirrorQuietHours()
     }
 
     private func mirrorQuietHours() {
-        defaults.set(quietHoursEnabled, forKey: Self.quietEnabledMirrorKey)
-        defaults.set(quietHoursStartMinutes, forKey: Self.quietStartMirrorKey)
-        defaults.set(quietHoursEndMinutes, forKey: Self.quietEndMirrorKey)
+        defaults[.notificationQuietHoursEnabled] = quietHoursEnabled
+        defaults[.notificationQuietHoursStart] = quietHoursStartMinutes
+        defaults[.notificationQuietHoursEnd] = quietHoursEndMinutes
     }
 
     // MARK: - Mutations
@@ -282,7 +272,7 @@ final class NotificationPreferencesStore {
         typeEnabled[type] = value
         ensureRecord()[keyPath: type.recordKeyPath] = value
         save()
-        defaults.set(value, forKey: Self.mirrorKey(type))
+        defaults[Self.mirrorKey(type)] = value
         reconcilePending(for: type, enabled: value)
     }
 
@@ -293,7 +283,7 @@ final class NotificationPreferencesStore {
         masterEnabled = value
         ensureRecord().masterEnabled = value
         save()
-        defaults.set(value, forKey: Self.masterMirrorKey)
+        defaults[.notificationMasterEnabled] = value
         for type in NotificationType.allCases {
             reconcilePending(for: type, enabled: value && isTypeEnabled(type))
         }
@@ -309,7 +299,7 @@ final class NotificationPreferencesStore {
             ensureRecord()[keyPath: keyPath] = value
         }
         save()
-        defaults.set(value, forKey: Self.timeSensitiveMirrorKey(type))
+        defaults[.notificationTimeSensitive(type.rawValue)] = value
         if type == .routine || type == .routineFollowUp {
             resyncRoutineReminders()
         }

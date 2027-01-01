@@ -27,8 +27,7 @@ struct OnboardingStepsScreen: View {
     let source: ImportSource
     @State private var picking = false
     @State private var connectingHealth = false
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     private var offersDirectHealthConnect: Bool {
         source == .appleHealth && HealthKitVitals.shared.isAvailable

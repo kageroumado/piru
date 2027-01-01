@@ -6,8 +6,7 @@ import SwiftUI
 /// while their entries remain visible in the Journal log.
 struct HiddenTimelineSubstancesView: View {
     @Environment(\.modelContext) private var modelContext
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite))
-    private var hiddenRaw = ""
+    @AppStorage(.timelineHiddenSubstances) private var hiddenRaw
 
     @State private var query = ""
     @State private var loggedRows: [Row] = []
@@ -57,7 +56,7 @@ struct HiddenTimelineSubstancesView: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             rebuildLoggedRows()
             rebuildHiddenRows()
         }
@@ -92,6 +91,7 @@ struct HiddenTimelineSubstancesView: View {
             } footer: {
                 if visibleLoggedRows.isEmpty {
                     explanationFooter
+                        .wrappingFooter()
                 }
             }
         }
@@ -105,6 +105,7 @@ struct HiddenTimelineSubstancesView: View {
                 Text("In Your Journal")
             } footer: {
                 explanationFooter
+                    .wrappingFooter()
             }
         }
 
@@ -130,6 +131,7 @@ struct HiddenTimelineSubstancesView: View {
                 }
             } footer: {
                 explanationFooter
+                    .wrappingFooter()
             }
         }
     }

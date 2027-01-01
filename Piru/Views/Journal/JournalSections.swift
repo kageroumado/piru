@@ -410,7 +410,7 @@ private struct SubstanceEntryRow: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(row.title)
                     .sectionLabel()
-                Text("\(row.amountDisplay) \(row.unit.unitDisplay(for: row.amount)) · \(String(localized: row.route.localizedName))")
+                doseLine
                     .captionSecondary()
             }
             Spacer(minLength: Spacing.md)
@@ -431,6 +431,15 @@ private struct SubstanceEntryRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .themeCard()
         .contentShape(Theme.cardShape)
+    }
+
+    /// "20 mg · Oral"; a form that already says its route reads "Usual vape".
+    private var doseLine: Text {
+        let unit = row.unit.unitDisplay(for: row.amount)
+        if EverydayForm.impliesRoute(unit: row.unit, route: row.route) {
+            return Text("\(row.amountDisplay) \(unit)")
+        }
+        return Text("\(row.amountDisplay) \(unit) · \(String(localized: row.route.localizedName))")
     }
 }
 

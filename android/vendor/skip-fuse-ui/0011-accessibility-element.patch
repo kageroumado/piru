@@ -1,0 +1,36 @@
+Implement accessibilityElement(children:): https://github.com/skiptools/skip-fuse-ui/pull/204 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/System/Accessibility.swift b/Sources/SkipSwiftUI/System/Accessibility.swift
+index bfee98c..575eda5 100644
+--- a/Sources/SkipSwiftUI/System/Accessibility.swift
++++ b/Sources/SkipSwiftUI/System/Accessibility.swift
+@@ -420,9 +420,10 @@ extension View {
+ }
+ 
+ extension View {
+-    @available(*, unavailable)
+     nonisolated public func accessibilityElement(children: AccessibilityChildBehavior = .ignore) -> some View {
+-        stubView()
++        return ModifierView(target: self) {
++            $0.Java_viewOrEmpty.accessibilityElement(bridgedChildren: children.identifier)
++        }
+     }
+ }
+ 
+@@ -587,11 +588,13 @@ public enum AccessibilityAdjustmentDirection : Hashable, Sendable {
+ //}
+ 
+ public struct AccessibilityChildBehavior : Hashable, Sendable {
+-    public static let ignore = AccessibilityChildBehavior()
++    let identifier: Int // For bridging
++
++    public static let ignore = AccessibilityChildBehavior(identifier: 0) // For bridging
+ 
+-    public static let contain = AccessibilityChildBehavior()
++    public static let contain = AccessibilityChildBehavior(identifier: 1) // For bridging
+ 
+-    public static let combine = AccessibilityChildBehavior()
++    public static let combine = AccessibilityChildBehavior(identifier: 2) // For bridging
+ }
+ 
+ public struct AccessibilityCustomContentKey : Equatable {

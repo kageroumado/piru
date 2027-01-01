@@ -42,7 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from audit.source_link_check import (  # noqa: E402
+from audit.source_link_check import (
     HostThrottle,
     fetch,
     normalize_for_match,

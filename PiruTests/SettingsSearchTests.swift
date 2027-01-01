@@ -42,13 +42,19 @@ struct SettingsSearchTests {
     @Test
     func `1.20 setting keywords resolve to Your Body, Notifications, Journal, Timeline, and Devices & Backup`() {
         let expectations: [(query: String, target: SettingsSearchTarget)] = [
-            // Your Body (sleep schedule & horizon)
+            // Your Body (sleep schedule, horizon, and pharmacogenetics)
             ("bedtime", .screen(.yourBody)),
             ("wake", .screen(.yourBody)),
             ("wake time", .screen(.yourBody)),
             ("sleep", .screen(.yourBody)),
             ("sleep schedule", .screen(.yourBody)),
             ("sleep horizon", .screen(.yourBody)),
+            ("cyp2d6", .screen(.yourBody)),
+            ("cyp2c19", .screen(.yourBody)),
+            ("cyp2c9", .screen(.yourBody)),
+            ("pharmacogenetics", .screen(.yourBody)),
+            ("genetics", .screen(.yourBody)),
+            ("metabolizer", .screen(.yourBody)),
             // Notifications (AlarmKit)
             ("alarm", .screen(.notifications)),
             ("alarms", .screen(.notifications)),
@@ -69,6 +75,17 @@ struct SettingsSearchTests {
             ("nextcloud", .screen(.devicesBackup)),
             ("nas", .screen(.devicesBackup)),
             ("own server", .screen(.devicesBackup)),
+            // Piru Pro
+            ("pro", .piruPro),
+            ("piru pro", .piruPro),
+            ("subscription", .piruPro),
+            ("upgrade", .piruPro),
+            ("forever", .piruPro),
+            ("lifetime", .piruPro),
+            ("trial", .piruPro),
+            ("billing", .piruPro),
+            ("restore", .piruPro),
+            ("club", .piruPro),
         ]
 
         for (query, expected) in expectations {
@@ -95,6 +112,7 @@ struct SettingsSearchTests {
     @Test
     func `visibility flags exclude unavailable settings`() {
         let androidEntries = SettingsSearchIndex.entries(
+            showsPiruPro: false,
             showsLanguage: false,
             showsEnglishSubstanceNames: false,
             showsSkins: false,
@@ -102,6 +120,8 @@ struct SettingsSearchTests {
             showsOwnRecords: false,
         )
 
+        #expect(SettingsSearchIndex.matches(query: "piru pro", in: androidEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "subscription", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "language", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "skin", in: androidEntries).isEmpty)
         #expect(SettingsSearchIndex.matches(query: "backup", in: androidEntries).isEmpty)
@@ -109,5 +129,10 @@ struct SettingsSearchTests {
 
         let sharing = SettingsSearchIndex.matches(query: "sharing", in: androidEntries)
         #expect(sharing.first?.target == .screen(.sharing))
+
+        let iosEntries = SettingsSearchIndex.entries(showsAppIcons: true)
+        #expect(SettingsSearchIndex.matches(query: "app icon", in: iosEntries).first?.target == .appIcons)
+        #expect(SettingsSearchIndex.matches(query: "icon", in: iosEntries).contains { $0.target == .appIcons })
+        #expect(SettingsSearchIndex.matches(query: "app icon", in: androidEntries).isEmpty)
     }
 }

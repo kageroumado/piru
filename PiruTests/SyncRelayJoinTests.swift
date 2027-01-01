@@ -166,7 +166,7 @@ struct SyncRelayJoinTests {
             try await guest.join.post(Data("again".utf8), to: code.slot)
         }
 
-        let taken = try await #require(try await guest.join.takeWelcome(for: joined))
+        let taken = try #require(try await guest.join.takeWelcome(for: joined))
         try guest.members.install(taken.open(joined), device: guest.identity.device, stateDirectory: guest.directory)
     }
 
@@ -217,7 +217,7 @@ struct SyncRelayJoinTests {
         #expect(try await guest.join.takeWelcome(for: confirmation) == nil)
 
         try await host.join.deliver(welcome, to: guest.party)
-        let taken = try await #require(try await guest.join.takeWelcome(for: confirmation))
+        let taken = try #require(try await guest.join.takeWelcome(for: confirmation))
         #expect(taken == welcome)
         _ = try taken.open(confirmation)
         #expect(relay.items(in: guest.mailbox).map(\.from) == [mallory.mailbox, mallory.mailbox])
@@ -835,18 +835,18 @@ struct SyncRelayJoinTests {
         try oldStore.startFresh()
         let oldJournal = try #require(oldStore.joinedJournal)
 
-        let staged = try SyncCoordinator.stageFreshState(beside: stateDir)
+        let staged = try SyncStateFolder.stageFresh(beside: stateDir)
         let stagedJournal = try #require(SyncMembershipStore(stateDirectory: staged).joinedJournal)
         #expect(stagedJournal != oldJournal)
 
-        try SyncCoordinator.installStagedState(staged, replacing: stateDir)
+        try SyncStateFolder.install(staged, replacing: stateDir)
         #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
         #expect(!FileManager.default.fileExists(atPath: staged.path))
 
         // If the swap itself fails (e.g. missing staged source), the existing state directory stays intact.
         let missingStaged = root.appending(path: ".missing-staged")
         #expect(throws: (any Error).self) {
-            try SyncCoordinator.installStagedState(missingStaged, replacing: stateDir)
+            try SyncStateFolder.install(missingStaged, replacing: stateDir)
         }
         #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
 
@@ -854,12 +854,11 @@ struct SyncRelayJoinTests {
         let suite = "piru.tests.reset-cutoff.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(true, forKey: SyncCoordinator.enabledKey)
-        defaults.set(true, forKey: SyncCoordinator.removedMutuallyKey)
-
+        defaults[.syncEnabled] = true
+        defaults[.syncRemovedMutually] = true
         SyncCoordinator.recordResetCutoff(defaults: defaults)
-        #expect(defaults.string(forKey: SyncCoordinator.removedFromKey) == "")
-        #expect(!defaults.bool(forKey: SyncCoordinator.removedMutuallyKey))
-        #expect(!defaults.bool(forKey: SyncCoordinator.enabledKey))
+        #expect(defaults[.syncRemovedFrom] == "")
+        #expect(!defaults[.syncRemovedMutually])
+        #expect(!defaults[.syncEnabled])
     }
 }

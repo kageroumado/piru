@@ -61,7 +61,7 @@ private struct InboxHeader: View {
 private struct IncomingShare: View {
     let opened: ShareReceiver.Opened
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
 
     var body: some View {
         let side = opened.share.side
@@ -135,7 +135,7 @@ private struct ReceivedNotice: View {
     /// Send & Receive Journal was left off for the owner to turn on.
     let asksSwitch: Bool
     @Environment(\.appNavigator) private var navigator
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
     private let devices = SyncDevicesModel.shared
 
     var body: some View {

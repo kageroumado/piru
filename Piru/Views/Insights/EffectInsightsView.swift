@@ -7,13 +7,18 @@ import SwiftUI
 struct EffectInsightsView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var model = EffectInsightsModel()
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
+
+    private var isUnlocked: Bool {
+        EffectInsightsEntitlement.isUnlocked(.multiDayEffects)
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                if model.emptyLog {
+                if !isUnlocked {
+                    EffectInsightsLockedView()
+                } else if model.emptyLog {
                     emptyView(
                         "No Logged Entries",
                         "Log CNS substances to see 7-day rolling Mood, Focus, Body, and Sleep Horizon estimates.",
@@ -43,7 +48,7 @@ struct EffectInsightsView: View {
         }
         .skinBackdrop()
         .task(id: refreshToken) {
-            guard EffectInsightsEntitlement.isUnlocked(.multiDayEffects) else { return }
+            guard isUnlocked else { return }
             await model.load(
                 context: modelContext,
                 useHealthKitCalibration: HealthKitVitals.shared.isOn(overlay: showSessionVitals),
@@ -53,6 +58,7 @@ struct EffectInsightsView: View {
 
     private var refreshToken: Int {
         var hasher = Hasher()
+        hasher.combine(isUnlocked)
         hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(Calendar.current.startOfDay(for: .now))
         hasher.combine(UserProfileStore.shared.weightKg)
@@ -65,6 +71,119 @@ struct EffectInsightsView: View {
     private func emptyView(_ title: LocalizedStringKey, _ description: LocalizedStringKey) -> some View {
         ContentUnavailableView(title, systemImage: "chart.line.uptrend.xyaxis", description: Text(description))
             .padding(.top, 40)
+    }
+}
+
+private struct EffectInsightsLockedView: View {
+    @Environment(\.appNavigator) private var navigator
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            HStack(spacing: Spacing.sm) {
+                Text("7-Day Effects")
+                    .font(.headline)
+                ClubMark()
+                Spacer(minLength: 0)
+                Text("Sample preview")
+                    .captionSecondary()
+            }
+
+            EffectInsightsSamplePreview()
+                .frame(height: 156)
+
+            Text("See 7-day rolling Mood, Focus, and Body carryover calibrated to your check-ins and Apple Health sleep and heart rate.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+
+            #if !os(Android)
+                GlassPillButton(title: "Unlock with Piru Pro") {
+                    navigator.present(.club)
+                }
+                .accessibilityIdentifier("effectInsights.unlockPro")
+            #endif
+
+            Text("Single-session curves, multi-day tolerance, and Sleep Horizon remain free.")
+                .captionSecondary()
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Spacing.xxl)
+        .themeCard()
+        .accessibilityIdentifier("effectInsights.lockedPreview")
+    }
+}
+
+/// Stylized illustrative 7-day preview curves for Mood, Focus, and Body.
+private struct EffectInsightsSamplePreview: View {
+    private static let moodSamples: [Double] = [0.46, 0.72, 0.56, 0.68, 0.42, 0.64, 0.76, 0.52, 0.48]
+    private static let focusSamples: [Double] = [0.38, 0.64, 0.50, 0.78, 0.48, 0.58, 0.70, 0.44, 0.40]
+    private static let bodySamples: [Double] = [0.22, 0.48, 0.30, 0.54, 0.28, 0.36, 0.50, 0.26, 0.20]
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            Canvas { context, size in
+                let baselineY = size.height * 0.56
+                var baseline = Path()
+                baseline.move(to: CGPoint(x: 0, y: baselineY))
+                baseline.addLine(to: CGPoint(x: size.width, y: baselineY))
+                context.stroke(
+                    baseline,
+                    with: .color(Theme.secondaryLabel.opacity(0.35)),
+                    style: StrokeStyle(lineWidth: 1, dash: [4, 4]),
+                )
+
+                drawCurve(Self.bodySamples, color: EffectLens.body.color.opacity(0.85), in: size, context: &context)
+                drawCurve(Self.focusSamples, color: EffectLens.focus.color.opacity(0.9), in: size, context: &context)
+                drawCurve(Self.moodSamples, color: EffectLens.mood.color, in: size, context: &context)
+            }
+            .padding(Spacing.md)
+            .background(Color.platformSecondarySystemFill.opacity(0.5), in: RoundedRectangle(cornerRadius: Theme.CornerRadius.inner, style: .continuous))
+            .accessibilityHidden(true)
+
+            HStack(spacing: Spacing.xl) {
+                legendDot(EffectLens.mood)
+                legendDot(EffectLens.focus)
+                legendDot(EffectLens.body)
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private func legendDot(_ lens: EffectLens) -> some View {
+        HStack(spacing: Spacing.xs) {
+            Circle()
+                .fill(lens.color)
+                .frame(width: 7, height: 7)
+            Text(lens.label)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(Theme.secondaryLabel)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func drawCurve(_ samples: [Double], color: Color, in size: CGSize, context: inout GraphicsContext) {
+        guard samples.count > 1 else { return }
+        let points = samples.enumerated().map { index, value in
+            CGPoint(
+                x: size.width * CGFloat(index) / CGFloat(samples.count - 1),
+                y: size.height * (1 - CGFloat(value)),
+            )
+        }
+        var path = Path()
+        path.move(to: points[0])
+        for index in 1 ..< points.count {
+            let prev = points[index - 1]
+            let curr = points[index]
+            let midX = (prev.x + curr.x) / 2
+            path.addCurve(
+                to: curr,
+                control1: CGPoint(x: midX, y: prev.y),
+                control2: CGPoint(x: midX, y: curr.y),
+            )
+        }
+        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
     }
 }
 

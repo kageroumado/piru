@@ -256,9 +256,21 @@ extension SubstanceStore {
     /// resolving through the main-actor ``pharmacologyParameters(forSubstanceName:)`` would run three
     /// GRDB reads per substance in a tight loop that competes with interactive rendering. Here the only
     /// main-actor work is snapshotting the immutable post-init ``nameIndex`` subset; the SQL and assembly
-    /// run on a detached utility task against the read-only batch connection (the one the launch
-    /// prewarm uses).
-    func pharmacologyParametersBatchOffMain(forNames names: [String]) async -> [String: PharmacologyParameters] {
+    /// run off it against the read-only batch connection (the one the launch prewarm uses).
+    ///
+    /// A name resolved once is held in ``SubstanceStoreMemo/pharmacologyBatch`` until the source order
+    /// moves, so a recompute that meets one new name reads only that name.
+    func pharmacologyParametersBatchOffMain(forNames requested: [String]) async -> [String: PharmacologyParameters] {
+        var result: [String: PharmacologyParameters] = [:]
+        var names: [String] = []
+        for name in requested where result[name] == nil {
+            if let held = memo.pharmacologyBatch[name] {
+                result[name] = held
+            } else if !names.contains(name) {
+                names.append(name)
+            }
+        }
+        guard !names.isEmpty else { return result }
         let ids = Dictionary(
             names.compactMap { name -> (String, Int64)? in
                 // Preparations resolve their id from the active compound (Kratom→Mitragynine), so
@@ -282,12 +294,20 @@ extension SubstanceStore {
         // One read of the whole `class_representatives` table per recompute, snapshotted here rather
         // than re-queried per substance: it is a handful of rows and every resolve consults it.
         let representatives = classRepresentativeClasses()
-        return await Task.detached(priority: .utility) {
+        let generation = memo.sourceRankedGeneration
+        let unseen = names
+        let resolved = await offMain {
             Self.resolvePharmacologyParametersBatch(
-                names: names, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
+                names: unseen, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
                 representatives: representatives,
             )
-        }.value
+        }
+        // Resolved under a source order that has since moved: returned, never held.
+        if memo.sourceRankedGeneration == generation {
+            memo.pharmacologyBatch.merge(resolved) { _, fresh in fresh }
+        }
+        result.merge(resolved) { _, fresh in fresh }
+        return result
     }
 
     /// Resolve params for each unique name once, on the given connection. `nonisolated static` — runs
@@ -685,6 +705,9 @@ extension SubstanceStore {
             (c.canFold ? 2 : 0) + (c.isClinicalBasis ? 1 : 0)
         }
         var byKey: [String: PharmacologyParameters.MetaboliteContributor] = [:]
+        // The rows' own order (source-ranked), kept so a substance reads the same list every time:
+        // the engines fold metabolites in list order.
+        var order: [String] = []
         for hit in hits {
             guard let halfLife = hit.metaboliteHalfLifeMinutes, halfLife > 0,
                   let name = hit.metaboliteSubstanceName ?? hit.metaboliteName, !name.isEmpty
@@ -698,10 +721,14 @@ extension SubstanceStore {
                 mechanismVsParent: hit.metaboliteMechanismVsParent.rawValue,
             )
             let key = name.lowercased()
-            if let existing = byKey[key], rank(existing) >= rank(candidate) { continue }
+            if let existing = byKey[key] {
+                if rank(existing) >= rank(candidate) { continue }
+            } else {
+                order.append(key)
+            }
             byKey[key] = candidate
         }
-        return Array(byKey.values)
+        return order.compactMap { byKey[$0] }
     }
 
     /// Advanced-search target list — pure delegation to
@@ -733,9 +760,9 @@ extension SubstanceStore {
         let db = substancesBatchDB
         let order = enabledSourceOrder
         let language = languageOverride ?? SubstanceReadModel.contentLanguage
-        return await Task.detached(priority: .utility) {
+        return await offMain {
             Self.buildPharmaTableRows(substances: substances, db: db, order: order, language: language)
-        }.value
+        }
     }
 
     /// Immutable main-actor snapshot handed to the off-main resolve: the resolved identity + half-life

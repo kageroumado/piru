@@ -43,7 +43,7 @@ nonisolated enum TimelineZoom {
 
 /// How much of a dose the timeline's bubbles spell out. Persisted as
 /// `timelineBubbleStyle` in the app-group defaults.
-nonisolated enum TimelineBubbleStyle: String, Codable {
+nonisolated enum TimelineBubbleStyle: String, Codable, Sendable {
     /// Name over dose + route chip; the trailing readout beside them.
     case full
     /// Name and dose on one line, no route chip — the bubble demoted to a
@@ -53,7 +53,7 @@ nonisolated enum TimelineBubbleStyle: String, Codable {
 
 /// What an effect curve's width is measured against. Persisted as
 /// `timelineCurveScale` in the app-group defaults.
-nonisolated enum TimelineCurveScale: String, Codable, CaseIterable {
+nonisolated enum TimelineCurveScale: String, Codable, CaseIterable, Sendable {
     /// The dose's strength on its substance's own ladder (`amount / heavy`),
     /// so widths compare across substances.
     case doseStrength

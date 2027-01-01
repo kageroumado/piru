@@ -206,7 +206,7 @@ def parse_dc(text: str | None) -> tuple[float, float] | None:
     """The build's own reading of a drug.community dose string, so a row is
     "unparseable" here exactly when the build drops it."""
     sys.path.insert(0, str(REPO / "pipeline/build"))
-    import sqlite as build  # noqa: PLC0415 — the build module, loaded on first use
+    import sqlite as build
 
     if not text or not isinstance(text, str):
         return None

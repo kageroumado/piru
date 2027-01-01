@@ -135,11 +135,6 @@ extension SubstanceReadModel {
     func nervewingData(substanceID: Int64) -> NervewingSubstanceData? {
         do {
             return try db.read { db in
-                guard try db.tableExists("nervewing_substance_reports"),
-                      try db.tableExists("nervewing_articles") else {
-                    return nil
-                }
-
                 let reportRows = try Row.fetchAll(
                     db,
                     sql: """
@@ -189,18 +184,17 @@ extension SubstanceReadModel {
                 var fallbackDose: NervewingDoseEstimate?
                 var fallbackDuration: NervewingDurationEstimate?
 
-                if try db.tableExists("nervewing_substance_estimates"),
-                   let estRow = try Row.fetchOne(
-                       db,
-                       sql: """
-                       SELECT e.fallback_dose_json, e.fallback_duration_json, a.url AS lead_url
-                       FROM nervewing_substance_estimates e
-                       JOIN sources src ON src.id = e.source_id
-                       LEFT JOIN nervewing_articles a ON a.id = e.lead_article_id
-                       WHERE e.substance_id = ? AND src.slug IN (\(enabledSourceListSQL))
-                       """,
-                       arguments: [substanceID],
-                   ) {
+                if let estRow = try Row.fetchOne(
+                    db,
+                    sql: """
+                    SELECT e.fallback_dose_json, e.fallback_duration_json, a.url AS lead_url
+                    FROM nervewing_substance_estimates e
+                    JOIN sources src ON src.id = e.source_id
+                    LEFT JOIN nervewing_articles a ON a.id = e.lead_article_id
+                    WHERE e.substance_id = ? AND src.slug IN (\(enabledSourceListSQL))
+                    """,
+                    arguments: [substanceID],
+                ) {
                     if let urlStr: String = estRow["lead_url"], let parsed = URL(string: urlStr) {
                         leadURL = parsed
                     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PiruAgentGroup</key>
+	<string>$(PIRU_AGENT_GROUP)</string>
+	<key>PiruBundleID</key>
+	<string>$(PIRU_BUNDLE_ID)</string>
+</dict>
+</plist>

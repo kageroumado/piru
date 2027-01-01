@@ -86,6 +86,11 @@ extension View {
         listStyle(.automatic)
     }
 
+    /// A section footer wraps on Android as it is.
+    func wrappingFooter() -> some View {
+        self
+    }
+
     func wheelPickerStyle() -> some View {
         pickerStyle(.menu)
     }

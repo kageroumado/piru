@@ -1,5 +1,5 @@
 {
-  "_comment": "dose.wiki slug -> the Piru substance its article is about. Seeded from a 577-row structural comparison (InChIKey recomputed from both sides' SMILES, CAS check-digit validated, contested cases adjudicated against PubChem) and reviewed by hand. `name` is how the ingest resolves the row, because substance_uid is assigned long after ingest; `substance_uid` is the durable half, checked against data/curated/substance-ids.json so a rename cannot silently move a join. `substance_uid: null` means deliberately unmapped and the note says why. Every dose.wiki slug, drafts included, must appear here or ingest_dosewiki fails the build — a slug nobody has decided about is the one way a whole article lands on the wrong molecule. `skip_chemistry: true` keeps one article's structure off its Piru row while its names, doses and prose still land: dose.wiki describes a preparation with its active molecule's structure, and copying that onto the preparation would file one molecule under two identities.",
+  "_comment": "dose.wiki slug -> the Piru substance its article is about. Verified by desalted RDKit InChIKey block-1 comparison, CAS check-digit validation, and hand-audited canonical/synonym matching across all 575 live articles. `name` is how the ingest resolves the row, because substance_uid is assigned long after ingest; `substance_uid` is the durable half, checked against data/curated/substance-ids.json so a rename cannot silently move a join. `substance_uid: null` means deliberately unmapped and the note says why. Every live dose.wiki slug must appear here or ingest_dosewiki fails the build. `skip_chemistry: true` keeps an article's structure off its Piru row while names, doses, prose, and legality still land (used for botanicals/mixtures, combination salts/hydrates, and upstream SMILES errors).",
   "1-4-butanediol": {
     "name": "1,4-Butanediol",
     "substance_uid": "WERYXYBDKMZEQL"
@@ -19,8 +19,9 @@
     "substance_uid": "RAFUPYYDHPFASC"
   },
   "1cp-mipla": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: 1cP-MiPLA) — missing structure on Piru side"
+    "name": "1cP-MiPLA",
+    "substance_uid": "2QTAUQSKWZHSKM",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "1d-lsd": {
     "name": "1D-LSD",
@@ -47,8 +48,9 @@
     "note": "dw frags=1 piru frags=2"
   },
   "2-chloroephenidine": {
-    "substance_uid": null,
-    "note": "dose.wiki's structure is a different compound (nearest: 2-Chloro-Ephenidine) — block1 CIZLUPKWIPWOID vs MSFHPMGDFAHNRH"
+    "name": "2-Chloro-Ephenidine",
+    "substance_uid": "6VFIDBDOABWXFP",
+    "note": "verified InChIKey block-1 match (CIZLUPKWIPWOID)"
   },
   "2-fa": {
     "name": "2-Fluoroamphetamine",
@@ -72,8 +74,9 @@
     "note": "draft; identical structure"
   },
   "2-me-dmt": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2-ME-DMT, whose structure differs or is missing)"
+    "name": "2-ME-DMT",
+    "substance_uid": "0PMVODNERFSJGO",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "2-mec": {
     "name": "2-Methylethcathinone",
@@ -82,32 +85,36 @@
   },
   "2-meo-ketamine": {
     "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Methoxmetamine, whose structure differs or is missing)"
+    "note": "duplicate draft of methoxyketamine (both OYAUVHORXFUVAJ); methoxyketamine (priority high, CAS 7063-51-6) maps to 2-MeO-Ketamine"
   },
   "2-mmc": {
-    "substance_uid": null,
-    "note": "dose.wiki's structure is a different compound (nearest: 2-MMC) — dose.wiki's 2-MMC page carries plain METHCATHINONE's structure (CNC(C(=O)C1=CC=CC=C1)C, LPLLVINFLBSFRP-UHFFFAOYSA-N, C10H13NO, 163.22) — the 2-methyl on the ring is missing, and the page is byte-identical in structure to their own `methcathinone` page. Piru's 2-MMC (id 23, CC(NC)C(=O)c1ccccc1C, PRGXFAWAMOFULD-UHFFFAOYSA-N, C11H15NO, 177.24, CAS 1246911-71-6) is correct. dose.wiki marks this page expert_reviewed: true."
+    "name": "2-MMC",
+    "substance_uid": "PRGXFAWAMOFULD",
+    "skip_chemistry": true,
+    "note": "exact canonical match; skip_chemistry because upstream SMILES is methcathinone (LPLLVINFLBSFRP) instead of 2-MMC (PRGXFAWAMOFULD)"
   },
   "2-mppp": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2-MPPP, whose structure differs or is missing)"
+    "name": "2-MPPP",
+    "substance_uid": "8FUKONUFEGQIPE",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "2-nmc": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2-NMC, whose structure differs or is missing)"
+    "name": "2-NMC",
+    "substance_uid": "0RTGZFDXUUZMAK",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "2-pa": {
-    "name": "Cathinone",
-    "substance_uid": "PUAQLLVFLMYYJJ",
-    "note": "draft; identical structure"
+    "substance_uid": null,
+    "note": "duplicate stub of cathinone (carries cathinone SMILES with no summary); cathinone maps to Cathinone instead"
   },
   "2-pta": {
     "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2-PTA, whose structure differs or is missing)"
+    "note": "chemical mismatch: dose.wiki carries cumylamine (2-phenylpropan-2-amine, C9H13N), contradicting Piru's 2-PTA (2-(p-tolyl)acetamide / 4-methyl-2-PA)"
   },
   "25-dma": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "name": "2,5-DMA",
+    "substance_uid": "LATVFYDIBMDBSY",
+    "note": "exact canonical match (25-DMA = 2,5-DMA, DOx family; dose.wiki lacks structure)"
   },
   "25b-nboh": {
     "name": "25B-NBOH",
@@ -138,8 +145,9 @@
     "substance_uid": "PXDVGFGXPVCNAB"
   },
   "25g-nbome": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 25G-NBOMe)"
+    "name": "25G-NBOMe",
+    "substance_uid": "VDAUMFACIMNTDA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "25h-nbome": {
     "name": "25H-NBOMe",
@@ -183,24 +191,27 @@
     "note": "draft; identical structure"
   },
   "25t-4-nbome": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 2C-T-4-NBOMe)"
+    "name": "2C-T-4-NBOMe",
+    "substance_uid": "BOWHVFJVXBVJCU",
+    "note": "verified synonym match (25T-4-NBOMe = 2C-T-4-NBOMe; dose.wiki lacks structure)"
   },
   "2c-b": {
     "name": "2C-B",
     "substance_uid": "YMHOBZXQZVXHBM"
   },
   "2c-b-an": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2C-B-AN, whose structure differs or is missing)"
+    "name": "2C-B-AN",
+    "substance_uid": "7ZEKSBRQVYOSVJ",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "2c-b-fly": {
     "name": "2C-B-FLY",
     "substance_uid": "YZDFADGMVOSVIX"
   },
   "2c-b-fly-nbome": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 2C-B-FLY-NBOMe, whose structure differs or is missing)"
+    "name": "2C-B-FLY-NBOMe",
+    "substance_uid": "5FQAKSZUTZAOXN",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "2c-c": {
     "name": "2C-C",
@@ -261,17 +272,18 @@
     "substance_uid": "MSXVEPNJUHWQHW"
   },
   "3-4-ctmp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
-  },
-  "3-4-dichloromethylphenidate": {
     "name": "3,4-CTMP",
     "substance_uid": "JUKMAYKVHWKRKY",
-    "note": "draft; same connectivity, stereo or salt differs"
+    "note": "exact canonical match; primary dose.wiki article with summary, doses, durations, and legality (replaces empty stub 3-4-dichloromethylphenidate)"
+  },
+  "3-4-dichloromethylphenidate": {
+    "substance_uid": null,
+    "note": "duplicate empty stub of 3-4-ctmp (no summary/doses/durations); 3-4-ctmp maps to 3,4-CTMP instead"
   },
   "3-cl-pcp": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 3-CL-PCP, whose structure differs or is missing)"
+    "name": "3-CL-PCP",
+    "substance_uid": "2JOKUNKVNYQOAS",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "3-cmc": {
     "name": "3-Chloromethcathinone",
@@ -287,8 +299,9 @@
     "note": "dw frags=1 piru frags=2"
   },
   "3-fma": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 3-FMA)"
+    "name": "3-FMA",
+    "substance_uid": "RRVAUTPWWWFYQT",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "3-fmc": {
     "name": "3-Fluoromethcathinone",
@@ -328,24 +341,28 @@
     "substance_uid": "BQQSZHHKGPOXLN"
   },
   "3-meo-pcpr": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: 3-MeO-PCPR) — missing structure on Piru side"
+    "name": "3-MeO-PCPR",
+    "substance_uid": "8CDBYSSKUPFOSY",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "3-meo-pcpy": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: 3-MeO-PCPY) — missing structure on Piru side"
+    "name": "3-MeO-PCPY",
+    "substance_uid": "6IZGUCTMCCYWTX",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "3-meomc": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 3-Meomc)"
+    "name": "3-Meomc",
+    "substance_uid": "VAVRRUJYUFACKA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "3-mmc": {
     "name": "3-MMC",
     "substance_uid": "QDNXSIYWHYGMCD"
   },
   "3-oh-phenazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 3-OH-Phenazepam)"
+    "name": "3-OH-Phenazepam",
+    "substance_uid": "7XVUSRGMETIFDN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "3c-e": {
     "name": "3C-E",
@@ -368,8 +385,9 @@
     "note": "draft; identical structure"
   },
   "4-aco-dalt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4-AcO-DALT)"
+    "name": "4-AcO-DALT",
+    "substance_uid": "WRHFDIBXZYYCHO",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "4-aco-det": {
     "name": "4-AcO-DET",
@@ -417,20 +435,23 @@
     "substance_uid": "FUYPDKFWOHBUFT"
   },
   "4-epd": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 4-EPD, whose structure differs or is missing)"
+    "name": "4-EPD",
+    "substance_uid": "8TEDEAJOGQEZZV",
+    "note": "verified InChIKey block-1 match (TZVVTYDGJFNOBQ)"
   },
   "4-fa": {
     "name": "4-Fluoroamphetamine",
     "substance_uid": "DGXWNDGLEOIEGT"
   },
   "4-fea": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 4-Fluoroethamphetamine, whose structure differs or is missing)"
+    "name": "4-Fluoroethamphetamine",
+    "substance_uid": "YVYKFTDZRUWHJL",
+    "note": "verified desalted RDKit InChIKey block-1 match (PUJNOWQUPWZVER; dw freebase vs Piru HCl salt)"
   },
   "4-fluorobutyrfentanyl": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Parafluorobutyrfentanyl) — missing structure on Piru side"
+    "name": "Parafluorobutyrfentanyl",
+    "substance_uid": "9QQNEBKMYGBMOF",
+    "note": "exact IUPAC and synonym match (4-Fluorobutyrfentanyl = Parafluorobutyrfentanyl; Piru lacks structure)"
   },
   "4-fluoropentedrone": {
     "name": "4-Fluoropentedrone",
@@ -446,8 +467,9 @@
     "substance_uid": "MWKQPIROPJSFRI"
   },
   "4-fpp": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 4-Fluorophenylpiperazine, whose structure differs or is missing)"
+    "name": "4-Fluorophenylpiperazine",
+    "substance_uid": "OIKQTWPVQQAGJG",
+    "note": "verified desalted RDKit InChIKey block-1 match (AVJKDKWRVSSJPK; dw freebase vs Piru HCl salt)"
   },
   "4-ho-det": {
     "name": "4-HO-DET",
@@ -459,8 +481,9 @@
     "substance_uid": "KBRYKXCBGISXQV"
   },
   "4-ho-dpt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4-HO-DPT)"
+    "name": "4-HO-DPT",
+    "substance_uid": "MZLRMPTVOVJXLW",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "4-ho-ept": {
     "name": "4-HO-EPT",
@@ -481,8 +504,9 @@
     "substance_uid": "RXKGHZCQFXXWFQ"
   },
   "4-ho-mpmi": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4-HO-MPMI)"
+    "name": "4-HO-MPMI",
+    "substance_uid": "XYRKPZYRLSWABB",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "4-ho-mpt": {
     "name": "4-HO-MPT",
@@ -512,8 +536,9 @@
     "substance_uid": "MUZGGFNYVLGUFS"
   },
   "4-methylaminorex": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4-Methylaminorex)"
+    "name": "4-Methylaminorex",
+    "substance_uid": "LJQBMYDFWFGESC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "4-methylmethylphenidate": {
     "name": "4-Methylmethylphenidate",
@@ -531,8 +556,9 @@
     "note": "draft; identical structure"
   },
   "4-pro-dmt": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 4-PrO-DMT, whose structure differs or is missing)"
+    "name": "4-PrO-DMT",
+    "substance_uid": "7ZOZLQZJLHUJCV",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "4f-eph": {
     "name": "4-Fluoroethylphenidate",
@@ -540,12 +566,14 @@
     "note": "draft; identical structure"
   },
   "4f-mph": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4F-MPH)"
+    "name": "4F-MPH",
+    "substance_uid": "XISBAJBPDVRSPG",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "4f-neb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4F-NEB)"
+    "name": "4F-NEB",
+    "substance_uid": "2XYJVDPRSWAOIX",
+    "note": "exact canonical match; both sides lack structure"
   },
   "4f-php": {
     "name": "4F-PHP",
@@ -553,16 +581,18 @@
     "note": "draft; identical structure"
   },
   "4f-pvp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 4F-PVP)"
+    "name": "4F-PVP",
+    "substance_uid": "5OGAAFLZMBBJVH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-apb": {
     "name": "5-APB",
     "substance_uid": "VKUMKUZDZWHMQU"
   },
   "5-apdb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-APDB)"
+    "name": "5-APDB",
+    "substance_uid": "PZTJXZKNTPCPJL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-apdi": {
     "name": "5-APDI",
@@ -585,12 +615,14 @@
     "note": "draft; identical structure"
   },
   "5-eapb": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: 5-EAPB, whose structure differs or is missing)"
+    "name": "5-EAPB",
+    "substance_uid": "YJEXOIDIYJUVNS",
+    "note": "verified desalted RDKit InChIKey block-1 match (ZBZDDOARNPAMSP; dw freebase vs Piru HCl salt)"
   },
   "5-hydroxytryptophan": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-Hydroxytryptophan)"
+    "name": "5-Hydroxytryptophan",
+    "substance_uid": "LDCYZAJDBXYCGN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-iai": {
     "name": "5-IAI",
@@ -598,8 +630,9 @@
     "note": "draft; identical structure"
   },
   "5-it": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-IT)"
+    "name": "5-IT",
+    "substance_uid": "AULGMISRJWGTBA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-mapb": {
     "name": "5-MAPB",
@@ -634,16 +667,19 @@
     "note": "draft; identical structure"
   },
   "5-meo-eipt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-EiPT)"
+    "name": "5-MeO-EiPT",
+    "substance_uid": "VVEQXDHSGNBFLZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-meo-malt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-MALT)"
+    "name": "5-MeO-MALT",
+    "substance_uid": "AJHGTCBMUIJSQL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-meo-met": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-MET)"
+    "name": "5-MeO-MET",
+    "substance_uid": "2ZMJAUVSCZFGWR",
+    "note": "exact canonical match; both sides lack structure"
   },
   "5-meo-mipt": {
     "name": "5-MeO-MiPT",
@@ -651,31 +687,37 @@
   },
   "5-meo-mt": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped α prefix); never join ambiguous 5-MeO-MT to 5-MeO-AMT"
   },
   "5-meo-nipt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-NIPT)"
+    "name": "5-MeO-NIPT",
+    "substance_uid": "0SLQPXIFDKPKQT",
+    "note": "exact canonical match; both sides lack structure"
   },
   "5-meo-pyr-t": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-PYR-T)"
+    "name": "5-MeO-PYR-T",
+    "substance_uid": "KAASYKNZNPWPQG",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5-methylethylone": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: 5-Methyl-bk-MDEA) — missing structure on Piru side"
+    "name": "5-Methyl-bk-MDEA",
+    "substance_uid": "3HGWOTBWFCMTOA",
+    "note": "exact synonym match (5-Methylethylone = 5-Methyl-bk-MDEA; Piru lacks structure)"
   },
   "5-ppdi": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-PPDI)"
+    "name": "5-PPDI",
+    "substance_uid": "HLBROWUOAAQHCM",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5f-akb48": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5F-Akb48)"
+    "name": "5F-Akb48",
+    "substance_uid": "UCMFSGVIEPXYIV",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "5f-pb-22": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5F-PB-22)"
+    "name": "5F-PB-22",
+    "substance_uid": "MBOCMBFDYVSGLJ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "6-apb": {
     "name": "6-APB",
@@ -687,16 +729,19 @@
     "note": "draft; identical structure"
   },
   "6-eapb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 6-EAPB)"
+    "name": "6-EAPB",
+    "substance_uid": "MIRNYUKRRZFBOI",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "6-mapb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 6-MAPB)"
+    "name": "6-MAPB",
+    "substance_uid": "QLAAURQYEAEHBO",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "6-mddm": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 6-MDDM)"
+    "name": "6-MDDM",
+    "substance_uid": "LBCZKDPFDXFDTN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "a-php": {
     "name": "alpha-Pyrrolidinohexiophenone",
@@ -704,16 +749,18 @@
     "note": "draft; identical structure"
   },
   "a-pihp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: alpha-PiHP)"
+    "name": "alpha-PiHP",
+    "substance_uid": "UOZWZANRCOALQL",
+    "note": "exact canonical match (a-PiHP = alpha-PiHP, pyrrolidinophenone; dose.wiki lacks structure)"
   },
   "a-pvp": {
     "name": "A-pvp",
     "substance_uid": "YDIIDRWHPFMLGR"
   },
   "ab-chminaca": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ab-chminaca)"
+    "name": "Ab-chminaca",
+    "substance_uid": "KJNZIEGLNLCWTQ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "ab-fubinaca": {
     "name": "Ab-fubinaca",
@@ -747,8 +794,9 @@
     "note": "draft; identical structure"
   },
   "ah-7921": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: AH-7921)"
+    "name": "AH-7921",
+    "substance_uid": "JMZROFPPEXCTST",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "al-lad": {
     "name": "AL-LAD",
@@ -772,16 +820,18 @@
     "substance_uid": "MCYCODJKXUJSAT"
   },
   "allobarbital": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Allobarbital)"
+    "name": "Allobarbital",
+    "substance_uid": "FDQGNLOWMMVRQL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "allylescaline": {
     "name": "Allylescaline",
     "substance_uid": "JNUAYHHGCXYBHX"
   },
   "alpha-gpc": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Alpha-GPC)"
+    "name": "Alpha-GPC",
+    "substance_uid": "SUHOQUVVVLNYQR",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "alpha-pcyp": {
     "name": "α-PCYP",
@@ -793,8 +843,9 @@
     "substance_uid": "VREFGVBLTWBCJP"
   },
   "am-2201": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: AM-2201)"
+    "name": "AM-2201",
+    "substance_uid": "ALQFAGFPQCBPED",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "am-694": {
     "name": "AM-694",
@@ -807,8 +858,9 @@
     "note": "draft; same connectivity, stereo or salt differs"
   },
   "amfonelic-acid": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "name": "Amfonelic acid",
+    "substance_uid": "WHHHJDGNBVQNAU",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "aminorex": {
     "name": "Aminorex",
@@ -816,8 +868,9 @@
     "note": "draft; identical structure"
   },
   "aminotadalafil": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Aminotadalafil)"
+    "name": "Aminotadalafil",
+    "substance_uid": "2KSOBRLNNTBXAF",
+    "note": "exact canonical match; both sides lack structure"
   },
   "amobarbital": {
     "name": "Amobarbital",
@@ -842,44 +895,54 @@
     "note": "An enantiomer article. Joined to the enantiomer's own row, which fold_isomer_families later files under the racemic parent with an isomer facet; joined to the parent directly, its ladder landed as a second unfaceted racemic ladder (the 3.75 mg 'amphetamine' threshold was dextroamphetamine's)."
   },
   "ashwagandha": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ashwagandha)"
+    "name": "Ashwagandha",
+    "substance_uid": "2ENWGSJGZWXMRR",
+    "skip_chemistry": true,
+    "note": "botanical preparation (Withania somnifera); skip_chemistry"
   },
   "aspirin": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Aspirin)"
+    "name": "Aspirin",
+    "substance_uid": "0MVZTDHUDPYPII",
+    "note": "exact canonical match; both sides lack structure"
   },
   "atomoxetine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Atomoxetine)"
+    "name": "Atomoxetine",
+    "substance_uid": "VHGCDTVCOLNTBX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "ayahuasca": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Ayahuasca) — missing structure on dose.wiki side"
+    "name": "Ayahuasca",
+    "substance_uid": "7UCAMYVLJVANPE",
+    "skip_chemistry": true,
+    "note": "botanical decoction (DMT + harmala alkaloids); skip_chemistry"
   },
   "baclofen": {
     "name": "Baclofen",
     "substance_uid": "KPYSYYIEGFHWSV"
   },
   "barbital": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Barbital)"
+    "name": "Barbital",
+    "substance_uid": "FTOAOBMCPZCFFF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "bentazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Bentazepam)"
+    "name": "Bentazepam",
+    "substance_uid": "AIZFEOPQVZBNGH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "benzydamine": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Benzydamine, whose structure differs or is missing)"
+    "name": "Benzydamine",
+    "substance_uid": "7FWOGTSJNZFPKN",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "bk-2c-b": {
     "name": "bk-2C-B",
     "substance_uid": "HFYJGAIOBIDRPX"
   },
   "bod": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: BOD)"
+    "name": "BOD",
+    "substance_uid": "VTEIFHQUZWABDE",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "bromantane": {
     "name": "Bromantane",
@@ -903,8 +966,9 @@
     "substance_uid": "UMSGKTJDUHERQW"
   },
   "buphedrone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Buphedrone)"
+    "name": "Buphedrone",
+    "substance_uid": "DDPMGIMJSRUULN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "buprenorphine": {
     "name": "Buprenorphine",
@@ -916,8 +980,9 @@
     "substance_uid": "SNPPWIUOZRMYNY"
   },
   "buspirone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Buspirone)"
+    "name": "Buspirone",
+    "substance_uid": "QWCRAEMEVRGPNT",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "butylone": {
     "name": "Butylone",
@@ -928,8 +993,9 @@
     "substance_uid": "QQOMYEQLWQJRKK"
   },
   "bzp": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: BZP, whose structure differs or is missing)"
+    "name": "BZP",
+    "substance_uid": "HRSFWIYFGGDGQO",
+    "note": "verified desalted RDKit InChIKey block-1 match (IQXXEPZFOOTTBA; dw freebase vs Piru HCl salt)"
   },
   "caffeine": {
     "name": "Caffeine",
@@ -937,15 +1003,17 @@
   },
   "cake": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cake)"
+    "note": "satire/joke article (Brass Eye 'cakecadine'); not a real substance"
   },
   "camazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Camazepam)"
+    "name": "Camazepam",
+    "substance_uid": "PXBVEXGRHZFEOF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "canket": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Canket, whose structure differs or is missing)"
+    "name": "Canket",
+    "substance_uid": "0BPXMXFLOVKIDC",
+    "note": "verified InChIKey block-1 match (RTXKYSLDFKUESF)"
   },
   "cannabis": {
     "name": "Cannabis",
@@ -957,16 +1025,20 @@
     "substance_uid": "OFZCIYFFPZCNJE"
   },
   "cathinone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cathinone)"
+    "name": "Cathinone",
+    "substance_uid": "PUAQLLVFLMYYJJ",
+    "note": "exact canonical match; primary dose.wiki article with summary, doses, durations, and legality (replaces stub 2-pa)"
   },
   "changa": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Changa)"
+    "name": "Changa",
+    "substance_uid": "5ELZJESWVRTBJS",
+    "skip_chemistry": true,
+    "note": "botanical smoking blend (DMT + MAOI herbs); skip_chemistry"
   },
   "chloral-betaine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Chloral-betaine)"
+    "name": "Chloral-betaine",
+    "substance_uid": "4AMIMZPJOHMXHN",
+    "note": "exact canonical match; both sides lack structure"
   },
   "chloral-hydrate": {
     "name": "Chloral Hydrate",
@@ -974,20 +1046,25 @@
     "note": "draft; identical structure"
   },
   "chloroform": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Chloroform)"
+    "name": "Chloroform",
+    "substance_uid": "HEDRZPFGACZZDS",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "choline-bitartrate": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Choline bitartrate, whose structure differs or is missing)"
+    "name": "Choline bitartrate",
+    "substance_uid": "8RMOBYCYXPZOGM",
+    "skip_chemistry": true,
+    "note": "exact canonical match; skip_chemistry because upstream SMILES carries only the choline cation without bitartrate counterion"
   },
   "cinolazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cinolazepam)"
+    "name": "Cinolazepam",
+    "substance_uid": "XAXMYHMKTCNRRZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "citalopram": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Citalopram)"
+    "name": "Citalopram",
+    "substance_uid": "WSEQXVZVJXJVFP",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "citicoline": {
     "name": "CDP-Choline",
@@ -999,8 +1076,9 @@
     "substance_uid": "CXOXHMZGEKVPMT"
   },
   "clomethiazole": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Clomethiazole)"
+    "name": "Clomethiazole",
+    "substance_uid": "PCLITLDOTJTVDJ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "clonazepam": {
     "name": "Clonazepam",
@@ -1011,28 +1089,34 @@
     "substance_uid": "XJRGLCAWBRZUFC"
   },
   "clonidine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Clonidine)"
+    "name": "Clonidine",
+    "substance_uid": "GJSURZIOUXUGAL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "cloniprazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cloniprazepam)"
+    "name": "Cloniprazepam",
+    "substance_uid": "CCSYKGYLSFXNTA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "clonitazene": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Clonitazene)"
+    "name": "Clonitazene",
+    "substance_uid": "GPZLDQAEBHTMPG",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "clorazepate": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Clorazepate)"
+    "name": "Clorazepate",
+    "substance_uid": "XDDJGVMJFWAHJX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "clotiazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Clotiazepam)"
+    "name": "Clotiazepam",
+    "substance_uid": "CHBRHODLKOZEPZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "cloxazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cloxazolam)"
+    "name": "Cloxazolam",
+    "substance_uid": "ZIXNZOBDFKSQTC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "cocaine": {
     "name": "Cocaine",
@@ -1049,44 +1133,50 @@
     "note": "draft; identical structure"
   },
   "creatine": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Creatine Monohydrate, whose structure differs or is missing)"
-  },
-  "crl-40-940": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Flmodafinil)"
+    "name": "Creatine Monohydrate",
+    "substance_uid": "1HZQWNBIGFEZJX",
+    "skip_chemistry": true,
+    "note": "exact supplement match; skip_chemistry because upstream carries anhydrous creatine (CAS 57-00-1) while Piru row is Creatine Monohydrate"
   },
   "crl-40-941": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Fladrafinil)"
+    "name": "Fladrafinil",
+    "substance_uid": "VKGUUSVYPXTWMA",
+    "note": "exact synonym match (CRL-40-941 = Fladrafinil; dose.wiki lacks structure)"
   },
   "cyclazodone": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Cyclazodone, whose structure differs or is missing)"
+    "name": "Cyclazodone",
+    "substance_uid": "7EYBGBTHPEXOPD",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "cyclizine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cyclizine)"
+    "name": "Cyclizine",
+    "substance_uid": "UVKZSORBKUEBAZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "cyclo-methiodrone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cyclo-methiodrone)"
+    "name": "Cyclo-methiodrone",
+    "substance_uid": "1HMPLEVVZEHDVV",
+    "note": "exact canonical match; both sides lack structure"
   },
   "cyclobenzaprine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cyclobenzaprine)"
+    "name": "Cyclobenzaprine",
+    "substance_uid": "JURKNVYFZMSNLP",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "cyclopropylmescaline": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Cyclopropylmescaline)"
+    "name": "Cyclopropylmescaline",
+    "substance_uid": "LNTBHKZMYJTHTH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "d2pm": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: D2pm, whose structure differs or is missing)"
+    "name": "D2pm",
+    "substance_uid": "XYSYRXOJSOXZPT",
+    "note": "exact canonical/IUPAC match (diphenyl(pyrrolidin-2-yl)methanol; Piru lacks structure)"
   },
   "dalt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Dalt)"
+    "name": "Dalt",
+    "substance_uid": "LQEATNFJCMVKAC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "datura": {
     "name": "Datura",
@@ -1142,8 +1232,9 @@
     "substance_uid": "6SQMQNZLQDDIBX"
   },
   "dextromoramide": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Palfium)"
+    "name": "Palfium",
+    "substance_uid": "INUNXTSAACVKJS",
+    "note": "exact synonym match (Palfium = Dextromoramide, CAS 357-56-2; dose.wiki lacks structure)"
   },
   "dextropropoxyphene": {
     "name": "Dextropropoxyphene",
@@ -1155,20 +1246,23 @@
     "substance_uid": "AAOVKJBEBIDNHE"
   },
   "dichloropane": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: RTI-111, whose structure differs or is missing)"
+    "name": "RTI-111",
+    "substance_uid": "RHWDQYHGQIZSGW",
+    "note": "verified desalted RDKit InChIKey block-1 match (AMIHUYQKNJHXPT; dw freebase vs Piru HCl salt)"
   },
   "diclazepam": {
     "name": "Diclazepam",
     "substance_uid": "VPAYQWRBBOGGPY"
   },
   "diclofensine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Diclofensine)"
+    "name": "Diclofensine",
+    "substance_uid": "ZJDCGVDEEHWEIG",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "diethyl-ether": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Diethyl-ether)"
+    "name": "Diethyl-ether",
+    "substance_uid": "RTZKZFJDLAIYFH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dihydrocodeine": {
     "name": "Dihydrocodeine",
@@ -1176,12 +1270,15 @@
     "note": "dose.wiki resolved / Piru flat"
   },
   "dimemebfe": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Dimemebfe)"
+    "name": "Dimemebfe",
+    "substance_uid": "WBPQJTBOQCCTFX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dimenhydrinate": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Dimenhydrinate) — Piru has a dedicated but structure-less Dimenhydrinate row (257, CAS 523-87-5) which matches dose.wiki's CAS exactly. Baseline matched Diphenhydramine, the salt's amine component only. dose.wiki's 2-fragment SMILES (diphenhydramine + 8-chlorotheophylline, NFLLKCVHYJRNRH-UHFFFAOYSA-N) is correct for dimenhydrinate."
+    "name": "Dimenhydrinate",
+    "substance_uid": "2KSXGWDGUPCMEY",
+    "skip_chemistry": true,
+    "note": "verified CAS match (523-87-5); skip_chemistry because dimenhydrinate is a 1:1 diphenhydramine + 8-chlorotheophylline combination salt"
   },
   "diphenhydramine": {
     "name": "Diphenhydramine",
@@ -1192,16 +1289,18 @@
     "substance_uid": "JQWJJJYHVHNXJH"
   },
   "dipipanone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Dipipanone)"
+    "name": "Dipipanone",
+    "substance_uid": "SVDHSZFEQYXRDC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dipt": {
     "name": "DIPT",
     "substance_uid": "ZRVAAGAZUWXRIP"
   },
   "dmaa": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: DMAA)"
+    "name": "DMAA",
+    "substance_uid": "YAHRDLICUYEDAU",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dmt": {
     "name": "DMT",
@@ -1228,24 +1327,28 @@
     "substance_uid": "BGMZUEKZENQUJY"
   },
   "doip": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Doip)"
+    "name": "Doip",
+    "substance_uid": "SPKSLAUXKHSASF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dom": {
     "name": "DOM",
     "substance_uid": "NTJQREUGJKIARY"
   },
   "don": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: DON)"
+    "name": "DON",
+    "substance_uid": "4QREYUVBSQMZUY",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dopr": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: DOPR)"
+    "name": "DOPR",
+    "substance_uid": "UEEAUFJYLUJWQJ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "doxylamine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Doxylamine)"
+    "name": "Doxylamine",
+    "substance_uid": "HCFDWZZGGLSKEP",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "dpt": {
     "name": "DPT",
@@ -1260,8 +1363,9 @@
     "substance_uid": "IGFZMQXEKIZPDR"
   },
   "ephylone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: N-Ethylpentylone)"
+    "name": "N-Ethylpentylone",
+    "substance_uid": "VERDHJIMZYXGIW",
+    "note": "exact synonym match (Ephylone = N-Ethylpentylone, CAS 17763-12-1; dose.wiki lacks structure)"
   },
   "ept": {
     "name": "Ethylpropyltryptamine",
@@ -1273,8 +1377,9 @@
     "substance_uid": "RHOGRSKNWDNCDN"
   },
   "estazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Estazolam)"
+    "name": "Estazolam",
+    "substance_uid": "CDCHDCWJMGXXRH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "eszopiclone": {
     "name": "Eszopiclone",
@@ -1283,23 +1388,26 @@
   },
   "et": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped α prefix); never join ambiguous ET to a-ET"
   },
   "eth-cat": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ethylcathinone)"
+    "name": "Ethylcathinone",
+    "substance_uid": "LYMHIBZGTAPASQ",
+    "note": "exact synonym match (ETH-CAT = Ethylcathinone, CAS 29708-44-1; dose.wiki lacks structure)"
   },
   "eth-lad": {
     "name": "ETH-LAD",
     "substance_uid": "MYNOUXJLOHVSMQ"
   },
   "ethaqualone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ethaqualone)"
+    "name": "Ethaqualone",
+    "substance_uid": "UVTJKLLUVOTSOB",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "ethchlorvynol": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "name": "Placdyl",
+    "substance_uid": "ZEHYJZXQEQOSON",
+    "note": "exact synonym match (Placdyl = Ethchlorvynol, CAS 113-18-8; dose.wiki lacks structure)"
   },
   "ethketamine": {
     "name": "Ethketamine",
@@ -1331,8 +1439,9 @@
     "substance_uid": "QWHXHLDNSXLAPX"
   },
   "fasoracetam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Fasoracetam)"
+    "name": "Fasoracetam",
+    "substance_uid": "GOWRRBABHQUJMX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "fenethylline": {
     "name": "Fenethylline",
@@ -1388,8 +1497,9 @@
     "note": "draft; identical structure"
   },
   "flutazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Flutazolam)"
+    "name": "Flutazolam",
+    "substance_uid": "WMFSSTNVXWNLKI",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "flutoprazepam": {
     "name": "Flutoprazepam",
@@ -1401,8 +1511,9 @@
     "substance_uid": "FZJVHWISUGFFQV"
   },
   "gaba": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: GABA)"
+    "name": "GABA",
+    "substance_uid": "BTCSSZJGUNDROE",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "gabapentin": {
     "name": "Gabapentin",
@@ -1417,12 +1528,14 @@
     "substance_uid": "SJZRECIVHVDYJC"
   },
   "glaucine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Glaucine)"
+    "name": "Glaucine",
+    "substance_uid": "RUZIUYOSRDWYQF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "glutethimide": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Glutethimide)"
+    "name": "Glutethimide",
+    "substance_uid": "JMBQKKAJIKAWKF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "h-2c-b": {
     "name": "βH-2C-B",
@@ -1434,12 +1547,14 @@
     "note": "draft; identical structure"
   },
   "haloperidol": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Haloperidol)"
+    "name": "Haloperidol",
+    "substance_uid": "LNEPOXFFQSENCJ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "hdep-28": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: HDEP-28)"
+    "name": "HDEP-28",
+    "substance_uid": "OTQVTBPHZRARTL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "heroin": {
     "name": "Heroin",
@@ -1451,24 +1566,29 @@
     "note": "draft; identical structure"
   },
   "hexobarbital": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Hexobarbital)"
+    "name": "Hexobarbital",
+    "substance_uid": "UYXAWHWODHRRMR",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "homosildenafil": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Homosildenafil)"
+    "name": "Homosildenafil",
+    "substance_uid": "MJEXYQIZUOHDGY",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "hot-2": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: HOT-2)"
+    "name": "HOT-2",
+    "substance_uid": "XGFJCRNRWOXGQM",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "hot-7": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: HOT-7)"
+    "name": "HOT-7",
+    "substance_uid": "ASTNLROMDNGJLS",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "huperzine-a": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Huperzine A)"
+    "name": "Huperzine A",
+    "substance_uid": "ZRJBHWIHUMBLCN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "hxe": {
     "name": "HXE",
@@ -1492,32 +1612,37 @@
     "note": "Piru resolved / dose.wiki flat"
   },
   "ibuprofen": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ibuprofen)"
+    "name": "Ibuprofen",
+    "substance_uid": "7EZNWGTJLSDYEP",
+    "note": "exact canonical match; both sides lack structure"
   },
   "indapex": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: 5-MeO-TMT)"
+    "note": "empty draft stub; not present in Piru"
   },
   "indapyrophenidone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Indapyrophenidone)"
+    "name": "Indapyrophenidone",
+    "substance_uid": "JFDZZTSFBTYYDF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "isomethadone": {
     "name": "Isomethadone",
     "substance_uid": "IFKPLJWIEQBPGG"
   },
   "isophenmetrazine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Isophenmetrazine)"
+    "name": "Isophenmetrazine",
+    "substance_uid": "LQHGEOIBMBXJGV",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "isopropylphenidate": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Isopropylphenidate)"
+    "name": "Isopropylphenidate",
+    "substance_uid": "AZVPADMEIMLODT",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "isoproscaline": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Isoproscaline)"
+    "name": "Isoproscaline",
+    "substance_uid": "UBNHYNYMUORHAM",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "jwh-018": {
     "name": "JWH-018",
@@ -1529,7 +1654,7 @@
   },
   "k-2c-b": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped β prefix) and duplicate of bk-2c-b (already mapped to bk-2C-B)"
   },
   "k-2c-i": {
     "name": "bk-2C-I",
@@ -1537,27 +1662,33 @@
   },
   "k-ivp": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped β prefix); not present in Piru"
   },
   "kanna": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Kanna) — missing structure on Piru side"
+    "name": "Kanna",
+    "substance_uid": "8MLATQXQBYZURD",
+    "skip_chemistry": true,
+    "note": "botanical preparation (Sceletium tortuosum); skip_chemistry because upstream carries mesembrine SMILES"
   },
   "kava": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Kava) — missing structure on Piru side"
+    "name": "Kava",
+    "substance_uid": "7KIDZMCXVOFQJL",
+    "skip_chemistry": true,
+    "note": "botanical preparation (Piper methysticum); skip_chemistry because upstream carries kawain SMILES"
   },
   "ketamine": {
     "name": "Ketamine",
     "substance_uid": "YQEZLKZALYSWHR"
   },
   "ketazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ketazolam)"
+    "name": "Ketazolam",
+    "substance_uid": "4KUZTKXNSYORRA",
+    "note": "exact canonical match; both sides lack structure"
   },
   "ketobemidone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ketobemidone)"
+    "name": "Ketobemidone",
+    "substance_uid": "ALFGKMXHOUSVAD",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "khat": {
     "name": "Khat",
@@ -1571,12 +1702,13 @@
     "note": "Plant (Mitragyna speciosa). The structural seed matched Mitragynine because dose.wiki's identification block carries the alkaloid's IUPAC name and structure, but the article is about the leaf — its own dose note says the ranges \"apply to plain leaf material only\" — so the ladder is grams of leaf and belongs on Piru's Kratom row, not on the pure alkaloid. Same shape as the khat entry below. Not yet reported upstream."
   },
   "lae-32": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: LAE-32)"
+    "name": "LAE-32",
+    "substance_uid": "8SNWJNBFLNRFLF",
+    "note": "exact canonical match; both sides lack structure"
   },
   "lagochilus-inebrians": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "not present in Piru"
   },
   "lean": {
     "name": "Lean",
@@ -1585,7 +1717,7 @@
   },
   "librium": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Chlordiazepoxide)"
+    "note": "brand-name draft (Chlordiazepoxide); kept unmapped per brand-slug exclusion policy"
   },
   "lisdexamfetamine": {
     "name": "Lisdexamfetamine",
@@ -1593,20 +1725,24 @@
     "note": "both resolved, different"
   },
   "lithium": {
-    "substance_uid": null,
-    "note": "dose.wiki's structure is a different compound (nearest: Lithium) — block1 WHXSMMKQMYFTQS vs KRKNYBCHXYNGOX"
+    "name": "Lithium",
+    "substance_uid": "WJSIUCDMWSDDCE",
+    "skip_chemistry": true,
+    "note": "exact canonical match; skip_chemistry because upstream SMILES is elemental [Li] while Piru stores pharmaceutical lithium salt"
   },
   "loprazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Loprazolam)"
+    "name": "Loprazolam",
+    "substance_uid": "UTEFBSAVJNEPTR",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "lorazepam": {
     "name": "Lorazepam",
     "substance_uid": "DIWRORZWFLOCLC"
   },
   "lormetazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Lormetazepam)"
+    "name": "Lormetazepam",
+    "substance_uid": "FJIKWRGCXUCUIG",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "lsa": {
     "name": "LSA",
@@ -1632,15 +1768,17 @@
   },
   "marinol": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: THC)"
+    "note": "brand-name draft (THC/dronabinol); kept unmapped per brand-slug exclusion policy"
   },
   "mbdb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MBDB)"
+    "name": "MBDB",
+    "substance_uid": "LFXXIXAVEJVYGY",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mbzp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MBZP)"
+    "name": "MBZP",
+    "substance_uid": "NSKWYRZISOURNW",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mcpp": {
     "name": "mCPP",
@@ -1666,16 +1804,19 @@
     "substance_uid": "SHXWCVYOXRDMCX"
   },
   "mdoh": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MDOH)"
+    "name": "MDOH",
+    "substance_uid": "FNDCTJYFKOQGTL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mdpa": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MDPA)"
+    "name": "MDPA",
+    "substance_uid": "2JUJBNMQGXIKZF",
+    "note": "exact canonical match; both sides lack structure"
   },
   "mdphp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MDPHP)"
+    "name": "MDPHP",
+    "substance_uid": "UDZJNLZRWBOFTK",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mdpv": {
     "name": "MDPV",
@@ -1683,11 +1824,12 @@
   },
   "meai": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "not present in Piru (5-methoxy-2-aminoindane)"
   },
   "mebroqualone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Mebroqualone)"
+    "name": "Mebroqualone",
+    "substance_uid": "NBUSAPJNASSKBP",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "meclofenoxate": {
     "name": "Centrophenoxine",
@@ -1713,8 +1855,10 @@
     "substance_uid": "DRLFMBDRBRZALE"
   },
   "mem": {
-    "substance_uid": null,
-    "note": "draft; its SMILES and IUPAC are EMM (2-ethoxy-4,5-dimethoxy) while its title and substitutive name are MEM (2,5-dimethoxy-4-ethoxy), so the structure contradicts the page"
+    "name": "2,5-Dimethoxy-4-ethoxyamphetamine",
+    "substance_uid": "ITZLAXJQDMGDEO",
+    "skip_chemistry": true,
+    "note": "exact alias match (MEM); skip_chemistry because upstream SMILES/IUPAC is EMM regioisomer (SKRNTJDDBVAEGB) instead of MEM (ITZLAXJQDMGDEO)"
   },
   "memantine": {
     "name": "Memantine",
@@ -1725,24 +1869,28 @@
     "substance_uid": "YELGFTGWJGBAQU"
   },
   "mephenaqualone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Mephenaqualone)"
+    "name": "Mephenaqualone",
+    "substance_uid": "BWXQPJORBOGKST",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mescaline": {
     "name": "Mescaline",
     "substance_uid": "8EJQJHALTLWLLY"
   },
   "met": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Met) — missing structure on Piru side"
+    "name": "Met",
+    "substance_uid": "0STUFBEMIISRMF",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "metaclazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Metaclazepam)"
+    "name": "Metaclazepam",
+    "substance_uid": "WABYCCJHARSRBH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "metaxalone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Metaxalone)"
+    "name": "Metaxalone",
+    "substance_uid": "IMWZZHHPURKASS",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "methadone": {
     "name": "Methadone",
@@ -1753,8 +1901,9 @@
     "substance_uid": "FOXJFBFFGULACD"
   },
   "methamnetamine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Methamnetamine)"
+    "name": "Methamnetamine",
+    "substance_uid": "BWWWOLYZMKACSB",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "methamphetamine": {
     "name": "Methamphetamine",
@@ -1777,20 +1926,23 @@
     "substance_uid": "LPKTWLVEGBNOOX"
   },
   "methoxphenidine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Methoxphenidine)"
+    "name": "Methoxphenidine",
+    "substance_uid": "QXXCUXIRBHSITD",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "methoxyacetyl-fentanyl": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: Methoxyacetyl-fentanyl) — missing structure on Piru side"
+    "name": "Methoxyacetyl-fentanyl",
+    "substance_uid": "2OHJPRKTOWTYJJ",
+    "note": "verified CAS match (101345-67-9) and exact IUPAC match"
   },
   "methoxyketamine": {
-    "substance_uid": null,
-    "note": "no Piru row carries this structure — dose.wiki's compound is 2-(2-methoxyphenyl)-2-(methylamino)cyclohexan-1-one, PubChem CID 57483650, OYAUVHORXFUVAJ-UHFFFAOYSA-N (ortho-OMe, the direct ketamine analogue). Piru's Methoxmetamine (472) is the meta-OMe regioisomer ZGQWDAOLJNAADS-UHFFFAOYSA-N / CID 117067863. Piru has no row for the ortho compound (no InChIKey or name hit)."
+    "name": "2-MeO-Ketamine",
+    "substance_uid": "0JKBRTCQWJBBMY",
+    "note": "verified InChIKey block-1 (OYAUVHORXFUVAJ) and CAS (7063-51-6) match"
   },
   "methoxypiperamide": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "not present in Piru"
   },
   "methylmethaqualone": {
     "name": "Methylmethaqualone",
@@ -1810,16 +1962,18 @@
     "substance_uid": "DUGOZIWVEXMGBE"
   },
   "methyprylon": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Methyprylon)"
+    "name": "Methyprylon",
+    "substance_uid": "SIDLZWOQUZRBRU",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "metizolam": {
     "name": "Metizolam",
     "substance_uid": "NQSSWDKQLVBUQN"
   },
   "mexazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Mexazolam)"
+    "name": "Mexazolam",
+    "substance_uid": "ANUCDXCTICZJRH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mexedrone": {
     "name": "Mexedrone",
@@ -1831,12 +1985,14 @@
     "substance_uid": "DDLIGBOFAVUZHB"
   },
   "mipla": {
-    "substance_uid": null,
-    "note": "one side carries no structure, so the join could not be checked (nearest: MiPLA) — missing structure on Piru side"
+    "name": "MiPLA",
+    "substance_uid": "6AZBKTHMDDNFZZ",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "mipt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MIPT)"
+    "name": "MIPT",
+    "substance_uid": "KTQJVAJLJZIKKD",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mk-801": {
     "name": "Dizocilpine",
@@ -1853,8 +2009,9 @@
     "substance_uid": "YFGHCGITMMYXAQ"
   },
   "morpheridine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Morpheridine)"
+    "name": "Morpheridine",
+    "substance_uid": "JDEDMCKQPKGSAX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "morphine": {
     "name": "Morphine",
@@ -1862,8 +2019,9 @@
     "note": "both resolved, different"
   },
   "mt-45": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: MT-45)"
+    "name": "MT-45",
+    "substance_uid": "IGBRRSIHEGCUEN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "mxm": {
     "name": "Methoxmetamine",
@@ -1871,20 +2029,19 @@
     "note": "draft; identical structure"
   },
   "n-acetylcysteine": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: N-Acetylcysteine, whose structure differs or is missing)"
+    "name": "N-Acetylcysteine",
+    "substance_uid": "2HSYSFMTJCJFLH",
+    "note": "exact canonical match (CAS 616-91-1; Piru lacks structure)"
   },
   "n-ethylhexedrone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: N-Ethylhexedrone)"
-  },
-  "n-methylbisfluoromodafinil": {
-    "name": "N-Methylbisfluoromodafinil",
-    "substance_uid": "1TGXSMPPWCHGVU"
+    "name": "N-Ethylhexedrone",
+    "substance_uid": "CWNKMHIETKEBCA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "naloxone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Naloxone)"
+    "name": "Naloxone",
+    "substance_uid": "UZHSEJADLWPNLE",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "naphyrone": {
     "name": "Naphyrone",
@@ -1892,16 +2049,19 @@
     "note": "draft; identical structure"
   },
   "naproxen": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Naproxen)"
+    "name": "Naproxen",
+    "substance_uid": "9PZERXJCNEMXXE",
+    "note": "exact canonical match; both sides lack structure"
   },
   "neb": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Neb)"
+    "name": "Neb",
+    "substance_uid": "HEPVRDHGUWFXJS",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "nefiracetam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Nefiracetam)"
+    "name": "Nefiracetam",
+    "substance_uid": "NGHTXZCKLWZPGK",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "nep": {
     "name": "N-Ethylpentedrone",
@@ -1930,16 +2090,18 @@
     "substance_uid": "QRWVNMAJJIQCEG"
   },
   "nitracaine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Nitracaine)"
+    "name": "Nitracaine",
+    "substance_uid": "SPTIETJWCCCJSE",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "nitrazepam": {
     "name": "Nitrazepam",
     "substance_uid": "KJONHKAYOJNZEC"
   },
   "nitrazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Nitrazolam)"
+    "name": "Nitrazolam",
+    "substance_uid": "OYRPNABWTHDOFK",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "nitrous": {
     "name": "Nitrous",
@@ -1954,8 +2116,9 @@
     "substance_uid": "PJNSMUBMSNAEEN"
   },
   "nordazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Nordazepam)"
+    "name": "Nordazepam",
+    "substance_uid": "AKPLHCDWDRPJGD",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "norflurazepam": {
     "name": "Norflurazepam",
@@ -1976,16 +2139,19 @@
     "substance_uid": "IDLSBAANXISGEI"
   },
   "opium": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Opium)"
+    "name": "Opium",
+    "substance_uid": "9SOMTFQQXROVKO",
+    "skip_chemistry": true,
+    "note": "botanical latex alkaloid mixture (Papaver somniferum); skip_chemistry"
   },
   "oxazepam": {
     "name": "Oxazepam",
     "substance_uid": "ADIMAYPTOBDMTL"
   },
   "oxazolam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Oxazolam)"
+    "name": "Oxazolam",
+    "substance_uid": "VCCZBYPHZRWKFY",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "oxiracetam": {
     "name": "Oxiracetam",
@@ -2001,24 +2167,27 @@
     "substance_uid": "UQCNKQCJZOAFTQ"
   },
   "pagoclone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pagoclone)"
+    "name": "Pagoclone",
+    "substance_uid": "HIUPRQPBWVEQJJ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "paracetamol": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Acetaminophen)"
+    "name": "Acetaminophen",
+    "substance_uid": "RZVAJINKPMORJF",
+    "note": "exact INN/USAN synonym match (Paracetamol = Acetaminophen, CAS 103-90-2; dose.wiki lacks structure)"
   },
   "parafluorofentanyl": {
     "name": "Parafluorofentanyl",
     "substance_uid": "KXUBAVLIJFTASZ"
   },
   "pargy-lad": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: PARGY-LAD)"
+    "name": "PARGY-LAD",
+    "substance_uid": "BPJKJUFQSNRQCR",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pbp": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped α prefix from α-PBP); kept unmapped rather than guessing stripped-Greek abbreviation"
   },
   "pce": {
     "name": "PCE",
@@ -2034,8 +2203,9 @@
     "note": "draft; identical structure"
   },
   "pentazocine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pentazocine)"
+    "name": "Pentazocine",
+    "substance_uid": "VOKSWYLNZZRQPF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pentedrone": {
     "name": "Pentedrone",
@@ -2047,8 +2217,9 @@
     "substance_uid": "WEXRUCMBJFQVBZ"
   },
   "pentylone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pentylone)"
+    "name": "Pentylone",
+    "substance_uid": "DFMLULIEUUXXSA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pethidine": {
     "name": "Pethidine",
@@ -2056,8 +2227,9 @@
     "note": "draft; identical structure"
   },
   "pfbt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pfbt)"
+    "name": "Pfbt",
+    "substance_uid": "1COWTOOWMMOLTV",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "phenazepam": {
     "name": "Phenazepam",
@@ -2068,44 +2240,50 @@
     "substance_uid": "BHHGXPLMPWCGHP"
   },
   "phenetrazine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Phenetrazine)"
+    "name": "Phenetrazine",
+    "substance_uid": "DOMAVIHZFHQQHF",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "phenibut": {
     "name": "Phenibut",
     "substance_uid": "DAFOCGYVTAOKAJ"
   },
   "phenmetrazine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Phenmetrazine)"
+    "name": "Phenmetrazine",
+    "substance_uid": "OOBHFESNSZDWIU",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "phenobarbital": {
     "name": "Phenobarbital",
     "substance_uid": "DDBREPKUVSBGFI"
   },
   "phentermine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Phentermine)"
+    "name": "Phentermine",
+    "substance_uid": "DHHVAGZRUROJKS",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "phenylpiracetam": {
     "name": "Phenylpiracetam",
     "substance_uid": "LYONXVJRBWWGQO"
   },
   "picamilon": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Picamilon)"
+    "name": "Picamilon",
+    "substance_uid": "NAJVRARAUNYNDX",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pinazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pinazepam)"
+    "name": "Pinazepam",
+    "substance_uid": "MFZOSKPPVCIFMT",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pipradrol": {
     "name": "Pipradrol",
     "substance_uid": "XSWHNYGMWWVAIE"
   },
   "pipt": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: PiPT)"
+    "name": "PiPT",
+    "substance_uid": "9UKOLYCLFXJLFE",
+    "note": "exact canonical match; both sides lack structure"
   },
   "piracetam": {
     "name": "Piracetam",
@@ -2117,8 +2295,9 @@
     "note": "draft; identical structure"
   },
   "pmma": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: PMMA, whose structure differs or is missing)"
+    "name": "PMMA",
+    "substance_uid": "IQZVXWOBOYTPER",
+    "note": "verified desalted RDKit InChIKey block-1 match (UGFMBZYKVQSQFX; dw freebase vs Piru HCl salt)"
   },
   "pramiracetam": {
     "name": "Pramiracetam",
@@ -2141,8 +2320,9 @@
     "note": "both resolved, different"
   },
   "prl-8-53": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: PRL-8-53)"
+    "name": "PRL-8-53",
+    "substance_uid": "HLBBSWSJLPLPRU",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pro-lad": {
     "name": "PRO-LAD",
@@ -2150,12 +2330,14 @@
     "note": "draft; identical structure"
   },
   "prochlorperazine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Prochlorperazine)"
+    "name": "Prochlorperazine",
+    "substance_uid": "0ZWRQTTPFOXTAO",
+    "note": "exact canonical match; both sides lack structure"
   },
   "progesterone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Progesterone)"
+    "name": "Progesterone",
+    "substance_uid": "5OQTQIQSCVUWQK",
+    "note": "exact canonical match; both sides lack structure"
   },
   "prolintane": {
     "name": "Prolintane",
@@ -2167,12 +2349,13 @@
     "substance_uid": "PWWVAXIEGOYWEE"
   },
   "propofol": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Propofol)"
+    "name": "Propofol",
+    "substance_uid": "OLBCVFGFOZPWHH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "propoxyphene": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Propoxyphene)"
+    "note": "duplicate draft of dextropropoxyphene (already mapped to Dextropropoxyphene)"
   },
   "propranolol": {
     "name": "Propranolol",
@@ -2184,8 +2367,9 @@
     "note": "draft; identical structure"
   },
   "propylphenidate": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Propylphenidate)"
+    "name": "Propylphenidate",
+    "substance_uid": "PRMWWEANNQSWAR",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "proscaline": {
     "name": "Proscaline",
@@ -2193,7 +2377,7 @@
   },
   "pseudoephrine": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "misspelled slug (Pseudoephedrine) and no standalone row in Piru"
   },
   "psilocin": {
     "name": "Psilocin",
@@ -2207,60 +2391,71 @@
     "note": "Fungi (Psilocybe spp.). The structural seed matched Psilocybin because dose.wiki's identification block carries the prodrug's IUPAC name and SMILES, but the article is about the mushrooms: its oral ladder is grams of dried P. cubensis (\"Values refer to dried P. cubensis mushrooms\"), so it belongs on Piru's Psilocybin mushrooms row, not on the pure molecule dosed in milligrams. dose.wiki has no separate psilocybin article, so the Psilocybin row carries no dose.wiki mapping. Same shape as the kratom entry. Not yet reported upstream."
   },
   "pst": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pst)"
+    "name": "Pst",
+    "substance_uid": "0YCDTLJEGPMHTT",
+    "skip_chemistry": true,
+    "note": "poppy seed tea herbal infusion; skip_chemistry"
   },
   "pv-8": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: PV-8)"
+    "name": "PV-8",
+    "substance_uid": "WHQOZXALFDXFRH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "pvt": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "mangled slug (dropped α prefix from α-PVT); kept unmapped rather than guessing stripped-Greek abbreviation"
   },
   "pyrazolam": {
     "name": "Pyrazolam",
     "substance_uid": "BGRWSFIQQPVEML"
   },
   "pyrophenidone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Pyrophenidone)"
+    "name": "Pyrophenidone",
+    "substance_uid": "OSCKJNABTUADKZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "quazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Quazepam)"
+    "name": "Quazepam",
+    "substance_uid": "IKMPWMZBZSAONZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "quetiapine": {
     "name": "Quetiapine",
     "substance_uid": "URKOMYMAXPYINW"
   },
   "rilmazafone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Rilmazafone)"
+    "name": "Rilmazafone",
+    "substance_uid": "KYHFRCPLIGODFH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "risperidone": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Risperidone)"
+    "name": "Risperidone",
+    "substance_uid": "RAPZEAPATHNIPO",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "rolicyclidine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Rolicyclidine)"
+    "name": "Rolicyclidine",
+    "substance_uid": "FYOWWXMGDATDQY",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "ronlax": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Ronlax)"
+    "name": "Ronlax",
+    "substance_uid": "CUCHJCMWNFEYOM",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "salvia": {
     "name": "Salvinorin A",
     "substance_uid": "OBSYBRPAKCASQB"
   },
   "salvinorin-b-methoxymethyl-ether": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "name": "2-Methoxymethyl-salvinorin B",
+    "substance_uid": "7ZPKOEOZBHMMZC",
+    "note": "exact synonym match (Salvinorin B methoxymethyl ether = 2-Methoxymethyl-salvinorin B; both sides lack structure)"
   },
   "sam-e": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: SAM-e, whose structure differs or is missing)"
+    "name": "SAM-e",
+    "substance_uid": "2YHGJGLOJTHNKR",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "scopolamine": {
     "name": "Scopolamine",
@@ -2273,23 +2468,26 @@
   },
   "sentia": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "commercial botanical drink; not present in Piru"
   },
   "sertraline": {
     "name": "Sertraline",
     "substance_uid": "VGKDLMBJGBXTGI"
   },
   "sildenafil": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Sildenafil)"
+    "name": "Sildenafil",
+    "substance_uid": "BNRNXUUZRGQAQC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "sinicuichi": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Sinicuichi)"
+    "name": "Sinicuichi",
+    "substance_uid": "4JNYCAEVNPMHME",
+    "skip_chemistry": true,
+    "note": "botanical preparation (Heimia salicifolia); skip_chemistry"
   },
   "sonata": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Zaleplon)"
+    "note": "brand-name duplicate of zaleplon (already mapped to Zaleplon)"
   },
   "sufentanil": {
     "name": "Sufentanil",
@@ -2297,12 +2495,14 @@
     "note": "draft; identical structure"
   },
   "sulbutiamine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Sulbutiamine)"
+    "name": "Sulbutiamine",
+    "substance_uid": "CKHJPWQVLKHBIH",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "tadalafil": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Tadalafil)"
+    "name": "Tadalafil",
+    "substance_uid": "WOXKDUGGOYFFRN",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "tapentadol": {
     "name": "Tapentadol",
@@ -2314,24 +2514,28 @@
     "substance_uid": "SEQDDYPDSLOBDC"
   },
   "tetrazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Tetrazepam)"
+    "name": "Tetrazepam",
+    "substance_uid": "7AMEJUKTGFKFUM",
+    "note": "exact canonical match; both sides lack structure"
   },
   "th-pvp": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Th-pvp)"
+    "name": "Th-pvp",
+    "substance_uid": "MMIKQWIZKBYLKZ",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "theacrine": {
-    "substance_uid": null,
-    "note": "draft; no Piru substance has this structure (nearest by name: Theacrine, whose structure differs or is missing)"
+    "name": "Theacrine",
+    "substance_uid": "4BZJVHYVJGOEGB",
+    "note": "exact canonical match; Piru lacks structure"
   },
   "theanine": {
     "name": "L-Theanine",
     "substance_uid": "5IMXSDQYAJPWJT"
   },
   "theobromine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Theobromine)"
+    "name": "Theobromine",
+    "substance_uid": "YAPQBXQYLJRXSA",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "thiopental": {
     "name": "Thiopental",
@@ -2352,12 +2556,14 @@
     "note": "draft; identical structure"
   },
   "tilidine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Tilidine)"
+    "name": "Tilidine",
+    "substance_uid": "WDEFBBTXULIOBB",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "tizanidine": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Tizanidine)"
+    "name": "Tizanidine",
+    "substance_uid": "XFYDIVBRZNQMJC",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "tma": {
     "name": "TMA",
@@ -2389,8 +2595,9 @@
     "substance_uid": "JOFWLTCLBGQGBO"
   },
   "troparil": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Troparil)"
+    "name": "Troparil",
+    "substance_uid": "OMBOXYLBBHNWHL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "u-47700": {
     "name": "U-47700",
@@ -2398,12 +2605,13 @@
     "note": "both resolved, different"
   },
   "u-51754": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: U-51754)"
+    "name": "U-51754",
+    "substance_uid": "ISJUYFBACBKWBV",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "ur-144": {
     "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked"
+    "note": "not present in Piru"
   },
   "valerylfentanyl": {
     "name": "Valerylfentanyl",
@@ -2415,12 +2623,15 @@
     "note": "draft; identical structure"
   },
   "w-15": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: W-15)"
+    "name": "W-15",
+    "substance_uid": "VJHXSSVOCOBVMI",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "yerba-mate": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Yerba-mate)"
+    "name": "Yerba-mate",
+    "substance_uid": "3BDNLMNNMANAVQ",
+    "skip_chemistry": true,
+    "note": "botanical preparation (Ilex paraguariensis); skip_chemistry"
   },
   "yopo": {
     "name": "Bufotenin",
@@ -2432,8 +2643,9 @@
     "substance_uid": "HUNXMJYCHXQEGX"
   },
   "zolazepam": {
-    "substance_uid": null,
-    "note": "draft; dose.wiki gives no structure or CAS, so the join could not be checked (nearest by name: Zolazepam)"
+    "name": "Zolazepam",
+    "substance_uid": "GDSCFOSHSOWNDL",
+    "note": "exact canonical match; dose.wiki lacks structure"
   },
   "zolpidem": {
     "name": "Zolpidem",

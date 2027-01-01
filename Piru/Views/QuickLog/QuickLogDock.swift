@@ -5,213 +5,6 @@ import SwiftUI
     import UIKit
 #endif
 
-// MARK: - Metrics
-
-/// Geometry shared between the dock sheet and the quick-log cover behind it.
-///
-/// The text-derived members are computed, not stored: they scale with the
-/// user's Dynamic Type size (via `UIFontMetrics`, which reads the app-wide
-/// content size category — the app never overrides it per-view), so the
-/// search field and the detents built from it don't clip at accessibility
-/// sizes. Repeated accesses within one size category return identical values,
-/// which keeps `PresentationDetent` equality comparisons stable.
-enum QuickLogDockMetrics {
-    /// The pinned search field's height — one size in every dock state.
-    static var fieldHeight: CGFloat {
-        #if canImport(UIKit)
-            UIFontMetrics(forTextStyle: .body).scaledValue(for: 48).rounded()
-        #else
-            48
-        #endif
-    }
-    /// How far the compact search bar floats above the physical screen bottom.
-    static let bareFloat: CGFloat = 12
-    /// Vertical chrome around the pinned search field (16 top clears the
-    /// grabber, 6 below) — part of every detent's height budget.
-    static var searchBlockHeight: CGFloat {
-        fieldHeight + 16 + 6
-    }
-    /// The rest detent: the floating search bar, measured above the bottom
-    /// safe-area inset that the sheet presentation reserves for the home
-    /// indicator.
-    static var peekHeight: CGFloat {
-        searchBlockHeight + bareFloat
-    }
-    static var peekDetent: PresentationDetent {
-        .height(peekHeight)
-    }
-    /// Detents while nothing is staged: the floating bar, browse height, and
-    /// full height for search. The fit-to-content compact detent joins once the
-    /// tray holds doses (see ``QuickLogDock/refreshDetents()``).
-    static var emptyDetents: Set<PresentationDetent> {
-        [peekDetent, .medium, .large]
-    }
-
-    /// Whether a peek-detent platter frame in window coordinates sits too low,
-    /// clipping past the bottom edge or intruding into the home-indicator
-    /// clearance zone.
-    static func isPeekOverlappingBottomEdge(
-        platterMinY: CGFloat,
-        platterMaxY: CGFloat,
-        windowMaxY: CGFloat,
-        bottomSafeArea: CGFloat,
-        minimumVisibleHeight: CGFloat = peekHeight,
-    ) -> Bool {
-        guard windowMaxY > 0 else { return false }
-        let visibleHeight = windowMaxY - platterMinY
-        if visibleHeight < minimumVisibleHeight - 1 { return true }
-        let clearance: CGFloat = bottomSafeArea > 0 ? min(bottomSafeArea, 16) : 0
-        return platterMaxY > windowMaxY - clearance + 1
-    }
-}
-
-// MARK: - Clearance
-
-/// Bottom margin on the cards behind the dock, tracking the dock's height, so
-/// the last card can always scroll above it; a fixed peek-height margin left
-/// cards under a staged dock unreachable. Its own modifier so only this reads
-/// the live height, and stepped to 16 pt so a detent drag doesn't re-lay the
-/// list out every frame.
-struct DockClearance: ViewModifier {
-    let geometry: DockSheetGeometry
-
-    func body(content: Content) -> some View {
-        let dock = max(geometry.height, QuickLogDockMetrics.peekHeight)
-        content.contentMargins(.bottom, (dock / 16).rounded(.up) * 16 + 20, for: .scrollContent)
-    }
-}
-
-// MARK: - Detent policy
-
-/// Where the dock rests once doses are staged. Pure so the answer every
-/// staging handler reaches can be checked without a sheet.
-enum DockDetentPolicy {
-    /// The selection for a non-empty tray. `current` stays whenever it is a
-    /// member of the staged set and not the compact detent being re-minted;
-    /// otherwise the dock lands on `compact` — unless a row is open for
-    /// editing, in which case it lands on `.medium`, because compact fits
-    /// collapsed rows only (landing there is what collapses them). A stack tall
-    /// enough that compact already outgrows `.medium` opens its row at `.large`
-    /// instead, since `.medium` would be a shrink.
-    ///
-    /// The peek height doubles as the *summary* stop once doses are staged
-    /// (``DockSummaryBar``). A dock resting there stays there as more doses are
-    /// staged (`keepsSummary`), so a long list of favorites can be tapped
-    /// through without the tray covering it; the first dose staged from the
-    /// bare pill still grows the dock to compact, to show where it went.
-    static func stagedSelection(
-        current: PresentationDetent,
-        wasCompact: Bool,
-        compact: PresentationDetent,
-        hasExpandedRows: Bool,
-        compactOutgrowsMedium: Bool = false,
-        prefersLargeForEditor: Bool = false,
-        keepsSummary: Bool = false,
-        settleWhenCollapsed: Bool = false,
-    ) -> PresentationDetent {
-        if settleWhenCollapsed, !hasExpandedRows, current == .medium || current == .large {
-            return compact
-        }
-        let atSummary = current == QuickLogDockMetrics.peekDetent
-        let staged: Set<PresentationDetent> = [compact, .medium, .large]
-        let needsMove = wasCompact || atSummary || !staged.contains(current)
-            || (hasExpandedRows && prefersLargeForEditor && current == .medium)
-        guard needsMove else { return current }
-        if hasExpandedRows { return (compactOutgrowsMedium || prefersLargeForEditor) ? .large : .medium }
-        return atSummary && keepsSummary ? current : compact
-    }
-
-    /// The selection for an empty tray. Collapses to the bare search pill
-    /// whenever the last staged dose leaves the tray outside search; keeps
-    /// browse height during incidental refreshes while the user is browsing.
-    static func emptySelection(
-        current: PresentationDetent,
-        searchActive: Bool,
-        collapseToPeek: Bool,
-    ) -> PresentationDetent {
-        if searchActive { return .large }
-        if collapseToPeek { return QuickLogDockMetrics.peekDetent }
-        return QuickLogDockMetrics.emptyDetents.contains(current)
-            ? current
-            : QuickLogDockMetrics.peekDetent
-    }
-}
-
-// MARK: - Live sheet geometry
-
-/// The dock sheet's live content height, reported by geometry every layout
-/// tick of an interactive detent drag. An `@Observable` box — not view
-/// `@State` — so those per-frame writes never re-evaluate the dock's whole
-/// body. Only the threshold-crossing ``isHeightBare`` flag is read by the
-/// body (via ``QuickLogDock/isBare``), and it's written only when it flips, so
-/// body-level readers re-evaluate once per crossing instead of once per frame.
-@Observable
-@MainActor
-final class DockSheetGeometry {
-    /// Live height of the sheet's content area — the detent `selection` only
-    /// updates when a drag settles.
-    private(set) var height: CGFloat = 0
-    /// Whether the live height is inside the bare (Maps collapsed-pill) zone.
-    /// Combined with the tray's emptiness at the read sites: the bare face
-    /// only exists for an empty tray (see ``QuickLogDock/isBare``).
-    private(set) var isHeightBare = true
-
-    /// Whether the staged stack is taller than the compact detent may grow. The
-    /// dock's content then scrolls, and the sheet lets a swipe inside it scroll
-    /// rather than resize (the grabber, search bar and chips still resize).
-    private(set) var compactOverflows = false
-
-    func setCompactOverflows(_ overflows: Bool) {
-        guard compactOverflows != overflows else { return }
-        compactOverflows = overflows
-        Logger.dockGeometry.debug("compactOverflows=\(overflows, privacy: .public)")
-    }
-
-    /// Whether an open editor, with the commit bar's inset under it, is taller
-    /// than the region showing it at the current height. The content then
-    /// scrolls, so its last rows can be brought out from under the bar.
-    ///
-    /// Kept as two inputs because they arrive separately: the bare search pill
-    /// already overflows its region, so an editor opening over it changes the
-    /// second input and never the first.
-    private(set) var contentOverflows = false
-    @ObservationIgnored private var regionOverflows = false
-    @ObservationIgnored private var hasOpenEditor = false
-
-    func setRegionOverflows(_ overflows: Bool) {
-        regionOverflows = overflows
-        refreshContentOverflows()
-    }
-
-    func setHasOpenEditor(_ isOpen: Bool) {
-        hasOpenEditor = isOpen
-        refreshContentOverflows()
-    }
-
-    private func refreshContentOverflows() {
-        let overflows = regionOverflows && hasOpenEditor
-        guard contentOverflows != overflows else { return }
-        contentOverflows = overflows
-        Logger.dockGeometry.debug("contentOverflows=\(overflows, privacy: .public)")
-    }
-
-    /// Bumped by the cards behind when the user starts scrolling them; the dock
-    /// answers by folding to its summary (``QuickLogDock``).
-    private(set) var minimizeRequests = 0
-
-    func requestMinimize() {
-        minimizeRequests &+= 1
-    }
-
-    func update(height: CGFloat) {
-        if self.height != height { self.height = height }
-        let bare = height < QuickLogDockMetrics.peekHeight + 40
-        guard bare != isHeightBare else { return }
-        isHeightBare = bare
-        Logger.dockGeometry.debug("isHeightBare=\(bare, privacy: .public) at height=\(height, privacy: .public)")
-    }
-}
-
 // MARK: - Dock Sheet
 
 /// The staging dock — a native detented sheet presented over the quick-log
@@ -406,6 +199,7 @@ struct QuickLogDock: View {
                 },
                 onCancel: cancelSearch,
             )
+            .tourAnchor(.quickLogSearch)
             .padding(.horizontal, Spacing.xxl)
             .padding(.top, Spacing.xxl)
             .padding(.bottom, Spacing.sm)
@@ -465,10 +259,11 @@ struct QuickLogDock: View {
                 if newHeight > oldHeight { scheduleFitCheck() }
             }
             .scrollDismissesKeyboard(.interactively)
-            // Hard bottom edge keeps scrolled editor pills cleanly clipped
-            // above the commit bar instead of bleeding blurred shapes behind
-            // tray warnings and meta chips.
-            .scrollEdgeEffectStyle(.hard, for: .bottom)
+            // Soft, never hard: the hard style backs the bar with its own
+            // darker band and a dividing line even at rest, so the chips and
+            // the Log button read as sitting on a second surface. The soft
+            // effect blurs only content that has actually scrolled beneath.
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
             // The bar is mounted always but shown only with doses staged and
             // no search running; its edge effect goes with it, or the rows
             // behind the invisible bar read as blurred and cut off.
@@ -585,7 +380,7 @@ struct QuickLogDock: View {
 
     private func expandFromSummary() {
         guard let compactDetent = bookkeeping.compactDetent else { return }
-        moveDetent(to: compactDetent, height: bookkeeping.compactValue)
+        driver.moveDetent(to: compactDetent, height: bookkeeping.compactValue)
     }
 
     /// Scrolling the cards behind a resting compact tray folds it to the
@@ -595,7 +390,7 @@ struct QuickLogDock: View {
         guard !tray.isEmpty, !searchActive, tray.expandedItemIDs.isEmpty,
               let compactDetent = bookkeeping.compactDetent, detent == compactDetent
         else { return }
-        moveDetent(to: QuickLogDockMetrics.peekDetent)
+        driver.moveDetent(to: QuickLogDockMetrics.peekDetent)
     }
 
     private func handleSearchFocusChanged() {
@@ -604,7 +399,7 @@ struct QuickLogDock: View {
             // Always the full height: the keyboard covers the lower half of
             // the sheet, and UIKit auto-expands a keyboard-covered sheet to
             // its largest detent anyway.
-            moveDetent(to: .large)
+            driver.moveDetent(to: .large)
         } else if searchText.isEmpty, searchActive {
             withAnimation(.snappy) { searchActive = false }
         }
@@ -638,30 +433,8 @@ struct QuickLogDock: View {
                   detent == .medium, !searchActive, !tray.expandedItemIDs.isEmpty,
                   geometry.contentOverflows
             else { return }
-            moveDetent(to: .large)
+            driver.moveDetent(to: .large)
         }
-    }
-
-    /// Tall editors (by-volume drink steppers, branded strength pickers, or an
-    /// open editor alongside sibling rows or active warnings) overflow `.medium`
-    /// and collide with the bottom commit bar, so expand straight to `.large`.
-    private var prefersLargeForExpandedEditor: Bool {
-        guard !tray.expandedItemIDs.isEmpty else { return false }
-        if tray.staged.count > 1 || commitBarHeight > 150 { return true }
-        guard let expanded = tray.staged.first(where: { tray.expandedItemIDs.contains($0.id) }) else {
-            return false
-        }
-        if let capability = expanded.librarySubstance?.byVolumeDosing,
-           expanded.unit == capability.canonicalUnit,
-           capability.offersVolumeInput(on: expanded.route) {
-            return true
-        }
-        if let product = expanded.productName, !product.isEmpty,
-           expanded.unit == "mg",
-           SubstanceLibrary.productStrengths(for: product) != nil {
-            return true
-        }
-        return false
     }
 
     private func handleExpandedItemsChanged() {
@@ -672,7 +445,7 @@ struct QuickLogDock: View {
             // Through the shared refresh, not a bare `.medium` move: an expansion
             // that arrives in the same transaction as the staging (the sliders
             // pill, a library card) races the staging handlers, and only one
-            // ``applyDetents`` wins — so every contender must resolve `.medium`.
+            // ``DockSheetDriver/applyDetents(_:selecting:height:onSettled:)`` wins — so every contender must resolve `.medium`.
             refreshDetents()
         } else if !searchActive, detent == .medium || detent == .large {
             refreshDetents(settleWhenCollapsed: true)
@@ -721,7 +494,7 @@ struct QuickLogDock: View {
                 guard !isDragging else { return }
                 sheet.invalidateDetents()
                 guard bookkeeping.host.isPeekClipped(minimumVisibleHeight: QuickLogDockMetrics.peekHeight) else { return }
-                if let peekID = memberIdentifier(height: QuickLogDockMetrics.peekHeight, in: sheet) {
+                if let peekID = driver.memberIdentifier(height: QuickLogDockMetrics.peekHeight, in: sheet) {
                     let currentDetents = sheet.detents
                     sheet.animateChanges {
                         sheet.detents = currentDetents
@@ -760,43 +533,26 @@ struct QuickLogDock: View {
     /// term fresh from the tray (see ``refreshDetents()``), because the
     /// mirror can lag the mutation that triggered the handler by one update.
     private var compactHeightValue: CGFloat {
-        compactHeight(stagedCard: stagedCardEstimate)
+        budget.compactHeight(stagedCard: stagedCardEstimate)
     }
 
-    /// The fit-to-content compact height: search block + collapsed staged
-    /// card + commit bar (whose measured height includes the warning lines),
-    /// capped so a tall stack scrolls instead of covering the screen. `.height` detents measure *above* the home-indicator
-    /// inset (the system adds it below), so the inset is not budgeted here.
-    private func compactHeight(stagedCard: CGFloat) -> CGFloat {
-        let (raw, cap) = compactHeightBudget(stagedCard: stagedCard)
-        return min(raw, cap).rounded()
+    /// The compact detent's height budget from what this body has measured.
+    private var budget: DockCompactBudget {
+        DockCompactBudget(
+            commitBarHeight: commitBarHeight,
+            containerHeight: containerHeight,
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+        )
     }
 
-    /// The compact height the content wants, and the most it may have.
-    private func compactHeightBudget(stagedCard: CGFloat) -> (raw: CGFloat, cap: CGFloat) {
-        // Scroll-content vertical padding around the staged card (8 top + 12 bottom).
-        let contentPadding: CGFloat = 20
-        // Chips row (12 + chip) + Log button (14 + control) until the bar has
-        // been measured — staging at peek mints the compact detent before the
-        // bar exists, and minting it at a throwaway height churned the sheet's
-        // detent mapping right as it grew. Estimated from type metrics so the
-        // pre-measure mint stays close at accessibility sizes too.
-        #if canImport(UIKit)
-            let chipHeight = UIFont.preferredFont(forTextStyle: .subheadline).lineHeight + 20
-        #else
-            let chipHeight: CGFloat = 40
-        #endif
-        let barEstimate = 12 + chipHeight + 14 + DoseTrayMetrics.controlHeight
-        let bar = commitBarHeight > 0 ? commitBarHeight : barEstimate
-        var raw = QuickLogDockMetrics.searchBlockHeight + contentPadding
-        raw += stagedCard
-        raw += bar
-        // Held to half, three staged rows with their meal and sleep lines
-        // scrolled under the bar's edge blur; at accessibility sizes the card
-        // and bar need most of the screen.
-        let share: CGFloat = dynamicTypeSize.isAccessibilitySize ? 0.85 : 0.72
-        let cap: CGFloat = containerHeight > 0 ? containerHeight * share - 40 : 420
-        return (raw, cap)
+    /// See ``DockCompactBudget/prefersLargeEditor(in:)``.
+    private var prefersLargeForExpandedEditor: Bool {
+        budget.prefersLargeEditor(in: tray)
+    }
+
+    /// The sheet's detent moves (``DockSheetDriver``) over this dock's bindings.
+    private var driver: DockSheetDriver {
+        DockSheetDriver(detent: $detent, detents: $detents, bookkeeping: bookkeeping)
     }
 
     /// Swap the detent set for the tray's current shape, keeping the
@@ -806,7 +562,7 @@ struct QuickLogDock: View {
     /// Every handler that reacts to a staging mutation funnels through here,
     /// and a single mutation fans out to several of them in one transaction
     /// (`stageDraft` flips `staged`, `expandedItemIDs`, `stageTick` and
-    /// `isEmpty` together). Only the last ``applyDetents`` call survives the
+    /// `isEmpty` together). Only the last ``DockSheetDriver/applyDetents(_:selecting:height:onSettled:)`` call survives the
     /// generation guard, so all of them must compute the same answer — which
     /// is why the selection rule lives in ``DockDetentPolicy`` and not in the
     /// individual handlers.
@@ -826,7 +582,7 @@ struct QuickLogDock: View {
                 searchActive: searchActive,
                 collapseToPeek: collapseIfEmpty,
             )
-            applyDetents(
+            driver.applyDetents(
                 target,
                 selecting: selection,
                 height: selection == QuickLogDockMetrics.peekDetent ? QuickLogDockMetrics.peekHeight : nil,
@@ -838,11 +594,11 @@ struct QuickLogDock: View {
             // run before the observer's callback has delivered the estimate
             // for the mutation that triggered it (e.g. staging at peek), and
             // minting from the stale mirror would step the sheet twice.
-            let budget = compactHeightBudget(
+            let heights = budget.compactHeightBudget(
                 stagedCard: TrayDerivedObserver.estimatedStagedCardHeight(count: tray.staged.count),
             )
-            let newValue = min(budget.raw, budget.cap).rounded()
-            geometry.setCompactOverflows(budget.raw > budget.cap)
+            let newValue = min(heights.raw, heights.cap).rounded()
+            geometry.setCompactOverflows(heights.raw > heights.cap)
             let newCompact = PresentationDetent.height(newValue)
             bookkeeping.compactDetent = newCompact
             bookkeeping.compactValue = newValue
@@ -861,7 +617,7 @@ struct QuickLogDock: View {
                 keepsSummary: bookkeeping.summaryHeld,
                 settleWhenCollapsed: settleWhenCollapsed,
             )
-            applyDetents(
+            driver.applyDetents(
                 target,
                 selecting: selection,
                 height: selection == newCompact ? newValue : nil,
@@ -869,268 +625,6 @@ struct QuickLogDock: View {
             )
         }
     }
-
-    /// Replace the detent set and animate the selection over to `selection`
-    /// through UIKit's own machinery.
-    ///
-    /// SwiftUI's binding path can't animate this: it applies a detent-set
-    /// swap + selection change as a snap, and even a pure selection change
-    /// animates as a Core Animation interpolation of the platter against a
-    /// content laid out once at final size — displacing bottom-pinned content
-    /// (the chips + Log bar) by the whole height delta. UIKit's
-    /// `UISheetPresentationController.animateChanges` is the API the system
-    /// itself uses and resizes correctly, but SwiftUI doesn't expose it — so
-    /// the sheet's presenting controller is memoized by ``SheetHostProbe``
-    /// and driven directly: (1) this update grows the SwiftUI detent set to a
-    /// superset so the target member exists; (2) one runloop turn later (the
-    /// members have reached UIKit) the matching UIKit detent is selected
-    /// inside `animateChanges`, with the SwiftUI selection binding synced to
-    /// the same member so the model agrees; (3) when the move settles the
-    /// stale members are pruned so they never become resting stops.
-    private func applyDetents(
-        _ target: Set<PresentationDetent>,
-        selecting selection: PresentationDetent,
-        height: CGFloat? = nil,
-        onSettled: (() -> Void)? = nil,
-    ) {
-        bookkeeping.generation &+= 1
-        let generation = bookkeeping.generation
-        // Queued, not captured: if this move is superseded before it lands,
-        // its completion below is dropped, and the callback must still run
-        // when the superseding move settles (see ``PendingSettleQueue``).
-        bookkeeping.pendingSettled.enqueue(onSettled)
-        guard selection != detent else {
-            detents = target
-            settle()
-            return
-        }
-        // Target members plus the *outgoing* selection as a bridge until the
-        // move lands. Members outside the target drop immediately — removing
-        // a non-selected detent never moves the sheet, and a lingering
-        // member can be actively harmful (UIKit auto-expands to the largest
-        // member when the keyboard appears, so capping a search at medium
-        // only works if `.large` is already gone).
-        detents = target.union([detent])
-        Task { @MainActor in
-            guard generation == bookkeeping.generation else { return }
-            #if canImport(UIKit)
-                guard let sheet = bookkeeping.host.sheetController else {
-                    detent = selection
-                    detents = target
-                    settle()
-                    return
-                }
-                // Wait for the new member to actually reach UIKit. One runloop
-                // turn usually suffices, but a menu dismissing (the Food and
-                // When chips) delays SwiftUI's push past it; the late push then
-                // replaced the ramp's detent mid-move, UIKit fell back to the
-                // smallest member, and the dock dipped to the pill and back.
-                if let height {
-                    for _ in 0 ..< Self.memberWaitFrames where !sheetHasMember(height: height, in: sheet) {
-                        try? await Task.sleep(for: .milliseconds(16))
-                        guard generation == bookkeeping.generation else { return }
-                    }
-                }
-                animateSelection(selection, height: height, in: sheet) {
-                    guard generation == bookkeeping.generation else { return }
-                    detents = target
-                    settle()
-                }
-            #else
-                detent = selection
-                detents = target
-                settle()
-            #endif
-        }
-    }
-
-    /// Runs everything waiting on the sheet to settle — including callbacks
-    /// registered by moves this one superseded.
-    private func settle() {
-        for callback in bookkeeping.pendingSettled.drain() {
-            callback()
-        }
-    }
-
-    #if canImport(UIKit)
-        /// Animates the sheet to `selection` through the memoized UIKit handle.
-        ///
-        /// Height→height moves ramp a mutable detent per display frame (see
-        /// ``animateHeightDetent(in:from:to:onSettled:)``): both `animateChanges`
-        /// and SwiftUI's binding animate the platter as a Core Animation
-        /// interpolation over content laid out once at final size, which
-        /// displaces everything (the whole dock, search bar to Log button, dips
-        /// by the height delta and rides back). Only
-        /// per-frame layout — what a real drag does — keeps the bottom-pinned
-        /// bar stationary.
-        ///
-        /// Two kinds of move go through `animateChanges` instead:
-        /// `.medium`/`.large` (search, editors — full content swaps where
-        /// displacement doesn't read), and the shrink to the bare *peek* pill.
-        /// The smallest detent's resting look is the floating pill (scaled,
-        /// lifted off the bottom edge), which only UIKit can animate into — a
-        /// ramp that lands on the logical height leaves UIKit to morph the pill
-        /// treatment afterwards, so the search bar drifts to its spot after the
-        /// resize has visibly finished. The displacement artifact
-        /// needs *bottom-pinned* visible content, and a dock headed to bare has
-        /// none: the commit bar is hidden and the suggestions suppressed — only
-        /// the top-pinned search bar rides the platter, which CA animates
-        /// correctly, in one continuous settle like a released drag.
-        private func animateSelection(
-            _ selection: PresentationDetent,
-            height: CGFloat?,
-            in sheet: UISheetPresentationController,
-            completion: @escaping @MainActor () -> Void,
-        ) {
-            if let height, let fromLogical = currentLogicalHeight(),
-               selection != QuickLogDockMetrics.peekDetent {
-                animateHeightDetent(in: sheet, from: fromLogical, to: height) {
-                    // Land the model on geometry that is already exactly there:
-                    // an un-animated selection change re-resolves the sheet to
-                    // the height the ramp just left it at.
-                    detent = selection
-                    completion()
-                }
-                return
-            }
-            bookkeeping.frameAnimator.cancel()
-            bookkeeping.rampLogicalTarget = nil
-            var identifier: UISheetPresentationController.Detent.Identifier?
-            if selection == .medium {
-                identifier = .medium
-            } else if selection == .large {
-                identifier = .large
-            } else if let height {
-                let context = SheetDetentResolutionContext(
-                    containerTraitCollection: sheet.traitCollection,
-                    maximumDetentValue: maximumDetentValue(of: sheet),
-                )
-                identifier = sheet.detents.first { candidate in
-                    guard candidate.identifier != .medium, candidate.identifier != .large,
-                          let resolved = candidate.resolvedValue(in: context) else { return false }
-                    return abs(resolved - height) < 1
-                }?.identifier
-            }
-            guard let identifier else {
-                // No UIKit counterpart found — fall back to the binding.
-                withAnimation(.snappy) { detent = selection }
-                completion()
-                return
-            }
-            CATransaction.begin()
-            CATransaction.setCompletionBlock {
-                MainActor.assumeIsolated { completion() }
-            }
-            sheet.animateChanges {
-                sheet.selectedDetentIdentifier = identifier
-            }
-            CATransaction.commit()
-            // Sync the SwiftUI model to the member UIKit is now moving to — same
-            // underlying detent, so SwiftUI's re-application is a no-op.
-            detent = selection
-        }
-
-        /// Numeric height of the *current* selection: the in-flight ramp target
-        /// when one is running (chained retargets), otherwise the resting value
-        /// tracked by ``detentChanged(from:to:)``. `nil` for `.medium`/`.large`.
-        private func currentLogicalHeight() -> CGFloat? {
-            bookkeeping.rampLogicalTarget ?? bookkeeping.restingLogicalHeight
-        }
-
-        /// The interpolated drag, through the controller's own machinery: a
-        /// custom detent with a *mutable* height is injected and selected
-        /// un-animated (it resolves to the current height — no motion), then the
-        /// height is eased on a display link with `invalidateDetents()` per tick.
-        /// Each invalidation re-resolves the detent and runs the sheet's full
-        /// resize path at the new height — real layout every frame, exactly like
-        /// the pan gesture, with none of the controller's bookkeeping bypassed.
-        /// Never write `presentedView.frame` directly: the controller reasserts
-        /// its own frame and compensates with residual scale transforms that
-        /// accumulate into permanent layout corruption.
-        private func animateHeightDetent(
-            in sheet: UISheetPresentationController,
-            from fromLogical: CGFloat,
-            to toLogical: CGFloat,
-            onSettled: @escaping @MainActor () -> Void,
-        ) {
-            // Chained retarget: continue from the ramp's live height.
-            let start = bookkeeping.rampLogicalTarget != nil ? bookkeeping.rampDetent.height : fromLogical
-            bookkeeping.rampLogicalTarget = toLogical
-            bookkeeping.rampDetent.height = start
-            installRampDetent(in: sheet)
-            bookkeeping.frameAnimator.run(from: start, to: toLogical) { height in
-                bookkeeping.rampDetent.height = height
-                // Self-heal: a SwiftUI presentation update mid-ramp can rewrite
-                // the sheet's detents/selection; re-assert before invalidating.
-                installRampDetent(in: sheet)
-                sheet.invalidateDetents()
-            } completion: {
-                bookkeeping.rampLogicalTarget = nil
-                handOffRamp(in: sheet, at: toLogical)
-                onSettled()
-            }
-        }
-
-        /// Moves UIKit's selection from the ramp's detent onto the real member at
-        /// the landing height and drops the ramp detent, before SwiftUI's own
-        /// update arrives. Left to SwiftUI, the new detent list could land ahead
-        /// of the new selection (a dismissing menu reorders them): the sheet then
-        /// had no valid selection for a frame, fell to the smallest member, and
-        /// the dock dipped to the pill and sprang back.
-        private func handOffRamp(in sheet: UISheetPresentationController, at height: CGFloat) {
-            guard let identifier = memberIdentifier(height: height, in: sheet) else { return }
-            sheet.selectedDetentIdentifier = identifier
-            sheet.detents.removeAll { $0.identifier == MutableSheetDetent.identifier }
-        }
-
-        /// Ensures the mutable ramp detent is a member of the sheet's detents and
-        /// is the selection (both idempotent — no-ops while already installed).
-        private func installRampDetent(in sheet: UISheetPresentationController) {
-            if !sheet.detents.contains(where: { $0.identifier == MutableSheetDetent.identifier }) {
-                sheet.detents += [bookkeeping.rampDetent.detent]
-            }
-            if sheet.selectedDetentIdentifier != MutableSheetDetent.identifier {
-                sheet.selectedDetentIdentifier = MutableSheetDetent.identifier
-            }
-        }
-
-        /// About half a second at 60 Hz: long enough for a presentation update
-        /// delayed by a dismissing menu, short enough that a lost one can't stall
-        /// the move.
-        private static let memberWaitFrames = 30
-
-        /// Whether the sheet's own detents already hold one at `height`.
-        private func sheetHasMember(height: CGFloat, in sheet: UISheetPresentationController) -> Bool {
-            memberIdentifier(height: height, in: sheet) != nil
-        }
-
-        /// The identifier of the sheet's own `.height` member at `height`, if any.
-        private func memberIdentifier(
-            height: CGFloat,
-            in sheet: UISheetPresentationController,
-        ) -> UISheetPresentationController.Detent.Identifier? {
-            let context = SheetDetentResolutionContext(
-                containerTraitCollection: sheet.traitCollection,
-                maximumDetentValue: maximumDetentValue(of: sheet),
-            )
-            // Only custom `.height` members: the system medium/large detents
-            // raise an NSException when resolved outside the sheet's own pass.
-            return sheet.detents.first { candidate in
-                guard candidate.identifier != .medium, candidate.identifier != .large,
-                      candidate.identifier != MutableSheetDetent.identifier,
-                      let resolved = candidate.resolvedValue(in: context) else { return false }
-                return abs(resolved - height) < 1
-            }?.identifier
-        }
-
-        /// The container height `.height` detents resolve against — only needs to
-        /// exceed the dock's real heights for exact matching, so the fallback is
-        /// generous.
-        private func maximumDetentValue(of sheet: UISheetPresentationController) -> CGFloat {
-            guard let container = sheet.containerView else { return 2_000 }
-            return container.bounds.height - container.safeAreaInsets.top
-        }
-    #endif
 
     /// Detent-selection side effects: leaving `.large` cancels search;
     /// arriving at compact collapses every editor; growing out of compact
@@ -1230,19 +724,11 @@ struct QuickLogDock: View {
         }
     }
 
-    /// Animate a pure selection move on the next runloop turn. In-update
-    /// moves share the triggering content mutation's transaction and snap —
-    /// see ``applyDetents(_:selecting:height:onSettled:)``. The target must
-    /// already be a member of ``detents``.
-    private func moveDetent(to selection: PresentationDetent, height: CGFloat? = nil) {
-        applyDetents(detents, selecting: selection, height: height)
-    }
-
     private func settleDetent() {
         if tray.isEmpty {
             // Full empty set as the target: the resting bare dock must offer
             // `.large` for browse drags.
-            applyDetents(
+            driver.applyDetents(
                 QuickLogDockMetrics.emptyDetents,
                 selecting: QuickLogDockMetrics.peekDetent,
                 height: QuickLogDockMetrics.peekHeight,
@@ -1250,11 +736,11 @@ struct QuickLogDock: View {
         } else {
             refreshDetents()
             if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
-                moveDetent(to: compactDetent, height: bookkeeping.compactValue)
+                driver.moveDetent(to: compactDetent, height: bookkeeping.compactValue)
             } else if prefersLargeForExpandedEditor {
-                moveDetent(to: .large)
+                driver.moveDetent(to: .large)
             } else {
-                applyDetents(detents, selecting: .medium) {
+                driver.applyDetents(detents, selecting: .medium) {
                     scheduleFitCheck()
                 }
             }
@@ -1285,7 +771,7 @@ struct QuickLogDock: View {
     /// `stageTick` each run `refreshDetents`, which bumps the detent
     /// generation. Closing the search in the same transaction would schedule
     /// the `.medium` settle and then have that later refresh cancel it (the
-    /// generation guard in ``applyDetents``), stranding the dock at `.large`
+    /// generation guard in ``DockSheetDriver/applyDetents(_:selecting:height:onSettled:)``), stranding the dock at `.large`
     /// with a collapsed row. Run next turn, the close owns the transaction:
     /// expanding every row first makes ``settleDetent`` land on `.medium` with
     /// the editors open rather than the compact collapsed face.

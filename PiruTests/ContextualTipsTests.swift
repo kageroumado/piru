@@ -8,7 +8,7 @@ struct ContextualTipsTests {
     private func makeStore() throws -> (ContextualTipStore, UserDefaults, String) {
         let suite = "piru.tests.contextual-tips.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.set(true, forKey: OnboardingState.completedKey)
+        defaults[.hasCompletedOnboarding] = true
         let store = ContextualTipStore(defaults: defaults, honorsScreenshotSuppression: false)
         return (store, defaults, suite)
     }
@@ -29,7 +29,7 @@ struct ContextualTipsTests {
         #expect(ContextualTipRules.maxSameSlotMedCount(reminderSlotsPerMed: [[480], [540]]) == 1)
 
         // Gated behind onboarding completion.
-        defaults.set(false, forKey: OnboardingState.completedKey)
+        defaults[.hasCompletedOnboarding] = false
         #expect(!store.shouldShowCombinationProducts(hasExistingCombination: false, sameSlotMedCount: 3))
     }
 

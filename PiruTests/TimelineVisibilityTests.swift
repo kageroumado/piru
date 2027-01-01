@@ -156,7 +156,7 @@ struct TimelineVisibilityTests {
 
     @Test
     func `Hidden timeline substances setting is registered in ExportedSettings`() throws {
-        let setting = try #require(ExportedSettings.all.first { $0.key == TimelineVisibility.hiddenSubstancesKey })
+        let setting = try #require(ExportedSettings.all.first { $0.key == DefaultsKey<String>.timelineHiddenSubstances.name })
         #expect(setting.domain == .appGroup)
         #expect(setting.kind == .string)
     }

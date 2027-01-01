@@ -10,19 +10,18 @@ import SwiftData
 nonisolated enum StoreDiagnostics {
     /// Assemble the full report. Runs the log fetch + read-only store probes off
     /// the main actor (both can block) and returns the text to share.
+    @concurrent
     static func reportText() async -> String {
-        await Task.detached(priority: .userInitiated) {
-            var out: [String] = []
-            out.append("Piru diagnostics")
-            out.append("Generated: \(ISO8601DateFormatter().string(from: stamp()))")
-            out.append("App: \(appVersionLine())")
-            out.append("")
-            out.append(contentsOf: storeSection())
-            out.append("")
-            out.append("Recent logs (this launch):")
-            out.append(contentsOf: logLines())
-            return out.joined(separator: "\n")
-        }.value
+        var out: [String] = []
+        out.append("Piru diagnostics")
+        out.append("Generated: \(ISO8601DateFormatter().string(from: stamp()))")
+        out.append("App: \(appVersionLine())")
+        out.append("")
+        out.append(contentsOf: storeSection())
+        out.append("")
+        out.append("Recent logs (this launch):")
+        out.append(contentsOf: logLines())
+        return out.joined(separator: "\n")
     }
 
     /// An error building the diagnostics report — surfaced to the user so a
@@ -43,7 +42,7 @@ nonisolated enum StoreDiagnostics {
         let text = await reportText()
         guard let data = text.data(using: .utf8) else { throw ReportError.encodingFailed }
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-diagnostics-\(Int(stamp().timeIntervalSince1970)).txt")
+            .appending(path: "piru-diagnostics-\(Int(stamp().timeIntervalSince1970)).txt")
         try data.write(to: url, options: .atomic)
         return url
     }

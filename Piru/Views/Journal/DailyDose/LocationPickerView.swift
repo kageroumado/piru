@@ -36,14 +36,14 @@ struct LocationSuggestion: Identifiable, Equatable {
 
 /// Drives the location picker: as-you-type address/POI completions
 /// (`MKLocalSearchCompleter`), resolving a completion to a coordinate
-/// (`MKLocalSearch`), and a one-shot "current location" via `CLLocationManager`
-/// reverse-geocoded to a readable name (`CLGeocoder`).
+/// (`MKLocalSearch`), and a one-shot "current location" from `CLLocationUpdate.liveUpdates()`
+/// reverse-geocoded to a readable name (`MKReverseGeocodingRequest`).
 ///
-/// `@MainActor` throughout; the Core Location / MapKit delegate callbacks are
-/// delivered on the main thread, so they hop back in via `assumeIsolated`.
+/// `@MainActor` throughout; the completer's delegate callbacks are delivered on
+/// the main thread, so they hop back in via `assumeIsolated`.
 @MainActor
 @Observable
-final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate, CLLocationManagerDelegate {
+final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate {
     /// As-you-type place completions as value types (see ``LocationSuggestion``).
     var suggestions: [LocationSuggestion] = []
     var isLocating = false
@@ -61,13 +61,11 @@ final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate, CLLoc
         }
     }
 
-    /// Both MapKit and Core Location objects are created lazily on first use,
-    /// never in `init`: this model is a `@State` default, which SwiftUI
-    /// re-evaluates on every re-render of the owning view and then discards, so
-    /// each throwaway model would spin up a `CLLocationManager` and an
+    /// The completer is created lazily on first use, never in `init`: this model
+    /// is a `@State` default, which SwiftUI re-evaluates on every re-render of the
+    /// owning view and then discards, so each throwaway model would spin up an
     /// `MKLocalSearchCompleter` with delegate wiring. Lazily, a discarded model
-    /// costs nothing and nothing touches Core Location until the user searches
-    /// or asks for their current location.
+    /// costs nothing until the user searches.
     @ObservationIgnored private lazy var completer: MKLocalSearchCompleter = {
         let completer = MKLocalSearchCompleter()
         completer.resultTypes = [.address, .pointOfInterest]
@@ -75,46 +73,29 @@ final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate, CLLoc
         return completer
     }()
 
-    @ObservationIgnored private lazy var manager: CLLocationManager = {
-        let manager = CLLocationManager()
-        manager.delegate = self
-        return manager
-    }()
-
-    private var locationContinuation: CheckedContinuation<CLLocation, Error>?
-    private var authContinuation: CheckedContinuation<Void, Never>?
-
     // MARK: - Current location
 
     /// Request the device's current location and reverse-geocode it to a named
-    /// place. Returns `nil` if access is denied or the fix fails. Prompts for
+    /// place. Returns `nil` if access is denied or no fix can be had. Prompts for
     /// when-in-use authorization the first time.
     ///
-    /// Single-flight: a second call while one is pending would overwrite the
-    /// stored continuations and leak the first (hanging its caller), so it
-    /// bails out immediately instead.
+    /// Single-flight: a second tap while one fix is pending returns at once.
     func requestCurrentLocation() async -> PickedLocation? {
         guard !isLocating else { return nil }
         isLocating = true
         defer { isLocating = false }
 
-        if manager.authorizationStatus == .notDetermined {
-            manager.requestWhenInUseAuthorization()
-            await withCheckedContinuation { authContinuation = $0 }
-        }
-
-        switch manager.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways:
+        let location: CLLocation
+        switch await Self.firstFix() {
+        case let .location(found):
             authDenied = false
-        default:
+            location = found
+        case .denied:
             authDenied = true
             return nil
+        case .unavailable:
+            return nil
         }
-
-        guard let location = try? await withCheckedThrowingContinuation({ continuation in
-            locationContinuation = continuation
-            manager.requestLocation()
-        }) else { return nil }
 
         let name = await reverseGeocodedName(for: location)
             ?? location.coordinate.formattedDegrees
@@ -123,6 +104,30 @@ final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate, CLLoc
             latitude: location.coordinate.latitude,
             longitude: location.coordinate.longitude,
         )
+    }
+
+    private nonisolated enum Fix: Sendable {
+        case location(CLLocation)
+        case denied
+        case unavailable
+    }
+
+    /// The first fix live updates deliver. Their implicit service session asks for
+    /// when-in-use access the first time, and updates keep arriving while that
+    /// prompt is up, so the wait covers the person answering it.
+    private nonisolated static func firstFix() async -> Fix {
+        do {
+            for try await update in CLLocationUpdate.liveUpdates() {
+                if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
+                    return .denied
+                }
+                if let location = update.location { return .location(location) }
+                if update.locationUnavailable { return .unavailable }
+            }
+        } catch {
+            return .unavailable
+        }
+        return .unavailable
     }
 
     private func reverseGeocodedName(for location: CLLocation) async -> String? {
@@ -168,32 +173,8 @@ final class LocationSearchModel: NSObject, MKLocalSearchCompleterDelegate, CLLoc
         }
     }
 
-    nonisolated func completer(_: MKLocalSearchCompleter, didFailWithError _: Error) {
+    nonisolated func completer(_: MKLocalSearchCompleter, didFailWithError _: any Error) {
         MainActor.assumeIsolated { suggestions = [] }
-    }
-
-    // MARK: - CLLocationManagerDelegate
-
-    nonisolated func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        MainActor.assumeIsolated {
-            guard let location = locations.last else { return }
-            locationContinuation?.resume(returning: location)
-            locationContinuation = nil
-        }
-    }
-
-    nonisolated func locationManager(_: CLLocationManager, didFailWithError error: Error) {
-        MainActor.assumeIsolated {
-            locationContinuation?.resume(throwing: error)
-            locationContinuation = nil
-        }
-    }
-
-    nonisolated func locationManagerDidChangeAuthorization(_: CLLocationManager) {
-        MainActor.assumeIsolated {
-            authContinuation?.resume()
-            authContinuation = nil
-        }
     }
 }
 
@@ -306,12 +287,5 @@ struct LocationPickerView: View {
         // Half-height by default — a place search doesn't need a full page,
         // and with the keyboard up it reads as a compact finder (Maps-style).
         .presentationDetents([.medium, .large])
-    }
-}
-
-private extension CLLocationCoordinate2D {
-    /// A plain "lat, long" fallback label when reverse geocoding yields no name.
-    var formattedDegrees: String {
-        String(format: "%.4f, %.4f", latitude, longitude)
     }
 }

@@ -134,11 +134,12 @@ private struct TimelineDisplaySection: View {
 /// How doses gather into curves, on the timeline and in session graphs, and
 /// which substances stay off them.
 private struct TimelineCurvesSection: View {
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var stackedLanesEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
-    @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite)) private var sessionGraphEnlarged = SessionGraphDefaults.enlargedDefault
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.sessionCurveHeight) private var curveHeight
+    @AppStorage(.stackedLanesEnabled) private var stackedLanesEnabled
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
+    @AppStorage(.sessionGraphEnlarged) private var sessionGraphEnlarged
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     var body: some View {
         Section {
@@ -150,6 +151,21 @@ private struct TimelineCurvesSection: View {
                 )
             }
             .tint(Theme.accent)
+
+            HStack {
+                CaptionedRowLabel(
+                    title: "Session Curve Heights",
+                    systemImage: "chart.bar.xaxis",
+                    caption: Text(curveHeight.explanation),
+                )
+                Spacer()
+                Picker("Session Curve Heights", selection: $curveHeight) {
+                    ForEach(TimelineCurveHeight.allCases, id: \.self) { height in
+                        Text(height.title).tag(height)
+                    }
+                }
+                .labelsHidden()
+            }
 
             Toggle(isOn: $stackedLanesEnabled) {
                 CaptionedRowLabel(

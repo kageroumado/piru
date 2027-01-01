@@ -129,28 +129,27 @@ private struct JournalRoot: View {
 /// user could never reach Settings ▸ Tabs to take it out. Runs before the navigator first reads
 /// its saved selection.
 nonisolated enum CrashedTabRecovery {
-    /// Set as a process starts and cleared once its launch passes finish, which is after the
-    /// first frame. Still set at the next start means that launch died early. Android 9 and 10
-    /// report no exit reasons, so this marker is the only crash signal there.
-    private static let unsettledKey = "CrashedTabRecovery.launchUnsettled"
-
+    /// `DefaultsKey.crashedTabLaunchUnsettled` is set as a process starts and cleared once its
+    /// launch passes finish, which is after the first frame. Still set at the next start means
+    /// that launch died early. Android 9 and 10 report no exit reasons, so this marker is the
+    /// only crash signal there.
     static func run(defaults: UserDefaults = .standard) {
-        let previousLaunchDied = defaults.bool(forKey: unsettledKey)
-        defaults.set(true, forKey: unsettledKey)
-        guard let key = defaults.string(forKey: AppNavigator.selectedTabKey),
+        let previousLaunchDied = defaults[.crashedTabLaunchUnsettled]
+        defaults[.crashedTabLaunchUnsettled] = true
+        guard let key = defaults[.selectedTab],
               case .pinned? = TabID(storageKey: key),
               previousLaunchDied || AndroidDiagnostics.hasUnseenProblem else { return }
-        let layout = defaults.stringArray(forKey: TabLayoutStore.layoutKey)
+        let layout = defaults[.tabLayout]
             .map { TabLayout(storageKeys: $0).normalized() } ?? .default
         let stock = layout.visible.first { tab in
             if case .stock = tab { true } else { false }
         }
         guard let stock else { return }
-        defaults.set(stock.storageKey, forKey: AppNavigator.selectedTabKey)
+        defaults[.selectedTab] = stock.storageKey
     }
 
     static func launchSettled(defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: unsettledKey)
+        defaults.remove(.crashedTabLaunchUnsettled)
     }
 }
 

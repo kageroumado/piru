@@ -683,18 +683,13 @@ nonisolated enum NervewingMarkdownSanitizer {
     }
 
     private static func splitNumberedItems(_ text: String) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: #"(?:^|\s+)\d+\)\s+"#) else {
-            return [text]
-        }
-        let ns = text as NSString
-        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        let matches = text.matches(of: #/(?:^|\s+)\d+\)\s+/#)
         guard matches.count >= 2 else { return [text] }
         var items: [String] = []
         for idx in matches.indices {
             let start = matches[idx].range.upperBound
-            let end = idx + 1 < matches.count ? matches[idx + 1].range.location : ns.length
-            let chunk = ns.substring(with: NSRange(location: start, length: end - start))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let end = idx + 1 < matches.count ? matches[idx + 1].range.lowerBound : text.endIndex
+            let chunk = text[start ..< end].trimmingCharacters(in: .whitespacesAndNewlines)
             if !chunk.isEmpty { items.append(chunk) }
         }
         return items

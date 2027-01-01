@@ -1,9 +1,3 @@
-// Ways to support Piru on Android: a Settings row under Discord and one launch sheet some
-// launches after the Discord invite, both opening kagerou.glass/refill/ (Ko-fi, Throne, Monero,
-// Bitcoin). Google Play's payments policy forbids an in-app link to donations outside Play
-// billing, so a copy Play installed shows neither; GitHub and Obtainium installs show both.
-// Wired into upstream by patches/0039-support-piru.patch.
-
 import Foundation
 import SkipBridge
 import SkipFuse
@@ -12,9 +6,8 @@ import SwiftUI
 /// Where support goes, who is offered it, and when the launch sheet is due.
 enum SupportPiru {
     static let url = URL(string: "https://kagerou.glass/refill/?from=piru-android")!
-    static let pink = Color(hex: "EB4470")
+    static let pink = Oklch(l: 0.6385, c: 0.2037, h: 9.62).displayP3.color
 
-    private static let inviteShownKey = "supportPromptShown"
     /// Well after the Discord invite (launch 6), so the two never come close together.
     private static let inviteLaunches = 15
 
@@ -22,12 +15,12 @@ enum SupportPiru {
     static let isOffered = !AndroidInstallSource.isGooglePlay
 
     static func inviteIsDue(launchCount: Int) -> Bool {
-        isOffered && launchCount >= inviteLaunches && !UserDefaults.standard.bool(forKey: inviteShownKey)
+        isOffered && launchCount >= inviteLaunches && !Defaults[.supportPromptShown]
     }
 
     /// The sheet shows once, whether it is followed or closed.
     static func markInviteShown() {
-        UserDefaults.standard.set(true, forKey: inviteShownKey)
+        Defaults[.supportPromptShown] = true
     }
 }
 

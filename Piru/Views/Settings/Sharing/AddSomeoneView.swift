@@ -15,7 +15,7 @@ struct AddSomeoneSections: View {
     /// The person just added, whom this side's invite is shown back to.
     var shownTo: UUID?
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
     @State private var mode = AddSomeoneMode.together
     @State private var invite = OwnInvite()
     private let introductions = SyncIntroductionsModel.shared
@@ -132,6 +132,7 @@ private struct AddTogetherSections: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
+            .wrappingFooter()
         }
         .listRowBackground(CardBackground())
         #if os(iOS) || os(Android)
@@ -226,6 +227,7 @@ private struct TakeTheirsSection: View {
             Text("Theirs")
         } footer: {
             Text("Send your invite, or add theirs. Nothing is shared until you choose what to share.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }
@@ -258,6 +260,7 @@ private struct TakeTheirsSection: View {
                 if directory.showsSyncedOwnerJournal {
                     Section {} footer: {
                         YourDevicesLinkLine()
+                            .wrappingFooter()
                     }
                 }
             }

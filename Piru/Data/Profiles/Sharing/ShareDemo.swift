@@ -11,7 +11,7 @@ import SwiftData
         static let argument = "-piruShareDemo"
 
         static func run(directory: ProfileDirectory = .shared) async {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             guard let me = try? ShareIdentityStore.shared.identity(for: directory.activeProfileID) else { return }
             let bob = ShareIdentity.make()
 
@@ -51,7 +51,7 @@ import SwiftData
             guard let envelope = try? ShareEnvelope.seal(share.encoded(), from: bob, to: [(me.personID, me.publicKey)]),
                   let data = try? envelope.encoded()
             else { return }
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Demo.pirushare")
+            let url = FileManager.default.temporaryDirectory.appending(path: "Demo.pirushare")
             try? data.write(to: url)
             _ = ShareInbox.shared.handle(url, directory: directory)
         }

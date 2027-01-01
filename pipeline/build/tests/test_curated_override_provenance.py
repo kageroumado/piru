@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from sqlite import parse_reference  # noqa: E402
+from sqlite import parse_reference
 
 REPO = HERE.parents[2]
 CURATED_DIR = REPO / "data/curated/substances"

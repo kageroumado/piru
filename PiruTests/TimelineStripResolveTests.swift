@@ -243,4 +243,57 @@ struct TimelineStripResolveTests {
 
         #expect(earlier.keptCount == 0)
     }
+
+    /// Told which doses the commits since its last resolve touched, a resolve
+    /// keeps the settled rest without reading them, and answers as one from
+    /// the models.
+    @Test
+    func `A resolve told which doses moved answers as one from the models`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        var entries = try doses(600, in: context)
+        let now = DebugClock.now
+        let inputs = sharedInputs
+        var readFrom: [Int] = []
+        let first = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], logRevision: 1,
+            readTouchedDoses: { readFrom.append($0); return [] }, now: now, shouldStop: { false },
+        ))
+        #expect(readFrom.isEmpty)
+
+        entries[10].amount = 250
+        entries[20].timestamp = entries[20].timestamp.addingTimeInterval(-1_800)
+        entries[40].isBackgroundMed = true
+        context.delete(entries[30])
+        let added = DoseEntry(substance: "Caffeine", amount: 80, unit: "mg", timestamp: now.addingTimeInterval(-600))
+        context.insert(added)
+        try context.save()
+        let touched: Set<PersistentIdentifier> = [
+            entries[10].persistentModelID, entries[20].persistentModelID, entries[40].persistentModelID,
+            entries[30].persistentModelID, added.persistentModelID,
+        ]
+        entries.remove(at: 30)
+        entries.append(added)
+        let later = now.addingTimeInterval(3 * 3_600)
+
+        let kept = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], reusing: first, logRevision: 2,
+            readTouchedDoses: { readFrom.append($0); return touched }, now: later, shouldStop: { false },
+        ))
+        let fresh = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: later, shouldStop: { false },
+        ))
+
+        if sharedInputs == inputs {
+            #expect(readFrom == [1])
+            #expect(kept.keptCount > 400)
+        }
+        #expect(kept.items == fresh.items)
+        #expect(kept.states == fresh.states)
+        #expect(kept.remainingFractions == fresh.remainingFractions)
+        #expect(kept.days == fresh.days)
+        #expect(kept.sessionIDs == fresh.sessionIDs)
+        #expect(kept.protecting == fresh.protecting)
+    }
 }

@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import TipKit
 
 struct JournalCalendarView: View {
     let entries: [DoseEntry]
@@ -106,7 +105,7 @@ struct JournalCalendarView: View {
         }
         .padding(.top)
         .task(id: DoseLogService.shared.shownRevision) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             rebuildDayCounts()
         }
     }

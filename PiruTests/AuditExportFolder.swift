@@ -16,7 +16,7 @@ enum AuditExportFolder {
         } else {
             URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
         }
-        let folder = root.appendingPathComponent("Audits", isDirectory: true)
+        let folder = root.appending(path: "Audits", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }

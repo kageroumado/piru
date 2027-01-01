@@ -62,20 +62,14 @@ struct StagedDoseLevelBlock: View {
     }
 
     var body: some View {
-        VStack(spacing: Spacing.lg) {
-            RelativeAmountDial(amount: level)
-            Text("Saved without a numeric dose. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(Theme.secondaryLabel)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .onAppear {
-            item.isUnknownAmount = true
-            if item.relativeAmount == nil {
-                item.relativeAmount = .usual
+        RelativeAmountDial(amount: level)
+            .frame(maxWidth: .infinity)
+            .onAppear {
+                item.isUnknownAmount = true
+                if item.relativeAmount == nil {
+                    item.relativeAmount = .usual
+                }
             }
-        }
     }
 }
 

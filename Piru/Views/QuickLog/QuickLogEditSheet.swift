@@ -21,12 +21,10 @@ struct QuickLogEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appNavigator) private var navigator
     @State private var customStore = CustomSubstanceStore.shared
-    @AppStorage(QuickLogManager.fixedOrderDefaultsKey) private var quickLogFixedOrder = false
+    @AppStorage(.quickLogFixedOrder) private var quickLogFixedOrder
     /// The "Now" pill's quick offsets and durations, under the shared-suite keys the pill reads.
-    @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
-    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
+    @AppStorage(.doseTimeOffsetChoices) private var doseTimeChoicesRaw
+    @AppStorage(.doseTimeDurationChoices) private var doseTimeDurationsRaw
 
     @State private var path = NavigationPath()
     /// The "Now" pill offsets and durations, edited inline and persisted back to
@@ -170,14 +168,14 @@ struct QuickLogEditSheet: View {
         for (index, item) in ordered.enumerated() {
             item.sortOrder = index
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("move meds")
     }
 
     private func deleteMeds(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(items[index])
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("delete meds")
         DoseNotificationManager.syncMedReminders(in: modelContext)
     }
 
@@ -215,7 +213,7 @@ struct QuickLogEditSheet: View {
         for (index, favorite) in ordered.enumerated() {
             favorite.sortOrder = index
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("move favorites")
         #if os(iOS)
             PhoneSyncCoordinator.shared.pushManifest()
         #endif
@@ -225,7 +223,7 @@ struct QuickLogEditSheet: View {
         for index in offsets {
             modelContext.delete(favorites[index])
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("delete favorites")
         #if os(iOS)
             PhoneSyncCoordinator.shared.pushManifest()
         #endif
@@ -305,14 +303,14 @@ struct QuickLogEditSheet: View {
         for (index, preset) in ordered.enumerated() {
             preset.sortOrder = Double(index)
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("move drinks")
     }
 
     private func deleteDrinks(in presets: [CustomDrinkPreset], at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(presets[index])
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("delete drinks")
     }
 
     // MARK: Order

@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 import Testing
 @testable import Piru
 
@@ -131,7 +132,7 @@ struct SkinShopTests {
         #expect(skins.current == SkinDefaults.skinDefault)
         #expect(SkinDefaults.storedSkin(in: defaults) == SkinDefaults.skinDefault)
         // The choice itself is kept, so restoring the purchase restores the skin.
-        #expect(defaults.string(forKey: SkinDefaults.skinKey) == Skin.tsuki.rawValue)
+        #expect(defaults[.skin] == .tsuki)
 
         shop.setOwned([productID])
         #expect(skins.current == .tsuki)
@@ -146,7 +147,7 @@ struct SkinShopTests {
         skins.tryOn(.jellyfish)
         #expect(skins.current == .jellyfish)
         #expect(skins.chosen == SkinDefaults.skinDefault)
-        #expect(defaults.string(forKey: SkinDefaults.skinKey) == nil)
+        #expect(!defaults.contains(.skin))
         #expect(SkinDefaults.storedSkin(in: defaults) == SkinDefaults.skinDefault)
 
         skins.tryOn(nil)
@@ -169,6 +170,84 @@ struct SkinShopTests {
         skins.settleTryOn()
         #expect(skins.chosen == .jellyfish)
         #expect(skins.tryingOn == nil)
+    }
+
+    // MARK: - Channel and AppTransaction metadata
+
+    @Test
+    func `AppStore environment maps cleanly and missing transactions fall back per platform`() {
+        #expect(SkinShop.channel(for: .production) == .appStore)
+        #expect(SkinShop.channel(for: .sandbox) == .testFlight)
+        #expect(SkinShop.channel(for: .xcode) == .development)
+
+        let macDirect = SkinShop.resolveAppTransactionInfo(
+            environment: nil,
+            verifiedOriginalAppVersion: nil,
+            verifiedOriginalPurchaseDate: nil,
+            missingChannel: .direct,
+        )
+        #expect(macDirect.channel == .direct)
+        #expect(macDirect.originalAppVersion == nil)
+        #expect(macDirect.originalPurchaseDate == nil)
+
+        let iosUnknown = SkinShop.resolveAppTransactionInfo(
+            environment: nil,
+            verifiedOriginalAppVersion: nil,
+            verifiedOriginalPurchaseDate: nil,
+            missingChannel: .unknown,
+        )
+        #expect(iosUnknown.channel == .unknown)
+    }
+
+    @Test
+    func `Direct and TestFlight builds do not sell skins while App Store and development builds do`() {
+        let (shop, _) = makeShop(freshDefaults())
+        let purchaseDate = Date(timeIntervalSince1970: 1_750_000_000)
+
+        for (channel, expectedSells) in [
+            (SkinHandover.Channel.appStore, true),
+            (.development, true),
+            (.unknown, true),
+            (.testFlight, false),
+            (.direct, false),
+        ] {
+            shop.applyAppTransaction(
+                SkinShop.AppTransactionInfo(
+                    channel: channel,
+                    originalAppVersion: "1.19",
+                    originalPurchaseDate: purchaseDate,
+                ),
+            )
+            #expect(shop.handover.channel == channel)
+            #expect(shop.sellsSkins == expectedSells)
+            #expect(shop.originalAppVersion == "1.19")
+            #expect(shop.originalPurchaseDate == purchaseDate)
+        }
+    }
+
+    @Test
+    func `Debug launch arguments override channel and original app version`() {
+        let purchaseDate = Date(timeIntervalSince1970: 1_750_000_000)
+        let overridden = SkinShop.resolveAppTransactionInfo(
+            environment: .xcode,
+            verifiedOriginalAppVersion: "1.20",
+            verifiedOriginalPurchaseDate: purchaseDate,
+            missingChannel: .direct,
+            arguments: ["-piruStoreChannel", "appStore", "-piruOriginalAppVersion", "1.19"],
+        )
+        #expect(overridden.channel == .appStore)
+        #expect(overridden.originalAppVersion == "1.19")
+        #expect(overridden.originalPurchaseDate == purchaseDate)
+
+        let directOverride = SkinShop.resolveAppTransactionInfo(
+            environment: .production,
+            verifiedOriginalAppVersion: "1.19",
+            verifiedOriginalPurchaseDate: nil,
+            missingChannel: .unknown,
+            arguments: ["-piruStoreChannel", "direct"],
+        )
+        #expect(directOverride.channel == .direct)
+        #expect(directOverride.originalAppVersion == "1.19")
     }
 
     // MARK: - The StoreKit test catalog

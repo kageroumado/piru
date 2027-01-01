@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// The name a substance goes by in the app's language — "Ketamina" in Spanish,
 /// "Kétamine" in French, "Cetamina" in Brazilian Portuguese, "Кетамин" in Russian,
@@ -19,11 +19,8 @@ import os
 /// canonical name. Search is unaffected either way — ``SubstanceStore`` adds
 /// every row, in every language, to its search index.
 nonisolated enum LocalizedSubstanceName {
-    /// `UserDefaults.standard` key for the "show English names" preference.
-    static let englishNamesKey = "substanceNamesInEnglish"
-
     /// Keyed by the canonical name, lowercased; each value by app language tag.
-    private static let table = OSAllocatedUnfairLock<[String: [String: String]]>(initialState: [:])
+    private static let table = Mutex<[String: [String: String]]>([:])
 
     /// Install the names read from `localized_names`. Called once per store init.
     static func load(_ names: [String: [String: String]]) {
@@ -56,7 +53,7 @@ nonisolated enum LocalizedSubstanceName {
     /// (`UserDefaults` is thread-safe) so flipping the setting takes effect on
     /// the next render without a relaunch.
     static var usesEnglishNames: Bool {
-        UserDefaults.standard.bool(forKey: englishNamesKey)
+        Defaults[.substanceNamesInEnglish]
     }
 
     /// Whether the app runs in a language that has localized names at all —
@@ -77,8 +74,16 @@ nonisolated enum LocalizedSubstanceName {
     }
 
     /// Pure core, exposed for tests so they never swap the process-wide table.
+    /// Traditional Chinese (`zh-Hant`) falls back to Simplified (`zh-Hans`) when
+    /// no distinct Traditional entry exists.
     static func resolve(canonicalName: String, language: String?, in names: [String: [String: String]]) -> String? {
-        guard let language else { return nil }
-        return names[canonicalName.lowercased()]?[language]
+        guard let language, let perLanguage = names[canonicalName.lowercased()] else { return nil }
+        if let exact = perLanguage[language] {
+            return exact
+        }
+        if language == ContentLanguage.zhHant.rawValue {
+            return perLanguage[ContentLanguage.zhHans.rawValue]
+        }
+        return nil
     }
 }

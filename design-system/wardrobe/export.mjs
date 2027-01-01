@@ -1,39 +1,33 @@
 // Builds Piru's wardrobe and writes it out for the app.
 //
-//   node design-system/wardrobe/export.mjs [path/to/three.min.js]
-//   node design-system/wardrobe/export.mjs --check [three.min.js [piece,piece]]   only look for clipping in motion
+//   node design-system/wardrobe/export.mjs
+//   node design-system/wardrobe/export.mjs --check [piece,piece]   only look for clipping in motion
 //
-// Reads core.js (shapes, bending, motion), pieces.js (every piece), view.js (seats, looks,
-// dressing) and fit.js (which pieces cross) from this folder, and writes
+// Reads geom.mjs (vectors, nodes, curves, meshes), core.js (shapes, bending, motion), pieces.js
+// (every piece), view.js (seats, looks, dressing) and fit.js (which pieces cross) from this folder,
+// and writes
 //   Piru/Resources/Wardrobe/wardrobe.json   the catalog: pieces, colors, nodes, motion, pairs
 //   Piru/Resources/Wardrobe/wardrobe.bin    the meshes
-// The models are three.js geometry, so three r149 is needed; without a path it is fetched
-// from jsDelivr. Nothing here ships in the app but the two files it writes.
+// WARDROBE_OUT=<folder> writes them somewhere else. Nothing here ships in the app but the two files.
+// Every color is written as linear Display P3, which the renderer lights; a swatch is P3 under its transfer
+// curve, as Color(.displayP3, …) takes it.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import * as Geom from './geom.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = process.env.WARDROBE_OUT ?? path.resolve(here, '../../Piru/Resources/Wardrobe');
 const given = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const three = given[0]
-  ? fs.readFileSync(given[0], 'utf8')
-  : await (await fetch('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js')).text();
 
-const context2d = new Proxy({}, { get: () => () => ({ addColorStop() {} }), set: () => true });
-const sandbox = {
-  console, performance, Map, WeakMap, Math, Float32Array, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array,
-  addEventListener() {}, document: { body: { dataset: {} }, createElement: () => ({ getContext: () => context2d }) },
-};
-sandbox.window = sandbox.self = sandbox.globalThis = sandbox;
+const sandbox = { console, Map, WeakMap, Math, Float32Array, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Geom };
 vm.createContext(sandbox);
-vm.runInContext(three, sandbox);
 const source = ['core.js', 'pieces.js', 'view.js', 'fit.js'].map((f) => fs.readFileSync(path.join(here, f), 'utf8')).join('\n');
 const opening = '(function(){\n"use strict";';
 if (!source.startsWith(opening)) throw new Error('core.js no longer opens the wardrobe scope');
 if (process.argv.includes('--check')) {
-  const found = vm.runInContext(source + `\n;return reviewMotion(${JSON.stringify(given[1]?.split(',') ?? null)}); })()`, sandbox, { filename: 'wardrobe.js' });
+  const found = vm.runInContext(source + `\n;return reviewMotion(${JSON.stringify(given[0]?.split(',') ?? null)}); })()`, sandbox, { filename: 'wardrobe.js' });
   for (const f of found) console.log(`${f.id.padEnd(20)} ${f.what.padEnd(34)} ${String(f.size).padStart(6)}  worst: ${f.when}`);
   console.log(found.length ? `${found.length} places where motion makes a piece clip` : 'No piece clips into itself or the pill in any mood or reaction.');
   process.exit(found.length ? 1 : 0);
@@ -79,11 +73,14 @@ function collect() {
 
   const PROPS = ['rx', 'ry', 'rz', 'px', 'py', 'pz', 's', 'sx', 'sy', 'vis']; const waves = Object.keys(WAVES); const reacts = Object.keys(REACTS);
   const linear = (c) => [round(c.r), round(c.g), round(c.b)];
+  // ok() gives P3 under its transfer curve; a material is lit in linear light. A marker keeps its numbers,
+  // so the app can find it and paint it the capsule's color.
+  const linearize = (g) => { const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !marked.has(m.color.getHex()) && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
   // What a built piece looks like as data: its nodes parents first, what each draws, how each moves.
   function describe(root, roles) {
     const nodes = []; const id = new Map(); const materials = []; const materialID = new Map(); const draws = [];
     const visit = (o, parent) => {
-      if (o.userData.hull || (o.visible === false && !(roles && roles.has(o)))) return; const me = nodes.length; id.set(o, me);
+      if (o.visible === false && !(roles && roles.has(o))) return; const me = nodes.length; id.set(o, me);
       const nd = { parent, at: [o.position.x, o.position.y, o.position.z].map((v) => round(v)), turn: [o.rotation.x, o.rotation.y, o.rotation.z].map((v) => round(v)), scale: [o.scale.x, o.scale.y, o.scale.z].map((v) => round(v)) };
       if (o.rotation.order === 'YXZ') nd.yxz = true; if (roles && roles.has(o)) nd.role = roles.get(o); nodes.push(nd); o.children.forEach((k) => visit(k, me));
     };
@@ -107,27 +104,27 @@ function collect() {
     if (m.transparent) p.opacity = round(m.opacity, 3); if (m.side === T.DoubleSide) p.twoSided = true; return p;
   });
   // Rest pose: nothing may have been moved by a tick before it is written down.
-  const built = (id, color, style) => { const d = P[id]; const K = MARK; const pill = buildPill(K, 'mauve'); const g = new T.Group(); d.build(g, K, pill, color, style); const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
+  const built = (id, color, style) => { const d = P[id]; const K = MARK; const pill = buildPill(K, 'mauve'); const g = new T.Group(); d.build(g, K, pill, color, style); return linearize(g); };
 
   const pieces = Object.values(P).map((d) => ({
     id: d.id, slot: d.slot, name: d.name, pages: d.at, club: !FREE.includes(d.id), hides: d.hides || [], colors: d.colors.map((c) => ({ name: c[0], swatch: swatch(c[1]) })),
     styles: d.styles.map(([sid, name]) => {
       const base = describe(built(d.id, d.colors[0][1], sid)); const paints = d.colors.map((c) => { const other = describe(built(d.id, c[1], sid)); if (other.materials.length !== base.materials.length) throw new Error(d.id + ' changes its parts with its color'); return paint(other.materials); });
-      const box = boxIn(dress([d.id], { skin: 'classic', backdrop: 'mauve', opt: { [d.id]: { s: sid } } }).parts[d.id]); const b = P[d.id] && dress([d.id], { skin: 'classic' }).parts[d.id].userData.bounds;
+      const box = boxIn(dress([d.id], { skin: 'classic', opt: { [d.id]: { s: sid } } }).parts[d.id]); const b = P[d.id] && dress([d.id], { skin: 'classic' }).parts[d.id].userData.bounds;
       const lo = [box.min.x, box.min.y], hi = [box.max.x, box.max.y]; if (b) { lo[0] = Math.min(lo[0], b[0]); lo[1] = Math.min(lo[1], b[1]); hi[0] = Math.max(hi[0], b[2]); hi[1] = Math.max(hi[1], b[3]); }
       return { id: sid || 'standard', name, nodes: base.nodes, draws: base.draws, motion: base.motion, paints, bounds: [...lo, ...hi].map((v) => round(v, 3)) };
     }),
   }));
-  function swatch(k) { const hex = (x) => '#' + x.toString(16).padStart(6, '0'); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && typeof k.b === 'object' ? k.b.a : (k.k || k.b || k.t || k.a)); return [hex(a), hex(b)]; }
+  function swatch(k) { const p3 = (x) => [x.r, x.g, x.b].map((v) => round(v)); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [p3(a), p3(b)]; }
 
   // The pill itself, with the parts of the face the app shows and hides by name.
   const pill = buildPill(MARK, 'mauve'); const roles = new Map(); pill.traverse((o) => { if (o.material) o.material.userData.pill = true; }); const f = pill.userData.face;
   f.open.forEach((o) => roles.set(o, 'open')); f.happy.forEach((o) => roles.set(o, 'happy')); f.sleepy.forEach((o) => roles.set(o, 'sleepy')); pill.userData.blush.forEach((o) => roles.set(o, 'blush'));
-  const plainPart = (id, make) => { const versions = make.map((fn) => { const g = fn(); return describe(g, id === 'pill' ? roles : undefined); }); return { id, nodes: versions[0].nodes, draws: versions[0].draws, motion: versions[0].motion, paints: versions.map((v) => paint(v.materials)) }; };
+  const plainPart = (id, make) => { const versions = make.map((fn) => { const g = linearize(fn()); return describe(g, id === 'pill' ? roles : undefined); }); return { id, nodes: versions[0].nodes, draws: versions[0].draws, motion: versions[0].motion, paints: versions.map((v) => paint(v.materials)) }; };
   const parts = [plainPart('pill', [() => pill]), plainPart('zzz', [() => buildProps(false).zzz, () => buildProps(true).zzz]), plainPart('cup', [() => buildProps(false).cup, () => buildProps(true).cup]), plainPart('desk', [() => buildProps(false).desk])];
 
   const ids = Object.keys(P); const pairs = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (Fit.why(ids[i], ids[j])) pairs.push([ids[i], ids[j]]);
-  const { export: _, ...skins } = SKINS; const sk = Object.entries(skins).map(([id, k]) => ({ id, ...Object.fromEntries(Object.entries(k).map(([n, v]) => [n, linear(new T.Color(v))])) }));
+  const { export: _, ...skins } = SKINS; const sk = Object.entries(skins).map(([id, k]) => ({ id, ...Object.fromEntries(Object.entries(k).map(([n, v]) => [n, linear(new T.Color(v).convertSRGBToLinear())])) }));
   const looks = LOOKS.map(([name, list, colors]) => ({ name, pieces: list, colors: colors || {} }));
   const bytes = new Uint8Array(size); let at = 0; chunks.forEach((c) => { bytes.set(c, at); at += c.length; });
   RESULT = { catalog: { version: 1, waves, reactions: reacts, properties: PROPS, moods: MOODS, slots: SLOTS, skins: sk, pieces, parts, looks, pairs, meshes }, bytes, vertices, triangles };

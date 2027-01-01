@@ -561,7 +561,7 @@ def main() -> int:
     for path in iter_input_files():
         try:
             payload = json.loads(path.read_text())
-        except (ValueError, OSError):
+        except ValueError, OSError:
             continue
         rel = str(path.relative_to(REPO))
         for text in _strings(payload):

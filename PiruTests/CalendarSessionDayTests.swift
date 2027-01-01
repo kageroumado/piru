@@ -26,16 +26,15 @@ struct CalendarSessionDayTests {
         #expect(calendar.orderedShortWeekdaySymbols(locale: french).first?.hasPrefix("lun") == true)
     }
 
-    /// Override the App Group UserDefaults key for the test, defer cleanup.
+    /// Override the App Group's day-boundary hour for the test, defer cleanup.
     private func withBoundaryHour(_ hour: Int, _ work: () -> Void) {
-        let suite = UserDefaults(suiteName: AppIdentity.appGroup)
-        let previous = suite?.object(forKey: Calendar.dayBoundaryHourKey)
-        suite?.set(hour, forKey: Calendar.dayBoundaryHourKey)
+        let previous: Int? = Defaults.contains(.dayBoundaryHour) ? Defaults[.dayBoundaryHour] : nil
+        Defaults[.dayBoundaryHour] = hour
         defer {
             if let previous {
-                suite?.set(previous, forKey: Calendar.dayBoundaryHourKey)
+                Defaults[.dayBoundaryHour] = previous
             } else {
-                suite?.removeObject(forKey: Calendar.dayBoundaryHourKey)
+                Defaults.remove(.dayBoundaryHour)
             }
         }
         work()

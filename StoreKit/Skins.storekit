@@ -238,12 +238,12 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "59.99",
+      "displayPrice": "79.99",
       "familyShareable": true,
       "internalID": "DF613823",
       "localizations": [
         {
-          "description": "Every skin there is and every skin still to come.",
+          "description": "Piru Pro plus every skin there is and every skin still to come.",
           "displayName": "Everything, forever",
           "locale": "en_US"
         }
@@ -259,7 +259,70 @@
     "_storefront": "USA",
     "_storeKitErrors": []
   },
-  "subscriptionGroups": [],
+  "subscriptionGroups": [
+    {
+      "id": "22791289",
+      "localizations": [
+        {
+          "customAppName": "Piru",
+          "displayName": "Piru Pro",
+          "locale": "en_US"
+        }
+      ],
+      "name": "Piru Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6854824467",
+          "introductoryOffer": {
+            "internalID": "7E1F7A19",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
+          "localizations": [
+            {
+              "description": "Personalized effects, 7-day curves, summaries & more.",
+              "displayName": "Piru Pro Annual",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "glass.kagerou.piru.club.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Piru Pro Annual",
+          "subscriptionGroupID": "22791289",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6854824603",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Personalized effects, 7-day curves, summaries & more.",
+              "displayName": "Piru Pro Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "glass.kagerou.piru.club.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Piru Pro Monthly",
+          "subscriptionGroupID": "22791289",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
   "version": {
     "major": 4,
     "minor": 0

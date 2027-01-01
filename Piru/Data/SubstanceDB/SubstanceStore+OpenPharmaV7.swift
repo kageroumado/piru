@@ -1,15 +1,16 @@
 import Foundation
 import GRDB
-import os
+import Synchronization
 
 /// Memoized Schema v7 catalog caches owned by ``SubstanceStore`` under a single
 /// `@ObservationIgnored` reference so `SubstanceStore.swift` stays compact and
 /// nonisolated readers (such as ``InteractionChecker``) can read mechanistic DDI
 /// tables safely across threads.
-final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
+final nonisolated class OpenPharmaV7Cache: Sendable {
     private struct State {
         var combinationProducts: [BundledCombinationProduct]?
         var combinationLookup: [String: BundledCombinationProduct]?
+        var combinationSearch: [CombinationSearchEntry]?
         var mechanisticDDI: MechanisticDDITables?
         var commonMedicationsByCountry: [String: [CountryCommonMedication]]?
         var aliasMetadata: AliasSearchMetadata?
@@ -19,13 +20,39 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         var travelCountries: [String]?
     }
 
-    private let lock = OSAllocatedUnfairLock(initialState: State())
+    /// A combination product with its search keys normalized, which
+    /// ``SubstanceStore/searchCombinationProductMatches(_:countryCode:limit:)`` scans per keystroke.
+    nonisolated struct CombinationSearchEntry: Sendable {
+        let product: BundledCombinationProduct
+        /// The display name, canonical name and brand family, normalized and non-empty.
+        let primaryKeys: [String]
+        /// Each alias with its normalized spellings: the alias as written, then the catalog's
+        /// normalization when it differs. Empty spellings are left out.
+        let aliases: [(alias: BundledCombinationAlias, keys: [String])]
+
+        init(_ product: BundledCombinationProduct) {
+            self.product = product
+            primaryKeys = [product.displayName, product.canonicalName, product.brandFamily]
+                .compactMap(\.self)
+                .map(SubstanceStore.searchKey)
+                .filter { !$0.isEmpty }
+            aliases = product.aliases.map { alias in
+                let norm = SubstanceStore.searchKey(alias.alias)
+                let keys = norm == alias.normalized ? [norm] : [norm, alias.normalized]
+                return (alias, keys.filter { !$0.isEmpty })
+            }
+        }
+    }
+
+    private let lock = Mutex(State())
 
     func combinationProducts(loader: () -> [BundledCombinationProduct]) -> [BundledCombinationProduct] {
         if let cached = lock.withLock({ $0.combinationProducts }) { return cached }
         let loaded = loader()
+        let search = loaded.map(CombinationSearchEntry.init)
         lock.withLock { state in
             state.combinationProducts = loaded
+            state.combinationSearch = search
             var lookup: [String: BundledCombinationProduct] = [:]
             for product in loaded {
                 let keys = [
@@ -53,6 +80,13 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
             state.combinationLookup = lookup
         }
         return loaded
+    }
+
+    /// The combination products with their search keys, loaded with ``combinationProducts(loader:)``.
+    func combinationSearchEntries(loader: () -> [BundledCombinationProduct]) -> [CombinationSearchEntry] {
+        if let cached = lock.withLock({ $0.combinationSearch }) { return cached }
+        _ = combinationProducts(loader: loader)
+        return lock.withLock { $0.combinationSearch } ?? []
     }
 
     func combinationProduct(
@@ -174,7 +208,9 @@ extension SubstanceStore {
         guard !q.isEmpty, limit > 0 else { return [] }
         let region = countryCode?.uppercased()
         let kanaAlts = KanaQuery.alternatives(for: q)
-        let products = combinationProducts()
+        let entries = v7Cache.combinationSearchEntries {
+            SubstanceReadModel.loadCombinationProducts(db: substancesDB)
+        }
 
         func matchesExact(_ key: String) -> Bool {
             key == q || kanaAlts.contains(key)
@@ -189,15 +225,12 @@ extension SubstanceStore {
         }
 
         var scored: [(tier: Int, countryHit: Bool, quantified: Bool, popularity: Double, product: BundledCombinationProduct)] = []
-        for product in products {
+        for entry in entries {
+            let product = entry.product
             var bestTier = Int.max
             var regionMatch = region.map { product.countryCodes.contains($0) } ?? false
 
-            let primaryKeys = [product.displayName, product.canonicalName, product.brandFamily]
-                .compactMap(\.self)
-                .map(Self.searchKey)
-                .filter { !$0.isEmpty }
-            for key in primaryKeys {
+            for key in entry.primaryKeys {
                 if matchesExact(key) {
                     bestTier = min(bestTier, 0)
                 } else if matchesPrefix(key) {
@@ -207,10 +240,8 @@ extension SubstanceStore {
                 }
             }
 
-            for alias in product.aliases {
-                let norm = Self.searchKey(alias.alias)
-                let candidates = norm == alias.normalized ? [norm] : [norm, alias.normalized]
-                for key in candidates where !key.isEmpty {
+            for (alias, keys) in entry.aliases {
+                for key in keys {
                     if matchesExact(key) {
                         bestTier = min(bestTier, 0)
                         if let region, alias.countryCodes.contains(region) { regionMatch = true }

@@ -248,7 +248,7 @@ private struct DataBackupToolCard: View {
         .ownRecordsOnly()
         .task {
             let manager = BackupManager.shared
-            lastBackup = manager.autoICloudEnabled ? manager.lastBackupDate : nil
+            lastBackup = manager.iCloud.isEnabled ? manager.iCloud.lastBackupDate : nil
         }
     }
 }
@@ -325,7 +325,7 @@ private struct MyMedsToolCard: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
         }
         .ownRecordsOnly()

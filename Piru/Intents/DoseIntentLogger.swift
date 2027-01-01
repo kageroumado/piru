@@ -56,6 +56,8 @@ enum DoseIntentLogger {
     /// A step that waited throws to nobody, so the answer on the lock screen
     /// is the same whatever the journal holds.
     static func navigate(lock: AppLockStore = .shared, _ step: @escaping @MainActor () throws -> Void) throws {
+        // What a shortcut opens is in the person's own journal.
+        DemoJournal.shared.leave(offerPro: false)
         guard lock.lockIfDue() else {
             try step()
             return
@@ -98,7 +100,7 @@ enum DoseIntentLogger {
     /// Save what the request names to the app's journal: one entry for a
     /// compound, one per component for a combination product.
     static func log(_ request: Request) async throws -> [DoseEntry] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard let container = ownJournal() else { throw Failure.storeUnavailable }
         return try await logAll(request, in: container.mainContext)
     }
@@ -124,16 +126,17 @@ enum DoseIntentLogger {
         lock: AppLockStore = .shared,
     ) async throws -> [DoseEntry] {
         guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
-        let staged: [StagedDose]
-        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
-            staged = stage(request, as: combination)
-        } else if let named = await SubstanceLibrary.resolveNamed(request.name) {
-            staged = [stage(request, as: named)]
-        } else {
-            throw Failure.unknownSubstance(request.name)
-        }
-        guard !staged.isEmpty else { throw Failure.unknownSubstance(request.name) }
+        let staged = try await stagedDoses(for: request, customs: customs)
+        return try insert(staged, for: request, in: context, lock: lock)
+    }
 
+    /// Save `staged`, the rows ``stagedDoses(for:customs:)`` made of `request`,
+    /// into `context`. Synchronous, so a check run just before it sees the
+    /// journal the rows land in. Nothing is saved while Piru is locked.
+    static func insert(
+        _ staged: [StagedDose], for request: Request, in context: ModelContext, lock: AppLockStore = .shared,
+    ) throws -> [DoseEntry] {
+        guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
         let timestamp = request.time ?? .now
         let entries = staged.map { $0.makeEntry(timestamp: timestamp, tags: request.tags, meal: request.meal) }
 
@@ -141,7 +144,7 @@ enum DoseIntentLogger {
         // passes them; fetched before the insert so the new doses are not in them.
         let recents = recentEntries(in: context)
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        let fixedOrder = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey)
+        let fixedOrder = Defaults[.quickLogFixedOrder]
         // An unknown amount tapped no chip and mints none.
         let curation: [QuickLogManager.LoggedDose] = staged.filter { !$0.isUnknownAmount }.map { row in
             QuickLogManager.LoggedDose(
@@ -165,6 +168,23 @@ enum DoseIntentLogger {
             fromThisScreen: false,
         )
         return entries
+    }
+
+    /// The rows the request stages, with nothing saved: one for a compound,
+    /// one per component for a combination product. What ``logAll(_:in:customs:lock:)``
+    /// commits, and what a preview of the same request reads. `customs` stands
+    /// in for the custom-substance store; the catalog must be loaded.
+    static func stagedDoses(for request: Request, customs: [CustomSubstanceEntry]? = nil) async throws -> [StagedDose] {
+        let staged: [StagedDose]
+        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
+            staged = stage(request, as: combination)
+        } else if let named = await SubstanceLibrary.resolveNamed(request.name) {
+            staged = [stage(request, as: named)]
+        } else {
+            throw Failure.unknownSubstance(request.name)
+        }
+        guard !staged.isEmpty else { throw Failure.unknownSubstance(request.name) }
+        return staged
     }
 
     /// A combination product as the tray stages it: one row per component,
@@ -196,7 +216,7 @@ enum DoseIntentLogger {
     private static func stage(_ request: Request, as named: NamedSubstance) -> StagedDose {
         let substance = named.substance
         let route = request.route ?? named.esterRoute ?? substance.defaultRoute
-        let unit = request.unit?.trimmingCharacters(in: .whitespaces).nonEmpty
+        let unit = request.unit.nonBlank
             ?? substance.unit(for: route, saltForm: named.saltForm)
         let tray = DoseTrayModel()
         tray.stage(
@@ -263,11 +283,5 @@ enum DoseIntentLogger {
         Calendar.current.isDateInToday(timestamp)
             ? timestamp.formatted(date: .omitted, time: .shortened)
             : timestamp.formatted(date: .abbreviated, time: .shortened)
-    }
-}
-
-private nonisolated extension String {
-    var nonEmpty: String? {
-        isEmpty ? nil : self
     }
 }

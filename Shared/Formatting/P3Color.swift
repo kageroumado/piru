@@ -33,7 +33,7 @@ nonisolated struct P3Color: Hashable, Sendable {
 nonisolated extension P3Color: Codable {
     private static let precision = 10000.0
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         var container = try decoder.unkeyedContainer()
         let red = try container.decode(Double.self)
         let green = try container.decode(Double.self)
@@ -41,10 +41,20 @@ nonisolated extension P3Color: Codable {
         self.init(red: red, green: green, blue: blue)
     }
 
-    func encode(to encoder: Encoder) throws {
+    func encode(to encoder: any Encoder) throws {
         var container = encoder.unkeyedContainer()
         for component in [red, green, blue] {
-            try container.encode((component * Self.precision).rounded() / Self.precision)
+            try container.encode(Self.encoded(component))
         }
+    }
+
+    /// The color as its encoding reads back, each component at four decimals: what a value
+    /// that must equal its own decoded copy holds.
+    var roundedToEncoding: P3Color {
+        P3Color(red: Self.encoded(red), green: Self.encoded(green), blue: Self.encoded(blue))
+    }
+
+    private static func encoded(_ component: Double) -> Double {
+        (component * precision).rounded() / precision
     }
 }

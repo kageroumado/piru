@@ -175,6 +175,16 @@ final class StagedDoseEditorModel {
         showAmount(item.amount)
     }
 
+    /// Weigh the dose as `preset`: its amount, in the unit a weighed dose uses,
+    /// on its route when it names one. Whatever form or level the dose was
+    /// measured by goes, since the preset is the measurement now.
+    func apply(cannabisPreset preset: CannabisPreset, item: inout StagedDose) {
+        if let route = preset.route { item.route = route }
+        let staged = preset.stagingUnit(substance: item.librarySubstance, route: item.route)
+        item.measure(inMass: staged.unit)
+        setAmount(staged.amount, item: &item)
+    }
+
     /// The unit menu's pick. Between weights the number stays, since the person
     /// is correcting its unit; a piece count or a level says nothing about
     /// milligrams, so leaving one empties the field.
@@ -194,9 +204,9 @@ final class StagedDoseEditorModel {
     /// String binding (not `value:format:`) is deliberate — the staged amount must
     /// update per keystroke for the live dose-level / breakdown reclassification,
     /// and the suppress flag relies on owning the text. ``DecimalInput`` reads
-    /// the separators; the field is populated from `doseFormatted` (a dot and
-    /// at most two fraction digits), which it reads as a decimal in every
-    /// locale.
+    /// the separators; the field is populated from `doseFormatted` (ungrouped,
+    /// with at most two fraction digits or a leading zero), which it reads as a
+    /// decimal in every locale.
     func commitAmountText(to item: inout StagedDose) {
         if suppressAmountSync {
             suppressAmountSync = false

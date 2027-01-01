@@ -10,16 +10,44 @@ nonisolated protocol ChoiceStore {
     func integer(forKey key: String) -> Int
     func double(forKey key: String) -> Double
     func string(forKey key: String) -> String?
+    func date(forKey key: String) -> Date?
+    /// A `[String: String]` dictionary; empty when unset.
+    func stringMap(forKey key: String) -> [String: String]
     func set(_ value: Bool, forKey key: String)
     func set(_ value: Int, forKey key: String)
     func set(_ value: Double, forKey key: String)
     func set(_ value: String, forKey key: String)
+    func set(_ value: Date, forKey key: String)
+    func set(_ map: [String: String], forKey key: String)
     func removeObject(forKey key: String)
 }
 
 nonisolated extension UserDefaults: ChoiceStore {
+    func date(forKey key: String) -> Date? {
+        object(forKey: key) as? Date
+    }
+
+    func stringMap(forKey key: String) -> [String: String] {
+        self.dictionary(forKey: key) as? [String: String] ?? [:]
+    }
+
     func set(_ value: String, forKey key: String) {
         set(value as Any?, forKey: key)
+    }
+
+    func set(_ value: Date, forKey key: String) {
+        set(value as Any?, forKey: key)
+    }
+
+    func set(_ map: [String: String], forKey key: String) {
+        #if os(Android)
+            // Skip's SharedPreferences defaults drop a dictionary; `androidDictionary(forKey:)` reads
+            // this JSON text back.
+            guard let data = try? JSONEncoder().encode(map), let text = String(bytes: data, encoding: .utf8) else { return }
+            set(text as Any?, forKey: key)
+        #else
+            set(map as Any?, forKey: key)
+        #endif
     }
 }
 
@@ -61,20 +89,43 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(fileName)
     }
 
-    // MARK: - Another container
+    // MARK: - Values kept per profile
 
-    /// A suite, held so its identifier never comes back for another one.
-    /// `UserDefaults` is thread-safe; the SDK does not mark it `Sendable`.
-    private final class Held: @unchecked Sendable {
-        let defaults: UserDefaults
+    static let profileValuesFileName = "profile-values.json"
 
-        init(_ defaults: UserDefaults) {
-            self.defaults = defaults
+    private static let profileStores = Mutex<[String: DeviceOnlyDefaults]>([:])
+
+    /// The container whose device-only file keeps the values of a profile no journal file lists,
+    /// in place of the one its defaults pair with: a test's scratch folder, as a test host signed
+    /// without the App Group entitlement can't write the App Group's. The app never sets it.
+    @TaskLocal static var unlistedProfilesContainer: URL?
+
+    /// The values kept per profile for the decoy journal's profiles and people in `container`
+    /// (``ProfileScope/deviceOnlyStore(for:beside:)``), in a file of their own beside the
+    /// settings. They include data, arrays and dictionaries, and a build that knows only the
+    /// settings file's five kinds of value sets aside a file holding another (``Value``). One
+    /// store per container.
+    static func profileValues(in container: URL) -> DeviceOnlyDefaults {
+        let file = ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(profileValuesFileName)
+        let path = file.standardizedFileURL.path
+        return profileStores.withLock { stores in
+            if let store = stores[path] { return store }
+            let store = DeviceOnlyDefaults(file: URL(fileURLWithPath: path), writes: true, holdsCollections: true)
+            stores[path] = store
+            return store
         }
     }
 
+    /// The values kept per profile beside this store's container.
+    var profileValues: DeviceOnlyDefaults {
+        Self.profileValues(in: container)
+    }
+
+    // MARK: - Another container
+
     private struct Pairing: Sendable {
-        let held: Held
+        /// The suite, held so its identifier never comes back for another one.
+        let held: SendableDefaults
         let store: DeviceOnlyDefaults
     }
 
@@ -103,7 +154,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let path = file(in: container).standardizedFileURL.path
         guard path != file(in: ProfileRegistry.containerURL).standardizedFileURL.path else { return shared }
         let id = ObjectIdentifier(defaults)
-        let held = Held(defaults)
+        let held = SendableDefaults(defaults)
         let store = pairings.withLock { pairings in
             if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
             let store = pairings.byPath[path]
@@ -222,12 +273,67 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 
     // MARK: - Storage
 
+    /// A value the file keeps. Only ``profileValues(in:)``'s file takes the last three
+    /// (``holdsCollections``): a build that knows only the first five sets aside a file
+    /// holding another, and every shipped build reads the settings file.
     private enum Value: Codable, Sendable {
         case bool(Bool)
         case integer(Int)
         case double(Double)
         case string(String)
         case date(Date)
+        case data(Data)
+        case array([Value])
+        case dictionary([String: Value])
+
+        /// `object` as a property list, as `UserDefaults` holds one: Swift values, or the
+        /// Foundation objects `UserDefaults` reads back. `nil` for anything else.
+        init?(propertyList object: Any) {
+            switch object {
+            case let value as String: self = .string(value)
+            case let value as Data: self = .data(value)
+            case let value as Date: self = .date(value)
+            case let value as [String: Any]:
+                var entries: [String: Value] = [:]
+                for (key, element) in value {
+                    guard let entry = Value(propertyList: element) else { return nil }
+                    entries[key] = entry
+                }
+                self = .dictionary(entries)
+            case let value as [Any]:
+                var elements: [Value] = []
+                for element in value {
+                    guard let entry = Value(propertyList: element) else { return nil }
+                    elements.append(entry)
+                }
+                self = .array(elements)
+            default:
+                guard let number = Self.number(object) else { return nil }
+                self = number
+            }
+        }
+
+        /// A number as the type it was stored as. A Swift value is told by its type; an
+        /// `NSNumber` read from `UserDefaults` by its encoding, where a `Bool` is a `char`.
+        private static func number(_ object: Any) -> Value? {
+            if type(of: object) == Bool.self, let value = object as? Bool { return .bool(value) }
+            if type(of: object) == Int.self, let value = object as? Int { return .integer(value) }
+            if type(of: object) == Double.self, let value = object as? Double { return .double(value) }
+            guard let number = object as? NSNumber else { return nil }
+            return switch String(cString: number.objCType) {
+            case "c", "B": .bool(number.boolValue)
+            case "f", "d": .double(number.doubleValue)
+            default: .integer(number.intValue)
+            }
+        }
+
+        /// One of the kinds only ``profileValues(in:)``'s file holds.
+        var isCollection: Bool {
+            switch self {
+            case .data, .array, .dictionary: true
+            case .bool, .integer, .double, .string, .date: false
+            }
+        }
 
         var object: Any {
             switch self {
@@ -236,6 +342,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             case let .double(value): value
             case let .string(value): value
             case let .date(value): value
+            case let .data(value): value
+            case let .array(values): values.map(\.object)
+            case let .dictionary(values): values.mapValues(\.object)
             }
         }
     }
@@ -252,16 +361,12 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         var damaged = false
     }
 
-    /// Set in a fresh file in place of one that did not decode, until a
-    /// passcode says which journal shows (``forgetLostChoices()``).
-    static let choicesLostKey = "deviceOnly.choicesLost"
-
     private let file: URL
     private let state = Mutex(State())
     /// Where the choices were kept before they moved here: the App Group
     /// defaults, and the app's standard defaults for those kept there.
-    private let legacy: Held?
-    private let standardLegacy: Held?
+    private let legacy: SendableDefaults?
+    private let standardLegacy: SendableDefaults?
     /// This store moves them here, and has not taken them all yet.
     private let movePending: Mutex<Bool>
 
@@ -273,15 +378,24 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// file that does not decode aside. An extension's only reads.
     private let writes: Bool
 
+    /// Whether the file may hold data, arrays and dictionaries: only
+    /// ``profileValues(in:)``'s does (see ``Value``).
+    private let holdsCollections: Bool
+
     /// A store over `file`, reading a choice it lacks from `legacy`, or from
     /// `standardLegacy` for one kept in the standard defaults. With `writes`
     /// it moves those choices here at its first read or write, and sets aside
-    /// a file that does not decode.
-    init(file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false) {
+    /// a file that does not decode. With `holdsCollections` it keeps data,
+    /// arrays and dictionaries too.
+    init(
+        file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false,
+        holdsCollections: Bool = false,
+    ) {
         self.file = file
-        self.legacy = legacy.map(Held.init)
-        self.standardLegacy = standardLegacy.map(Held.init)
+        self.legacy = legacy.map(SendableDefaults.init)
+        self.standardLegacy = standardLegacy.map(SendableDefaults.init)
         self.writes = writes
+        self.holdsCollections = holdsCollections
         movePending = Mutex(writes && (legacy != nil || standardLegacy != nil))
     }
 
@@ -308,12 +422,12 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             return
         }
         // Damaged: every choice is lost, and the store says so.
-        state.values = [Self.choicesLostKey: .bool(true)]
+        state.values = [ChoiceKey<Bool>.deviceOnlyChoicesLost.name: .bool(true)]
         state.damaged = true
         guard writes else { return }
         // Set aside, never deleted, and a fresh file begins.
         let aside = file.deletingLastPathComponent()
-            .appendingPathComponent("\(Self.fileName).damaged-\(Int(Date().timeIntervalSince1970))")
+            .appendingPathComponent("\(file.lastPathComponent).damaged-\(Int(Date().timeIntervalSince1970))")
         do {
             try fm.moveItem(at: file, to: aside)
             try write(state.values)
@@ -377,12 +491,12 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// The choices were lost to a file that did not decode, and no passcode
     /// has said since which journal shows.
     var choicesLost: Bool {
-        if case .bool(true) = value(forKey: Self.choicesLostKey) { true } else { false }
+        self[.deviceOnlyChoicesLost]
     }
 
     /// A passcode said which journal shows: whatever was lost is settled.
     func forgetLostChoices() {
-        removeObject(forKey: Self.choicesLostKey)
+        remove(.deviceOnlyChoicesLost)
     }
 
     /// `false` while the file exists and can't be read yet: every choice
@@ -471,5 +585,35 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         }
         guard let moved = Self.movedKeys.first(where: { $0.key == key }) else { return }
         legacyDefaults(for: moved)?.removeObject(forKey: moved.old)
+    }
+
+    /// Remove every value whose key ends in `suffix`, as a profile's keys do once it is
+    /// deleted (``ProfileScope/removeKeys(for:from:)``). Writes nothing when none does.
+    func removeObjects(forKeysWithSuffix suffix: String) {
+        let present = state.withLock { state in
+            refresh(&state)
+            return state.values.keys.contains { $0.hasSuffix(suffix) }
+        }
+        guard present else { return }
+        update { values in values = values.filter { !$0.key.hasSuffix(suffix) } }
+    }
+}
+
+nonisolated extension DeviceOnlyDefaults: DefaultsObjectStore {
+    /// Keep a property list, or remove the value for `nil`. `false` when the value is not a
+    /// property list, is data, an array or a dictionary and this is not
+    /// ``profileValues(in:)``'s store (see ``Value``), or the file can't be read or written yet.
+    @discardableResult
+    func setPropertyList(_ value: Any?, forKey key: String) -> Bool {
+        guard let value else {
+            removeObject(forKey: key)
+            return stored(forKey: key) == nil
+        }
+        guard let entry = Value(propertyList: value), holdsCollections || !entry.isCollection else {
+            Logger.privacy.error("A device-only value this file can't hold was not saved")
+            return false
+        }
+        moveInIfPending()
+        return update { $0[key] = entry }
     }
 }

@@ -2,8 +2,8 @@
 """palette-L1.json (+ chrome tokens) -> palette-generator-input.json
 
 `palette-L1.json` stores tokens as P3 *components*, which is what the contrast
-verification works in. `generate_colorsets.py` wants `oklch` or `p3_hex` per
-appearance. This converts between them; nothing here touches sRGB or hex.
+verification works in. `generate_colorsets.py` wants `oklch` per appearance.
+This converts between them; nothing here touches sRGB.
 
 Oklch, never hex: hex round-trips through 8 bits, and two route tints that
 passed contrast in floating point failed after quantization (4.4988 and 4.5046
@@ -59,7 +59,7 @@ CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
         # What iOS ships: systemGray at 60% over the card (9.97:1).
         "dark": (0.79764, 0.01126, 285.9),
         # Increase Contrast: >= 7:1 on every light surface (7.26 on the grouped
-        # gray) and on every dark one (11.45 on the #1C1C1E sheet). Placeholder
+        # gray) and on every dark one (11.45 on the dark sheet, L 0.227). Placeholder
         # and tertiary text swap to this token under the setting too, so it is
         # also what they read at.
         "light_hc": (0.43, 0.008, 285.9),

@@ -22,7 +22,7 @@ final class AppNavigator {
     var selectedTab: TabID {
         didSet {
             guard selectedTab != oldValue else { return }
-            storage.set(selectedTab.storageKey, forKey: Self.selectedTabKey)
+            storage[.selectedTab] = selectedTab.storageKey
             markScreen()
         }
     }
@@ -132,11 +132,15 @@ final class AppNavigator {
     @ObservationIgnored
     private let storage: UserDefaults
 
-    nonisolated static let selectedTabKey = "AppNavigator.selectedTab"
-
     /// The user's tab bar — what a "land me here" request resolves against.
     @ObservationIgnored
     private let layout: TabLayoutStore
+
+    /// Whether Piru is locked, asked by ``present(_:replacingTop:)``: while
+    /// it is, nothing is presented. A route meant for after the unlock waits
+    /// in ``AppLockStore/openWhenUnlocked(_:)``, the one place one waits.
+    @ObservationIgnored
+    var isShut: @MainActor () -> Bool = { false }
 
     // MARK: - Init
 
@@ -152,7 +156,7 @@ final class AppNavigator {
         let visible = layout.layout.visible
         if let selectedTab {
             self.selectedTab = selectedTab
-        } else if let key = storage.string(forKey: Self.selectedTabKey),
+        } else if let key = storage[.selectedTab],
                   let tab = TabID(storageKey: key),
                   visible.contains(tab) {
             self.selectedTab = tab
@@ -422,6 +426,7 @@ final class AppNavigator {
     ///
     /// Quick log presents only at the root: see ``presentAtRoot(_:)``.
     func present(_ sheet: SheetRoute, replacingTop: Bool = false) {
+        guard !isShut() else { return }
         switch sheet {
         case .syncJoin, .syncAddDevice, .syncAccountMerge:
             // Never open sync sheets inside the Decoy journal or a secondary profile.
@@ -598,16 +603,6 @@ final class AppNavigator {
             }
         }
     }
-}
-
-private extension Array where Element: Equatable {
-    func ends(with suffix: [Element]) -> Bool {
-        count >= suffix.count && Array(self[(count - suffix.count)...]) == suffix
-    }
-}
-
-extension EnvironmentValues {
-    @Entry var appNavigator: AppNavigator = .shared
 }
 
 /// A change to the record open beside a tab's list: another record, or none.

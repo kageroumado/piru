@@ -35,6 +35,7 @@ struct AboutSourcesSection: View {
                     Text(verbatim: "CC BY-SA 4.0 ↗")
                 }
             }
+            .wrappingFooter()
         }
     }
 }

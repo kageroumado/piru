@@ -61,18 +61,16 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
 /// Where the one merge this device can undo is kept: device-local, beside the sync switch, so it
 /// outlives the sync state a reset or a removal deletes.
 nonisolated enum SyncMergeUndoStore {
-    static let key = "sync.mergeUndo"
-
     /// The merge that can still be undone. One past its window, or whose copy is no longer on
     /// disk, is forgotten here.
     static func current(
         now: Date = Date(), defaults: UserDefaults = .standard, storeFolder: URL = defaultStoreFolder,
     ) -> SyncMergeUndo? {
-        guard let data = defaults.data(forKey: key) else { return nil }
+        guard let data = defaults[.syncMergeUndo] else { return nil }
         guard let undo = try? JSONDecoder().decode(SyncMergeUndo.self, from: data), undo.isAvailable(now: now),
               FileManager.default.fileExists(atPath: storeFolder.appendingPathComponent(undo.copy).path)
         else {
-            defaults.removeObject(forKey: key)
+            defaults.remove(.syncMergeUndo)
             return nil
         }
         return undo
@@ -86,7 +84,7 @@ nonisolated enum SyncMergeUndoStore {
     /// A merge just happened: it replaces any earlier one, whose copy stays under Saved Copies.
     static func record(_ undo: SyncMergeUndo, defaults: UserDefaults = .standard) {
         guard let data = try? JSONEncoder().encode(undo) else { return }
-        defaults.set(data, forKey: key)
+        defaults[.syncMergeUndo] = data
     }
 
     /// `device` undid the merge into `journal` on its side. Answers whether this device holds
@@ -115,7 +113,7 @@ nonisolated enum SyncMergeUndoStore {
     }
 
     static func clear(defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: key)
+        defaults.remove(.syncMergeUndo)
     }
 
     static var defaultStoreFolder: URL {

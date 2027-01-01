@@ -259,6 +259,6 @@ extension SummaryStats {
         if value == value.rounded(), value < 10_000 {
             return String(Int(value))
         }
-        return String(format: "%.1f", value)
+        return value.formatted(.number.precision(.fractionLength(1)).grouping(.never))
     }
 }

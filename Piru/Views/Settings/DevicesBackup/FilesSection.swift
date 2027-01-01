@@ -55,8 +55,8 @@ struct JournalFilesSection: View {
             .sheet(isPresented: $showingExportPassphrase) {
                 PassphraseSheet { passphrase in runExport(passphrase: passphrase) }
             }
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                model.prepareRestore(plaintext: plaintext)
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                model.prepareRestore(unlocked)
                 showingStrategyDialog = true
             }
             .libraryOverridesAlert(for: $libraryOverrides) { agreed in
@@ -112,7 +112,7 @@ struct JournalFilesSection: View {
         Task { await model.exportEncrypted(passphrase: passphrase, context: modelContext) }
     }
 
-    private func handlePickedFile(_ result: Result<URL, Error>) {
+    private func handlePickedFile(_ result: Result<URL, any Error>) {
         Task.immediate(name: "Route a picked file") {
             await follow(model.route(picked: result, context: modelContext))
         }
@@ -322,6 +322,7 @@ private struct ImportGuideSheet: View {
                     }
                 } footer: {
                     Text("Supports Piru JSON, encrypted .piruenc backups, PsychonautWiki Journal, PsyLog, DrugsPRO, and CSV/TSV spreadsheets.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
 

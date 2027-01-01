@@ -1,9 +1,8 @@
 import SwiftUI
 
 // Metrics, stored preferences, and the model cache behind the timeline graph.
-// Split out of `TimelineGraphView.swift` when that file passed the 2500-line
-// cap; none of this is the view itself, and every one of these types is read
-// from outside it (Settings, the host cards, the export image, the widget).
+// None of this is the view itself, and every one of these types is read from
+// outside it (Settings, the host cards, the export image, the widget).
 
 /// Shared spacing scale for the timeline graph and its host views. One source of
 /// truth so the canvas inset, card insets, and label bands stay in proportion
@@ -86,14 +85,11 @@ enum GraphMetrics {
     static let markerLaneHeight: CGFloat = 22
 }
 
-/// UserDefaults keys, defaults, and bounds for the lane-mode ("small multiples")
-/// preference. One source of truth so the Settings UI, the host views that size
-/// the graph card, and the graph's own gate all agree. Stored in the app group
-/// suite so the widget/Live Activity honor the same choice as the main app.
-enum LaneModeDefaults {
-    static let suite = AppIdentity.appGroup
-    static let enabledKey = "stackedLanesEnabled"
-    static let thresholdKey = "laneModeThreshold"
+/// The defaults and bounds of the lane-mode ("small multiples") preference,
+/// stored under `DefaultsKey.stackedLanesEnabled` and `.laneModeThreshold`. One
+/// source of truth so the Settings UI, the host views that size the graph card,
+/// and the graph's own gate all agree.
+nonisolated enum LaneModeDefaults {
     static let enabledDefault = true
     static let thresholdDefault = 4
     /// Allowed stepper range — needs ≥2 distinct substances before lanes mean
@@ -101,20 +97,28 @@ enum LaneModeDefaults {
     static let thresholdRange = 2 ... 8
 }
 
-/// UserDefaults key and default for the session-detail "Expand Graph" preference.
-/// Persisting it means a user who prefers the taller inline timeline keeps it
-/// across every session and launch, instead of it resetting each time the view
-/// appears. Both the session toolbar toggle and the Journal settings toggle read
-/// and write this one key.
-enum SessionGraphDefaults {
-    static let suite = AppIdentity.appGroup
-    static let enlargedKey = "sessionGraphEnlarged"
+/// The defaults of the session graph's preferences. Expand Graph
+/// (`DefaultsKey.sessionGraphEnlarged`) persists, so a user who prefers the
+/// taller inline timeline keeps it across every session and launch; the session
+/// toolbar toggle and the Journal settings toggle both write it.
+nonisolated enum SessionGraphDefaults {
     static let enlargedDefault = false
-    /// Session menu ▸ Show Everyone on Graph: a shared session's graph draws
-    /// the other people's curves beside the owner's. On until turned off: the
-    /// graph is what marking someone in a session is for.
-    static let everyoneKey = "sessionGraphEveryone"
+    /// Session menu ▸ Show Everyone on Graph (`DefaultsKey.sessionGraphEveryone`):
+    /// a shared session's graph draws the other people's curves beside the
+    /// owner's. On until turned off: the graph is what marking someone in a
+    /// session is for.
     static let everyoneDefault = true
+}
+
+/// How ``TimelineGraphView`` draws its time-driven now line
+/// (``TimelineGraphView/timeDrivenNow``).
+nonisolated struct NowLineStyle: Equatable {
+    /// The line's color. White is the Live Activity's, on its black card.
+    var color: Color = .white
+    /// How tall the line is drawn, in points; the plot trims it to its own
+    /// height. A plot taller than this is left with a line that stops short
+    /// of its caps.
+    var reach: CGFloat = 100
 }
 
 /// A session note placed on the graph's time axis. `shulgin` (0…4) feeds the
@@ -136,20 +140,23 @@ struct NoteMarker: Hashable, Identifiable {
 /// LRU so a long history doesn't grow it without limit.
 @MainActor
 final class TimelineModelCache {
+    typealias Key = TimelineGraphView.DerivedKey
+    typealias Derived = TimelineCurveModel.Derived
+
     static let shared = TimelineModelCache()
 
-    private var store: [TimelineGraphView.DerivedKey: TimelineCurveModel.Derived] = [:]
-    private var order: [TimelineGraphView.DerivedKey] = []
+    private var store: [Key: Derived] = [:]
+    private var order: [Key] = []
     private let limit = 120
 
-    /// Keys some path has claimed and is computing right now. The journal's
+    /// The compute running for each key not yet in ``store``. The journal's
     /// batch prewarm and each visible card's own load race for the same keys;
-    /// a claim makes the first taker the only computer, and everyone else
-    /// awaits its ``insert(_:for:)``.
-    private var inFlight: Set<TimelineGraphView.DerivedKey> = []
-    private var waiters: [TimelineGraphView.DerivedKey: [CheckedContinuation<TimelineCurveModel.Derived, Never>]] = [:]
+    /// the first to ask starts the one compute, and everyone else awaits it.
+    /// Each task inserts its own result, so no waiter depends on the caller
+    /// that started it.
+    private var inFlight: [Key: Task<Derived, Never>] = [:]
 
-    func cached(_ key: TimelineGraphView.DerivedKey) -> TimelineCurveModel.Derived? {
+    func cached(_ key: Key) -> Derived? {
         guard let hit = store[key] else { return nil }
         touch(key)
         return hit
@@ -157,47 +164,85 @@ final class TimelineModelCache {
 
     /// Move a hit key to the most-recently-used end of `order`, so eviction
     /// drops the least recently read model.
-    private func touch(_ key: TimelineGraphView.DerivedKey) {
+    private func touch(_ key: Key) {
         guard order.last != key, let index = order.lastIndex(of: key) else { return }
         order.remove(at: index)
         order.append(key)
     }
 
-    /// Claim `key` for computation. `false` when it's already cached or another
-    /// path holds the claim — then adopt the cache hit or await ``computed(_:)``
-    /// instead of duplicating the work. A successful claim MUST end in
-    /// ``insert(_:for:)`` (the compute can't fail and detached children run to
-    /// completion even when their `.task` is superseded), or waiters hang.
-    func claim(_ key: TimelineGraphView.DerivedKey) -> Bool {
-        guard store[key] == nil, !inFlight.contains(key) else { return false }
-        inFlight.insert(key)
-        return true
+    /// The model for `key`: the cached one, the one a running compute is making,
+    /// or a new compute of `make` off the main actor at `priority`.
+    func model(for key: Key, priority: TaskPriority, make: @escaping @Sendable () -> Derived) async -> Derived {
+        if let hit = cached(key) { return hit }
+        let task = inFlight[key] ?? start(key, priority: priority, after: nil, make: make)
+        return await task.value
     }
 
-    /// The model for a key someone else claimed: resolves when their
-    /// ``insert(_:for:)`` lands, immediately on a cache hit, or `nil` when the
-    /// key is neither cached nor in flight (the caller should claim + compute).
-    func computed(_ key: TimelineGraphView.DerivedKey) async -> TimelineCurveModel.Derived? {
-        if let hit = store[key] {
-            touch(key)
-            return hit
-        }
-        guard inFlight.contains(key) else { return nil }
-        return await withCheckedContinuation { continuation in
-            waiters[key, default: []].append(continuation)
+    /// Off-main prewarm: compute and cache the ``TimelineCurveModel/Derived``
+    /// geometry for a batch of dose sets, so the matching ``TimelineGraphView``
+    /// cards later render as synchronous cache hits — `init` seeds its model from
+    /// the cache, so there's no placeholder→graph flip and no per-card compute
+    /// while scrolling. The journal calls this right after it (re)builds its
+    /// day groups; sets already cached or computing are skipped, so a re-scroll
+    /// costs nothing.
+    ///
+    /// The batch computes one set at a time in the order given: `inputs` arrive
+    /// in display order, so the visible cards resolve first while later days
+    /// are still computing.
+    func prewarm(
+        _ inputs: [(substances: [ActiveSubstanceState], markers: [DoseMarker])],
+        stackRedoses: Bool,
+        dayBounded: Bool,
+    ) {
+        let now = Date.now
+        var previous: Task<Derived, Never>?
+        for input in inputs where !input.substances.isEmpty || !input.markers.isEmpty {
+            let key = Key(
+                substances: input.substances, markers: input.markers,
+                stackRedoses: stackRedoses, dayBounded: dayBounded,
+            )
+            guard store[key] == nil, inFlight[key] == nil else { continue }
+            let substances = input.substances
+            let markers = input.markers
+            previous = start(key, priority: .utility, after: previous) {
+                TimelineCurveModel.computeDerived(
+                    substances: substances, markers: markers,
+                    stackRedoses: stackRedoses, dayBounded: dayBounded, currentTime: now,
+                )
+            }
         }
     }
 
-    func insert(_ value: TimelineCurveModel.Derived, for key: TimelineGraphView.DerivedKey) {
-        inFlight.remove(key)
+    func insert(_ value: Derived, for key: Key) {
+        inFlight[key] = nil
         if store[key] == nil { order.append(key) } else { touch(key) }
         store[key] = value
         while order.count > limit {
             let evicted = order.removeFirst()
             store[evicted] = nil
         }
-        for waiter in waiters.removeValue(forKey: key) ?? [] {
-            waiter.resume(returning: value)
+    }
+
+    /// Starts the compute for `key` once `previous` has finished, and records it
+    /// as the key's running compute.
+    private func start(
+        _ key: Key,
+        priority: TaskPriority,
+        after previous: Task<Derived, Never>?,
+        make: @escaping @Sendable () -> Derived,
+    ) -> Task<Derived, Never> {
+        let task = Task(name: "Compute timeline model", priority: priority) {
+            _ = await previous?.value
+            let model = await Self.compute(make)
+            insert(model, for: key)
+            return model
         }
+        inFlight[key] = task
+        return task
+    }
+
+    @concurrent
+    private nonisolated static func compute(_ make: @Sendable () -> Derived) async -> Derived {
+        make()
     }
 }

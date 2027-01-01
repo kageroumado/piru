@@ -51,7 +51,7 @@ struct InventoryItemEntity: AppEntity {
 nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [UUID]) async throws -> [InventoryItemEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
         let wanted = Set(identifiers)
         return InventoryRestocker.trackedItems(in: context)
@@ -62,7 +62,7 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
     @MainActor
     func entities(matching string: String) async throws -> [InventoryItemEntity] {
         let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard !query.isEmpty, let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
         return InventoryRestocker.trackedItems(in: context)
             .filter {
@@ -75,7 +75,7 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
 
     @MainActor
     func suggestedEntities() async throws -> [InventoryItemEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
         return InventoryRestocker.trackedItems(in: context).map { InventoryItemEntity($0) }
     }

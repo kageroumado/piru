@@ -24,8 +24,12 @@ nonisolated enum StoreRecovery {
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
     static let intentionalReasons: Set<String> = [
-        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason,
+        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason, journalToolsReason,
     ]
+
+    /// The sidecar reason of the copy set aside before a Journal Tools change (Devices & Backup ▸
+    /// Journal Tools), listed under Saved Copies as "Before a Journal Tool".
+    static let journalToolsReason = "pretools"
 
     /// The sidecar reason of the copy set aside before another journal merges into this one
     /// through sync.
@@ -247,6 +251,7 @@ nonisolated enum StoreRecovery {
             reassigned += try uniquify(CustomSubstanceRecord.self, id: \.id, in: context)
             reassigned += try uniquify(LabMeasurement.self, id: \.id, in: context)
             reassigned += try uniquify(Appointment.self, id: \.id, in: context)
+            reassigned += try uniquify(PublishedShare.self, id: \.id, in: context)
             guard reassigned > 0 else { return }
             try context.save()
             Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate record sync ids")
@@ -284,16 +289,18 @@ nonisolated enum StoreRecovery {
     }
 
     /// Stores we might recover from: the timestamped sidecars (quarantined /
-    /// backed-up / superseded) beside the canonical store. When `includeIntentional` is false,
+    /// backed-up / superseded) of the store at `canonical`, the files beside it named
+    /// `<its name>.<reason>-<timestamp>`. When `includeIntentional` is false,
     /// deliberate snapshots (`predelete` / `prerestore`) are omitted so they are
     /// never auto-resurrected.
     static func recoveryCandidates(excluding canonical: URL, includeIntentional: Bool) -> [URL] {
         var out: [URL] = []
         let dir = canonical.deletingLastPathComponent()
+        let prefix = canonical.lastPathComponent + "."
         if let entries = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
             for name in entries {
-                // Sidecar main files only (skip their -shm/-wal): default.store.<tag>-<ts>
-                guard name.hasPrefix(storeName + "."), !name.hasSuffix("-shm"), !name.hasSuffix("-wal")
+                // Sidecar main files only (skip their -shm/-wal): <store>.<tag>-<ts>
+                guard name.hasPrefix(prefix), !name.hasSuffix("-shm"), !name.hasSuffix("-wal")
                 else { continue }
                 if !includeIntentional, let reason = sidecarReason(name), intentionalReasons.contains(reason) {
                     continue
@@ -301,7 +308,7 @@ nonisolated enum StoreRecovery {
                 out.append(dir.appendingPathComponent(name))
             }
         }
-        if !includeIntentional, let resetDate = UserDefaults.standard.object(forKey: JournalResetGeneration.dateKey) as? Date {
+        if !includeIntentional, let resetDate = Defaults[.journalResetDate] {
             out = out.filter { url in
                 guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
                       let modified = values.contentModificationDate else { return false }
@@ -311,8 +318,9 @@ nonisolated enum StoreRecovery {
         return out
     }
 
-    static func deleteRecoveryCopies() throws {
-        for base in recoveryCandidates(excluding: ownerStoreURL(), includeIntentional: true) {
+    /// Deletes every sidecar of the store at `store`, intentional snapshots included.
+    static func deleteRecoveryCopies(of store: URL = ownerStoreURL()) throws {
+        for base in recoveryCandidates(excluding: store, includeIntentional: true) {
             for suffix in storeSuffixes {
                 let url = URL(fileURLWithPath: base.path + suffix)
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
@@ -320,12 +328,12 @@ nonisolated enum StoreRecovery {
         }
     }
 
-    /// Extract the `<reason>` from a sidecar filename `default.store.<reason>-<ts>`
-    /// (ignoring a trailing `-shm`/`-wal`). Returns `nil` for a non-sidecar name.
+    /// Extract the `<reason>` from a sidecar filename `<store>.<reason>-<ts>`, the store being
+    /// `default.store` or a profile's `profile-<uuid>.store` (ignoring a trailing `-shm`/`-wal`).
+    /// Returns `nil` for a non-sidecar name.
     static func sidecarReason(_ fileName: String) -> String? {
-        let prefix = storeName + "."
-        guard fileName.hasPrefix(prefix) else { return nil }
-        var tag = String(fileName.dropFirst(prefix.count))
+        guard let store = fileName.range(of: ".store.") else { return nil }
+        var tag = String(fileName[store.upperBound...])
         for suffix in ["-shm", "-wal"] where tag.hasSuffix(suffix) {
             tag = String(tag.dropLast(suffix.count))
         }
@@ -514,7 +522,7 @@ nonisolated enum StoreRecovery {
     private static func countViaMigratingCopy(at url: URL) -> Int? {
         let fm = FileManager.default
         let scratch = fm.temporaryDirectory
-            .appendingPathComponent("piru-count-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-count-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? fm.removeItem(at: scratch) }
         do {
             try fm.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -612,10 +620,10 @@ nonisolated enum StoreRecovery {
     /// (`corrupt`), pre-recovery, *and* intentional snapshots (`predelete` /
     /// `prerestore`) — each with its row count, size, and timestamp, newest first.
     /// Unlike auto-recovery, this lists intentional snapshots too so the user can
-    /// deliberately roll back from the Data & Storage screen.
-    static func recoverableStores() -> [RecoverableStore] {
-        let canonical = ownerStoreURL()
-        return recoveryCandidates(excluding: canonical, includeIntentional: true)
+    /// deliberately roll back from the Data & Storage screen. The copies are those of the store
+    /// at `store`, the owner's unless another is named.
+    static func recoverableStores(of store: URL = ownerStoreURL()) -> [RecoverableStore] {
+        recoveryCandidates(excluding: store, includeIntentional: true)
             .map { url in
                 let name = url.lastPathComponent
                 return RecoverableStore(
@@ -633,21 +641,99 @@ nonisolated enum StoreRecovery {
             .sorted { ($0.timestamp ?? .distantPast) > ($1.timestamp ?? .distantPast) }
     }
 
-    /// Restore a specific sidecar into the canonical slot, moving the
-    /// current canonical aside first under `reason` (never destructive). The app must be
-    /// relaunched afterwards so a fresh `ModelContainer` opens the restored store.
-    static func restore(from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore") throws {
+    /// Why ``restore(from:to:settingAsideAs:installing:)`` failed with the store in place moved
+    /// aside: the restored copy could not be put in its slot, and neither could the store that
+    /// was there. Every other failure leaves that store where it was.
+    struct RestoreLeftStoreAside: Error {
+        /// Where the store that was in place now is.
+        let setAside: URL
+        let underlying: any Error
+    }
+
+    /// Restore a specific sidecar into the canonical slot, moving the current canonical aside
+    /// first under `reason` (never destructive). The app must be relaunched afterwards so a
+    /// fresh `ModelContainer` opens the restored store.
+    ///
+    /// All or nothing: the sidecar is copied to a folder beside the canonical slot first, and
+    /// only a whole copy is moved in. A failure moves the store that was in place back, and
+    /// only when that fails too does it throw ``RestoreLeftStoreAside``. `moving` makes every
+    /// move of a store file the restore makes.
+    static func restore(
+        from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore",
+        moving: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) },
+    ) throws {
+        let fm = FileManager.default
         // Checked before the store in place moves: a copy that is gone must leave it where it is.
         guard anyFileExists(at: sidecar) else { throw CocoaError(.fileNoSuchFile) }
+        // On the canonical store's volume, so the staged files move in rather than copy.
+        let stagingFolder = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: canonical, create: true)
+        defer { try? fm.removeItem(at: stagingFolder) }
+        let staged = stagingFolder.appendingPathComponent(canonical.lastPathComponent)
+        try copyStore(from: sidecar, to: staged)
         // Only the owner's store syncs.
         if canonical.path == ownerStoreURL().path {
             SyncCoordinator.journalWillBeReplaced(.replace)
         }
-        if anyFileExists(at: canonical) {
-            backUpStore(at: canonical, reason: reason)
+        let setAside = try setAsideForRestore(canonical, reason: reason, moving: moving)
+        var installed: [URL] = []
+        do {
+            for suffix in storeSuffixes {
+                let file = URL(fileURLWithPath: staged.path + suffix)
+                guard fm.fileExists(atPath: file.path) else { continue }
+                let slot = URL(fileURLWithPath: canonical.path + suffix)
+                try moving(file, slot)
+                installed.append(slot)
+            }
+        } catch {
+            for slot in installed {
+                try? fm.removeItem(at: slot)
+            }
+            do {
+                try putBack(setAside, at: canonical, moving: moving)
+            } catch {
+                Logger.storeRecovery.error("A failed restore could not put the store back: \(error.localizedDescription, privacy: .public)")
+                throw RestoreLeftStoreAside(setAside: setAside.base, underlying: error)
+            }
+            throw error
         }
-        try copyStore(from: sidecar, to: canonical)
         Logger.storeRecovery.notice("Manually restored canonical store from \(sidecar.lastPathComponent, privacy: .public)")
+    }
+
+    /// The files of a store moved aside for a restore.
+    private struct SetAside {
+        let base: URL
+        /// The suffixes of ``storeSuffixes`` that were moved.
+        let suffixes: [String]
+    }
+
+    /// Moves the store at `store` and its siblings to `<name>.<reason>-<timestamp>`, all of
+    /// them or none: a move that fails puts back the files already moved, and throws
+    /// ``RestoreLeftStoreAside`` when that fails too.
+    private static func setAsideForRestore(_ store: URL, reason: String, moving: (URL, URL) throws -> Void) throws -> SetAside {
+        let fm = FileManager.default
+        let stamp = Int(Date().timeIntervalSince1970)
+        let base = store.deletingLastPathComponent().appendingPathComponent("\(store.lastPathComponent).\(reason)-\(stamp)")
+        var moved: [String] = []
+        do {
+            for suffix in storeSuffixes where fm.fileExists(atPath: store.path + suffix) {
+                try moving(URL(fileURLWithPath: store.path + suffix), URL(fileURLWithPath: base.path + suffix))
+                moved.append(suffix)
+            }
+        } catch {
+            do {
+                try putBack(SetAside(base: base, suffixes: moved), at: store, moving: moving)
+            } catch {
+                throw RestoreLeftStoreAside(setAside: base, underlying: error)
+            }
+            throw error
+        }
+        return SetAside(base: base, suffixes: moved)
+    }
+
+    private static func putBack(_ setAside: SetAside, at store: URL, moving: (URL, URL) throws -> Void) throws {
+        for suffix in setAside.suffixes {
+            try moving(URL(fileURLWithPath: setAside.base.path + suffix), URL(fileURLWithPath: store.path + suffix))
+        }
     }
 
     /// Parse the trailing `-<unix-seconds>` timestamp from a sidecar filename.
@@ -689,17 +775,6 @@ final class StoreLaunchState {
     var sealedUntilUnlock = false
 
     private init() {}
-}
-
-extension ModelContainer {
-    /// Whether this is the temporary in-memory store a launch put in place of
-    /// a journal file that would not open. Nothing derived from it may leave
-    /// the process: it holds none of the person's data, and what is logged
-    /// into it is gone at the next quit. So the automatic backup, the Watch
-    /// sync and the reminder schedule hold off while it is open.
-    var isLaunchFallback: Bool {
-        StoreLaunchState.shared.storeUnavailable && configurations.contains { $0.isStoredInMemoryOnly }
-    }
 }
 
 // MARK: - Recoverable store descriptor

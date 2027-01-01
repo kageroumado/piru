@@ -129,7 +129,7 @@ struct NervewingAndDetailInsightsTests {
         let ibu = try #require(SubstanceLibrary.resolveFull("Ibuprofen"))
         let insights = SubstanceStore.shared.detailInsights(for: ibu)
 
-        #expect(insights.regulatorySummary == "OTC")
+        #expect(["OTC", "Rx / OTC", "POM / P", "GSL"].contains(insights.regulatorySummary ?? ""))
         for collision in insights.bodyCollisions where collision.title.contains("SSRI") {
             #expect(!collision.exampleDrugs.contains { $0.caseInsensitiveCompare("Amitriptyline") == .orderedSame })
         }

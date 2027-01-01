@@ -131,7 +131,7 @@ struct TabLayoutStoreTests {
     @Test
     func `A bar someone arranged keeps its Library`() {
         let defaults = isolatedDefaults()
-        defaults.set(["library", "journal", "tools", "search"], forKey: TabLayoutStore.layoutKey)
+        defaults[.tabLayout] = ["library", "journal", "tools", "search"]
         #expect(TabLayoutStore(defaults: defaults).layout.tabs == [.library, .journal, .tools])
     }
 
@@ -172,7 +172,7 @@ struct TabLayoutStoreTests {
     func `An import's names are picked up on reload`() throws {
         let defaults = isolatedDefaults()
         let store = TabLayoutStore(defaults: defaults)
-        try defaults.set(JSONEncoder().encode(["insights": "Stats"]), forKey: TabLayoutStore.namesKey)
+        defaults[.tabNames] = try JSONEncoder().encode(["insights": "Stats"])
         store.reloadFromDefaults()
         #expect(store.name(for: .insights) == "Stats")
     }
@@ -188,7 +188,7 @@ struct TabLayoutStoreTests {
 
         let expected = TabLayout(tabs: [.pinned(.tool(.inventory)), .journal, .insights], showsSearch: false)
         #expect(store.layout == expected)
-        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == ["tool.inventory", "journal", "insights"])
+        #expect(defaults[.tabLayout] == ["tool.inventory", "journal", "insights"])
         #expect(TabLayoutStore(defaults: defaults).layout == expected)
     }
 
@@ -233,22 +233,22 @@ struct TabLayoutStoreTests {
         let defaults = isolatedDefaults()
         let store = TabLayoutStore(defaults: defaults)
         store.remove(atOffsets: [0])
-        let stored = defaults.stringArray(forKey: TabLayoutStore.layoutKey)
+        let stored = defaults[.tabLayout]
 
         store.setEphemeral(.default)
         #expect(store.layout == .default)
-        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
+        #expect(defaults[.tabLayout] == stored)
 
         store.setEphemeral(nil)
         #expect(store.layout.tabs == [.tools, .insights])
-        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
+        #expect(defaults[.tabLayout] == stored)
     }
 
     @Test
     func `Reloading picks up a layout an import wrote`() {
         let defaults = isolatedDefaults()
         let store = TabLayoutStore(defaults: defaults)
-        defaults.set(["timeline", "journal"], forKey: TabLayoutStore.layoutKey)
+        defaults[.tabLayout] = ["timeline", "journal"]
         store.reloadFromDefaults()
         #expect(store.layout == TabLayout(tabs: [.pinned(.timeline), .journal], showsSearch: false))
     }
@@ -303,7 +303,7 @@ struct AppNavigatorTabLayoutTests {
         persisted: String? = nil,
     ) -> (AppNavigator, TabLayoutStore) {
         let defaults = isolatedDefaults()
-        defaults.set(TabLayout(tabs: tabs, showsSearch: showsSearch).storageKeys, forKey: TabLayoutStore.layoutKey)
+        defaults[.tabLayout] = TabLayout(tabs: tabs, showsSearch: showsSearch).storageKeys
         if let persisted { defaults.set(persisted, forKey: "AppNavigator.selectedTab") }
         let layout = TabLayoutStore(defaults: defaults)
         return (AppNavigator(selectedTab: selectedTab, storage: defaults, layout: layout), layout)

@@ -34,9 +34,11 @@ struct SpreadsheetMappingStep: View {
             } footer: {
                 if canContinue {
                     Text("Piru guessed what each column holds. Change any that are wrong.")
+                        .wrappingFooter()
                 } else {
                     Text("Choose a Date column and a Substance column to continue.")
                         .foregroundStyle(.cautionText)
+                        .wrappingFooter()
                 }
             }
 
@@ -123,8 +125,10 @@ private struct SpreadsheetDateOrderSection: View {
         } footer: {
             if isAmbiguous {
                 Text("No date in this file confirms whether the day or month comes first. Check a date you know.")
+                    .wrappingFooter()
             } else {
                 Text("This file mixes date formats. The more common format is selected.")
+                    .wrappingFooter()
             }
         }
     }
@@ -147,6 +151,7 @@ private struct SpreadsheetDecimalStyleSection: View {
             .listRowBackground(CardBackground())
         } footer: {
             Text("“\(sample)” could be a decimal or a number in thousands. Choose the decimal mark this file uses.")
+                .wrappingFooter()
         }
     }
 }
@@ -165,6 +170,7 @@ private struct SpreadsheetSwapSection: View {
             .listRowBackground(CardBackground())
         } footer: {
             Text(SpreadsheetImportCopy.swapFooter(evidence))
+                .wrappingFooter()
         }
     }
 }

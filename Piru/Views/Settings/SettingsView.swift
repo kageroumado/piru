@@ -18,11 +18,17 @@ struct SettingsView: View {
                     .listRowBackground(CardBackground())
             } else {
                 Group {
+                    #if !os(Android)
+                        PiruProSettingsSection()
+                    #endif
                     LanguageSection()
                     DetailLevelSection()
                     if LocalizedSubstanceName.isAvailable {
                         SubstanceNamesSection()
                     }
+                    #if os(macOS)
+                        MenuBarSection()
+                    #endif
                     ScreensSection()
                     CommunitySection()
                     AboutSection()
@@ -55,6 +61,53 @@ struct SettingsView: View {
     }
 }
 
+// MARK: - Piru Pro
+
+#if !os(Android)
+    private struct PiruProSettingsSection: View {
+        @Environment(\.appNavigator) private var navigator
+        @State private var shop = SkinShop.shared
+
+        private var statusText: LocalizedStringKey {
+            switch PiruClub.standing {
+            case .member, .open:
+                "Active"
+            case let .grace(daysLeft):
+                "\(daysLeft)d gift left"
+            case .visitor:
+                shop.isAnnualTrialEligible == false ? "Upgrade" : "14-day free trial"
+            }
+        }
+
+        private var isAccentStatus: Bool {
+            switch PiruClub.standing {
+            case .open: false
+            case .member, .grace, .visitor: true
+            }
+        }
+
+        var body: some View {
+            Section {
+                Button {
+                    navigator.present(.club)
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        Label("Piru Pro", systemImage: "sparkles")
+                            .foregroundStyle(Color.primary)
+                        Spacer(minLength: Spacing.sm)
+                        Text(statusText)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(isAccentStatus ? Theme.accent : Theme.secondaryLabel)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.row.piruPro")
+            }
+        }
+    }
+#endif
+
 // MARK: - Language
 
 /// The app's language, switched in place. Each language is named in itself so it
@@ -77,6 +130,7 @@ private struct LanguageSection: View {
             }
         } footer: {
             Text("Widgets update at their next refresh.")
+                .wrappingFooter()
         }
     }
 
@@ -112,6 +166,7 @@ private struct DetailLevelPickerSection: View {
             }
         } footer: {
             Text("How much pharmacology is shown by default on substance pages and in the Tolerance tool.")
+                .wrappingFooter()
         }
     }
 
@@ -137,6 +192,7 @@ private struct LibraryModePickerSection: View {
             }
         } footer: {
             Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browsing and search.")
+                .wrappingFooter()
         }
     }
 
@@ -152,7 +208,7 @@ private struct LibraryModePickerSection: View {
 
 /// Shown only when the app runs in a language with localized substance names.
 private struct SubstanceNamesSection: View {
-    @AppStorage(LocalizedSubstanceName.englishNamesKey) private var englishNames = false
+    @AppStorage(.substanceNamesInEnglish) private var englishNames
 
     var body: some View {
         Section {
@@ -161,6 +217,7 @@ private struct SubstanceNamesSection: View {
             }
         } footer: {
             Text("Show English substance names in lists and titles. Search finds both.")
+                .wrappingFooter()
         }
     }
 }
@@ -171,6 +228,7 @@ private struct SubstanceNamesSection: View {
 /// the ones about the app; the ones that edit the owner's own data are hidden there
 /// (`ownRecordsOnly()`).
 private struct ScreensSection: View {
+    @Environment(\.appNavigator) private var navigator
     @State private var mutedInteractions = MutedInteractionPairsStore.shared
 
     var body: some View {
@@ -200,9 +258,22 @@ private struct ScreensSection: View {
             SettingsScreenLink(screen: .timeline)
             SettingsScreenLink(screen: .privacy)
                 .ownRecordsOnly()
+            // Agents and the Shortcuts actions are Apple's transports.
+            #if !os(Android)
+                SettingsScreenLink(screen: .agents)
+            #endif
             SettingsScreenLink(screen: .devicesBackup)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .tabs)
+            #if os(iOS)
+                Button {
+                    navigator.present(.appIcons)
+                } label: {
+                    Label("App Icon", systemImage: "app")
+                }
+                .foregroundStyle(Color.primary)
+                .accessibilityIdentifier("settings.row.appIcons")
+            #endif
             SettingsScreenLink(screen: .yourBody)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .sourcePriority)
@@ -220,6 +291,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
     case journal
     case timeline
     case privacy
+    case agents
     case devicesBackup
     case tabs
     case yourBody
@@ -235,6 +307,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "Journal"
         case .timeline: "Timeline"
         case .privacy: "Privacy"
+        case .agents: "AI & Agents"
         case .devicesBackup: "Devices & Backup"
         case .tabs: "Tabs"
         case .yourBody: "Your Body"
@@ -252,6 +325,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "book"
         case .timeline: "timeline.selection"
         case .privacy: "hand.raised"
+        case .agents: "point.3.connected.trianglepath.dotted"
         case .devicesBackup: "laptopcomputer.and.iphone"
         case .tabs: "dock.rectangle"
         case .yourBody: "scalemass"
@@ -269,6 +343,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "settings.row.journal"
         case .timeline: "settings.row.timeline"
         case .privacy: "settings.row.privacy"
+        case .agents: "settings.row.agents"
         case .devicesBackup: "settings.row.backup"
         case .tabs: "settings.row.tabs"
         case .yourBody: "settings.row.yourBody"
@@ -305,6 +380,12 @@ private struct SettingsScreenView: View {
         case .journal: JournalSettingsView()
         case .timeline: TimelineSettingsView()
         case .privacy: PrivacySettingsView()
+        case .agents:
+            #if os(Android)
+                EmptyView()
+            #else
+                AgentSettingsView()
+            #endif
         case .devicesBackup: DataStorageView()
         case .tabs: TabsSettingsView()
         case .yourBody: YourBodyView()
@@ -317,9 +398,27 @@ private struct SettingsScreenView: View {
 // MARK: - About
 
 private struct AboutSection: View {
+    @Environment(\.appNavigator) private var navigator
+
     var body: some View {
         Section {
             SettingsScreenLink(screen: .about)
+            if GuidedTour.isAvailable {
+                Button(action: replayTour) {
+                    Label("Replay Tour", systemImage: "play.circle")
+                }
+                .accessibilityIdentifier("settings.replayTour")
+            }
+        }
+    }
+
+    /// Settings closes first; the demo opens once it is gone.
+    private func replayTour() {
+        DemoJournal.shared.request(.remembered(), firstRun: false)
+        navigator.dismissAll()
+        Task(name: "Replay the tour") {
+            try? await Task.sleep(for: UITiming.presentationTeardown)
+            await DemoJournal.shared.open()
         }
     }
 }
@@ -335,6 +434,7 @@ private struct AppVersionFooter: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
+                .wrappingFooter()
         }
     }
 
@@ -356,18 +456,36 @@ private struct SettingsSearchResultsSection: View {
 
     private var entries: [SettingsSearchEntry] {
         #if os(Android)
+            let showsPiruPro = false
             let showsLanguage = false
             let showsSkins = false
             let usesSharing = true
+            let showsAgents = false
         #else
+            let showsPiruPro = true
             let showsLanguage = true
             let showsSkins = true
             let usesSharing = false
+            let showsAgents = true
+        #endif
+        #if os(macOS)
+            let showsMenuBar = true
+        #else
+            let showsMenuBar = false
+        #endif
+        #if os(iOS)
+            let showsAppIcons = true
+        #else
+            let showsAppIcons = false
         #endif
         return SettingsSearchIndex.entries(
+            showsPiruPro: showsPiruPro,
             showsLanguage: showsLanguage,
             showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
             showsSkins: showsSkins,
+            showsAppIcons: showsAppIcons,
+            showsMenuBar: showsMenuBar,
+            showsAgents: showsAgents,
             usesSharingInsteadOfProfiles: usesSharing,
             showsOwnRecords: !directory.showsLinkedProfile,
         )
@@ -382,13 +500,13 @@ private struct SettingsSearchResultsSection: View {
         } else {
             let inlineTargets = matches.filter {
                 switch $0.target {
-                case .language, .detailLevel, .libraryMode, .englishSubstanceNames: true
+                case .language, .detailLevel, .libraryMode, .englishSubstanceNames, .menuBar: true
                 default: false
                 }
             }
             let navigationTargets = matches.filter {
                 switch $0.target {
-                case .screen, .skins: true
+                case .piruPro, .screen, .skins, .appIcons: true
                 default: false
                 }
             }
@@ -406,6 +524,10 @@ private struct SettingsSearchResultsSection: View {
                     LibraryModePickerSection()
                 case .englishSubstanceNames:
                     SubstanceNamesSection()
+                case .menuBar:
+                    #if os(macOS)
+                        MenuBarSection()
+                    #endif
                 default:
                     EmptyView()
                 }
@@ -415,6 +537,16 @@ private struct SettingsSearchResultsSection: View {
                 Section {
                     ForEach(navigationTargets) { entry in
                         switch entry.target {
+                        case .piruPro:
+                            #if !os(Android)
+                                Button {
+                                    navigator.present(.club)
+                                } label: {
+                                    SettingsSearchResultLabel(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.piruPro")
+                            #endif
                         case let .screen(screen):
                             NavigationLink(value: screen) {
                                 SettingsSearchResultLabel(entry: entry)
@@ -429,6 +561,16 @@ private struct SettingsSearchResultsSection: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("settings.row.skins")
+                            #endif
+                        case .appIcons:
+                            #if os(iOS)
+                                Button {
+                                    navigator.present(.appIcons)
+                                } label: {
+                                    SettingsSearchResultLabel(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.appIcons")
                             #endif
                         default:
                             EmptyView()
@@ -512,13 +654,13 @@ extension View {
             override func didMove(toParent parent: UIViewController?) {
                 super.didMove(toParent: parent)
                 apply()
-                DispatchQueue.main.async { [weak self] in self?.apply() }
+                Task { [weak self] in self?.apply() }
             }
 
             override func viewDidAppear(_ animated: Bool) {
                 super.viewDidAppear(animated)
                 apply()
-                DispatchQueue.main.async { [weak self] in self?.apply() }
+                Task { [weak self] in self?.apply() }
             }
 
             override func viewDidLayoutSubviews() {

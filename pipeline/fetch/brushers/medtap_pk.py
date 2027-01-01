@@ -32,15 +32,19 @@ import json
 import re
 import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-SOURCE = Path.home() / "Developer" / "piru-data" / "Medtap-App-Pharma-DB.json"
 DB = REPO / "Piru" / "Data" / "piru-substances.sqlite"
 OUT = REPO / "data" / "sources" / "medtap-pk.json"
 
+sys.path.insert(0, str(REPO / "pipeline"))
 sys.path.insert(0, str(REPO / "pipeline" / "build"))
+from local_paths import piru_data_dir  # noqa: E402
 from sqlite import normalise  # noqa: E402
+
+SOURCE = piru_data_dir() / "Medtap-App-Pharma-DB.json"
 
 # The half-life parser from the DrugBank cross-check: clean single values and
 # ranges with explicit units only, everything else refused. Reused rather than
@@ -79,8 +83,7 @@ def independent_half_lives() -> dict[str, float]:
     MedTAP's own rows are excluded: this sidecar is where they came from, so a
     value would otherwise corroborate itself.
     """
-    db = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
-    try:
+    with closing(sqlite3.connect(f"file:{DB}?mode=ro", uri=True)) as db:
         rows = db.execute(
             """
             SELECT lower(s.canonical_name), h.half_life_minutes
@@ -93,8 +96,6 @@ def independent_half_lives() -> dict[str, float]:
              ORDER BY src.default_priority DESC
             """
         ).fetchall()
-    finally:
-        db.close()
     return {name: float(minutes) for name, minutes in rows}
 
 
@@ -153,9 +154,9 @@ def piru_index(db: sqlite3.Connection) -> dict[str, str]:
     return index
 
 
-def harvest() -> tuple[dict, dict]:
-    db = sqlite3.connect(DB)
-    index = piru_index(db)
+def harvest() -> tuple[dict, dict, list[dict]]:
+    with closing(sqlite3.connect(DB)) as db:
+        index = piru_index(db)
     records = json.loads(SOURCE.read_text())
 
     out: dict[str, dict] = {}
@@ -283,13 +284,13 @@ def main() -> int:
         sys.exit(f"no MedTAP corpus at {SOURCE}")
     entries, stats, conflicts = harvest()
 
-    db = sqlite3.connect(DB)
-    have_half_life = {
-        r[0]
-        for r in db.execute(
-            "SELECT s.canonical_name FROM half_lives h JOIN substances s ON s.id = h.substance_id"
-        )
-    }
+    with closing(sqlite3.connect(DB)) as db:
+        have_half_life = {
+            r[0]
+            for r in db.execute(
+                "SELECT s.canonical_name FROM half_lives h JOIN substances s ON s.id = h.substance_id"
+            )
+        }
     new_half_life = [
         k for k, v in entries.items() if "half_life_minutes" in v and k not in have_half_life
     ]

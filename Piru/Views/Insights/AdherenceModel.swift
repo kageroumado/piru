@@ -281,7 +281,9 @@ final class AdherenceModel {
     }
 
     /// Recomputes the displayed month, visible week strip, and selected day's
-    /// live checklist in one pass over the journal.
+    /// live checklist in one pass over the journal. A call that changes only
+    /// the selected day reuses the month and week, recomputing today's cell
+    /// (the one that reads the clock) and the selected day's checklist.
     func recompute(
         entries: [DoseEntry],
         dailyItems: [DailyDoseItem],
@@ -292,49 +294,130 @@ final class AdherenceModel {
         now: Date = .now,
     ) {
         let boundaryHour = Calendar.sessionDayBoundaryHour
-        let entriesByDay = Self.entriesByDay(entries, calendar: calendar, boundaryHour: boundaryHour)
-        let scheduleOpens = AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, now: now, calendar: calendar, boundaryHour: boundaryHour)
-
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let monthStart = Self.startOfMonth(for: displayedMonth, calendar: calendar)
-        let monthRange = calendar.range(of: .day, in: .month, for: monthStart)!
+        let weekDays = Self.weekDays(containing: weekAnchor, calendar: calendar)
+        let products = CustomSubstanceStore.shared.productMeds
+        var keyHasher = Hasher()
+        keyHasher.combine(Self.refreshToken(dailyItems: dailyItems))
+        keyHasher.combine(entries.count)
+        keyHasher.combine(products)
+        keyHasher.combine(calendar)
+        keyHasher.combine(today)
+        keyHasher.combine(monthStart)
+        keyHasher.combine(weekDays.first)
+        let key = keyHasher.finalize()
 
-        var data: [DayAdherence] = []
-        var byDay: [Date: DayAdherence] = [:]
-        for dayOffset in monthRange {
-            let date = calendar.date(byAdding: .day, value: dayOffset - 1, to: monthStart)!
-            let dayStart = calendar.startOfDay(for: date)
-            let adherence = AdherenceCalculator.adherence(
-                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
-                calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
-                allEntries: entries, now: now,
+        let period: PeriodMemo
+        if let periodMemo, periodMemo.key == key {
+            period = periodMemo
+            if period.byDay[today] != nil {
+                let fresh = AdherenceCalculator.adherence(
+                    for: today, entries: period.entriesByDay[today] ?? [], dailyItems: dailyItems,
+                    calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: period.scheduleOpens,
+                    medHistory: period.history, now: now,
+                )
+                period.byDay[today] = fresh
+                if let index = period.month.firstIndex(where: { $0.date == today }) {
+                    period.month[index] = fresh
+                }
+            }
+        } else {
+            period = Self.period(
+                entries: entries, dailyItems: dailyItems,
+                monthStart: monthStart, weekDays: weekDays, key: key,
+                calendar: calendar, boundaryHour: boundaryHour, now: now,
             )
-            data.append(adherence)
-            byDay[dayStart] = adherence
+            periodMemo = period
         }
 
-        // Fill any week-strip days that spill into an adjacent month.
-        for dayStart in Self.weekDays(containing: weekAnchor, calendar: calendar) where byDay[dayStart] == nil {
-            byDay[dayStart] = AdherenceCalculator.adherence(
-                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
-                calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
-                allEntries: entries, now: now,
-            )
-        }
-
-        monthAdherence = data
-        adherenceByDay = byDay
+        monthAdherence = period.month
+        adherenceByDay = period.byDay
 
         let normalizedSelected = calendar.startOfDay(for: selectedDay)
         selectedDaySnapshot = Self.daySnapshot(
             for: normalizedSelected,
-            dayEntries: entriesByDay[normalizedSelected] ?? [],
+            dayEntries: period.entriesByDay[normalizedSelected] ?? [],
             dailyItems: dailyItems,
             occurrences: occurrences,
-            scheduleOpens: scheduleOpens,
+            scheduleOpens: period.scheduleOpens,
             allEntries: entries,
+            medHistory: period.history,
             now: now,
             calendar: calendar,
             boundaryHour: boundaryHour,
+        )
+    }
+
+    /// The month and week figures, with what the selected day's checklist reads
+    /// from the same pass, as of the inputs ``key`` hashes: the meds and the
+    /// dose-log revision (``refreshToken(dailyItems:occurrences:)``), the number
+    /// of doses, the product meds, the calendar, today's journal day, the month
+    /// shown and the week shown.
+    private final class PeriodMemo {
+        let key: Int
+        var month: [DayAdherence]
+        var byDay: [Date: DayAdherence]
+        let entriesByDay: [Date: [DoseEntry]]
+        let scheduleOpens: [ObjectIdentifier: Date]
+        let history: AdherenceCalculator.MedHistory
+
+        init(
+            key: Int, month: [DayAdherence], byDay: [Date: DayAdherence], entriesByDay: [Date: [DoseEntry]],
+            scheduleOpens: [ObjectIdentifier: Date], history: AdherenceCalculator.MedHistory,
+        ) {
+            self.key = key
+            self.month = month
+            self.byDay = byDay
+            self.entriesByDay = entriesByDay
+            self.scheduleOpens = scheduleOpens
+            self.history = history
+        }
+    }
+
+    @ObservationIgnored private var periodMemo: PeriodMemo?
+
+    private static func period(
+        entries: [DoseEntry],
+        dailyItems: [DailyDoseItem],
+        monthStart: Date,
+        weekDays: [Date],
+        key: Int,
+        calendar: Calendar,
+        boundaryHour: Int,
+        now: Date,
+    ) -> PeriodMemo {
+        let entriesByDay = entriesByDay(entries, calendar: calendar, boundaryHour: boundaryHour)
+        let scheduleOpens = AdherenceCalculator.scheduleOpens(
+            for: dailyItems, entries: entries, now: now, calendar: calendar, boundaryHour: boundaryHour,
+        )
+        let history = AdherenceCalculator.MedHistory(
+            items: dailyItems, entries: entries, calendar: calendar, boundaryHour: boundaryHour,
+        )
+        func adherence(on dayStart: Date) -> DayAdherence {
+            AdherenceCalculator.adherence(
+                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
+                calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+                medHistory: history, now: now,
+            )
+        }
+
+        var month: [DayAdherence] = []
+        var byDay: [Date: DayAdherence] = [:]
+        for dayOffset in calendar.range(of: .day, in: .month, for: monthStart) ?? 1 ..< 1 {
+            guard let date = calendar.date(byAdding: .day, value: dayOffset - 1, to: monthStart) else { continue }
+            let dayStart = calendar.startOfDay(for: date)
+            let day = adherence(on: dayStart)
+            month.append(day)
+            byDay[dayStart] = day
+        }
+        // Fill any week-strip days that spill into an adjacent month.
+        for dayStart in weekDays where byDay[dayStart] == nil {
+            byDay[dayStart] = adherence(on: dayStart)
+        }
+        return PeriodMemo(
+            key: key, month: month, byDay: byDay, entriesByDay: entriesByDay,
+            scheduleOpens: scheduleOpens, history: history,
         )
     }
 
@@ -463,13 +546,17 @@ final class AdherenceModel {
         occurrences: [RoutineOccurrence],
         scheduleOpens: [ObjectIdentifier: Date] = [:],
         allEntries: [DoseEntry]? = nil,
+        medHistory: AdherenceCalculator.MedHistory? = nil,
         now: Date = .now,
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> AdherenceDaySnapshot {
         let normalizedDay = calendar.startOfDay(for: day)
         let products = CustomSubstanceStore.shared.productMeds
-        let history = allEntries ?? dayEntries
+        let history = medHistory ?? AdherenceCalculator.MedHistory(
+            items: dailyItems, entries: allEntries ?? dayEntries, products: products,
+            calendar: calendar, boundaryHour: boundaryHour,
+        )
 
         var skippedKeys: Set<String> = []
         for occurrence in occurrences where occurrence.state == .skipped
@@ -497,7 +584,7 @@ final class AdherenceModel {
             let opensOk = opensDay.map { normalizedDay >= $0 } ?? true
             let scheduled: Bool = if item.isHourlyInterval || item.usesShiftingInterval {
                 AdherenceCalculator.isDue(
-                    item, on: normalizedDay, entries: history, includeOverdue: false,
+                    item, on: normalizedDay, history: history, includeOverdue: false,
                     calendar: calendar, boundaryHour: boundaryHour,
                 ) && opensOk
             } else {
@@ -506,7 +593,7 @@ final class AdherenceModel {
             let loggedLate = !scheduled && !itemDoses.isEmpty && opensOk
                 && (item.isHourlyInterval || item.usesShiftingInterval)
                 && AdherenceCalculator.isDue(
-                    item, on: normalizedDay, entries: history, includeOverdue: true,
+                    item, on: normalizedDay, history: history, includeOverdue: true,
                     calendar: calendar, boundaryHour: boundaryHour,
                 )
             let loggedBeforeStart = !itemDoses.isEmpty && normalizedDay < startDay
@@ -546,8 +633,7 @@ final class AdherenceModel {
                     hours: hours,
                     on: normalizedDay,
                     dayDoses: itemDoses,
-                    history: history,
-                    products: products,
+                    medHistory: history,
                     now: now,
                     calendar: calendar,
                     boundaryHour: boundaryHour,

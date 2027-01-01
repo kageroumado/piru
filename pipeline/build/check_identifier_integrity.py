@@ -25,7 +25,7 @@ index (so no external arbiter) and one whose upstream name+CAS both collide with
 an unrelated compound. Each is a substance whose *structure* can't be verified
 externally, so adding to this list is a deliberate act.
 
-Requires OpenBabel (``obabel``). Usage:
+Requires RDKit (``rdkit``). Usage:
     python3 pipeline/build/check_identifier_integrity.py [path-to.sqlite]
 Exits non-zero if any non-allowlisted mismatch is found.
 """
@@ -37,12 +37,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — for chem_ids
-from chem_ids import (  # noqa: E402
+from chem_ids import (
     UNSPECIFIED_STEREO_BLOCK,
     inchikey_block1,
     inchikey_block2,
-    obabel_available,
-    obabel_inchikey,
+    rdkit_available,
+    smiles_to_inchikey,
 )
 
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "Piru/Data/piru-substances.sqlite"
@@ -69,7 +69,7 @@ def find_mismatches(db_path: Path = DEFAULT_DB) -> list[tuple[str, str, str, str
     substances whose stored InChIKey disagrees with their SMILES, excluding the
     allowlist. ``kind`` is "skeleton" (block-1 differs) or "stereo" (block-1 agrees
     but both keys specify a stereo layer and those disagree). Flat-vs-stereo
-    differences and obabel parse failures are skipped."""
+    differences and RDKit parse failures are skipped."""
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
         rows = con.execute(
@@ -82,7 +82,7 @@ def find_mismatches(db_path: Path = DEFAULT_DB) -> list[tuple[str, str, str, str
     for name, stored, smiles in rows:
         if name in ALLOWLIST:
             continue
-        derived = obabel_inchikey(smiles)
+        derived = smiles_to_inchikey(smiles)
         if not derived:
             continue
         if inchikey_block1(derived) != inchikey_block1(stored):
@@ -97,8 +97,8 @@ def find_mismatches(db_path: Path = DEFAULT_DB) -> list[tuple[str, str, str, str
 
 
 def main() -> int:
-    if not obabel_available():
-        print("obabel not found — install OpenBabel to run the integrity check", file=sys.stderr)
+    if not rdkit_available():
+        print("rdkit not found — install RDKit to run the integrity check", file=sys.stderr)
         return 2
     db = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DB
     mismatches = find_mismatches(db)

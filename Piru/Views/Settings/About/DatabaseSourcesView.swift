@@ -13,6 +13,7 @@ struct DatabaseSourcesView: View {
                 }
             } footer: {
                 Text("Each substance page lists which of these supplied each field.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         }

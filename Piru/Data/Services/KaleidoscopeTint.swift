@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import Synchronization
 
 /// The Kaleidoscope's two engines, as Reformer on ely.pink names them.
 nonisolated enum KaleidoscopeEngine: String, Codable, CaseIterable, Sendable {
@@ -70,7 +71,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
         case flight
     }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         fixedHue = try values.decodeIfPresent(Double.self, forKey: .fixedHue)
         // A name this build does not know reads as the engine the skin comes
@@ -119,7 +120,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
     }
 
     static func stored(in defaults: UserDefaults) -> KaleidoscopeSettings {
-        guard let data = defaults.data(forKey: SkinDefaults.kaleidoscopeKey),
+        guard let data = defaults[.skinKaleidoscope],
               let settings = try? JSONDecoder().decode(KaleidoscopeSettings.self, from: data) else {
             return KaleidoscopeSettings()
         }
@@ -128,7 +129,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
 
     func store(in defaults: UserDefaults) {
         if let data = try? JSONEncoder().encode(self) {
-            defaults.set(data, forKey: SkinDefaults.kaleidoscopeKey)
+            defaults[.skinKaleidoscope] = data
         }
     }
 }
@@ -142,8 +143,8 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
 /// once a frame would cost the app its frame rate. A step is ``stepDegrees``
 /// of hue, below what the eye catches.
 ///
-/// `Skin.palette` reads ``look`` through `Skin.kaleidoscopeLookProvider`, so a
-/// view body that touches a `Theme` color while the skin is worn is tracked by
+/// `Skin.palette` reads ``look`` through `Skin.kaleidoscopeLook`, so a view
+/// body that touches a `Theme` color while the skin is worn is tracked by
 /// Observation and follows the step.
 @Observable
 @MainActor
@@ -160,7 +161,15 @@ final class KaleidoscopeTint {
     /// The hue the app's colors are at now: the picked one, or the scene's own
     /// to the nearest step.
     private(set) var hue: Double
-    private(set) var look: SkinKaleidoscopeLook
+    private(set) var look: SkinKaleidoscopeLook {
+        didSet {
+            let look = look
+            Self.mirror.withLock { $0 = look }
+        }
+    }
+
+    /// ``look``, for a read off the main thread; set by ``activate()`` before anything reads it.
+    private nonisolated static let mirror = Mutex<SkinKaleidoscopeLook?>(nil)
 
     private let defaults: UserDefaults
     @ObservationIgnored private var ticking: Task<Void, Never>?
@@ -200,7 +209,12 @@ final class KaleidoscopeTint {
     /// Installs itself as the skin's source of colors and starts following
     /// the scene.
     static func activate() {
-        Skin.kaleidoscopeLookProvider = { MainActor.assumeIsolated { shared.look } }
+        let look = shared.look
+        mirror.withLock { $0 = look }
+        Skin.provideKaleidoscopeLook {
+            guard Thread.isMainThread else { return mirror.withLock { $0 } }
+            return MainActor.assumeIsolated { shared.look }
+        }
         shared.follow()
         shared.planFlightIfNeeded()
     }
@@ -302,20 +316,20 @@ final class KaleidoscopeTint {
         planning?.cancel()
         let seed = settings.seed
         guard seed != KaleidoscopePattern.defaultSeed, settings.flight == nil else { return }
-        planning = Task { [weak self] in
+        planning = Task(name: "Plan Kaleidoscope flight", priority: .utility) { [weak self] in
             try? await Task.sleep(for: Self.planDelay)
             guard !Task.isCancelled else { return }
-            let search = Task.detached(priority: .utility) {
-                KaleidoscopeFlight.plan(for: KaleidoscopePattern(seed: seed))
-            }
-            let flight = await withTaskCancellationHandler {
-                await search.value
-            } onCancel: {
-                search.cancel()
-            }
+            let flight = await Self.planFlight(seed: seed)
             guard !Task.isCancelled, let self, self.settings.seed == seed else { return }
             self.change { $0.flight = flight }
         }
+    }
+
+    /// The search, off the main actor. It stops early when its task is
+    /// cancelled.
+    @concurrent
+    private nonisolated static func planFlight(seed: String) async -> KaleidoscopeFlight {
+        KaleidoscopeFlight.plan(for: KaleidoscopePattern(seed: seed))
     }
 
     // MARK: - The app's colors

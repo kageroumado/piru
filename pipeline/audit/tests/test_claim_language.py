@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from audit.claim_language import (  # noqa: E402
+from audit.claim_language import (
     AUTHORED_OBJECTS,
     DB_PATH,
     LINES_PATH,
@@ -28,9 +28,10 @@ from audit.claim_language import (  # noqa: E402
     banned_hits,
     check_line,
 )
+from local_paths import extract_dir
 
 DOC = json.loads(LINES_PATH.read_text())
-MEDTAP_EXTRACT = Path("/tmp/piru-extract/medtap.substances.json")
+MEDTAP_EXTRACT = extract_dir() / "medtap.substances.json"
 
 
 class TestVocabularySplit(unittest.TestCase):

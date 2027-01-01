@@ -92,7 +92,7 @@ LOCALES = {
     "ru": "ru_RU",
     "tr": "tr_TR",
 }
-TOUR_SOURCE = REPO / "Piru/Debug/ScreenshotTour.swift"
+CATALOG_SOURCE = REPO / "Piru/Debug/ScreenshotCatalog.swift"
 # With a build root set (see local_paths), builds use its numbered DerivedData
 # slots, which let parallel builds stay warm. Without one xcodebuild keeps its
 # default under ~/Library.
@@ -130,9 +130,8 @@ SCREEN_SETS = ("charts", "charts-static", "onboarding")
 def catalog_screens() -> list[str]:
     """Every screen name, the chart screens by their first page: `chart-x-p2`
     is the screen `chart-x` scrolled one screen down."""
-    source = TOUR_SOURCE.read_text()
-    # `let wallpaper = Screen(name: "wallpaper", …)` is only for `--wallpapers`, not `catalog`.
-    names = [n for n in re.findall(r'Screen\(name: "([^"]+)"', source) if n != "wallpaper"]
+    source = CATALOG_SOURCE.read_text()
+    names = re.findall(r'Screen\(name: "([^"]+)"', source)
     return names + re.findall(r'chart\(\s*"([^"]+)"', source)
 
 
@@ -401,7 +400,7 @@ def capture_pass(
         if request_file.exists():
             try:
                 request = json.loads(request_file.read_text())
-            except (json.JSONDecodeError, OSError):
+            except json.JSONDecodeError, OSError:
                 time.sleep(0.02)
                 continue
             target = capture_target(leaf, request["file"])
@@ -463,7 +462,7 @@ def capture_pass_macos(
     done = threading.Event()
 
     class Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802 — the stdlib's name
+        def do_POST(self) -> None:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"] or 0)) or b"{}")
             if self.path == "/request":
                 try:

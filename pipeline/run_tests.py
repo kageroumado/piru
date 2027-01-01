@@ -46,7 +46,7 @@ DATA_TESTS = frozenset(
 
 
 def test_files(include_data: bool) -> list[Path]:
-    found = sorted(REPO.glob("pipeline/**/tests/test_*.py"))
+    found = sorted(REPO.glob("pipeline/**/test_*.py"))
     found = [path for path in found if ".build" not in path.parts]
     return [path for path in found if include_data or path.stem not in DATA_TESTS]
 

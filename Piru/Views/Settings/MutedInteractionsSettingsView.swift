@@ -32,6 +32,7 @@ struct MutedInteractionsSettingsView: View {
                     }
                 } footer: {
                     Text("Muted pairs are skipped in My Meds interaction warnings. Tools ▸ Interactions always shows every known interaction.")
+                        .wrappingFooter()
                 }
                 .listRowBackground(CardBackground())
             }
@@ -51,7 +52,7 @@ struct MutedInteractionsSettingsView: View {
             }
         }
         .task {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             warmed = true
         }
     }

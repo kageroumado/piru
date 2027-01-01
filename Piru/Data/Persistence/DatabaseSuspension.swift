@@ -29,6 +29,8 @@ import Synchronization
 /// which holds them for the time iOS gives every wake.
 nonisolated enum DatabaseSuspension {
     private static let state = Mutex(State())
+    /// The app-state observers. The center removes an observer once its token is released.
+    private static let observers = Mutex<[NotificationCenter.ObservationToken]>([])
 
     /// Whether the databases are suspended now.
     static var isSuspended: Bool {
@@ -45,21 +47,20 @@ nonisolated enum DatabaseSuspension {
         state.withLock { $0.held > 0 }
     }
 
-    /// Observe the app's background/foreground transitions. Call once at launch.
-    static func install() {
+    /// Observe the app's background/foreground transitions on `center`, in place of any
+    /// earlier call's. Call once at launch.
+    static func install(on center: NotificationCenter = .default) {
         #if canImport(UIKit) && !os(watchOS)
-            let center = NotificationCenter.default
-            center.addObserver(
-                forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil,
-            ) { _ in suspend() }
-            center.addObserver(
-                forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil,
-            ) { _ in resume() }
-            // A launch that ``launchedInBackground()`` read as a background one and that
-            // turns out to be the user's: active is always the foreground.
-            center.addObserver(
-                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil,
-            ) { _ in resume() }
+            // Each observer runs synchronously with UIKit's post, so the databases are
+            // suspended before the app is.
+            let tokens = [
+                center.addObserver(of: UIApplication.self, for: .didEnterBackground) { _ in suspend() },
+                center.addObserver(of: UIApplication.self, for: .willEnterForeground) { _ in resume() },
+                // A launch that ``launchedInBackground()`` read as a background one and that
+                // turns out to be the user's: active is always the foreground.
+                center.addObserver(of: UIApplication.self, for: .didBecomeActive) { _ in resume() },
+            ]
+            observers.withLock { $0 = tokens }
         #endif
     }
 

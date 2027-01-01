@@ -201,16 +201,17 @@ extension ToleranceStore {
 
     /// Expand scheduled meds into their future dose events across `[now, now + horizon]` — a forward
     /// day scan gated by ``MedSchedule/isDue(startDate:frequency:frequencyDays:intervalDays:on:)``, one
-    /// ``SimDose`` per due day × scheduled time (or one morning dose where no time is set). Today's
+    /// ``ToleranceReplay/SimDose`` per due day × scheduled time (or one morning dose where no time is
+    /// set). Today's
     /// slots a logged dose already satisfies are left out.
     nonisolated static func futureDoses(
         _ meds: [ScheduledMedSnapshot], from now: Date, horizonMinutes: Double,
-    ) -> [SimDose] {
+    ) -> [ToleranceReplay.SimDose] {
         guard !meds.isEmpty, horizonMinutes > 0 else { return [] }
         let calendar = Calendar.current
         let end = now.addingTimeInterval(horizonMinutes * 60)
         let today = calendar.journalDay(for: now)
-        var out: [SimDose] = []
+        var out: [ToleranceReplay.SimDose] = []
         var day = today
         while calendar.journalDayStart(of: day) <= end {
             for med in meds where MedSchedule.isDue(
@@ -220,7 +221,9 @@ extension ToleranceStore {
                 for minutes in med.slots where day != today || !med.takenTodaySlots.contains(minutes) {
                     let timestamp = calendar.date(ofSlot: minutes, inJournalDay: day)
                     if timestamp > now, timestamp <= end {
-                        out.append(SimDose(substance: med.substance, amountMg: med.doseMg, timestamp: timestamp, release: med.release))
+                        out.append(ToleranceReplay.SimDose(
+                            substance: med.substance, amountMg: med.doseMg, timestamp: timestamp, release: med.release,
+                        ))
                     }
                 }
             }

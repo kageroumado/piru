@@ -15,6 +15,22 @@ struct MedAlarmManagerTests {
     private static let boundary = 4
     private static let profileID = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
 
+    /// A suite beside a folder whose registry lists ``profileID`` as one of the user's own
+    /// profiles, so what is tracked for it stays in the suite.
+    private func ownProfileDefaults(_ suite: String) throws -> (defaults: UserDefaults, folder: URL) {
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("med-alarm-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let owner = PiruProfile.defaultOwner(name: "Me", id: UUID())
+        let profile = PiruProfile(
+            id: Self.profileID, name: "Alice", avatar: owner.avatar, color: owner.color,
+            storeFileName: PiruProfile.storeFileName(for: Self.profileID), createdAt: .now,
+        )
+        try ProfileRegistry.save([owner, profile], to: folder)
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        DeviceOnlyDefaults.pair(defaults, in: folder)
+        return (defaults, folder)
+    }
+
     private static func at(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int = 0, year: Int = 2026) -> Date {
         paris.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
     }
@@ -246,8 +262,11 @@ struct MedAlarmManagerTests {
     @Test
     func `Tracked alarm IDs round-trip in isolated UserDefaults`() throws {
         let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        let (defaults, folder) = try ownProfileDefaults(suite)
+        defer {
+            UserDefaults().removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
 
         let ids: Set<UUID> = [UUID(), UUID()]
         MedAlarmManager.saveTrackedIDs(ids, for: Self.profileID, defaults: defaults)
@@ -260,8 +279,11 @@ struct MedAlarmManagerTests {
     @Test
     func `Tracked alarm slots round-trip in isolated UserDefaults`() throws {
         let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        let (defaults, folder) = try ownProfileDefaults(suite)
+        defer {
+            UserDefaults().removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
 
         let slots = [
             UUID(): MedAlarmManager.TrackedSlot(medSyncID: UUID(), occurrenceSlot: 480, titlePrivacy: []),
@@ -316,8 +338,11 @@ struct MedAlarmManagerTests {
     @Test
     func `What is kept about a tracked alarm names no substance`() throws {
         let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        let (defaults, folder) = try ownProfileDefaults(suite)
+        defer {
+            UserDefaults().removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
 
         let item = DailyDoseItem(substance: "Caffeine", amount: 100, reminderTimesMinutes: [480], useAlarm: true)
         let plan = MedAlarmManager.planAlarms(items: [item], satisfiedSlots: [], profileID: Self.profileID)
@@ -330,5 +355,26 @@ struct MedAlarmManagerTests {
         let stored = try #require(defaults.persistentDomain(forName: suite))
         #expect(!"\(stored)".localizedCaseInsensitiveContains("caffeine"))
         #expect(MedAlarmManager.trackedSlots(for: Self.profileID, defaults: defaults) == [alarm.id: slot])
+    }
+
+    @Test
+    func `A plan whose profile was removed while it scheduled cancels its alarms and records nothing`() throws {
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("med-alarm-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let owner = PiruProfile.defaultOwner(name: "Me", id: UUID())
+        let alice = PiruProfile.new(name: "Alice", avatar: owner.avatar, color: owner.color)
+        try ProfileRegistry.save([owner, alice], to: folder)
+        #expect(MedAlarmManager.planOutcome(profileID: alice.id, generation: 3, currentGeneration: 3, directory: folder) == .record)
+        #expect(
+            MedAlarmManager.planOutcome(profileID: alice.id, generation: 3, currentGeneration: 4, directory: folder)
+                == .cancel(forgetTracked: true),
+        )
+
+        try ProfileRegistry.save([owner], to: folder)
+        #expect(
+            MedAlarmManager.planOutcome(profileID: alice.id, generation: 3, currentGeneration: 3, directory: folder)
+                == .cancel(forgetTracked: false),
+        )
     }
 }

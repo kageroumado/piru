@@ -49,6 +49,10 @@ final class DataStorageModel {
     /// The decrypted payload the merge-or-replace choice will restore, filled
     /// by whichever route the user took.
     private var pendingRestore: Data?
+    /// Whether a key this device holds sealed ``pendingRestore``
+    /// (``BackupCrypto/opensWithOwnKey(_:)``): only then does the restore
+    /// take the public links it carries.
+    private var pendingRestoreSealedWithOwnKey = false
 
     /// True while the latest iCloud backup downloads and opens for a restore.
     private(set) var isOpeningICloudBackup = false
@@ -91,7 +95,7 @@ final class DataStorageModel {
         }
     }
 
-    func finishPlainExport(_ result: Result<URL, Error>) {
+    func finishPlainExport(_ result: Result<URL, any Error>) {
         plainExportDocument = nil
         plainExportFilename = nil
         if case let .failure(error) = result {
@@ -116,7 +120,7 @@ final class DataStorageModel {
 
     /// Routes a picked file: a spreadsheet goes to the spreadsheet import, and every other file
     /// is read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
-    func route(picked result: Result<URL, Error>, context: ModelContext) async -> ImportStep {
+    func route(picked result: Result<URL, any Error>, context: ModelContext) async -> ImportStep {
         if case let .success(url) = result, Self.isSpreadsheet(url) {
             return .spreadsheet(url)
         }
@@ -142,6 +146,7 @@ final class DataStorageModel {
             return .overridesLibrary(overrides)
         case let .asksStrategy(data):
             pendingRestore = data
+            pendingRestoreSealedWithOwnKey = false
             return .asksStrategy
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
@@ -194,8 +199,9 @@ final class DataStorageModel {
     // MARK: - Restore
 
     /// Holds an unlocked backup's payload for the merge-or-replace choice.
-    func prepareRestore(plaintext: Data) {
-        pendingRestore = plaintext
+    func prepareRestore(_ unlocked: BackupFileImport.Unlocked) {
+        pendingRestore = unlocked.plaintext
+        pendingRestoreSealedWithOwnKey = unlocked.sealedWithOwnKey
     }
 
     /// Downloads and opens the latest automatic iCloud backup for the
@@ -213,7 +219,8 @@ final class DataStorageModel {
         }
         do {
             let opened = BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false)
-            pendingRestore = try await BackupFileImport.unlock(opened, passphrase: nil)
+            let unlocked = try await BackupFileImport.unlock(opened, passphrase: nil)
+            prepareRestore(unlocked)
             return .ready
         } catch BackupCrypto.BackupError.deviceKeyUnavailable {
             return .locked(BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false))
@@ -228,17 +235,19 @@ final class DataStorageModel {
     /// Replacing from the pending backup would reach the owner's other
     /// devices, so the replace is offered as Replace on This Device Only.
     var replaceTurnsSyncOff: Bool {
-        BackupManager.replaceReachesOtherDevices(of: pendingRestore)
+        BackupRestore.replaceReachesOtherDevices(of: pendingRestore)
     }
 
     /// Runs the pending restore. A replace with `turningSyncOff` turns sync
     /// off on this device first.
-    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false) async {
+    func executeRestore(_ strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
-        pendingRestore = nil
+        let ownKey = pendingRestoreSealedWithOwnKey
+        clearPending()
         do {
-            guard let summary = try await manager.restoreWithSummary(
+            guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+                sealedWithOwnKey: ownKey,
             ) else { return }
             if turningSyncOff {
                 await SyncDevicesModel.shared.load()
@@ -256,6 +265,7 @@ final class DataStorageModel {
 
     func clearPending() {
         pendingRestore = nil
+        pendingRestoreSealedWithOwnKey = false
     }
 
     // MARK: - Saved copies
@@ -265,21 +275,35 @@ final class DataStorageModel {
         // The copies recovery set aside are of the owner's store. The decoy
         // journal lists none, so none can be restored over it from there.
         let showsOwnJournal = ProfileDirectory.shared.lens == .real
-        recoverable = showsOwnJournal ? await Task.detached { StoreRecovery.recoverableStores() }.value : []
+        recoverable = showsOwnJournal ? await offMain { StoreRecovery.recoverableStores() } : []
         loadingRecoverable = false
     }
 
+    /// Public links still up after the last saved copy's restore, told with the restart.
+    private(set) var restoredLinksUp: PublicLinksStillUp.Notice?
+
     /// Swaps one saved copy into place. `true` means the caller should
-    /// raise the "restart Piru" confirmation.
-    func restoreRecoverable(_ store: RecoverableStore) -> Bool {
-        guard ProfileDirectory.shared.lens == .real else { return false }
+    /// raise the "restart Piru" confirmation, with ``restoredLinksUp`` when
+    /// it is set. A public link made after the copy loses its row and is
+    /// deleted from its server.
+    func restoreRecoverable(_ store: RecoverableStore) async -> Bool {
+        let directory = ProfileDirectory.shared
+        guard directory.lens == .real else { return false }
+        let service = PublicShareService.shared
+        restoredLinksUp = nil
         do {
-            try StoreRecovery.restore(from: store.url)
-            return true
+            try service.restoreSavedCopy(
+                at: store.url, replacing: directory.container(for: directory.owner.id, writable: false)?.mainContext,
+            ) {
+                try StoreRecovery.restore(from: store.url)
+            }
         } catch {
             notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)
             return false
         }
+        await service.askOwed(waitingAtMost: PublicLinksStillUp.wait)
+        restoredLinksUp = PublicLinksStillUp.notice(service: service)
+        return true
     }
 
     // MARK: - Delete
@@ -305,8 +329,11 @@ final class DataStorageModel {
         recoverable = []
         let cleanupErrors = await AllDataDeletion.resetEverythingElse(context: context)
         await loadRecoverable()
+        await PublicShareService.shared.askOwed(waitingAtMost: PublicLinksStillUp.wait)
         if !cleanupErrors.isEmpty {
             notice = Notice(title: String(localized: "Delete Failed"), message: cleanupErrors.joined(separator: "\n"))
+        } else if let linksUp = PublicLinksStillUp.notice() {
+            notice = Notice(title: linksUp.title, message: linksUp.message)
         }
     }
 }

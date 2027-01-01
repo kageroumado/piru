@@ -122,6 +122,10 @@ nonisolated struct PiruFile: Codable, Sendable {
     /// (so a build without profiles restores the owner's). See
     /// ``PiruProfilesSection``.
     var profiles: PiruProfilesSection?
+    /// The journal's public links, in a sealed backup alone
+    /// (``DataExportImport/publishedShareRecords(in:)``). Each holds the key that opens its link
+    /// and the token that manages it, so no file written in the clear carries the section.
+    var publishedShares: [PiruPublishedShareData]?
 }
 
 extension PiruFile {
@@ -152,6 +156,7 @@ extension PiruFile {
         notificationPreferences = try c.decodeIfPresent(PiruNotificationPreferencesData.self, forKey: .notificationPreferences)
         settings = try c.decodeIfPresent(PiruSettingsData.self, forKey: .settings)
         profiles = try c.decodeIfPresent(PiruProfilesSection.self, forKey: .profiles)
+        publishedShares = try c.decodeIfPresent([PiruPublishedShareData].self, forKey: .publishedShares)
     }
 }
 
@@ -423,11 +428,34 @@ extension DataExportImport {
 // MARK: - Piru Native Export / Import
 
 extension DataExportImport {
-    private nonisolated static var appVersionString: String {
+    nonisolated static var appVersionString: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return "Piru \(version) (\(build))"
+    }
+
+    /// One dose as the Piru file writes it.
+    nonisolated static func piruDoseData(_ e: DoseEntry) -> PiruDoseData {
+        PiruDoseData(
+            id: e.id,
+            substance: e.substance, amount: e.amount, unit: e.unit, route: e.route,
+            saltForm: e.saltForm,
+            substanceUID: e.substanceUID, isomer: e.isomer, releaseForm: e.releaseForm,
+            productName: e.productName, displayNameSnapshot: e.displayNameSnapshot,
+            timestamp: e.timestamp.msSince1970,
+            endTime: e.endTime.flatMap { $0 > e.timestamp ? $0.msSince1970 : nil },
+            timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
+            notes: e.notes, tags: e.tags,
+            isBackgroundMed: e.isBackgroundMed,
+            locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
+            isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
+            isExcludedFromInventory: e.isExcludedFromInventory,
+            amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
+            hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
+            volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
+            combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
+        )
     }
 
     @MainActor
@@ -450,34 +478,19 @@ extension DataExportImport {
         let favorites = try context.fetch(FetchDescriptor<FavoriteSubstance>())
         let inventoryItems = try context.fetch(FetchDescriptor<InventoryItem>())
 
-        func doseData(_ e: DoseEntry) -> PiruDoseData {
-            PiruDoseData(
-                id: e.id,
-                substance: e.substance, amount: e.amount, unit: e.unit, route: e.route,
-                saltForm: e.saltForm,
-                substanceUID: e.substanceUID, isomer: e.isomer, releaseForm: e.releaseForm,
-                productName: e.productName, displayNameSnapshot: e.displayNameSnapshot,
-                timestamp: e.timestamp.msSince1970,
-                endTime: e.endTime.flatMap { $0 > e.timestamp ? $0.msSince1970 : nil },
-                timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
-                notes: e.notes, tags: e.tags,
-                isBackgroundMed: e.isBackgroundMed,
-                locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
-                isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
-                isExcludedFromInventory: e.isExcludedFromInventory,
-                amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
-                hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
-                volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
-                combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
-            )
+        // Every dose and note is read once and grouped by session here: each session's own
+        // relationship read is another fetch. Ordered as `orderedDoses` and `orderedNotes`.
+        let dosesBySession = Dictionary(grouping: allEntries.filter { !$0.isGone }) { $0.session?.persistentModelID }
+        let notesBySession = try Dictionary(grouping: context.fetch(FetchDescriptor<SessionNote>()).filter { !$0.isGone }) {
+            $0.session?.persistentModelID
         }
-
         let sessionData = sessions.map { session in
             PiruSessionData(
                 id: session.id, startDate: session.startDate.msSince1970,
                 title: session.title, note: session.note,
-                doses: session.orderedDoses.map(doseData),
-                notes: session.orderedNotes.map(PiruSessionNoteData.init),
+                doses: (dosesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }.map(piruDoseData),
+                notes: (notesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }
+                    .map(PiruSessionNoteData.init),
                 checkInIntervalMinutes: session.checkInIntervalMinutes,
                 checkInOffsetMinutes: session.checkInOffsetMinutes,
                 checkInOffered: session.checkInOffered,
@@ -489,7 +502,7 @@ extension DataExportImport {
         let orphans = allEntries
             .filter { $0.session == nil }
             .sorted { $0.timestamp < $1.timestamp }
-            .map(doseData)
+            .map(piruDoseData)
 
         let daily = dailyDoses.map { item in
             PiruDailyDoseData(
@@ -603,12 +616,14 @@ extension DataExportImport {
     /// Restores every store section of a Piru-native file and returns its
     /// settings section plus structured import counts.
     /// Store rows always merge: a replace runs this against a store it has
-    /// just emptied, so the merge restores exactly.
+    /// just emptied, so the merge restores exactly. Public links are taken
+    /// only under `links` (``importNativeRecords(_:context:links:)``).
     @MainActor
     static func importPiruNative(
         data: Data,
         context: ModelContext,
         customStore: CustomSubstanceStore,
+        links: PublicShareRestorePolicy? = nil,
     ) throws -> (settings: PiruSettingsData?, summary: ImportSummary) {
         let file = try JSONDecoder().decode(PiruFile.self, from: data)
         var summary = ImportSummary()
@@ -837,7 +852,7 @@ extension DataExportImport {
         }
         InventoryService.recomputeAll(in: context, notify: false)
 
-        try importNativeRecords(file, context: context)
+        try importNativeRecords(file, context: context, links: links)
         return (file.settings, summary)
     }
 }

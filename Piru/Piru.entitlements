@@ -4,8 +4,6 @@
 <dict>
 	<key>com.apple.developer.aps-environment</key>
 	<string>development</string>
-	<key>com.apple.developer.healthkit</key>
-	<true/>
 	<key>com.apple.developer.icloud-container-identifiers</key>
 	<array>
 		<string>iCloud.$(PIRU_BUNDLE_ID)</string>
@@ -25,6 +23,7 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(PIRU_APP_GROUP)</string>
+		<string>$(PIRU_AGENT_GROUP)</string>
 	</array>
 </dict>
 </plist>

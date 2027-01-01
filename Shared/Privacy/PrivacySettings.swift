@@ -17,13 +17,6 @@ nonisolated enum JournalLens: String, Sendable {
 /// shows, and every choice the decoy keeps, live on this device alone
 /// (``DeviceOnlyDefaults``), so a device backup says nothing of a decoy.
 nonisolated enum PrivacySettings {
-    static let lensKey = "privacy.lens"
-    static let appLockEnabledKey = "privacy.appLock.enabled"
-    static let hidesDetailsKey = "privacy.hidesDetails"
-    static let blursAppSwitcherKey = "privacy.blursAppSwitcher"
-    static let hidesReminderNamesKey = "privacy.hidesReminderNames"
-    static let sealsWhenLockedKey = "privacy.sealsWhenLocked"
-
     static var defaults: UserDefaults {
         ProfileRegistry.groupDefaults
     }
@@ -38,10 +31,10 @@ nonisolated enum PrivacySettings {
     static func lens(defaults: UserDefaults = defaults) -> JournalLens {
         let device = DeviceOnlyDefaults.beside(defaults)
         guard device.isReadable else { return .decoy }
-        guard let stored = device.object(forKey: lensKey) else {
+        guard device.contains(.privacyLens) else {
             return device.choicesLost && ProfileRegistry.holdsDecoy(in: device.container) ? .decoy : .real
         }
-        return (stored as? String).flatMap(JournalLens.init(rawValue:)) ?? .decoy
+        return device[.privacyLens] ?? .decoy
     }
 
     /// The real lens is recorded as no value, so a device that never had a
@@ -49,9 +42,9 @@ nonisolated enum PrivacySettings {
     static func setLens(_ lens: JournalLens, defaults: UserDefaults = defaults) {
         let device = DeviceOnlyDefaults.beside(defaults)
         if lens == .real {
-            device.removeObject(forKey: lensKey)
+            device.remove(.privacyLens)
         } else {
-            device.set(lens.rawValue, forKey: lensKey)
+            device[.privacyLens] = lens
         }
         device.forgetLostChoices()
     }
@@ -68,11 +61,11 @@ nonisolated enum PrivacySettings {
     /// Whether App Lock is on. A mirror of the passcode item's presence in the
     /// Keychain, for the targets and launch paths that cannot read it.
     static func appLockEnabled(defaults: UserDefaults = defaults) -> Bool {
-        defaults.bool(forKey: appLockEnabledKey)
+        defaults[.appLockEnabled]
     }
 
     static func setAppLockEnabled(_ enabled: Bool, defaults: UserDefaults = defaults) {
-        defaults.set(enabled, forKey: appLockEnabledKey)
+        defaults[.appLockEnabled] = enabled
     }
 
     // MARK: - Outside Piru
@@ -82,45 +75,44 @@ nonisolated enum PrivacySettings {
     /// always on while the journal is sealed.
     static func hidesDetails(defaults: UserDefaults = defaults) -> Bool {
         if sealsWhenLocked(defaults: defaults) { return true }
-        let choices = journalChoices(defaults: defaults)
-        guard choices.object(forKey: hidesDetailsKey) != nil else { return appLockEnabled(defaults: defaults) }
-        return choices.bool(forKey: hidesDetailsKey)
+        return journalChoices(defaults: defaults)[.hidesDetails] ?? appLockEnabled(defaults: defaults)
     }
 
     static func setHidesDetails(_ hides: Bool, defaults: UserDefaults = defaults) {
-        journalChoices(defaults: defaults).set(hides, forKey: hidesDetailsKey)
+        let choices = journalChoices(defaults: defaults)
+        choices[.hidesDetails] = hides
     }
 
     /// A medication reminder reads "Time for your dose", naming neither the
     /// medication nor the amount. Off until chosen; ``hidesDetails`` hides more
     /// and wins over it.
     static func hidesReminderNames(defaults: UserDefaults = defaults) -> Bool {
-        journalChoices(defaults: defaults).bool(forKey: hidesReminderNamesKey)
+        journalChoices(defaults: defaults)[.hidesReminderNames]
     }
 
     static func setHidesReminderNames(_ hides: Bool, defaults: UserDefaults = defaults) {
-        journalChoices(defaults: defaults).set(hides, forKey: hidesReminderNamesKey)
+        let choices = journalChoices(defaults: defaults)
+        choices[.hidesReminderNames] = hides
     }
 
     /// The app-switcher card is blurred. On for everyone until switched off.
     static func blursAppSwitcher(defaults: UserDefaults = defaults) -> Bool {
-        let choices = journalChoices(defaults: defaults)
-        guard choices.object(forKey: blursAppSwitcherKey) != nil else { return true }
-        return choices.bool(forKey: blursAppSwitcherKey)
+        journalChoices(defaults: defaults)[.blursAppSwitcher]
     }
 
     static func setBlursAppSwitcher(_ blurs: Bool, defaults: UserDefaults = defaults) {
-        journalChoices(defaults: defaults).set(blurs, forKey: blursAppSwitcherKey)
+        let choices = journalChoices(defaults: defaults)
+        choices[.blursAppSwitcher] = blurs
     }
 
     // MARK: - Files
 
     /// Seal When iPhone Locks: every store is `NSFileProtectionComplete`.
     static func sealsWhenLocked(defaults: UserDefaults = defaults) -> Bool {
-        defaults.bool(forKey: sealsWhenLockedKey)
+        defaults[.sealsWhenLocked]
     }
 
     static func setSealsWhenLocked(_ seals: Bool, defaults: UserDefaults = defaults) {
-        defaults.set(seals, forKey: sealsWhenLockedKey)
+        defaults[.sealsWhenLocked] = seals
     }
 }

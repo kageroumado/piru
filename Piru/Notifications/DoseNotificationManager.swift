@@ -195,6 +195,8 @@ enum DoseNotificationManager {
     static func syncMedReminders(in context: ModelContext) {
         guard !context.container.isLaunchFallback, remindsFromCurrentJournal else { return }
         RoutineOccurrenceService.reconcile(in: context)
+        // The demo journal's routine is drawn, never reminded of.
+        guard !context.container.isDemoJournal else { return }
         scheduleMedReminders(in: context)
         pushMedsToWatch()
     }
@@ -204,9 +206,10 @@ enum DoseNotificationManager {
     /// reconcile (its fetches and its save) happens only when that decision
     /// found something to write. The reminder schedule is refreshed either way.
     static func syncMedRemindersIfNeeded(container: ModelContainer) async {
-        // The launch's temporary store lists no meds, and scheduling from it
-        // would withdraw every routine reminder (``ModelContainer/isLaunchFallback``).
-        guard !container.isLaunchFallback, remindsFromCurrentJournal else { return }
+        // The launch's temporary store lists no meds and the demo journal's are
+        // made up: scheduling from either would replace every routine reminder
+        // (``ModelContainer/staysInProcess``).
+        guard !container.staysInProcess, remindsFromCurrentJournal else { return }
         if await RoutineOccurrenceService.needsReconcile(container: container) {
             RoutineOccurrenceService.reconcile(in: container.mainContext)
             // Only a changed day changes the watch's checklist; the watch session
@@ -257,37 +260,45 @@ enum DoseNotificationManager {
         )
     }
 
-    /// Most recent matching logged dose per hourly or shifting-interval med
-    /// (keyed by `DailyDoseItem.syncID`). Fetches nothing when no med uses an
-    /// hourly or shifting interval.
+    /// Most recent matching logged dose, up to `now`, per shifting-interval med
+    /// (keyed by `DailyDoseItem.syncID`): the only schedules whose reminders
+    /// count from the last dose (``MedSchedule/nextIntervalReminderDates(intervalHours:frequency:intervalDays:shiftsFromLastDose:startDate:reminderTimesMinutes:lastDose:satisfiedSlots:satisfiedToday:limit:now:calendar:boundaryHour:)``).
+    /// Reads the journal newest first, only as far back as the oldest of those
+    /// last doses, and nothing when no med shifts.
     static func lastDoseAnchors(
         for items: [DailyDoseItem],
         in context: ModelContext,
         now: Date = .now,
     ) -> [UUID: MedSchedule.LastDoseAnchor] {
-        let intervalItems = items.filter { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
-        guard !intervalItems.isEmpty else { return [:] }
-        let entries = (try? context.fetch(FetchDescriptor<DoseEntry>(
-            predicate: #Predicate { $0.timestamp <= now },
-            sortBy: [SortDescriptor(\.timestamp, order: .reverse)],
-        ))) ?? []
-        return lastDoseAnchors(for: intervalItems, entries: entries, now: now)
+        let shifting = items.filter(\.usesShiftingInterval)
+        guard !shifting.isEmpty else { return [:] }
+        let products = CustomSubstanceStore.shared.productMeds
+        let matchers = shifting.map { AdherenceCalculator.MedMatcher($0, products: products) }
+        let doses = AdherenceCalculator.newestDoses(
+            in: context, through: now, accepting: matchers.map { matcher in { matcher.matches($0) } },
+        )
+        var anchors: [UUID: MedSchedule.LastDoseAnchor] = [:]
+        for (item, dose) in zip(shifting, doses) {
+            guard let dose else { continue }
+            anchors[item.syncID] = MedSchedule.LastDoseAnchor(timestamp: dose.timestamp, timeZoneIdentifier: dose.timeZoneIdentifier)
+        }
+        return anchors
     }
 
-    /// Pure extraction of the most recent matching dose per hourly or shifting-interval med.
+    /// ``lastDoseAnchors(for:in:now:)`` over doses already in hand.
     static func lastDoseAnchors(
         for items: [DailyDoseItem],
         entries: [DoseEntry],
         now: Date = .now,
     ) -> [UUID: MedSchedule.LastDoseAnchor] {
-        let intervalItems = items.filter { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
-        guard !intervalItems.isEmpty else { return [:] }
+        let shifting = items.filter(\.usesShiftingInterval)
+        guard !shifting.isEmpty else { return [:] }
         let products = CustomSubstanceStore.shared.productMeds
         let sorted = entries
             .filter { $0.timestamp <= now }
             .sorted { $0.timestamp > $1.timestamp }
         var anchors: [UUID: MedSchedule.LastDoseAnchor] = [:]
-        for item in intervalItems {
+        for item in shifting {
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)
             if let match = sorted.first(where: { matcher.matches($0) }) {
                 anchors[item.syncID] = MedSchedule.LastDoseAnchor(
@@ -372,7 +383,7 @@ enum DoseNotificationManager {
     /// **Follow-ups** ("still need to log?") can't be repeating triggers:
     /// cancelling today's re-ask would cancel every future day's too. So they
     /// are materialized as one-shot requests over a short rolling horizon
-    /// (``followUpHorizonDays``), re-derived on every sync. The cadence is the
+    /// (`MedRequestPlanner.followUpHorizonDays`), re-derived on every sync. The cadence is the
     /// med's Ask Again override when set, else the global default.
     private static func syncMedReminders(
         items: [DailyDoseItem],
@@ -418,12 +429,19 @@ enum DoseNotificationManager {
         // Read now, with the profile, so a switch before the task runs
         // cannot point the sweep at another profile's requests.
         let sweepPrefixes = [NotificationType.routine.identifierPrefix, NotificationType.routineFollowUp.identifierPrefix]
+        // A newer plan supersedes the one still being applied: the older stops at
+        // its next request, and this one waits for it, so the two never interleave.
+        let previous = pendingReplacement
+        previous?.cancel()
         pendingReplacement = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
             await ProfileScope.$pinned.withValue(profile) {
                 await replaceMedRequests(
                     primaries: primariesToAdd, followUps: followUpsToAdd,
                     sweepPrefixes: sweepPrefixes, generation: generation,
                 )
+                guard !Task.isCancelled else { return }
                 await MedAlarmManager.applyPlan(alarmPlan, profileID: profile, generation: generation)
             }
         }
@@ -467,353 +485,24 @@ enum DoseNotificationManager {
         alarmDeliveryActive: Bool = MedAlarmManager.canDeliverAlarms,
         now: Date = .now,
     ) -> MedRequestPlan {
-        var primaries: [PrimaryRequest] = []
-        var followUps: [FollowUpRequest] = []
-        var resyncAfter: Date?
-        let calendar = Calendar.current
-        let today = calendar.journalDay(for: now)
-
-        /// One slot's reminder and its re-asks: the primary (a repeating
-        /// trigger, or one-shots on its due days) and the follow-ups over the
-        /// rolling horizon, both leaving out today's when `satisfied`.
-        func appendRequests(
-            for notice: SlotNotice, timeMinutes: Int, cadence: [Int],
-            everyDay: Bool, isDue: (Date) -> Bool, satisfied: Bool,
-            includePrimary: Bool = true,
-        ) {
-            if includePrimary {
-                if let firings = primaryFirings(
-                    timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
-                ) {
-                    // One-shots standing in for a daily slot's repeating trigger:
-                    // the first sync after today's slot time (or after the first
-                    // one-shot, for a med not started yet) puts the trigger back.
-                    if everyDay {
-                        let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
-                        let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
-                        if let restorable {
-                            resyncAfter = min(resyncAfter ?? restorable, restorable)
-                        }
-                    }
-                    for firing in firings {
-                        primaries.append(PrimaryRequest(
-                            identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
-                            notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate,
-                        ))
-                    }
-                } else {
-                    primaries.append(PrimaryRequest(
-                        identifier: NotificationType.routine.identifier(anchor: notice.anchor),
-                        notice: notice, timeMinutes: timeMinutes, fireDate: nil,
-                    ))
-                }
-            }
-
-            guard followUpsAllowed, !cadence.isEmpty else { return }
-            let slots = followUpFireDates(
-                timeMinutes: timeMinutes, offsets: cadence, days: followUpHorizonDays,
-                skipToday: satisfied, isDue: isDue, now: now,
-            )
-            // Re-asks are silenced inside the quiet window (safety warnings
-            // and user-timed primaries are exempt).
-            for slot in slots where !NotificationPreferencesStore.isInQuietHours(slot.fireDate) {
-                followUps.append(FollowUpRequest(
-                    identifier: NotificationType.routineFollowUp.identifier(
-                        anchor: notice.anchor,
-                        ordinal: "\(slot.dayKey).\(slot.ordinal)",
-                    ),
-                    title: notice.title,
-                    body: notice.followUpBody,
-                    threadID: notice.threadID,
-                    skipTarget: notice.skipTarget,
-                    deepLink: notice.deepLink,
-                    fireDate: slot.fireDate,
-                    quiet: notice.quiet,
-                ))
-            }
-        }
-
-        if remindersAllowed {
-            let scheduled = items.filter(\.hasConfiguredReminder)
-
-            /// Per-(med × time) scheduling, frequency-aware: a daily med gets
-            /// a repeating calendar trigger, every other cadence one-shots on
-            /// its next due days, so a med is never reminded on a day it is
-            /// not due. Used for regular meds and for non-daily quiet meds
-            /// (which can't ride the daily repeating group).
-            func schedulePerMed(_ item: DailyDoseItem) {
-                // An `if`, not `??`: its autoclosure is MainActor-isolated
-                // (displayName is), and capturing the non-Sendable @Model in it
-                // trips strict concurrency's `sending` check under the Release
-                // compile.
-                let name = if let productName = item.productName {
-                    productName
-                } else {
-                    CustomSubstanceStore.shared.displayName(for: item.substance)
-                }
-                let doseText = "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))"
-                let cadence = item.askAgainOverrideMinutes ?? askAgainDefault
-                let schedule = (
-                    start: item.startDate, frequency: item.frequency,
-                    days: item.frequencyDays, interval: item.frequencyIntervalDays,
-                )
-                let isDue = { (day: Date) in
-                    MedSchedule.isDue(
-                        startDate: schedule.start, frequency: schedule.frequency,
-                        frequencyDays: schedule.days, intervalDays: schedule.interval, on: day,
-                    )
-                }
-                if item.isHourlyInterval || item.usesShiftingInterval {
-                    let effectiveTimes: [Int]
-                    let isWindowShifting: Bool
-                    let windowCutoff: Int?
-                    if item.hasDailyWindow, let cutoff = item.cutoffMinutes, let lead = item.preCutoffReminderMinutes {
-                        effectiveTimes = [MedSchedule.preCutoffReminderMinutes(
-                            cutoffMinutes: cutoff,
-                            leadMinutes: lead,
-                            windowStartMinutes: item.windowStartMinutes,
-                        )]
-                        isWindowShifting = true
-                        windowCutoff = cutoff
-                    } else {
-                        effectiveTimes = item.reminderTimesMinutes
-                        isWindowShifting = false
-                        windowCutoff = nil
-                    }
-                    let satisfiedMinutes: Set<Int> = Set(effectiveTimes.filter { time in
-                        let key = RoutineOccurrenceService.slotKey(
-                            substance: item.substance, substanceUID: item.substanceUID,
-                            route: item.route, slotMinutes: isWindowShifting ? nil : time,
-                        )
-                        return satisfiedSlots.contains(key)
-                    })
-                    let anySatisfied = satisfiedSlots.contains(RoutineOccurrenceService.slotKey(
-                        substance: item.substance, substanceUID: item.substanceUID,
-                        route: item.route, slotMinutes: nil,
-                    ))
-                    let firings = MedSchedule.nextIntervalReminderDates(
-                        intervalHours: item.intervalHours,
-                        frequency: item.frequency,
-                        intervalDays: item.frequencyIntervalDays,
-                        shiftsFromLastDose: item.shiftsFromLastDose,
-                        startDate: item.startDate,
-                        reminderTimesMinutes: effectiveTimes,
-                        lastDose: lastDoses[item.syncID],
-                        satisfiedSlots: satisfiedMinutes,
-                        satisfiedToday: isWindowShifting ? anySatisfied : false,
-                        limit: duePrimariesPerSlot,
-                        now: now,
-                        calendar: calendar,
-                    )
-                    let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
-                    let intervalBody = if let cutoff = windowCutoff {
-                        if let site = nextSites[item.substance] {
-                            String(localized: "Take \(name): \(doseText) by \(ClockTime.text(cutoff)). Next: \(site.inlineLabel).")
-                        } else {
-                            String(localized: "Take \(name): \(doseText) by \(ClockTime.text(cutoff)).")
-                        }
-                    } else if let site = nextSites[item.substance] {
-                        String(localized: "Time to log \(name): \(doseText). Next: \(site.inlineLabel).")
-                    } else {
-                        String(localized: "Time to log \(name): \(doseText).")
-                    }
-                    for fireDate in firings {
-                        let slotMin = MedSchedule.clockMinutes(of: fireDate, calendar: calendar)
-                        let occSlot: Int? = isWindowShifting ? nil : slotMin
-                        let slotKey = RoutineOccurrenceService.slotKey(
-                            substance: item.substance, substanceUID: item.substanceUID,
-                            route: item.route, slotMinutes: occSlot,
-                        )
-                        if calendar.journalDay(for: fireDate) == today, satisfiedSlots.contains(slotKey) {
-                            continue
-                        }
-                        let anchor = "\(anchorSlug(for: item)).\(item.sortOrder).interval.\(Int(fireDate.timeIntervalSince1970))"
-                        let notice = SlotNotice(
-                            anchor: anchor,
-                            title: hidesNames ? unnamedTitle : name,
-                            body: hidesNames ? "" : intervalBody,
-                            followUpBody: hidesNames
-                                ? String(localized: "Still need to log it?") : String(localized: "Still need to log \(name)?"),
-                            threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
-                            skipTarget: "slot|\(slotKey)",
-                            deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: slotMin).slug)?.absoluteString,
-                            quiet: item.isQuiet,
-                        )
-                        if !deliveredByAlarm {
-                            primaries.append(PrimaryRequest(
-                                identifier: NotificationType.routine.identifier(anchor: anchor),
-                                notice: notice,
-                                timeMinutes: slotMin,
-                                fireDate: fireDate,
-                            ))
-                        }
-                        if followUpsAllowed, !cadence.isEmpty {
-                            let maxOffset: Int? = windowCutoff.map { cutoff in
-                                max(0, Calendar.journalMinutes(ofSlot: cutoff) - Calendar.journalMinutes(ofSlot: slotMin))
-                            }
-                            for (ordinal, offset) in cadence.enumerated() where offset > 0 {
-                                if let maxOffset, offset >= maxOffset { continue }
-                                let followUpDate = fireDate.addingTimeInterval(TimeInterval(offset * 60))
-                                guard followUpDate > now, !NotificationPreferencesStore.isInQuietHours(followUpDate) else { continue }
-                                followUps.append(FollowUpRequest(
-                                    identifier: NotificationType.routineFollowUp.identifier(anchor: anchor, ordinal: "\(ordinal)"),
-                                    title: notice.title,
-                                    body: notice.followUpBody,
-                                    threadID: notice.threadID,
-                                    skipTarget: notice.skipTarget,
-                                    deepLink: notice.deepLink,
-                                    fireDate: followUpDate,
-                                    quiet: notice.quiet,
-                                ))
-                            }
-                        }
-                    }
-                    return
-                }
-                if item.hasDailyWindow, let cutoff = item.cutoffMinutes, let lead = item.preCutoffReminderMinutes {
-                    let fireTime = MedSchedule.preCutoffReminderMinutes(
-                        cutoffMinutes: cutoff,
-                        leadMinutes: lead,
-                        windowStartMinutes: item.windowStartMinutes,
-                    )
-                    let slotKey = RoutineOccurrenceService.slotKey(
-                        substance: item.substance, substanceUID: item.substanceUID,
-                        route: item.route, slotMinutes: nil,
-                    )
-                    let cutoffText = ClockTime.text(cutoff)
-                    let windowBody = if let site = nextSites[item.substance] {
-                        String(localized: "Take \(name): \(doseText) by \(cutoffText). Next: \(site.inlineLabel).")
-                    } else {
-                        String(localized: "Take \(name): \(doseText) by \(cutoffText).")
-                    }
-                    let notice = SlotNotice(
-                        anchor: "\(anchorSlug(for: item)).\(item.sortOrder).window.\(cutoff)",
-                        title: hidesNames ? unnamedTitle : name,
-                        body: hidesNames ? "" : windowBody,
-                        followUpBody: hidesNames
-                            ? String(localized: "Still need to log it?") : String(localized: "Still need to log \(name)?"),
-                        threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
-                        skipTarget: "slot|\(slotKey)",
-                        deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: item.windowStartMinutes ?? cutoff).slug)?.absoluteString,
-                        quiet: item.isQuiet,
-                    )
-                    let cutoffJournal = Calendar.journalMinutes(ofSlot: cutoff)
-                    let fireJournal = Calendar.journalMinutes(ofSlot: fireTime)
-                    let maxFollowUpOffset = max(0, cutoffJournal - fireJournal)
-                    let windowCadence = cadence.filter { $0 > 0 && $0 < maxFollowUpOffset }
-                    let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
-                    appendRequests(
-                        for: notice, timeMinutes: fireTime, cadence: windowCadence,
-                        everyDay: item.frequency == .daily, isDue: isDue,
-                        satisfied: satisfiedSlots.contains(slotKey),
-                        includePrimary: !deliveredByAlarm,
-                    )
-                    return
-                }
-                // An injected med names the rotation's next site, so the
-                // reminder answers "which side?" before the app is open.
-                let body = if let site = nextSites[item.substance] {
-                    String(localized: "Time to log \(name): \(doseText). Next: \(site.inlineLabel).")
-                } else {
-                    String(localized: "Time to log \(name): \(doseText).")
-                }
-                for time in item.reminderTimesMinutes.sorted() {
-                    let slotKey = RoutineOccurrenceService.slotKey(
-                        substance: item.substance, substanceUID: item.substanceUID,
-                        route: item.route, slotMinutes: time,
-                    )
-                    let notice = SlotNotice(
-                        // `sortOrder` disambiguates two meds sharing an identity
-                        // + route + time — without it their requests collide to
-                        // one identifier and the second silently wins.
-                        anchor: "\(anchorSlug(for: item)).\(item.sortOrder).\(time)",
-                        title: hidesNames ? unnamedTitle : name,
-                        body: hidesNames ? "" : body,
-                        // A question, deliberately — a follow-up re-asks, it
-                        // never implies the dose was taken or scolds.
-                        followUpBody: hidesNames
-                            ? String(localized: "Still need to log it?") : String(localized: "Still need to log \(name)?"),
-                        threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
-                        skipTarget: "slot|\(slotKey)",
-                        deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: time).slug)?.absoluteString,
-                        quiet: item.isQuiet,
-                    )
-                    let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
-                    appendRequests(
-                        for: notice, timeMinutes: time, cadence: cadence,
-                        everyDay: item.frequency == .daily, isDue: isDue,
-                        satisfied: satisfiedSlots.contains(slotKey),
-                        includePrimary: !deliveredByAlarm,
-                    )
-                }
-            }
-
-            // Regular meds: one primary per (med × time), frequency-aware.
-            for item in scheduled where !item.isQuiet {
-                schedulePerMed(item)
-            }
-
-            // Quiet meds: one grouped repeating primary per time-of-day
-            // group, firing at the group's earliest reminder time. Only
-            // daily-frequency meds can ride a repeating group; non-daily
-            // quiet meds (a weekly B12, say) fall back to their own
-            // due-day one-shots — at their cadence that's one quiet
-            // notification a week, not spam.
-            // A daily quiet med that has not started yet takes its own
-            // one-shot too, so the group never reminds it early.
-            let quiet = scheduled.filter(\.isQuiet)
-            let dailyQuiet = quiet.filter {
-                $0.frequency == .daily && !$0.hasDailyWindow && !$0.isHourlyInterval && !$0.usesShiftingInterval
-                    && AdherenceCalculator.isDue($0, on: today)
-            }
-            for item in quiet where !dailyQuiet.contains(where: { $0 === item }) {
-                schedulePerMed(item)
-            }
-            for group in MedTimeGroup.allCases {
-                let members: [(item: DailyDoseItem, time: Int)] = dailyQuiet.flatMap { item in
-                    item.reminderTimesMinutes
-                        .filter { MedTimeGroup.group(forMinutes: $0) == group }
-                        .map { (item, $0) }
-                }
-                guard let fireTime = members.map(\.time).min() else { continue }
-                let names = members.map { $0.item.productName ?? CustomSubstanceStore.shared.displayName(for: $0.item.substance) }
-                let uniqueNames = names.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-                let groupLabel = String(localized: group.label)
-                let title = String(localized: "\(groupLabel) supplements (\(uniqueNames.count))")
-                let anchor = "group.\(group.slug)"
-                let allSatisfied = members.allSatisfy { member in
-                    satisfiedSlots.contains(RoutineOccurrenceService.slotKey(
-                        substance: member.item.substance, substanceUID: member.item.substanceUID,
-                        route: member.item.route, slotMinutes: member.time,
-                    ))
-                }
-                let notice = SlotNotice(
-                    anchor: anchor,
-                    title: hidesNames ? unnamedTitle : title,
-                    body: hidesNames ? "" : uniqueNames.joined(separator: ", "),
-                    followUpBody: hidesNames
-                        ? String(localized: "Still need to log it?")
-                        : String(localized: "Still need your \(groupLabel.localizedLowercase) supplements?"),
-                    threadID: medThreadIdentifier(anchor: anchor),
-                    skipTarget: "group|\(group.slug)",
-                    deepLink: groupDeepLink(slug: group.slug)?.absoluteString,
-                    quiet: true,
-                )
-                appendRequests(
-                    for: notice, timeMinutes: fireTime, cadence: askAgainDefault,
-                    everyDay: true, isDue: { _ in true }, satisfied: allSatisfied,
-                )
-            }
-        }
-
-        return trimmed(
-            MedRequestPlan(primaries: primaries, followUps: followUps, resyncAfter: resyncAfter),
-            now: now, calendar: calendar,
+        var planner = MedRequestPlanner(
+            satisfiedSlots: satisfiedSlots,
+            askAgainDefault: askAgainDefault,
+            nextSites: nextSites,
+            lastDoses: lastDoses,
+            followUpsAllowed: followUpsAllowed,
+            hidesNames: hidesNames,
+            alarmDeliveryActive: alarmDeliveryActive,
+            now: now,
         )
+        return planner.plan(items, remindersAllowed: remindersAllowed)
     }
 
-    /// Swap the pending med requests for `primaries` and `followUps`, bailing
-    /// out the moment Delete Everything moves the journal generation on.
+    /// Make the pending med requests `primaries` and `followUps`, bailing out
+    /// the moment Delete Everything moves the journal generation on or a newer
+    /// plan supersedes this one. A request already pending as planned stays as
+    /// it is, so a reminder is never missing while the rest are written; one
+    /// that changed is added over itself, and one no longer planned is removed.
     private static func replaceMedRequests(
         primaries primariesToAdd: [PrimaryRequest],
         followUps followUpsToAdd: [FollowUpRequest],
@@ -822,16 +511,12 @@ enum DoseNotificationManager {
     ) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
-        guard JournalResetGeneration.current() == generation else { return }
-        let stale = pending.map(\.identifier).filter { id in
-            sweepPrefixes.contains { id.hasPrefix($0) }
-        }
-        center.removePendingNotificationRequests(withIdentifiers: stale)
+        guard JournalResetGeneration.current() == generation, !Task.isCancelled else { return }
 
         // Requests added before permission is granted deliver once allowed;
         // permission is requested only from the management screen's header.
+        var planned: [(request: UNNotificationRequest, fireDate: Date?)] = []
         for primary in primariesToAdd {
-            guard JournalResetGeneration.current() == generation else { return }
             let notice = primary.notice
             let content = medReminderContent(
                 title: notice.title,
@@ -843,29 +528,21 @@ enum DoseNotificationManager {
                 deepLink: notice.deepLink,
                 quiet: notice.quiet,
             )
-            let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
                 guard fireDate > .now else { continue }
-                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, atClockTimeOf: fireDate)
+                planned.append((NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, atClockTimeOf: fireDate), fireDate))
             } else {
                 var components = DateComponents()
                 components.hour = primary.timeMinutes / 60
                 components.minute = primary.timeMinutes % 60
-                request = UNNotificationRequest(
+                planned.append((UNNotificationRequest(
                     identifier: primary.identifier,
                     content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true),
-                )
-            }
-            try? await center.add(request)
-            if JournalResetGeneration.current() != generation {
-                center.removePendingNotificationRequests(withIdentifiers: [primary.identifier])
-                return
+                ), nil))
             }
         }
-
         for followUp in followUpsToAdd {
-            guard JournalResetGeneration.current() == generation else { return }
             guard followUp.fireDate > .now else { continue }
             let content = medReminderContent(
                 title: followUp.title,
@@ -877,24 +554,94 @@ enum DoseNotificationManager {
                 deepLink: followUp.deepLink,
                 quiet: followUp.quiet,
             )
-            try? await center.add(NotificationDisclosure.oneShot(
+            planned.append((NotificationDisclosure.oneShot(
                 identifier: followUp.identifier, content: content, atClockTimeOf: followUp.fireDate,
-            ))
+            ), followUp.fireDate))
+        }
+
+        let pendingMeds = pending.filter { request in sweepPrefixes.contains { request.identifier.hasPrefix($0) } }
+        let changes = MedRequestFingerprint.changes(
+            pending: pendingMeds.map(MedRequestFingerprint.init),
+            planned: planned.map { MedRequestFingerprint($0.request) },
+        )
+        if !changes.remove.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: changes.remove)
+        }
+        for (request, fireDate) in planned where changes.add.contains(request.identifier) {
+            guard JournalResetGeneration.current() == generation, !Task.isCancelled else { return }
+            if let fireDate, fireDate <= .now { continue }
+            try? await center.add(request)
             if JournalResetGeneration.current() != generation {
-                center.removePendingNotificationRequests(withIdentifiers: [followUp.identifier])
+                center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
                 return
             }
         }
     }
 
-    /// How many days of one-shot follow-ups to keep materialized. Deliberately
-    /// short: every app open / dose commit / routine edit rolls the horizon
-    /// forward, and a small window limits pressure on iOS's 64-pending-request
-    /// cap — though many routines × follow-ups can still approach it, and iOS
-    /// drops the overflow silently (primaries enqueue first, so re-asks are
-    /// what would drop). If the app isn't opened for this many days the
-    /// primary (repeating) reminder still fires — only the re-asks pause.
-    private static let followUpHorizonDays = 3
+    /// What a med request says and when it fires, as compared between the
+    /// pending queue and a new plan: every field ``medReminderContent(title:body:type:category:threadID:skipTarget:deepLink:quiet:)``
+    /// and the trigger set. Two requests alike in all of them are the same reminder.
+    nonisolated struct MedRequestFingerprint: Equatable {
+        enum Trigger: Equatable {
+            case calendar(DateComponents, repeats: Bool)
+            /// A trigger a pending request cannot be compared by (an interval
+            /// counts from whenever it is read back); never equal to another.
+            case incomparable
+        }
+
+        let identifier: String
+        let title: String
+        let subtitle: String
+        let body: String
+        let category: String
+        let thread: String
+        let interruptionLevel: UInt
+        let relevanceScore: Double
+        let hasSound: Bool
+        let userInfo: NSDictionary
+        let trigger: Trigger
+
+        init(_ request: UNNotificationRequest) {
+            let content = request.content
+            identifier = request.identifier
+            title = content.title
+            subtitle = content.subtitle
+            body = content.body
+            category = content.categoryIdentifier
+            thread = content.threadIdentifier
+            interruptionLevel = content.interruptionLevel.rawValue
+            relevanceScore = content.relevanceScore
+            hasSound = content.sound != nil
+            userInfo = NSDictionary(dictionary: content.userInfo)
+            trigger = if let calendar = request.trigger as? UNCalendarNotificationTrigger {
+                .calendar(calendar.dateComponents, repeats: calendar.repeats)
+            } else {
+                .incomparable
+            }
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            guard lhs.trigger != .incomparable, rhs.trigger != .incomparable else { return false }
+            return lhs.identifier == rhs.identifier && lhs.title == rhs.title && lhs.subtitle == rhs.subtitle
+                && lhs.body == rhs.body && lhs.category == rhs.category && lhs.thread == rhs.thread
+                && lhs.interruptionLevel == rhs.interruptionLevel && lhs.relevanceScore == rhs.relevanceScore
+                && lhs.hasSound == rhs.hasSound && lhs.userInfo.isEqual(rhs.userInfo) && lhs.trigger == rhs.trigger
+        }
+
+        /// The pending identifiers to remove and the planned ones to add to turn
+        /// `pending` into `planned`. A planned identifier listed twice is the
+        /// later request, as adding both in order would leave it.
+        static func changes(pending: [Self], planned: [Self]) -> (add: Set<String>, remove: [String]) {
+            var latest: [String: Self] = [:]
+            for request in planned {
+                latest[request.identifier] = request
+            }
+            let pendingByID = Dictionary(pending.map { ($0.identifier, $0) }, uniquingKeysWith: { first, _ in first })
+            let add = Set(latest.values.filter { pendingByID[$0.identifier] != $0 }.map(\.identifier))
+            let remove = pendingByID.keys.filter { latest[$0] == nil }.sorted()
+            return (add, remove)
+        }
+    }
 
     /// How many upcoming due days a non-daily med materializes one-shot
     /// primaries for. Two keeps the next reminder scheduled across even a
@@ -984,18 +731,6 @@ enum DoseNotificationManager {
     private nonisolated static func dayKey(of day: Date, in calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d%02d%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
-    /// A med's stable identifier fragment: its identity key plus route,
-    /// sanitized to the notification-identifier grammar's alphabet.
-    private static func anchorSlug(for item: DailyDoseItem) -> String {
-        let raw = "\(item.identityKey)-\(item.route.rawValue)".lowercased()
-        let sanitized = raw.map { $0.isLetter || $0.isNumber ? $0 : "-" }
-        return String(sanitized)
-    }
-
-    private nonisolated static func medThreadIdentifier(anchor: String) -> String {
-        "piru.notif.thread.med.\(anchor)"
     }
 
     /// Shared content for a med reminder and its snooze-style follow-up: both
@@ -1133,17 +868,6 @@ enum DoseNotificationManager {
     /// Today action knows whose occurrences to mark without launching UI:
     /// `slot|<slotKey>` or `group|<groupSlug>`.
     nonisolated static let skipTargetUserInfoKey = "skipTarget"
-
-    /// `piru://quicklog?routine=<groupSlug>` — lands in quick-log with that
-    /// time-of-day group's meds staged (the query key stays `routine` for
-    /// deep-link compatibility).
-    private nonisolated static func groupDeepLink(slug: String) -> URL? {
-        var components = URLComponents()
-        components.scheme = DeepLink.scheme
-        components.host = "quicklog"
-        components.queryItems = [URLQueryItem(name: "routine", value: slug)]
-        return components.url
-    }
 }
 
 // MARK: - Notification Delegate
@@ -1172,13 +896,21 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         let skipTarget = userInfo[DoseNotificationManager.skipTargetUserInfoKey] as? String
         // Whose journal the request is about, from its identifier.
         let profile = ProfileScope.profileID(fromNotificationIdentifier: response.notification.request.identifier)
+        let identifier = response.notification.request.identifier
 
-        DispatchQueue.main.async {
+        Task { @MainActor in
             // Skip Today answers the action itself, once its work is done.
             var answersNow = true
             defer {
                 if answersNow { completionHandler() }
             }
+            #if os(macOS)
+                // A remote agent's sign-in: its sheet, which names no journal.
+                if identifier == AgentConnectPresenter.notificationIdentifier {
+                    if actionIdentifier == UNNotificationDefaultActionIdentifier { AgentConnectPresenter.open() }
+                    return
+                }
+            #endif
             // A reminder of a profile the journal on screen does not hold
             // (the decoy is showing): the tap opens Piru as it stands and
             // goes no further.
@@ -1226,6 +958,16 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             }
             return
         }
+        // Seal When iPhone Locks: an action taken on the Lock Screen finds the journal's key
+        // discarded, and reading it then stops the app. The action is answered at once and the
+        // skip waits for the unlock.
+        guard !StoreSeal.isShutNow else {
+            answer()
+            StoreSeal.whenOpen {
+                Task(name: "Skip Today after the unlock") { await skip(target, profile: profile) }
+            }
+            return
+        }
         Task(name: "Skip Today") {
             await skip(target, profile: profile)
             answer()
@@ -1233,7 +975,7 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
     }
 
     private static func skip(_ target: String, profile: UUID) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         ProfileScope.$pinned.withValue(profile) {
             DoseNotificationManager.skipMedsToday(
                 target: target, container: ProfileDirectory.shared.container(for: profile, writable: true),

@@ -8,7 +8,6 @@ import Observation
 final class PinnedInteractionSubstancesStore {
     static let shared = PinnedInteractionSubstancesStore()
 
-    nonisolated static let storageKey = "interactionCheckerPinnedSubstances"
     nonisolated static let maxPinned = 12
 
     @ObservationIgnored
@@ -18,20 +17,20 @@ final class PinnedInteractionSubstancesStore {
         didSet {
             guard substances != oldValue else { return }
             if substances.isEmpty {
-                defaults.removeObject(forKey: Self.storageKey)
+                defaults.remove(.interactionCheckerPinnedSubstances)
             } else {
-                defaults.set(substances, forKey: Self.storageKey)
+                defaults[.interactionCheckerPinnedSubstances] = substances
             }
         }
     }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        substances = Self.normalized(defaults.stringArray(forKey: Self.storageKey) ?? [])
+        substances = Self.normalized(defaults[.interactionCheckerPinnedSubstances])
     }
 
     func reloadFromDefaults() {
-        let stored = Self.normalized(defaults.stringArray(forKey: Self.storageKey) ?? [])
+        let stored = Self.normalized(defaults[.interactionCheckerPinnedSubstances])
         if stored != substances { substances = stored }
     }
 

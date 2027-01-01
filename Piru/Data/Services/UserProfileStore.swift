@@ -205,7 +205,7 @@ final class UserProfileStore {
     private static var sourcePriorityDBURL: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
-        return docs.appendingPathComponent("piru-user-prefs.sqlite")
+        return docs.appending(path: "piru-user-prefs.sqlite")
     }
 
     /// Persist the chosen catalog mode (`.full` or `.medical`).

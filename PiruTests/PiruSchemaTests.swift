@@ -51,7 +51,7 @@ struct PiruSchemaTests {
 
     @Test
     func `deleting the journal empties every model and remains empty after reopening`() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("journal-reset-\(UUID()).store")
+        let url = FileManager.default.temporaryDirectory.appending(path: "journal-reset-\(UUID()).store")
         try autoreleasepool {
             let container = try ModelContainer(for: Schema(PiruSchema.models), configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
             let context = container.mainContext
@@ -78,6 +78,10 @@ struct PiruSchemaTests {
             context.insert(LabMeasurement(value: 100, note: "Private result"))
             context.insert(DiaryPage(dayKey: "2026-12-23"))
             context.insert(Appointment(date: .now, who: "Private name"))
+            context.insert(PublishedShare(
+                sessionID: session.id, shareID: "AAECAwQFBgcICQoL", host: "shares.example",
+                keyData: Data(repeating: 1, count: 32), manageTokenData: Data(repeating: 2, count: 32),
+            ))
             try context.save()
             for model in PiruSchema.models { #expect(try Self.count(model, in: context) > 0) }
             try DataExportImport.deleteAll(context: context)
@@ -124,9 +128,9 @@ struct PiruSchemaTests {
     @Test
     func `a full-schema store reopens read-only through PiruSchema and the widget's session query reads it`() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-schema-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-schema-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("default.store")
+        let url = dir.appending(path: "default.store")
 
         try autoreleasepool {
             let container = try ModelContainer(

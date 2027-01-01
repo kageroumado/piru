@@ -202,6 +202,15 @@ struct ByVolumeDosingTests {
         #expect(ByVolumeDosing.formatTrimmed(2.12) == "2.12")
     }
 
+    @Test
+    func `formatTrimmed takes the locale's decimal while the breadcrumb keeps a dot`() {
+        let french = Locale(identifier: "fr_FR")
+        #expect(ByVolumeDosing.formatTrimmed(5.2, locale: french) == "5,2")
+        #expect(ByVolumeDosing.formatTrimmed(0.12, locale: french) == "0,12")
+        #expect(ByVolumeDosing.formatTrimmed(1_500.5, locale: french) == "1500,5")
+        #expect(ByVolumeBreadcrumb.parse(ByVolumeBreadcrumb.make(volumeML: 568.25, abv: 5.2))?.volumeML == 568.25)
+    }
+
     // MARK: - Alcohol clearance band & Quick Log search row copy
 
     @Test

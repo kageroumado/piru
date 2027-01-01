@@ -31,6 +31,23 @@ import Observation
 @Observable
 final class ProtectedData {
     static let shared: ProtectedData = {
+        #if DEBUG
+            // `-piruLockedLaunch`: the first probe answers locked, the way a launch iOS made
+            // before the first unlock after a restart (a prewarm) does; the next return to the
+            // foreground opens the journal on the after-unlock path.
+            if ProcessInfo.processInfo.arguments.contains("-piruLockedLaunch") {
+                var answeredLocked = false
+                let shared = ProtectedData {
+                    guard answeredLocked else {
+                        answeredLocked = true
+                        return false
+                    }
+                    return ProtectedData.journalFilesAreReadable()
+                }
+                shared.observeSystem()
+                return shared
+            }
+        #endif
         let shared = ProtectedData()
         shared.observeSystem()
         return shared
@@ -41,7 +58,9 @@ final class ProtectedData {
 
     @ObservationIgnored private let probe: () -> Bool
     @ObservationIgnored private var pending: [() -> Void] = []
-    @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var waiters: [UUID: CheckedContinuation<Void, Never>] = [:]
+    /// The center removes an observer once its token is released.
+    @ObservationIgnored private var unlockObserver: NotificationCenter.ObservationToken?
 
     /// `probe` answers whether the files can be read now. The app's instance
     /// asks the files themselves (``journalFilesAreReadable(_:)``); a test
@@ -61,10 +80,28 @@ final class ProtectedData {
         }
     }
 
-    /// Returns once the files can be read.
+    /// Returns once the files can be read, or when the calling task is
+    /// cancelled: a caller reads ``isAvailable`` before it opens anything.
     func waitUntilAvailable() async {
         guard !isAvailable else { return }
-        await withCheckedContinuation { waiters.append($0) }
+        let id = UUID()
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                if Task.isCancelled {
+                    continuation.resume()
+                } else {
+                    waiters[id] = continuation
+                }
+            }
+        } onCancel: {
+            Task { @MainActor in self.releaseWaiter(id) }
+        }
+    }
+
+    /// Resumes the waiter `id` if it is still parked. A waiter the unlock
+    /// already resumed is gone from ``waiters``, so none resumes twice.
+    private func releaseWaiter(_ id: UUID) {
+        waiters.removeValue(forKey: id)?.resume()
     }
 
     /// Asks the probe again. The app calls this when iOS posts
@@ -78,8 +115,8 @@ final class ProtectedData {
         for item in work {
             item()
         }
-        let resumed = waiters
-        waiters = []
+        let resumed = waiters.values
+        waiters = [:]
         for waiter in resumed {
             waiter.resume()
         }
@@ -87,10 +124,10 @@ final class ProtectedData {
 
     private func observeSystem() {
         #if os(iOS)
-            NotificationCenter.default.addObserver(
-                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            unlockObserver = NotificationCenter.default.addObserver(
+                of: UIApplication.self, for: .protectedDataDidBecomeAvailable,
             ) { _ in
-                MainActor.assumeIsolated { ProtectedData.shared.refresh() }
+                ProtectedData.shared.refresh()
             }
         #endif
     }

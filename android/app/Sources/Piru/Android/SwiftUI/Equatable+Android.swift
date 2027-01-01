@@ -73,8 +73,8 @@ private struct AndroidEquatableKey<Content: Equatable>: Equatable {
 
 private struct AndroidTimelineGraphEquatableGate<Content: View & Equatable>: View {
     @Environment(\.colorScheme) private var colorScheme
-    @AppStorage(LaneModeDefaults.enabledKey) private var laneModeEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
+    @AppStorage(.stackedLanesEnabled) private var laneModeEnabled
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
     let content: Content
 
     var body: some View {

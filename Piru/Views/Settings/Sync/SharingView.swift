@@ -101,7 +101,7 @@ import SwiftUI
 
 /// Whether the Journal asks "Is your current session with…?" when someone logged around then.
 struct AskTogetherSection: View {
-    @AppStorage(TogetherQuestion.enabledKey) private var asks = true
+    @AppStorage(.togetherQuestionEnabled) private var asks
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
@@ -110,6 +110,7 @@ struct AskTogetherSection: View {
                 .onChange(of: asks) { TogetherQuestion.Current.shared.refresh(in: modelContext) }
         } footer: {
             Text("When someone logs around the same time as your current session (and nearby, if both entries include a location), the Journal asks whether you were together.")
+                .wrappingFooter()
         }
         .listRowBackground(CardBackground())
     }

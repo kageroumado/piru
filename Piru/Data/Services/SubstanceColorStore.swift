@@ -17,7 +17,7 @@ enum SubstanceColorStore {
     @MainActor
     static func defaultTint(for name: String) -> P3Color {
         if let substance = SubstanceLibrary.lookup(name) {
-            return SubstanceColorGenerator.color(for: substance).displayP3
+            return generatedTint(for: substance)
         }
         return SubstanceColorGenerator.color(category: .other, seed: name.lowercased()).displayP3
     }
@@ -29,9 +29,30 @@ enum SubstanceColorStore {
     static func installCatalogTints() {
         var tints: [String: P3Color] = [:]
         for substance in SubstanceLibrary.all {
-            tints[substance.name.lowercased()] = SubstanceColorGenerator.color(for: substance).displayP3
+            tints[substance.name.lowercased()] = generatedTint(for: substance)
         }
         CatalogTints.install(tints)
+    }
+
+    /// What ``SubstanceColorGenerator/color(for:)`` reads from a substance.
+    private struct GeneratorInputs: Hashable {
+        let category: SubstanceCategory
+        let substanceUID: String?
+        let name: String
+    }
+
+    /// Generated tints by everything the generator reads. The generator is a pure function of
+    /// those, so a held tint never goes stale; the launch's catalog install and default refresh
+    /// meet the same substances, and the second pays one dictionary read each.
+    @MainActor private static var generatedTints: [GeneratorInputs: P3Color] = [:]
+
+    @MainActor
+    private static func generatedTint(for substance: Substance) -> P3Color {
+        let inputs = GeneratorInputs(category: substance.category, substanceUID: substance.substanceUID, name: substance.name)
+        if let held = generatedTints[inputs] { return held }
+        let tint = SubstanceColorGenerator.color(for: substance).displayP3
+        generatedTints[inputs] = tint
+        return tint
     }
 
     /// Gives `name` a default-colored row when it has none. Returns the new
@@ -76,7 +97,7 @@ enum SubstanceColorStore {
         for row in matching {
             row.set(tint, usesDefault: usesDefault)
         }
-        try? context.save()
+        context.saveOrLog("substance color")
         ActiveSessionManager.shared.applyColorUpdates(allColors: (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? [])
     }
 
@@ -87,7 +108,7 @@ enum SubstanceColorStore {
         for row in rows where !row.usesDefault || row.isLegacy {
             row.set(defaultTint(for: row.substance), usesDefault: true)
         }
-        try? context.save()
+        context.saveOrLog("reset substance colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 
@@ -109,13 +130,14 @@ enum SubstanceColorStore {
             changed = true
         }
         guard changed else { return }
-        try? context.save()
+        context.saveOrLog("refresh substance colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 
     /// Mints a default row for every logged, stocked or scheduled substance
-    /// that lacks one: doses arriving from the watch and the widget's Take-Med
-    /// intent are written with no catalog at hand.
+    /// that lacks one. The app's own writes mint as they write
+    /// (``NamedRowWrite``); rows that arrive from elsewhere (sync, the widget's
+    /// Take-Med intent, which has no catalog at hand) are minted here.
     @DatabaseActor
     static func mintMissingRows(container: ModelContainer, defaults: @Sendable (String) -> P3Color) {
         let context = ModelContext(container)
@@ -186,7 +208,7 @@ enum SubstanceColorStore {
                 row.set(row.tint, usesDefault: false)
             }
         }
-        try? context.save()
+        context.saveOrLog("resolve legacy colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import Piru
 
@@ -95,5 +96,46 @@ struct MedicationAbroadTests {
 
         let encoded = DeepLink.encode(NavigatorSnapshot(selectedTab: .tools, paths: [.tools: [.tool(.medicationAbroad)]]))
         #expect(encoded?.absoluteString == "piru://tool/medicationAbroad")
+    }
+
+    @Test
+    func `Available travel countries exclude legality-only jurisdictions while direct lookup still resolves them`() throws {
+        let db = try DatabaseQueue()
+        try db.write { db in
+            try db.execute(sql: """
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, slug TEXT NOT NULL, display_name TEXT NOT NULL);
+                CREATE TABLE aliases (id INTEGER PRIMARY KEY, substance_id INTEGER NOT NULL, alias TEXT NOT NULL, country_codes TEXT);
+                CREATE TABLE substance_regulatory (
+                    substance_id INTEGER NOT NULL,
+                    country_code TEXT NOT NULL,
+                    legal_status TEXT,
+                    dispensing_status TEXT,
+                    status TEXT NOT NULL,
+                    schedule TEXT,
+                    approved_generic_name TEXT,
+                    legal_note TEXT,
+                    source_id INTEGER NOT NULL,
+                    dispensing_source_id INTEGER,
+                    legal_source_id INTEGER,
+                    PRIMARY KEY (substance_id, country_code)
+                );
+                INSERT INTO sources VALUES (1, 'openfda-ndc', 'openFDA NDC'), (2, 'dosewiki', 'dose.wiki');
+                INSERT INTO aliases VALUES (1, 1, 'Panadol', 'GB,AU');
+                INSERT INTO substance_regulatory VALUES
+                    (1, 'US', 'legal', 'otc', 'otc', NULL, NULL, NULL, 1, 1, 2),
+                    (1, 'TH', 'prohibited', 'none', 'prohibited', 'Category 1', NULL, NULL, 2, NULL, 2),
+                    (1, 'EU', 'controlled', 'rx', 'controlled_rx', NULL, NULL, NULL, 1, 1, 2);
+            """)
+        }
+
+        let pickerCountries = SubstanceReadModel.availableTravelCountries(db: db)
+        #expect(pickerCountries == ["AU", "GB", "US"])
+        #expect(!pickerCountries.contains("TH"))
+        #expect(!pickerCountries.contains("EU"))
+
+        // Legality-only country TH still resolves cleanly on direct lookup.
+        let thEntry = try db.read { try SubstanceReadModel.regulatoryEntry(db: $0, substanceID: 1, countryCode: "TH") }
+        #expect(thEntry?.legalStatus == .prohibited)
+        #expect(thEntry?.shortBadge == "Prohibited · Category 1")
     }
 }

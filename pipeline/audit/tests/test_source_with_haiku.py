@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build"))
 
-from audit.source_with_haiku import (  # noqa: E402
+from audit.source_with_haiku import (
     HALF_LIFE,
     Claim,
     Doc,

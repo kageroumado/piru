@@ -26,9 +26,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
-      # RDKit is imported by the SMILES checks in test_sqlite.py, test_molecule_shapes.py
-      # and test_adjudicate.py.
-      - run: pip install ruff==0.17.8 rdkit==2026.9.3
+      # Pinned pipeline dependencies (matching pyproject.toml).
+      - run: pip install ruff==0.17.8 rdkit==2026.9.3 httpx==0.29.0 defusedxml==0.7.1
       - name: Ruff format check
         run: ruff format --check .
       - name: Ruff lint

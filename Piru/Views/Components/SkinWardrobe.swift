@@ -379,7 +379,7 @@ struct SkinEverythingOffer: View {
             CaptionedRowLabel(
                 title: "Everything, Forever",
                 systemImage: "sparkles",
-                caption: Text("Every skin there is and every skin still to come."),
+                caption: Text("Piru Pro plus every current and future skin."),
             )
             Spacer(minLength: 0)
             trailing()
@@ -457,7 +457,7 @@ private struct SkinShopNotices: ViewModifier {
 
     private var message: LocalizedStringResource {
         switch shop.notice {
-        case .pending: "The skin unlocks as soon as the purchase is approved."
+        case .pending: "Your purchase unlocks as soon as it is approved."
         case .nothingToRestore: "This Apple Account has no Piru purchases."
         case .failed, nil: "Nothing was charged. You can try again."
         }

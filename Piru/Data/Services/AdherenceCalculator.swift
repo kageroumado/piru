@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 nonisolated enum AdherenceStatus {
     case complete
@@ -112,18 +113,32 @@ enum AdherenceCalculator {
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> Bool {
+        let history = MedHistory.readsHistory(item)
+            ? MedHistory(items: [item], entries: entries, calendar: calendar, boundaryHour: boundaryHour)
+            : MedHistory()
+        return isDue(
+            item, on: date, history: history,
+            includeOverdue: includeOverdue, calendar: calendar, boundaryHour: boundaryHour,
+        )
+    }
+
+    /// ``isDue(_:on:entries:includeOverdue:calendar:boundaryHour:)`` over a
+    /// ``MedHistory`` read once for a pass that asks about many days.
+    static func isDue(
+        _ item: DailyDoseItem,
+        on date: Date,
+        history: MedHistory,
+        includeOverdue: Bool = true,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Bool {
         let day = calendar.startOfDay(for: date)
         let start = calendar.startOfDay(for: item.startDate)
         guard day >= start else { return false }
 
         if let hours = item.intervalHours, hours > 0 {
             if hours < 24 { return true }
-            let products = CustomSubstanceStore.shared.productMeds
-            let matcher = MedMatcher(item, products: products)
-            let prior = entries
-                .filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) < day && matcher.matches($0) }
-                .max { $0.timestamp < $1.timestamp }
-                .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+            let prior = history.newest(of: item) { $0.journalDay < day }?.anchor
             guard let nextDue = MedSchedule.nextIntervalDueDate(
                 intervalHours: hours,
                 frequency: item.frequency,
@@ -141,12 +156,7 @@ enum AdherenceCalculator {
         }
 
         if item.usesShiftingInterval {
-            let products = CustomSubstanceStore.shared.productMeds
-            let matcher = MedMatcher(item, products: products)
-            let prior = entries
-                .filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) < day && matcher.matches($0) }
-                .max { $0.timestamp < $1.timestamp }
-                .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+            let prior = history.newest(of: item) { $0.journalDay < day }?.anchor
             return MedSchedule.isShiftingDayDue(
                 frequency: item.frequency,
                 intervalDays: item.frequencyIntervalDays,
@@ -234,7 +244,7 @@ enum AdherenceCalculator {
     /// `@Model` once for a scan over a whole journal: every `DailyDoseItem`
     /// property is a SwiftData getter, and reading them per dose costs more
     /// than the comparison itself. Matches exactly as ``MedSchedule/matches(entryKey:entryName:entryCombination:entryRoute:itemKey:itemName:itemRoute:products:)``.
-    struct MedMatcher {
+    nonisolated struct MedMatcher {
         private let product: MedSchedule.ProductMed?
         private let key: String
         private let name: String
@@ -297,6 +307,119 @@ enum AdherenceCalculator {
         }
     }
 
+    /// The doses of each med whose schedule counts from its last dose (every N
+    /// hours, or a shifting interval), read off the journal once for a pass that
+    /// asks about many days. A day's question is then a walk down that med's
+    /// doses, newest first, rather than a pass over the whole journal.
+    struct MedHistory {
+        /// One matching dose, with its own journal day.
+        struct Dose {
+            let timestamp: Date
+            /// The journal day the dose falls in on the clock of the zone it was logged in.
+            let journalDay: Date
+            let timeZoneIdentifier: String?
+
+            var anchor: MedSchedule.LastDoseAnchor {
+                MedSchedule.LastDoseAnchor(timestamp: timestamp, timeZoneIdentifier: timeZoneIdentifier)
+            }
+        }
+
+        /// Each med's doses, latest first; doses at one instant keep their order in the journal.
+        private var doses: [ObjectIdentifier: [Dose]] = [:]
+
+        /// A history holding no dose.
+        init() {}
+
+        /// Whether a med's schedule reads its dose history: a shifting interval,
+        /// or every N hours with N of a day or more. A fixed every-N-hours schedule
+        /// under a day repeats the same slots each day.
+        nonisolated static func readsHistory(_ item: DailyDoseItem) -> Bool {
+            item.usesShiftingInterval || (item.intervalHours ?? 0) >= 24
+        }
+
+        /// `entries` is the journal, in any order; each med that ``readsHistory(_:)``
+        /// keeps the doses that satisfy it.
+        init(
+            items: [DailyDoseItem],
+            entries: [DoseEntry],
+            products: [String: MedSchedule.ProductMed] = CustomSubstanceStore.shared.productMeds,
+            calendar: Calendar = .current,
+            boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        ) {
+            let tracked = items.filter(Self.readsHistory)
+            guard !tracked.isEmpty else { return }
+            let matchers = tracked.map { MedMatcher($0, products: products) }
+            var found: [[(dose: Dose, order: Int)]] = Array(repeating: [], count: tracked.count)
+            for (order, entry) in entries.enumerated() {
+                var candidate = MedMatcher.Dose(entry)
+                var day: Date?
+                for index in matchers.indices where matchers[index].matches(&candidate) {
+                    let journalDay = day ?? entry.journalDay(in: calendar, boundaryHour: boundaryHour)
+                    day = journalDay
+                    found[index].append((
+                        Dose(timestamp: entry.timestamp, journalDay: journalDay, timeZoneIdentifier: entry.timeZoneIdentifier),
+                        order,
+                    ))
+                }
+            }
+            for (item, matched) in zip(tracked, found) {
+                let sorted = matched.sorted {
+                    $0.dose.timestamp != $1.dose.timestamp ? $0.dose.timestamp > $1.dose.timestamp : $0.order < $1.order
+                }
+                doses[ObjectIdentifier(item)] = sorted.map(\.dose)
+            }
+        }
+
+        /// The latest dose of `item` that `accepts` takes: the one a scan of the
+        /// journal keeping the latest timestamp finds, the first in journal order
+        /// among doses logged at one instant. `nil` for a med the history was not
+        /// read for, or when no dose qualifies.
+        func newest(of item: DailyDoseItem, where accepts: (Dose) -> Bool) -> Dose? {
+            doses[ObjectIdentifier(item)]?.first(where: accepts)
+        }
+    }
+
+    /// The newest dose in `context` each of `wanted` accepts, `nil` where none
+    /// does, read latest first a page at a time until every one is answered:
+    /// a med taken this week is settled by the first page, where reading the
+    /// whole journal would cost a row per dose ever logged. `end`, when given,
+    /// leaves out doses after it.
+    nonisolated static func newestDoses(
+        in context: ModelContext,
+        through end: Date? = nil,
+        pageSize: Int = historyPageSize,
+        accepting wanted: [(DoseEntry) -> Bool],
+    ) -> [DoseEntry?] {
+        var found: [DoseEntry?] = Array(repeating: nil, count: wanted.count)
+        guard !wanted.isEmpty else { return found }
+        var open = Set(wanted.indices)
+        var descriptor = if let end {
+            FetchDescriptor<DoseEntry>(
+                predicate: #Predicate { $0.timestamp <= end },
+                sortBy: [SortDescriptor(\.timestamp, order: .reverse)],
+            )
+        } else {
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
+        }
+        descriptor.fetchLimit = pageSize
+        while !open.isEmpty, let page = try? context.fetch(descriptor), !page.isEmpty {
+            for entry in page {
+                for index in open where wanted[index](entry) {
+                    found[index] = entry
+                    open.remove(index)
+                }
+                if open.isEmpty { break }
+            }
+            guard page.count == pageSize else { break }
+            descriptor.fetchOffset = (descriptor.fetchOffset ?? 0) + page.count
+        }
+        return found
+    }
+
+    /// Doses per page of ``newestDoses(in:through:pageSize:accepting:)``: about
+    /// a month of a busy journal.
+    nonisolated static let historyPageSize = 256
+
     /// One journal day's adherence. `date` names the day (any instant on its
     /// calendar date; pass ``Foundation/Calendar/journalDay(for:boundaryHour:)``
     /// of an instant to ask about the day that instant falls in), and a dose
@@ -305,6 +428,10 @@ enum AdherenceCalculator {
     ///
     /// `scheduleOpens` is ``scheduleOpens(for:entries:now:calendar:boundaryHour:)``:
     /// a med listed there is due only from its day on.
+    ///
+    /// `allEntries` is the journal the interval schedules read their last dose
+    /// from (`entries` when `nil`). A pass over many days reads it once as
+    /// `medHistory` instead, which then stands in for it.
     static func adherence(
         for date: Date,
         entries: [DoseEntry],
@@ -313,12 +440,16 @@ enum AdherenceCalculator {
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
         scheduleOpens: [ObjectIdentifier: Date] = [:],
         allEntries: [DoseEntry]? = nil,
+        medHistory: MedHistory? = nil,
         now: Date = .now,
     ) -> DayAdherence {
         let day = calendar.startOfDay(for: date)
         let dayEntries = entries.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == day }
-        let history = allEntries ?? entries
         let products = CustomSubstanceStore.shared.productMeds
+        let history = medHistory ?? MedHistory(
+            items: dailyItems, entries: allEntries ?? entries, products: products,
+            calendar: calendar, boundaryHour: boundaryHour,
+        )
 
         // Filter to items due on this date, plus any scheduled med with a
         // matching dose logged before its start date (so a past custom-time
@@ -333,10 +464,10 @@ enum AdherenceCalculator {
             let scheduled: Bool
             var loggedLate = false
             if item.isHourlyInterval || item.usesShiftingInterval {
-                scheduled = isDue(item, on: day, entries: history, includeOverdue: false, calendar: calendar, boundaryHour: boundaryHour)
+                scheduled = isDue(item, on: day, history: history, includeOverdue: false, calendar: calendar, boundaryHour: boundaryHour)
                     && opensOk
                 if !scheduled, !itemDoses.isEmpty, opensOk {
-                    loggedLate = isDue(item, on: day, entries: history, includeOverdue: true, calendar: calendar, boundaryHour: boundaryHour)
+                    loggedLate = isDue(item, on: day, history: history, includeOverdue: true, calendar: calendar, boundaryHour: boundaryHour)
                 }
             } else {
                 scheduled = isDue(item, on: day, calendar: calendar) && opensOk
@@ -371,8 +502,7 @@ enum AdherenceCalculator {
                     hours: hours,
                     on: day,
                     dayDoses: itemDoses,
-                    history: history,
-                    products: products,
+                    medHistory: history,
                     now: now,
                     calendar: calendar,
                     boundaryHour: boundaryHour,
@@ -427,11 +557,6 @@ enum AdherenceCalculator {
         )
     }
 
-    /// Standard defaults: whether the adherence calendar draws a day's morning
-    /// and evening as separate halves. Off, each day is one circle and a dose
-    /// logged at any hour counts toward it, which suits logging after the fact.
-    static let splitsDayKey = "adherenceSplitsDay"
-
     /// Noon of the journal day, as minutes from the midnight that opens it —
     /// the seam the day's halves are cut at. A local clock hour, not a claim
     /// about anyone's morning.
@@ -481,6 +606,27 @@ enum AdherenceCalculator {
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> HourlyDaySlotPlan {
+        let medHistory = MedHistory.readsHistory(item)
+            ? MedHistory(items: [item], entries: history, products: products, calendar: calendar, boundaryHour: boundaryHour)
+            : MedHistory()
+        return hourlyDaySlotPlan(
+            for: item, hours: hours, on: day, dayDoses: dayDoses, medHistory: medHistory,
+            now: now, calendar: calendar, boundaryHour: boundaryHour,
+        )
+    }
+
+    /// ``hourlyDaySlotPlan(for:hours:on:dayDoses:history:products:now:calendar:boundaryHour:)``
+    /// over a ``MedHistory`` read once for a pass that asks about many days.
+    static func hourlyDaySlotPlan(
+        for item: DailyDoseItem,
+        hours: Int,
+        on day: Date,
+        dayDoses: [DoseEntry],
+        medHistory: MedHistory,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> HourlyDaySlotPlan {
         if !item.shiftsFromLastDose, hours < 24 {
             let anchor = item.reminderTimesMinutes.min {
                 Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
@@ -494,19 +640,12 @@ enum AdherenceCalculator {
         let normalizedDay = calendar.startOfDay(for: day)
         let isToday = calendar.isJournalDayToday(normalizedDay, now: now, boundaryHour: boundaryHour)
         let referenceNow = isToday ? now : calendar.journalDayStart(of: normalizedDay, boundaryHour: boundaryHour)
-        let matcher = MedMatcher(item, products: products)
         let sortedDayDoses = dayDoses
             .filter { !isToday || $0.timestamp <= now }
             .sorted { $0.timestamp < $1.timestamp }
-        let matchedUpToDay = history
-            .filter { entry in
-                let entryDay = entry.journalDay(in: calendar, boundaryHour: boundaryHour)
-                guard entryDay <= normalizedDay else { return false }
-                if isToday, entry.timestamp > now { return false }
-                return matcher.matches(entry)
-            }
-            .max { $0.timestamp < $1.timestamp }
-            .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+        let matchedUpToDay = medHistory.newest(of: item) { dose in
+            dose.journalDay <= normalizedDay && !(isToday && dose.timestamp > now)
+        }?.anchor
 
         let nextDue: (minutes: Int, dueDate: Date)? = if let candidate = MedSchedule.nextIntervalDueDate(
             intervalHours: hours,

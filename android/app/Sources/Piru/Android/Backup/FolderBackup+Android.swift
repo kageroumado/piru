@@ -24,17 +24,13 @@ final class FolderBackupManager {
 
     nonisolated static let filename = BackupManager.backupFilename
 
-    private static let folderURIKey = "backup.folder.uri"
-    private static let folderNameKey = "backup.folder.name"
-    private static let lastDateKey = "backup.folder.lastSuccessDate"
-    private static let writtenRevisionKey = "backup.folder.writtenRevision"
     /// Coalesces rapid foreground/background transitions.
     private static let minInterval: TimeInterval = 30
 
     private let defaults = UserDefaults.androidAppGroup ?? .standard
     private let revisionGate = BackupRevisionGate(
         defaults: UserDefaults.androidAppGroup ?? .standard,
-        key: FolderBackupManager.writtenRevisionKey,
+        key: DefaultsKey<String?>.backupFolderWrittenRevision.name,
     )
 
     /// Moves whenever a value kept in the defaults changes, so views reading one update.
@@ -56,13 +52,13 @@ final class FolderBackupManager {
     /// The folder backups go into, `nil` while folder backup is off.
     var folder: Folder? {
         _ = revision
-        guard let uri = choices.string(forKey: Self.folderURIKey) else { return nil }
-        return Folder(uri: uri, name: choices.string(forKey: Self.folderNameKey) ?? uri)
+        guard let uri = choices[.backupFolderURI] else { return nil }
+        return Folder(uri: uri, name: choices[.backupFolderName] ?? uri)
     }
 
     var lastBackupDate: Date? {
         _ = revision
-        let time = choices.double(forKey: Self.lastDateKey)
+        let time = choices[.backupFolderLastSuccessDate]
         return time > 0 ? Date(timeIntervalSince1970: time) : nil
     }
 
@@ -100,8 +96,8 @@ final class FolderBackupManager {
             }
         }
         let previous = self.folder
-        choices.set(folder.uri, forKey: Self.folderURIKey)
-        choices.set(folder.name, forKey: Self.folderNameKey)
+        choices[.backupFolderURI] = folder.uri
+        choices[.backupFolderName] = folder.name
         forgetRecord()
         if let previous { giveUp(previous) }
         await run(context: context, force: true)
@@ -110,8 +106,8 @@ final class FolderBackupManager {
     /// Stops backing up. The backup file stays in the folder.
     func disable() {
         let previous = folder
-        choices.removeObject(forKey: Self.folderURIKey)
-        choices.removeObject(forKey: Self.folderNameKey)
+        choices.remove(.backupFolderURI)
+        choices.remove(.backupFolderName)
         forgetRecord()
         if let previous { giveUp(previous) }
         destinationTurnedOff()
@@ -121,12 +117,12 @@ final class FolderBackupManager {
     /// Gives up the grant on `folder`, unless a journal backs up into it: the real and the decoy
     /// journal may have picked the same one, and Android grants a folder once.
     func giveUp(_ folder: Folder) {
-        guard folder.uri != self.folder?.uri, folder.uri != defaults.string(forKey: Self.folderURIKey) else { return }
+        guard folder.uri != self.folder?.uri, folder.uri != defaults[.backupFolderURI] else { return }
         AndroidBackupFolder.release(folder.uri)
     }
 
     private func forgetRecord() {
-        choices.removeObject(forKey: Self.lastDateKey)
+        choices.remove(.backupFolderLastSuccessDate)
         if Self.showsRealLens { revisionGate.reset() }
         revision += 1
     }
@@ -237,16 +233,18 @@ final class FolderBackupManager {
     /// The journal on screen is the user's own. A backup made while the decoy, a linked profile's
     /// journal or the launch's temporary store shows would replace theirs with it.
     private static func showsOwnJournal(_ context: ModelContext) -> Bool {
-        showsRealLens && ProfileScope.linkedProfile == nil && !context.container.isLaunchFallback
+        showsRealLens && ProfileScope.linkedProfile == nil && !context.container.staysInProcess
     }
 
     /// Every profile's journal, whichever one is open.
     private static func capture(container: ModelContainer) async throws -> BackupSnapshot {
         let directory = ProfileDirectory.shared
         guard directory.hasMultipleProfiles || directory.owner.avatar.photo != nil else {
-            return try await DataExportImport.captureBackup(container: container)
+            return try await DataExportImport.captureBackup(container: container, forSealedBackup: true)
         }
-        return try BackupSnapshot(file: DataExportImport.makeBackupFile(context: container.mainContext, directory: directory))
+        return try BackupSnapshot(
+            file: DataExportImport.makeBackupFile(context: container.mainContext, directory: directory, forSealedBackup: true),
+        )
     }
 
     private nonisolated static func seal(_ snapshot: BackupSnapshot, passphrase: String) async throws -> Data {
@@ -282,7 +280,7 @@ final class FolderBackupManager {
     }
 
     private func setLastBackup(_ date: Date) {
-        choices.set(date.timeIntervalSince1970, forKey: Self.lastDateKey)
+        choices[.backupFolderLastSuccessDate] = date.timeIntervalSince1970
         revision += 1
     }
 }
@@ -414,7 +412,7 @@ struct FolderBackupSection: View {
     /// backup key, until the key that device shows opens it.
     @State private var keySealedBackup: BackupFileImport.LockedBackup?
     /// The payload that key opened, merged once the key sheet has closed.
-    @State private var openedWithKey: Data?
+    @State private var openedWithKey: BackupFileImport.Unlocked?
     @State private var notice: String?
 
     var body: some View {
@@ -550,8 +548,10 @@ struct FolderBackupSection: View {
         let passphrase = unlockPassphrase
         Task {
             do {
-                let plaintext = try await Task.detached { try BackupCrypto.decrypt(envelope, passphrase: passphrase) }.value
-                try BackupManager.shared.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
+                let (plaintext, ownKey) = try await Task.detached {
+                    try (BackupCrypto.decrypt(envelope, passphrase: passphrase), BackupCrypto.opensWithOwnKey(envelope))
+                }.value
+                try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, sealedWithOwnKey: ownKey)
                 DataExportImport.refreshLiveStores(container: modelContext.container)
                 foundBackup = nil
                 pendingFolder = nil
@@ -574,10 +574,10 @@ struct FolderBackupSection: View {
     /// overwrite it with one sealed by this phone's passphrase.
     private func mergeOpenedWithKey() {
         defer { abandonPendingFolder() }
-        guard let plaintext = openedWithKey else { return }
+        guard let plaintext = openedWithKey?.plaintext else { return }
         openedWithKey = nil
         do {
-            try BackupManager.shared.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
+            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
             DataExportImport.refreshLiveStores(container: modelContext.container)
             notice = String(localized: "The backup was merged with your journal.")
         } catch {

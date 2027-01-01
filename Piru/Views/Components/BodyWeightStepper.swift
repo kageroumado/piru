@@ -217,18 +217,6 @@ struct BodyWeightStepper: View {
     private static var symbols: [String: String] = [:]
 }
 
-extension UnitMass {
-    /// The unit a body weight is entered in: pounds under the US and UK
-    /// measurement systems, kilograms elsewhere. The UK formats a weight in
-    /// stones and pounds, and a stepper steps in its smaller unit.
-    static func bodyWeightEntry(for locale: Locale) -> UnitMass {
-        switch locale.measurementSystem {
-        case .us, .uk: .pounds
-        default: .kilograms
-        }
-    }
-}
-
 extension Measurement where UnitType == UnitMass {
     /// A body weight to the whole unit, in the person's own system and the app
     /// language: "75 kg", "166 lb", "11 st, 12 lb", "75 кг".

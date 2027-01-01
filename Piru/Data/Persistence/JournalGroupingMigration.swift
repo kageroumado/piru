@@ -5,10 +5,6 @@ import Foundation
 /// Timeline's bubbles without the hour axis, so it becomes Timeline with the
 /// axis off; Substance and Category become Grouped with the matching key.
 enum JournalGroupingMigration {
-    static let groupingKey = "journalGrouping"
-    static let groupKeyKey = "journalGroupKey"
-    static let timelineAxisKey = "timelineShowsAxis"
-
     enum Outcome: Equatable {
         case unchanged
         case recentToTimeline
@@ -18,18 +14,18 @@ enum JournalGroupingMigration {
 
     @discardableResult
     static func migrate(in defaults: UserDefaults) -> Outcome {
-        switch defaults.string(forKey: groupingKey) {
+        switch defaults[.journalGroupingStoredName] {
         case "Recent":
-            defaults.set(JournalGrouping.timeline.rawValue, forKey: groupingKey)
-            defaults.set(false, forKey: timelineAxisKey)
+            defaults[.journalGrouping] = .timeline
+            defaults[.timelineShowsAxis] = false
             return .recentToTimeline
         case "Substance":
-            defaults.set(JournalGrouping.grouped.rawValue, forKey: groupingKey)
-            defaults.set(JournalGroupKey.substance.rawValue, forKey: groupKeyKey)
+            defaults[.journalGrouping] = .grouped
+            defaults[.journalGroupKey] = .substance
             return .substanceToGrouped
         case "Category":
-            defaults.set(JournalGrouping.grouped.rawValue, forKey: groupingKey)
-            defaults.set(JournalGroupKey.category.rawValue, forKey: groupKeyKey)
+            defaults[.journalGrouping] = .grouped
+            defaults[.journalGroupKey] = .category
             return .categoryToGrouped
         default:
             return .unchanged

@@ -21,8 +21,10 @@ struct WikidataCompound {
     let cas: String? // P231
     let inchiKey: String? // P235
     let smiles: String? // P233
+    let iupacName: String? // enriched via PubChem
+    let molecularFormula: String? // enriched via PubChem
     let pubchemCID: Int? // P662
-    let drugClass: [String] // P5642 (risk-factor) + drug-class labels via P31/P279
+    let drugClass: [String] // P2868 (subject has role) labels
     /// The seed category (e.g. "Designer drugs") this came from. Used for
     /// `category` mapping when nothing more specific is found.
     let seedCategory: WikidataSource.Seed
@@ -64,7 +66,7 @@ struct WikidataSource {
             switch self {
             // For broad structural classes we default to "Other" — many
             // members (e.g. tryptophan metabolites, melatonin) aren't
-            // recreational drugs. Specific drug-class P5642 labels override
+            // recreational drugs. Specific P2868 role labels override
             // this in CategoryMapper.
             case .phenethylamine: "Other"
             case .tryptamine: "Other"
@@ -120,9 +122,8 @@ struct WikidataSource {
     /// SPARQL: items that are transitive subclasses of `seed`. Wikidata
     /// models individual compounds as `wdt:P279*` (subclass-of) of their
     /// chemical-class hub, so this pattern enumerates them. Optional
-    /// CAS/InChIKey/SMILES/PubChem CID, plus P5642 (risk-factor, not drug-class
-    /// — returns empty for all tested compounds; category falls through to
-    /// seedCategory.defaultCategory or categoryFromTags).
+    /// CAS/InChIKey/SMILES/PubChem CID, plus P2868 (subject has role) for
+    /// pharmacological class labels.
     private func sparql(seed: Seed) -> String {
         """
         SELECT ?item ?itemLabel ?cas ?inchikey ?smiles ?pubchem (GROUP_CONCAT(DISTINCT ?classLabel; separator="|") AS ?classes) (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases)
@@ -132,7 +133,7 @@ struct WikidataSource {
           OPTIONAL { ?item wdt:P235 ?inchikey. }
           OPTIONAL { ?item wdt:P233 ?smiles. }
           OPTIONAL { ?item wdt:P662 ?pubchem. }
-          OPTIONAL { ?item wdt:P5642 ?class.
+          OPTIONAL { ?item wdt:P2868 ?class.
                      ?class rdfs:label ?classLabel.
                      FILTER (LANG(?classLabel) = "en") }
           OPTIONAL { ?item skos:altLabel ?alias.
@@ -140,6 +141,7 @@ struct WikidataSource {
           SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
         }
         GROUP BY ?item ?itemLabel ?cas ?inchikey ?smiles ?pubchem
+        ORDER BY ?item
         LIMIT 4000
         """
     }
@@ -153,7 +155,9 @@ struct WikidataSource {
                   let qid = item.components(separatedBy: "/").last,
                   let name = row["itemLabel"]?.value,
                   !name.isEmpty,
-                  !name.hasPrefix("Q") // unlabeled items echo back their QID
+                  // Unlabeled Wikidata items echo back their bare QID (e.g. "Q12345");
+                  // never drop real Q-initial drugs like Quetiapine, Quinine, Quazepam.
+                  name.range(of: #"^Q\d+$"#, options: .regularExpression) == nil
             else { continue }
 
             let aliases = (row["aliases"]?.value ?? "")
@@ -203,6 +207,8 @@ struct WikidataSource {
                 cas: cas,
                 inchiKey: inchi,
                 smiles: row["smiles"]?.value,
+                iupacName: nil,
+                molecularFormula: nil,
                 pubchemCID: pubchemCID,
                 drugClass: classes,
                 seedCategory: seed,
@@ -222,7 +228,7 @@ struct WikidataSource {
         // Category cascade:
         //   1. Explicit name override (modafinil → Eugeroic, salvinorin → Dysdelic).
         //   2. Tag-implied category (NBOMe/2C-x/DOx → Psychedelic, nitazene → Opioid).
-        //   3. Wikidata P5642 drug-class labels.
+        //   3. Wikidata P2868 pharmacological-role labels.
         //   4. Seed category default.
         let mapped = CategoryMapper.map(labels: c.drugClass, name: c.name)
         let category: String = if mapped != "Other" {
@@ -254,11 +260,15 @@ struct WikidataSource {
                 halfLifeMinutes: nil,
                 sources: sources,
                 tags: tags,
+                formula: c.molecularFormula,
             ),
             provenance: .wikidataPubchem,
             inchiKey: c.inchiKey,
             pubchemCID: c.pubchemCID,
             cas: c.cas,
+            smiles: c.smiles,
+            iupacName: c.iupacName,
+            molecularFormula: c.molecularFormula,
         )
     }
 

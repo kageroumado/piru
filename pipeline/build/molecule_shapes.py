@@ -236,6 +236,6 @@ def generate_molecule_shapes(
                 failed.append(key)
             else:
                 shapes[key] = shape
-        except Exception:  # noqa: BLE001 - one bad molecule must not sink the batch
+        except Exception:
             failed.append(key)
     return shapes, failed

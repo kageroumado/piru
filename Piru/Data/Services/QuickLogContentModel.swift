@@ -43,17 +43,18 @@ final class QuickLogContentModel {
         cachedTodayEntries.filter { !$0.isDeleted }
     }
 
-    /// The last week of logged doses, newest first — what the tray's
-    /// interaction check reads (``TrayInteractionCheck``), so a backdated dose
-    /// can meet what was running then. Not observed: the banner reads it from
-    /// its recheck, and re-runs on ``recentEntriesGeneration``.
+    /// The last two weeks of logged doses, newest first — what the tray's
+    /// interaction check reads (``TrayInteractionCheck``), so a staged or
+    /// backdated dose meets long-half-life compounds still running then.
+    /// Not observed: the banner reads it from its recheck, and re-runs on
+    /// ``recentEntriesGeneration``.
     @ObservationIgnored private(set) var recentEntries: [DoseEntry] = []
     /// Bumped on every ``recentEntries`` rebuild — the one observed value the
     /// tray's banner keys its recheck on.
     private(set) var recentEntriesGeneration = 0
 
     /// How far back ``recentEntries`` reaches.
-    static let recentEntriesSpan: TimeInterval = 7 * 86_400
+    static let recentEntriesSpan: TimeInterval = TrayInteractionCheck.lookback
 
     /// Doses logged today that satisfy `item`, by the shared adherence matcher.
     func takenToday(_ item: DailyDoseItem) -> Int {
@@ -127,7 +128,7 @@ final class QuickLogContentModel {
     func loadBrowseFamilies() async {
         let mode = UserProfileStore.shared.libraryMode
         guard browseFamilies.isEmpty || loadedLibraryMode != mode else { return }
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         if loadedLibraryMode != mode {
             clearBrowseSelection()
         }

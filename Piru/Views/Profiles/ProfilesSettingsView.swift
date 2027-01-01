@@ -151,8 +151,7 @@ private struct PeopleSection: View {
 /// One profile: avatar, name, and for the owner what only the owner has.
 private struct ProfileRow: View {
     let profile: PiruProfile
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     var body: some View {
         HStack(spacing: Spacing.lg) {

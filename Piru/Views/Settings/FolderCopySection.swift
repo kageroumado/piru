@@ -12,7 +12,7 @@ struct FolderBackupRow: View {
     @State private var showingPicker = false
 
     var body: some View {
-        if let name = manager.backupFolderName {
+        if let name = manager.folder.name {
             NavigationLink {
                 FolderBackupView()
             } label: {
@@ -48,7 +48,7 @@ struct FolderBackupView: View {
     var body: some View {
         List {
             Section {
-                if let name = manager.backupFolderName {
+                if let name = manager.folder.name {
                     LabeledContent {
                         Text(name).foregroundStyle(Theme.secondaryLabel)
                     } label: {
@@ -57,7 +57,7 @@ struct FolderBackupView: View {
                 }
 
                 BackupCopyStatusRow(
-                    isRunning: manager.status == .running, failure: manager.folderFailure, last: manager.lastFolderBackupDate,
+                    isRunning: manager.status == .running, failure: manager.folder.failure, last: manager.folder.lastBackupDate,
                 )
 
                 Button {
@@ -72,13 +72,14 @@ struct FolderBackupView: View {
                 }
 
                 Button(role: .destructive) {
-                    manager.forgetBackupFolder()
+                    manager.folder.forget()
                     dismiss()
                 } label: {
                     Label("Turn Off Folder Backup", systemImage: "xmark.circle")
                 }
             } footer: {
                 Text("Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.")
+                    .wrappingFooter()
             }
             .listRowBackground(CardBackground())
         }
@@ -102,7 +103,7 @@ private struct BackupFolderPicker: ViewModifier {
         let url: URL
         let bookmark: Data
         let name: String
-        let contents: BackupManager.FolderContents
+        let contents: FolderBackupCopy.Contents
     }
 
     @Binding var isPresented: Bool
@@ -164,15 +165,15 @@ private struct BackupFolderPicker: ViewModifier {
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         let bookmark: Data
         do {
-            bookmark = try BackupManager.bookmark(for: url)
+            bookmark = try FolderBackupCopy.bookmark(for: url)
         } catch {
             failure = error.localizedDescription
             return
         }
         // While the decoy shows, nothing is written to the folder and nothing
         // in it is read: it may hold the user's own backup.
-        let contents: BackupManager.FolderContents = manager.writesBackupFolder ? await BackupManager.contents(of: url) : .empty
-        let folder = PickedFolder(url: url, bookmark: bookmark, name: BackupManager.folderName(of: url), contents: contents)
+        let contents: FolderBackupCopy.Contents = manager.folder.showsOwnJournal ? await FolderBackupCopy.contents(of: url) : .empty
+        let folder = PickedFolder(url: url, bookmark: bookmark, name: FolderBackupCopy.folderName(of: url), contents: contents)
         if folder.contents == .empty {
             await use(folder)
         } else {

@@ -91,20 +91,28 @@ nonisolated enum DecoyRoutine {
 
 extension DecoyRoutine {
     /// Log `doses` into `context` the way a hand-logged dose is: a plain
-    /// entry with the catalog's identity, then grouped into sessions. An
-    /// entry carries nothing that says where it came from.
+    /// entry with the catalog's identity and its substance's color row, then
+    /// grouped into sessions. An entry carries nothing that says where it came
+    /// from. The color is the installed catalog tint: a fill can run before the
+    /// catalog is warm, and the launch's default refresh corrects the rest.
     @MainActor
     static func log(_ doses: [Dose], into context: ModelContext) {
         guard !doses.isEmpty else { return }
+        var colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         for dose in doses {
             context.insert(DoseEntry(
                 substance: dose.substance, amount: dose.amount, unit: dose.unit, route: .oral,
                 substanceUID: SubstanceLibrary.substanceUID(for: dose.substance),
                 timestamp: dose.timestamp,
             ))
+            if !colors.hasColor(for: dose.substance) {
+                let row = SubstanceColor(substance: dose.substance, tint: SubstanceColorStore.backgroundDefaults(dose.substance), usesDefault: true)
+                context.insert(row)
+                colors.append(row)
+            }
         }
-        try? context.save()
+        context.saveOrLog("decoy doses")
         SessionService.assignUnassignedDoses(in: context)
-        try? context.save()
+        context.saveOrLog("decoy sessions")
     }
 }

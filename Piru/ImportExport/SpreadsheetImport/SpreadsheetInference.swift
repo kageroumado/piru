@@ -22,7 +22,7 @@ extension SpreadsheetSubstanceMatch {
 }
 
 /// One column as the mapping screen shows it.
-struct SpreadsheetColumn: Identifiable, Equatable {
+nonisolated struct SpreadsheetColumn: Identifiable, Equatable, Sendable {
     let index: Int
     /// The header cell, or a spreadsheet-style letter when the sheet has no header.
     let title: String
@@ -39,7 +39,7 @@ struct SpreadsheetColumn: Identifiable, Equatable {
 
 /// A sheet read and understood: where its data starts, what each column
 /// appears to hold, and the mapping suggested from that.
-struct SpreadsheetAnalysis {
+nonisolated struct SpreadsheetAnalysis: Sendable {
     let table: DelimitedTable
     /// The record holding the column labels, or `nil` for a sheet with none.
     let headerRow: Int?
@@ -138,20 +138,72 @@ struct SpreadsheetAnalysis {
 /// are then assigned greedily,
 /// most confident first, each role and each column once; a column whose best
 /// remaining score is under ``threshold`` is ignored.
-enum SpreadsheetInference {
+nonisolated enum SpreadsheetInference {
     static let threshold = 0.35
     private static let sampleLimit = 400
 
+    /// The analysis with substance names resolved through `resolver`.
+    @MainActor
     static func analyze(
         _ table: DelimitedTable,
         resolver: @escaping SpreadsheetSubstanceResolver,
         region: String? = Locale.current.region?.identifier,
         decimalSeparator: String? = Locale.current.decimalSeparator,
     ) -> SpreadsheetAnalysis {
+        analyze(table, resolves: { resolver($0) != nil }, region: region, decimalSeparator: decimalSeparator)
+    }
+
+    /// ``analyze(_:resolver:region:decimalSeparator:)`` with the parsing off
+    /// the main actor: `resolver` is asked here about every cell the content
+    /// scores read, and every row of every column is parsed off it.
+    @MainActor
+    static func analyzeOffMain(
+        _ table: DelimitedTable,
+        resolver: SpreadsheetSubstanceResolver,
+        region: String? = Locale.current.region?.identifier,
+        decimalSeparator: String? = Locale.current.decimalSeparator,
+    ) async -> SpreadsheetAnalysis {
+        let resolved = sampledCells(table).filter { resolver($0) != nil }
+        return await analyze(table, resolved: resolved, region: region, decimalSeparator: decimalSeparator)
+    }
+
+    @concurrent
+    private static func analyze(
+        _ table: DelimitedTable, resolved: Set<String>, region: String?, decimalSeparator: String?,
+    ) async -> SpreadsheetAnalysis {
+        analyze(table, resolves: { resolved.contains($0) }, region: region, decimalSeparator: decimalSeparator)
+    }
+
+    /// The header record and the records below it.
+    private static func split(_ table: DelimitedTable) -> (headerRow: Int?, header: DelimitedRecord?, data: [DelimitedRecord]) {
         let headerRow = detectHeader(table.records)
         let headerIndex = headerRow.flatMap { row in table.records.firstIndex { $0.row == row } }
         let dataRecords = headerIndex.map { Array(table.records[($0 + 1)...]) } ?? table.records
-        let header = headerIndex.map { table.records[$0] }
+        return (headerRow, headerIndex.map { table.records[$0] }, dataRecords)
+    }
+
+    /// The non-empty cells the content scores read: every column of the
+    /// first ``sampleLimit`` data records.
+    private static func sampledCells(_ table: DelimitedTable) -> Set<String> {
+        let records = split(table).data.prefix(sampleLimit)
+        var cells = Set<String>()
+        for column in 0 ..< table.columnCount {
+            for record in records {
+                let cell = record.cell(column)
+                if !cell.isEmpty { cells.insert(cell) }
+            }
+        }
+        return cells
+    }
+
+    /// `resolves` answers whether a cell names a catalog substance.
+    private static func analyze(
+        _ table: DelimitedTable,
+        resolves: @escaping (String) -> Bool,
+        region: String?,
+        decimalSeparator: String?,
+    ) -> SpreadsheetAnalysis {
+        let (headerRow, header, dataRecords) = split(table)
         let width = table.columnCount
         let fallbackStyle = SpreadsheetNumberStyle.fallback(delimiter: table.delimiter, decimalSeparator: decimalSeparator)
 
@@ -177,7 +229,7 @@ enum SpreadsheetInference {
             headerUnits.append(SpreadsheetUnits.reading(ofHeader: title))
             let profile = ContentProfile(values: values, style: style) { name in
                 if let known = resolverCache[name] { return known }
-                let resolved = resolver(name) != nil
+                let resolved = resolves(name)
                 resolverCache[name] = resolved
                 return resolved
             }
@@ -195,7 +247,7 @@ enum SpreadsheetInference {
             columns.append(SpreadsheetColumn(
                 index: column,
                 title: title.isEmpty ? columnLetterTitle(column) : title,
-                samples: Array(values.uniqued(by: \.self).prefix(3)),
+                samples: Array(distinct(values).prefix(3)),
                 inferredRole: .ignore,
                 confidence: 0,
             ))
@@ -291,6 +343,12 @@ enum SpreadsheetInference {
 
     // MARK: - Helpers
 
+    /// `values` in order, each first occurrence only.
+    private static func distinct(_ values: [String]) -> [String] {
+        var seen = Set<String>()
+        return values.filter { seen.insert($0).inserted }
+    }
+
     /// For a sheet with no header: the unassigned column of the longest
     /// sentences, which is what a notes column looks like.
     private static func longTextColumn(_ records: [DelimitedRecord], roles: [SpreadsheetColumnRole]) -> Int? {
@@ -321,7 +379,7 @@ enum SpreadsheetInference {
 }
 
 /// What a column's values read as, computed once and scored per role.
-struct ContentProfile {
+nonisolated struct ContentProfile {
     let values: [String]
     let style: SpreadsheetNumberStyle
     private let resolves: (String) -> Bool
@@ -396,7 +454,7 @@ struct ContentProfile {
 }
 
 /// Reads yes/no cells in the languages headers are matched in.
-enum SpreadsheetFlag {
+nonisolated enum SpreadsheetFlag {
     static func parse(_ text: String) -> Bool? {
         let key = text.trimmingCharacters(in: .whitespaces).lowercased()
         if truthy.contains(key) { return true }

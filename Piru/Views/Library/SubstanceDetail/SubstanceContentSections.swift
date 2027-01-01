@@ -48,7 +48,8 @@ struct OverviewSection: View {
                         .buttonStyle(.plain)
                     }
                     if overview.machineTranslated {
-                        Label("Machine-translated from FreeOD Wiki", systemImage: "character.bubble")
+                        let sourceName = AppSources.displayName(for: overview.sourceSlug)
+                        Label("Machine-translated from \(sourceName)", systemImage: "character.bubble")
                             .font(.caption2)
                             .foregroundStyle(Theme.tertiaryLabel)
                     }

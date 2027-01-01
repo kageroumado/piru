@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 
 /// Record ids bound to the person who created them. A linked person's device may create and
 /// write only records whose id carries that person's tag, so no linked writer can claim a record
@@ -13,10 +14,16 @@ nonisolated enum SyncAuthorship {
 
     /// The person's tag: bytes 0–5, the low nibble of byte 6, and byte 7.
     private static func tag(of person: UUID) -> [UInt8] {
+        if let tag = tags.withLock({ $0[person] }) { return tag }
         var bytes = context
         withUnsafeBytes(of: person.uuid) { bytes.append(contentsOf: $0) }
-        return Array(SHA256.hash(data: bytes).prefix(8))
+        let tag = Array(SHA256.hash(data: bytes).prefix(8))
+        tags.withLock { $0[person] = tag }
+        return tag
     }
+
+    /// Each person's tag once hashed: a pass asks for the same few people's on every record.
+    private static let tags = Mutex<[UUID: [UInt8]]>([:])
 
     /// A fresh record id bound to `person`. `random` fills the free bits; tests pass a fixed one.
     static func id(for person: UUID, random: UUID = UUID()) -> UUID {

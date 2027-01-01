@@ -12,9 +12,9 @@ import Testing
 struct StoreHealthTests {
     private func tmpStoreURL() -> URL {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-healthtest-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-healthtest-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
+        return dir.appending(path: "default.store")
     }
 
     /// Seeds a store and lets go of it before returning.
@@ -46,7 +46,7 @@ struct StoreHealthTests {
     /// while the writer is still open captures frames no close has checkpointed;
     /// SQLite rebuilds the WAL index from the copied `-wal` on the next open.
     private func makeStoreWithUncheckpointedWAL(at url: URL) throws {
-        let source = url.deletingLastPathComponent().appendingPathComponent("source.store")
+        let source = url.deletingLastPathComponent().appending(path: "source.store")
         var config = Configuration()
         config.prepareDatabase { db in
             try db.execute(sql: "PRAGMA journal_mode = WAL")
@@ -198,7 +198,7 @@ struct StoreHealthTests {
         // A Core Data-shaped WAL store whose rows exist only as uncheckpointed
         // frames, with one of the counted tables missing.
         let url = tmpStoreURL()
-        let source = url.deletingLastPathComponent().appendingPathComponent("source.store")
+        let source = url.deletingLastPathComponent().appending(path: "source.store")
         var config = Configuration()
         config.prepareDatabase { db in
             try db.execute(sql: "PRAGMA journal_mode = WAL")

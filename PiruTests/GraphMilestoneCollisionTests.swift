@@ -15,13 +15,13 @@ struct GraphMilestoneCollisionTests {
     private let geom = Renderer.GraphGeometry(inset: 12, top: 40, width: 300, height: 120)
     private let eightAM = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: Date(timeIntervalSinceReferenceDate: 0))!
 
-    private func mark(_ symbol: String, x: CGFloat, y: CGFloat = 60, label: String = "~1:36 PM") -> Renderer.MilestonePlacement {
-        Renderer.MilestonePlacement(id: "\(symbol)|\(x)", x: x, y: y, symbol: symbol, color: .orange, label: label, showsLabel: true)
+    private func mark(_ symbol: String, x: CGFloat, y: CGFloat = 60, label: String = "~1:36 PM") -> TimelineGraphAnnotations.Placement {
+        TimelineGraphAnnotations.Placement(id: "\(symbol)|\(x)", x: x, y: y, symbol: symbol, color: .orange, label: label, showsLabel: true)
     }
 
-    private func resolved(_ marks: [Renderer.MilestonePlacement]) -> [Bool] {
+    private func resolved(_ marks: [TimelineGraphAnnotations.Placement]) -> [Bool] {
         var marks = marks
-        Renderer.resolveTimeCollisions(&marks, geom: geom)
+        TimelineGraphAnnotations.resolveTimeCollisions(&marks, geom: geom)
         return marks.map(\.showsLabel)
     }
 
@@ -49,7 +49,7 @@ struct GraphMilestoneCollisionTests {
     /// at an iPhone 18 Pro Max's width.
     private func placements(
         _ substances: [ActiveSubstanceState], zoomedTo window: ClosedRange<Double>? = nil,
-    ) -> (marks: [Renderer.MilestonePlacement], geom: Renderer.GraphGeometry) {
+    ) -> (marks: [TimelineGraphAnnotations.Placement], geom: Renderer.GraphGeometry) {
         let derived = TimelineCurveModel.computeDerived(
             substances: substances, markers: [], stackRedoses: false, dayBounded: false, currentTime: eightAM,
         )
@@ -80,9 +80,9 @@ struct GraphMilestoneCollisionTests {
         return (marks, geom)
     }
 
-    private func overlappingTimes(_ marks: [Renderer.MilestonePlacement], geom: Renderer.GraphGeometry) -> Int {
+    private func overlappingTimes(_ marks: [TimelineGraphAnnotations.Placement], geom: Renderer.GraphGeometry) -> Int {
         let frames = marks.filter(\.showsLabel).map {
-            Renderer.milestoneTimeFrame(x: $0.x, y: $0.y, label: $0.label, geom: geom)
+            TimelineGraphAnnotations.timeFrame(x: $0.x, y: $0.y, label: $0.label, geom: geom)
         }
         return frames.indices.reduce(0) { count, index in
             count + frames[(index + 1)...].count { $0.intersects(frames[index]) }

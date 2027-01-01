@@ -324,17 +324,15 @@ nonisolated extension QuickLogManifest {
 /// so the watch knows which of its changes a manifest already answers without comparing
 /// the two devices' clocks.
 nonisolated enum WatchMedChange {
-    static let key = "watchMedChange"
-
     /// The last change numbered (on the watch) or handled (on the phone).
     static func last(in defaults: UserDefaults = .standard) -> Int {
-        defaults.integer(forKey: key)
+        defaults[.watchMedChange]
     }
 
     /// The number of the watch's next change.
     static func next(in defaults: UserDefaults = .standard) -> Int {
         let next = last(in: defaults) + 1
-        defaults.set(next, forKey: key)
+        defaults[.watchMedChange] = next
         return next
     }
 
@@ -342,24 +340,21 @@ nonisolated enum WatchMedChange {
     /// a phone's number ahead of its own (a new watch, a reinstall), so the next change
     /// made there isn't read as answered already.
     static func record(_ number: Int, in defaults: UserDefaults = .standard) {
-        defaults.set(number, forKey: key)
+        defaults[.watchMedChange] = number
     }
 }
 
 /// Persistent deletion boundary shared by the phone and Watch wire format.
 nonisolated enum JournalResetGeneration {
-    static let key = "journalResetGeneration"
-    static let dateKey = "journalResetDate"
-
     static func current(in defaults: UserDefaults = .standard) -> Int {
-        defaults.integer(forKey: key)
+        defaults[.journalResetGeneration]
     }
 
     @discardableResult
     static func advance(in defaults: UserDefaults = .standard, at date: Date = Date()) -> Int {
         let next = current(in: defaults) + 1
-        defaults.set(next, forKey: key)
-        defaults.set(date, forKey: dateKey)
+        defaults[.journalResetGeneration] = next
+        defaults[.journalResetDate] = date
         return next
     }
 
@@ -371,7 +366,7 @@ nonisolated enum JournalResetGeneration {
     @discardableResult
     static func advanceForJournalChange(in defaults: UserDefaults = .standard) -> Int {
         let next = current(in: defaults) + 1
-        defaults.set(next, forKey: key)
+        defaults[.journalResetGeneration] = next
         return next
     }
 

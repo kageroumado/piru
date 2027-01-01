@@ -101,12 +101,14 @@ struct GlanceCard<Content: View>: View {
     let title: Text
     let route: PushRoute
     var isEstimation = false
+    var showsProMark = false
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         RouteLink(route) {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 GlanceCardHeader(icon: icon, iconTint: tint, title: title, titleColor: titleColor) {
+                    if showsProMark { ClubMark() }
                     if isEstimation { EstimationTag() }
                     GlanceCardChevron()
                 }

@@ -6,11 +6,6 @@ import UniformTypeIdentifiers
     import CoreTransferable
 #endif
 
-nonisolated extension UTType {
-    /// A sealed session share, `.pirushare`.
-    static let piruShare = UTType(exportedAs: "glass.kagerou.piru.share")
-}
-
 enum SessionSharingError: Error, LocalizedError, Equatable {
     case nothingToSend
     case noRecipients
@@ -20,6 +15,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
     case fromYourself
     case keyChanged(name: String)
     case ownCode
+    case demoJournal
 
     var errorDescription: String? {
         switch self {
@@ -32,6 +28,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case let .keyChanged(name):
             String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")
         case .ownCode: String(localized: "That's your own invite. Scan theirs.")
+        case .demoJournal: String(localized: "Sessions in the demo journal can't be shared.")
         }
     }
 }
@@ -44,7 +41,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
 enum ShareSender {
     /// The folder the files are written to; cleared on every new send.
     static var outbox: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("PiruShares", isDirectory: true)
+        FileManager.default.temporaryDirectory.appending(path: "PiruShares", directoryHint: .isDirectory)
     }
 
     nonisolated static let fileExtension = "pirushare"
@@ -66,6 +63,7 @@ enum ShareSender {
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
     ) async throws -> URL {
+        guard session.modelContext?.container.isDemoJournal != true else { throw SessionSharingError.demoJournal }
         let recipients = people.compactMap { person in person.key.map { (id: person.id, key: $0) } }
         guard !recipients.isEmpty else { throw SessionSharingError.noRecipients }
         guard !(session.doses ?? []).isEmpty else { throw SessionSharingError.nothingToSend }
@@ -94,7 +92,7 @@ enum ShareSender {
         )
         let envelope = try ShareEnvelope.seal(share.encoded(), from: identity, to: recipients)
         try? FileManager.default.removeItem(at: outbox)
-        let folder = outbox.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let folder = outbox.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(fileName(for: snapshot.title))
         try envelope.encoded().write(to: url, options: .atomic)
@@ -287,6 +285,8 @@ enum ShareReceiver {
             try ProfileScope.$pinned.withValue(person.id) {
                 try store(opened.share.side, in: container.mainContext)
             }
+            // Doses written by another device's app: the launch's arrival passes take them.
+            LaunchPassGate.recordArrivals(in: person.id)
         }
         DoseLogService.shared.changed(in: person.id)
         let linked = try link(opened.share.side, directory: directory)

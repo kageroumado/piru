@@ -62,7 +62,7 @@ struct AppUpdateSection: View {
 
 /// The switch for the daily question to GitHub.
 struct UpdateCheckSection: View {
-    @AppStorage(AppUpdateCheck.enabledKey) private var isEnabled = true
+    @AppStorage(.appUpdateCheckEnabled) private var isEnabled
 
     var body: some View {
         if AppUpdateCheck.isOffered {

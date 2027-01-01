@@ -125,8 +125,8 @@ struct SolutionMathView: View {
 
             if let result {
                 let formatted = result.truncatingRemainder(dividingBy: 1) == 0
-                    ? String(format: "%.0f", result)
-                    : String(format: "%.4g", result)
+                    ? result.formatted(.number.precision(.fractionLength(0)).grouping(.never))
+                    : result.formatted(.number.precision(.significantDigits(1 ... 4)).grouping(.never))
 
                 Text("\(formatted) \(resultUnit)")
                     .font(.piru(.title, weight: .bold))

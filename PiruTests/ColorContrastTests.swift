@@ -35,9 +35,9 @@ import Testing
 @Suite("Color contrast")
 struct ColorContrastTests {
     /// Measured `.ultraThinMaterial` card fill, light mode.
-    static let cardLight = RGB(hex: "F5F5F5")
+    static let cardLight = RGB(Oklch(l: 0.9702, c: 0, h: 0).displayP3.color, style: .light)
     /// `Theme.cardBackground` dark mode (its hardcoded `0.067`).
-    static let cardDark = RGB(hex: "111111")
+    static let cardDark = RGB(Oklch(l: 0.1776, c: 0, h: 0).displayP3.color, style: .dark)
 
     /// WCAG AA, normal-size text.
     static let textGate = 4.5
@@ -537,14 +537,6 @@ struct RGB {
 
     init(r: Double, g: Double, b: Double) {
         self.r = r; self.g = g; self.b = b
-    }
-
-    init(hex: String) {
-        var value: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&value)
-        r = Double((value >> 16) & 0xFF) / 255
-        g = Double((value >> 8) & 0xFF) / 255
-        b = Double(value & 0xFF) / 255
     }
 
     /// Resolves a (possibly dynamic) SwiftUI color for one interface style.

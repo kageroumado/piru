@@ -33,6 +33,14 @@
  },
  {
   "source": "dosewiki",
+  "substance": "4-AcO-DALT",
+  "route": "inhalation",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"threshold\": 2.0, \"light\": {\"lower\": 5.0, \"upper\": 8.0}, \"common\": {\"lower\": 10.0, \"upper\": 15.0}, \"strong\": {\"lower\": 15.0, \"upper\": 15.0}}",
+  "reason": "dose_ranges_duplicate_dropped"
+ },
+ {
+  "source": "dosewiki",
   "substance": "4-AcO-DET",
   "route": "inhalation",
   "field": "peak",
@@ -53,6 +61,14 @@
   "route": "inhalation",
   "field": "ladder",
   "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 2.0, \"upper\": 5.0}, \"common\": {\"lower\": 5.0, \"upper\": 10.0}, \"strong\": {\"lower\": 10.0, \"upper\": 15.0}}",
+  "reason": "dose_ranges_duplicate_dropped"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "4-Fluorophenibut",
+  "route": "oral",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"threshold\": 50.0, \"light\": {\"lower\": 50.0, \"upper\": 100.0}, \"common\": {\"lower\": 100.0, \"upper\": 150.0}, \"strong\": {\"lower\": 200.0, \"upper\": 250.0}, \"heavy\": 250.0}",
   "reason": "dose_ranges_duplicate_dropped"
  },
  {
@@ -113,11 +129,35 @@
  },
  {
   "source": "dosewiki",
+  "substance": "Buspirone",
+  "route": "oral",
+  "field": "timeline",
+  "raw": "{\"peak\": {\"min\": 2400.0, \"max\": 5400.0}, \"total\": {\"min\": 30.0, \"max\": 150.0}}",
+  "reason": "duration_profile_contradictory"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Changa",
+  "route": "oral",
+  "field": "onset",
+  "raw": "{\"min\": 0.0, \"max\": 2.0}",
+  "reason": "duration_onset_impossible"
+ },
+ {
+  "source": "dosewiki",
   "substance": "Codeine",
   "route": "oral",
   "field": "timeline",
   "raw": "{\"afterglow\": {\"min\": 60.0, \"max\": 720.0}, \"comeup\": {\"min\": 60.0, \"max\": 120.0}, \"offset\": {\"min\": 120.0, \"max\": 240.0}, \"onset\": {\"min\": 30.0, \"max\": 45.0}, \"peak\": {\"min\": 180.0, \"max\": 300.0}, \"total\": {\"min\": 180.0, \"max\": 360.0}}",
   "reason": "duration_profile_contradictory"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "DET",
+  "route": "inhalation",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 15.0, \"upper\": 25.0}, \"common\": {\"lower\": 30.0, \"upper\": 50.0}, \"strong\": {\"lower\": 50.0, \"upper\": 50.0}}",
+  "reason": "dose_ranges_duplicate_dropped"
  },
  {
   "source": "dosewiki",
@@ -137,11 +177,27 @@
  },
  {
   "source": "dosewiki",
+  "substance": "Desomorphine",
+  "route": "intravenous",
+  "field": "onset",
+  "raw": "{\"max\": 2, \"min\": null, \"unit\": \"minutes\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
   "substance": "Diazepam",
   "route": "oral",
   "field": "afterglow",
   "raw": "{\"min\": 60.0, \"max\": 7200.0}",
   "reason": "duration_afterglow_implausible"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Ethylcathinone",
+  "route": "oral",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"threshold\": 5.0, \"light\": {\"lower\": 15.0, \"upper\": 35.0}, \"common\": {\"lower\": 35.0, \"upper\": 75.0}, \"strong\": {\"lower\": 225.0, \"upper\": 325.0}, \"heavy\": 300.0}",
+  "reason": "dropped_regressed_tiers"
  },
  {
   "source": "dosewiki",
@@ -161,11 +217,43 @@
  },
  {
   "source": "dosewiki",
+  "substance": "Hexobarbital",
+  "route": "oral",
+  "field": "onset",
+  "raw": "{\"min\": 1.0, \"max\": 2.0}",
+  "reason": "duration_onset_impossible"
+ },
+ {
+  "source": "dosewiki",
   "substance": "Khat",
   "route": "oral",
   "field": "onset",
   "raw": "{\"max\": null, \"min\": 15, \"unit\": \"minutes\"}",
   "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "MT-45",
+  "route": "insufflation",
+  "field": "onset",
+  "raw": "{\"max\": 15, \"min\": null, \"unit\": \"minutes\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Mebroqualone",
+  "route": "inhalation",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"threshold\": 2.0, \"light\": {\"lower\": 3.0, \"upper\": 5.0}, \"common\": {\"lower\": 5.0, \"upper\": 10.0}, \"strong\": {\"lower\": 10.0, \"upper\": 10.0}}",
+  "reason": "dose_ranges_duplicate_dropped"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Medazepam",
+  "route": "oral",
+  "field": "afterglow",
+  "raw": "{\"min\": 60.0, \"max\": 10320.0}",
+  "reason": "duration_afterglow_implausible"
  },
  {
   "source": "dosewiki",
@@ -177,11 +265,83 @@
  },
  {
   "source": "dosewiki",
+  "substance": "Myristicin",
+  "route": "oral",
+  "field": "total",
+  "raw": "{\"max\": 72, \"min\": null, \"unit\": \"hours\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
   "substance": "N-Ethylpentedrone",
   "route": "inhalation",
   "field": "onset",
   "raw": "{\"max\": 5, \"min\": null, \"unit\": \"minutes\"}",
   "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Nordazepam",
+  "route": "oral",
+  "field": "afterglow",
+  "raw": "{\"min\": 60.0, \"max\": 7200.0}",
+  "reason": "duration_afterglow_implausible"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Pagoclone",
+  "route": "oral",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg/day\", \"common\": {\"lower\": 0.3, \"upper\": 0.6}}",
+  "reason": "dropped_daily_unit"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Pentylone",
+  "route": "insufflation",
+  "field": "onset",
+  "raw": "{\"max\": 10, \"min\": null, \"unit\": \"minutes\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Pipradrol",
+  "route": "insufflation",
+  "field": "peak",
+  "raw": "{\"max\": null, \"min\": 1, \"unit\": \"hours\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Pipradrol",
+  "route": "oral",
+  "field": "total",
+  "raw": "{\"max\": 12, \"min\": null, \"unit\": \"hours\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Sufentanil",
+  "route": "oral",
+  "field": "onset",
+  "raw": "{\"min\": 1.0, \"max\": 2.0}",
+  "reason": "duration_onset_impossible"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Tetrazepam",
+  "route": "oral",
+  "field": "onset",
+  "raw": "{\"max\": 45, \"min\": null, \"unit\": \"minutes\"}",
+  "reason": "stage_unit_unknown_or_half_open"
+ },
+ {
+  "source": "dosewiki",
+  "substance": "Th-pvp",
+  "route": "inhalation",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 10.0, \"upper\": 15.0}, \"common\": {\"lower\": 15.0, \"upper\": 25.0}, \"strong\": {\"lower\": 25.0, \"upper\": 35.0}}",
+  "reason": "dose_ranges_duplicate_dropped"
  },
  {
   "source": "dosewiki",
@@ -3673,22 +3833,6 @@
  },
  {
   "source": "freeodwiki",
-  "substance": "25B-NBOMe",
-  "route": "insufflation",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 25.0, \"light\": {\"lower\": 50.0, \"upper\": 200.0}, \"common\": {\"lower\": 200.0, \"upper\": 350.0}, \"strong\": {\"lower\": 350.0, \"upper\": 500.0}, \"heavy\": 25.0}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "freeodwiki",
-  "substance": "25B-NBOMe",
-  "route": "sublingual",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 50.0, \"light\": {\"lower\": 100.0, \"upper\": 300.0}, \"common\": {\"lower\": 300.0, \"upper\": 500.0}, \"strong\": {\"lower\": 500.0, \"upper\": 700.0}, \"heavy\": 25.0}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "freeodwiki",
   "substance": "25C-NBOH",
   "route": "sublingual",
   "field": "afterglow",
@@ -3697,35 +3841,11 @@
  },
  {
   "source": "freeodwiki",
-  "substance": "25C-NBOH",
-  "route": "sublingual",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 100.0, \"light\": {\"lower\": 250.0, \"upper\": 500.0}, \"common\": {\"lower\": 500.0, \"upper\": 750.0}, \"strong\": {\"lower\": 750.0, \"upper\": 1000.0}, \"heavy\": 25.0}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "freeodwiki",
-  "substance": "25C-NBOMe",
-  "route": "sublingual",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 50.0, \"light\": {\"lower\": 100.0, \"upper\": 300.0}, \"common\": {\"lower\": 300.0, \"upper\": 700.0}, \"strong\": {\"lower\": 700.0, \"upper\": 1000.0}, \"heavy\": 25.0}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "freeodwiki",
   "substance": "25I-NBOH",
-  "route": "oral",
+  "route": "sublingual",
   "field": "afterglow",
   "raw": "{\"min\": 4320.0, \"max\": 17280.0}",
   "reason": "duration_afterglow_implausible"
- },
- {
-  "source": "freeodwiki",
-  "substance": "25I-NBOH",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 50.0, \"light\": {\"lower\": 200.0, \"upper\": 500.0}, \"common\": {\"lower\": 500.0, \"upper\": 900.0}, \"strong\": {\"lower\": 900.0, \"upper\": 1400.0}, \"heavy\": 25.0}",
-  "reason": "dropped_inverted_tiers"
  },
  {
   "source": "freeodwiki",
@@ -3793,19 +3913,11 @@
  },
  {
   "source": "freeodwiki",
-  "substance": "DMT",
+  "substance": "Deschloroketamine",
   "route": "oral",
-  "field": "onset",
-  "raw": "{\"min\": 0.03333333333333333, \"max\": 0.16666666666666666}",
-  "reason": "duration_onset_impossible"
- },
- {
-  "source": "freeodwiki",
-  "substance": "Dizocilpine",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"threshold\": 200.0, \"light\": {\"lower\": 200.0, \"upper\": 300.0}, \"common\": {\"lower\": 300.0, \"upper\": 700.0}, \"strong\": {\"lower\": 700.0, \"upper\": 1500.0}, \"heavy\": 1.5}",
-  "reason": "dropped_inverted_tiers"
+  "field": "timeline",
+  "raw": "{\"total\": {\"min\": 30.0, \"max\": 90.0}, \"onset\": {\"min\": 10.0, \"max\": 30.0}, \"comeup\": {\"min\": 30.0, \"max\": 60.0}, \"peak\": {\"min\": 90.0, \"max\": 150.0}, \"offset\": {\"min\": 60.0, \"max\": 120.0}, \"afterglow\": {\"min\": 180.0, \"max\": 1440.0}}",
+  "reason": "duration_profile_contradictory"
  },
  {
   "source": "freeodwiki",
@@ -3833,6 +3945,14 @@
  },
  {
   "source": "freeodwiki",
+  "substance": "Omberacetam",
+  "route": "oral",
+  "field": "timeline",
+  "raw": "{\"total\": {\"min\": 180.0, \"max\": 300.0}, \"onset\": {\"min\": 20.0, \"max\": 60.0}, \"peak\": {\"min\": 120.0, \"max\": 120.0}, \"offset\": {\"min\": 180.0, \"max\": 180.0}}",
+  "reason": "duration_profile_contradictory"
+ },
+ {
+  "source": "freeodwiki",
   "substance": "Oxycodone",
   "route": "inhalation",
   "field": "ladder",
@@ -3849,27 +3969,11 @@
  },
  {
   "source": "freeodwiki",
-  "substance": "Tizanidine",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"threshold\": 25.0, \"light\": {\"lower\": 2.0, \"upper\": 3.0}, \"common\": {\"lower\": 4.0, \"upper\": 5.0}, \"strong\": {\"lower\": 6.0, \"upper\": 8.0}, \"heavy\": 8.0}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "freeodwiki",
   "substance": "Zopiclone",
   "route": "oral",
   "field": "timeline",
   "raw": "{\"total\": {\"min\": 210.0, \"max\": 540.0}, \"onset\": {\"min\": 10.0, \"max\": 30.0}, \"comeup\": {\"min\": 90.0, \"max\": 120.0}, \"peak\": {\"min\": 180.0, \"max\": 240.0}, \"offset\": {\"min\": 300.0, \"max\": 300.0}}",
   "reason": "duration_profile_contradictory"
- },
- {
-  "source": "freeodwiki",
-  "substance": "alpha-PiHP",
-  "route": "oral",
-  "field": "onset",
-  "raw": "{\"min\": 1.0, \"max\": 1.0}",
-  "reason": "duration_onset_impossible"
  },
  {
   "source": "psychonautwiki",

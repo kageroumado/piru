@@ -11,12 +11,14 @@ struct SubstanceDatabaseView: View {
                     LabeledContent("Substances", value: "\(SubstanceStore.shared.count)")
                 } footer: {
                     Text("All substance data is included in the app.")
+                        .wrappingFooter()
                 }
 
                 Section {
                     EmptyView()
                 } footer: {
                     Text("Data from published literature, product labels, and community databases, provided as is and without warranty. Not medical advice.")
+                        .wrappingFooter()
                 }
             }
             .listRowBackground(CardBackground())

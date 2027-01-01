@@ -131,13 +131,13 @@ struct BackupManagerRoundTripTests {
         try context.save()
         // This test's own switch: the standard defaults are every suite's in the process.
         let syncSwitch = try #require(UserDefaults(suiteName: "piru.tests.backup-sync-switch.\(UUID().uuidString)"))
-        syncSwitch.set(true, forKey: SyncCoordinator.enabledKey)
+        syncSwitch[.syncEnabled] = true
         // The replace is one that turns sync off, or the check below proves nothing.
-        try #require(BackupManager.replaceReachesOtherDevices(syncSwitch: syncSwitch))
+        try #require(BackupRestore.replaceReachesOtherDevices(syncSwitch: syncSwitch))
 
         let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
         await #expect(throws: (any Error).self) {
-            try await BackupManager.shared.restore(
+            try await BackupRestore.restore(
                 plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true, syncSwitch: syncSwitch,
             )
         }
@@ -305,7 +305,7 @@ struct BackupManagerSealedCopyTests {
         let log = SealLog()
         let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
         try await manager.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
-        #expect(manager.journalExcludedFromDeviceBackups)
+        #expect(manager.deviceBackups.journalExcluded)
         #expect(DeviceBackupExclusion.isExcluded(store))
 
         try Self.log("MDMA", in: fixture.directory)
@@ -314,7 +314,7 @@ struct BackupManagerSealedCopyTests {
         try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
 
         // The sealed copy predates the MDMA dose, so the journal stays in.
-        #expect(!manager.journalExcludedFromDeviceBackups)
+        #expect(!manager.deviceBackups.journalExcluded)
         #expect(!DeviceBackupExclusion.isExcluded(store))
 
         // Back in the real journal, the next backup takes the dose.
@@ -335,8 +335,8 @@ struct BackupManagerSealedCopyTests {
 
         // A checkpoint writes the store with the rows it already held.
         try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(1)], ofItemAtPath: store.path)
-        manager.refreshDeviceBackupExclusion()
-        await manager.deviceBackupExclusionSettled()
+        manager.deviceBackups.refreshExclusion()
+        await manager.deviceBackups.exclusionSettled()
         #expect(!DeviceBackupExclusion.isExcluded(store))
 
         // The next run's copy holds the journal as it is.

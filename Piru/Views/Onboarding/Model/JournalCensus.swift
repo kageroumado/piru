@@ -17,7 +17,7 @@ nonisolated struct JournalCensus: Equatable, Sendable {
     @MainActor
     static func take(container: ModelContainer) async -> JournalCensus {
         var (census, names) = await count(container: container)
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         census.unknownNames = names.filter { SubstanceLibrary.lookup($0) == nil }.sorted()
         return census
     }

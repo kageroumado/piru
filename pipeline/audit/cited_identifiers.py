@@ -72,7 +72,7 @@ def main() -> int:
     identifiers = cited(args.db, args.limit)
 
     if args.populate_papers:
-        from audit.papers import papers_cache  # noqa: E402
+        from audit.papers import papers_cache
 
         pc = papers_cache()
         if not pc.available:

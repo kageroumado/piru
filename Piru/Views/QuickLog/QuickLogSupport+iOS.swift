@@ -32,7 +32,7 @@ struct CoverAccessibilityUnmasker: UIViewRepresentable {
             unmask()
             // The presentation transition can set the flag after this view
             // lands in the window — re-check once the current turn settles.
-            DispatchQueue.main.async { [weak self] in self?.unmask() }
+            Task { [weak self] in self?.unmask() }
         }
 
         override func layoutSubviews() {

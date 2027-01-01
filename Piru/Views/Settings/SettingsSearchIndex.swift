@@ -2,12 +2,15 @@ import Foundation
 
 /// Destinations reachable from Settings search results.
 nonisolated enum SettingsSearchTarget: Hashable, Sendable {
+    case piruPro
     case language
     case detailLevel
     case libraryMode
     case englishSubstanceNames
+    case menuBar
     case screen(SettingsScreen)
     case skins
+    case appIcons
     case community
 }
 
@@ -33,13 +36,31 @@ nonisolated struct SettingsSearchEntry: Identifiable, Sendable {
 nonisolated enum SettingsSearchIndex {
     // swiftlint:disable:next function_body_length
     static func entries(
+        showsPiruPro: Bool = true,
         showsLanguage: Bool = true,
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
+        showsAppIcons: Bool = false,
+        showsMenuBar: Bool = false,
+        showsAgents: Bool = false,
         usesSharingInsteadOfProfiles: Bool = false,
         showsOwnRecords: Bool = true,
     ) -> [SettingsSearchEntry] {
         var list: [SettingsSearchEntry] = []
+
+        if showsPiruPro {
+            list.append(.init(
+                target: .piruPro,
+                baseTitle: "Piru Pro",
+                title: "Piru Pro",
+                subtitle: "Personalized curves, 7-day effects, comparisons, and Everything, Forever",
+                systemImage: "sparkles",
+                keywords: [
+                    "pro", "piru pro", "subscription", "upgrade", "forever", "lifetime", "trial", "billing", "restore", "club",
+                ],
+                ownRecordsOnly: false,
+            ))
+        }
 
         if showsLanguage {
             list.append(.init(
@@ -85,6 +106,18 @@ nonisolated enum SettingsSearchIndex {
             ))
         }
 
+        if showsMenuBar {
+            list.append(.init(
+                target: .menuBar,
+                baseTitle: "Show Piru in Menu Bar",
+                title: "Show Piru in Menu Bar",
+                subtitle: "The session's phase in the menu bar, and opening at login",
+                systemImage: "menubar.rectangle",
+                keywords: ["menu bar", "menubar", "status", "login", "open at login", "startup", "launch", "background", "quit"],
+                ownRecordsOnly: false,
+            ))
+        }
+
         if showsSkins {
             list.append(.init(
                 target: .skins,
@@ -93,6 +126,21 @@ nonisolated enum SettingsSearchIndex {
                 subtitle: "Theme, light or dark mode, skins, and decorations",
                 systemImage: "paintbrush",
                 keywords: ["skin", "skins", "theme", "appearance", "dark", "light", "color", "decorations", "kaleidoscope"],
+                ownRecordsOnly: false,
+            ))
+        }
+
+        if showsAppIcons {
+            list.append(.init(
+                target: .appIcons,
+                baseTitle: "App Icon",
+                title: "App Icon",
+                subtitle: "Choose an alternate Piru icon for your Home Screen",
+                systemImage: "app",
+                keywords: [
+                    "app icon", "icon", "icons", "home screen", "alternate", "coral", "honey", "mint", "sky",
+                    "lilac", "berry", "midnight", "snow",
+                ],
                 ownRecordsOnly: false,
             ))
         }
@@ -188,7 +236,8 @@ nonisolated enum SettingsSearchIndex {
                 keywords: [
                     "devices", "backup", "icloud", "sync", "relay", "server", "webdav", "nextcloud", "nas", "own server",
                     "export", "import", "json", "csv", "spreadsheet", "pdf", "psylog", "restore", "recovery", "snapshots",
-                    "storage", "delete",
+                    "storage", "delete", "share server", "public link", "web link", "piruapp", "piru-shares",
+                    "journal tools", "duplicates", "fix units", "shift times", "split out", "piru-tools",
                 ],
                 ownRecordsOnly: true,
             ),
@@ -211,6 +260,7 @@ nonisolated enum SettingsSearchIndex {
                     "body", "weight", "health", "apple health", "healthkit", "heart rate", "blood pressure",
                     "vitals", "grapefruit", "cyp3a4", "alcohol", "flush", "aldh2", "metabolism", "units", "kg", "lbs",
                     "bedtime", "wake", "wake time", "sleep", "sleep schedule", "sleep horizon",
+                    "cyp", "cyp2d6", "cyp2c19", "cyp2c9", "genetics", "pharmacogenetics", "metabolizer", "enzyme",
                 ],
                 ownRecordsOnly: true,
             ),
@@ -242,6 +292,21 @@ nonisolated enum SettingsSearchIndex {
                 ownRecordsOnly: false,
             ),
         ])
+
+        if showsAgents {
+            list.append(.init(
+                target: .screen(.agents),
+                baseTitle: "AI & Agents",
+                title: "AI & Agents",
+                subtitle: "What agents and Shortcuts may read, changes waiting for you, and activity",
+                systemImage: "point.3.connected.trianglepath.dotted",
+                keywords: [
+                    "ai", "agents", "agent", "mcp", "claude", "chatgpt", "llm", "assistant", "token", "shortcuts",
+                    "automation", "pause", "approve", "activity", "log", "access",
+                ],
+                ownRecordsOnly: false,
+            ))
+        }
 
         return showsOwnRecords ? list : list.filter { !$0.ownRecordsOnly }
     }

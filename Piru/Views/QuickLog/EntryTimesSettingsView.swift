@@ -4,10 +4,8 @@ import SwiftUI
 /// duration shortcuts shown in the quick-log "When" menu. Uses the exact same
 /// shared app-group defaults as ``QuickLogEditSheet``.
 struct EntryTimesSettingsView: View {
-    @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
-    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
+    @AppStorage(.doseTimeOffsetChoices) private var doseTimeChoicesRaw
+    @AppStorage(.doseTimeDurationChoices) private var doseTimeDurationsRaw
 
     @State private var doseTimeChoices: [Int] = []
     @State private var doseTimeDurations: [DoseTimeDefaults.DurationChoice] = []

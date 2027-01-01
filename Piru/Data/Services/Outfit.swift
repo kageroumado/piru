@@ -34,7 +34,6 @@ nonisolated struct Outfit: Codable, Equatable {
     var saved: [Saved] = []
 
     static let sceneryDefault = "plain"
-    static let defaultsKey = "piruOutfit"
     static let capsuleDefault = "classic"
     /// The first meeting: Piru in the ribbon.
     static let first = Outfit(pieces: ["ribbon"])
@@ -69,7 +68,7 @@ final class OutfitStore {
     var outfit: Outfit {
         didSet {
             guard outfit != oldValue, let data = try? JSONEncoder().encode(outfit) else { return }
-            defaults.set(data, forKey: Outfit.defaultsKey)
+            defaults[.piruOutfit] = data
             changed()
         }
     }
@@ -89,7 +88,7 @@ final class OutfitStore {
     }
 
     private static func stored(in defaults: UserDefaults) -> Outfit {
-        guard let data = defaults.data(forKey: Outfit.defaultsKey),
+        guard let data = defaults[.piruOutfit],
               let outfit = try? JSONDecoder().decode(Outfit.self, from: data)
         else { return .first }
         return outfit

@@ -446,6 +446,14 @@
         "locale": "zh-Hans"
       }
     ],
+    "Caffeine": [
+      {
+        "alias": "Koffein",
+        "kind": "generic",
+        "locale": "de",
+        "authority": "national"
+      }
+    ],
     "Citalopram": [
       {
         "alias": "Escitalopram",

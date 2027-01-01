@@ -72,8 +72,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # pipeline/audit — for dose_sanity
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — for chem_ids
-import dose_sanity  # noqa: E402
-from chem_ids import UNSPECIFIED_STEREO_BLOCK, inchikey_block1, inchikey_block2  # noqa: E402
+import dose_sanity
+from chem_ids import UNSPECIFIED_STEREO_BLOCK, inchikey_block1, inchikey_block2
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"
@@ -540,7 +540,7 @@ def dosewiki_in_db(conn: sqlite3.Connection) -> dict[str, set[int]]:
         out[column] = {
             record[0]
             for record in conn.execute(
-                f"SELECT DISTINCT substance_id FROM {table} WHERE source_id = ?",  # noqa: S608
+                f"SELECT DISTINCT substance_id FROM {table} WHERE source_id = ?",
                 (source_id,),
             )
         }
@@ -610,7 +610,7 @@ def build_dose_cells(
     columns = ", ".join(dose_sanity.LADDER)
     rows = list(
         conn.execute(
-            f"SELECT id, substance_id, route, source_id, unit, salt_form, isomer, "  # noqa: S608
+            f"SELECT id, substance_id, route, source_id, unit, salt_form, isomer, "
             f"dose_context, citation_id, {columns} FROM dose_ranges ORDER BY id"
         )
     )

@@ -272,7 +272,7 @@ private struct RecentSubstancesSection: View {
     var body: some View {
         content
             .task(id: recentSignature) {
-                await SubstanceStore.shared.ensureAllLoaded()
+                await SubstanceStore.loaded()
                 rebuildRecent()
             }
     }
@@ -373,23 +373,31 @@ struct SubstanceCategoryListView: View {
 
         // Category browse is sortable (popularity surfaces well-known substances
         // above obscure research chemicals); Favorites keep the user's own order.
-        let sorted = await Task.detached(priority: .userInitiated) {
-            guard browse else { return list }
-            switch mode {
-            case .name:
-                return list.sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
-            case .popularity:
-                return list.sorted {
-                    $0.popularity != $1.popularity
-                        ? $0.popularity > $1.popularity
-                        : $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending
-                }
-            }
-        }.value
+        let sorted = browse ? await Self.sorted(list, by: mode) : list
 
         sortedSubstances = sorted
         favoriteNames = favNames
         classes = category.map { SubstanceStore.shared.classContexts(in: $0) } ?? []
+    }
+
+    @concurrent
+    private nonisolated static func sorted(_ list: [Substance], by mode: SortMode) async -> [Substance] {
+        // Each title once: `displayTitle` reads the language, name and Library Mode settings, which
+        // a comparator would repeat n·log n times.
+        let titled = list.map { (substance: $0, title: $0.displayTitle) }
+        func titleOrder(_ lhs: (substance: Substance, title: String), _ rhs: (substance: Substance, title: String)) -> Bool {
+            lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        }
+        switch mode {
+        case .name:
+            return titled.sorted(by: titleOrder).map(\.substance)
+        case .popularity:
+            return titled.sorted {
+                $0.substance.popularity != $1.substance.popularity
+                    ? $0.substance.popularity > $1.substance.popularity
+                    : titleOrder($0, $1)
+            }.map(\.substance)
+        }
     }
 
     /// The class write-ups behind this family. Resolved once in the rebuild
@@ -494,7 +502,7 @@ struct SubstanceCategoryListView: View {
         .insetGroupedListStyle()
         .themedPage()
         .task(id: listSignature) {
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             await rebuildList()
         }
         .navigationTitle(Text(title))

@@ -1,11 +1,6 @@
 import Foundation
 import SwiftData
 
-private enum Limits {
-    /// How many sessions ``ActiveSessionManager/currentSession(in:)`` reads at a time.
-    static let sessionPage = 8
-}
-
 /// Tracks which substances are currently active (being metabolized),
 /// independent of whether the iOS Live Activity widget is running.
 ///
@@ -14,16 +9,35 @@ private enum Limits {
 @MainActor
 @Observable
 final class ActiveSessionManager {
+    private enum Limits {
+        /// How many sessions ``ActiveSessionManager/currentSession(in:)`` reads at a time.
+        static let sessionPage = 8
+    }
+
     static let shared = ActiveSessionManager()
 
-    private(set) var activeEntries: [(snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)] = [] {
-        didSet { statesMemo = nil }
+    /// One tracked dose: its snapshot, the duration it is modeled over, and its color.
+    typealias Tracked = (snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)
+
+    private(set) var activeEntries: [Tracked] = [] {
+        didSet {
+            statesMemo = nil
+            // Clearing a session that tracks nothing changes nothing the Live
+            // Timeline widget draws: a profile switch does it on its way to a
+            // journal whose session is recovered a moment later.
+            if !(oldValue.isEmpty && activeEntries.isEmpty) {
+                TimelineWidgetCacheWriter.shared.sessionChanged()
+            }
+        }
     }
     /// Substance → color, refreshed alongside `activeEntries`. `private(set)`
     /// like its siblings so an external write can't invalidate accessory
     /// consumers out from under the manager (all writers are internal).
     private(set) var cachedColorMap: [String: P3Color] = [:] {
-        didSet { statesMemo = nil }
+        didSet {
+            statesMemo = nil
+            if !activeEntries.isEmpty { TimelineWidgetCacheWriter.shared.sessionChanged() }
+        }
     }
 
     /// ``activeSubstanceStates`` for the current `activeEntries` × `cachedColorMap`
@@ -37,6 +51,29 @@ final class ActiveSessionManager {
     private var pruneTask: Task<Void, Never>?
 
     private init() {}
+
+    // MARK: - Writes
+
+    /// Sets ``activeEntries`` when `entries` differ from it, and says whether
+    /// they did. A write of the same list would still tell every observer it
+    /// changed and drop the states memo.
+    @discardableResult
+    private func setActiveEntries(_ entries: [Tracked]) -> Bool {
+        let same = entries.count == activeEntries.count && zip(entries, activeEntries).allSatisfy { new, old in
+            new.snapshot == old.snapshot && new.duration == old.duration && new.tint == old.tint
+        }
+        if !same { activeEntries = entries }
+        return !same
+    }
+
+    /// Sets ``cachedColorMap`` when `colorMap` differs from it, for the same
+    /// reason, and says whether it did.
+    @discardableResult
+    private func setColorMap(_ colorMap: [String: P3Color]) -> Bool {
+        guard colorMap != cachedColorMap else { return false }
+        cachedColorMap = colorMap
+        return true
+    }
 
     // MARK: - Computed State
 
@@ -128,23 +165,67 @@ final class ActiveSessionManager {
 
         if recoverFromStore(container: container) { return }
 
-        // Nothing in the store — fall back to a running Live Activity.
-        guard let recoveredEntries = LiveActivityManager.shared.recoverEntriesFromActivity() else { return }
+        // Nothing in the store — fall back to a running Live Activity, which
+        // shows the person's own session, never the demo journal's.
+        guard !container.isDemoJournal,
+              let recoveredEntries = LiveActivityManager.shared.recoverEntriesFromActivity() else { return }
         activeEntries = recoveredEntries
         pruneCompleted()
+    }
+
+    /// Rebuild the live session from SwiftData after an external store change
+    /// such as a sync merge. Replaces tracked entries even when a session is
+    /// already active, clears them when no live doses remain, updates a running
+    /// Live Activity, and syncs the Live Timeline widget cache.
+    func refreshFromStore(container: ModelContainer) {
+        guard let fetched = fetchStoreState(container: container) else { return }
+
+        let hadEntries = !activeEntries.isEmpty
+        let colorChanged = setColorMap(fetched.colorMap)
+        let entriesChanged = setActiveEntries(fetched.active)
+
+        if activeEntries.isEmpty {
+            pruneTask?.cancel()
+            pruneTask = nil
+            if hadEntries || LiveActivityManager.shared.isLiveActivityRunning {
+                LiveActivityManager.shared.sessionCleared()
+            }
+        } else {
+            scheduleNextPrune()
+            if entriesChanged || colorChanged, LiveActivityManager.shared.isLiveActivityRunning {
+                LiveActivityManager.shared.sessionDidChange()
+            }
+        }
+
+        TimelineWidgetCacheWriter.shared.sync()
     }
 
     /// Rebuild the live session from SwiftData. Returns whether any dose was
     /// recovered, so the caller knows if the Live Activity fallback is needed.
     private func recoverFromStore(container: ModelContainer) -> Bool {
+        guard let fetched = fetchStoreState(container: container), fetched.fetchedAny else { return false }
+        setColorMap(fetched.colorMap)
+        setActiveEntries(fetched.active)
+        scheduleNextPrune()
+        // The fetch found doses even if every one had run out (or carries no
+        // curve): still a successful read of the authoritative source, so skip
+        // the Live Activity fallback.
+        return true
+    }
+
+    /// Read all doses inside the active-timeline window from SwiftData and keep
+    /// the ones that are still running or scheduled for later today. Returns
+    /// `nil` only when the store fetch itself fails.
+    private func fetchStoreState(
+        container: ModelContainer,
+    ) -> (fetchedAny: Bool, active: [Tracked], colorMap: [String: P3Color])? {
         let context = ModelContext(container)
         // Look back exactly as far as a dose can still be drawing a curve.
         // ``Substance/maxAcuteTimelineMinutes`` is the hard ceiling on any
         // timeline duration, so this window provably contains every dose that
         // could still be active — which is what lets the store be authoritative
         // over the Live Activity rather than merely a fallback.
-        // The forward bound keeps today's deliberately future-dated doses;
-        // `pruneCompleted()` drops whatever has already run out.
+        // The forward bound keeps today's deliberately future-dated doses.
         let now = DebugClock.now
         let lookbackStart = now.addingTimeInterval(-Substance.maxAcuteTimelineMinutes * 60)
         // Calendar day math, not +86_400 s: a DST transition makes the day 23 or
@@ -159,26 +240,23 @@ final class ActiveSessionManager {
             sortBy: [SortDescriptor(\.timestamp)],
         )
 
-        guard let entries = try? context.fetch(descriptor), !entries.isEmpty else { return false }
+        guard let entries = try? context.fetch(descriptor) else { return nil }
 
         let colorDescriptor = FetchDescriptor<SubstanceColor>()
         let colors = (try? context.fetch(colorDescriptor)) ?? []
         let colorMap = Self.buildColorMap(from: colors)
-        cachedColorMap = colorMap
 
-        activeEntries = entries.map { entry in
+        let active: [Tracked] = entries.compactMap { entry in
             let snapshot = DoseSnapshot(entry: entry)
             let matchedSubstance = SubstanceLibrary.lookup(snapshot.substance)
             let duration = Self.resolveDuration(substance: matchedSubstance, entry: entry)
             let tint = colorMap[snapshot.substance.lowercased()] ?? SubstancePalette.fallback(for: snapshot.substance)
-            return (snapshot: snapshot, duration: duration, tint: tint)
+            let candidate: Tracked = (snapshot: snapshot, duration: duration, tint: tint)
+            guard let endTime = Self.activeEndDate(for: candidate), now <= endTime else { return nil }
+            return candidate
         }
 
-        pruneCompleted()
-        // The fetch found doses but every one had run out (or carries no curve):
-        // still a successful read of the authoritative source, so don't fall
-        // through to a Live Activity claiming otherwise.
-        return true
+        return (fetchedAny: !entries.isEmpty, active: active, colorMap: colorMap)
     }
 
     // MARK: - Add / Remove
@@ -192,9 +270,7 @@ final class ActiveSessionManager {
         let snapshot = DoseSnapshot(entry: entry)
         let duration = Self.resolveDuration(substance: substance, entry: entry)
         activeEntries.append((snapshot: snapshot, duration: duration, tint: tint))
-
-        let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(Self.buildColorMap(from: allColors))
 
         pruneCompleted()
 
@@ -208,7 +284,7 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
         let now = DebugClock.now
         var addedAny = false
@@ -241,16 +317,18 @@ final class ActiveSessionManager {
         timestamp: Date,
         allColors: [SubstanceColor],
     ) {
-        activeEntries.removeAll { item in
+        let kept = activeEntries.filter { item in
             if let snapshotID = item.snapshot.id {
-                return snapshotID == id
+                return snapshotID != id
             }
-            return item.snapshot.substance == substanceName &&
-                abs(item.snapshot.timestamp.timeIntervalSince(timestamp)) < 1
+            return item.snapshot.substance != substanceName ||
+                abs(item.snapshot.timestamp.timeIntervalSince(timestamp)) >= 1
         }
-
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        // A dose the session no longer tracks changes nothing it shows.
+        guard kept.count < activeEntries.count || colorMap != cachedColorMap else { return }
+        setActiveEntries(kept)
+        setColorMap(colorMap)
 
         if activeEntries.isEmpty {
             pruneTask?.cancel()
@@ -280,7 +358,7 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
         let snapshot = DoseSnapshot(entry: entry)
         let duration = Self.resolveDuration(substance: substance, entry: entry)
@@ -294,7 +372,9 @@ final class ActiveSessionManager {
             return item.snapshot.substance == previousSubstanceName &&
                 abs(item.snapshot.timestamp.timeIntervalSince(previousTimestamp)) < 1
         }) {
-            activeEntries[index] = updated
+            var entries = activeEntries
+            entries[index] = updated
+            setActiveEntries(entries)
         } else {
             activeEntries.append(updated)
         }
@@ -316,15 +396,15 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
-        activeEntries = doseEntries.map { entry in
+        setActiveEntries(doseEntries.map { entry in
             let snapshot = DoseSnapshot(entry: entry)
             let matchedSubstance = SubstanceLibrary.lookup(snapshot.substance)
             let duration = Self.resolveDuration(substance: matchedSubstance, entry: entry)
             let tint = colorMap[snapshot.substance.lowercased()] ?? SubstancePalette.fallback(for: snapshot.substance)
             return (snapshot: snapshot, duration: duration, tint: tint)
-        }
+        })
 
         pruneCompleted()
     }
@@ -341,12 +421,12 @@ final class ActiveSessionManager {
     /// changes for a substance that already has a tracked dose.
     func applyColorUpdates(allColors: [SubstanceColor]) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
-        activeEntries = activeEntries.map { item in
+        let recolored = setColorMap(colorMap)
+        let retinted = setActiveEntries(activeEntries.map { item in
             let newTint = colorMap[item.snapshot.substance.lowercased()] ?? item.tint
             return (snapshot: item.snapshot, duration: item.duration, tint: newTint)
-        }
-        if !activeEntries.isEmpty {
+        })
+        if recolored || retinted, !activeEntries.isEmpty {
             LiveActivityManager.shared.sessionDidChange()
         }
     }
@@ -355,9 +435,9 @@ final class ActiveSessionManager {
     /// renamed, preserving every entry's dose, timing, and color.
     func renameSubstance(from oldName: String, to newName: String, allColors: [SubstanceColor]) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
         var changed = false
-        activeEntries = activeEntries.map { item in
+        let renamed = activeEntries.map { item in
             guard item.snapshot.substance.caseInsensitiveCompare(oldName) == .orderedSame else { return item }
             changed = true
             let renamedTitle = item.snapshot.title.caseInsensitiveCompare(oldName) == .orderedSame
@@ -378,6 +458,7 @@ final class ActiveSessionManager {
             return (snapshot: snapshot, duration: item.duration, tint: newTint)
         }
         if changed {
+            activeEntries = renamed
             LiveActivityManager.shared.sessionDidChange()
         }
     }
@@ -407,7 +488,7 @@ final class ActiveSessionManager {
 
     /// Clear all tracked entries (e.g. when user explicitly ends session).
     func clearSession() {
-        activeEntries.removeAll()
+        if !activeEntries.isEmpty { activeEntries.removeAll() }
         pruneTask?.cancel()
         pruneTask = nil
     }
@@ -535,14 +616,15 @@ final class ActiveSessionManager {
 
     private func pruneCompleted() {
         let now = DebugClock.now
-        let countBefore = activeEntries.count
-        activeEntries.removeAll { item in
-            guard let endTime = Self.activeEndDate(for: item) else { return true }
-            return now > endTime
+        let kept = activeEntries.filter { item in
+            guard let endTime = Self.activeEndDate(for: item) else { return false }
+            return now <= endTime
         }
+        let pruned = kept.count < activeEntries.count
+        if pruned { activeEntries = kept }
         scheduleNextPrune()
 
-        guard activeEntries.count < countBefore else { return }
+        guard pruned else { return }
         if activeEntries.isEmpty {
             LiveActivityManager.shared.sessionCleared()
         } else {

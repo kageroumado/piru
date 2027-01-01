@@ -8,6 +8,8 @@ struct UpdateNoticeView: View {
     let notice: UpdateNotice
     /// Closes the notice and opens the Skins picker once it has gone.
     let openSkins: () -> Void
+    /// Closes the notice and opens the App Icon picker once it has gone.
+    var openAppIcons: () -> Void = {}
 
     var body: some View {
         page.onDisappear { notice.markSeen() }
@@ -20,6 +22,7 @@ struct UpdateNoticeView: View {
         case .appStoreRelease: AppStoreReleaseNoticeView()
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
         case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
+        case .piruProLaunch: PiruProLaunchNoticeView(openAppIcons: openAppIcons)
         }
     }
 }
@@ -302,6 +305,64 @@ private struct TestFlightSkinsNoticeView: View {
             Text("Your journal transferred. TestFlight skins were free test copies, and Apple doesn't transfer them to the App Store. Get \(String(localized: skin.displayName)) here to keep it permanently.")
         } else {
             Text("Your journal transferred. TestFlight skins were free test copies, and Apple doesn't transfer them to the App Store. Get them here to keep them permanently.")
+        }
+    }
+}
+
+// MARK: - Piru Pro launch gift
+
+/// Welcomes existing pre-1.20 users to Piru Pro: assures them everything from
+/// 1.19 stays free, confirms their automatic 30-day gift with no billing, and
+/// surfaces their permanent Founder app icon.
+private struct PiruProLaunchNoticeView: View {
+    let openAppIcons: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NoticePage(systemImage: "sparkles", estimatedHeight: 560) {
+            Text("30 days of Piru Pro, on us")
+        } message: {
+            VStack(spacing: Spacing.md) {
+                Text("Everything you used in Piru stays free.")
+                Text("Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.")
+                #if os(iOS)
+                    Text("Your exclusive Founder app icon is unlocked permanently in Settings ▸ App Icon.")
+                #else
+                    Text("Your exclusive Founder app icon is also unlocked permanently on iOS.")
+                #endif
+            }
+        } detail: {
+            #if os(iOS)
+                HStack(spacing: Spacing.xl) {
+                    Image(PiruAppIcon.founder.previewName)
+                        .resizable()
+                        .frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        HStack(spacing: Spacing.sm) {
+                            Text("Founder")
+                                .font(.headline)
+                            FounderMark()
+                        }
+                        Text("Unlocked permanently for early supporters.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(Spacing.xl)
+                .background { CardBackground().clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)) }
+                .accessibilityElement(children: .combine)
+            #endif
+        } actions: {
+            #if os(iOS)
+                GlassPillButton(title: "Choose Founder Icon", action: openAppIcons)
+                GlassPillButton(title: "Continue", prominence: .neutral) { dismiss() }
+            #else
+                GlassPillButton(title: "Continue") { dismiss() }
+            #endif
         }
     }
 }

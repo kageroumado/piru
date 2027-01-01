@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Which of the first two numbers in a numeric date is the day.
 nonisolated enum SpreadsheetDateOrder: String, CaseIterable, Sendable {
@@ -42,12 +43,25 @@ nonisolated struct SpreadsheetDateValue: Equatable, Sendable {
     /// The instant, reading wall-clock fields in `timeZone` unless the cell named its own offset.
     func date(in timeZone: TimeZone) -> Date? {
         guard isValidDay else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = utcOffset.flatMap(TimeZone.init(secondsFromGMT:)) ?? timeZone
+        let calendar = Self.gregorian(in: utcOffset.flatMap(TimeZone.init(secondsFromGMT:)) ?? timeZone)
         let components = DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: second)
         guard let whole = calendar.date(from: components) else { return nil }
         return whole.addingTimeInterval(Double(millisecond) / 1_000)
     }
+
+    /// The Gregorian calendar in `timeZone`, made once per zone: a sheet reads thousands of
+    /// cells in one or two zones.
+    private static func gregorian(in timeZone: TimeZone) -> Calendar {
+        calendars.withLock { calendars in
+            if let calendar = calendars[timeZone] { return calendar }
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = timeZone
+            calendars[timeZone] = calendar
+            return calendar
+        }
+    }
+
+    private static let calendars = Mutex<[TimeZone: Calendar]>([:])
 }
 
 /// A time of day read from a cell with no date.

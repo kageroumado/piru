@@ -52,10 +52,10 @@ struct ProfileRegistryTests {
         ProfileRegistry.setActiveProfileID(alice.id, defaults: defaults, directory: dir)
         #expect(ProfileRegistry.activeProfileID(defaults: defaults, directory: dir) == alice.id)
         #expect(ProfileRegistry.activeStoreURL(defaults: defaults, directory: dir).lastPathComponent == alice.storeFileName)
-        defaults.set(UUID().uuidString, forKey: ProfileRegistry.activeProfileKey)
+        defaults.set(UUID().uuidString, forKey: "activeProfileID")
         #expect(ProfileRegistry.activeProfileID(defaults: defaults, directory: dir) == ProfileRegistry.ownerID(in: dir))
         ProfileRegistry.setActiveProfileID(ProfileRegistry.ownerID(in: dir), defaults: defaults, directory: dir)
-        #expect(defaults.string(forKey: ProfileRegistry.activeProfileKey) == nil)
+        #expect(defaults.string(forKey: "activeProfileID") == nil)
     }
 
     @Test

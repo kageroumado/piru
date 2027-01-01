@@ -113,15 +113,21 @@ def apply_patches(tree: Path):
     return applied
 
 
-def apply_substitutions(tree: Path):
-    """After the patches, as ungoogled-chromium orders it: patches keep upstream context and
-    so keep applying, and one rule covers every file that matches it."""
+def substitution_rules() -> list[tuple[re.Pattern[str], str]]:
+    """Every rule in substitutions.txt, in file order, as compiled pattern and replacement."""
     rules = []
     for line in (ANDROID / "substitutions.txt").read_text().splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         pattern, _, replacement = line.partition("\t")
         rules.append((re.compile(pattern, re.M), replacement))
+    return rules
+
+
+def apply_substitutions(tree: Path):
+    """After the patches, as ungoogled-chromium orders it: patches keep upstream context and
+    so keep applying, and one rule covers every file that matches it."""
+    rules = substitution_rules()
     changed = 0
     for path in sorted((tree / MODULE).rglob("*.swift")):
         text = path.read_text()

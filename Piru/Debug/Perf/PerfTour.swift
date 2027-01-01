@@ -2,6 +2,7 @@
     import Foundation
     import os
     import SwiftData
+    import Synchronization
 
     /// Scripted journeys for `pipeline/perf/`, driven inside the app so every
     /// run performs the same steps at the same pace.
@@ -55,12 +56,12 @@
             guard let directory else { return }
             hookedAt = .now
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            UserDefaults.standard.set(true, forKey: OnboardingState.completedKey)
+            Defaults[.hasCompletedOnboarding] = true
             let monitor = RunLoopStallMonitor()
             monitor.start()
             if ProcessInfo.processInfo.arguments.contains("-piruPerfSeedOnly") {
                 Task(name: "Perf seed") {
-                    await SubstanceStore.shared.ensureAllLoaded()
+                    await SubstanceStore.loaded()
                     let fixture = PerfFixtures.requested ?? .heavy
                     let summary = PerfFixtures.seed(fixture, container: container)
                     pinLaunchScreen()
@@ -82,8 +83,7 @@
         /// step between runs.
         private static func pinLaunchScreen() {
             AppNavigator.shared.select(.journal)
-            UserDefaults(suiteName: AppIdentity.appGroup)?
-                .set(JournalGrouping.byDay.rawValue, forKey: JournalGroupingMigration.groupingKey)
+            Defaults[.journalGrouping] = .byDay
         }
 
         // MARK: - Results
@@ -153,7 +153,7 @@
             var buildConfig = "optimized"
             assert({ buildConfig = "debug-assert"; return true }())
             report.configuration = buildConfig
-            await SubstanceStore.shared.ensureAllLoaded()
+            await SubstanceStore.loaded()
             let warm = Date.now
             PerfProbe.signposter.emitEvent("catalogWarm")
             // Interactive: the main run loop's first wait once the catalog is
@@ -266,15 +266,15 @@
     /// Samples the process footprint every 50 ms off the main thread and keeps
     /// the highest reading, so a step's peak is seen even while main is busy.
     final nonisolated class FootprintSampler: Sendable {
-        private let peak = OSAllocatedUnfairLock(initialState: UInt64(0))
-        private let timer: DispatchSourceTimer
+        private let peak = Mutex<UInt64>(0)
+        private let timer: any DispatchSourceTimer
 
         init() {
             timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
             timer.schedule(deadline: .now(), repeating: .milliseconds(50))
-            timer.setEventHandler { @Sendable [peak] in
+            timer.setEventHandler { @Sendable [weak self] in
                 let reading = PerfProbe.footprint()
-                peak.withLock { $0 = max($0, reading) }
+                self?.peak.withLock { $0 = max($0, reading) }
             }
             timer.resume()
         }

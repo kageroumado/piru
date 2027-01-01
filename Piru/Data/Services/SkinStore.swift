@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import Synchronization
 import WidgetKit
 
 /// The active skin and colour-scheme override, persisted to the app group.
@@ -14,12 +15,17 @@ final class SkinStore {
     static let shared = SkinStore(defaults: UserDefaults(suiteName: SkinDefaults.suite) ?? .standard)
 
     /// The skin this person picked, persisted.
-    private(set) var chosen: Skin
+    private(set) var chosen: Skin {
+        didSet { mirrorCurrent() }
+    }
+
     /// A skin being looked at in the picker. It dresses the whole app exactly
     /// as a chosen one would, so a paid skin can be seen on the person's own
     /// screens before it is bought; it is never persisted, so the extensions
     /// and the next launch never see it.
-    private(set) var tryingOn: Skin?
+    private(set) var tryingOn: Skin? {
+        didSet { mirrorCurrent() }
+    }
 
     /// The skin the app is wearing.
     var current: Skin {
@@ -48,26 +54,34 @@ final class SkinStore {
 
     private let defaults: UserDefaults
 
+    /// `current` outside an offscreen render, for a read off the main
+    /// thread: SwiftUI builds some rows there, and they read the
+    /// semantic-color shorthands too.
+    private nonisolated static let mirror = Mutex<Skin>(.piru)
+
+    private func mirrorCurrent() {
+        let skin = current
+        Self.mirror.withLock { $0 = skin }
+    }
+
     /// Installs itself as `Skin.current`'s provider so `Shared/` code (the
-    /// semantic-colour shorthands) reads the observable choice, not a stale
-    /// UserDefaults snapshot.
+    /// semantic-color shorthands) reads the observable choice, not a stale
+    /// UserDefaults snapshot. On the main thread the read goes through the
+    /// store, so a `body` that reads it is tracked; elsewhere it reads the
+    /// mirror.
     static func activate() {
-        // The shorthands are read inside view bodies, on the main actor;
-        // `assumeIsolated` states that and traps on any off-main read rather
-        // than racing the store.
-        Skin.currentProvider = { MainActor.assumeIsolated { shared.current } }
+        shared.mirrorCurrent()
+        Skin.provideCurrent {
+            guard Thread.isMainThread else { return mirror.withLock { $0 } }
+            return MainActor.assumeIsolated { shared.current }
+        }
     }
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
         chosen = SkinDefaults.storedSkin(in: defaults)
-        if let raw = defaults.string(forKey: SkinDefaults.colorSchemeKey),
-           let scheme = SkinColorScheme(rawValue: raw) {
-            colorScheme = scheme
-        } else {
-            colorScheme = SkinDefaults.colorSchemeDefault
-        }
-        decorationsEnabled = defaults.object(forKey: SkinDefaults.decorationsKey) as? Bool ?? SkinDefaults.decorationsDefault
+        colorScheme = defaults[.skinColorScheme]
+        decorationsEnabled = defaults[.skinDecorations]
         #if DEBUG
             let args = ProcessInfo.processInfo.arguments
             // `-piruSkin <id>` / `-piruScheme light|dark` wear a skin at launch,
@@ -90,7 +104,7 @@ final class SkinStore {
     }
 
     func setDecorationsEnabled(_ enabled: Bool) {
-        defaults.set(enabled, forKey: SkinDefaults.decorationsKey)
+        defaults[.skinDecorations] = enabled
         if enabled != decorationsEnabled { decorationsEnabled = enabled }
     }
 
@@ -99,7 +113,7 @@ final class SkinStore {
     /// A skin this person does not own is refused.
     func setSkin(_ skin: Skin) {
         guard SkinDefaults.usable(skin, in: defaults) else { return }
-        defaults.set(skin.rawValue, forKey: SkinDefaults.skinKey)
+        defaults[.skin] = skin
         let isNewChoice = skin != chosen
         changingLook(to: skin) {
             if tryingOn != nil { tryingOn = nil }
@@ -148,14 +162,14 @@ final class SkinStore {
     /// import rewrote them.
     func reloadFromDefaults() {
         ownershipChanged()
-        let scheme = defaults.string(forKey: SkinDefaults.colorSchemeKey).flatMap(SkinColorScheme.init) ?? SkinDefaults.colorSchemeDefault
+        let scheme = defaults[.skinColorScheme]
         if scheme != colorScheme { colorScheme = scheme }
-        let decorations = defaults.object(forKey: SkinDefaults.decorationsKey) as? Bool ?? SkinDefaults.decorationsDefault
+        let decorations = defaults[.skinDecorations]
         if decorations != decorationsEnabled { decorationsEnabled = decorations }
     }
 
     func setColorScheme(_ scheme: SkinColorScheme) {
-        defaults.set(scheme.rawValue, forKey: SkinDefaults.colorSchemeKey)
+        defaults[.skinColorScheme] = scheme
         if scheme != colorScheme { colorScheme = scheme }
     }
 }

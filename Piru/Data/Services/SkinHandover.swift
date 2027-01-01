@@ -14,7 +14,9 @@ nonisolated struct SkinHandover: Equatable {
         case testFlight
         /// Run from Xcode, with or without a StoreKit configuration.
         case development
-        /// Not resolved yet, or a build no store distributed (the Mac's DMG).
+        /// Direct-download Mac build outside the App Store.
+        case direct
+        /// Channel unresolved, or an unrecognized store environment.
         case unknown
 
         /// Whether an App Store offer code can be redeemed here. TestFlight

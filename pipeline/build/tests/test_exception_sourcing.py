@@ -35,7 +35,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "pipeline/build"))
-import dose_gates  # noqa: E402
+import dose_gates
 
 BASELINE = Path(__file__).resolve().parent / "reason-only-baseline.json"
 EXCEPTIONS = REPO / "data/curated/dose-source-exceptions.json"

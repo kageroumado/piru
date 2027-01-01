@@ -97,7 +97,7 @@ def _get(url: str) -> dict | None:
                 return None
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             time.sleep(float(retry_after) if retry_after and retry_after.isdigit() else delay)
-        except (urllib.error.URLError, TimeoutError):
+        except urllib.error.URLError, TimeoutError:
             time.sleep(delay)
         delay = min(delay * 2, 60.0)
     raise FetchFailed(url)

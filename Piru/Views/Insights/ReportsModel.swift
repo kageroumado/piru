@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 
@@ -255,10 +256,10 @@ final class ReportsModel {
     #if canImport(UIKit)
         /// The Journal Summary PDF for the scope: the entries in range that pass the
         /// substance filter, the daily meds, and the interactions among them, written
-        /// to a temporary file whose URL is returned.
+        /// to a temporary file whose URL is returned, or `nil` when the write fails.
         func exportJournalSummary(
             entries: [DoseEntry], dailyItems: [DailyDoseItem], colors: [SubstanceColor],
-        ) async -> URL {
+        ) async -> URL? {
             let range = reportDateRange
             let filteredEntries = entries.filter {
                 $0.timestamp >= range.start && $0.timestamp <= range.end
@@ -350,17 +351,25 @@ final class ReportsModel {
             data.findings = findings
             data.compressedInteractions = compressed
 
-            let formatter = DateFormatter()
-            formatter.dateFormat = "yyyy-MM-dd"
-            let filename = "Piru Report \(formatter.string(from: .now)).pdf"
+            let dayStamp = Date.VerbatimFormatStyle(
+                format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)",
+                locale: Locale(identifier: "en_US_POSIX"), timeZone: .current, calendar: Calendar(identifier: .gregorian),
+            )
+            let filename = "Piru Report \(dayStamp.format(.now)).pdf"
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
 
-            await Task.detached {
-                let pdfData = PDFReportGenerator.generate(from: data)
-                try? pdfData.write(to: url)
-            }.value
+            do {
+                try await Self.writePDF(data, to: url)
+                return url
+            } catch {
+                Logger.app.error("Journal Summary PDF write failed: \(error.localizedDescription, privacy: .public)")
+                return nil
+            }
+        }
 
-            return url
+        @concurrent
+        private nonisolated static func writePDF(_ data: PDFReportGenerator.ReportData, to url: URL) async throws {
+            try PDFReportGenerator.generate(from: data).write(to: url)
         }
     #endif
 
@@ -368,7 +377,7 @@ final class ReportsModel {
         sessions: [Session], colors: [SubstanceColor], scheme: ColorScheme,
     ) async -> [PlatformImage] {
         var images: [PlatformImage] = []
-        let stackRedoses = ProfileRegistry.groupDefaults.object(forKey: "stackRedoses") as? Bool ?? true
+        let stackRedoses = Defaults[.stackRedoses]
         for session in scopedSessions(from: sessions) {
             let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
             guard !entries.isEmpty else { continue }
@@ -487,10 +496,8 @@ final class ReportsModel {
     /// Writes a Markdown export into the temporary directory so both Apple
     /// share sheets and Android's FileProvider share it as a `.md` file.
     static func writeMarkdownFile(_ markdown: String, stem: String) -> URL? {
-        let stamp = DateFormatter()
-        stamp.dateFormat = "yyyy-MM-dd-HHmm"
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(stem)-\(stamp.string(from: .now)).md")
+            .appending(path: "\(stem)-\(Date.now.fileStamp).md")
         do {
             try Data(markdown.utf8).write(to: url)
             return url

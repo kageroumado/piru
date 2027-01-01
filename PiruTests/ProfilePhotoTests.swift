@@ -70,14 +70,14 @@ struct ProfilePhotoTests {
         // Another device's owner keeps this device's look unless the user
         // takes the backup's.
         let (kept, keptDir) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: kept.activeContainer.mainContext, directory: kept,
         )
         #expect(kept.owner.avatar.photo == nil)
         #expect(ProfilePhotoStore.data(named: name, in: keptDir) == nil)
 
         let (restored, restoredDir) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
             choices: [source.owner.id: .useBackup],
         )
@@ -97,7 +97,7 @@ struct ProfilePhotoTests {
         let data = try DataExportImport.exportBackupJSON(context: source.activeContainer.mainContext, directory: source)
 
         let (restored, restoredDir) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(
+        try BackupRestore.apply(
             plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
         )
         for (person, name) in photos {
@@ -132,7 +132,7 @@ struct ProfilePhotoTests {
             ],
         )
         let data = try DataExportImport.exportBackupJSON(context: directory.activeContainer.mainContext, directory: directory)
-        try BackupManager.shared.applyProfiles(
+        try BackupRestore.applyProfiles(
             section, plaintext: data, strategy: .merge, context: directory.activeContainer.mainContext, directory: directory,
         )
         #expect(ProfilePhotoStore.data(named: "big.heic", in: dir) == nil)

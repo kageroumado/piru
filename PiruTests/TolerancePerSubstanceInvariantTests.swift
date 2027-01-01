@@ -11,7 +11,7 @@ import Testing
 @MainActor
 @Suite("Tolerance — a substance alone never exceeds its class")
 struct TolerancePerSubstanceInvariantTests {
-    typealias Cal = ToleranceCalibrationTests
+    typealias Cal = ToleranceCalibrationFixtures
     static let now = Cal.now
     static let weightKg = 70.0
 
@@ -20,11 +20,11 @@ struct TolerancePerSubstanceInvariantTests {
 
     /// The engine's per-substance rescaling, reproduced: the alone replay put onto the joint class gauge.
     private func rescaledAlone(
-        sub: [ToleranceStore.SimDose], all: [ToleranceStore.SimDose], params: [String: PharmacologyParameters],
+        sub: [ToleranceReplay.SimDose], all: [ToleranceReplay.SimDose], params: [String: PharmacologyParameters],
         now: Date,
     ) -> (alone: [ReceptorClasses.ReceptorClass: ClassTolerance], joint: [ReceptorClasses.ReceptorClass: ClassTolerance]) {
-        let joint = ToleranceStore.simulate(doses: all, params: params, now: now, weightKg: Self.weightKg)
-        let alone = ToleranceStore.simulate(doses: sub, params: params, now: now, weightKg: Self.weightKg)
+        let joint = ToleranceReplay.simulate(doses: all, params: params, now: now, weightKg: Self.weightKg)
+        let alone = ToleranceReplay.simulate(doses: sub, params: params, now: now, weightKg: Self.weightKg)
         return (alone.mapValues { joint[$0.receptorClass].map($0.rescaledToClass) ?? $0 }, joint)
     }
 
@@ -76,7 +76,7 @@ struct TolerancePerSubstanceInvariantTests {
         )
         let future = ToleranceStore.futureDoses([med], from: Self.now, horizonMinutes: ToleranceStore.projectionHorizonMinutes)
 
-        let projected = await ToleranceStore.projections(
+        let projected = await ToleranceProjector.projections(
             past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg,
         )
         let whole = try #require(projected.joint[.muOpioid])

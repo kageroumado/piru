@@ -15,8 +15,8 @@ from pathlib import Path
 BRUSHERS = Path(__file__).resolve().parents[3] / "pipeline/fetch/brushers"
 sys.path.insert(0, str(BRUSHERS))
 
-from _common import normalize_quantity_text, parse_range  # noqa: E402
-from extract import parse_dose_cell  # noqa: E402
+from _common import normalize_quantity_text, parse_range
+from extract import parse_dose_cell
 
 #: Every spelling of "ten to twenty milligrams" a source has produced.
 SEPARATORS = [

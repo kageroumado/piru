@@ -52,7 +52,7 @@ index 66033676..bb83cd70 100644
              return AppLanguage(appleLanguages: launch)
          }
          let own = domain.flatMap { defaults.persistentDomain(forName: $0) }
-         return AppLanguage(appleLanguages: own?[appleLanguagesKey] as? [String])
+         return AppLanguage(appleLanguages: own?[DefaultsKey<[String]?>.appleLanguages.name] as? [String])
 +        #endif
      }
  
@@ -61,7 +61,7 @@ index 66033676..bb83cd70 100644
 +        #if os(Android)
 +            nil
 +        #else
-         UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[appleLanguagesKey] as? [String]
+         UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[DefaultsKey<[String]?>.appleLanguages.name] as? [String]
 +        #endif
      }
  
@@ -75,7 +75,7 @@ index 66033676..bb83cd70 100644
 +        #else
          if let launch = launchArgumentLanguages() { return launch }
          let global = CFPreferencesCopyValue(
-             appleLanguagesKey as CFString,
+             DefaultsKey<[String]?>.appleLanguages.name as CFString,
 @@ -136,11 +158,65 @@ nonisolated enum AppLanguageStore {
              kCFPreferencesAnyHost,
          ) as? [String]

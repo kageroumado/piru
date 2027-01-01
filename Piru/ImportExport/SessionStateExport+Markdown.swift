@@ -61,43 +61,25 @@ extension SessionStateExport {
     /// Deliberately English (like the JSON/PsyLog exports) so it's a stable
     /// machine-readable format; the PDF is the localized, human-facing document.
     func markdown(locale: Locale = .current, calendar: Calendar = .current) -> String {
-        let time = DateFormatter()
-        time.locale = locale
-        time.calendar = calendar
-        time.timeStyle = .short
-        time.dateStyle = .none
-
-        let dayMonth = DateFormatter()
-        dayMonth.locale = locale
-        dayMonth.calendar = calendar
-        dayMonth.setLocalizedDateFormatFromTemplate("MMMd")
-
-        let full = DateFormatter()
-        full.locale = locale
-        full.calendar = calendar
-        full.dateStyle = .medium
-        full.timeStyle = .short
-
-        let dateOnly = DateFormatter()
-        dateOnly.locale = locale
-        dateOnly.calendar = calendar
-        dateOnly.dateStyle = .medium
-        dateOnly.timeStyle = .none
+        let time = Date.FormatStyle(time: .shortened, locale: locale, calendar: calendar)
+        let dayMonth = Date.FormatStyle(locale: locale, calendar: calendar).month(.abbreviated).day()
+        let full = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, calendar: calendar)
+        let dateOnly = Date.FormatStyle(date: .abbreviated, locale: locale, calendar: calendar)
 
         func clock(_ date: Date) -> String {
-            if calendar.isDate(date, inSameDayAs: generatedAt) { return time.string(from: date) }
-            return "\(time.string(from: date)) (\(dayMonth.string(from: date)))"
+            if calendar.isDate(date, inSameDayAs: generatedAt) { return time.format(date) }
+            return "\(time.format(date)) (\(dayMonth.format(date)))"
         }
 
         var out: [String] = []
         out.append("# Piru " + (isLive ? "Session Snapshot" : "Session Report"))
         out.append("")
         if isLive {
-            out.append("- **Generated:** \(full.string(from: generatedAt))")
+            out.append("- **Generated:** \(full.format(generatedAt))")
             out.append("- **Session started:** \(clock(sessionStart)) (\(TimeInterval(generatedAt.timeIntervalSince(sessionStart)).durationHM) ago)")
             out.append("- **Active substances:** \(substances.count)")
         } else {
-            out.append("- **Session:** \(dateOnly.string(from: sessionStart))")
+            out.append("- **Session:** \(dateOnly.format(sessionStart))")
             out.append("- **Doses:** \(substances.count)")
         }
         out.append("")
@@ -112,7 +94,7 @@ extension SessionStateExport {
         out.append("## " + (isLive ? "Current state (subjective)" : "Entries"))
         out.append("")
         for s in substances {
-            out.append("### \(s.name), \(s.amount.doseFormatted) \(s.unit) \(s.route.lowercased())")
+            out.append("### \(s.name), \(s.amount.doseFormatted(locale: Locale(identifier: "en_US_POSIX"))) \(s.unit) \(s.route.lowercased())")
             let takenSpan: String = if let end = s.endTime, end > s.doseTimestamp {
                 "\(clock(s.doseTimestamp))–\(clock(end)) (over \(end.timeIntervalSince(s.doseTimestamp).durationHM))"
             } else {

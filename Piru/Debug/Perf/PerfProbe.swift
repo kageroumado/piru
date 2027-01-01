@@ -3,6 +3,7 @@
     import Foundation
     import GRDB
     import os
+    import Synchronization
     #if os(iOS)
         import QuartzCore
     #endif
@@ -24,7 +25,7 @@
         /// `step` intervals.
         static let signposter = OSSignposter(subsystem: "glass.kagerou.piru.perf", category: .pointsOfInterest)
 
-        private static let counters = OSAllocatedUnfairLock(initialState: [String: Int]())
+        private static let counters = Mutex([String: Int]())
 
         /// Adds `amount` to the counter `key`.
         static func count(_ key: String, by amount: Int = 1) {

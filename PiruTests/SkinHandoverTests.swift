@@ -72,7 +72,7 @@ struct SkinHandoverTests {
 
     @Test
     func `Only a store build strands anything`() {
-        for channel in [SkinHandover.Channel.development, .unknown] {
+        for channel in [SkinHandover.Channel.development, .direct, .unknown] {
             let handover = resolve(channel: channel, lastOwned: [tsuki], storedChoice: .tsuki)
             #expect(handover.channel == channel)
             #expect(handover.stranded.isEmpty)
@@ -84,6 +84,7 @@ struct SkinHandoverTests {
         #expect(SkinHandover.Channel.appStore.redeemsCodes)
         #expect(SkinHandover.Channel.development.redeemsCodes)
         #expect(!SkinHandover.Channel.testFlight.redeemsCodes)
+        #expect(!SkinHandover.Channel.direct.redeemsCodes)
         #expect(!SkinHandover.Channel.unknown.redeemsCodes)
     }
 }

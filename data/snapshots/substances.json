@@ -1,5 +1,34 @@
 [
   {
+    "name": "1,3-Butanediol",
+    "display_name": "",
+    "aliases": [
+      "1,3-BD",
+      "1,3-丁二醇",
+      "Butane-1,3-DIOL"
+    ],
+    "category": "Depressant",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": true,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "1,3-丁二醇是一种前药——它对大脑受体没有直接作用。肝脏将其转化为β-羟基丁酸（BHB），即主要活性代谢产物，随后通过多条下游途径发挥作用。直接脑部注射1,3-丁二醇无效，证实中枢神经系统活性需要代谢转化——而非直接结合受体。\n\n1,3-丁二醇通过一种尚未完全明了的机制抑制大脑活动，但这与直接的GABA受体激活显然不同。在动物模型中，它损害运动协调，减轻焦虑，并形成一种与乙醇极为相似的行为特征——但脑浓度较低。\n\n在娱乐剂量34.5克分组服用时，血液BHB在给药后约2.25小时达到峰值，且高水平可持续长达五小时。在较低剂量下，BHB上升较为温和，并在1–2小时内消退。在同等剂量下，女性暴露的BHB比男性更明显产生更强烈且持续时间更长的效果。\n\n这些效应很可能在两个重叠阶段展开：母体化合物进入大脑时，早期直接进行类似酒精的镇静，随后是较长的BHB驱动阶段。这些阶段对主观体验的相对贡献尚未明确界定。\n\n长期使用的大鼠会导致身体依赖和戒断反应——震颤和癫痫易感性增加——与酒精和镇静催眠药的表现相似。乙醇的交叉耐受性是双向的：1,3-丁二醇抑制酒精戒断反应，而耐酒动物对1,3-丁二醇反应较弱。\n\n人类滥用风险尚未被正式评估。鉴于动物模型中已证明的身体依赖性和交叉耐受性，慢性娱乐性使用者的依赖潜力是合理的，但尚未量化。目前尚无公开的人类撤药病例报告。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "1,3-Dimethyl-8-Chloroxanthine",
     "display_name": "",
     "aliases": [
@@ -169,6 +198,32 @@
     "data_gaps": [
       "half_life_minutes",
       "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "1-Phenylcyclohexylamine",
+    "display_name": "",
+    "aliases": [
+      "PCA"
+    ],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "PCA 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 940.7 ± 25 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，PCA 报告的最高保护指数（PI）为 2.30 (小鼠腹腔注射参考值)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，去除叔胺环（保留伯胺结构）使 NMDA 受体亲和力显著低于 PCP，但仍在大鼠或小鼠实验中保留一定通道阻断及 MES 抗惊厥活性（参考小鼠腹腔注射 MES PI = 2.30）。\n\nPCA 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：2.30 (小鼠腹腔注射参考值)），不足以建立人体用药安全范围。\n\nPCA 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，PCA 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
       "references"
     ]
   },
@@ -344,7 +399,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "1cP-AL-LAD 可能作为 5-HT 部分激动剂发挥作用喵。人们认为迷幻剂效应来自于 1cP-AL-LAD 在 5-HT 家族受体上的效能。然而，这些相互作用的作用方式以及它们如何导致迷幻体验，仍然是科学界不断阐明的主题呢。\n\n鉴于其 1-环丙酰基取代，1cP-AL-LAD 也被怀疑是 AL-LAD 的前药。这可以与 1cP-LSD 进行类比，后者也很可能是 LSD 的前药。然而，目前还没有足够的数据、轶事或保证来确认 1cP-AL-LAD 具有完全相同的属性哦。\n\n1cP-AL-LAD 还与其母体化合物 LSD 具有许多共同特征；在人类身上，它的效力似乎大致相等（或略低），作用机制也相似，尽管效应的进展和持续时间有所压缩（同时在性质上不那么强烈且更易于管理——这可能是因为它更容易被分解代谢）。",
+    "mechanism_summary": "1cP-AL-LAD 可能作为 5-HT 部分激动剂发挥作用。人们认为迷幻剂效应来自于 1cP-AL-LAD 在 5-HT 家族受体上的效能。然而，这些相互作用的作用方式以及它们如何导致迷幻体验，仍然是科学界不断阐明的主题呢。\n\n鉴于其 1-环丙酰基取代，1cP-AL-LAD 也被怀疑是 AL-LAD 的前药。这可以与 1cP-LSD 进行类比，后者也很可能是 LSD 的前药。然而，目前还没有足够的数据、轶事或保证来确认 1cP-AL-LAD 具有完全相同的属性哦。\n\n1cP-AL-LAD 还与其母体化合物 LSD 具有许多共同特征；在人类身上，它的效力似乎大致相等（或略低），作用机制也相似，尽管效应的进展和持续时间有所压缩（同时在性质上不那么强烈且更易于管理——这可能是因为它更容易被分解代谢）。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -354,7 +409,7 @@
   },
   {
     "name": "1Cp-LSD",
-    "display_name": "",
+    "display_name": "1cP-LSD",
     "aliases": [
       "1-(cyclopropanoyl)-LSD",
       "1-CPA-LSD",
@@ -403,7 +458,8 @@
       "1-cP-MiPLA",
       "1-cyclopropionyl-MiPLA",
       "1-环丙酰基甲基异丙基麦角酰胺",
-      "LAMIDE 1-cP"
+      "LAMIDE 1-cP",
+      "Lamide"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -496,7 +552,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请参阅：血清素能致幻剂\n\n这种化合物可能作为 5-HT 受体激动剂起作用喵。人们认为致幻剂效应源于 1P-ETH-LAD 对 5-HT 受体的效能。然而，这些相互作用的作用以及它们如何导致幻觉体验目前仍然不明确呢。\n\n1P-ETH-LAD 与其母体化合物 LSD 有许多共同特征；它的效力似乎大致相等，机制也相似，尽管由于代谢方式的疑似差异，其效果的进展和持续时间会被压缩（同时在性质上不那么强烈且更易于管理）哦。研究表明，在人血清中孵育的 1P-ETH-LAD 会形成 ETH-LAD，这表明它起到前药的作用呢。",
+    "mechanism_summary": "更多信息请参阅：血清素能致幻剂\n\n这种化合物可能作为 5-HT 受体激动剂起作用。人们认为致幻剂效应源于 1P-ETH-LAD 对 5-HT 受体的效能。然而，这些相互作用的作用以及它们如何导致幻觉体验目前仍然不明确呢。\n\n1P-ETH-LAD 与其母体化合物 LSD 有许多共同特征；它的效力似乎大致相等，机制也相似，尽管由于代谢方式的疑似差异，其效果的进展和持续时间会被压缩（同时在性质上不那么强烈且更易于管理）哦。研究表明，在人血清中孵育的 1P-ETH-LAD 会形成 ETH-LAD，这表明它起到前药的作用呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -599,7 +655,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请见：血清素能致幻剂\n\n基于其与 LSD 的结构相似性，1V-LSD 可能作为 5-HT 受体的部分激动剂起作用喵。致幻剂效应被认为主要源于其对分布在整个大脑中的 5-HT 受体的效力呢。\n\n1V-LSD 可能还对广泛的单胺受体表现出结合活性，例如多巴胺和去甲肾上腺素受体哦。然而，目前还没有数据支持这些说法喵。\n\n理论上认为，1V-LSD（以及酰基同系物 1P-LSD 或 ALD-52）在体内通过消除戊酸脱酰基化为 LSD，这已通过人血清研究得到证实呢。",
+    "mechanism_summary": "更多信息请见：血清素能致幻剂\n\n基于其与 LSD 的结构相似性，1V-LSD 可能作为 5-HT 受体的部分激动剂起作用。致幻剂效应被认为主要源于其对分布在整个大脑中的 5-HT 受体的效力呢。\n\n1V-LSD 可能还对广泛的单胺受体表现出结合活性，例如多巴胺和去甲肾上腺素受体哦。然而，目前还没有数据支持这些说法。\n\n理论上认为，1V-LSD（以及酰基同系物 1P-LSD 或 ALD-52）在体内通过消除戊酸脱酰基化为 LSD，这已通过人血清研究得到证实呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -637,6 +693,30 @@
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
+    ]
+  },
+  {
+    "name": "2,5-DiMeO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "2,5-DiMeO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 1,359 ± 126 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n2,5-DiMeO-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n2,5-DiMeO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，2,5-DiMeO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n2,5-DiMeO-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
     ]
   },
   {
@@ -854,6 +934,8 @@
     "name": "2-Chloro-Ephenidine",
     "display_name": "",
     "aliases": [
+      "2-CL-EPH",
+      "2-CL-diphenidine",
       "2-CL-ephenidine",
       "2-chloroephenidine",
       "2chloroephenidine",
@@ -867,19 +949,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -999,7 +1083,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "目前还没有像对传统苯丙胺类药物那样对 2-FEA 进行正式的研究喵。目前假设它主要作为一种三重神经递质再摄取抑制剂起作用，并会释放以下神经递质：血清素、多巴胺和去甲肾上腺素。2-FEA 可能是通过作为这些神经递质的释放剂，或者通过结合并部分阻断那些在完成神经冲动传导后通常会将物质从突触间隙清除的转运蛋白来产生效果的呢。",
+    "mechanism_summary": "目前还没有像对传统苯丙胺类药物那样对 2-FEA 进行正式的研究。目前假设它主要作为一种三重神经递质再摄取抑制剂起作用，并会释放以下神经递质：血清素、多巴胺和去甲肾上腺素。2-FEA 可能是通过作为这些神经递质的释放剂，或者通过结合并部分阻断那些在完成神经冲动传导后通常会将物质从突触间隙清除的转运蛋白来产生效果的呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -1273,12 +1357,10 @@
       "2,N,N-Trimethyltryptamine",
       "2-Methyl-N",
       "2-methyl-DMT",
-      "4-Hydroxy-N",
       "N",
       "N-TMT",
       "N-dimethyltryptamine",
-      "TIHKAL #34",
-      "赛洛辛"
+      "TIHKAL #34"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -1391,11 +1473,61 @@
     ]
   },
   {
+    "name": "2-MeO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "2-MeO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 231.6 ± 11.9 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 147.5 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，邻位甲氧基取代使 NMDA 受体亲和力明显低于间位类似物 3-MeO-PCP（参考 IC₅₀ = 59.8 ± 2.9 nM）与 PCP（参考 IC₅₀ = 91 ± 1.3 nM）。\n\n2-MeO-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n2-MeO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，2-MeO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n2-MeO-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "2-MeO-PCPy",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "2-MeO-PCPy 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 531.4 ± 39 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n2-MeO-PCPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n2-MeO-PCPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，2-MeO-PCPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n2-MeO-PCPy 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "2-Methoxymethyl-salvinorin B",
     "display_name": "",
     "aliases": [
+      "2-MMSB",
       "MOM-Sal B",
       "MOM-SalB",
+      "Salvinorin B methoxymethyl ether",
       "SymBMS"
     ],
     "category": "Dysdelic",
@@ -1409,11 +1541,15 @@
       "research-chemical",
       "salvinorin"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation"
+    ],
+    "routes_with_dose": [
+      "inhalation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -1422,8 +1558,6 @@
       "https://en.wikipedia.org/wiki/Salvinorin_B_methoxymethyl_ether"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -1563,7 +1697,10 @@
     "display_name": "",
     "aliases": [
       "2-Methylmethcathinone",
+      "2-methyl MC",
       "2-甲基甲卡西酮",
+      "Ortho",
+      "Orthomephedrone",
       "Orthophedrone"
     ],
     "category": "Stimulant",
@@ -1624,14 +1761,13 @@
       "rectal"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -1644,7 +1780,10 @@
       "2'-Propionaphthone",
       "2-naphthyl methcathinone",
       "2-naphthylmethcathinone",
-      "2NMC"
+      "2NMC",
+      "BMAPN",
+      "NRG-3",
+      "βk-methamnetamine"
     ],
     "category": "Other",
     "display_class": "recreational",
@@ -1938,10 +2077,12 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -2022,7 +2163,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请见：血清素类迷幻剂\n\n25C-NBOH 在 血清素受体 上具有效力，它作为一个强效的激动剂发挥作用喵。\n\n与其它迷幻剂相比，这种化合物在药理上非常独特，因为它对各种血清素受体表现出极高的选择性。它是 5-HT2A 受体最具有选择性的激动剂配体之一，pEC50 值为 9.43。\n\n它作为强效的血清素受体激动剂，在 5-HT2A 和 5-HT2C 受体上与更知名的化合物 25C-NBOMe 具有相似的亲和力，pKis 值分别为 9.4 和 7.8 呢。\n\n然而，这些相互作用具体是如何导致迷幻体验的，目前仍然是一个谜喵。",
+    "mechanism_summary": "更多信息请见：血清素类迷幻剂\n\n25C-NBOH 在 血清素受体 上具有效力，它作为一个强效的激动剂发挥作用。\n\n与其它迷幻剂相比，这种化合物在药理上非常独特，因为它对各种血清素受体表现出极高的选择性。它是 5-HT2A 受体最具有选择性的激动剂配体之一，pEC50 值为 9.43。\n\n它作为强效的血清素受体激动剂，在 5-HT2A 和 5-HT2C 受体上与更知名的化合物 25C-NBOMe 具有相似的亲和力，pKis 值分别为 9.4 和 7.8 呢。\n\n然而，这些相互作用具体是如何导致迷幻体验的，目前仍然是一个谜。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -2051,11 +2192,14 @@
       "phenethylamine",
       "research-chemical"
     ],
-    "default_route": "sublingual",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
+      "insufflation",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -2140,7 +2284,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "25D-NBOMe 对 5-HT 受体 具有效力，在其中充当部分激动剂喵。然而，这些相互作用的作用以及它们如何导致迷幻体验，目前仍然难以捉摸呢。在结构中加入 NBOMe 组导致其效力比 2C-D 增加了 16 倍，这使得即使是极端的剂量也能以液体形式滴在贴纸或滤纸上，人们经常将其误认为是 LSD 呢。",
+    "mechanism_summary": "25D-NBOMe 对 5-HT 受体 具有效力，在其中充当部分激动剂。然而，这些相互作用的作用以及它们如何导致迷幻体验，目前仍然难以捉摸呢。在结构中加入 NBOMe 组导致其效力比 2C-D 增加了 16 倍，这使得即使是极端的剂量也能以液体形式滴在贴纸或滤纸上，人们经常将其误认为是 LSD 呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -2196,19 +2340,21 @@
       "phenethylamine",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "sublingual",
+    "all_routes": [
+      "sublingual"
+    ],
+    "routes_with_dose": [
+      "sublingual"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2232,19 +2378,22 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "sublingual",
+    "all_routes": [
+      "oral",
+      "sublingual"
+    ],
+    "routes_with_dose": [
+      "sublingual"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2272,6 +2421,7 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
@@ -2470,7 +2620,7 @@
   },
   {
     "name": "25Ip-NBOMe",
-    "display_name": "",
+    "display_name": "25iP-NBOMe",
     "aliases": [
       "25iP-NBMe",
       "25ip",
@@ -2491,11 +2641,13 @@
     "all_routes": [
       "buccal",
       "insufflation",
-      "oral"
+      "oral",
+      "sublingual"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral"
+      "oral",
+      "sublingual"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -2527,11 +2679,14 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "sublingual",
+    "default_route": "oral",
     "all_routes": [
+      "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
+      "oral",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -2570,6 +2725,7 @@
     "all_routes": [
       "buccal",
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
@@ -2686,7 +2842,11 @@
   {
     "name": "2C-B-AN",
     "display_name": "",
-    "aliases": [],
+    "aliases": [
+      "2C-B acetonitrile",
+      "2C-B aminonitrile",
+      "2C-B phenylacetonitrile"
+    ],
     "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
@@ -2696,19 +2856,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2758,7 +2920,9 @@
     "name": "2C-B-FLY-NBOMe",
     "display_name": "",
     "aliases": [
+      "2CBFly-NBOMe",
       "2cbflynbome",
+      "Cimbi-31",
       "NBOMe-2C-B-FLY"
     ],
     "category": "Empathogen",
@@ -2779,8 +2943,10 @@
       "insufflation",
       "sublingual"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -2788,7 +2954,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2885,7 +3050,9 @@
       "Aquarust",
       "CAS 71539-34-9",
       "Eternity",
-      "aqua rust"
+      "aqua rust",
+      "水锈",
+      "永恒"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -3377,11 +3544,13 @@
     "all_routes": [
       "inhalation",
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
       "inhalation",
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -3723,6 +3892,7 @@
     "all_routes": [
       "buccal",
       "insufflation",
+      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
@@ -3997,8 +4167,7 @@
       "3,4-DCMP",
       "3,4-dichloromethylphenidate",
       "3,4-二氯哌甲酯",
-      "34ctmp",
-      "Dichloromethylphenidate"
+      "34ctmp"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -4020,10 +4189,34 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "3,4-CTMP 作为多巴胺和去甲肾上腺素再摄取抑制剂发挥作用，这意味着它通过结合并部分阻断通常将这些单胺从突触间隙中移除的转运蛋白，从而有效提高大脑中多巴胺和去甲肾上腺素神经递质的水平喵。这使得多巴胺和去甲肾上腺素在大脑内积累，从而产生兴奋和欣快的效果。3,4-CTMP 还被鉴定为 5-HT2B 血清素受体的相对强效激动剂。这很令人担心呢，因为 5-HT2B 受体的激动会导致一种潜在的严重效应，称为肺动脉高压，即把血液从心脏泵向肺部的肺动脉发生收缩。此外，长期刺激 5-HT2B 受体还与通过纤维化导致的严重心脏瓣膜疾病有关。具有这种效应的其他药物，如阿米雷司（一种已退市的药物减肥药），已导致全球大量长期心脏损伤和死亡案例。",
+    "mechanism_summary": "3,4-CTMP 作为多巴胺和去甲肾上腺素再摄取抑制剂发挥作用，这意味着它通过结合并部分阻断通常将这些单胺从突触间隙中移除的转运蛋白，从而有效提高大脑中多巴胺和去甲肾上腺素神经递质的水平。这使得多巴胺和去甲肾上腺素在大脑内积累，从而产生兴奋和欣快的效果。3,4-CTMP 还被鉴定为 5-HT2B 血清素受体的相对强效激动剂。这很令人担心呢，因为 5-HT2B 受体的激动会导致一种潜在的严重效应，称为肺动脉高压，即把血液从心脏泵向肺部的肺动脉发生收缩。此外，长期刺激 5-HT2B 受体还与通过纤维化导致的严重心脏瓣膜疾病有关。具有这种效应的其他药物，如阿米雷司（一种已退市的药物减肥药），已导致全球大量长期心脏损伤和死亡案例。",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3,4-DiMeO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3,4-DiMeO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 2,712 ± 130 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 1,727 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：SERT Ki ≈ 47 nM。\n\n从结构-活性关系来看，3,4-位双甲氧基取代显著削弱了 NMDA 受体结合能力，但使血清素转运体亲和力大幅提高；相比之下，将两个氧原子环合为亚甲二氧基（即 3,4-MD-PCP）可恢复较强的 NMDA 受体亲和力。\n\n3,4-DiMeO-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3,4-DiMeO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,4-DiMeO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与影响血清素能系统的药物（如 SSRI、MAOI）合用，可能增加血清素能不良反应的风险。\n\n3,4-DiMeO-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -4137,6 +4330,110 @@
     ]
   },
   {
+    "name": "3,4-ED-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3,4-ED-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 94.4 ± 9.3 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，3,4-ED-PCP 报告的最高保护指数（PI）为 2.70 (大鼠腹腔注射; 另见 1.32 小鼠口服)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3,4-ED-PCP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：2.70 (大鼠腹腔注射; 另见 1.32 小鼠口服)），不足以建立人体用药安全范围。\n\n3,4-ED-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,4-ED-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3,4-MD-PCE",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3,4-MD-PCE 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 55.7 ± 2 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 35.5 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：SERT Ki ≈ 637 nM，DAT Ki ≈ 2,867 nM。\n\n从结构-活性关系来看，3,4-亚甲二氧基取代与 N-乙基胺基的组合保留了较强的 NMDA 受体亲和力，并伴有中度 SERT 与较弱 DAT 亲和力。\n\n3,4-MD-PCE 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3,4-MD-PCE 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,4-MD-PCE 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与影响血清素能系统的药物（如 SSRI、MAOI）合用，可能增加血清素能不良反应的风险；与多巴胺能兴奋剂合用，可能加剧心血管负荷、躁狂或精神病性反应风险。\n\n3,4-MD-PCE 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3,4-MD-PCPr",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3,4-MD-PCPr 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 39 ± 7 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 24.9 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：DAT Ki ≈ 1,940 nM，SERT 与 NET 亲和力较弱（Ki > 10,000 nM）。\n\n从结构-活性关系来看，相比 N-乙基类似物 3,4-MD-PCE，延长为 N-丙基进一步提高了对 NMDA 受体的亲和力及相对选择性。\n\n3,4-MD-PCPr 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3,4-MD-PCPr 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,4-MD-PCPr 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与多巴胺能兴奋剂合用，可能加剧心血管负荷、躁狂或精神病性反应风险。\n\n3,4-MD-PCPr 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3,4-MD-PCPy",
+    "display_name": "",
+    "aliases": [
+      "3',4'-MD-PCPy",
+      "3,4-Methylenedioxyrolicyclidine",
+      "MDPCPy"
+    ],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "用 [³H]-(+)-MK-801 在大鼠前脑中测定 3,4-MD-PCPy 与 NMDA 受体（结果以三次独立实验的平均值 ± 标准误表示）和单胺再摄取转运体的结合亲和力如下：\n\n相比 3-Me-PCPy，3,4-MD-PCPy 对 NMDA 受体的亲和力更强，而对 SERT、NET 的亲和力更弱，尤其是对 DAT 无亲和力，选择性更高。\n\n3,4-MD-PCPy 主要作用靶点为 NMDA 受体 PCP 结合位点，结合亲和力 Ki = 46.9nM，较高于 PCP 的 57.9 nM。此外 3,4-MD-PCPy 具有一定的血清素和去甲肾上腺素再摄取抑制作用，但不具有多巴胺再摄取抑制作用。\n\n从结构-活性关系来看，3,4-亚甲二氧基取代基以及吡咯烷环结构可能共同影响其受体及转运体结合特征，使其在保留较强 NMDA 受体亲和力的同时，呈现出一定的单胺转运体结合能力。\n\n总体而言，3,4-MD-PCPy 可被视为一种以 NMDA 受体为主要已知药理靶点、同时具有一定 SERT 和 NET 亲和力的 PCPy 衍生物。\n\n3,4-MD-PCPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的动物或人体剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "3,4-Methylenedioxy-phencyclidine",
     "display_name": "4-MD-PCP",
     "aliases": [
@@ -4162,12 +4459,11 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3,4-MD-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 98.6 ± 6.1 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 62.8 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：NET Ki = 5,127 nM，SERT Ki > 10,000 nM；另据报道对 σ₁ 受体（Ki = 1,305 nM）、σ₂ 受体（Ki = 393 nM）及 5-HT₃ 受体（Ki = 7,185 nM）具有一定结合力。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，3,4-MD-PCP 报告的最高保护指数（PI）为 1.09 (小鼠腹腔注射)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，3,4-亚甲二氧基环合结构克服了 3,4-二甲氧基取代带来的空间位阻，保留了与 PCP 相近的 NMDA 受体亲和力。\n\n3,4-MD-PCP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：1.09 (小鼠腹腔注射)），不足以建立人体用药安全范围。\n\n3,4-MD-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,4-MD-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与影响去甲肾上腺素能系统的药物合用，可能增加心率、血压及交感神经活动异常的风险。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -4296,6 +4592,30 @@
     ]
   },
   {
+    "name": "3,5-DiMeO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3,5-DiMeO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 1,870 ± 45 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3,5-DiMeO-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3,5-DiMeO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3,5-DiMeO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3,5-DiMeO-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "3,6-DMPM",
     "display_name": "",
     "aliases": [],
@@ -4390,6 +4710,30 @@
     "data_gaps": [
       "half_life_minutes",
       "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "3-CF3O-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-CF3O-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 3,080 ± 108 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-CF3O-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-CF3O-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-CF3O-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-CF3O-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
       "references"
     ]
   },
@@ -4539,12 +4883,83 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3-EtO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 175.5 ± 7.2 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 112 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，3-EtO-PCP 报告的最高保护指数（PI）为 5.31 (大鼠口服; 另见 2.45 大鼠腹腔注射, 1.12 小鼠腹腔注射)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，间位乙氧基取代相比间位甲氧基略有下降，但仍保留较强的 NMDA 受体结合能力，并在大鼠口服 MES 模型中表现出较好的抗惊厥保护指数。\n\n3-EtO-PCP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：5.31 (大鼠口服; 另见 2.45 大鼠腹腔注射, 1.12 小鼠腹腔注射)），不足以建立人体用药安全范围。\n\n3-EtO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-EtO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "3-F-PCHEA",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-F-PCHEA 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 628 ± 29 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）报道的氟代芳基环庚胺系列中（文献编号 6），3-F-PCHEA 表现出最高的 NMDA 受体亲和力（IC₅₀ = 628 ± 29 nM），体外可拮抗 NMDA 诱导的神经毒性，并在大鼠最大电休克惊厥（MES）模型中显示抗惊厥活性（ED₅₀ = 13.84 mg/kg，对抗共济失调的保护指数 PI = 3.66）。该研究表明七元环系的构效关系与芳基环己胺并不相同：在环庚胺中，间位氟代伯胺的亲和力反而高于相应的哌啶或吡咯烷叔胺衍生物。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n3-F-PCHEA 目前缺乏可靠的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线或半数致死剂量（LD₅₀）数据。在动物实验中，Sun 等（2014）报道其大鼠 MES 抗惊厥 ED₅₀ = 13.84 mg/kg（对抗共济失调的保护指数 PI = 3.66），但动物实验数据不可直接换算为人体安全用量。\n\n3-F-PCHEA 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-F-PCHEA 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3-F-PCHEP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-F-PCHEP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 1,100 ± 212 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）的氟代芳基环庚胺研究（文献编号 7）中，3-F-PCHEP 对 NMDA 受体 PCP 位点具有中等微摩尔级亲和力（IC₅₀ = 1,100 ± 212 nM），并在体外表现出抗 NMDA 兴奋性毒性的神经保护作用及大鼠 MES 模型抗惊厥活性。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n3-F-PCHEP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-F-PCHEP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-F-PCHEP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3-F-PCHEPy",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-F-PCHEPy 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 750 ± 64 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）的氟代芳基环庚胺研究（文献编号 8）中，3-F-PCHEPy 对 NMDA 受体 PCP 位点具有亚微摩尔级亲和力（IC₅₀ = 750 ± 64 nM），并在体外表现出神经保护作用及大鼠 MES 模型抗惊厥活性。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n3-F-PCHEPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-F-PCHEPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-F-PCHEPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
       "references"
     ]
   },
@@ -4586,12 +5001,11 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3-F-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 2,276 ± 292 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 1,150 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：DAT Ki = 891 nM，NET Ki = 1,297 nM，SERT IC₅₀ > 10,000 nM。\n\n从结构-活性关系来看，吸电子氟原子间位取代显著降低了 NMDA 受体亲和力，同时保留了一定的多巴胺及去甲肾上腺素转运体亲和力，但对血清素转运体无明显结合。\n\n3-F-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-F-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-F-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与影响去甲肾上腺素能系统的药物合用，可能增加心率、血压及交感神经活动异常的风险；与多巴胺能兴奋剂合用，可能加剧心血管负荷、躁狂或精神病性反应风险。\n\n3-F-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -4665,7 +5079,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "虽然 3-FEA 还没有像传统苯丙胺那样被正式研究过，但目前认为，就像在类似位置有取代基的其他取代苯丙胺类物质一样，它最可能的作用机制是作为单胺神经递质——血清素、多巴胺和去甲肾上腺素的三重再摄取抑制剂和/或释放剂哦。\n\n研究表明，与未取代的乙基苯丙胺相比，3-氟乙基苯丙胺释放多巴胺的能力较弱，但释放血清素和去甲肾上腺素的能力更强。在动物实验中，尽管它不是最强效的多巴胺释放剂，但在所测试的一系列 3-取代苯丙胺衍生物中，它产生的强化效应是最强的喵。\n\n这表明 3-FEA 通过作为释放剂和/或通过结合并部分阻断转运蛋白，有效地增加了大脑中这三种主要单胺神经递质的水平。这种转运蛋白阻断作用让这些分子在大脑核心突触区域积累到超过内源性的水平，从而产生放松、兴奋、去抑制和欣快感的结合效果，这与 MDMA 或 4-FA 等共情类取代苯丙胺类物质非常相似呢。",
+    "mechanism_summary": "虽然 3-FEA 还没有像传统苯丙胺那样被正式研究过，但目前认为，就像在类似位置有取代基的其他取代苯丙胺类物质一样，它最可能的作用机制是作为单胺神经递质——血清素、多巴胺和去甲肾上腺素的三重再摄取抑制剂和/或释放剂哦。\n\n研究表明，与未取代的乙基苯丙胺相比，3-氟乙基苯丙胺释放多巴胺的能力较弱，但释放血清素和去甲肾上腺素的能力更强。在动物实验中，尽管它不是最强效的多巴胺释放剂，但在所测试的一系列 3-取代苯丙胺衍生物中，它产生的强化效应是最强的。\n\n这表明 3-FEA 通过作为释放剂和/或通过结合并部分阻断转运蛋白，有效地增加了大脑中这三种主要单胺神经递质的水平。这种转运蛋白阻断作用让这些分子在大脑核心突触区域积累到超过内源性的水平，从而产生放松、兴奋、去抑制和欣快感的结合效果，这与 MDMA 或 4-FA 等共情类取代苯丙胺类物质非常相似呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -4740,7 +5154,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "虽然 3-FMA 还没有像传统苯丙胺类物质那样被正式研究过，但目前假设它像其他在相似位置有取代基的取代苯丙胺类物质一样，最主要的作用可能是作为血清素、多巴胺和去甲肾上腺素的三重释放剂喵。",
+    "mechanism_summary": "虽然 3-FMA 还没有像传统苯丙胺类物质那样被正式研究过，但目前假设它像其他在相似位置有取代基的取代苯丙胺类物质一样，最主要的作用可能是作为血清素、多巴胺和去甲肾上腺素的三重释放剂。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -4787,7 +5201,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "3-FPM 是一种拟交感神经药物，食用后具有经典的兴奋剂作用呢。它的作用机制似乎是作为多巴胺和去甲肾上腺素的释放剂，增加它们在大脑神经元突触间隙中的浓度。这些神经递质的积累导致了欣快感和兴奋效果的体验。它的母体化合物苯吗啉曾在 60 和 70 年代作为食欲抑制剂上市，但由于担心滥用和成瘾，后来已从市场撤出喵。\n\n下表显示了 3-FPM 诱导释放（EC50）多巴胺 (DA)、血清素 (5-HT) 和去甲肾上腺素 (NE) 的效价，并与苯吗啉进行了比较哦：",
+    "mechanism_summary": "3-FPM 是一种拟交感神经药物，食用后具有经典的兴奋剂作用呢。它的作用机制似乎是作为多巴胺和去甲肾上腺素的释放剂，增加它们在大脑神经元突触间隙中的浓度。这些神经递质的积累导致了欣快感和兴奋效果的体验。它的母体化合物苯吗啉曾在 60 和 70 年代作为食欲抑制剂上市，但由于担心滥用和成瘾，后来已从市场撤出。\n\n下表显示了 3-FPM 诱导释放（EC50）多巴胺 (DA)、血清素 (5-HT) 和去甲肾上腺素 (NE) 的效价，并与苯吗啉进行了比较哦：",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -4891,6 +5305,78 @@
     ]
   },
   {
+    "name": "3-IpO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-IpO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 88.1 ± 11 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 56 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，间位异丙氧基取代仍维持与 PCP 相近水平的 NMDA 受体亲和力，显示间位较大烷氧基团在 PCP 结合位点具有一定的空间耐受性。\n\n3-IpO-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-IpO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-IpO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-IpO-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3-Me-4-F-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-Me-4-F-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 69.3 ± 2.5 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-Me-4-F-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-Me-4-F-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-Me-4-F-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-Me-4-F-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3-Me-4-MeO-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-Me-4-MeO-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 290.9 ± 46 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，3-Me-4-MeO-PCP 报告的最高保护指数（PI）为 >17.99 (大鼠口服; 下限值)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-Me-4-MeO-PCP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：>17.99 (大鼠口服; 下限值)），不足以建立人体用药安全范围。\n\n3-Me-4-MeO-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-Me-4-MeO-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "3-Me-PCE",
     "display_name": "",
     "aliases": [
@@ -4906,11 +5392,15 @@
       "psychosis-risk",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "NMDA receptor antagonist (arylcyclohexylamine class); ethyl-substituted N-substituent vs piperidine ring of 3-Me-PCP.",
@@ -4919,9 +5409,31 @@
       "https://en.wikipedia.org/wiki/3-Me-PCE"
     ],
     "data_gaps": [
+      "half_life_minutes"
+    ]
+  },
+  {
+    "name": "3-Me-PCMe",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-Me-PCMe 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 211.6 ± 17.8 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-Me-PCMe 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-Me-PCMe 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-Me-PCMe 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-Me-PCMe 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
-      "half_life_minutes"
+      "half_life_minutes",
+      "references"
     ]
   },
   {
@@ -4964,6 +5476,30 @@
     ],
     "data_gaps": [
       "half_life_minutes"
+    ]
+  },
+  {
+    "name": "3-Me-PCPr",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-Me-PCPr 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 84 ± 9.2 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-Me-PCPr 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-Me-PCPr 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-Me-PCPr 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-Me-PCPr 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
     ]
   },
   {
@@ -5020,6 +5556,35 @@
       "research-chemical",
       "tentative"
     ],
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "3-MeO-4-Me-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
@@ -5027,14 +5592,13 @@
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3-MeO-4-Me-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 444 ± 22 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-MeO-4-Me-PCP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-MeO-4-Me-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-MeO-4-Me-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-MeO-4-Me-PCP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -5080,6 +5644,30 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "3-MeO-PCMe",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "3-MeO-PCMe 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 227.9 ± 16.6 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n3-MeO-PCMe 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-MeO-PCMe 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-MeO-PCMe 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-MeO-PCMe 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -5175,6 +5763,7 @@
     "name": "3-MeO-PCPR",
     "display_name": "",
     "aliases": [
+      "3-Methoxyphencyclidine propylamino",
       "3-methoxy-PCPr"
     ],
     "category": "Dissociative",
@@ -5200,12 +5789,11 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3-MeO-PCPr 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 28.2 ± 10.1 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 17.9 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，N-丙基链与间位甲氧基的组合使其具有极高的 NMDA 受体亲和力（在本系列化合物中位列前茅）。\n\n3-MeO-PCPr 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n3-MeO-PCPr 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-MeO-PCPr 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n3-MeO-PCPr 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -5223,27 +5811,30 @@
       "sigma-1",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "3-MeO-PCPy 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 35 ± 5.9 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）（文献报道 Ki = 约 22.3 nM）。此外，文献报道其单胺转运体及次级靶点亲和力特征为：SERT、NET 及 DAT 均具显著亲和力（兼具三重单胺再摄取抑制与 NMDA 受体拮抗特征）。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，3-MeO-PCPy 报告的最高保护指数（PI）为 2.39 (小鼠口服; 另见 1.58 大鼠口服)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，将 PCP 的哌啶环替换为吡咯烷环并引入间位甲氧基，同时强化了 NMDA 受体结合力与单胺转运体抑制作用。\n\n3-MeO-PCPy 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：2.39 (小鼠口服; 另见 1.58 大鼠口服)），不足以建立人体用药安全范围。\n\n3-MeO-PCPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，3-MeO-PCPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；与影响血清素能系统的药物（如 SSRI、MAOI）合用，可能增加血清素能不良反应的风险；与影响去甲肾上腺素能系统的药物合用，可能增加心率、血压及交感神经活动异常的风险；与多巴胺能兴奋剂合用，可能加剧心血管负荷、躁狂或精神病性反应风险。",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
   {
     "name": "3-Meomc",
-    "display_name": "",
+    "display_name": "3-MeOMC",
     "aliases": [
       "3-methoxymethcathinone"
     ],
@@ -5253,19 +5844,21 @@
       "cathinone",
       "habit-forming"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -6077,19 +6670,23 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -6231,7 +6828,8 @@
     ],
     "default_route": "insufflation",
     "all_routes": [
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation"
@@ -6358,11 +6956,15 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -6371,8 +6973,6 @@
       "https://en.wikipedia.org/wiki/4-Benzylpiperidine"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -6714,6 +7314,30 @@
     ]
   },
   {
+    "name": "4-DHBF-PCP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "4-DHBF-PCP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 118.3 ± 13 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，4-DHBF-PCP 报告的最高保护指数（PI）为 2.45 (小鼠口服; 另见 2.28 大鼠口服)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n4-DHBF-PCP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：2.45 (小鼠口服; 另见 2.28 大鼠口服)），不足以建立人体用药安全范围。\n\n4-DHBF-PCP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，4-DHBF-PCP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "4-EEC",
     "display_name": "",
     "aliases": [
@@ -6798,7 +7422,9 @@
     "name": "4-EPD",
     "display_name": "",
     "aliases": [
-      "4-ethylpentedrone"
+      "4-ethylpentedrone",
+      "p-EPD",
+      "para-ethyl pentedrone"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -6807,6 +7433,33 @@
       "habit-forming",
       "tentative"
     ],
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "4-F-PCHEA",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
@@ -6814,14 +7467,61 @@
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "4-F-PCHEA 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 1,410 ± 118 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）的研究（文献编号 3）中，4-F-PCHEA 对 NMDA 受体 PCP 位点呈低微摩尔级结合（IC₅₀ = 1,410 ± 118 nM），并在体外实验中显示出对 NMDA 诱导神经毒性的保护作用。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n4-F-PCHEA 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n4-F-PCHEA 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，4-F-PCHEA 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "4-F-PCHEP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "4-F-PCHEP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 10,100 ± 1,094 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）的研究（文献编号 4）中，对位氟取代及哌啶环的组合显著降低了 NMDA 受体亲和力（IC₅₀ = 10,100 ± 1,094 nM），提示芳基环庚胺对位取代与体积较大的哌啶环存在显著空间不利因素。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n4-F-PCHEP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n4-F-PCHEP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，4-F-PCHEP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "4-F-PCHEPy",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "4-F-PCHEPy 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 968 ± 192 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在 Sun 等（2014）的研究（文献编号 5）中，4-F-PCHEPy 对 NMDA 受体 PCP 位点保持亚微摩尔级亲和力（IC₅₀ = 968 ± 192 nM），并在体外表现出抗 NMDA 诱导毒性的神经保护作用。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\n4-F-PCHEPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n4-F-PCHEPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，4-F-PCHEPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
       "references"
     ]
   },
@@ -6948,7 +7648,8 @@
       "4-FNEA",
       "4-fluoroethylamphetamine",
       "p-FEA",
-      "para-fluoroethamphetamine"
+      "p-Fluoroethamphetamine",
+      "para-Fluoroethamphetamine"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -6996,11 +7697,13 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -7106,6 +7809,8 @@
     "display_name": "4-FPP",
     "aliases": [
       "4-FPP",
+      "Flipiperazine",
+      "Fluoperazine",
       "pFPP",
       "para-Fluorophenylpiperazine"
     ],
@@ -7371,7 +8076,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请参见：血清素能致幻剂\n\n与大多数迷幻色胺类似，4-HO-EPT 被认为主要作为 5-HT 部分激动剂发挥作用。人们认为其致幻效果源于 4-HO-EPT 对 5-HT 受体的结合效能。然而，这些相互作用的具体角色以及它们如何导致致幻体验，目前仍然是一个谜呢喵。",
+    "mechanism_summary": "更多信息请参见：血清素能致幻剂\n\n与大多数迷幻色胺类似，4-HO-EPT 被认为主要作为 5-HT 部分激动剂发挥作用。人们认为其致幻效果源于 4-HO-EPT 对 5-HT 受体的结合效能。然而，这些相互作用的具体角色以及它们如何导致致幻体验，目前仍然是一个谜呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -7418,6 +8123,7 @@
     "name": "4-HO-MET",
     "display_name": "",
     "aliases": [
+      "4-羟基-N-甲基-N-乙基色胺",
       "4homet",
       "Colour",
       "Methylcybin",
@@ -7510,11 +8216,13 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -7522,7 +8230,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -7544,11 +8251,13 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
+      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
+      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -7807,6 +8516,30 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "4-MeO-PCPy",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "4-MeO-PCPy 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 338.6 ± 13 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，芳环取代基的电性、空间位阻与 N-烷基链或环胺结构共同决定了其 NMDA 受体结合亲和力及潜在的受体选择性。\n\n4-MeO-PCPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\n4-MeO-PCPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，4-MeO-PCPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\n4-MeO-PCPy 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -8072,6 +8805,7 @@
       "4-Propionyloxy-DMT",
       "4-propionoxy-DMT",
       "O-propionylpsilocin",
+      "Psilacetin propanoate ester analogue",
       "propylpsilocin",
       "psilypropynone"
     ],
@@ -8565,19 +9299,23 @@
       "research-chemical",
       "synthetic-cannabinoid"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -8646,10 +9384,14 @@
       "tentative",
       "weaker-than-PVP"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -8657,7 +9399,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -9080,7 +9821,7 @@
   },
   {
     "name": "5-Dbfpv",
-    "display_name": "",
+    "display_name": "5-DBFPV",
     "aliases": [
       "3-desoxy-MDPV",
       "5-DBF-PV"
@@ -9104,14 +9845,13 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9173,7 +9913,8 @@
       "Oxyfan",
       "Telesol",
       "Tript-OH",
-      "Triptum"
+      "Triptum",
+      "和 Triptum"
     ],
     "category": "Supplement",
     "display_class": "recreational",
@@ -9330,7 +10071,7 @@
   },
   {
     "name": "5-Mapdb",
-    "display_name": "",
+    "display_name": "5-MAPDB",
     "aliases": [
       "5mapdb",
       "N-methyl-5-APDB"
@@ -9341,19 +10082,21 @@
       "SSRA-NRI",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9536,7 +10279,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "5-MeO-DiBF 可能充当 血清素 部分激动剂。致幻效果被认为来自它在 5-HT1A 和 5-HT2 家族血清素受体上的效力。这种化合物作为血清素激动剂的效力比 5-MeO-DiPT 低几倍呢喵。",
+    "mechanism_summary": "5-MeO-DiBF 可能充当 血清素 部分激动剂。致幻效果被认为来自它在 5-HT1A 和 5-HT2 家族血清素受体上的效力。这种化合物作为血清素激动剂的效力比 5-MeO-DiPT 低几倍呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -9606,7 +10349,10 @@
       "Toad",
       "bufotenine methyl ether",
       "toad venom",
-      "toads"
+      "toads",
+      "上帝分子",
+      "美洲虎",
+      "蟾蜍"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -9694,19 +10440,23 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9723,10 +10473,14 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation"
+      "inhalation",
+      "insufflation",
+      "oral"
     ],
     "routes_with_dose": [
-      "inhalation"
+      "inhalation",
+      "insufflation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -9751,11 +10505,13 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
+      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
+      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -9826,19 +10582,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9889,11 +10647,13 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
+      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
+      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -9989,10 +10749,16 @@
       "SNDRA-predicted",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -10000,7 +10766,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -10018,19 +10783,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10190,7 +10957,7 @@
   },
   {
     "name": "5F-Akb48",
-    "display_name": "",
+    "display_name": "5F-AKB48",
     "aliases": [
       "5F-AKB-48",
       "5F-APINACA",
@@ -10399,19 +11166,21 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10431,19 +11200,23 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10463,19 +11236,21 @@
       "morphine-derivative",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10802,7 +11577,7 @@
   },
   {
     "name": "A-pvp",
-    "display_name": "",
+    "display_name": "A-PVP",
     "aliases": [
       "Flak",
       "Flakka",
@@ -10895,7 +11670,7 @@
   },
   {
     "name": "Ab-chminaca",
-    "display_name": "",
+    "display_name": "AB-CHMINACA",
     "aliases": [],
     "category": "Cannabinoid",
     "display_class": "recreational",
@@ -10910,10 +11685,12 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "routes_with_dose": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -10930,7 +11707,7 @@
   },
   {
     "name": "Ab-fubinaca",
-    "display_name": "",
+    "display_name": "AB-FUBINACA",
     "aliases": [
       "Ab-fubi",
       "ab-fub",
@@ -10949,10 +11726,12 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "routes_with_dose": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -11544,14 +12323,13 @@
       "sublingual"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -12555,13 +13333,14 @@
     ],
     "default_route": "oral",
     "all_routes": [
+      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -12570,7 +13349,6 @@
       "Report on the risk assessment of 3,4-dichloro-N-{[1-(dimethylamino)cyclohexyl]methyl}benzamide (AH-7921) in the framework of the Council Decision on new psychoactive substances"
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -13221,19 +13999,21 @@
       "historic",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -13320,7 +14100,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请参阅：血清素类致幻剂\n\n烯丙艾斯卡林作为 血清素 受体部分激动剂发挥作用。人们认为其致幻效果源于它对血清素受体的效能喵。然而，这些相互作用的作用方式以及它们如何导致致幻体验的过程仍然难以捉摸哦。\n\n它是麦斯卡林的 4-O-烯丙基同系物，与血清素受体的结合方式类似。它在单位重量上的药效强度似乎显著增加，据报告人类的起效剂量为 20-40 mg（相比之下，麦斯卡林为 300-400 mg）呢。\n\n它相对罕见，人类使用的历史极短。关于烯丙艾斯卡林的药理特性、代谢和毒性的数据非常少。这种化合物的效果最初由亚历山大·舒尔金在他的著作《PiHKAL》中进行了描述嘛。",
+    "mechanism_summary": "更多信息请参阅：血清素类致幻剂\n\n烯丙艾斯卡林作为 血清素 受体部分激动剂发挥作用。人们认为其致幻效果源于它对血清素受体的效能。然而，这些相互作用的作用方式以及它们如何导致致幻体验的过程仍然难以捉摸哦。\n\n它是麦斯卡林的 4-O-烯丙基同系物，与血清素受体的结合方式类似。它在单位重量上的药效强度似乎显著增加，据报告人类的起效剂量为 20-40 mg（相比之下，麦斯卡林为 300-400 mg）呢。\n\n它相对罕见，人类使用的历史极短。关于烯丙艾斯卡林的药理特性、代谢和毒性的数据非常少。这种化合物的效果最初由亚历山大·舒尔金在他的著作《PiHKAL》中进行了描述嘛。",
     "effects": [],
     "references": [
       "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#2)"
@@ -13498,11 +14278,14 @@
     "name": "Alpha-GPC",
     "display_name": "",
     "aliases": [
+      "Alfa-GPC",
       "Choline Alfoscerate",
       "GPC",
       "L-Alpha Glycerylphosphorylcholine",
       "L-α-glycerylphosphorylcholine",
-      "α-GPC"
+      "L-α-甘油磷酰胆碱",
+      "α-GPC",
+      "胆碱甘油磷酸酯"
     ],
     "category": "Nootropic",
     "display_class": "recreational",
@@ -14466,11 +15249,15 @@
       "no-human-data",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -14479,8 +15266,6 @@
       "https://en.wikipedia.org/wiki/Amfonelic_acid"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -14754,21 +15539,23 @@
     "display_name": "",
     "aliases": [],
     "category": "Other",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -16579,7 +17366,7 @@
       "睡茄"
     ],
     "category": "Supplement",
-    "display_class": "otc",
+    "display_class": "recreational",
     "tags": [
       "HPA-modulator",
       "OTC",
@@ -16602,7 +17389,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 720.0,
-    "mechanism_summary": "![](/文件/Withanolide_series.png)\n\nChemical structure of withanolides found in ashwagandha",
+    "mechanism_summary": "Chemical structure of withanolides found in ashwagandha.",
     "effects": [],
     "references": [
       "Does Ashwagandha supplementation have a beneficial effect on the management of anxiety and stress? A systematic review and meta-analysis of randomized controlled trials.",
@@ -16875,8 +17662,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 300.0,
@@ -16886,9 +17675,7 @@
       "Strattera (atomoxetine hydrochloride) label, §12.1 Mechanism of Action",
       "Disposition and metabolic fate of atomoxetine hydrochloride: the role of CYP2D6 in human disposition and metabolism"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Atorvastatin",
@@ -17327,12 +18114,13 @@
       "Cipó",
       "Hoasca",
       "Natem",
+      "Pharmahuasca",
       "Shori",
       "Vegetal",
+      "Yage",
       "Yagé",
+      "Yaje",
       "Yajé",
-      "pharmahuasca",
-      "yage",
       "死藤水"
     ],
     "category": "Psychedelic",
@@ -18044,19 +18832,21 @@
       "barbiturate-long-acting",
       "habit-forming"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -18847,8 +19637,10 @@
     "display_name": "",
     "aliases": [
       "Afloben",
+      "Andole",
       "Andolex",
       "Angino Rub",
+      "Benflogin",
       "Benzidamin-Hidroklorid Angelini",
       "Bertolix",
       "Ciflogex",
@@ -20044,10 +20836,14 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -20055,7 +20851,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -21194,7 +21989,7 @@
   },
   {
     "name": "Bromo-dragonfly",
-    "display_name": "",
+    "display_name": "Bromo-DragonFLY",
     "aliases": [
       "3C-Bromo-DragonFLY",
       "ABDF",
@@ -21501,7 +22296,8 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "Pharmacokinetics of brotizolam in healthy subjects following intravenous and oral administration"
+      "Pharmacokinetics of brotizolam in healthy subjects following intravenous and oral administration",
+      "Pharmacokinetics and metabolism of brotizolam in humans."
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -21748,12 +22544,15 @@
       "hybrid-releaser-blocker",
       "research-chemical"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -21763,7 +22562,6 @@
       "https://en.wikipedia.org/wiki/Buphedrone"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -21994,7 +22792,7 @@
       "百事隆"
     ],
     "category": "Other",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [
       "5-HT1A-agonist",
       "anxiolytic",
@@ -22006,8 +22804,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 150.0,
@@ -22018,9 +22818,7 @@
       "https://en.wikipedia.org/wiki/Buspirone",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0053"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Busulfan",
@@ -22201,11 +22999,13 @@
       "tentative",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -22213,7 +23013,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -22227,9 +23026,11 @@
       "A2",
       "Benzylpiperazine",
       "Frenzy",
+      "Legal X",
       "N-benzylpiperazine",
       "Nemesis",
-      "party pills"
+      "Party pills",
+      "Pep X"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -22820,7 +23621,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -22829,7 +23630,6 @@
       "Hypnotic activity and effects on performance of lormetazepam and camazepam--analogues of temazepam."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -23043,6 +23843,7 @@
       "Pot",
       "Shatter",
       "Tree",
+      "Tree. 更多名字 和 俚语.",
       "Wax",
       "Weed",
       "dagga",
@@ -25290,7 +26091,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -25299,7 +26100,6 @@
       "https://en.wikipedia.org/wiki/Meclofenoxate"
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -25636,19 +26436,22 @@
     "tags": [
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "inhalation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -25889,11 +26692,13 @@
       "tentative",
       "volatile-anesthetic"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -25901,7 +26706,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -26303,6 +27107,7 @@
     "display_name": "",
     "aliases": [
       "Choline",
+      "Vitamin B4",
       "胆碱",
       "酒石酸氢胆碱"
     ],
@@ -27819,19 +28624,21 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -27861,7 +28668,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -27870,7 +28677,6 @@
       "Report on the risk assessment of N,N-diethyl-2-[[4-(1-methylethoxy)phenyl]methyl]-5-nitro-1H-benzimidazole-1-ethanamine (isotonitazene) in accordance with Article 5c of Regulation (EC) No 1920/2006 (as amended)"
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -27956,8 +28762,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 4200.0,
@@ -27967,9 +28775,7 @@
       "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11b72861-64c9-4cdc-9289-c7fa9ea23bf6",
       "Clinical Pharmacokinetics of Diazepam"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Clotiazepam",
@@ -28003,7 +28809,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 612.0,
     "mechanism_summary": "",
@@ -28013,7 +28819,6 @@
       "Effect of cirrhosis and renal failure on the kinetics of clotiazepam."
     ],
     "data_gaps": [
-      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -28116,7 +28921,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -28125,7 +28930,6 @@
       "[Psychological and physiological effects of cloxazolam and diazepam under anxiety-evoking and control conditions on healthy subjects (author's transl)]."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -28972,6 +29776,7 @@
       "Creapure",
       "Creatine",
       "Methylguanidoacetic acid",
+      "N-amidinosarcosine",
       "N-胍酰-N-甲基甘氨酸",
       "甲基胍乙酸",
       "肌酸"
@@ -29225,6 +30030,8 @@
     "name": "Cyclazodone",
     "display_name": "",
     "aliases": [
+      "Cyclazadone",
+      "Cyclopropylpemoline",
       "N-cyclopropyl-pemoline",
       "N-cyclopropylpemoline",
       "N-环丙基匹莫林",
@@ -29303,19 +30110,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -29907,8 +30716,11 @@
   },
   {
     "name": "D2pm",
-    "display_name": "",
+    "display_name": "D2PM",
     "aliases": [
+      "Benzofury",
+      "Head Candy",
+      "NRG-3",
       "diphenylprolinol"
     ],
     "category": "Stimulant",
@@ -29919,10 +30731,12 @@
     ],
     "default_route": "oral",
     "all_routes": [
-      "oral"
+      "oral",
+      "rectal"
     ],
     "routes_with_dose": [
-      "oral"
+      "oral",
+      "rectal"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -30139,7 +30953,8 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "routes_with_dose": [
       "inhalation"
@@ -31907,19 +32722,15 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "insufflation",
+    "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation",
-      "intravenous",
-      "oral",
-      "rectal"
+      "intramuscular",
+      "oral"
     ],
     "routes_with_dose": [
-      "insufflation",
-      "intravenous",
-      "oral",
-      "rectal"
+      "inhalation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -32307,6 +33118,7 @@
     "name": "Dextromethorphan-Guaifenesin",
     "display_name": "",
     "aliases": [
+      "愈美复方制剂",
       "愈美片"
     ],
     "category": "",
@@ -32593,7 +33405,8 @@
     "effects": [],
     "references": [
       "Wikipedia: Diclazepam, §Metabolism (revision 1375009734)",
-      "https://en.wikipedia.org/wiki/Diclazepam"
+      "https://en.wikipedia.org/wiki/Diclazepam",
+      "Characterization of the designer benzodiazepine diclazepam and preliminary data on its metabolism and pharmacokinetics"
     ],
     "data_gaps": []
   },
@@ -32700,7 +33513,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -32709,7 +33522,6 @@
       "A clinical pharmacological comparison of diclofensine (Ro 8-4650) with nomifensine and amitriptyline in normal human volunteers"
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -32849,11 +33661,13 @@
       "tentative",
       "volatile-anesthetic"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -32861,7 +33675,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -33211,19 +34024,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -33243,13 +34058,18 @@
       "Calma",
       "Daedalon",
       "Daedalon Kid",
+      "Dimate",
+      "Dime",
+      "Dime tabs",
       "Dinate",
       "Diphenhydramine 8-chlorotheophyllinate",
       "Diphenhydramine theoclate",
+      "Drama",
       "Dramamine",
       "Dramin",
       "Dramina",
       "Draminal",
+      "Drams",
       "Driminate",
       "Enjomin",
       "Gravol",
@@ -33263,11 +34083,13 @@
       "O-benzhydryldimethylaminoethanol 8-chlorotheophyllinate",
       "Reisetabletten",
       "Travelgum",
+      "Travelin",
       "Travlese",
       "Triptone",
       "Vertirosan",
       "Vomex A",
       "Vomidrine",
+      "Xamamina",
       "克暈",
       "待免暈",
       "茶苯海明"
@@ -34102,7 +34924,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "##### 谷氨酸能（NMDA受体） MK-801（Dizocilpine）是一种高效力的非竞争性NMDA受体拮抗剂，通过进入NMDA受体离子通道内部并在通道开放状态下结合，从而阻断Ca²⁺和Na⁺内流。其亲和力极高（Ki约为数纳摩尔级），明显强于多数其他NMDA拮抗剂。由于其高效力和慢解离动力学，MK-801能够产生持久的NMDA受体阻断效应，因此在实验神经科学中常用于研究兴奋性毒性、突触可塑性以及精神分裂症模型。\n\n##### 多巴胺能（多巴胺系统） MK-801本身并不是多巴胺受体的直接激动剂或拮抗剂，但通过阻断NMDA受体可间接增强中脑边缘多巴胺系统的活动，特别是在纹状体和伏隔核区域。这种作用会增加多巴胺释放，并被认为与MK-801诱导的精神病样行为和运动兴奋有关。\n\n##### 胆碱能（烟碱乙酰胆碱受体） MK-801在较高浓度下可对某些烟碱乙酰胆碱受体（nAChRs） 产生弱的非竞争性阻断作用，但其亲和力明显低于NMDA受体，因此通常认为这一作用对其主要药理效应贡献有限。\n\n##### Sigma能（σ受体） MK-801能够与σ受体结合，特别是σ1受体位点，但其亲和力低于典型sigma配体。这种相互作用的功能意义尚未完全明确，可能在一定程度上影响其神经行为效应，但通常认为不是其主要作用机制。",
+    "mechanism_summary": "MK-801（Dizocilpine）是一种高效力的非竞争性NMDA受体拮抗剂，通过进入NMDA受体离子通道内部并在通道开放状态下结合，从而阻断Ca²⁺和Na⁺内流。其亲和力极高（Ki约为数纳摩尔级），明显强于多数其他NMDA拮抗剂。由于其高效力和慢解离动力学，MK-801能够产生持久的NMDA受体阻断效应，因此在实验神经科学中常用于研究兴奋性毒性、突触可塑性以及精神分裂症模型。\n\nMK-801本身并不是多巴胺受体的直接激动剂或拮抗剂，但通过阻断NMDA受体可间接增强中脑边缘多巴胺系统的活动，特别是在纹状体和伏隔核区域。这种作用会增加多巴胺释放，并被认为与MK-801诱导的精神病样行为和运动兴奋有关。\n\nMK-801在较高浓度下可对某些烟碱乙酰胆碱受体（nAChRs） 产生弱的非竞争性阻断作用，但其亲和力明显低于NMDA受体，因此通常认为这一作用对其主要药理效应贡献有限。\n\nMK-801能够与σ受体结合，特别是σ1受体位点，但其亲和力低于典型sigma配体。这种相互作用的功能意义尚未完全明确，可能在一定程度上影响其神经行为效应，但通常认为不是其主要作用机制。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -34561,7 +35383,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "DMXE 作为一种非竞争性 NMDA受体拮抗剂 起作用喵。NMDAR（N-甲基-D-天冬氨酸受体）是谷氨酸受体的一种特定类型，负责调节大脑和脊髓中神经元之间电信号的传递；信号要通过，受体必须处于开放状态。\n\n该物质的 IC50（半数最大抑制浓度）为 0.679mM，这表明它具有显著的效力呢。DMXE 及其相关化合物结合在 NMDAR 的苯环己哌啶 (PCP) 位点，这是通过计算机模拟对接结果确定的喵。这种结合与其观察到的拮抗活性有关，包括以剂量依赖的方式阻断 NMDA 诱导的内向电流。DMXE 显示出与 MXiPr 和 O-脱甲基 MXE 等其他 MXE 类似物相当的高亲和力和强效抑制能力。此外，DMXE 还能显著降低在 NMDA 存在下诱发的兴奋性突触后电流 (EPSCs) 呢。\n\n解离剂通过结合并阻断正常运作的 NMDA 受体来抑制其功能。这种神经网络活动的破坏会导致正常认知、情感处理、心理运动功能的丧失，产生麻醉感，最终导致类似于“K-洞”的状态喵。",
+    "mechanism_summary": "DMXE 作为一种非竞争性 NMDA受体拮抗剂 起作用。NMDAR（N-甲基-D-天冬氨酸受体）是谷氨酸受体的一种特定类型，负责调节大脑和脊髓中神经元之间电信号的传递；信号要通过，受体必须处于开放状态。\n\n该物质的 IC50（半数最大抑制浓度）为 0.679mM，这表明它具有显著的效力呢。DMXE 及其相关化合物结合在 NMDAR 的苯环己哌啶 (PCP) 位点，这是通过计算机模拟对接结果确定的。这种结合与其观察到的拮抗活性有关，包括以剂量依赖的方式阻断 NMDA 诱导的内向电流。DMXE 显示出与 MXiPr 和 O-脱甲基 MXE 等其他 MXE 类似物相当的高亲和力和强效抑制能力。此外，DMXE 还能显著降低在 NMDA 存在下诱发的兴奋性突触后电流 (EPSCs) 呢。\n\n解离剂通过结合并阻断正常运作的 NMDA 受体来抑制其功能。这种神经网络活动的破坏会导致正常认知、情感处理、心理运动功能的丧失，产生麻醉感，最终导致类似于“K-洞”的状态。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -35060,7 +35882,7 @@
   },
   {
     "name": "Doip",
-    "display_name": "",
+    "display_name": "DOIP",
     "aliases": [],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -35793,11 +36615,9 @@
     "display_name": "",
     "aliases": [
       "Dipropyltryptamine",
-      "N",
       "N,N-DPT",
-      "N,N-dipropyltryptamine",
-      "N-Dipropyltryptamine",
-      "N-二丙基色胺",
+      "N,N-Dipropyltryptamine",
+      "N,N-二丙基色胺",
       "The Light"
     ],
     "category": "Psychedelic",
@@ -37528,7 +38348,9 @@
       "racemic ephedrine",
       "鹽酸麻黃素",
       "鹽酸麻黃鹼",
-      "麻黃素"
+      "麻黃素",
+      "麻黄碱",
+      "麻黄碱（Ephedrine）"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -37552,15 +38374,13 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 360.0,
-    "mechanism_summary": "",
+    "mechanism_summary": "麻黄碱的主要作用机制是通过增加儿茶酚胺在 α、β1 和 β2 肾上腺素能 受体上的活性。 它也作为一种 NDRA（去甲肾上腺素-多巴胺 释放剂）。\n\n麻黄碱是一种拟交感胺，作用于交感神经系统（SNS）的一部分。主要作用机制依赖于它通过增加突触后 α 和 β 受体上的去甲肾上腺素活性来间接刺激肾上腺素能受体系统。 是否存在与 α 受体的直接相互作用是不太可能的，但仍有争议。 L-麻黄碱，特别是其立体异构体去甲伪麻黄碱（也存在于恰特草中）具有间接的拟交感神经作用，由于其能够穿过血脑屏障，它是一种类似于苯丙胺的中枢神经系统兴奋剂，但不那么明显，因为它在黑质中释放去甲肾上腺素和多巴胺。\n\n与去甲麻黄碱相比，N-甲基的存在降低了在 α 受体上的结合亲和力。不过，麻黄碱的结合力比 N-甲基麻黄碱好，后者在氮原子上有一个额外的甲基。此外，羟基的空间取向对于受体结合和功能活性也很重要。",
     "effects": [],
     "references": [
       "https://www.ncbi.nlm.nih.gov/books/NBK547661/",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-3145"
     ],
-    "data_gaps": [
-      "mechanism_of_action"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Ephenidine",
@@ -38758,10 +39578,14 @@
       "quinazolinone",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -38769,7 +39593,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -38857,10 +39680,14 @@
       "no-human-data",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -38870,7 +39697,6 @@
       "In Europe, an early, cold dawn for modern humans."
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
@@ -40998,7 +41824,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -41008,7 +41834,6 @@
       "Investigations Into the Metabolism and Elimination of Flmodafinil and Fladrafinil for Sports Drug Testing Purposes."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -41211,8 +42036,10 @@
     "aliases": [
       "Bisfluoromodafinil",
       "CRL-40,940",
+      "CRL-40-940",
       "Flodafinil",
       "Fluoromodafinil",
+      "JBG01-41",
       "Lauflumide",
       "NLS-4",
       "二氟莫达非尼",
@@ -41339,7 +42166,8 @@
     "effects": [],
     "references": [
       "Wikipedia: Flubromazepam (revision 1370249362)",
-      "https://en.wikipedia.org/wiki/Flubromazepam"
+      "https://en.wikipedia.org/wiki/Flubromazepam",
+      "Recent findings and advancements in the detection of designer benzodiazepines: a brief review"
     ],
     "data_gaps": []
   },
@@ -41348,9 +42176,11 @@
     "display_name": "",
     "aliases": [
       "FBZ",
+      "JYI-73",
       "Liquid Xanax",
       "f-lam",
-      "flam"
+      "flam",
+      "氟溴唑仑"
     ],
     "category": "Benzodiazepine",
     "display_class": "recreational",
@@ -41378,7 +42208,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 1800.0,
-    "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
+    "mechanism_summary": "Benzodiazepines produce their effects by binding to the benzodiazepine receptor site and acting on the receptor to amplify the efficiency and effects of the neurotransmitter gamma-aminobutyric acid (GABA). Because this site is the most abundant inhibitory receptor system in the brain, its modulation produces flubromazolam's sedative effects on the nervous system. The anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at benzodiazepine receptors.\n\nLife-threatening adverse reactions have been observed at doses of flubromazolam as low as 3 mg.",
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Flubromazolam"
@@ -41682,18 +42512,21 @@
     "name": "Flumazenil",
     "display_name": "",
     "aliases": [
-      "ANEXATE",
+      "Anexate",
       "Demoxate",
+      "Flumazepil",
       "Flumazil",
       "Lanexat",
       "Lenazen",
+      "Ro 15-1788",
+      "Romazicon",
       "アネキセート",
       "安易醒",
       "氟马西尼",
       "麻解醒"
     ],
     "category": "Other",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [],
     "default_route": "intravenous",
     "all_routes": [
@@ -41930,7 +42763,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "苯二氮䓬类药物通过与苯二氮䓬受体位点结合，并放大神经递质γ-氨基丁酸 (GABA)通过作用于其受体的效率和效应，从而产生各种效应。由于该位点是大脑中最多产的抑制性受体组，其调节导致了氟硝唑仑对神经系统的镇静（或平静效应）。\n\n苯二氮䓬类药物的抗惊厥特性可能部分或全部归因于与电压依赖性钠通道的结合，而不是苯二氮䓬受体。\n\n氟硝唑仑的实验结果通常表现为镇静、去抑制、梦境强化、残留困倦、思维减速和肌肉松弛喵。",
+    "mechanism_summary": "苯二氮䓬类药物通过与苯二氮䓬受体位点结合，并放大神经递质γ-氨基丁酸 (GABA)通过作用于其受体的效率和效应，从而产生各种效应。由于该位点是大脑中最多产的抑制性受体组，其调节导致了氟硝唑仑对神经系统的镇静（或平静效应）。\n\n苯二氮䓬类药物的抗惊厥特性可能部分或全部归因于与电压依赖性钠通道的结合，而不是苯二氮䓬受体。\n\n氟硝唑仑的实验结果通常表现为镇静、去抑制、梦境强化、残留困倦、思维减速和肌肉松弛。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -42199,19 +43032,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -44067,7 +44902,7 @@
       "γ-aminobutyric acid"
     ],
     "category": "Supplement",
-    "display_class": "otc",
+    "display_class": "recreational",
     "tags": [
       "GABAergic",
       "OTC",
@@ -46482,19 +47317,23 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -47059,19 +47898,21 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -47265,11 +48106,13 @@
       "nootropic",
       "tentative"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -48568,7 +49411,7 @@
       "IHCH-711"
     ],
     "category": "",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [],
     "default_route": "oral",
     "all_routes": [
@@ -49030,19 +49873,24 @@
       "stimulant",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50030,19 +50878,21 @@
       "methadone-isomer",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50146,19 +50996,23 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50209,7 +51063,12 @@
     "name": "Isoproscaline",
     "display_name": "",
     "aliases": [
-      "IP"
+      "IP",
+      "iso",
+      "isopro",
+      "异丙基麦司卡林",
+      "异丙基麦司卡林（Isoproscaline）",
+      "异丙基麦司卡林（Isoproscaline，IP）"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -50230,14 +51089,13 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "与其他迷幻剂类似，异丙基麦司卡林主要通过结合并激动 5-HT2A 受体发挥作用，各受体和转运体结合亲和力及激活效力如下：",
     "effects": [],
     "references": [
       "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#92)"
     ],
     "data_gaps": [
-      "half_life_minutes",
-      "mechanism_of_action"
+      "half_life_minutes"
     ]
   },
   {
@@ -51007,34 +51865,6 @@
     ]
   },
   {
-    "name": "JYI-73",
-    "display_name": "",
-    "aliases": [
-      "氟溴唑仑"
-    ],
-    "category": "Depressant",
-    "display_class": "recreational",
-    "tags": [],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
-    "has_protocol_dosing": false,
-    "half_life_minutes": null,
-    "mechanism_summary": "Benzodiazepines produce their effects by binding to the benzodiazepine receptor site and acting on the receptor to amplify the efficiency and effects of the neurotransmitter gamma-aminobutyric acid (GABA). Because this site is the most abundant inhibitory receptor system in the brain, its modulation produces flubromazolam's sedative effects on the nervous system. The anticonvulsant properties of benzodiazepines may be partly or wholly due to binding at voltage-dependent sodium channels rather than at benzodiazepine receptors.\n\nLife-threatening adverse reactions have been observed at doses of flubromazolam as low as 3 mg.",
-    "effects": [],
-    "references": [],
-    "data_gaps": [
-      "half_life_minutes",
-      "references"
-    ]
-  },
-  {
     "name": "Kanna",
     "display_name": "",
     "aliases": [
@@ -51050,13 +51880,15 @@
     ],
     "default_route": "oral",
     "all_routes": [
+      "inhalation",
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -51065,7 +51897,6 @@
       "A randomized, double-blind, parallel-group, placebo-controlled trial of Extract Sceletium tortuosum (Zembrin) in healthy adults."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -51074,13 +51905,17 @@
     "name": "Kava",
     "display_name": "",
     "aliases": [
+      "Awa",
       "Kava kava",
       "Kava-kava",
+      "Lewena",
+      "Malogu",
+      "Malok",
       "Piper methysticum",
-      "malogu",
-      "malok",
-      "sakau",
-      "yaqona",
+      "Sakau",
+      "Waka",
+      "Wati",
+      "Yaqona",
       "ʻawa",
       "卡瓦",
       "卡瓦（卡瓦-卡瓦）"
@@ -51247,7 +52082,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -51257,7 +52092,6 @@
       "Anxiolytic efficacy and safety of ketazolam compared with diazepam and placebo."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -51806,6 +52640,7 @@
     "display_name": "",
     "aliases": [
       "L-γ-glutamylethylamide",
+      "L-茶氨酸",
       "Suntheanine",
       "Theanine",
       "茶氨酸"
@@ -51926,7 +52761,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 165.0,
-    "mechanism_summary": "![Tyrosine_metabolism2.png](/文件/Tyrosine_metabolism2.png)\n\n这张图展示了酪氨酸转化为多种儿茶酚胺的机制哦。\n\n酪氨酸作为补充剂或精神活性化合物所产生的效应，源于它是儿茶酚胺类神经递质的前体。补充的L-酪氨酸会在体内转化为L-DOPA，随后再脱羧形成多巴胺，之后进一步转变为去甲肾上腺素，最终再转化为肾上腺素。这意味着它确实会提升大脑中这些神经递质的水平，从而带来兴奋和欣快效应呢。这三种神经递质合称为“儿茶酚胺”。\n\n体内儿茶酚胺的合成过程受限于局部底物池，因此酪氨酸的主观效应在严重给药剂量下往往会达到一个“上限”，此时若继续补充，以增强刺激效果为目的的做法通常会失去作用。\n\n除了作为一种蛋白质生成性氨基酸之外，酪氨酸还因其酚基官能团而具有特殊作用。它存在于参与信号转导过程的蛋白质中，并作为蛋白激酶转移来的磷酸基团受体。羟基的磷酸化可以改变目标蛋白的活性，也可能通过SH2结构域结合而成为信号级联反应的一部分。",
+    "mechanism_summary": "这张图展示了酪氨酸转化为多种儿茶酚胺的机制哦。\n\n酪氨酸作为补充剂或精神活性化合物所产生的效应，源于它是儿茶酚胺类神经递质的前体。补充的L-酪氨酸会在体内转化为L-DOPA，随后再脱羧形成多巴胺，之后进一步转变为去甲肾上腺素，最终再转化为肾上腺素。这意味着它确实会提升大脑中这些神经递质的水平，从而带来兴奋和欣快效应呢。这三种神经递质合称为“儿茶酚胺”。\n\n体内儿茶酚胺的合成过程受限于局部底物池，因此酪氨酸的主观效应在严重给药剂量下往往会达到一个“上限”，此时若继续补充，以增强刺激效果为目的的做法通常会失去作用。\n\n除了作为一种蛋白质生成性氨基酸之外，酪氨酸还因其酚基官能团而具有特殊作用。它存在于参与信号转导过程的蛋白质中，并作为蛋白激酶转移来的磷酸基团受体。羟基的磷酸化可以改变目标蛋白的活性，也可能通过SH2结构域结合而成为信号级联反应的一部分。",
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Tyrosine",
@@ -53880,21 +54715,23 @@
     "display_name": "",
     "aliases": [
       "Bilyt",
-      "CARBOLITH",
       "Camcolit",
       "Carblit",
+      "Carbolith",
       "Carbolithium",
       "Carbolitium",
       "Carlit",
+      "Cibalith",
       "Cloruro de Litio Lidco Netherlands",
+      "Duralith",
       "Eskalith",
       "GRANIONS DE LITHIUM",
       "Hypnorex Retard",
-      "LITHANE",
       "LITHIUM CARBONATE LITHIUM CARBONATE",
       "LITHMAX",
       "Liskonum",
       "Litarex",
+      "Lithane",
       "Lithicarb",
       "Lithium Carbonate",
       "Lithium Carbonate ER",
@@ -53905,6 +54742,7 @@
       "Lithobid",
       "Lithonate",
       "Lithosun SR",
+      "Lithotabs",
       "Liticarb",
       "Litijev Karbonat Jgl",
       "Litijev Karbonat Lekarna Ljubljana",
@@ -54176,8 +55014,8 @@
       "洛哌丁胺",
       "鹽酸樂必寧"
     ],
-    "category": "Gastrointestinal",
-    "display_class": "otc",
+    "category": "Opioid",
+    "display_class": "recreational",
     "tags": [],
     "default_route": "oral",
     "all_routes": [
@@ -54286,7 +55124,9 @@
     "name": "Lophophora Williamsii",
     "display_name": "",
     "aliases": [
-      "乌羽玉"
+      "乌羽玉",
+      "佩奥特",
+      "佩约特尔（拉丁美洲）"
     ],
     "category": "",
     "display_class": "medical_rx",
@@ -54992,7 +55832,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "LSM-775 可能作为 5-HT 部分激动剂起作用呢。人们认为迷幻效应源于 LSM-775 对 5-HT 受体的效力喵。然而，这些相互作用的作用以及它们如何导致迷幻体验，仍然是科学阐明对象。\n\nN-吗啉基麦角酰胺 (LSM-775) 是麦角灵的衍生物。它的效力不如 LSD，但据报道在 75 到 700 微克的剂量范围内具有一些类似 LSD 的效应，且持续时间更短喵。与 LSD 相比，LSM-775 的心血管刺激和外周毒性迹象较少呢。",
+    "mechanism_summary": "LSM-775 可能作为 5-HT 部分激动剂起作用呢。人们认为迷幻效应源于 LSM-775 对 5-HT 受体的效力。然而，这些相互作用的作用以及它们如何导致迷幻体验，仍然是科学阐明对象。\n\nN-吗啉基麦角酰胺 (LSM-775) 是麦角灵的衍生物。它的效力不如 LSD，但据报道在 75 到 700 微克的剂量范围内具有一些类似 LSD 的效应，且持续时间更短。与 LSD 相比，LSM-775 的心血管刺激和外周毒性迹象较少呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -55906,19 +56746,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -55950,7 +56792,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "mCPP 对 5-HT, 5-HT, 5-HT, 5-HT, 5-HT, 5-HT, 5-HT 和 5-HT 受体，以及血清素转运蛋白（SERT）具有显著的亲和力。它对 α-肾上腺素能、α-肾上腺素能、H、I（咪唑啉受体）和去甲肾上腺素转运蛋白（NET）也有一定的亲和力。它在大多数血清素受体上表现为激动剂。研究表明，mCPP 不仅作为血清素再摄取抑制剂发挥作用，还作为血清素释放剂起作用呢。\n\nmCPP 最强的作用发生在 5-HT 和 5-HT 受体上，其辨别性提示主要由 5-HT 介导。它的负面效应，如焦虑、头痛和食欲减退，很可能是通过它对 5-HT 受体的作用介导的喵。mCPP 的其他效应还包括恶心、活动减退和阴茎勃起，后两者是 5-HT 活性增加的结果，而前者可能是通过 5-HT 刺激产生的。\n\nmCPP 是人类 5-HT 受体部分激动剂，但作为人类 5-HT 和 5-HT 受体的拮抗剂。由于它对人类 5-HT 受体缺乏激动作用，目前还没有 mCPP 在人类中产生致幻效应的报告哦。\n\nmCPP 是抗抑郁药曲唑酮的一种活性代谢物呢。",
+    "mechanism_summary": "mCPP 对 5-HT, 5-HT, 5-HT, 5-HT, 5-HT, 5-HT, 5-HT 和 5-HT 受体，以及血清素转运蛋白（SERT）具有显著的亲和力。它对 α-肾上腺素能、α-肾上腺素能、H、I（咪唑啉受体）和去甲肾上腺素转运蛋白（NET）也有一定的亲和力。它在大多数血清素受体上表现为激动剂。研究表明，mCPP 不仅作为血清素再摄取抑制剂发挥作用，还作为血清素释放剂起作用呢。\n\nmCPP 最强的作用发生在 5-HT 和 5-HT 受体上，其辨别性提示主要由 5-HT 介导。它的负面效应，如焦虑、头痛和食欲减退，很可能是通过它对 5-HT 受体的作用介导的。mCPP 的其他效应还包括恶心、活动减退和阴茎勃起，后两者是 5-HT 活性增加的结果，而前者可能是通过 5-HT 刺激产生的。\n\nmCPP 是人类 5-HT 受体部分激动剂，但作为人类 5-HT 和 5-HT 受体的拮抗剂。由于它对人类 5-HT 受体缺乏激动作用，目前还没有 mCPP 在人类中产生致幻效应的报告哦。\n\nmCPP 是抗抑郁药曲唑酮的一种活性代谢物呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -56547,19 +57389,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -56661,11 +57505,10 @@
     "name": "MDPHP",
     "display_name": "",
     "aliases": [
-      "3'",
       "3,4-MDPHP",
       "MD-PHP",
+      "Monkey Dust",
       "methylenedioxypyrolidinohexiophenone",
-      "monkey dust",
       "monkey-dust",
       "zombie dust"
     ],
@@ -56952,19 +57795,24 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "oral",
+      "sublingual"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "sublingual"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -57855,20 +58703,22 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
+      "intravenous",
       "oral"
     ],
     "routes_with_dose": [
       "insufflation",
+      "intravenous",
       "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
-    "half_life_minutes": 130.0,
+    "half_life_minutes": 120.0,
     "mechanism_summary": "Non-selective Monoamine Releaser (Substituted Cathinone)",
     "effects": [],
     "references": [
-      "Dose‐Response Pharmacological Study of Mephedrone and Its Metabolites: Pharmacokinetics, Serotoninergic Effects, and Impact of <i>CYP2D6</i> Genetic Variation"
+      "Pharmacokinetics of Mephedrone and Its Metabolites in Whole Blood and Plasma after Controlled Intranasal Administration to Healthy Human Volunteers"
     ],
     "data_gaps": []
   },
@@ -58251,8 +59101,12 @@
       "Cactus",
       "mesc",
       "三甲氧苯乙胺",
+      "仙人掌",
       "仙人掌毒碱",
       "仙人掌毒鹼",
+      "佩奥特",
+      "圣佩德罗",
+      "纽扣",
       "麥司卡林",
       "麦司卡林",
       "麦斯卡林"
@@ -58444,7 +59298,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -58453,7 +59307,6 @@
       "Pharmacokinetic profile of metaclazepam (Talis), a new 1.4-benzodiazepine. Influence of different dosage regimens on the pharmacokinetic profile of metaclazepam and its main metabolite under steady-state conditions."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -58503,8 +59356,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -58512,7 +59367,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -58753,19 +59607,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -58876,7 +59732,8 @@
     "mechanism_summary": "Monoamine-Releasing Stimulant",
     "effects": [],
     "references": [
-      "Pharmacokinetics of oral methamphetamine and effects of repeated daily dosing in humans."
+      "Pharmacokinetics of oral methamphetamine and effects of repeated daily dosing in humans.",
+      "The clinical toxicology of metamfetamine"
     ],
     "data_gaps": []
   },
@@ -59155,9 +60012,10 @@
     "display_name": "",
     "aliases": [
       "IC-26",
-      "WIN 1161-3"
+      "WIN 1161-3",
+      "WIN-1161-3"
     ],
-    "category": "Opioid",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "MOR-agonist",
@@ -59180,12 +60038,11 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "WIN-1161-3(IC-26) 是一种美沙酮类似物，其主要药理作用与μ-阿片受体有关。\n\n历史研究显示，IC-26 的镇痛效力在不同研究和个体之间存在较大差异。一些研究认为其效力与美沙酮接近，而另一些研究则发现，需要明显更高的药物暴露才能观察到较为稳定的阿片样作用。 这种差异与实验条件、个体药物敏感性以及药物本身的药效学特征有关。 目前没有足够可靠的现代数据建立其完整的剂量－效应曲线。\n\n由于 IC-26 属于阿片样化合物，其潜在相互作用需要重点关注中枢神经系统抑制作用。 与其他具有镇静或呼吸抑制作用的物质合用，理论上增加意识抑制和呼吸抑制风险。尤其需要关注其他阿片类药物、酒精、苯二氮䓬类药物及其他中枢神经系统抑制剂。\n\n因此，请不要与阿片类药物与抑制剂（如苯二氮䓬类物质、巴比妥类物质、加巴喷丁类物质、噻吩二氮䓬类物质、酒精或其他 GABA 能物质）联用。\n\nIC-26 具有口服药理活性的历史记录，说明其能够经胃肠道吸收并产生全身性阿片样作用。 2026 年发表的临床中毒病例系列显示，IC-26 可以在人体血浆中被检测到。\n\n目前缺乏 IC-26 的完整组织分布研究，尚不能确定其准确的表观分布容积（Vd）、血浆蛋白结合率以及血脑屏障通透性。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -59341,7 +60198,8 @@
       "M-ket",
       "MXE",
       "Mexxy",
-      "Special"
+      "Special",
+      "甲氧胺酮"
     ],
     "category": "Dissociative",
     "display_class": "recreational",
@@ -59536,19 +60394,21 @@
       "research-chemical",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -60044,19 +60904,23 @@
       "quinazolinone",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "sublingual"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "sublingual"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -60843,11 +61707,13 @@
       "tentative",
       "weak-SSRA"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -61621,7 +62487,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "和它在结构上相关的其他麦角酰胺类物质一样，它主要作为 5-HT2A 受体的部分激动剂起作用，从而产生幻觉效应喵。不过，这些相互作用具体是怎么导致幻觉体验的，目前还不完全清楚呢。\n\n由于结构相似，它在单胺受体（比如血清素、多巴胺和去甲肾上腺素）上的结合特性与麦角酸二乙酰胺高度相似喵。\n\n一项研究发现，它在大鼠实验中可以完全替代麦角酸二乙酰胺，效力大约是训练药物的一半呢。",
+    "mechanism_summary": "和它在结构上相关的其他麦角酰胺类物质一样，它主要作为 5-HT2A 受体的部分激动剂起作用，从而产生幻觉效应。不过，这些相互作用具体是怎么导致幻觉体验的，目前还不完全清楚呢。\n\n由于结构相似，它在单胺受体（比如血清素、多巴胺和去甲肾上腺素）上的结合特性与麦角酸二乙酰胺高度相似。\n\n一项研究发现，它在大鼠实验中可以完全替代麦角酸二乙酰胺，效力大约是训练药物的一半呢。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -61642,11 +62508,15 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
+      "inhalation",
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "inhalation",
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -61712,7 +62582,10 @@
     "aliases": [
       "DS-5565",
       "Tarlige",
-      "德力靜"
+      "德力静",
+      "德力靜",
+      "美洛加巴林",
+      "苯磺酸美洛加巴林"
     ],
     "category": "GABAergic",
     "display_class": "recreational",
@@ -61728,12 +62601,11 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "美洛加巴林是电压门控钙通道 α2δ 亚基的配体。它在 α2δ-1 和 α2δ-2 上均有亲和力，但从 α2δ-1 解离得明显更慢：离体研究估计的半衰期约为 11.1 小时与 2.4 小时，而对普瑞巴林估计为二者均约 1.4 小时。因此，不宜把其药理学概括为严格的 α2δ-1 亚型选择性，更准确的说法是它对 α2δ-1 具有更持久的受体占用。\n\n这种结合会减少钙离子内流，并降低脊髓背角及其他参与痛觉传递区域的兴奋性神经递质释放。动物研究还提示，其镇痛作用可能部分涉及下行性疼痛抑制通路中的去甲肾上腺素能活动。\n\n美洛加巴林不是 GABAA 或 GABAB 受体的直接激动剂，也不是 GABA 的前药。\n\n空腹单次口服后，美洛加巴林约 1 小时达到血浆峰浓度。健康成人单次 3、5、10 和 30 mg 后，半衰期约为 3.0～3.4 小时；每日 2 次重复给药后约为 2.4～2.8 小时。Cmax 和 AUC 在测试范围内大致与剂量成正比。\n\n食物会略微降低峰浓度并延迟达峰，但不会明显改变总暴露量。药物主要经肾排泄，尿中可回收约 97% 的放射性标记物；约 76% 为未变化原形，少量形成内酰胺和 UGT 结合物。\n\n肾功能越差，AUC 越高。严重肾功能不全和透析患者尤其需要使用更低剂量和更长给药间隔。肝功能轻中度受损对总体暴露量影响相对有限，但严重肝病或合并肾功能异常时仍应谨慎。",
     "effects": [],
     "references": [],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
       "references"
     ]
   },
@@ -62131,7 +63003,9 @@
   {
     "name": "MMDA",
     "display_name": "",
-    "aliases": [],
+    "aliases": [
+      "5-MeO-MDA"
+    ],
     "category": "Empathogen",
     "display_class": "recreational",
     "tags": [
@@ -62653,19 +63527,21 @@
       "pethidine-analog",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -62952,7 +63828,7 @@
     "name": "MPT",
     "display_name": "",
     "aliases": [
-      "methylpropyltryptamine"
+      "Methylpropyltryptamine"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -62999,6 +63875,7 @@
     ],
     "default_route": "oral",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
@@ -63128,7 +64005,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "关于该物质的药理学知之甚少，但作为一种芳基环己胺，可以合理地假设它是一种 NMDA受体拮抗剂喵。NMDA 受体允许电信号在脑部和脊柱的神经元之间传递；为了让信号通过，受体必须处于开放状态。解离剂通过阻断 NMDA 受体来使其关闭。这种神经元的断连会导致感觉丧失、移动困难，并最终导致与著名的“K-洞”几乎完全等同的状态呢。\n\n鉴于其与 MXE 的结构相似性以及根据轶事报告，该物质可能是一种强效的血清素再摄取抑制剂 (SRI) 喵。应避免将 MXiPr 与其他作用于血清素的药物联用哦。",
+    "mechanism_summary": "关于该物质的药理学知之甚少，但作为一种芳基环己胺，可以合理地假设它是一种 NMDA受体拮抗剂。NMDA 受体允许电信号在脑部和脊柱的神经元之间传递；为了让信号通过，受体必须处于开放状态。解离剂通过阻断 NMDA 受体来使其关闭。这种神经元的断连会导致感觉丧失、移动困难，并最终导致与著名的“K-洞”几乎完全等同的状态呢。\n\n鉴于其与 MXE 的结构相似性以及根据轶事报告，该物质可能是一种强效的血清素再摄取抑制剂 (SRI) 喵。应避免将 MXiPr 与其他作用于血清素的药物联用哦。",
     "effects": [],
     "references": [
       "In Europe, an early, cold dawn for modern humans."
@@ -63386,7 +64263,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 360.0,
-    "mechanism_summary": "乙酰半胱氨酸是 L-半胱氨酸的前药，而 L-半胱氨酸是生物抗氧化剂谷胱甘肽的前体喵。因此，服用乙酰半胱氨酸可以补充谷胱甘肽的储备呢。\n\n谷胱甘肽、氧化型谷胱甘肽 (GSSG) 和 S-亚硝基谷胱甘肽 (GSNO) 已被发现能与 NMDA 受体和 AMPA 受体的谷氨酸识别位点结合，并可能是内源性的神经调节剂喵。在毫摩尔浓度下，它们还可能调节 NMDA 受体复合物的氧化还原状态。此外，谷胱甘肽已被发现能结合并激活不同于任何其他兴奋性氨基酸受体的离子型受体，这可能构成了“谷胱甘肽受体”，从而使其可能成为一种神经递质呢。因此，由于 N-乙酰半胱氨酸是谷胱甘肽的前药，它也可能调节上述所有受体哦。 谷胱甘肽还通过作用于氧化还原位点来调节 NMDA 受体喵。\n\nL-半胱氨酸也是胱氨酸的前体，而胱氨酸又是星形胶质细胞上 SLC7A11|胱氨酸-谷氨酸反向转运体的底物喵；因此，释放到细胞外空间的谷氨酸会增加。这些谷氨酸转而作用于代谢型谷氨酸受体（mGluR），在较高剂量的乙酰半胱氨酸下，还会作用于 mGluR5 呢。\n\n乙酰半胱氨酸还具有一些抗炎作用，可能是通过抑制 NF-κB 和调节细胞因子合成实现的喵。\n\n乙酰半胱氨酸主要通过肝脏代谢，CYP450 酶的影响极小喵。尿液排泄率为 22-30%，成人的半衰期为 5.6 小时，新生儿为 11 小时哦。",
+    "mechanism_summary": "乙酰半胱氨酸是 L-半胱氨酸的前药，而 L-半胱氨酸是生物抗氧化剂谷胱甘肽的前体。因此，服用乙酰半胱氨酸可以补充谷胱甘肽的储备呢。\n\n谷胱甘肽、氧化型谷胱甘肽 (GSSG) 和 S-亚硝基谷胱甘肽 (GSNO) 已被发现能与 NMDA 受体和 AMPA 受体的谷氨酸识别位点结合，并可能是内源性的神经调节剂。在毫摩尔浓度下，它们还可能调节 NMDA 受体复合物的氧化还原状态。此外，谷胱甘肽已被发现能结合并激活不同于任何其他兴奋性氨基酸受体的离子型受体，这可能构成了“谷胱甘肽受体”，从而使其可能成为一种神经递质呢。因此，由于 N-乙酰半胱氨酸是谷胱甘肽的前药，它也可能调节上述所有受体哦。 谷胱甘肽还通过作用于氧化还原位点来调节 NMDA 受体。\n\nL-半胱氨酸也是胱氨酸的前体，而胱氨酸又是星形胶质细胞上 SLC7A11|胱氨酸-谷氨酸反向转运体的底物；因此，释放到细胞外空间的谷氨酸会增加。这些谷氨酸转而作用于代谢型谷氨酸受体（mGluR），在较高剂量的乙酰半胱氨酸下，还会作用于 mGluR5 呢。\n\n乙酰半胱氨酸还具有一些抗炎作用，可能是通过抑制 NF-κB 和调节细胞因子合成实现的。\n\n乙酰半胱氨酸主要通过肝脏代谢，CYP450 酶的影响极小。尿液排泄率为 22-30%，成人的半衰期为 5.6 小时，新生儿为 11 小时哦。",
     "effects": [],
     "references": [
       "https://ods.od.nih.gov/factsheets/Antioxidants-HealthProfessional/",
@@ -63456,11 +64333,13 @@
     "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "routes_with_dose": [
       "inhalation",
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -63512,7 +64391,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "由于缺乏对该物质的研究，许多关于其药理学的讨论纯粹是基于其结构以及与甲卡西酮等其他卡西酮类物质的主观效应相似性。然而，最近的一项研究表明，NEP 是一种强效的血清素-去甲肾上腺素-多巴胺再摄取抑制剂 (SNDRI)，但对 血清素转运体 (SERT) 的亲和力非常差。这使得多巴胺、血清素和去甲肾上腺素在大脑内积累，从而产生兴奋和欣快效应。尽管如此，目前还不能完全排除它与其他受体位点的相互作用喵。",
+    "mechanism_summary": "由于缺乏对该物质的研究，许多关于其药理学的讨论纯粹是基于其结构以及与甲卡西酮等其他卡西酮类物质的主观效应相似性。然而，最近的一项研究表明，NEP 是一种强效的血清素-去甲肾上腺素-多巴胺再摄取抑制剂 (SNDRI)，但对 血清素转运体 (SERT) 的亲和力非常差。这使得多巴胺、血清素和去甲肾上腺素在大脑内积累，从而产生兴奋和欣快效应。尽管如此，目前还不能完全排除它与其他受体位点的相互作用。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -63642,12 +64521,10 @@
     "name": "N-Methylbisfluoromodafinil",
     "display_name": "",
     "aliases": [
-      "4'-difluoro-modafinil",
       "Dehydroxy-fluorafinil",
       "Dehydroxyfluorafinil",
       "Fiendz",
       "Modafiendz",
-      "N-Methyl-4",
       "N-甲基二氟莫达非尼"
     ],
     "category": "Stimulant",
@@ -63668,7 +64545,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "除了有一篇讨论其化学性质的论文外，这种化合物还没有经过任何研究呢。虽然可以假设它与莫达非尼具有药理相似性，但它似乎更有可能与阿屈非尼和 CRL-40,941 相似。在进行进一步（虽然可能性不大）的研究之前，绝对不能假设这种化合物是安全的喵。",
+    "mechanism_summary": "除了有一篇讨论其化学性质的论文外，这种化合物还没有经过任何研究呢。虽然可以假设它与莫达非尼具有药理相似性，但它似乎更有可能与阿屈非尼和 CRL-40,941 相似。在进行进一步（虽然可能性不大）的研究之前，绝对不能假设这种化合物是安全的。",
     "effects": [],
     "references": [],
     "data_gaps": [
@@ -64100,12 +64977,14 @@
     "all_routes": [
       "insufflation",
       "intramuscular",
-      "intravenous"
+      "intravenous",
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
       "intramuscular",
-      "intravenous"
+      "intravenous",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -64529,19 +65408,23 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -65000,6 +65883,7 @@
     "all_routes": [
       "intramuscular",
       "intravenous",
+      "oral",
       "rectal"
     ],
     "routes_with_dose": [
@@ -65282,14 +66166,13 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -65450,19 +66333,21 @@
       "metabolite-as-drug",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -65514,10 +66399,16 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -65525,7 +66416,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -65626,19 +66516,21 @@
       "tentative",
       "triazolobenzodiazepine"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -66008,11 +66900,13 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "oral"
+      "oral",
+      "sublingual"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral"
+      "oral",
+      "sublingual"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -66085,7 +66979,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 4200.0,
     "mechanism_summary": "",
@@ -66096,7 +66990,6 @@
       "Clinical Pharmacokinetics of Diazepam"
     ],
     "data_gaps": [
-      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -66711,7 +67604,7 @@
   },
   {
     "name": "O-pce",
-    "display_name": "",
+    "display_name": "O-PCE",
     "aliases": [
       "2'-oxo-PCE",
       "2'-氧代-PCE",
@@ -67489,11 +68382,13 @@
       "habit-forming",
       "plant-mixture"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
+      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
+      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -68177,8 +69072,12 @@
       "Roxicodone",
       "Roxies",
       "Xtampza ER",
+      "奥施康定",
       "奧諾美",
+      "帕考丹",
+      "泰勒宁",
       "疼始康定",
+      "罗昔考酮",
       "羟考酮",
       "羥考酮"
     ],
@@ -68318,8 +69217,8 @@
       "羟吗啡腙",
       "羟吗啡酮腙"
     ],
-    "category": "",
-    "display_class": "medical_rx",
+    "category": "Opioid",
+    "display_class": "recreational",
     "tags": [],
     "default_route": "oral",
     "all_routes": [
@@ -69005,10 +69904,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -69018,6 +69915,7 @@
       "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#97)"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -69040,19 +69938,21 @@
       "research-chemical",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -69075,10 +69975,14 @@
       "tentative",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -69086,7 +69990,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -69097,7 +70000,6 @@
     "name": "PARGY-LAD",
     "display_name": "",
     "aliases": [
-      "N",
       "N-丙炔基-去甲-LSD",
       "PARGY-LSD"
     ],
@@ -69378,6 +70280,30 @@
     ]
   },
   {
+    "name": "PBCHA",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "PBCHA 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 14,397 ± 2,855 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，将环己烷替换为刚性双环[2.2.1]庚烷骨架，并改变芳环取代基位置与 exo/endo 立体构型，会显著影响分子在 NMDA 受体通道孔道内的空间适配度及体内保护指数。\n\nPBCHA 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\nPBCHA 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，PBCHA 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\nPBCHA 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
     "name": "PCE",
     "display_name": "",
     "aliases": [
@@ -69411,6 +70337,78 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "PCHEA",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "PCHEA 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 5,470 ± 402 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\nPCHEA 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\nPCHEA 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，PCHEA 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\nPCHEA 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "PCHEP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "PCHEP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 1,730 ± 209 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n从结构-活性关系来看，将环己烷扩环为环庚烷骨架后，芳环氟代位置与胺基体积对 NMDA 受体亲和力的影响规律与经典芳基环己胺有所不同。\n\nPCHEP 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\nPCHEP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，PCHEP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\nPCHEP 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
+    ]
+  },
+  {
+    "name": "PCHEPy",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "PCHEPy 在体外 NMDA 受体 PCP 结合位点（³H-MK-801 竞争结合实验）中的具体 IC₅₀ 在既有整理文献中未见明确测定值（ND）。其同系物研究显示，芳基环庚胺类在七元环上的构效关系与经典芳基环己胺存在明显差异，目前尚缺乏完整的人体受体结合谱及单胺转运体选择性数据。\n\nPCHEPy 目前缺乏可靠、系统的剂量–效应关系研究，尚无经过验证的人体或动物完整剂量–效应曲线，缺乏明确的 ED₅₀、EC₅₀、最低有效剂量及半数致死剂量（LD₅₀）数据。\n\nPCHEPy 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，PCHEPy 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。\n\nPCHEPy 目前缺乏系统的药代动力学研究，尚无可靠的吸收、分布、代谢、排泄或人体半衰期数据。\n\nPCHEPy 目前缺乏系统的耐受性与成瘾性研究；参考同类 NMDA 受体拮抗剂，重复暴露理论上存在耐受性上升及心理依赖风险。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -69882,11 +70880,15 @@
       "habit-forming",
       "sigma-1-agonist"
     ],
-    "default_route": "oral",
+    "default_route": "intramuscular",
     "all_routes": [
+      "intramuscular",
+      "intravenous",
       "oral"
     ],
     "routes_with_dose": [
+      "intramuscular",
+      "intravenous",
       "oral"
     ],
     "has_dose_data": true,
@@ -69924,11 +70926,13 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "oral"
+      "oral",
+      "rectal"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral"
+      "oral",
+      "rectal"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -70122,11 +71126,13 @@
       "hybrid-DAT-blocker-SERT-partial-substrate",
       "research-chemical"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -70503,19 +71509,22 @@
       "tentative",
       "weak-DAT"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -70820,10 +71829,16 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -70831,7 +71846,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -70940,7 +71954,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 480.0,
     "mechanism_summary": "",
@@ -70950,7 +71964,6 @@
       "Role of phenmetrazine as an active metabolite of phendimetrazine: evidence from studies of drug discrimination and pharmacokinetics in rhesus monkeys"
     ],
     "data_gaps": [
-      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -71124,8 +72137,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 1410.0,
@@ -71135,9 +72150,7 @@
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-2109",
       "Wikipedia: Phentermine (revision 1382262177)"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Phentermine+Fenfluramine",
@@ -71814,7 +72827,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -71823,7 +72836,6 @@
       "Placental transfer of pinazepam and its metabolite N-desmethyldiazepam in women at term."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -71955,6 +72967,7 @@
     ],
     "default_route": "oral",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
@@ -71985,7 +72998,8 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation"
+      "inhalation",
+      "oral"
     ],
     "routes_with_dose": [
       "inhalation"
@@ -72377,7 +73391,10 @@
     "name": "PMMA",
     "display_name": "",
     "aliases": [
+      "4-MeOMA",
+      "4-Methoxymethamphetamine",
       "4-甲氧基甲基苯丙胺",
+      "Death",
       "para-Methoxymethamphetamine",
       "对甲氧基甲基苯丙胺"
     ],
@@ -72387,10 +73404,14 @@
       "class:amphetamine",
       "class:substituted amphetamines"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -72398,7 +73419,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -73727,11 +74747,15 @@
       "unknown-mechanism",
       "unreplicated"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -73740,8 +74764,6 @@
       "https://en.wikipedia.org/wiki/PRL-8-53"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -73771,7 +74793,7 @@
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "更多信息请参阅：血清素能迷幻剂\n\nPRO-LAD 可能作为 5-HT 受体激动剂（部分激动剂）发挥作用。人们认为，迷幻效应源于 PRO-LAD 对 5-HT 受体的效能。然而，这些相互作用的作用以及它们如何导致迷幻体验，仍然是科学阐明研究的对象嘛。\n\n作为 LSD 的衍生物，PRO-LAD 的药效学和药动学特性与 LSD 相似。然而，它们并不完全相同。在 R6 甲基上增加两个碳形成的丙基链可能导致 PRO-LAD 的吸收速度较慢，从而导致不同的初始起效和峰值效应。这可能是其阈值和中等剂量较高的原因喵。",
+    "mechanism_summary": "更多信息请参阅：血清素能迷幻剂\n\nPRO-LAD 可能作为 5-HT 受体激动剂（部分激动剂）发挥作用。人们认为，迷幻效应源于 PRO-LAD 对 5-HT 受体的效能。然而，这些相互作用的作用以及它们如何导致迷幻体验，仍然是科学阐明研究的对象嘛。\n\n作为 LSD 的衍生物，PRO-LAD 的药效学和药动学特性与 LSD 相似。然而，它们并不完全相同。在 R6 甲基上增加两个碳形成的丙基链可能导致 PRO-LAD 的吸收速度较慢，从而导致不同的初始起效和峰值效应。这可能是其阈值和中等剂量较高的原因。",
     "effects": [],
     "references": [
       "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#51)"
@@ -74268,10 +75290,14 @@
       "UGT1A9-substrate",
       "habit-forming"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "intravenous",
+    "all_routes": [
+      "intravenous"
+    ],
+    "routes_with_dose": [
+      "intravenous"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 360.0,
@@ -74281,7 +75307,6 @@
       "Pharmacokinetic implications for the clinical use of propofol"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "mechanism_of_action"
     ]
@@ -74383,11 +75408,13 @@
       "cyclohexyl-amphetamine",
       "habit-forming"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -74416,19 +75443,22 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -74846,7 +75876,8 @@
       "4-hydroxy-DMT",
       "Psilocine",
       "Psilocyn",
-      "Psilotsin"
+      "Psilotsin",
+      "赛洛辛"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -74864,11 +75895,13 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
+      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
+      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -75040,7 +76073,7 @@
   },
   {
     "name": "Pst",
-    "display_name": "",
+    "display_name": "PST",
     "aliases": [
       "poppy seed tea",
       "poppy tea",
@@ -75055,11 +76088,13 @@
       "highly-variable-dose",
       "plant-extract"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -75067,7 +76102,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -75262,10 +76296,14 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -75273,7 +76311,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -75611,19 +76648,24 @@
       "stimulant",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "insufflation"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -78198,7 +79240,8 @@
     "display_name": "",
     "aliases": [
       "Dichloropane",
-      "O-401"
+      "O-401",
+      "RTI-111,O-401"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -78211,11 +79254,13 @@
     "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "routes_with_dose": [
       "inhalation",
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -78925,11 +79970,13 @@
       "Seer's Sage",
       "Ska María Pastora",
       "先知鼠尾草",
+      "占卜者鼠尾草",
       "墨西哥鼠尾草",
       "斯卡·玛丽亚·帕斯托拉",
       "牧羊女之草",
       "萨莉",
       "预言者鼠尾草",
+      "鼠尾草",
       "鼠尾草素甲"
     ],
     "category": "Dysdelic",
@@ -79173,8 +80220,11 @@
     "name": "SAM-e",
     "display_name": "",
     "aliases": [
+      "Ademetionine",
+      "AdoMet",
       "Methylguanidoacetic Acid",
       "S-Adenosyl Methionine",
+      "S-Adenosylmethionine",
       "S-腺苷蛋氨酸",
       "甲基胍基乙酸"
     ],
@@ -80312,7 +81362,7 @@
       "Viaredin"
     ],
     "category": "Other",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [
       "phosphodiesterase-5 inhibitor"
     ],
@@ -80320,8 +81370,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 240.0,
@@ -80331,9 +81383,7 @@
       "FDA label for Viagra (sildenafil citrate), Clinical Pharmacology 12.3 Pharmacokinetics - terminal t½ ≈ 4 h",
       "Wikipedia: Sildenafil, §Mechanism of action (revision 1382351405)"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Silodosin",
@@ -80477,11 +81527,13 @@
     "tags": [
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -80489,7 +81541,6 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -81611,10 +82662,12 @@
     ],
     "default_route": "intravenous",
     "all_routes": [
-      "intravenous"
+      "intravenous",
+      "oral"
     ],
     "routes_with_dose": [
-      "intravenous"
+      "intravenous",
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -82355,7 +83408,7 @@
       "犀樂挺"
     ],
     "category": "Other",
-    "display_class": "medical_rx",
+    "display_class": "recreational",
     "tags": [
       "phosphodiesterase-5 inhibitor"
     ],
@@ -82363,8 +83416,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 1050.0,
@@ -82376,9 +83431,7 @@
       "Tadalafil pharmacokinetics in healthy subjects",
       "https://en.wikipedia.org/wiki/Tadalafil"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Tafamidis",
@@ -82776,6 +83829,30 @@
     ],
     "data_gaps": [
       "mechanism_of_action"
+    ]
+  },
+  {
+    "name": "TBCHP",
+    "display_name": "",
+    "aliases": [],
+    "category": "Dissociative",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "TBCHP 主要已知作用靶点为 NMDA 受体 PCP 结合位点，在体外 ³H-MK-801 竞争结合实验中测得抑制浓度 IC₅₀ = 309 ± 14.5 nM（同实验体系中 PCP 参考值为 91 ± 1.3 nM）。目前公开文献尚未报告其针对 SERT、NET、DAT 或其他神经递质受体的系统体外结合谱。\n\n在动物最大电休克惊厥（MES）抗惊厥筛选模型中，TBCHP 报告的最高保护指数（PI）为 2.14 (大鼠口服)，提示其在体内具备一定 NMDA 受体介导的抗惊厥或中枢活性，但动物筛选数据不能直接外推至人体安全窗。\n\n从结构-活性关系来看，将环己烷替换为刚性双环[2.2.1]庚烷骨架，并改变芳环取代基位置与 exo/endo 立体构型，会显著影响分子在 NMDA 受体通道孔道内的空间适配度及体内保护指数。\n\nTBCHP 目前缺乏可靠、系统的人体剂量–效应关系研究，尚无经过验证的人体剂量–效应曲线、最低有效剂量或半数致死剂量（LD₅₀）数据。现有定量量效信息仅见于动物 MES 抗惊厥及运动毒性筛选（最高报告 PI：2.14 (大鼠口服)），不足以建立人体用药安全范围。\n\nTBCHP 目前缺乏系统的药物相互作用研究，尚无可靠的人体临床数据能够明确其与其他药物联用时的药代动力学及药效学变化。\n\n从现有受体药理学特征来看，TBCHP 主要作用于 NMDA 受体。因此，理论上，与其他 NMDA 受体拮抗剂或中枢神经系统抑制剂合用，可能产生中枢神经系统抑制、共济失调及解离性效应的叠加；此外，同类芳基环烷基胺常伴有单胺能或交感神经兴奋风险，与兴奋剂或其他精神活性药物联用时仍应高度谨慎。",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "references"
     ]
   },
   {
@@ -84018,7 +85095,7 @@
   },
   {
     "name": "Th-pvp",
-    "display_name": "",
+    "display_name": "TH-PVP",
     "aliases": [
       "tetrahydronaphthyl-PVP"
     ],
@@ -84032,10 +85109,18 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation",
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "inhalation",
+      "insufflation",
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -84043,7 +85128,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -84278,6 +85362,7 @@
     "display_name": "",
     "aliases": [
       "1,3,7,9-四甲基尿酸",
+      "Teacrine",
       "Temorine",
       "Temurin",
       "苦茶碱"
@@ -84432,20 +85517,20 @@
     ],
     "default_route": "intravenous",
     "all_routes": [
-      "intravenous"
+      "intravenous",
+      "oral"
     ],
     "routes_with_dose": [
       "intravenous"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Barbiturate)",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -84463,19 +85548,22 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "insufflation",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -84683,38 +85771,6 @@
     "data_gaps": [
       "duration_by_route",
       "half_life_minutes"
-    ]
-  },
-  {
-    "name": "Thujone",
-    "display_name": "",
-    "aliases": [
-      "侧柏酮",
-      "普通鼠尾草",
-      "白鼠尾草",
-      "苦艾",
-      "苦艾酒",
-      "药用鼠尾草",
-      "鼠尾草"
-    ],
-    "category": "",
-    "display_class": "medical_rx",
-    "tags": [],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
-    "has_protocol_dosing": false,
-    "half_life_minutes": null,
-    "mechanism_summary": "Thujone is a GABAA receptor antagonist — more specifically, a competitive GABAA receptor antagonist. Because it inhibits the activation of GABA receptors, neurons fire more readily, which can trigger muscle spasms and convulsions. This interaction with GABAA receptors is specific to α-thujone.",
-    "effects": [],
-    "references": [],
-    "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
-      "half_life_minutes",
-      "references"
     ]
   },
   {
@@ -85550,8 +86606,10 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 150.0,
@@ -85562,9 +86620,7 @@
       "https://www.ncbi.nlm.nih.gov/books/NBK519505/",
       "https://en.wikipedia.org/wiki/Tizanidine"
     ],
-    "data_gaps": [
-      "dose_ranges_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "TM",
@@ -85836,6 +86892,7 @@
     "name": "Tobacco",
     "display_name": "",
     "aliases": [
+      "烟草",
       "烟草_ODW"
     ],
     "category": "",
@@ -86583,6 +87640,7 @@
     "effects": [],
     "references": [
       "&lt;p&gt;Population pharmacokinetic analysis of tramadol and &lt;em&gt;O&lt;/em&gt;-desmethyltramadol with genetic polymorphism of &lt;em&gt;CYP2D6&lt;/em&gt;&lt;/p&gt;",
+      "Pharmacologie du tramadol",
       "Wikipedia: Tramadol, §Mechanism of action (revision 1381269081)"
     ],
     "data_gaps": []
@@ -87646,13 +88704,15 @@
     ],
     "default_route": "insufflation",
     "all_routes": [
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "routes_with_dose": [
-      "insufflation"
+      "insufflation",
+      "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -87661,7 +88721,6 @@
       "Characterization and Metabolism of Drug Products Containing the Cocaine-Like New Psychoactive Substances Indatraline and Troparil."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -87928,19 +88987,22 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "rectal",
+    "all_routes": [
+      "oral",
+      "rectal"
+    ],
+    "routes_with_dose": [
+      "rectal"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -90366,19 +91428,21 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
-    "has_duration_data": false,
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -90588,7 +91652,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -90597,7 +91661,6 @@
       "Novel ICP-OES-Based Method for the Reliable Determination of the Total Content of 15 Elements in Yerba Mate Drinks along with the Determination of Caffeine and the In Vitro Bioaccessibility of the Compounds."
     ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -91189,10 +92252,18 @@
       "pyrazolodiazepine",
       "veterinary"
     ],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "default_route": "insufflation",
+    "all_routes": [
+      "insufflation",
+      "intramuscular",
+      "oral"
+    ],
+    "routes_with_dose": [
+      "insufflation",
+      "intramuscular",
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -91200,7 +92271,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -91480,6 +92550,7 @@
       "Zopitin",
       "アモバン",
       "ルネスタ",
+      "佐匹克隆",
       "佐匹克隆（Zopiclone）",
       "安保舒眠",
       "宜眠安",

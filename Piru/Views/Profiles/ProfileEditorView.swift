@@ -255,6 +255,8 @@ private struct DeleteProfileSection: View {
     let onDeleted: () -> Void
     @State private var confirming = false
     @State private var errorMessage: String?
+    /// Public links of the deleted journal still up, told before the editor closes.
+    @State private var linksUp: PublicLinksStillUp.Notice?
 
     var body: some View {
         Section {
@@ -277,13 +279,25 @@ private struct DeleteProfileSection: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .alert(linksUp?.title ?? "", isPresented: Binding(
+            get: { linksUp != nil }, set: { if !$0 { linksUp = nil } },
+        )) {
+            Button("OK", role: .cancel, action: onDeleted)
+        } message: {
+            Text(linksUp?.message ?? "")
+        }
     }
 
     private func delete() {
         Task(name: "Delete profile") {
             do {
                 try await ProfileSwitcher.delete(profile.id)
-                onDeleted()
+                await PublicShareService.shared.askOwed(waitingAtMost: PublicLinksStillUp.wait)
+                if let notice = PublicLinksStillUp.notice() {
+                    linksUp = notice
+                } else {
+                    onDeleted()
+                }
             } catch {
                 errorMessage = error.localizedDescription
             }

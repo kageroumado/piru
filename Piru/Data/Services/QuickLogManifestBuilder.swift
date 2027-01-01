@@ -218,16 +218,16 @@ enum QuickLogManifestBuilder {
 extension QuickLogManifestBuilder {
     /// Today's and tomorrow's My Meds checklists, slot for slot as the phone card derives
     /// them (``MyMedsModel/slots(items:occurrences:boundaryHour:now:)``). Today's states
-    /// come from its occurrence rows, reconciled first: `logBatch` reconciles only after
-    /// the change signal that triggers this push. Nothing has happened tomorrow yet, so
-    /// its slots are all open.
+    /// come from its occurrence rows, reconciled first unless the reminders already
+    /// reconciled this commit: `logBatch` reconciles only after the change signal that
+    /// triggers this push. Nothing has happened tomorrow yet, so its slots are all open.
     static func medDays(
         in context: ModelContext,
         now: Date,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
         displayName: (DailyMedSnapshot) -> String = { $0.productName ?? $0.substance },
     ) -> [ManifestMedDay] {
-        RoutineOccurrenceService.reconcile(in: context, now: now)
+        RoutineOccurrenceService.reconcileIfChanged(in: context, now: now)
         let items = (try? context.fetch(FetchDescriptor<DailyDoseItem>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         let today = Calendar.current.journalDay(for: now, boundaryHour: boundaryHour)
         let occurrences = (try? context.fetch(FetchDescriptor<RoutineOccurrence>(

@@ -1,0 +1,31 @@
+[project]
+name = "piru-pipeline"
+version = "0.1.0"
+description = "Substance database ingestion, verification, and release tooling for Piru."
+requires-python = ">=3.15"
+dependencies = [
+    "defusedxml==0.7.1",
+    "httpx==0.29.0",
+    "rdkit==2026.9.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pillow>=13.0.0",
+    "pyyaml>=6.0.4",
+    "ruff==0.17.8",
+]
+zh = [
+    "opencc-python-reimplemented>=0.1.7",
+]
+meds = [
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+]
+sounds = [
+    "numpy>=2.5.5",
+    "scipy>=1.16.0",
+]
+all = [
+    "piru-pipeline[dev,zh,meds,sounds]",
+]

@@ -55,7 +55,7 @@ final class TimelineWindowModel {
     func rebuild(entries: [DoseEntry], colors: [SubstanceColor]) async {
         // Resolve against the warm batch cache so per-entry resolution is a
         // dict hit, not cold SQL (same discipline as `JournalModel`).
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         let acute = entries.filter { !$0.isBackgroundMed }
         let (states, _) = ActiveSubstanceState.timeline(for: acute, colors: colors)
         let sorted = states.sorted { $0.doseTimestamp < $1.doseTimestamp }
@@ -89,9 +89,9 @@ final class TimelineWindowModel {
         inFlight.insert(key)
         defer { inFlight.remove(key) }
         let doses = snapshots
-        let plot = await Task.detached(priority: .userInitiated) {
+        let plot = await offMain {
             TimelineWindowEvaluator.evaluate(doses: doses, from: start, to: end, sampleCount: sampleCount)
-        }.value
+        }
         insert(plot, for: key)
     }
 

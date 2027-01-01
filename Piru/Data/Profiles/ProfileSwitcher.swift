@@ -25,7 +25,7 @@ enum ProfileSwitcher {
         // A notification tap can arrive before the journal could be read; the
         // registry and the stores open with it.
         await directory.protectedData.waitUntilAvailable()
-        guard let container = open(id, directory: directory) else { return }
+        guard directory.protectedData.isAvailable, let container = open(id, directory: directory) else { return }
         await finish(container)
     }
 
@@ -70,6 +70,8 @@ enum ProfileSwitcher {
     /// the app can show.
     private static func open(_ id: UUID, directory: ProfileDirectory) -> ModelContainer? {
         guard id != directory.activeProfileID, isSwitchable(id, directory: directory) else { return nil }
+        // The demo journal stands in for the profile being left; the switch binds the one it opens.
+        DemoJournal.shared.abandon(directory: directory)
         LiveActivityManager.shared.endForProfileSwitch()
         ActiveSessionManager.shared.clearSession()
         guard let container = directory.activate(id) else { return nil }
@@ -77,13 +79,16 @@ enum ProfileSwitcher {
         DoseLogService.shared.storeSwitched()
         AppNavigator.shared.dismissAll()
         AppNavigator.shared.resetAllPaths()
+        // The previous journal's session goes from the Live Timeline widget's
+        // file before the widgets reload.
+        TimelineWidgetCacheWriter.shared.profileSwitched()
         WidgetCenter.shared.reloadAllTimelines()
         return container
     }
 
     /// Step 4, for the store ``open(_:directory:)`` bound.
     private static func finish(_ container: ModelContainer) async {
-        await SubstanceStore.shared.ensureAllLoaded()
+        await SubstanceStore.loaded()
         // The mirrors the widgets read are this journal's from here on: the
         // display names were rewritten on bind, and the product-med map is
         // built, and published, on its first read. A linked profile publishes
@@ -107,11 +112,14 @@ enum ProfileSwitcher {
     }
 
     /// What this device keeps for deleted journal `id` outside its store: its
-    /// sharing identity, its place in shared inventory, and its notifications,
-    /// pending and delivered. A deleted profile and the decoy journal both go
-    /// through here.
+    /// sharing identity, its place in shared inventory, its notifications,
+    /// pending and delivered, and, when it owned a lens, that lens's agent
+    /// grants. A deleted profile and the decoy journal both go through here.
     static func forgetDeletedJournal(_ id: UUID) async {
         ShareIdentityStore.shared.forget(profileID: id)
+        #if !os(Android)
+            AgentPolicyEnforcer.shared.forgetJournal(owner: id)
+        #endif
         await SharedInventory.shared.profileDeleted(id)
         let prefix = "piru.notif.\(ProfileScope.notificationNamespace(for: id))"
         let center = UNUserNotificationCenter.current()
@@ -156,6 +164,10 @@ enum ProfileSwitcher {
     }
 
     private static func follow(_ url: URL, directory: ProfileDirectory, route: @escaping @MainActor (URL) -> Void) {
+        // A link or a reminder is about the person's own journal.
+        if directory === ProfileDirectory.shared {
+            DemoJournal.shared.leave(directory: directory, offerPro: false)
+        }
         guard let named = DeepLink.profileID(in: url) else {
             route(url)
             return

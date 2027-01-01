@@ -77,7 +77,7 @@ def _open(url: str, method: str) -> tuple[int | None, str | None, str | None]:
             return resp.status, resp.geturl(), None
     except urllib.error.HTTPError as exc:
         return exc.code, url, None
-    except Exception as exc:  # noqa: BLE001 - transport/timeout → unknown
+    except Exception as exc:
         return None, url, type(exc).__name__
 
 

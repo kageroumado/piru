@@ -15,9 +15,9 @@ struct StoreRecoveryTests {
     /// A fresh temp directory + store URL per test.
     private func tmpStoreURL() -> URL {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-storetest-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-storetest-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
+        return dir.appending(path: "default.store")
     }
 
     /// Seeds a store holding `n` dose entries at `url`.
@@ -75,9 +75,9 @@ struct StoreRecoveryTests {
     /// files at `url` never races the seeding connection.
     private func seedStore(at url: URL, rows: (ModelContext) -> Void) throws {
         let seedFolder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-storeseed-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-storeseed-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: seedFolder, withIntermediateDirectories: true)
-        let seed = seedFolder.appendingPathComponent("seed.store")
+        let seed = seedFolder.appending(path: "seed.store")
         try autoreleasepool {
             let container = try ModelContainer(
                 for: Schema(PiruSchema.models),
@@ -332,9 +332,9 @@ struct StoreRecoveryTests {
     @Test
     func `richestRecoverableStore prefers a corrupt quarantine over an intentional snapshot`() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-intent-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-intent-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let canonical = dir.appendingPathComponent("default.store")
+        let canonical = dir.appending(path: "default.store")
 
         // An intentional pre-delete snapshot (more rows) and a corrupt quarantine.
         try seedStore(at: dir.appendingPathComponent("default.store.predelete-1000"), entries: 9)
@@ -350,9 +350,9 @@ struct StoreRecoveryTests {
     @Test
     func `recoveryCandidates can include intentional snapshots for manual restore`() throws {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-intent-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-intent-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let canonical = dir.appendingPathComponent("default.store")
+        let canonical = dir.appending(path: "default.store")
         try seedStore(at: dir.appendingPathComponent("default.store.predelete-1000"), entries: 9)
 
         let auto = StoreRecovery.recoveryCandidates(excluding: canonical, includeIntentional: false)
@@ -420,7 +420,7 @@ struct StoreRecoveryTests {
         // -wal holds frames no close has checkpointed. A read-write probe
         // checkpoints them into the store file when it lets go.
         let url = tmpStoreURL()
-        let source = url.deletingLastPathComponent().appendingPathComponent("source.store")
+        let source = url.deletingLastPathComponent().appending(path: "source.store")
         try autoreleasepool {
             let container = try ModelContainer(
                 for: Schema(PiruSchema.models),
@@ -447,6 +447,52 @@ struct StoreRecoveryTests {
         #expect(count == 3)
         #expect(footprint() == before)
     }
+
+    // MARK: - Copies beside each store
+
+    @Test
+    func `A copy a journal tool set aside is a saved copy, and Delete Everything's cleanup deletes it`() throws {
+        let url = tmpStoreURL()
+        let dir = url.deletingLastPathComponent()
+        try seedStore(at: url, entries: 2)
+        let copy = try StoreRecovery.setAside(reason: StoreRecovery.journalToolsReason, at: url)
+
+        let listed = StoreRecovery.recoverableStores(of: url)
+        #expect(listed.map(\.url.lastPathComponent) == [copy.lastPathComponent])
+        #expect(listed.first?.reason == StoreRecovery.journalToolsReason)
+        #expect(listed.first?.rowCount == 2)
+
+        try StoreRecovery.deleteRecoveryCopies(of: url)
+
+        let left = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(!left.contains { $0.hasPrefix(copy.lastPathComponent) })
+        #expect(left.contains(url.lastPathComponent))
+        #expect(StoreRecovery.recoverableStores(of: url).isEmpty)
+    }
+
+    @Test
+    func `A profile's copies are its own store's, and deleting them leaves the owner's`() throws {
+        let owner = tmpStoreURL()
+        let dir = owner.deletingLastPathComponent()
+        let profile = dir.appending(path: PiruProfile.storeFileName(for: UUID()))
+        try seedStore(at: owner, entries: 1)
+        try seedStore(at: profile, entries: 3)
+        let ownerCopy = try StoreRecovery.setAside(reason: "prerestore", at: owner)
+        let profileCopy = try StoreRecovery.setAside(reason: StoreRecovery.journalToolsReason, at: profile)
+
+        #expect(StoreRecovery.recoveryCandidates(excluding: owner, includeIntentional: true).map(\.lastPathComponent) == [ownerCopy.lastPathComponent])
+        #expect(StoreRecovery.recoveryCandidates(excluding: profile, includeIntentional: true).map(\.lastPathComponent) == [profileCopy.lastPathComponent])
+        #expect(StoreRecovery.sidecarReason(profileCopy.lastPathComponent) == StoreRecovery.journalToolsReason)
+        // A tool's copy is deliberate: launch recovery never brings it back on its own.
+        #expect(StoreRecovery.recoveryCandidates(excluding: profile, includeIntentional: false).isEmpty)
+
+        try StoreRecovery.deleteRecoveryCopies(of: profile)
+
+        let left = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(!left.contains { $0.hasPrefix(profileCopy.lastPathComponent) })
+        #expect(left.contains(ownerCopy.lastPathComponent))
+        #expect(left.contains(profile.lastPathComponent))
+    }
 }
 
 // MARK: - Plan-less reopen of a current (saltForm-bearing) store (de-risking)
@@ -459,9 +505,9 @@ struct StoreRecoveryTests {
 struct CurrentStorePlanlessReopenTests {
     private func tmpStoreURL() -> URL {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("piru-reopentest-\(UUID().uuidString)", isDirectory: true)
+            .appending(path: "piru-reopentest-\(UUID().uuidString)", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("default.store")
+        return dir.appending(path: "default.store")
     }
 
     @Test

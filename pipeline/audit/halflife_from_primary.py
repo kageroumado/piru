@@ -40,8 +40,8 @@ REPO = Path(__file__).resolve().parents[2]
 DB = REPO / "Piru/Data/piru-substances.sqlite"
 CURATED = REPO / "data/curated/half-lives.json"
 ADJUDICATIONS = REPO / "data/curated/drugbank-adjudications.json"
-CACHE = Path.home() / "Developer/piru-data/drugbank-extract.json"
 
+sys.path.insert(0, str(REPO / "pipeline"))
 sys.path.insert(0, str(REPO / "pipeline/build"))
 sys.path.insert(0, str(REPO / "pipeline/fetch/brushers"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -55,7 +55,10 @@ from compare_to_drugbank import (  # noqa: E402
     strip_citation_tokens,
 )
 from europepmc import client as europepmc  # noqa: E402
+from local_paths import piru_data_dir  # noqa: E402
 from sqlite import normalise  # noqa: E402
+
+CACHE = piru_data_dir() / "drugbank-extract.json"
 
 #: How far apart two independently stated values may be and still count as the
 #: same claim. Papers and label summaries round differently and quote different
