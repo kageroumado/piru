@@ -367,6 +367,11 @@ enum DoseNotificationManager {
         /// date = a one-shot on one due day (see
         /// ``primaryFirings(timeMinutes:everyDay:isDue:satisfiedToday:now:calendar:boundaryHour:)``).
         let fireDate: Date?
+        /// An alarm rings for this slot at the same moment. The reminder still
+        /// goes out, without a sound of its own: the alarm offers Snooze and
+        /// Stop, and this is where Log and Skip Today are, whether or not the
+        /// med asks again later.
+        var underAlarm = false
     }
 
     /// Reconcile the med reminders:
@@ -527,6 +532,7 @@ enum DoseNotificationManager {
                 skipTarget: notice.skipTarget,
                 deepLink: notice.deepLink,
                 quiet: notice.quiet,
+                underAlarm: primary.underAlarm,
             )
             if let fireDate = primary.fireDate {
                 guard fireDate > .now else { continue }
@@ -579,7 +585,7 @@ enum DoseNotificationManager {
     }
 
     /// What a med request says and when it fires, as compared between the
-    /// pending queue and a new plan: every field ``medReminderContent(title:body:type:category:threadID:skipTarget:deepLink:quiet:)``
+    /// pending queue and a new plan: every field ``medReminderContent(title:body:type:category:threadID:skipTarget:deepLink:quiet:underAlarm:)``
     /// and the trigger set. Two requests alike in all of them are the same reminder.
     nonisolated struct MedRequestFingerprint: Equatable {
         enum Trigger: Equatable {
@@ -752,11 +758,12 @@ enum DoseNotificationManager {
         skipTarget: String,
         deepLink: String?,
         quiet: Bool,
+        underAlarm: Bool = false,
     ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent(
             title: title, body: body, category: category,
             threadIdentifier: threadID,
-            sound: quiet ? nil : .default,
+            sound: quiet || underAlarm ? nil : .default,
             interruptionLevel: quiet ? .passive : NotificationPreferencesStore.interruptionLevel(for: type),
         )
         content.relevanceScore = quiet ? 0.3 : (type == .routine ? 1.0 : 0.6)

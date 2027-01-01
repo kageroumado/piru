@@ -218,14 +218,13 @@ struct MedRequestPlanner {
                 deepLink: Self.groupDeepLink(slug: MedTimeGroup.group(forMinutes: slotMin).slug)?.absoluteString,
                 quiet: item.isQuiet,
             )
-            if !deliveredByAlarm {
-                primaries.append(PrimaryRequest(
-                    identifier: NotificationType.routine.identifier(anchor: anchor),
-                    notice: notice,
-                    timeMinutes: slotMin,
-                    fireDate: fireDate,
-                ))
-            }
+            primaries.append(PrimaryRequest(
+                identifier: NotificationType.routine.identifier(anchor: anchor),
+                notice: notice,
+                timeMinutes: slotMin,
+                fireDate: fireDate,
+                underAlarm: deliveredByAlarm,
+            ))
             if followUpsAllowed, !cadence.isEmpty {
                 let maxOffset: Int? = windowCutoff.map { cutoff in
                     max(0, Calendar.journalMinutes(ofSlot: cutoff) - Calendar.journalMinutes(ofSlot: slotMin))
@@ -288,7 +287,7 @@ struct MedRequestPlanner {
             for: notice, timeMinutes: fireTime, cadence: windowCadence,
             everyDay: item.frequency == .daily, isDue: isDue,
             satisfied: satisfiedSlots.contains(slotKey),
-            includePrimary: !deliveredByAlarm,
+            underAlarm: deliveredByAlarm,
         )
     }
 
@@ -328,7 +327,7 @@ struct MedRequestPlanner {
                 for: notice, timeMinutes: time, cadence: cadence,
                 everyDay: item.frequency == .daily, isDue: isDue,
                 satisfied: satisfiedSlots.contains(slotKey),
-                includePrimary: !deliveredByAlarm,
+                underAlarm: deliveredByAlarm,
             )
         }
     }
@@ -373,38 +372,38 @@ struct MedRequestPlanner {
 
     /// One slot's reminder and its re-asks: the primary (a repeating
     /// trigger, or one-shots on its due days) and the follow-ups over the
-    /// rolling horizon, both leaving out today's when `satisfied`.
+    /// rolling horizon, both leaving out today's when `satisfied`. With
+    /// `underAlarm` the primary goes out without a sound of its own
+    /// (``DoseNotificationManager/PrimaryRequest/underAlarm``).
     private mutating func appendRequests(
         for notice: SlotNotice, timeMinutes: Int, cadence: [Int],
         everyDay: Bool, isDue: (Date) -> Bool, satisfied: Bool,
-        includePrimary: Bool = true,
+        underAlarm: Bool = false,
     ) {
-        if includePrimary {
-            if let firings = DoseNotificationManager.primaryFirings(
-                timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
-            ) {
-                // One-shots standing in for a daily slot's repeating trigger:
-                // the first sync after today's slot time (or after the first
-                // one-shot, for a med not started yet) puts the trigger back.
-                if everyDay {
-                    let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
-                    let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
-                    if let restorable {
-                        resyncAfter = min(resyncAfter ?? restorable, restorable)
-                    }
+        if let firings = DoseNotificationManager.primaryFirings(
+            timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
+        ) {
+            // One-shots standing in for a daily slot's repeating trigger:
+            // the first sync after today's slot time (or after the first
+            // one-shot, for a med not started yet) puts the trigger back.
+            if everyDay {
+                let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
+                let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
+                if let restorable {
+                    resyncAfter = min(resyncAfter ?? restorable, restorable)
                 }
-                for firing in firings {
-                    primaries.append(PrimaryRequest(
-                        identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
-                        notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate,
-                    ))
-                }
-            } else {
+            }
+            for firing in firings {
                 primaries.append(PrimaryRequest(
-                    identifier: NotificationType.routine.identifier(anchor: notice.anchor),
-                    notice: notice, timeMinutes: timeMinutes, fireDate: nil,
+                    identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
+                    notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate, underAlarm: underAlarm,
                 ))
             }
+        } else {
+            primaries.append(PrimaryRequest(
+                identifier: NotificationType.routine.identifier(anchor: notice.anchor),
+                notice: notice, timeMinutes: timeMinutes, fireDate: nil, underAlarm: underAlarm,
+            ))
         }
 
         guard followUpsAllowed, !cadence.isEmpty else { return }

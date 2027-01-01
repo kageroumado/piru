@@ -226,7 +226,7 @@ struct MedAlarmManagerTests {
     }
 
     @Test
-    func `Notification planner omits duplicate primary notifications when alarm delivery is active and falls back otherwise`() throws {
+    func `A med that rings an alarm still gets its reminder, soundless, with Ask Again on or off`() throws {
         let alarmMed = DailyDoseItem(
             substance: "Alarm Med", amount: 25, unit: "mg", route: .oral,
             productName: "Alarm Med", reminderTimesMinutes: [8 * 60], remind: true, useAlarm: true,
@@ -244,10 +244,27 @@ struct MedAlarmManagerTests {
             alarmDeliveryActive: true,
             now: now,
         )
-        #expect(withAlarms.primaries.count == 1)
-        #expect(withAlarms.primaries.first?.notice.title == "Regular Med")
-        // Follow-ups stay armed for both meds in case the user silences the alarm without logging.
+        #expect(withAlarms.primaries.count == 2)
+        #expect(withAlarms.primaries.first { $0.notice.title == "Alarm Med" }?.underAlarm == true)
+        #expect(withAlarms.primaries.first { $0.notice.title == "Regular Med" }?.underAlarm == false)
         #expect(withAlarms.followUps.contains { $0.title == "Alarm Med" })
+
+        // The alarm offers Snooze and Stop only: with no re-ask, the reminder
+        // is the one place Log and Skip Today are.
+        alarmMed.askAgainOverrideMinutes = []
+        for followUpsAllowed in [true, false] {
+            let noReask = DoseNotificationManager.planMedRequests(
+                items: [alarmMed],
+                satisfiedSlots: [],
+                askAgainDefault: [],
+                followUpsAllowed: followUpsAllowed,
+                alarmDeliveryActive: true,
+                now: now,
+            )
+            #expect(noReask.followUps.isEmpty)
+            #expect(noReask.primaries.count == 1)
+            #expect(noReask.primaries.first?.underAlarm == true)
+        }
 
         let fallback = DoseNotificationManager.planMedRequests(
             items: [alarmMed, regularMed],
@@ -257,6 +274,35 @@ struct MedAlarmManagerTests {
             now: now,
         )
         #expect(fallback.primaries.count == 2)
+        #expect(fallback.primaries.allSatisfy { !$0.underAlarm })
+    }
+
+    @Test
+    func `A window or interval med that rings an alarm still gets its reminders, soundless`() throws {
+        let now = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 7, minute: 0)))
+        let windowMed = DailyDoseItem(
+            substance: "Window Med", amount: 40, unit: "mg", route: .oral,
+            productName: "Window Med", remind: true, useAlarm: true,
+            windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60, preCutoffReminderMinutes: 30,
+        )
+        let intervalMed = DailyDoseItem(
+            substance: "Interval Med", amount: 500, unit: "mg", route: .oral,
+            startDate: now.addingTimeInterval(-2 * 86400),
+            productName: "Interval Med", reminderTimesMinutes: [8 * 60], remind: true, useAlarm: true,
+            intervalHours: 8,
+        )
+        for med in [windowMed, intervalMed] {
+            let withAlarms = DoseNotificationManager.planMedRequests(
+                items: [med], satisfiedSlots: [], askAgainDefault: [], alarmDeliveryActive: true, now: now,
+            )
+            let fallback = DoseNotificationManager.planMedRequests(
+                items: [med], satisfiedSlots: [], askAgainDefault: [], alarmDeliveryActive: false, now: now,
+            )
+            #expect(!withAlarms.primaries.isEmpty)
+            #expect(withAlarms.primaries.allSatisfy(\.underAlarm))
+            #expect(withAlarms.primaries.map(\.identifier) == fallback.primaries.map(\.identifier))
+            #expect(fallback.primaries.allSatisfy { !$0.underAlarm })
+        }
     }
 
     @Test
