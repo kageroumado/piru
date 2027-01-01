@@ -29,20 +29,8 @@ struct ClubView: View {
 
                     ClubFeaturesCard()
                     standingSection(standing)
-                    Text("Other skins are sold apart from Piru Pro.")
-                        .captionSecondary()
-                        .multilineTextAlignment(.center)
-
-                    Text("Logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.")
-                        .captionSecondary()
-                        .multilineTextAlignment(.center)
-
-                    HStack(spacing: Spacing.xl) {
-                        Link("Terms of Use", destination: ClubLegalLinks.terms)
-                        Link("Privacy Policy", destination: ClubLegalLinks.privacyPolicy)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryLabel)
+                    ClubFooter(shop: shop, offersPlans: offersPlans(standing))
+                        .padding(.top, Spacing.xxl)
                 }
                 .padding(Spacing.xxl)
             }
@@ -80,6 +68,14 @@ struct ClubView: View {
         case .visitor:
             if PiruClub.giftHasEnded { ClubGiftEndedBanner() }
             offer(showContinueFree: true)
+        }
+    }
+
+    private func offersPlans(_ standing: PiruClub.Standing) -> Bool {
+        guard shop.sellsSkins else { return false }
+        switch standing {
+        case .grace, .visitor: return true
+        case .open, .member: return false
         }
     }
 
@@ -497,20 +493,6 @@ private struct ClubPlans: View {
                 GlassPillButton(title: "Continue free", prominence: .neutral, action: onDismiss)
                     .accessibilityIdentifier("pro.cta.continueFree")
             }
-
-            if annualProduct != nil || monthlyProduct != nil {
-                Text("Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.")
-                    .captionSecondary()
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Button("Restore Purchases") {
-                Task(name: "Restore Piru Pro") { await shop.restore() }
-            }
-            .font(.footnote)
-            .disabled(shop.activity != .idle)
-            .accessibilityIdentifier("pro.cta.restore")
         }
         .task(id: annualProduct?.id) {
             await checkTrialEligibility()
@@ -538,6 +520,53 @@ private enum ClubPlanChoice: Hashable {
     case annual
     case monthly
     case forever
+}
+
+/// The fine print under the offer: the renewal terms, what stays free, and one row of
+/// Restore Purchases and the legal links, which stacks when the row is too wide.
+private struct ClubFooter: View {
+    let shop: SkinShop
+    let offersPlans: Bool
+
+    private var sellsSubscriptions: Bool {
+        offersPlans && (shop.products[ClubProducts.annual] != nil || shop.products[ClubProducts.monthly] != nil)
+    }
+
+    var body: some View {
+        VStack(spacing: Spacing.lg) {
+            VStack(spacing: Spacing.xs) {
+                if sellsSubscriptions {
+                    Text("Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.")
+                }
+                Text("Logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.")
+                Text("Other skins are sold apart from Piru Pro.")
+            }
+            .captionSecondary()
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.xl) { links }
+                VStack(spacing: Spacing.sm) { links }
+            }
+            .font(.caption)
+            .foregroundStyle(Theme.secondaryLabel)
+        }
+    }
+
+    @ViewBuilder
+    private var links: some View {
+        if offersPlans {
+            Button("Restore Purchases") {
+                Task(name: "Restore Piru Pro") { await shop.restore() }
+            }
+            .buttonStyle(.plain)
+            .disabled(shop.activity != .idle)
+            .accessibilityIdentifier("pro.cta.restore")
+        }
+        Link("Terms of Use", destination: ClubLegalLinks.terms)
+        Link("Privacy Policy", destination: ClubLegalLinks.privacyPolicy)
+    }
 }
 
 private struct ClubPlanOptions: View {
