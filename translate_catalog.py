@@ -4822,11 +4822,6 @@ T = {
         "沒有扣款。你可以再試一次。",
     ),
     # TestFlight → App Store handover (UpdateNotice.appStoreRelease / .testFlightSkins, SkinsView).
-    "Open App Store": ("打开 App Store", "開啟 App Store"),
-    "Stay on TestFlight": (
-        "留在 TestFlight",
-        "留在 TestFlight",
-    ),
     "See Skins": (
         "查看皮肤",
         "查看皮膚",
@@ -4838,14 +4833,6 @@ T = {
     "Get on the App Store": (
         "在 App Store 获取",
         "在 App Store 取得",
-    ),
-    "Paid skins are in the App Store version. You can still try any of them on here.": (
-        "付费皮肤在 App Store 版里。你仍然可以在这里试用任意一款。",
-        "付費皮膚在 App Store 版裡。你仍然可以在這裡試用任何一款。",
-    ),
-    "Skins are on the App Store now": (
-        "皮肤现在在 App Store 上",
-        "皮膚現在在 App Store 上",
     ),
     "Redeem a Code": (
         "兑换代码",
@@ -10296,14 +10283,6 @@ T = {
     "Tap a substance to add it to your Quick Log favorites.": (
         "轻点物质即可添加到快捷记录收藏。",
         "點一下物質即可加入快捷記錄收藏。",
-    ),
-    "TestFlight builds no longer include paid skins, so Piru is using the default appearance here. The App Store version includes every skin, and your journal transfers when you switch.": (
-        "TestFlight 版本不再包含付费皮肤，因此 Piru 当前使用默认外观。App Store 版包含全部皮肤，切换版本时你的日记会自动迁移。",
-        "TestFlight 版本不再包含付費皮膚，因此 Piru 目前使用預設外觀。App Store 版包含全部皮膚，切換版本時你的日記會自動移轉。",
-    ),
-    "TestFlight builds no longer include paid skins. The App Store version includes every skin, and your journal transfers when you switch.": (
-        "TestFlight 版本不再包含付费皮肤。App Store 版包含全部皮肤，切换版本时你的日记会自动迁移。",
-        "TestFlight 版本不再包含付費皮膚。App Store 版包含全部皮膚，切換版本時你的日記會自動移轉。",
     ),
     "TestFlight skins didn't transfer": ("TestFlight 皮肤未迁移", "TestFlight 皮膚未移轉"),
     "Testosterone aromatizes to estradiol, so estradiol often rises with testosterone. Because conversion varies by person, Piru plots your measured values rather than modeling it.": (
@@ -15845,8 +15824,6 @@ def fill(project_root: Path) -> None:
         "The skin unlocks as soon as the purchase is approved.",
         "This Apple Account has no Piru purchases.",
         "Nothing was charged. You can try again.",
-        "Open App Store",
-        "Stay on TestFlight",
         "Your TestFlight skins stayed behind",
         "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get %@ here and it comes back on its own.",
         "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good.",
@@ -15854,9 +15831,7 @@ def fill(project_root: Path) -> None:
         "See Skins",
         "On the App Store",
         "Get on the App Store",
-        "Paid skins are in the App Store version. You can still try any of them on here.",
         "Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.",
-        "Skins are on the App Store now",
         "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.",
         "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.",
         "Redeem a Code",
