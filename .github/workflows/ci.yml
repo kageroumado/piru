@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.15"
       # Pinned pipeline dependencies (matching pyproject.toml).
-      - run: pip install ruff==0.17.8 rdkit==2026.9.3 httpx==0.29.0 defusedxml==0.7.1
+      - run: pip install ruff==0.17.8 rdkit==2026.9.3 httpx==0.29.0 defusedxml==0.7.1 opencc-python-reimplemented==0.1.7
       - name: Ruff format check
         run: ruff format --check .
       - name: Ruff lint
