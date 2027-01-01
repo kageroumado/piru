@@ -341,6 +341,7 @@ def stage_resources(tree: Path):
     shutil.copytree(REPO / "Piru/Resources/Licenses", resources / "Licenses", dirs_exist_ok=True)
     shutil.copytree(ANDROID / "licenses", resources / "Licenses", dirs_exist_ok=True)
     stage_symbols(resources / "Module.xcassets")
+    stage_own_symbols(REPO / "Shared/Assets.xcassets", resources / "Module.xcassets")
     stage_materials(resources / "Module.xcassets")
     (tree / MODULE / "Generated").mkdir(exist_ok=True)
     generate_asset_symbols(
@@ -433,6 +434,36 @@ def stage_symbols(catalog: Path):
                 {
                     "info": {"author": "stage.py", "version": 1},
                     "symbols": [{"filename": f"{sf}.svg", "idiom": "universal"}],
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+
+
+def stage_own_symbols(source: Path, catalog: Path):
+    """Piru's own symbols (`piru.*.symbolset`) in the form `stage_symbols` writes: the
+    Regular-M paths, under the Regular-S name SkipUI reads, in a square box around the glyph. The paths are in the glyph's
+    own coordinates, the baseline at y 0 and the cap line at y -70.459."""
+    for folder in sorted(source.glob("*.symbolset")):
+        svg = next(folder.glob("*.svg")).read_text()
+        group = re.search(r'<g id="Regular-M"[^>]*>(.*?)</g>', svg, re.S)
+        if not group:
+            raise SystemExit(f"no Regular-M master in {folder.name}")
+        paths = re.findall(r'd="([^"]+)"', group.group(1))
+        out = catalog / folder.name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f"{folder.stem}.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -80 86 86">'
+            '<g id="Symbols"><g id="Regular-S">'
+            + "".join(f'<path d="{d}"/>' for d in paths)
+            + "</g></g></svg>\n"
+        )
+        (out / "Contents.json").write_text(
+            json.dumps(
+                {
+                    "info": {"author": "stage.py", "version": 1},
+                    "symbols": [{"filename": f"{folder.stem}.svg", "idiom": "universal"}],
                 },
                 indent=2,
             )

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 3300 2200">
+ <!--template writer version: "138.0.0"-->
+ <style>.monochrome-0 {-sfsymbols-motion-group:0}
+.monochrome-1 {-sfsymbols-motion-group:1}
+.hierarchical-0:primary {-sfsymbols-motion-group:0}
+.hierarchical-1:secondary {-sfsymbols-motion-group:1}
+</style>
+ <g id="Notes">
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 263 1933)">Template v.7.0</text>
+  <text style="stroke:none;fill:black;font-family:sans-serif;font-size:13;" transform="matrix(1 0 0 1 263 1951)">Piru Pro</text>
+ </g>
+ <g id="Guides">
+  <g id="H-reference" style="fill:#27AAE1;stroke:none;" transform="matrix(1 0 0 1 339 696)"><path d="M0 0L4 0L4-70.459L0-70.459Z"/></g>
+  <line id="Baseline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="696" y2="696"/>
+  <line id="Capline-S" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+  <g id="H-reference" style="fill:#27AAE1;stroke:none;" transform="matrix(1 0 0 1 339 1126)"><path d="M0 0L4 0L4-70.459L0-70.459Z"/></g>
+  <line id="Baseline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1126" y2="1126"/>
+  <line id="Capline-M" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1055.541" y2="1055.541"/>
+  <g id="H-reference" style="fill:#27AAE1;stroke:none;" transform="matrix(1 0 0 1 339 1556)"><path d="M0 0L4 0L4-70.459L0-70.459Z"/></g>
+  <line id="Baseline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1556" y2="1556"/>
+  <line id="Capline-L" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;" x1="263" x2="3036" y1="1485.541" y2="1485.541"/>
+  <line id="left-margin-Ultralight-M" style="fill:none;stroke:#FF3B30;stroke-width:0.5;opacity:1.0;" x1="515.84" x2="515.84" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Ultralight-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="565.84" x2="565.84" y1="1030.79" y2="1150.12"/>
+  <line id="left-margin-Regular-M" style="fill:none;stroke:#FF3B30;stroke-width:0.5;opacity:1.0;" x1="1403.07" x2="1403.07" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Regular-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="1453.07" x2="1453.07" y1="1030.79" y2="1150.12"/>
+  <line id="left-margin-Black-M" style="fill:none;stroke:#FF3B30;stroke-width:0.5;opacity:1.0;" x1="2881.72" x2="2881.72" y1="1030.79" y2="1150.12"/>
+  <line id="right-margin-Black-M" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="2931.72" x2="2931.72" y1="1030.79" y2="1150.12"/>
+ </g>
+ <g id="Symbols">
+  <g id="Ultralight-M" transform="matrix(1 0 0 1 515.84 1126)">
+   <path class="monochrome-0 hierarchical-0:primary" d="M3 -39.2L3 -60C3 -72.151 12.849 -82 25 -82C37.151 -82 47 -72.151 47 -60L47 -39.2ZM25 -49.685 C31.9 -54.446 36.5 -58.586 36.5 -63.14 C36.5 -66.659 33.51 -69.35 29.83 -69.35 C27.76 -69.35 25.92 -68.315 25 -66.452 C24.08 -68.315 22.24 -69.35 20.17 -69.35 C16.49 -69.35 13.5 -66.659 13.5 -63.14 C13.5 -58.586 18.1 -54.446 25 -49.685Z"/>
+   <path class="monochrome-1 hierarchical-1:secondary" d="M3 -34.8L47 -34.8L47 -14C47 -1.849 37.151 8 25 8C12.849 8 3 -1.849 3 -14ZM5.6 -32.2L5.6 -14C5.6 -3.285 14.285 5.4 25 5.4C35.715 5.4 44.4 -3.285 44.4 -14L44.4 -32.2Z"/>
+  </g>
+  <g id="Regular-M" transform="matrix(1 0 0 1 1403.07 1126)">
+   <path class="monochrome-0 hierarchical-0:primary" d="M3 -40L3 -60C3 -72.151 12.849 -82 25 -82C37.151 -82 47 -72.151 47 -60L47 -40ZM25 -50.9 C31 -55.04 35 -58.64 35 -62.6 C35 -65.66 32.4 -68 29.2 -68 C27.4 -68 25.8 -67.1 25 -65.48 C24.2 -67.1 22.6 -68 20.8 -68 C17.6 -68 15 -65.66 15 -62.6 C15 -58.64 19 -55.04 25 -50.9Z"/>
+   <path class="monochrome-1 hierarchical-1:secondary" d="M3 -34L47 -34L47 -14C47 -1.849 37.151 8 25 8C12.849 8 3 -1.849 3 -14ZM9.2 -27.8L9.2 -14C9.2 -5.274 16.274 1.8 25 1.8C33.726 1.8 40.8 -5.274 40.8 -14L40.8 -27.8Z"/>
+  </g>
+  <g id="Black-M" transform="matrix(1 0 0 1 2881.72 1126)">
+   <path class="monochrome-0 hierarchical-0:primary" d="M3 -40.8L3 -60C3 -72.151 12.849 -82 25 -82C37.151 -82 47 -72.151 47 -60L47 -40.8ZM25 -52.52 C29.8 -55.832 33 -58.712 33 -61.88 C33 -64.328 30.92 -66.2 28.36 -66.2 C26.92 -66.2 25.64 -65.48 25 -64.184 C24.36 -65.48 23.08 -66.2 21.64 -66.2 C19.08 -66.2 17 -64.328 17 -61.88 C17 -58.712 20.2 -55.832 25 -52.52Z"/>
+   <path class="monochrome-1 hierarchical-1:secondary" d="M3 -33.2L47 -33.2L47 -14C47 -1.849 37.151 8 25 8C12.849 8 3 -1.849 3 -14ZM13.4 -22.8L13.4 -14C13.4 -7.593 18.593 -2.4 25 -2.4C31.407 -2.4 36.6 -7.593 36.6 -14L36.6 -22.8Z"/>
+  </g>
+ </g>
+</svg>
