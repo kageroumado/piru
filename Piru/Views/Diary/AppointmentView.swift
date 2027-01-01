@@ -39,6 +39,7 @@ struct AppointmentView: View {
                         }
                     } footer: {
                         Text("Includes your questions, trends, and diary entries since your last visit. You choose which sections to include.")
+                            .wrappingFooter()
                     }
                     Section {
                         Button("Delete Appointment", role: .destructive) {
@@ -52,6 +53,7 @@ struct AppointmentView: View {
                             .accessibilityIdentifier("appointment.add")
                     } footer: {
                         Text("Keep questions for your next appointment in one place.")
+                            .wrappingFooter()
                     }
                 }
                 if let last {
@@ -66,11 +68,17 @@ struct AppointmentView: View {
                         .accessibilityIdentifier("appointment.addPast")
                     } footer: {
                         Text("“What Changed?” can then count from that day.")
+                            .wrappingFooter()
                     }
                 }
             }
             .listRowBackground(CardBackground())
         }
+        #if os(macOS)
+        // A Mac form's default columns style right-aligns labels into a column the
+        // detail pane cuts off and centers the whole form vertically.
+        .formStyle(.grouped)
+        #endif
         .themedPage()
         .navigationTitle("Next Appointment")
         .inlineNavigationTitle()

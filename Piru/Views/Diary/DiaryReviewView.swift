@@ -109,6 +109,9 @@ struct DiaryReviewView: View {
     @AppStorage(.proFirstComparisonWeekKey) private var firstComparisonWeekKey
     @State private var model = DiaryReviewModel()
     @State private var range = DiaryReviewRange.week
+    /// Bumped when a locked range is refused: the segmented control keeps its own selection,
+    /// and a binding that refuses a change pushes no update, so the picker is rebuilt.
+    @State private var refusedRangeChoices = 0
     @State private var showContextualOffer = false
 
     private var lastAppointment: Date? {
@@ -151,6 +154,7 @@ struct DiaryReviewView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .id(refusedRangeChoices)
                 if let review = model.review {
                     if review.rows.isEmpty {
                         ContentUnavailableView {
@@ -215,7 +219,12 @@ struct DiaryReviewView: View {
 
     private var rangeBinding: Binding<DiaryReviewRange> {
         Binding { range } set: { chosen in
-            if chosen == .week || PiruClub.isOpen { range = chosen } else { navigator.present(.club) }
+            if chosen == .week || PiruClub.isOpen {
+                range = chosen
+            } else {
+                refusedRangeChoices += 1
+                navigator.present(.club)
+            }
         }
     }
 }
