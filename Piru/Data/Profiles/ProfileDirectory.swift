@@ -91,6 +91,10 @@ final class ProfileDirectory {
     private(set) var openedActiveContainer: ModelContainer?
     /// The active profile's own store while the demo journal stands in for it.
     private var standingInFor: ModelContainer?
+    /// The demo store after it leaves the screen, kept until the next demo replaces it. Never
+    /// release it at the swap: the tree that showed it still updates for a moment after, and a
+    /// `@Query` updating against a released container traps.
+    @ObservationIgnored private var retiredDemo: ModelContainer?
 
     @ObservationIgnored private var openContainers: [OpenKey: ModelContainer] = [:]
     /// The photos written ahead of the profile that will name them: one picked in an editor that
@@ -332,6 +336,7 @@ final class ProfileDirectory {
     @discardableResult
     func hideDemo() -> ModelContainer? {
         guard let real = standingInFor else { return nil }
+        retiredDemo = openedActiveContainer
         standingInFor = nil
         openedActiveContainer = real
         storeEpoch += 1
