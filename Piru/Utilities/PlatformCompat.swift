@@ -462,7 +462,7 @@ extension View {
 
             private func syncWindow() {
                 guard let window, let background = pendingBackground else { return }
-                window.overrideUserInterfaceStyle = pendingStyle
+                window.overrideUserInterfaceStyle = window.windowScene.flatMap(SwitcherAppearance.held) ?? pendingStyle
                 window.backgroundColor = background
                 window.rootViewController?.view.backgroundColor = background
             }

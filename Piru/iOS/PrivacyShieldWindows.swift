@@ -101,8 +101,8 @@ private final class SceneShield {
         window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
         window.backgroundColor = .clear
-        let host = UIHostingController(rootView: SceneShieldRoot(activity: activity) { [weak window] scheme in
-            window?.overrideUserInterfaceStyle = Self.interfaceStyle(for: scheme)
+        let host = UIHostingController(rootView: SceneShieldRoot(activity: activity) { [weak window, weak scene] scheme in
+            window?.overrideUserInterfaceStyle = scene.flatMap(SwitcherAppearance.held) ?? Self.interfaceStyle(for: scheme)
         })
         host.view.backgroundColor = .clear
         window.rootViewController = host
@@ -111,11 +111,20 @@ private final class SceneShield {
 
     func setActive(_ active: Bool) {
         activity.isActive = active
+        if let scene {
+            // iOS redraws the switcher card in the other appearance while the
+            // app is away, and a dark phone can end up showing the light card.
+            // Following the system, Piru keeps the look it left with until it
+            // is back; a skin's own Light or Dark already holds every window.
+            let follows = SkinStore.shared.colorScheme == .system
+            SwitcherAppearance.hold(active || !follows ? nil : scene.traitCollection.userInterfaceStyle, in: scene)
+        }
         refresh()
     }
 
     func refresh() {
-        window.overrideUserInterfaceStyle = Self.interfaceStyle(for: SkinStore.shared.colorScheme)
+        window.overrideUserInterfaceStyle = scene.flatMap(SwitcherAppearance.held)
+            ?? Self.interfaceStyle(for: SkinStore.shared.colorScheme)
         let covers = AppLockStore.shared.isLocked || (!activity.isActive && PrivacyStore.shared.blursAppSwitcher)
         window.isHidden = !covers
         // VoiceOver and every other accessibility client read this window
@@ -147,5 +156,44 @@ private struct SceneShieldRoot: View {
             .onChange(of: skins.colorScheme, initial: true) { _, scheme in
                 onSchemeChange(scheme)
             }
+    }
+}
+
+/// The light or dark a scene keeps while it is away from the foreground. Every
+/// window of the scene wears it, and each writer of a window's appearance
+/// defers to it until the scene is active again.
+@MainActor
+enum SwitcherAppearance {
+    private struct Hold {
+        let style: UIUserInterfaceStyle
+        /// Each window's own setting from before the hold, put back after it.
+        let before: [Setting]
+    }
+
+    private struct Setting {
+        weak var window: UIWindow?
+        let style: UIUserInterfaceStyle
+    }
+
+    private static var holds: [ObjectIdentifier: Hold] = [:]
+
+    static func held(in scene: UIWindowScene) -> UIUserInterfaceStyle? {
+        holds[ObjectIdentifier(scene)]?.style
+    }
+
+    /// Holds `style` over every window of `scene`, or with `nil` gives each
+    /// window back the setting it had before.
+    static func hold(_ style: UIUserInterfaceStyle?, in scene: UIWindowScene) {
+        let key = ObjectIdentifier(scene)
+        if let previous = holds.removeValue(forKey: key) {
+            for entry in previous.before {
+                entry.window?.overrideUserInterfaceStyle = entry.style
+            }
+        }
+        guard let style else { return }
+        holds[key] = Hold(style: style, before: scene.windows.map { Setting(window: $0, style: $0.overrideUserInterfaceStyle) })
+        for window in scene.windows {
+            window.overrideUserInterfaceStyle = style
+        }
     }
 }
