@@ -42,12 +42,16 @@ final class OnboardingFlow {
     /// ``AppNavigator/shared`` presents.
     let sheets: AppNavigator
     let arrival: JournalArrival
+    /// Whether the customize screen and the demo journal come before setup.
+    private let offersTour: Bool
     @ObservationIgnored private let applyLibraryMode: (LibraryMode) -> Void
 
     init(
         followingUp kinds: Set<LogKind>? = nil,
+        offersTour: Bool = GuidedTour.isAvailable,
         applyLibraryMode: @escaping (LibraryMode) -> Void = { UserProfileStore.shared.setLibraryMode($0) },
     ) {
+        self.offersTour = offersTour
         let sheets = AppNavigator(selectedTab: .journal)
         self.sheets = sheets
         arrival = JournalArrival(sheets: sheets)
@@ -120,7 +124,7 @@ final class OnboardingFlow {
     /// Where a phone goes once it knows what is logged: the customize screen,
     /// then the demo journal. Elsewhere, straight to setup.
     private func advance(after kinds: Set<LogKind>) {
-        if GuidedTour.isAvailable {
+        if offersTour {
             path.append(.customize)
         } else {
             setUp(after: kinds)

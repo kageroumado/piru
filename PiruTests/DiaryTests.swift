@@ -258,7 +258,13 @@ struct DiaryTests {
         #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
 
         first.scenery = MascotScenery.stars.rawValue
-        #expect(MascotWidgetPictures.stamp(for: first) != MascotWidgetPictures.stamp(for: withEarned))
+        PiruClub.$testingStanding.withValue(.member) {
+            #expect(MascotWidgetPictures.stamp(for: first) != MascotWidgetPictures.stamp(for: withEarned))
+        }
+        // A Pro scenery is drawn plain for a visitor, so the pictures on disk are still current.
+        PiruClub.$testingStanding.withValue(.visitor) {
+            #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
+        }
 
         let suite = "DiaryTests.widgetStamp.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))

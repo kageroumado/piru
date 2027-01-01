@@ -13,7 +13,7 @@ struct OnboardingFlowTests {
     func `Single clinical selections set Medical mode and push pickers; Coffee and Drinks open Quick Log`() {
         for kind in [LogKind.medication, .supplements, .hormones] {
             var appliedMode: LibraryMode?
-            let flow = OnboardingFlow(applyLibraryMode: { appliedMode = $0 })
+            let flow = OnboardingFlow(offersTour: false, applyLibraryMode: { appliedMode = $0 })
             flow.continueWith([kind])
             #expect(appliedMode == .medical)
             #expect(flow.path == [.pick(kind)])
@@ -21,7 +21,7 @@ struct OnboardingFlowTests {
         }
 
         var formsMode: LibraryMode?
-        let formsFlow = OnboardingFlow(applyLibraryMode: { formsMode = $0 })
+        let formsFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { formsMode = $0 })
         formsFlow.continueWith([.everythingElse])
         #expect(formsMode == .full)
         #expect(formsFlow.path == [.forms])
@@ -29,7 +29,7 @@ struct OnboardingFlowTests {
 
         var coffeeMode: LibraryMode?
         let coffeeNav = AppNavigator(selectedTab: .journal)
-        let coffeeFlow = OnboardingFlow(applyLibraryMode: { coffeeMode = $0 })
+        let coffeeFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { coffeeMode = $0 })
         coffeeFlow.continueWith([.hotDrinks])
         #expect(coffeeMode == .medical)
         #expect(coffeeFlow.isFinished)
@@ -38,7 +38,7 @@ struct OnboardingFlowTests {
 
         var drinkMode: LibraryMode?
         let drinkNav = AppNavigator(selectedTab: .journal)
-        let drinkFlow = OnboardingFlow(applyLibraryMode: { drinkMode = $0 })
+        let drinkFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { drinkMode = $0 })
         drinkFlow.continueWith([.drinks])
         #expect(drinkMode == .medical)
         #expect(drinkFlow.isFinished)
@@ -47,9 +47,25 @@ struct OnboardingFlowTests {
     }
 
     @Test
+    func `With the tour, every answer leads to the customize screen and nothing finishes`() {
+        for kinds in [[LogKind.medication], [.hotDrinks], [.everythingElse], [.drinks, .hotDrinks]] as [Set<LogKind>] {
+            let flow = OnboardingFlow(offersTour: true, applyLibraryMode: { _ in })
+            flow.continueWith(kinds)
+            #expect(flow.path == [.customize], "\(kinds)")
+            #expect(!flow.isFinished)
+        }
+
+        let mixed: Set<LogKind> = [.medication, .everythingElse]
+        let flow = OnboardingFlow(offersTour: true, applyLibraryMode: { _ in })
+        flow.continueWith(mixed)
+        flow.chooseLibraryMode(.full, for: mixed)
+        #expect(flow.path == [.libraryMode(mixed), .customize])
+    }
+
+    @Test
     func `Mixed clinical and Everything Else selections push Library mode disambiguation before advancing`() {
         var appliedMode: LibraryMode?
-        let flow = OnboardingFlow(applyLibraryMode: { appliedMode = $0 })
+        let flow = OnboardingFlow(offersTour: false, applyLibraryMode: { appliedMode = $0 })
         let mixed: Set<LogKind> = [.medication, .everythingElse]
         flow.toggle(.medication)
         flow.toggle(.everythingElse)
@@ -64,7 +80,7 @@ struct OnboardingFlowTests {
         #expect(flow.path == [.libraryMode(mixed), .pick(.medication)])
 
         var fullApplied: LibraryMode?
-        let fullFlow = OnboardingFlow(applyLibraryMode: { fullApplied = $0 })
+        let fullFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { fullApplied = $0 })
         let hrtMixed: Set<LogKind> = [.hormones, .supplements, .everythingElse]
         fullFlow.continueWith(hrtMixed)
         #expect(fullFlow.path == [.libraryMode(hrtMixed)])
@@ -76,13 +92,13 @@ struct OnboardingFlowTests {
     @Test
     func `Multiple non-scheduled selections set mode and land in Journal without guessing a quick log`() {
         var everydayMode: LibraryMode?
-        let everydayFlow = OnboardingFlow(applyLibraryMode: { everydayMode = $0 })
+        let everydayFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { everydayMode = $0 })
         everydayFlow.continueWith([.hotDrinks, .drinks])
         #expect(everydayMode == .medical)
         #expect(everydayFlow.isFinished)
 
         var fullMode: LibraryMode?
-        let fullFlow = OnboardingFlow(applyLibraryMode: { fullMode = $0 })
+        let fullFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { fullMode = $0 })
         fullFlow.continueWith([.drinks, .everythingElse])
         #expect(fullMode == .full)
         #expect(fullFlow.isFinished)
@@ -90,14 +106,14 @@ struct OnboardingFlowTests {
 
     @Test
     func `Scheduled medications go straight to setup; as-needed medications and everyday forms open Quick Log`() {
-        let scheduled = OnboardingFlow(applyLibraryMode: { _ in })
+        let scheduled = OnboardingFlow(offersTour: false, applyLibraryMode: { _ in })
         scheduled.continueWith([.medication])
         scheduled.choose(concerta, kind: .medication)
         #expect(scheduled.path == [.pick(.medication), .setup(concerta, .medication)])
         #expect(!scheduled.isFinished)
 
         let asNeededNav = AppNavigator(selectedTab: .journal)
-        let asNeeded = OnboardingFlow(applyLibraryMode: { _ in })
+        let asNeeded = OnboardingFlow(offersTour: false, applyLibraryMode: { _ in })
         asNeeded.choose(advil, kind: .medication)
         #expect(asNeeded.isFinished)
         OnboardingFlow.openLanding(navigator: asNeededNav)
@@ -106,7 +122,7 @@ struct OnboardingFlowTests {
         ])
 
         let cigNav = AppNavigator(selectedTab: .journal)
-        let cigFlow = OnboardingFlow(applyLibraryMode: { _ in })
+        let cigFlow = OnboardingFlow(offersTour: false, applyLibraryMode: { _ in })
         cigFlow.choose(.cigarette)
         #expect(cigFlow.isFinished)
         OnboardingFlow.openLanding(navigator: cigNav)
