@@ -5,6 +5,7 @@ import SwiftUI
 struct DiscordPromptView: View {
     @AppStorage(.discordPromptDismissedForever) private var dismissedForever
     @Environment(\.dismiss) private var dismiss
+    @State private var contentHeight: CGFloat = 320
 
     var body: some View {
         VStack(spacing: Spacing.xxl) {
@@ -37,8 +38,6 @@ struct DiscordPromptView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Spacing.md)
 
-            Spacer(minLength: 12)
-
             Link(destination: DiscordInvite.url) {
                 Label("Join Discord", systemImage: "arrow.up.right")
                     .cardTitle()
@@ -55,7 +54,9 @@ struct DiscordPromptView: View {
         }
         .padding(.horizontal, Spacing.xxxl)
         .padding(.top, Spacing.xxxl)
-        .presentationDetents([.height(340)])
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        // A height detent stops at the home bar, so Join sits right above it.
+        .presentationDetents([.height(contentHeight)])
         .presentationDragIndicator(.visible)
     }
 }

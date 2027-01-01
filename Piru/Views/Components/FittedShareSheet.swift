@@ -9,7 +9,6 @@ struct FittedShareSheet<Content: View>: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var contentHeight: CGFloat
-    @State private var safeAreaBottom: CGFloat = 34
 
     /// Inline nav bar + grabber allowance — the chrome above the scroll content
     /// that `.height` detents must include but `contentHeight` omits.
@@ -24,10 +23,10 @@ struct FittedShareSheet<Content: View>: View {
         _contentHeight = State(initialValue: estimatedHeight)
     }
 
-    /// The detent that shows everything: measured content + nav-bar chrome +
-    /// the bottom safe-area inset (home indicator), so it doesn't come up short.
+    /// The detent that shows everything: measured content and the nav-bar chrome.
+    /// A height detent stops at the home bar, and the sheet adds the bar's inset itself.
     private var fittedHeight: CGFloat {
-        contentHeight + Self.chromeAllowance + safeAreaBottom
+        contentHeight + Self.chromeAllowance
     }
 
     var body: some View {
@@ -46,7 +45,6 @@ struct FittedShareSheet<Content: View>: View {
                     .accessibilityLabel(Text("Close"))
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeAreaBottom = max(0, $0) }
         }
         .presentationDetents([.height(fittedHeight), .large])
         .presentationDragIndicator(.visible)

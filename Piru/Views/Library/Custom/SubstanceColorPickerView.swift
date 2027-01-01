@@ -17,7 +17,6 @@ struct SubstanceColorPickerView: View {
     @State private var model: OklchPickerModel?
     @State private var siblings: [Oklch] = []
     @State private var contentHeight: CGFloat = 560
-    @State private var safeAreaBottom: CGFloat = 34
 
     /// The sheet's inline navigation bar, which sits above the measured content.
     private static let chromeAllowance: CGFloat = 64
@@ -35,7 +34,6 @@ struct SubstanceColorPickerView: View {
                     }
                     .padding(.horizontal)
                     .padding(.top, Spacing.xl)
-                    .padding(.bottom, Spacing.xxl)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
             }
@@ -56,9 +54,9 @@ struct SubstanceColorPickerView: View {
                     .accessibilityLabel("Done")
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeAreaBottom = max(0, $0) }
         }
-        .presentationDetents([.height(contentHeight + Self.chromeAllowance + safeAreaBottom)])
+        // A height detent stops at the home bar; the sheet adds the bar's inset itself.
+        .presentationDetents([.height(contentHeight + Self.chromeAllowance)])
         .task {
             // `load` resolves every row's category through the batch cache.
             await SubstanceStore.loaded()
