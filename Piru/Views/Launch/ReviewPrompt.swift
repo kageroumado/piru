@@ -40,7 +40,7 @@
                 guard Defaults[.debugShowTips], !ScreenshotTour.isRequested else { return false }
             #endif
             #if !DEBUG
-                // TestFlight shows no prompt, and an ask there would still count.
+                // TestFlight and App Review show no prompt, and an ask there would still count.
                 guard SkinShop.shared.handover.channel == .appStore else { return false }
             #endif
             guard !LaunchPick.shared.raisedSheet else { return false }

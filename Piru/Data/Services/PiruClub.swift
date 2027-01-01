@@ -22,7 +22,7 @@ enum PiruClub {
     nonisolated static let graceDuration: TimeInterval = 30 * 86_400
 
     nonisolated enum Standing: Equatable, Sendable {
-        /// Non-billing Apple distribution (TestFlight or direct Mac download) or debug override.
+        /// Piru Pro is not on sale, or a debug override opened it.
         case open
         /// Active Piru Pro subscription, Pro bought once, or Everything, Forever.
         case member
@@ -48,7 +48,7 @@ enum PiruClub {
         #if os(Android)
             return .visitor
         #else
-            guard isOnSale, SkinShop.shared.sellsSkins else { return .open }
+            guard isOnSale else { return .open }
             if isMember(owning: SkinShop.shared.owned) { return .member }
             syncPreProGrantIfNeeded()
             if let daysLeft = currentGraceDaysRemaining() {

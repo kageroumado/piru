@@ -64,15 +64,8 @@ struct SkinHandoverTests {
     }
 
     @Test
-    func `A TestFlight build strands every paid skin the last run could wear`() {
-        let handover = resolve(channel: .testFlight, lastOwned: [hebi], storedChoice: .tsuki)
-        #expect(Set(handover.stranded) == [.hebi, .tsuki])
-        #expect(handover.strandedWorn == .tsuki)
-    }
-
-    @Test
-    func `Only a store build strands anything`() {
-        for channel in [SkinHandover.Channel.development, .direct, .unknown] {
+    func `Only an App Store build strands anything`() {
+        for channel in [SkinHandover.Channel.sandbox, .development, .direct, .unknown] {
             let handover = resolve(channel: channel, lastOwned: [tsuki], storedChoice: .tsuki)
             #expect(handover.channel == channel)
             #expect(handover.stranded.isEmpty)
@@ -83,7 +76,7 @@ struct SkinHandoverTests {
     func `Codes redeem only where the App Store sees them`() {
         #expect(SkinHandover.Channel.appStore.redeemsCodes)
         #expect(SkinHandover.Channel.development.redeemsCodes)
-        #expect(!SkinHandover.Channel.testFlight.redeemsCodes)
+        #expect(!SkinHandover.Channel.sandbox.redeemsCodes)
         #expect(!SkinHandover.Channel.direct.redeemsCodes)
         #expect(!SkinHandover.Channel.unknown.redeemsCodes)
     }

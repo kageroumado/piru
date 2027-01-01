@@ -177,7 +177,7 @@ struct SkinShopTests {
     @Test
     func `AppStore environment maps cleanly and missing transactions fall back per platform`() {
         #expect(SkinShop.channel(for: .production) == .appStore)
-        #expect(SkinShop.channel(for: .sandbox) == .testFlight)
+        #expect(SkinShop.channel(for: .sandbox) == .sandbox)
         #expect(SkinShop.channel(for: .xcode) == .development)
 
         let macDirect = SkinShop.resolveAppTransactionInfo(
@@ -200,7 +200,7 @@ struct SkinShopTests {
     }
 
     @Test
-    func `Direct and TestFlight builds do not sell skins while App Store and development builds do`() {
+    func `Only a direct-download build sells nothing; TestFlight and App Review sell in sandbox`() {
         let (shop, _) = makeShop(freshDefaults())
         let purchaseDate = Date(timeIntervalSince1970: 1_750_000_000)
 
@@ -208,7 +208,7 @@ struct SkinShopTests {
             (SkinHandover.Channel.appStore, true),
             (.development, true),
             (.unknown, true),
-            (.testFlight, false),
+            (.sandbox, true),
             (.direct, false),
         ] {
             shop.applyAppTransaction(

@@ -88,7 +88,7 @@ struct LaunchSheetModifier: ViewModifier {
                 InstallRecord.recordIfNeeded(hasCompletedOnboarding: hasCompletedOnboarding)
                 guard hasCompletedOnboarding else { return }
                 try? await Task.sleep(for: Self.settleDelay)
-                // The TestFlight notices need to know which store this build came from.
+                // The skin notice needs to know which store this build came from.
                 await SkinShop.shared.handoverResolved()
                 guard !Task.isCancelled, sheet == nil, navigator.sheetStack.isEmpty else { return }
                 // The root is re-created by a skin, language or profile change, which runs this

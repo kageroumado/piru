@@ -6442,6 +6442,7 @@ KO = {
     "These two skins come with Piru Pro.": "이 테마 2개는 Piru Pro에 포함됩니다.",
     "You own Piru Pro.": "Piru Pro를 보유하고 있습니다.",
     "Lifetime": "평생",
+    "Piru Pro is sold in the App Store version of Piru.": "Piru Pro는 App Store 버전의 Piru에서 판매됩니다.",
     "Pay once. Piru Pro stays yours.": "한 번 결제하면 Piru Pro를 계속 쓸 수 있습니다.",
     "Trying on %@. It comes with Piru Pro.": "%@ 입어 보는 중. Piru Pro에 포함됩니다.",
     "You have every piece the Diary gives.": "다이어리로 받을 수 있는 아이템을 모두 모았습니다.",

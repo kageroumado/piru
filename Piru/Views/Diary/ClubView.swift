@@ -76,18 +76,23 @@ struct ClubView: View {
             }
         case let .grace(daysLeft):
             ClubGraceBanner(daysLeft: daysLeft)
-            ClubPlans(
-                shop: shop,
-                showContinueFree: false,
-                onDismiss: { dismiss() },
-            )
+            offer(showContinueFree: false)
         case .visitor:
             if PiruClub.giftHasEnded { ClubGiftEndedBanner() }
+            offer(showContinueFree: true)
+        }
+    }
+
+    @ViewBuilder
+    private func offer(showContinueFree: Bool) -> some View {
+        if shop.sellsSkins {
             ClubPlans(
                 shop: shop,
-                showContinueFree: true,
+                showContinueFree: showContinueFree,
                 onDismiss: { dismiss() },
             )
+        } else {
+            ClubStoreLink(showContinueFree: showContinueFree, onDismiss: { dismiss() })
         }
     }
 }
@@ -237,6 +242,27 @@ private struct ClubReason: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The direct-download Mac build cannot sell, so it sends someone to the App
+/// Store version for Pro.
+private struct ClubStoreLink: View {
+    let showContinueFree: Bool
+    let onDismiss: () -> Void
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: Spacing.lg) {
+            ClubNote("Piru Pro is sold in the App Store version of Piru.")
+            GlassPillButton(title: "Get on the App Store") { openURL(AppIdentity.appStoreURL) }
+                .accessibilityIdentifier("pro.cta.appStore")
+            if showContinueFree {
+                GlassPillButton(title: "Continue free", prominence: .neutral, action: onDismiss)
+                    .accessibilityIdentifier("pro.cta.continueFree")
+            }
+        }
     }
 }
 

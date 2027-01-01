@@ -22,7 +22,6 @@ struct UpdateNoticeView: View {
         switch notice {
         case .classColors: ClassColorsNoticeView()
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
-        case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
         case .piruProLaunch: PiruProLaunchNoticeView(openAppIcons: openAppIcons)
         case .piruProGiftEnded: PiruProGiftEndedNoticeView(openPro: openPro)
         }
@@ -211,32 +210,6 @@ private struct ClassColorsSampleCard: View {
 }
 
 // MARK: - TestFlight and the App Store
-
-/// Tells a tester who already knows Piru is on the App Store why the paid
-/// skin they had is gone from TestFlight, and where it is.
-private struct SkinsLeftTestFlightNoticeView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
-    @State private var wasWearing = SkinShop.shared.handover.strandedWorn != nil
-
-    var body: some View {
-        NoticePage(systemImage: "paintbrush.fill") {
-            Text("Skins are on the App Store now")
-        } message: {
-            if wasWearing {
-                Text("TestFlight builds no longer include paid skins, so Piru is using the default appearance here. The App Store version includes every skin, and your journal transfers when you switch.")
-            } else {
-                Text("TestFlight builds no longer include paid skins. The App Store version includes every skin, and your journal transfers when you switch.")
-            }
-        } actions: {
-            GlassPillButton(title: "Open App Store") {
-                openURL(AppIdentity.appStoreURL)
-                dismiss()
-            }
-            GlassPillButton(title: "Stay on TestFlight", prominence: .neutral) { dismiss() }
-        }
-    }
-}
 
 /// Tells someone who came from TestFlight that their journal arrived and their
 /// skins did not, and how to get them back. The skin they wore is still stored

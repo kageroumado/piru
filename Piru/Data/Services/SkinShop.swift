@@ -128,8 +128,8 @@ final class SkinShop {
         // Read before the first refresh rewrites the mirror: what the last run
         // could wear, which after a TestFlight install is its test copies.
         let lastOwned = owned
-        // The channel comes first: a TestFlight or direct build owns nothing,
-        // whatever cached purchases it holds.
+        // The channel comes first: a direct build owns nothing, whatever
+        // cached purchases it holds.
         handoverCheck = Task(name: "Skin handover") {
             let info = await Self.appTransactionInfo()
             applyAppTransaction(info)
@@ -182,8 +182,8 @@ final class SkinShop {
                 current.insert(SkinProducts.everything)
             }
         #endif
-        // A refresh that began before the launch learned it is a TestFlight
-        // build still ends owning nothing.
+        // A refresh that began before the launch learned it is a direct build
+        // still ends owning nothing.
         setOwned(sellsSkins ? current : [])
     }
 
@@ -195,10 +195,11 @@ final class SkinShop {
         await handoverCheck?.value
     }
 
-    /// Whether this build sells skins and Pro. TestFlight builds carry only
-    /// sandbox copies, and direct-download Mac builds ship outside the App Store.
+    /// Whether this build sells skins and Pro. A direct-download Mac build
+    /// ships outside the App Store; TestFlight and App Review sell with
+    /// sandbox purchases.
     var sellsSkins: Bool {
-        handover.channel != .testFlight && handover.channel != .direct
+        handover.channel != .direct
     }
 
     func applyAppTransaction(_ info: AppTransactionInfo) {
@@ -231,22 +232,10 @@ final class SkinShop {
     nonisolated static func channel(for environment: AppStore.Environment) -> SkinHandover.Channel {
         switch environment {
         case .production: .appStore
-        case .sandbox: sandboxChannel
+        case .sandbox: .sandbox
         case .xcode: .development
         default: .unknown
         }
-    }
-
-    /// An archive built with `PIRU_SANDBOX_STORE` sells in TestFlight the way
-    /// the App Store build does, with sandbox purchases, so the store can be
-    /// tried before a release. Release archives never set it: a TestFlight
-    /// purchase never reaches the App Store install.
-    private nonisolated static var sandboxChannel: SkinHandover.Channel {
-        #if PIRU_SANDBOX_STORE
-            .appStore
-        #else
-            .testFlight
-        #endif
     }
 
     nonisolated static func resolveAppTransactionInfo(
@@ -268,12 +257,12 @@ final class SkinShop {
 
     private nonisolated static func launchChannelOverride(in arguments: [String]) -> SkinHandover.Channel? {
         #if DEBUG
-            // `-piruStoreChannel appStore|testFlight|development|direct` runs a
+            // `-piruStoreChannel appStore|sandbox|development|direct` runs a
             // debug build as that channel, to see its notices and shop lines.
             if let i = arguments.firstIndex(of: "-piruStoreChannel"), arguments.indices.contains(i + 1) {
                 switch arguments[i + 1] {
                 case "appStore": return .appStore
-                case "testFlight": return .testFlight
+                case "sandbox": return .sandbox
                 case "development": return .development
                 case "direct": return .direct
                 default: break

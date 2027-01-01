@@ -6402,6 +6402,7 @@ FR: dict[str, str] = {
     "These two skins come with Piru Pro.": "Ces deux thèmes sont inclus dans Piru Pro.",
     "You own Piru Pro.": "Piru Pro est à toi.",
     "Lifetime": "À vie",
+    "Piru Pro is sold in the App Store version of Piru.": "Piru Pro est vendu dans la version App Store de Piru.",
     "Pay once. Piru Pro stays yours.": "Paie une fois. Piru Pro reste à toi.",
     "Trying on %@. It comes with Piru Pro.": "Essayage : %@. Inclus dans Piru Pro.",
     "You have every piece the Diary gives.": "Tu as toutes les pièces que donne le journal intime.",

@@ -270743,6 +270743,70 @@
         }
       }
     },
+    "Piru Pro is sold in the App Store version of Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro se vende en la versión de Piru del App Store."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro se vende en la versión de Piru del App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro est vendu dans la version App Store de Piru."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro は App Store 版の Piru で購入できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro는 App Store 버전의 Piru에서 판매됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru Pro é vendido na versão do Piru da App Store."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro продаётся в версии Piru из App Store."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro, Piru’nun App Store sürümünde satılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 在 App Store 版 Piru 中出售。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 在 App Store 版 Piru 中販售。"
+          }
+        }
+      }
+    },
     "Piru Pro is unlocked in this build." : {
       "extractionState" : "stale",
       "localizations" : {

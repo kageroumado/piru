@@ -356,7 +356,7 @@ struct SkinRestoreButton: View {
     @State private var shop = SkinShop.shared
 
     var body: some View {
-        // A TestFlight build has nothing to restore: it sells no skins.
+        // A direct-download build has nothing to restore: it sells no skins.
         if shop.sellsSkins { button }
     }
 

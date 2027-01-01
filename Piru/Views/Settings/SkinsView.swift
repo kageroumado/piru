@@ -233,13 +233,8 @@ struct SkinsView: View {
                             .frame(width: Self.layoutPickerWidth)
                         }
                     } footer: {
-                        if shop.handover.channel == .testFlight {
-                            Text("Paid skins are in the App Store version. You can still try any of them on here.")
-                                .wrappingFooter()
-                        } else {
-                            Text("Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro.")
-                                .wrappingFooter()
-                        }
+                        Text("Buy a skin once. It is yours to keep. Aurora and Jellyfish come with Piru Pro.")
+                            .wrappingFooter()
                     }
 
                     Section {

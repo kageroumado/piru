@@ -14,9 +14,6 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// An App Store install that replaced a TestFlight one, which left its
     /// skins behind.
     case testFlightSkins
-    /// A TestFlight build, which sells no skins, took off the paid skins an
-    /// earlier one had.
-    case skinsLeftTestFlight
     /// Piru Pro launch gift for existing pre-1.20 users: 30 days of Piru Pro
     /// and permanent access to the Founder app icon.
     case piruProLaunch
@@ -30,7 +27,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// which every install is owed however new.
     var introducedInBuild: Int? {
         switch self {
-        case .testFlightSkins, .skinsLeftTestFlight: nil
+        case .testFlightSkins: nil
         case .classColors: 53
         case .piruProLaunch, .piruProGiftEnded: PiruClub.proLaunchBuild
         }
@@ -41,7 +38,6 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         switch self {
         case .classColors: SubstanceColorStore.legacyRowCount(in: context) > 0
         case .testFlightSkins: SkinShop.shared.handover.channel == .appStore && !SkinShop.shared.handover.stranded.isEmpty
-        case .skinsLeftTestFlight: SkinShop.shared.handover.channel == .testFlight && !SkinShop.shared.handover.stranded.isEmpty
         case .piruProLaunch:
             #if os(Android)
                 false
