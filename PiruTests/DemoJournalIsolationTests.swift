@@ -164,7 +164,7 @@ struct DemoJournalIsolationTests {
         let manager = BackupManager(
             defaults: fixture.defaults, directory: fixture.directory, localBackup: sealedFile, sealer: sealer, minInterval: 0,
         )
-        try await manager.setDeviceBackupChoice(.encryptedBackup, context: own.mainContext)
+        await manager.setDeviceBackupChoice(.encryptedBackup, context: own.mainContext)
         let sealed = try Data(contentsOf: sealedFile)
         let seals = sealLog.sealed.withLock { $0.count }
         #expect(seals > 0)
