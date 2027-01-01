@@ -250,6 +250,7 @@ extension LibraryFamily {
         case "ADHD & CNS Stimulant": "ADHD & Wakefulness"
         case "Cardiovascular": "Cardiovascular"
         case "Anticoagulant & Hematologic": "Anticoagulants"
+        case "Antiplatelet": "Antiplatelets"
         case "Antimicrobial": "Antibiotics & Antivirals"
         case "Endocrine": "Metabolism & Hormones"
         case "Gastrointestinal": "Stomach & Digestion"
@@ -280,7 +281,8 @@ extension LibraryFamily {
         case "Antipsychotic": "First- and second-generation antipsychotics and mood stabilizers."
         case "ADHD & CNS Stimulant": "Medications for ADHD, narcolepsy, and daytime wakefulness."
         case "Cardiovascular": "Blood pressure, heart rhythm, angina, and cholesterol therapies."
-        case "Anticoagulant & Hematologic": "Anticoagulants, antiplatelets, and blood-clotting medicines."
+        case "Anticoagulant & Hematologic": "Anticoagulants and blood-clotting medicines."
+        case "Antiplatelet": "P2Y12 inhibitors and other platelet-aggregation inhibitors."
         case "Antimicrobial": "Systemic antibiotics, antivirals, antifungals, and antiparasitics."
         case "Endocrine": "Diabetes, thyroid, corticosteroid, and hormone therapies."
         case "Gastrointestinal": "Acid reducers, antiemetics, laxatives, and gut-motility drugs."
@@ -310,7 +312,7 @@ extension LibraryFamily {
         case "Antipsychotic": "brain.head.profile"
         case "ADHD & CNS Stimulant": "bolt.fill"
         case "Cardiovascular": "heart.fill"
-        case "Anticoagulant & Hematologic": "drop.fill"
+        case "Anticoagulant & Hematologic", "Antiplatelet": "drop.fill"
         case "Antimicrobial": "microbe.fill"
         case "Endocrine": "waveform.path.ecg"
         case "Gastrointestinal": "pill.fill"
@@ -340,7 +342,7 @@ extension LibraryFamily {
         case "Anxiolytic & Sedative": .benzodiazepine
         case "Antipsychotic": .antipsychotic
         case "ADHD & CNS Stimulant": .stimulant
-        case "Cardiovascular", "Anticoagulant & Hematologic": .cardiovascular
+        case "Cardiovascular", "Anticoagulant & Hematologic", "Antiplatelet": .cardiovascular
         case "Antimicrobial": .antimicrobial
         case "Endocrine": .endocrine
         case "Gastrointestinal": .gastrointestinal
@@ -369,6 +371,7 @@ extension LibraryFamily {
         case "ADHD & CNS Stimulant": "ADHD & CNS"
         case "Cardiovascular": "Cardiovascular"
         case "Anticoagulant & Hematologic": "Anticoagulant"
+        case "Antiplatelet": "Antiplatelet"
         case "Antimicrobial": "Antimicrobial"
         case "Endocrine": "Endocrine"
         case "Gastrointestinal": "Gastrointestinal"
@@ -446,7 +449,8 @@ extension LibraryFamily {
             source: nil,
             subclasses: [
                 .init(medicalCategory: "Cardiovascular", blurb: "Blood pressure, beta-blockers, statins, heart rhythm."),
-                .init(medicalCategory: "Anticoagulant & Hematologic", blurb: "Apixaban, clopidogrel, heparin, rivaroxaban."),
+                .init(medicalCategory: "Anticoagulant & Hematologic", blurb: "Apixaban, heparin, rivaroxaban, warfarin."),
+                .init(medicalCategory: "Antiplatelet", blurb: "Clopidogrel, prasugrel, ticagrelor, dipyridamole."),
             ],
         ),
         LibraryFamily(

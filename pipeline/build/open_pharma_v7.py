@@ -1582,6 +1582,8 @@ def _atc_to_medical_category(atc: str | None) -> str | None:
         return "Supplement"
     if c.startswith(("C01", "C02", "C03", "C04", "C05", "C07", "C08", "C09", "C10")):
         return "Cardiovascular"
+    if c.startswith("B01AC"):
+        return "Antiplatelet"
     if c.startswith(("B01", "B02", "B03")):
         return "Anticoagulant & Hematologic"
     if c.startswith(("A10", "H01", "H02", "H03", "H04", "H05", "G03")):
