@@ -32,8 +32,13 @@ extension View {
         switch surface {
         case .glass:
             switch prominence {
-            case .prominent: buttonStyle(.glassProminent).foregroundStyle(Theme.onAccent)
-            case .neutral: buttonStyle(.glass)
+            case .prominent: buttonStyle(.glassProminent).modifier(ProminentGlassLabel())
+            #if os(macOS)
+                // A Mac glass button fills with the inherited tint, which is the accent here.
+                case .neutral: buttonStyle(.glass).tint(.clear)
+            #else
+                case .neutral: buttonStyle(.glass)
+            #endif
             }
         case let .edged(stroke, strokeWidth, shadow, shadowOffset):
             buttonStyle(EdgedButtonStyle(
@@ -52,6 +57,23 @@ extension View {
         case let .neon(stroke, glow):
             buttonStyle(NeonButtonStyle(prominence: prominence, stroke: stroke, glow: glow))
         }
+    }
+}
+
+/// The prominent glass pill's label: the skin's on-accent ink. An inactive Mac window
+/// draws the prominent fill light gray, where that ink would vanish, so there the label
+/// takes the primary color.
+private struct ProminentGlassLabel: ViewModifier {
+    #if os(macOS)
+        @Environment(\.appearsActive) private var appearsActive
+    #endif
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+            content.foregroundStyle(appearsActive ? Theme.onAccent : Color.primary)
+        #else
+            content.foregroundStyle(Theme.onAccent)
+        #endif
     }
 }
 
