@@ -93,7 +93,13 @@ private struct MacToolbarActions: View {
         if ActiveSessionManager.shared.hasActiveSession {
             Button(action: showSession) {
                 MacSessionPill()
+                    .padding(.horizontal, Spacing.md)
+                    .contentShape(.capsule)
             }
+            // Plain, on the toolbar item's own glass: a bordered toolbar button insets
+            // its label without growing, which cuts the pill's second line and its
+            // trailing edge.
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("Session"))
             .accessibilityIdentifier("accessory.status")
         }

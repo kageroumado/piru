@@ -338,12 +338,12 @@ struct SessionAccessoryInfo: View {
                 stackRedoses: stackRedoses,
             )
             .equatable()
-            .frame(width: 60, height: 36)
+            .frame(width: Metrics.graphSize.width, height: Metrics.graphSize.height)
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
+            VStack(alignment: .leading, spacing: Metrics.lineSpacing) {
                 let title = Self.titleParts(from: uniqueDisplayNames, compact: placement == .inline)
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     Text(verbatim: title.primary)
@@ -365,6 +365,18 @@ struct SessionAccessoryInfo: View {
                 }
             }
         }
+    }
+
+    private enum Metrics {
+        #if os(macOS)
+            // A Mac toolbar item is shorter than the iOS bottom accessory: at the iOS
+            // graph height the second line is cut off at the toolbar's bottom edge.
+            static let graphSize = CGSize(width: 48, height: 26)
+            static let lineSpacing: CGFloat = 0
+        #else
+            static let graphSize = CGSize(width: 60, height: 36)
+            static let lineSpacing = Spacing.xxs
+        #endif
     }
 
     struct TitleParts: Equatable, Sendable {

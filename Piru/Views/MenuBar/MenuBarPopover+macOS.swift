@@ -71,7 +71,7 @@ struct MenuBarPopover: View {
                     status
                 }
             } else {
-                ContentUnavailableView("Unlock to Open Your Journal", systemImage: "lock.fill")
+                MenuBarClosedNotice(isLocked: lock.isLocked || StoreLaunchState.shared.sealedUntilUnlock)
                 MenuBarActions(journalOpen: false)
             }
         }
@@ -86,6 +86,32 @@ struct MenuBarPopover: View {
             await SubstanceStore.loaded()
             catalogReady = true
         }
+    }
+}
+
+/// Why the popover shows no session: Piru is locked, or the journal isn't open.
+/// A `ContentUnavailableView` has no height of its own in a menu bar window,
+/// so it collapses to nothing there.
+private struct MenuBarClosedNotice: View {
+    let isLocked: Bool
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            Image(systemName: isLocked ? "lock.fill" : "book.closed")
+                .font(.title2)
+                .foregroundStyle(Theme.secondaryLabel)
+                .accessibilityHidden(true)
+            Group {
+                if isLocked {
+                    Text("Unlock to Open Your Journal")
+                } else {
+                    Text("Open Piru to see your session here.")
+                }
+            }
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
