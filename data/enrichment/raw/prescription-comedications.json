@@ -464,9 +464,12 @@
     },
     "drug_interactions_pk": [],
     "pharmacogenetics": {
-      "relevant_genes": [],
-      "phenotype_effects": null,
-      "reference": null
+      "relevant_genes": [
+        "CYP2C9",
+        "VKORC1"
+      ],
+      "phenotype_effects": "CYP2C9 clears the more potent S-warfarin enantiomer, and VKORC1 encodes the vitamin K epoxide reductase target that warfarin inhibits. Reduced-function CYP2C9 alleles (*2 and *3 impair S-warfarin metabolism by roughly 30–40% and 80–90%, respectively, and African-ancestry alleles *5, *6, *8, and *11 also lower clearance) slow S-warfarin elimination, raise bleeding risk, and lower stable dose requirements. Carriers of one or two copies of the upstream VKORC1 variant c.-1639G>A (rs9923231) are more sensitive to warfarin and also need lower doses. Together, common variants in CYP2C9 and VKORC1 account for up to 18% and 30% of stable dose variance in European-ancestry cohorts; the 2017 CPIC guideline uses both genes in genotype-guided dosing algorithms and notes that an alternative oral anticoagulant may be considered in people with high genetic sensitivity (such as VKORC1 -1639 A/A with CYP2C9 poor metabolism).",
+      "reference": "doi:10.1002/cpt.668"
     },
     "tolerance_and_dependence": {
       "receptor_downregulation_half_time": null,
@@ -2514,6 +2517,52 @@
       ],
       "phenotype_effects": "Benzocaine's genetic story is about susceptibility to its known adverse effect (methemoglobinemia, in which the blood carries less oxygen), rather than about how fast it is cleared. People with glucose-6-phosphate dehydrogenase (G6PD) deficiency or with congenital methemoglobinemia are more likely to show the condition after benzocaine exposure, as are infants under six months. The FDA label for a benzocaine-containing topical anesthetic states: \"Although all patients are at risk for methemoglobinemia, patients with glucose-6-phosphate dehydrogenase deficiency, congenital or idiopathic methemoglobinemia, cardiac or pulmonary compromise, infants under 6 months of age, and concurrent exposure to oxidizing agents or their metabolites are more susceptible to developing clinical manifestations of the condition.\"",
       "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9777acbb-8166-4734-9932-dc66b05bfcb5"
+    }
+  },
+  {
+    "name": "Clopidogrel",
+    "aliases_added": [],
+    "iupac_name": null,
+    "smiles": null,
+    "inchikey": null,
+    "cas": null,
+    "pubchem_cid": null,
+    "pharmacology": {
+      "primary_targets": [],
+      "binding": [],
+      "biased_agonism": [],
+      "receptor_oligomerisation": [],
+      "downstream_signalling": null,
+      "neuroimaging": []
+    },
+    "human_pk": {
+      "routes": [],
+      "concentration_effect": []
+    },
+    "metabolism": [],
+    "drug_interactions_pk": [],
+    "tolerance_and_dependence": {
+      "receptor_downregulation_half_time": null,
+      "cross_tolerance": [],
+      "withdrawal_syndrome": null,
+      "reference": null
+    },
+    "off_targets": [],
+    "demographic_differences": {
+      "sex": null,
+      "age": null,
+      "weight": null,
+      "renal_or_hepatic": null
+    },
+    "tags_to_add": [],
+    "tags_to_remove": [],
+    "confidence": "high",
+    "pharmacogenetics": {
+      "relevant_genes": [
+        "CYP2C19"
+      ],
+      "phenotype_effects": "Clopidogrel is a prodrug that must be converted to an active thiol metabolite to inhibit platelet aggregation. Esterases hydrolyze 85% of circulating drug to an inactive carboxylic acid derivative; the remaining fraction is oxidized through cytochrome P450 enzymes, with the active metabolite formed principally by CYP2C19 (alongside CYP1A2, CYP2B6, and CYP3A). In CYP2C19 poor metabolizers (two loss-of-function alleles), active metabolite formation and antiplatelet activity are reduced. The FDA boxed warning notes diminished antiplatelet effect in CYP2C19 poor metabolizers and states that another platelet P2Y12 inhibitor may be considered when CYP2C19 poor metabolizer status is identified.",
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7"
     }
   }
 ]

@@ -255,6 +255,7 @@ TARGET_SYNONYMS = {
     "alpha2delta-2": "alpha-2-delta-2",
     "alpha2delta-2-cacna2d2": "alpha-2-delta-2",
     "herg": "hERG",
+    "vkorc1": "VKORC1",
 }
 
 _DASH_TAIL = re.compile(r"\s+[-]{1,2}\s+.*$")
