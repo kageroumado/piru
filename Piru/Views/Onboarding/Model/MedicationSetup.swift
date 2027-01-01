@@ -57,7 +57,7 @@ final class MedicationSetup {
     var intervalDays: Int
     /// Reminder times in minutes after midnight, in the order they were added.
     private(set) var times: [Int]
-    private(set) var isSaving = false
+    private(set) var isSaved = false
     @ObservationIgnored private let boxUnit: String?
 
     static let maximumTimes = 4
@@ -183,17 +183,31 @@ final class MedicationSetup {
 
     // MARK: Saving
 
-    /// Adds it to My Meds. With `reminding`, asks the system for permission
-    /// first: a refusal keeps the schedule and leaves its reminder off.
-    func save(reminding: Bool, in context: ModelContext) async {
-        guard let amount, !isSaving else { return }
-        isSaving = true
-        defer { isSaving = false }
-        let allowed = reminding ? await DoseNotificationManager.requestAuthorization() : false
-        let item = makeItem(amount: amount, remind: allowed, sortOrder: (try? context.fetchCount(FetchDescriptor<DailyDoseItem>())) ?? 0)
+    /// Adds it to My Meds, reminder off, once per setup. The med is saved before
+    /// any permission prompt: a prompt that is slow to appear then neither holds the
+    /// screen nor lets a second tap, or a second setup of the same med, save it twice.
+    /// Returns the saved med's `syncID`, or nil when there is nothing to save.
+    func save(in context: ModelContext) -> UUID? {
+        guard let amount, !isSaved else { return nil }
+        isSaved = true
+        let item = makeItem(amount: amount, remind: false, sortOrder: (try? context.fetchCount(FetchDescriptor<DailyDoseItem>())) ?? 0)
         context.insert(item)
         NamedRowWrite.prepare(item, in: context)
         context.saveOrLog("onboarding meds")
+        WidgetCenter.shared.reloadAllTimelines()
+        return item.syncID
+    }
+
+    /// Asks the system for permission, then turns the saved med's reminder on.
+    /// A refusal keeps the schedule and leaves its reminder off.
+    static func turnOnReminder(forMed syncID: UUID, in context: ModelContext) async {
+        guard await DoseNotificationManager.requestAuthorization() else { return }
+        // Fetched again: the med may have been deleted while the prompt was up.
+        var descriptor = FetchDescriptor<DailyDoseItem>(predicate: #Predicate { $0.syncID == syncID })
+        descriptor.fetchLimit = 1
+        guard let item = try? context.fetch(descriptor).first else { return }
+        item.remind = true
+        context.saveOrLog("onboarding meds reminder")
         WidgetCenter.shared.reloadAllTimelines()
         DoseNotificationManager.syncMedReminders(in: context)
     }

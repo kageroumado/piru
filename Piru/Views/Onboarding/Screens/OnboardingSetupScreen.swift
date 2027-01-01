@@ -72,13 +72,15 @@ private struct MedicationSetupForm: View {
         #endif
     }
 
-    /// Asking the system for permission can take a while, so a second tap
-    /// during it does nothing.
+    /// The med is saved and the first run ends at once; the permission prompt,
+    /// which can take a while to appear, follows over the journal.
     private func save(reminding: Bool) {
-        guard !setup.isSaving else { return }
-        Task(name: "Save the first medication") {
-            await setup.save(reminding: reminding, in: modelContext)
-            flow.finish()
+        guard let syncID = setup.save(in: modelContext) else { return }
+        flow.finish()
+        guard reminding else { return }
+        let context = modelContext
+        Task(name: "Turn on the first medication's reminder") {
+            await MedicationSetup.turnOnReminder(forMed: syncID, in: context)
         }
     }
 }
