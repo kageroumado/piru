@@ -129,6 +129,7 @@ enum PrivacyEffects {
                 await NotificationDisclosure.hideDelivered()
             }
             await DecoyNotifications.hide(profiles: behindDecoy)
+            await MedAlarmManager.hideTitles(ofProfiles: behindDecoy)
             // Reminders that could not be rewritten in place are scheduled
             // again, in the form the choice asks for.
             // The person's own store, also while the demo journal shows in its place.

@@ -132,6 +132,19 @@ enum MedAlarmManager {
         }
     }
 
+    /// What showing the decoy journal does with the tracked alarms of one
+    /// journal behind it. An alarm already under the hidden title stays; one
+    /// waiting for its time is set again under it; one that is ringing or
+    /// snoozed, or that the system no longer holds, is cancelled.
+    nonisolated static func hiddenTitlePass(
+        tracked: Set<UUID>,
+        slots: [UUID: TrackedSlot],
+        scheduled: Set<UUID>,
+    ) -> (reset: Set<UUID>, cancel: Set<UUID>) {
+        let named = tracked.filter { slots[$0]?.titlePrivacy.contains(.hidesDetails) != true }
+        return (reset: named.intersection(scheduled), cancel: named.subtracting(scheduled))
+    }
+
     /// Stable UUID v5 derived from profile, med syncID, slot minutes, and schedule discriminator.
     nonisolated static func alarmID(
         profileID: UUID,
@@ -481,6 +494,8 @@ enum MedAlarmManager {
         }
 
         static func applyPlan(_: AlarmPlan, profileID _: UUID, generation _: Int) async {}
+
+        static func hideTitles(ofProfiles _: Set<UUID>) async {}
 
         static func cancelAll(keeping _: Set<UUID> = []) async {}
     #endif

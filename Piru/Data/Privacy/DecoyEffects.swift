@@ -17,7 +17,13 @@ enum DecoyEffects {
     static func entered(hidden: [PiruProfile]) async {
         // Their reminders keep firing in the hidden form; their session
         // nudges, check-ins and stock alerts are held until the way back.
-        await DecoyNotifications.hide(profiles: Set(hidden.map(\.id)))
+        let behind = Set(hidden.map(\.id))
+        // A naming pass from the way back must not finish after the hiding one.
+        namingPass?.cancel()
+        await namingPass?.value
+        namingPass = nil
+        await DecoyNotifications.hide(profiles: behind)
+        await MedAlarmManager.hideTitles(ofProfiles: behind)
         clearDerivedCaches()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -25,11 +31,25 @@ enum DecoyEffects {
     /// The user's own journal is back.
     static func left() async {
         await DecoyNotifications.restore(hidesDetails: PrivacySettings.hidesDetails())
+        nameOtherJournalsAlarms()
         clearDerivedCaches()
         WidgetCenter.shared.reloadAllTimelines()
         // A share that arrived while the decoy showed opens now.
         ShareInbox.shared.openHeld()
     }
+
+    /// The user's own journals are back in view: set the reminders of the
+    /// ones not on screen again, which puts their alarms back under their own
+    /// titles. The journal on screen sets its own as it opens.
+    private static func nameOtherJournalsAlarms() {
+        namingPass = Task(name: "Name the other journals' alarms again") {
+            await SubstanceStore.loaded()
+            guard !Task.isCancelled, !DecoyJournal.shared.isShowing else { return }
+            await AppLaunch.syncOtherProfilesReminders()
+        }
+    }
+
+    private static var namingPass: Task<Void, Never>?
 
     /// Delete the derived caches on disk: the timeline strip, the journal
     /// rows, the body-levels trail and the Live Timeline widget's session.

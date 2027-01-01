@@ -423,4 +423,24 @@ struct MedAlarmManagerTests {
                 == .cancel(forgetTracked: false),
         )
     }
+
+    @Test
+    func `Showing the decoy journal sets waiting alarms again under the hidden title and cancels ringing ones`() {
+        let waiting = UUID()
+        let snoozed = UUID()
+        let hidden = UUID()
+        let untracked = UUID()
+        let med = UUID()
+        let slots = [
+            waiting: MedAlarmManager.TrackedSlot(medSyncID: med, occurrenceSlot: 480, titlePrivacy: []),
+            snoozed: MedAlarmManager.TrackedSlot(medSyncID: med, occurrenceSlot: 720, titlePrivacy: .hidesNames),
+            hidden: MedAlarmManager.TrackedSlot(medSyncID: med, occurrenceSlot: 1200, titlePrivacy: .hidesDetails),
+        ]
+        let pass = MedAlarmManager.hiddenTitlePass(
+            tracked: [waiting, snoozed, hidden, untracked], slots: slots, scheduled: [waiting, hidden],
+        )
+        #expect(pass.reset == [waiting])
+        // No record of what its title says, and the system no longer holds it as waiting.
+        #expect(pass.cancel == [snoozed, untracked])
+    }
 }

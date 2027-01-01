@@ -58,13 +58,20 @@
             let held = heldAlarms(active: active.intersection(previousIDs), slots: previousSlots, plan: plan)
             let accent = Theme.accent
             let soundName = MedAlarmSound.current().fileName
-            let sound: AlertConfiguration.AlertSound = soundName.map { .named($0) } ?? .default
-            func record(_ planned: PlannedAlarm) -> ScheduledAlarm {
-                ScheduledAlarm(planned: planned, titlePrivacy: plan.titlePrivacy, soundName: soundName, accent: accent)
+            let sound = alertSound(named: soundName)
+            // The decoy journal may have come up since the plan was made: an
+            // alarm of a journal now behind it is set under the hidden title.
+            func titlePrivacy() -> TitlePrivacy {
+                DecoyJournal.shared.hiddenProfileIDs.contains(profileID)
+                    ? plan.titlePrivacy.union(.hidesDetails) : plan.titlePrivacy
             }
+            func record(_ planned: PlannedAlarm, _ privacy: TitlePrivacy) -> ScheduledAlarm {
+                ScheduledAlarm(planned: planned, titlePrivacy: privacy, soundName: soundName, accent: accent)
+            }
+            let privacyNow = titlePrivacy()
             let unchanged = Set(plan.alarms.filter { planned in
                 !held.contains(planned.id) && previousIDs.contains(planned.id) && waiting.contains(planned.id)
-                    && scheduledAs[planned.id] == record(planned)
+                    && scheduledAs[planned.id] == record(planned, privacyNow)
             }.map(\.id))
             for id in previousIDs.subtracting(held).subtracting(unchanged) {
                 try? manager.cancel(id: id)
@@ -76,7 +83,7 @@
                 scheduled[planned.id] = TrackedSlot(
                     medSyncID: planned.medSyncID,
                     occurrenceSlot: planned.occurrenceSlot,
-                    titlePrivacy: plan.titlePrivacy,
+                    titlePrivacy: privacyNow,
                 )
             }
 
@@ -98,28 +105,13 @@
                     return
                 }
 
-                let title = LocalizedStringResource(stringLiteral: planned.title)
-                let alert = AlarmPresentation.Alert(
-                    title: title,
-                    secondaryButton: AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz"),
-                    secondaryButtonBehavior: .countdown,
-                )
-                let attributes = AlarmAttributes(
-                    presentation: AlarmPresentation(
-                        alert: alert,
-                        countdown: AlarmPresentation.Countdown(title: title, pauseButton: nil),
-                    ),
-                    metadata: MedAlarmMetadata(),
-                    tintColor: accent,
-                )
-                // Snooze is the system's own: the alert's second button starts the
-                // post-alert countdown, and the alarm rings again when it runs out.
-                let configuration = AlarmManager.AlarmConfiguration(
-                    countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
+                let privacy = titlePrivacy()
+                let configuration = configuration(
+                    id: planned.id,
+                    title: privacy.contains(.hidesDetails) ? NotificationDisclosure.hiddenTitle : planned.title,
                     schedule: alarmSchedule(for: planned.trigger),
-                    attributes: attributes,
-                    stopIntent: StopMedAlarmIntent(alarmID: planned.id.uuidString),
                     sound: sound,
+                    accent: accent,
                 )
 
                 do {
@@ -127,9 +119,9 @@
                     scheduled[planned.id] = TrackedSlot(
                         medSyncID: planned.medSyncID,
                         occurrenceSlot: planned.occurrenceSlot,
-                        titlePrivacy: plan.titlePrivacy,
+                        titlePrivacy: privacy,
                     )
-                    scheduledAs[planned.id] = record(planned)
+                    scheduledAs[planned.id] = record(planned, privacy)
                 } catch AlarmManager.AlarmError.maximumLimitReached {
                     Logger.medAlarms.warning("AlarmKit maximum alarm limit reached after scheduling \(scheduled.count) alarms")
                     break
@@ -142,6 +134,15 @@
             guard last == .record else {
                 abandon(last)
                 return
+            }
+            // One set by name while the decoy journal was coming up goes: its
+            // reminder still comes, in the hidden form.
+            if DecoyJournal.shared.hiddenProfileIDs.contains(profileID) {
+                for (id, slot) in scheduled where !slot.titlePrivacy.contains(.hidesDetails) {
+                    try? manager.cancel(id: id)
+                    scheduled[id] = nil
+                    scheduledAs[id] = nil
+                }
             }
             saveTracked(scheduled, for: profileID)
         }
@@ -162,6 +163,98 @@
         private static func saveTracked(_ slots: [UUID: TrackedSlot], for profileID: UUID) {
             saveTrackedIDs(Set(slots.keys), for: profileID)
             saveTrackedSlots(slots, for: profileID)
+        }
+
+        private static func alertSound(named fileName: String?) -> AlertConfiguration.AlertSound {
+            fileName.map { .named($0) } ?? .default
+        }
+
+        /// One med alarm as AlarmKit takes it. Snooze is the system's own: the
+        /// alert's second button starts the post-alert countdown, and the alarm
+        /// rings again when it runs out.
+        private static func configuration(
+            id: UUID,
+            title: String,
+            schedule: Alarm.Schedule,
+            sound: AlertConfiguration.AlertSound,
+            accent: Color,
+        ) -> sending AlarmManager.AlarmConfiguration<MedAlarmMetadata> {
+            let title = LocalizedStringResource(stringLiteral: title)
+            let alert = AlarmPresentation.Alert(
+                title: title,
+                secondaryButton: AlarmButton(text: "Snooze", textColor: .white, systemImageName: "zzz"),
+                secondaryButtonBehavior: .countdown,
+            )
+            let attributes = AlarmAttributes(
+                presentation: AlarmPresentation(
+                    alert: alert,
+                    countdown: AlarmPresentation.Countdown(title: title, pauseButton: nil),
+                ),
+                metadata: MedAlarmMetadata(),
+                tintColor: accent,
+            )
+            return AlarmManager.AlarmConfiguration(
+                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeSeconds),
+                schedule: schedule,
+                attributes: attributes,
+                stopIntent: StopMedAlarmIntent(alarmID: id.uuidString),
+                sound: sound,
+            )
+        }
+
+        /// The decoy journal is showing: the alarms of the journals behind it
+        /// are set again under the hidden title. AlarmKit rewrites nothing in
+        /// place and those journals stay closed behind the lens, so each alarm
+        /// is read back from the system and registered again on its own
+        /// schedule. One that is ringing or snoozed, or that cannot be set
+        /// again, is cancelled: its reminder, already in the hidden form, still
+        /// comes.
+        static func hideTitles(ofProfiles profiles: Set<UUID>) async {
+            guard !profiles.isEmpty else { return }
+            // A reminder sync still setting alarms would set named ones after
+            // this pass; it finishes first. One this misses is caught when the
+            // pass runs again (``PrivacyEffects/reconcileNotifications(afterChange:)``).
+            await DoseNotificationManager.pendingReplacement?.value
+            let manager = AlarmManager.shared
+            let registered = Dictionary(
+                ((try? manager.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first },
+            )
+            let scheduled = Set(registered.values.filter { $0.state == .scheduled }.map(\.id))
+            let sound = alertSound(named: MedAlarmSound.current().fileName)
+            let accent = Theme.accent
+            for profile in profiles {
+                var slots = trackedSlots(for: profile)
+                var tracked = trackedIDs(for: profile)
+                let pass = hiddenTitlePass(tracked: tracked, slots: slots, scheduled: scheduled)
+                // What this process registered is forgotten, so the way back
+                // registers each of them under its own title again.
+                for id in pass.cancel.union(pass.reset) {
+                    try? manager.cancel(id: id)
+                    tracked.remove(id)
+                    scheduledAs[id] = nil
+                }
+                for id in pass.reset {
+                    guard let schedule = registered[id]?.schedule else { continue }
+                    let configuration = configuration(
+                        id: id, title: NotificationDisclosure.hiddenTitle, schedule: schedule, sound: sound, accent: accent,
+                    )
+                    do {
+                        _ = try await manager.schedule(id: id, configuration: configuration)
+                        tracked.insert(id)
+                        if let slot = slots[id] {
+                            slots[id] = TrackedSlot(
+                                medSyncID: slot.medSyncID,
+                                occurrenceSlot: slot.occurrenceSlot,
+                                titlePrivacy: slot.titlePrivacy.union(.hidesDetails),
+                            )
+                        }
+                    } catch {
+                        Logger.medAlarms.error("Failed to hide a med alarm's title: \(error.localizedDescription, privacy: .public)")
+                    }
+                }
+                saveTrackedIDs(tracked, for: profile)
+                saveTrackedSlots(slots.filter { tracked.contains($0.key) }, for: profile)
+            }
         }
 
         static func cancelAll(keeping keptProfiles: Set<UUID> = []) async {
@@ -246,6 +339,8 @@
         }
 
         static func applyPlan(_: AlarmPlan, profileID _: UUID, generation _: Int) async {}
+
+        static func hideTitles(ofProfiles _: Set<UUID>) async {}
 
         static func cancelAll(keeping _: Set<UUID> = []) async {}
     }
