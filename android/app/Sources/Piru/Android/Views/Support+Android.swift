@@ -83,7 +83,7 @@ struct SupportPromptView: View {
                 .font(.piru(.title2, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.")
+            Text("Piru is free, with no ads and no account. If it's useful to you, you can help keep it going.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)
