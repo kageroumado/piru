@@ -6440,7 +6440,7 @@ ES = {
     "Midnight and Snow come with Piru Pro.": "Medianoche y Nieve vienen con Piru Pro.",
     "These two skins come with Piru Pro.": "Estos dos temas vienen con Piru Pro.",
     "You own Piru Pro.": "Piru Pro es tuyo.",
-    "Forever": "Para siempre",
+    "Lifetime": "De por vida",
     "Pay once. Piru Pro stays yours.": "Paga una vez. Piru Pro sigue siendo tuyo.",
     "Trying on %@. It comes with Piru Pro.": "Probando: %@. Viene con Piru Pro.",
     "You have every piece the Diary gives.": "Tienes todas las prendas que da el diario personal.",

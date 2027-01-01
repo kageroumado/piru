@@ -259,12 +259,12 @@
       "localizations": [
         {
           "description": "Piru Pro for good. You pay once.",
-          "displayName": "Piru Pro Forever",
+          "displayName": "Piru Pro Lifetime",
           "locale": "en_US"
         }
       ],
       "productID": "glass.kagerou.piru.pro.forever",
-      "referenceName": "Piru Pro Forever",
+      "referenceName": "Piru Pro Lifetime",
       "type": "NonConsumable"
     }
   ],

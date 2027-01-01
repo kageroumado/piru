@@ -6324,7 +6324,7 @@ RU = {
     "Midnight and Snow come with Piru Pro.": "«Полночь» и «Снежный» входят в Piru Pro.",
     "These two skins come with Piru Pro.": "Эти две темы входят в Piru Pro.",
     "You own Piru Pro.": "Piru Pro у тебя навсегда.",
-    "Forever": "Навсегда",
+    "Lifetime": "Пожизненно",
     "Pay once. Piru Pro stays yours.": "Один платёж. Piru Pro остаётся у тебя.",
     "Trying on %@. It comes with Piru Pro.": "Примерка: %@. Входит в Piru Pro.",
     "You have every piece the Diary gives.": "У тебя есть все вещи, которые даёт дневник.",

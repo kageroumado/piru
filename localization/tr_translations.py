@@ -6395,7 +6395,7 @@ TR: dict[str, str] = {
     "Midnight and Snow come with Piru Pro.": "Gece yarısı ve Kar Piru Pro ile gelir.",
     "These two skins come with Piru Pro.": "Bu iki tema Piru Pro ile gelir.",
     "You own Piru Pro.": "Piru Pro senin.",
-    "Forever": "Ömür boyu",
+    "Lifetime": "Ömür boyu",
     "Pay once. Piru Pro stays yours.": "Bir kez öde. Piru Pro senin kalır.",
     "Trying on %@. It comes with Piru Pro.": "Deneniyor: %@. Piru Pro ile gelir.",
     "You have every piece the Diary gives.": "Günce'nin verdiği tüm parçalara sahipsin.",

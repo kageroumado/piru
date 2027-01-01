@@ -550,7 +550,7 @@ private struct ClubPlanOptions: View {
 
             if let forever = foreverProduct {
                 ClubPlanCard(
-                    title: "Forever",
+                    title: "Lifetime",
                     badge: nil,
                     subtitle: "Pay once. Piru Pro stays yours.",
                     price: forever.displayPrice,

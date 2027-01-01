@@ -6383,7 +6383,7 @@ JA: dict[str, str] = {
     "Midnight and Snow come with Piru Pro.": "ミッドナイトとスノーは Piru Pro に含まれます。",
     "These two skins come with Piru Pro.": "この2つのスキンは Piru Pro に含まれます。",
     "You own Piru Pro.": "Piru Pro を購入済みです。",
-    "Forever": "買い切り",
+    "Lifetime": "買い切り",
     "Pay once. Piru Pro stays yours.": "一度の支払いで、Piru Pro をずっと使えます。",
     "Trying on %@. It comes with Piru Pro.": "%@を試着中。Piru Pro に含まれます。",
     "You have every piece the Diary gives.": "ダイアリーでもらえるアイテムをすべて集めました。",

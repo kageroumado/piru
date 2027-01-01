@@ -13756,7 +13756,7 @@ T = {
         "這兩款皮膚隨 Piru Pro 提供。",
     ),
     "You own Piru Pro.": ("你已永久拥有 Piru Pro。", "你已永久擁有 Piru Pro。"),
-    "Forever": ("永久", "永久"),
+    "Lifetime": ("终身", "終身"),
     "Pay once. Piru Pro stays yours.": (
         "付一次，Piru Pro 永久归你。",
         "付一次，Piru Pro 永久歸你。",
@@ -18665,7 +18665,7 @@ def fill(project_root: Path) -> None:
             "Midnight and Snow come with Piru Pro.",
             "These two skins come with Piru Pro.",
             "You own Piru Pro.",
-            "Forever",
+            "Lifetime",
             "Pay once. Piru Pro stays yours.",
             "Trying on %@. It comes with Piru Pro.",
             "You have every piece the Diary gives.",

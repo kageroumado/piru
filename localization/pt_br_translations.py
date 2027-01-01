@@ -6399,7 +6399,7 @@ PT_BR: dict[str, str] = {
     "Midnight and Snow come with Piru Pro.": "Meia-noite e Neve vêm com o Piru Pro.",
     "These two skins come with Piru Pro.": "Estes dois temas vêm com o Piru Pro.",
     "You own Piru Pro.": "O Piru Pro é seu.",
-    "Forever": "Vitalício",
+    "Lifetime": "Vitalício",
     "Pay once. Piru Pro stays yours.": "Pague uma vez. O Piru Pro continua seu.",
     "Trying on %@. It comes with Piru Pro.": "Experimentando: %@. Vem com o Piru Pro.",
     "You have every piece the Diary gives.": "Você já tem todas as peças que o Diário dá.",
