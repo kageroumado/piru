@@ -145,8 +145,8 @@
       "relevant_genes": [
         "CYP2C19"
       ],
-      "phenotype_effects": "CYP2C19 PMs show 2-3× citalopram AUC and elevated QTc; CPIC recommends max 20 mg/day for PMs. UMs may have subtherapeutic exposure. 5-HTTLPR S-allele homozygotes show worse response.",
-      "reference": "doi:10.1002/cpt.147"
+      "phenotype_effects": "CYP2C19 is a primary enzyme clearing citalopram and its S-enantiomer, escitalopram. CYP2C19 poor metabolizers reach higher plasma exposure and face elevated risk of adverse effects, including QT prolongation. For citalopram, the FDA label specifies a 50% dose reduction (or a maximum adult dose of 20 mg/day) in CYP2C19 poor metabolizers due to QT prolongation risk; the 2023 CPIC guideline describes considering an alternative antidepressant not predominantly metabolized by CYP2C19, or reducing the standard maintenance dose by 50%. CYP2C19 ultrarapid metabolizers have lower plasma concentrations and higher risk of therapeutic failure.",
+      "reference": "doi:10.1002/cpt.2903"
     },
     "tolerance_and_dependence": {
       "receptor_downregulation_half_time": "5-HT1A autoreceptor desensitisation 2-3 weeks in humans (PET evidence)",
@@ -389,11 +389,9 @@
       }
     ],
     "pharmacogenetics": {
-      "relevant_genes": [
-        "CYP2C19"
-      ],
-      "phenotype_effects": "CYP2C19 PMs show ~2× AUC; CPIC recommends 50% dose reduction. UMs show ~40% lower AUC. Less QTc concern than racemic citalopram because R-enantiomer (which contributes to hERG block) is absent.",
-      "reference": "doi:10.1002/cpt.147"
+      "relevant_genes": [],
+      "phenotype_effects": null,
+      "reference": null
     },
     "tolerance_and_dependence": {
       "receptor_downregulation_half_time": "Same as citalopram",

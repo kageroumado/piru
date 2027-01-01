@@ -1006,8 +1006,8 @@
       "relevant_genes": [
         "CYP2D6"
       ],
-      "phenotype_effects": "CYP2D6 UM (≥3 functional copies, ~1-2% Caucasian, 30% Ethiopian): risk of fatal morphine intoxication from standard doses; multiple infant deaths reported in breastfeeding UM mothers and post-tonsillectomy children → FDA contraindicated codeine <12 yo (2017). CYP2D6 PM (~5-10% Caucasian): no analgesia. CPIC strongly recommends genotype-guided dosing or alternative.",
-      "reference": "doi:10.1038/clpt.2011.287"
+      "phenotype_effects": "CYP2D6 O-demethylates codeine into its active metabolite, morphine. In CYP2D6 poor metabolizers (activity score 0), morphine formation is largely absent (96% lower mean serum morphine AUC and 95% lower Cmax than normal and intermediate metabolizers), resulting in little or no analgesic effect. In CYP2D6 ultrarapid metabolizers (activity score >2.25 from functional gene duplications), morphine exposure is substantially elevated (45% higher median plasma morphine AUC and about 50% higher morphine and glucuronide concentrations than normal metabolizers), carrying risk of severe respiratory depression and opioid toxicity. The 2021 CPIC guideline advises avoiding codeine in both poor and ultrarapid metabolizers, and the FDA contraindicates codeine in children under 12 and post-tonsillectomy patients under 18 and warns against use while breastfeeding.",
+      "reference": "doi:10.1002/cpt.2149"
     },
     "tolerance_and_dependence": {
       "receptor_downregulation_half_time": null,

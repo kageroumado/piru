@@ -6848,19 +6848,6 @@
     },
     {
       "table": "pharmacogenetics",
-      "substance": "Codeine",
-      "source": "peer-review-primary",
-      "match": {
-        "gene": "CYP2D6"
-      },
-      "ref": "doi:10.1038/clpt.2011.287",
-      "accessed": "2026-10-30",
-      "via": "references_consulted",
-      "evidence": "consulted by the record; names the substance (codeine) and CYP2D6 in title/abstract",
-      "claim_sha1": "2dd90ef6af9a"
-    },
-    {
-      "table": "pharmacogenetics",
       "substance": "DMT",
       "source": "peer-review-primary",
       "match": {
