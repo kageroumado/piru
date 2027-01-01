@@ -6704,10 +6704,6 @@ T = {
     "Large": ("大图", "大圖"),
     "List": ("列表", "清單"),
     "Skin": ("皮肤", "皮膚"),
-    "Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.": (
-        "一次购买，永久拥有。皮肤让 Piru 保持独立：没有广告，没有订阅，所有功能免费。",
-        "一次購買，永久擁有。皮膚讓 Piru 保持獨立：沒有廣告，沒有訂閱，所有功能免費。",
-    ),
     "Shows today's meds": ("显示今天的药物", "顯示今天的藥物"),
     "Entries recorded per day": ("每天添加的记录", "每天新增的記錄"),
     "substances": ("物质", "物質"),
@@ -6989,9 +6985,9 @@ T = {
         "Ko-fi、Throne、门罗币或比特币",
         "Ko-fi、Throne、門羅幣或比特幣",
     ),
-    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": (
-        "Piru 免费，没有广告、账号或订阅。如果它对你有用，你可以支持它继续开发。",
-        "Piru 免費，沒有廣告、帳號或訂閱。如果它對你有用，你可以支持它繼續開發。",
+    "Piru is free, with no ads and no account. If it's useful to you, you can help keep it going.": (
+        "Piru 免费，没有广告，也无需账号。如果它对你有用，你可以支持它继续开发。",
+        "Piru 免費，沒有廣告，也無需帳號。如果它對你有用，你可以支持它繼續開發。",
     ),
     "GitHub": ("GitHub", "GitHub"),
     "Source code and contributions": ("源代码与贡献", "原始碼與貢獻"),
@@ -12083,6 +12079,16 @@ T = {
     "Tea": ("茶", "茶"),
     "Every substance, by class": ("按类别浏览所有物质", "按類別瀏覽所有物質"),
     "Timeline Settings…": ("时间轴设置…", "時間軸設定…"),
+    "Open Piru to see your session here.": (
+        "打开 Piru 即可在这里查看场次。",
+        "打開 Piru 即可在這裡查看場次。",
+    ),
+    "Piru Pro’s plans didn’t load.": ("Piru Pro 的方案未能加载。", "Piru Pro 的方案未能載入。"),
+    "Still no answer from the App Store.": ("App Store 仍未响应。", "App Store 仍未回應。"),
+    "Check your connection, then try again.": ("请检查网络连接后重试。", "請檢查網路連線後重試。"),
+    "Sharp": ("清醒", "清醒"),
+    "More Options": ("更多选项", "更多選項"),
+    "Settings…": ("设置…", "設定…"),
     "Display": ("显示", "顯示"),
     "Hour Axis": ("小时轴", "小時軸"),
     "Places doses along the hours. When off, they stack as a list.": (
@@ -13465,7 +13471,10 @@ T = {
     "Piru Pro": ("Piru Pro", "Piru Pro"),
     "Pro": ("Pro", "Pro"),
     "Founder": ("创始版", "創始版"),
-    "Piru Pro is unlocked in this build.": ("此版本已解锁 Piru Pro。", "此版本已解鎖 Piru Pro。"),
+    "Piru Pro is included in this copy of Piru.": (
+        "此版本的 Piru 已包含 Piru Pro。",
+        "此版本的 Piru 已包含 Piru Pro。",
+    ),
     "Piru Pro is active.": ("Piru Pro 已激活。", "Piru Pro 已啟用。"),
     "Unlocked with Everything, Forever.": (
         "已通过「全部内容，永久拥有」解锁。",
@@ -13482,9 +13491,9 @@ T = {
         "根据你的状态打卡以及 Apple 健康中的睡眠和心率数据校准效应曲线与预计入睡时间。",
         "根據你的狀態打卡以及 Apple 健康中的睡眠與心率資料校準效應曲線與預計入睡時間。",
     ),
-    "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover.": (
-        "含多日因果延续效应的 7 天滚动情绪、专注度与身体曲线。",
-        "含多日因果延續效應的 7 天滾動情緒、專注度與身體曲線。",
+    "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next.": (
+        "7 天滚动情绪、专注度与身体曲线，把每一天的影响延续到下一天。",
+        "7 天滾動情緒、專注度與身體曲線，把每一天的影響延續到下一天。",
     ),
     "What Changed? & Next Appointment": ("有什么变化？与下次就诊", "有什麼變化？與下次就診"),
     "Compare weeks or since your last visit, and export a one-page PDF summary.": (
@@ -13493,8 +13502,8 @@ T = {
     ),
     "Public Links, Wardrobe & Icons": ("公开链接、衣橱与图标", "公開連結、衣櫥與圖示"),
     "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.": (
-        "分享实时加密时段链接，并解锁完整衣橱、背景与 App 图标。",
-        "分享即時加密時段連結，並解鎖完整衣櫥、背景與 App 圖示。",
+        "分享实时加密场次链接，并解锁完整衣橱、背景与 App 图标。",
+        "分享即時加密場次連結，並解鎖完整衣櫥、背景與 App 圖示。",
     ),
     "Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.": (
         "核心记录、曲线、相互作用、耐受度、预计入睡时间、提醒、同步与备份永久免费。",
@@ -13531,7 +13540,7 @@ T = {
         "购买获批后将立即解锁。",
         "購買獲批後將立即解鎖。",
     ),
-    "%lldd gift left": ("赠礼剩 %lld 天", "贈禮剩 %lld 天"),
+    "^[%lld day](inflect: true) of Pro left": ("Pro 还剩 %lld 天", "Pro 還剩 %lld 天"),
     "14-day free trial": ("14 天免费试用", "14 天免費試用"),
     "Upgrade": ("升级", "升級"),
     "Personalized curves, 7-day effects, comparisons, and Everything, Forever": (
@@ -13559,9 +13568,9 @@ T = {
         "你的专属创始版 App 图标已在「设置 ▸ App 图标」中永久解锁。",
         "你的專屬創始版 App 圖示已在「設定 ▸ App 圖示」中永久解鎖。",
     ),
-    "Your exclusive Founder app icon is also unlocked permanently on iOS.": (
-        "你的专属创始版 App 图标也已在 iOS 上永久解锁。",
-        "你的專屬創始版 App 圖示也已在 iOS 上永久解鎖。",
+    "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.": (
+        "你的专属创始版 App 图标也已在 iPhone 和 iPad 上永久解锁。",
+        "你的專屬創始版 App 圖示也已在 iPhone 和 iPad 上永久解鎖。",
     ),
     "Unlocked permanently for early supporters.": (
         "为早期支持者永久解锁。",
@@ -13575,8 +13584,8 @@ T = {
     ),
     "Unlock with Piru Pro": ("通过 Piru Pro 解锁", "透過 Piru Pro 解鎖"),
     "Single-session curves, multi-day tolerance, and Sleep Horizon remain free.": (
-        "单时段曲线、多日耐受度与预计入睡时间依然免费。",
-        "單時段曲線、多日耐受度與預計入睡時間依然免費。",
+        "单场次曲线、多日耐受度与预计入睡时间依然免费。",
+        "單場次曲線、多日耐受度與預計入睡時間依然免費。",
     ),
     "Personalize with your sleep & heart rate": (
         "结合你的睡眠与心率个性化校准",
@@ -14411,6 +14420,18 @@ def fill(project_root: Path) -> None:
         "Hide Details shows only times in notifications, omitting substance names and doses.",
         "Hide Details shows only times in notifications, omitting substance names and doses. On this version of Android, hiding Piru in recent apps also blocks screenshots while Lock Piru is on.",
         "“What Changed?” can then count from that day.",
+        # 1.20 QA: the focus state, the ••• buttons, the Mac Settings… command
+        "Open Piru to see your session here.",
+        "Piru Pro’s plans didn’t load.",
+        "Still no answer from the App Store.",
+        "Check your connection, then try again.",
+        "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.",
+        "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next.",
+        "Piru Pro is included in this copy of Piru.",
+        "^[%lld day](inflect: true) of Pro left",
+        "Sharp",
+        "More Options",
+        "Settings…",
         "%lld missed",
         "Pages to go: %lld",
         "%lld of %lld days",
@@ -16178,7 +16199,6 @@ def fill(project_root: Path) -> None:
             "Large",
             "List",
             "Skin",
-            "Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.",
             "Shows today's meds",
         }
     )
@@ -16851,7 +16871,7 @@ def fill(project_root: Path) -> None:
         {
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
-            "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+            "Piru is free, with no ads and no account. If it's useful to you, you can help keep it going.",
         }
     )
     # Sync: the onboarding step, Settings ▸ Data and How Encryption Works

@@ -25111,6 +25111,64 @@
         }
       }
     },
+    "^[%lld day](inflect: true) of Pro left" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld día restante](inflect: true) de Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld jour restant](inflect: true) de Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proの残り%lld日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro %lld일 남음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld dia restante](inflect: true) de Pro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось дней Pro: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro için %lld gün kaldı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 还剩 %lld 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 還剩 %lld 天"
+          }
+        }
+      }
+    },
     "^[%lld device](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -80974,70 +81032,6 @@
         }
       }
     },
-    "Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra una vez y es tuyo para siempre. Los temas mantienen Piru independiente: sin anuncios, sin suscripción y con todas las funciones gratis."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra una vez y es tuyo para siempre. Los temas mantienen Piru independiente: sin anuncios, sin suscripción y con todas las funciones gratis."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achète une fois, garde pour toujours. Les thèmes gardent Piru indépendant : pas de pub, pas d’abonnement, et toutes les fonctionnalités gratuites."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一度購入すれば、ずっと使えます。スキンがPiruの独立を支えています。広告なし、サブスクリプションなし、すべての機能が無料です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 번 사면 계속 내 것입니다. 테마가 Piru를 독립적으로 유지합니다. 광고 없음, 구독 없음, 모든 기능 무료."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compre uma vez, é seu para sempre. Os temas mantêm o Piru independente: sem anúncios, sem assinatura e com todos os recursos de graça."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Купи один раз — оставь навсегда. Темы сохраняют независимость Piru: без рекламы, без подписки, все функции бесплатны."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir kez al, hep senin olsun. Temalar Piru’yu bağımsız tutar: reklam yok, abonelik yok, her özellik ücretsiz."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次购买，永久拥有。皮肤让 Piru 保持独立：没有广告，没有订阅，所有功能免费。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次購買，永久擁有。皮膚讓 Piru 保持獨立：沒有廣告，沒有訂閱，所有功能免費。"
-          }
-        }
-      }
-    },
     "by %@" : {
       "localizations" : {
         "es" : {
@@ -82362,7 +82356,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etki eğrilerini ve Uyku ufkunu durum bildirimlerin ile Sağlık uygulamasındaki uyku ve kalp hızı verilerinle kalibre et."
+            "value" : "Etki eğrilerini ve Uyku ufkunu durum kontrollerinle ve Sağlık uygulamasındaki uyku ve kalp hızı verilerinle kalibre et."
           }
         },
         "zh-Hans" : {
@@ -88103,6 +88097,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請另行核對這些算術。"
+          }
+        }
+      }
+    },
+    "Check your connection, then try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa tu conexión y vuelve a intentarlo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa tu conexión y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie ta connexion, puis réessaie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続を確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결을 확인한 뒤 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique sua conexão e tente de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверь подключение и попробуй ещё раз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantını kontrol et, sonra tekrar dene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查網路連線後重試。"
           }
         }
       }
@@ -218038,6 +218096,70 @@
         }
       }
     },
+    "More Options" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más opciones"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más opciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d’options"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais opções"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer seçenekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多选项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多選項"
+          }
+        }
+      }
+    },
     "More orbitals!" : {
       "localizations" : {
         "es" : {
@@ -249018,6 +249140,70 @@
         }
       }
     },
+    "Open Piru to see your session here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru para ver aquí tu sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru para ver aquí tu sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Piru pour voir ta session ici."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru を開くと、ここにセッションが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru를 열면 여기에서 세션을 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Piru para ver sua sessão aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открой Piru, чтобы видеть здесь сессию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seansını burada görmek için Piru’yu aç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Piru 即可在这里查看场次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Piru 即可在這裡查看場次。"
+          }
+        }
+      }
+    },
     "Open piruapp.com" : {
       "localizations" : {
         "es" : {
@@ -267483,67 +267669,66 @@
         }
       }
     },
-    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going." : {
-      "extractionState" : "stale",
+    "Piru is free, with no ads and no account. If it's useful to you, you can help keep it going." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru es gratis, sin anuncios, sin cuenta y sin suscripción. Si te resulta útil, puedes ayudar a que siga adelante."
+            "value" : "Piru es gratis, sin anuncios y sin cuenta. Si te resulta útil, puedes ayudar a que siga adelante."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru es gratis, sin anuncios, sin cuenta y sin suscripción. Si te resulta útil, puedes ayudar a que siga adelante."
+            "value" : "Piru es gratis, sin anuncios y sin cuenta. Si te resulta útil, puedes ayudar a que siga adelante."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru est gratuit, sans publicité, sans compte et sans abonnement. S’il t’est utile, tu peux l’aider à continuer."
+            "value" : "Piru est gratuit, sans publicité et sans compte. S’il t’est utile, tu peux l’aider à continuer."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piruは無料です。広告なし、アカウント不要、サブスクリプションもありません。役に立っている場合は、Piruの継続を支援することができます。"
+            "value" : "Piruは無料です。広告なし、アカウントも不要です。役に立っている場合は、Piruの継続を支援することができます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru는 광고, 계정, 구독 없이 무료입니다. 도움이 되었다면 Piru가 계속될 수 있도록 후원해 주세요."
+            "value" : "Piru는 광고와 계정 없이 무료입니다. 도움이 되었다면 Piru가 계속될 수 있도록 후원해 주세요."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Piru é gratuito, sem anúncios, sem conta e sem assinatura. Se ele for útil para você, dá para ajudar a mantê-lo funcionando."
+            "value" : "O Piru é gratuito, sem anúncios e sem conta. Se ele for útil para você, dá para ajudar a mantê-lo funcionando."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru бесплатен: без рекламы, без учётной записи и без подписки. Если он тебе полезен, ты можешь помочь ему жить дальше."
+            "value" : "Piru бесплатен: без рекламы и без учётной записи. Если он тебе полезен, ты можешь помочь ему жить дальше."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru ücretsiz; reklam yok, hesap yok, abonelik yok. İşine yarıyorsa ayakta kalmasına yardım edebilirsin."
+            "value" : "Piru ücretsiz; reklam yok, hesap yok. İşine yarıyorsa ayakta kalmasına yardım edebilirsin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru 免费，没有广告、账号或订阅。如果它对你有用，你可以支持它继续开发。"
+            "value" : "Piru 免费，没有广告，也无需账号。如果它对你有用，你可以支持它继续开发。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru 免費，沒有廣告、帳號或訂閱。如果它對你有用，你可以支持它繼續開發。"
+            "value" : "Piru 免費，沒有廣告，也無需帳號。如果它對你有用，你可以支持它繼續開發。"
           }
         }
       }
@@ -268643,6 +268828,64 @@
         }
       }
     },
+    "Piru Pro is included in this copy of Piru." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia de Piru incluye Piru Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie de Piru inclut Piru Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Piru には Piru Pro が含まれています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Piru에는 Piru Pro가 포함되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia do Piru inclui o Piru Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В эту копию Piru входит Piru Pro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru'nun bu kopyasında Piru Pro dahil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Piru 已包含 Piru Pro。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Piru 已包含 Piru Pro。"
+          }
+        }
+      }
+    },
     "Piru Pro is unlocked in this build." : {
       "localizations" : {
         "es-ES" : {
@@ -268755,6 +268998,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru Pro 以及現有和未來的全部皮膚。"
+          }
+        }
+      }
+    },
+    "Piru Pro’s plans didn’t load." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los planes de Piru Pro no se cargaron."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los planes de Piru Pro no se cargaron."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les formules Piru Pro ne se sont pas chargées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro のプランを読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 요금제를 불러오지 못했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os planos do Piru Pro não carregaram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тарифы Piru Pro не загрузились."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro planları yüklenemedi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 的方案未能加载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Pro 的方案未能載入。"
           }
         }
       }
@@ -281926,7 +282233,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以前の評価：%lld"
+            "value" : "以前の評価：%lld件"
           }
         },
         "ko" : {
@@ -281950,7 +282257,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önceki puan: %lld"
+            "value" : "Önceki değerlendirmeler: %lld"
           }
         },
         "zh-Hans" : {
@@ -281990,7 +282297,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回の評価：%lld"
+            "value" : "今回の評価：%lld件"
           }
         },
         "ko" : {
@@ -282014,7 +282321,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şimdiki puan: %lld"
+            "value" : "Şimdiki değerlendirmeler: %lld"
           }
         },
         "zh-Hans" : {
@@ -299955,6 +300262,64 @@
         }
       }
     },
+    "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas móviles de 7 días de Ánimo, Enfoque y Cuerpo que llevan cada día al siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbes glissantes sur 7 jours d’Humeur, de Concentration et de Corps, qui reportent chaque jour sur le suivant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の影響を翌日へ持ち越す、7日間の気分・集中・身体の推移曲線。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루의 영향을 다음 날로 이어 가는 최근 7일 기분, 집중도, 신체 곡선."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas móveis de 7 dias de Humor, Foco e Corpo que levam cada dia para o seguinte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скользящие 7-дневные кривые Настроения, Фокуса и Тела, где каждый день переходит в следующий."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her günün etkisini ertesi güne taşıyan, kayan 7 günlük Ruh Hali, Odak ve Beden eğrileri."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天滚动情绪、专注度与身体曲线，把每一天的影响延续到下一天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天滾動情緒、專注度與身體曲線，把每一天的影響延續到下一天。"
+          }
+        }
+      }
+    },
     "Rolling 7-day Mood, Focus, and Body curves with causal multi-day carryover." : {
       "localizations" : {
         "es-ES" : {
@@ -315515,6 +315880,70 @@
         }
       }
     },
+    "Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定…"
+          }
+        }
+      }
+    },
     "Severe" : {
       "localizations" : {
         "es" : {
@@ -316396,13 +316825,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分享实时加密时段链接，并解锁完整衣橱、背景与 App 图标。"
+            "value" : "分享实时加密场次链接，并解锁完整衣橱、背景与 App 图标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分享即時加密時段連結，並解鎖完整衣櫥、背景與 App 圖示。"
+            "value" : "分享即時加密場次連結，並解鎖完整衣櫥、背景與 App 圖示。"
           }
         }
       }
@@ -318656,6 +319085,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與「%@」的分享將於 %@ 後本裝置下次開啟 Piru 時自動結束。"
+          }
+        }
+      }
+    },
+    "Sharp" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lúcido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lúcido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lucide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明晰"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또렷함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lúcido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ясность"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berrak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒"
           }
         }
       }
@@ -326177,13 +326670,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "单时段曲线、多日耐受度与预计入睡时间依然免费。"
+            "value" : "单场次曲线、多日耐受度与预计入睡时间依然免费。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "單時段曲線、多日耐受度與預計入睡時間依然免費。"
+            "value" : "單場次曲線、多日耐受度與預計入睡時間依然免費。"
           }
         }
       }
@@ -338401,6 +338894,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還需要服用 %@ 的補充劑嗎？"
+          }
+        }
+      }
+    },
+    "Still no answer from the App Store." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El App Store sigue sin responder."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El App Store sigue sin responder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours pas de réponse de l’App Store."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store からまだ応答がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store에서 아직 응답이 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A App Store ainda não respondeu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store по-прежнему не отвечает."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store hâlâ yanıt vermiyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 仍未响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 仍未回應。"
           }
         }
       }
@@ -402791,6 +403348,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的專屬創始版 App 圖示也已在 iOS 上永久解鎖。"
+          }
+        }
+      }
+    },
+    "Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu icono exclusivo de Fundador también está desbloqueado para siempre en iPhone y iPad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton icône exclusive Fondateur est aussi débloquée pour toujours sur iPhone et iPad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限定のファウンダーアプリアイコンは iPhone と iPad でも永久に利用可能です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전용 파운더 앱 아이콘은 iPhone과 iPad에서도 영구 잠금 해제되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu ícone exclusivo de Fundador também está desbloqueado para sempre no iPhone e no iPad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эксклюзивная иконка «Основатель» также навсегда открыта на iPhone и iPad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel Kurucu uygulama simgen iPhone ve iPad’de de kalıcı olarak açık."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的专属创始版 App 图标也已在 iPhone 和 iPad 上永久解锁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的專屬創始版 App 圖示也已在 iPhone 和 iPad 上永久解鎖。"
           }
         }
       }
