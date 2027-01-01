@@ -631,7 +631,7 @@
           "ic50_nm": null,
           "intrinsic_activity_pct": 67,
           "reference_agonist": "DAMGO",
-          "action": "agonist",
+          "action": "partialAgonist",
           "species": "rat",
           "tissue_or_cell": "C6 glioma cells stably expressing rat MOR (C6mu)",
           "radioligand_or_probe": "[35S]GTPgammaS",

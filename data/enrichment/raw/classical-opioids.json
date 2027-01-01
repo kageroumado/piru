@@ -929,7 +929,7 @@
         {
           "target": "MOR",
           "ki_nm": 200,
-          "action": "agonist",
+          "action": "partialAgonist",
           "species": "rat",
           "tissue_or_cell": "rat brain",
           "radioligand_or_probe": "[3H]DAMGO",
@@ -937,7 +937,7 @@
         },
         {
           "target": "MOR",
-          "action": "agonist",
+          "action": "partialAgonist",
           "ki_nm": 734.2,
           "comparable_set": "volpe-2011-human-mor-ki",
           "species": "human",

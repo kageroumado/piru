@@ -6486,7 +6486,7 @@ _ALIAS_BLOCKLIST: dict[str, set[str]] = {
     "mdphp": {"mdph"},
     "2c-t-4": {"psi-2c-t-4"},
     # Lean is promethazine-codeine syrup and has its own row, dosed in mL.
-    "codeine": {"lean", "purple drank"},
+    "codeine": {"lean", "purple drank", "syrup"},
     # Same tangle, methoxy edition: 2-MeO-ketamine is the ortho compound
     # (CNC1(CCCCC1=O)c1ccccc1OC); MXM, methoxmetamine, is the meta one.
     # drug.community's 2-MeO-ketamine page lists MXM among its names.
@@ -15972,6 +15972,7 @@ class Build:
         # --- Endocrine ---
         "Arimistane": "Endocrine",
         "Estradiol": "Endocrine",
+        "Progesterone": "Endocrine",
     }
 
     def apply_category_overrides(self) -> int:

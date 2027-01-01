@@ -140,6 +140,11 @@
       ],
       "note": "a single 100-120 mg \"common\" tier already inside the reported lethal range; recreational and lethal exposure overlap with no separable window. Documented adverse/lethal exposure overlaps the range this source calls \"common\", so there is no window left to ladder. Dropped rather than re-numbered — no source gives a defensible ladder and inventing one is the failure mode this file exists to stop.",
       "citation": "EMCDDA, Report on the risk assessment of PMMA in the framework of the joint action on new synthetic drugs, Risk Assessments No. 5 (2003), ISBN 92-9168-137-7"
+    },
+    {
+      "name": "Progesterone",
+      "citation": "DailyMed PROMETRIUM (Progesterone Capsules), set_id 1cf237ff-c4f8-4faa-a7aa-77599c856889, §2",
+      "note": "PsychonautWiki files clinical hormone-replacement doses (100-200 mg light, 200-400 mg common, matching Prometrium's labeled 200-400 mg/day oral regimen) as a recreational dose ladder. Progesterone is an endocrine hormone, not a recreational depressant; dropping the wiki ladder lets Progesterone classify as medical_rx alongside Estradiol."
     }
   ],
   "freeodwiki": [
@@ -260,6 +265,17 @@
       "citation": [
         "pmid:8462537",
         "pmid:7325347"
+      ]
+    },
+    {
+      "name": "Codeine",
+      "routes": [
+        "oral"
+      ],
+      "note": "dose.wiki sets oral threshold equal to light_lower (50 mg), collapsing the threshold tier to zero width and labeling a standard 30 mg dose Sub-threshold. The FDA label starts adult oral analgesia at 15-60 mg, and 30 mg produces measurable morphine exposure and sedation in Kirchheiner 2007 (50% of EMs, 91% of UMs). PsychonautWiki and FreeODWiki both backfill with threshold 30 mg and light 50-100 mg.",
+      "citation": [
+        "DailyMed Codeine Sulfate Tablets (NDA022402), set_id 010905f9-3bcb-4b50-9fe8-a3ad0010f14c, §2.3",
+        "doi:10.1038/sj.tpj.6500406"
       ]
     }
   ]
