@@ -231,10 +231,22 @@ final class SkinShop {
     nonisolated static func channel(for environment: AppStore.Environment) -> SkinHandover.Channel {
         switch environment {
         case .production: .appStore
-        case .sandbox: .testFlight
+        case .sandbox: sandboxChannel
         case .xcode: .development
         default: .unknown
         }
+    }
+
+    /// An archive built with `PIRU_SANDBOX_STORE` sells in TestFlight the way
+    /// the App Store build does, with sandbox purchases, so the store can be
+    /// tried before a release. Release archives never set it: a TestFlight
+    /// purchase never reaches the App Store install.
+    private nonisolated static var sandboxChannel: SkinHandover.Channel {
+        #if PIRU_SANDBOX_STORE
+            .appStore
+        #else
+            .testFlight
+        #endif
     }
 
     nonisolated static func resolveAppTransactionInfo(
