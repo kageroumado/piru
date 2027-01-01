@@ -316,18 +316,39 @@ Piru, the capsule, wears accessories: Diary ▸ Wardrobe (`Piru/Views/Wardrobe/`
 - **Piru is never hurt, sick or sad**, whatever they wear and whatever was logged: no eyepatch, plaster or broken heart. The nurse cap's cross is pink; a red cross on white is a protected emblem.
 - **Reduce Motion holds Piru still.** The renderer runs at 30 frames a second and stops with its view.
 
-## The Diary and Piru Club
+## The Diary and Piru Pro
 
-The Diary (`Piru/Views/Diary/`, rules in `Data/Services/Diary.swift`) is one page a day: a few questions from 1 to 5, the routine read over, a note. Pages unlock the wardrobe. `DiaryTests` holds the rules.
+The Diary (`Piru/Views/Diary/`, rules in `Data/Services/Diary.swift`) is one page a day: a few questions from 1 to 5, the routine read over, a note. Pages earn wardrobe pieces. `DiaryTests` holds the rules.
 
 - **The Diary is the second tab** (`PinnedScreen.diary` in `TabLayout.default`). As a tab's root it wears a tab's bar, with the app's overflow menu; pushed, a plain one (`DiaryBar`).
 - **A page earns the same whatever is on it.** Never reward a dose, a dose on time, a quantity, a number of meds, a symptom or an answer. A missed dose recorded honestly counts like a taken one. One page a day, writable a week late.
 - **Nothing is lost and nothing scolds.** No streaks, no countdowns, no badge on an empty day, no sad Piru. What was earned stays earned.
 - **"What Changed?" counts, it does not explain.** Two stretches side by side, "too few days" under `DiaryReview.minimumAnswers`, and never a cause.
-- **Club (`PiruClub`) never closes anything that keeps someone safe, or anything that was free before it.** It opens the rest of the track, colors, saved outfits, scenes, icons, and comparisons. Show `ClubView` only when someone asks for one of those. While `PiruClub.isOnSale` is `false` nothing is locked; before it turns `true` its two products must exist in App Store Connect.
 - **Piru outside the app shows Piru only**: the widget and the shared picture carry nothing from a journal.
 
 `DiaryPage` and `Appointment` are ordinary journal records: synced, exported, deleted with everything else. App icons are recolors of `Piru.icon` made by `design-system/icons/recolor.py`; never a render of the 3D Piru.
+
+### What is free, what Pro holds, what is sold
+
+Pro (`PiruClub`) is paid by the month, by the year, or once (`ClubProducts`). Everything else that costs money is a thing to own, bought once and kept.
+
+| | Holds | How someone gets it |
+|---|---|---|
+| Free | everything that shipped before Pro, everything that keeps someone safe, the Diary, the earned track (pieces with no `collection`) | — |
+| Piru Pro | the Pro features, the `pro` collections, the `.pro` skins, the Pro icons, saved outfits | a subscription, Pro bought once, Everything, Forever, or the 30-day gift |
+| Collections and seasons | the `shop` and `season` collections, sold whole | one purchase each |
+| Skins | each paid skin | one purchase each |
+| Everything, Forever | all of the above, including what is added later | off sale; its owners keep it |
+
+- **Pro never closes anything that keeps someone safe, or anything that was free before it.** Show `ClubView` only when someone asks for a Pro feature or item.
+- **Pro never holds a shop item, and the shop never holds a Pro feature.** Each offer stays sayable in one sentence.
+- **Colors come with the piece.** Never lock one color of a piece someone can wear.
+- **Pro's items rest while Pro lapses and come back with it.** Piru is drawn without them; the outfit keeps them. A piece on the earned track, or earned before, is never taken back.
+- **Nothing is random and nothing is a currency.** No loot boxes, mystery pieces, coins or gems; an item shows its App Store price.
+- **A retired item never returns for sale, in any form.** A season's collection says its last day on its own page, in plain words; no timer, badge, countdown or notification anywhere. In the EU a false "only for a limited time" is a banned practice.
+- **Money never buys pages.** No purchase skips the earned track, and the earned pieces (the crown and the halo among them) are never sold.
+- **Everything, Forever covers every item, including ones added later.** Ownership goes through `SkinDefaults.usable`, `SkinShop.owns` and `WardrobeAccess`; never a check that reads an item's own product id alone.
+- **Never delete an App Store product.** Retiring one is Remove from Sale; a deleted id can never be used again.
 
 ## Performance anti-patterns
 
