@@ -177,18 +177,36 @@ struct PiruProTests {
     func `Founder icon appears only for Founders and remains selectable after grace expires`() {
         let nonFounderIcons = PiruAppIcon.visibleCases(isFounder: false)
         #expect(!nonFounderIcons.contains(.founder))
-        #expect(!PiruAppIcon.founder.isUnlocked(isClubOpen: true, isFounder: false))
-        #expect(!PiruAppIcon.founder.isUnlocked(isClubOpen: false, isFounder: false))
+        #expect(!PiruAppIcon.founder.isUnlocked(hasEverything: true, isFounder: false))
+        #expect(!PiruAppIcon.founder.isUnlocked(hasEverything: false, isFounder: false))
 
         let founderIcons = PiruAppIcon.visibleCases(isFounder: true)
         #expect(founderIcons.contains(.founder))
-        #expect(PiruAppIcon.founder.isUnlocked(isClubOpen: false, isFounder: true))
-        #expect(PiruAppIcon.founder.isUnlocked(isClubOpen: true, isFounder: true))
+        #expect(PiruAppIcon.founder.isUnlocked(hasEverything: false, isFounder: true))
+        #expect(PiruAppIcon.founder.isUnlocked(hasEverything: true, isFounder: true))
 
-        // Default icon is always unlocked; regular alternate icons follow Piru Pro
-        #expect(PiruAppIcon.piru.isUnlocked(isClubOpen: false, isFounder: false))
-        #expect(!PiruAppIcon.coral.isUnlocked(isClubOpen: false, isFounder: true))
-        #expect(PiruAppIcon.coral.isUnlocked(isClubOpen: true, isFounder: false))
+        // The default icon is always open; the recolors come with Everything, Forever.
+        #expect(PiruAppIcon.piru.isUnlocked(hasEverything: false, isFounder: false))
+        #expect(!PiruAppIcon.coral.isUnlocked(hasEverything: false, isFounder: true))
+        #expect(PiruAppIcon.coral.isUnlocked(hasEverything: true, isFounder: false))
+    }
+
+    // MARK: - Everything, Forever
+
+    @Test
+    func `A subscription opens no scene that comes with Everything, Forever`() {
+        var outfit = Outfit(pieces: [])
+        outfit.scenery = MascotScenery.stars.rawValue
+        PiruClub.$testingStanding.withValue(.member) {
+            PiruClub.$testingHasEverything.withValue(false) {
+                #expect(PiruClub.isOpen)
+                #expect(outfit.background == .plain)
+            }
+            PiruClub.$testingHasEverything.withValue(true) {
+                #expect(outfit.background == .stars)
+            }
+        }
+        #expect(MascotScenery.allCases.filter { !$0.comesWithEverything } == [.plain, .window])
     }
 
     // MARK: - First Automatic Offer
@@ -227,7 +245,6 @@ struct PiruProTests {
     @Test
     func `Piru Pro launch update notice targets pre-Pro builds and skips paid members`() throws {
         #expect(UpdateNotice.piruProLaunch.introducedInBuild == PiruClub.proLaunchBuild)
-        #expect(!UpdateNotice.piruProLaunch.repeatsDaily)
 
         let container = try ModelContainer(
             for: Schema(PiruSchema.models),

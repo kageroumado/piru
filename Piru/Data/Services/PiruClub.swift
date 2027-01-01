@@ -36,6 +36,8 @@ enum PiruClub {
         @TaskLocal nonisolated static var testingStanding: Standing?
         /// Scoped task-local Founder override for parallel unit tests.
         @TaskLocal nonisolated static var testingIsFounder: Bool?
+        /// Scoped task-local Everything, Forever override for parallel unit tests.
+        @TaskLocal nonisolated static var testingHasEverything: Bool?
     #endif
 
     static var standing: Standing {
@@ -68,6 +70,21 @@ enum PiruClub {
         #else
             if DemoJournal.shared.isShowing { return true }
             return standing != .visitor
+        #endif
+    }
+
+    /// Whether the cosmetics sold only with Everything, Forever are open: the scenes behind
+    /// Piru and the recolored app icons. A subscription and the 30-day gift leave them closed.
+    static var hasEverything: Bool {
+        #if DEBUG
+            if let testingHasEverything { return testingHasEverything }
+            if debugStandingOverride == .open { return true }
+        #endif
+        #if os(Android)
+            return false
+        #else
+            if DemoJournal.shared.isShowing { return true }
+            return standing == .open || SkinShop.shared.ownsEverything
         #endif
     }
 
@@ -274,6 +291,11 @@ nonisolated enum ClubLead: String, Codable, Hashable, Sendable {
     case appIcons
     /// Raised by the app itself, once, after the first compared week in What Changed?.
     case firstWeek
+
+    /// Whether the feature comes only with Everything, Forever, so the sheet offers that alone.
+    var comesWithEverything: Bool {
+        self == .scenery || self == .appIcons
+    }
 }
 
 /// App Store product identifiers of the two Piru Pro subscriptions.

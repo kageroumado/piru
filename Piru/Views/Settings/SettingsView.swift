@@ -92,8 +92,12 @@ struct SettingsView: View {
                     navigator.present(.club())
                 } label: {
                     HStack(spacing: Spacing.md) {
-                        Label("Piru Pro", systemImage: "sparkles")
-                            .foregroundStyle(Color.primary)
+                        Label {
+                            Text("Piru Pro").foregroundStyle(Color.primary)
+                        } icon: {
+                            // A catalog symbol in a Label draws nothing until it has a scale.
+                            Image(symbol: Image.piruProSymbol).imageScale(.medium)
+                        }
                         Spacer(minLength: Spacing.sm)
                         Text(statusText)
                             .font(.subheadline.weight(.medium))
@@ -599,7 +603,8 @@ private struct SettingsSearchResultLabel: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } icon: {
-            Image(systemName: entry.systemImage)
+            // A catalog symbol in a Label draws nothing until it has a scale.
+            Image(symbol: entry.systemImage).imageScale(.medium)
         }
         .padding(.vertical, Spacing.xxs)
     }

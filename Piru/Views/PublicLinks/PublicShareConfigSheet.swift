@@ -183,7 +183,7 @@ private struct PublicShareCreateSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if requiresPro {
-                    Text("Hosted links require Piru Pro. Opening links is always free, and your own relay stays free.")
+                    Text("Hosted links need Piru Pro. Opening a link is always free. Your own relay is free too.")
                 } else if let problem = draft.problem ?? draft.preview?.tooLarge.map({ PublicLinkProblem(PublicShareFailure.tooLarge($0)) }) {
                     Text(problem.message).foregroundStyle(.red)
                 } else if draft.resolution == .unnamed {

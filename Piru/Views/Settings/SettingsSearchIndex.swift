@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// Destinations reachable from Settings search results.
 nonisolated enum SettingsSearchTarget: Hashable, Sendable {
@@ -53,8 +53,8 @@ nonisolated enum SettingsSearchIndex {
                 target: .piruPro,
                 baseTitle: "Piru Pro",
                 title: "Piru Pro",
-                subtitle: "Personalized curves, 7-day effects, comparisons, and Everything, Forever",
-                systemImage: "sparkles",
+                subtitle: "Curves fitted to you, 7-Day Effects, comparisons, and Everything, Forever",
+                systemImage: Image.piruProSymbol,
                 keywords: [
                     "pro", "piru pro", "subscription", "upgrade", "forever", "lifetime", "trial", "billing", "restore", "club",
                 ],

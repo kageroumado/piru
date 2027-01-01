@@ -21,7 +21,6 @@ struct UpdateNoticeView: View {
     private var page: some View {
         switch notice {
         case .classColors: ClassColorsNoticeView()
-        case .appStoreRelease: AppStoreReleaseNoticeView()
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
         case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
         case .piruProLaunch: PiruProLaunchNoticeView(openAppIcons: openAppIcons)
@@ -39,7 +38,6 @@ private struct NoticePage<Title: View, Message: View, Detail: View, Actions: Vie
     @ViewBuilder let detail: Detail
     @ViewBuilder let actions: Actions
     @State private var contentHeight: CGFloat
-    @State private var safeAreaBottom: CGFloat = 34
 
     /// `estimatedHeight` sizes the sheet until the content has been measured.
     init(
@@ -61,7 +59,7 @@ private struct NoticePage<Title: View, Message: View, Detail: View, Actions: Vie
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                Image(systemName: systemImage)
+                Image(symbol: systemImage)
                     .font(.system(size: 48))
                     .foregroundStyle(.tint)
                     .padding(.top, Spacing.xxxl)
@@ -85,12 +83,12 @@ private struct NoticePage<Title: View, Message: View, Detail: View, Actions: Vie
                 }
             }
             .padding(.horizontal, Spacing.xxxl)
-            .padding(.bottom, Spacing.xxl)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeAreaBottom = max(0, $0) }
-        .presentationDetents([.height(contentHeight + safeAreaBottom)])
+        // The detent is the height above the home bar: the sheet adds the bar's own inset,
+        // so the last button sits right above it.
+        .presentationDetents([.height(contentHeight)])
         .presentationDragIndicator(.visible)
     }
 }
@@ -214,39 +212,6 @@ private struct ClassColorsSampleCard: View {
 
 // MARK: - TestFlight and the App Store
 
-/// Tells a TestFlight tester that Piru is on the App Store, what moving keeps,
-/// and that staying is fine.
-private struct AppStoreReleaseNoticeView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
-    /// Whether this build took paid skins off this person. Then this notice
-    /// says why, and stands in for ``SkinsLeftTestFlightNoticeView``.
-    @State private var lostSkins = !SkinShop.shared.handover.stranded.isEmpty
-
-    var body: some View {
-        NoticePage(systemImage: "arrow.down.app.fill", estimatedHeight: 560) {
-            Text("Piru is on the App Store")
-        } message: {
-            VStack(spacing: Spacing.md) {
-                Text("It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.")
-                if lostSkins {
-                    Text("Paid skins are only in the App Store version now. Skins you buy or redeem there are yours to keep.")
-                }
-                Text("From now on, updates come mainly through the App Store.")
-            }
-        } actions: {
-            GlassPillButton(title: "Open App Store") {
-                openURL(AppIdentity.appStoreURL)
-                dismiss()
-            }
-            GlassPillButton(title: "Stay on TestFlight", prominence: .neutral) { dismiss() }
-        }
-        .onDisappear {
-            if lostSkins { UpdateNotice.skinsLeftTestFlight.markSeen() }
-        }
-    }
-}
-
 /// Tells a tester who already knows Piru is on the App Store why the paid
 /// skin they had is gone from TestFlight, and where it is.
 private struct SkinsLeftTestFlightNoticeView: View {
@@ -328,18 +293,19 @@ private struct PiruProLaunchNoticeView: View {
     }()
 
     var body: some View {
-        NoticePage(systemImage: "sparkles", estimatedHeight: 680) {
-            Text("30 days of Piru Pro, on us")
+        NoticePage(systemImage: Image.piruProSymbol, estimatedHeight: 680) {
+            Text("30 days of Piru Pro free")
         } message: {
             VStack(spacing: Spacing.md) {
                 Text("Everything you used in Piru stays free.")
                 if let giftEnd {
-                    Text("Because you were here before Piru Pro, it is open to you until \(giftEnd, format: .dateTime.month(.wide).day()), with no sign-up and no billing.")
+                    Text("Piru Pro is free for you until \(giftEnd, format: .dateTime.month(.wide).day()).")
                 } else {
-                    Text("Because you were here before Piru Pro, 30 days of Piru Pro are active right now—no sign-up and no automatic billing.")
+                    Text("Piru Pro is free for you for 30 days.")
                 }
+                Text("You don’t sign up. Nothing is charged.")
                 #if os(macOS)
-                    Text("Your exclusive Founder app icon is also unlocked permanently on iPhone and iPad.")
+                    Text("The Founder app icon is yours to keep on iPhone and iPad.")
                 #endif
             }
         } detail: {
@@ -356,7 +322,7 @@ private struct PiruProLaunchNoticeView: View {
                                 .font(.headline)
                             FounderMark()
                         }
-                        Text("Yours to keep, in Settings ▸ App Icon.")
+                        Text("Yours to keep. Find it in Settings ▸ App Icon.")
                             .font(.footnote)
                             .foregroundStyle(Theme.secondaryLabel)
                             .fixedSize(horizontal: false, vertical: true)
@@ -381,15 +347,16 @@ private struct PiruProLaunchNoticeView: View {
 /// What the gift opens, so the 30 days get used: each line names where to find it.
 private struct ProGiftContents: View {
     private static let lines: [(icon: String, text: LocalizedStringKey)] = [
-        ("chart.line.uptrend.xyaxis", "7-Day Effects, in Insights"),
-        ("calendar", "4 Weeks and Since Appointment, in What Changed?"),
-        ("doc.text", "A one-page summary, in Next Appointment"),
+        ("chart.line.uptrend.xyaxis", "7-Day Effects in Insights"),
+        ("calendar", "4 Weeks and Since Appointment in What Changed?"),
+        ("doc.text", "A one-page summary in Next Appointment"),
         ("waveform.path.ecg", "Curves fitted to your check-ins"),
+        ("hanger", "Every wardrobe piece in every color"),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("New with Piru Pro").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryLabel)
+            Text("What Piru Pro adds").font(.footnote.weight(.semibold)).foregroundStyle(Theme.secondaryLabel)
             ForEach(Self.lines, id: \.icon) { line in
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
                     Image(systemName: line.icon)
@@ -419,11 +386,11 @@ private struct PiruProGiftEndedNoticeView: View {
 
     var body: some View {
         NoticePage(systemImage: "gift", estimatedHeight: 520) {
-            Text("Your 30 days of Piru Pro have ended")
+            Text("Your free Piru Pro has ended")
         } message: {
             VStack(spacing: Spacing.md) {
-                Text("Thank you for being here early. Everything that was free before Piru Pro is still free, and the Founder icon stays yours.")
-                Text("7-Day Effects, longer comparisons, the appointment summary, and fitted curves are part of Piru Pro again. Nothing you logged or wrote is gone.")
+                Text("Thank you for being here early. Everything that was free before is still free. The Founder icon stays yours.")
+                Text("7-Day Effects, longer comparisons, the appointment summary, fitted curves, and the whole wardrobe now need Piru Pro. Nothing you logged or wrote is gone.")
             }
         } actions: {
             GlassPillButton(title: "See Piru Pro", action: openPro)

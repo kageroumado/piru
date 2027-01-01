@@ -582,9 +582,9 @@ private func largeCard(
 
         private var subtitle: LocalizedStringKey {
             if case let .grace(daysLeft) = PiruClub.standing {
-                return "30-day gift active · ^[\(daysLeft) day](inflect: true) remaining."
+                return "Free for you for ^[\(daysLeft) more day](inflect: true)."
             }
-            return "Personalized curves, 7-day effects, multi-week comparisons, and PDF summaries."
+            return "Curves fitted to you, 7-Day Effects, longer comparisons, and an appointment summary."
         }
 
         var body: some View {
@@ -592,7 +592,7 @@ private func largeCard(
                 navigator.present(.club())
             } label: {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    GlanceCardHeader(icon: "sparkles", iconTint: Theme.accent, title: Text("Piru Pro")) {
+                    GlanceCardHeader(icon: Image.piruProSymbol, iconTint: Theme.accent, title: Text("Piru Pro")) {
                         GlanceCardChevron()
                     }
                     Text(subtitle)

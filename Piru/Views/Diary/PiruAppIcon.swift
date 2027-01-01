@@ -27,12 +27,12 @@ nonisolated enum PiruAppIcon: String, CaseIterable, Identifiable {
         allCases.filter { !$0.isFounderOnly || isFounder }
     }
 
-    /// Whether `self` can be selected given Piru Pro access and Founder status.
-    func isUnlocked(isClubOpen: Bool, isFounder: Bool) -> Bool {
+    /// Whether `self` can be selected. The recolors come with Everything, Forever.
+    func isUnlocked(hasEverything: Bool, isFounder: Bool) -> Bool {
         switch self {
         case .piru: true
         case .founder: isFounder
-        default: isClubOpen
+        default: hasEverything
         }
     }
 

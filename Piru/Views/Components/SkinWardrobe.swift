@@ -378,8 +378,8 @@ struct SkinEverythingOffer: View {
         HStack(spacing: Spacing.xl) {
             CaptionedRowLabel(
                 title: "Everything, Forever",
-                systemImage: "sparkles",
-                caption: Text("Piru Pro plus every current and future skin."),
+                systemImage: Image.piruProSymbol,
+                caption: Text("Piru Pro with every skin, scene, and app icon"),
             )
             Spacer(minLength: 0)
             trailing()

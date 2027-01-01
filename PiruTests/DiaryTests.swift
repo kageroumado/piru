@@ -258,12 +258,15 @@ struct DiaryTests {
         #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
 
         first.scenery = MascotScenery.stars.rawValue
-        PiruClub.$testingStanding.withValue(.member) {
+        PiruClub.$testingHasEverything.withValue(true) {
             #expect(MascotWidgetPictures.stamp(for: first) != MascotWidgetPictures.stamp(for: withEarned))
         }
-        // A Pro scenery is drawn plain for a visitor, so the pictures on disk are still current.
-        PiruClub.$testingStanding.withValue(.visitor) {
-            #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
+        // A scene that comes with Everything, Forever is drawn plain for anyone
+        // without it, subscribers included, so the pictures on disk are still current.
+        PiruClub.$testingHasEverything.withValue(false) {
+            PiruClub.$testingStanding.withValue(.member) {
+                #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
+            }
         }
 
         let suite = "DiaryTests.widgetStamp.\(UUID().uuidString)"

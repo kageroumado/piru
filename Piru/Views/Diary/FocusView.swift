@@ -196,14 +196,14 @@ struct SceneryMenu: View {
                 )) {
                     Text(scenery.title)
                     // A second Text in a menu item is its subtitle.
-                    if scenery.isClub, !PiruClub.isOpen { Text("Piru Pro") }
+                    if scenery.comesWithEverything, !PiruClub.hasEverything { Text("Everything, Forever") }
                 }
             }
         }
     }
 
     private func choose(_ scenery: MascotScenery) {
-        if scenery.isClub, !PiruClub.isOpen {
+        if scenery.comesWithEverything, !PiruClub.hasEverything {
             navigator.present(.club(lead: .scenery))
         } else {
             store.outfit.scenery = scenery.rawValue

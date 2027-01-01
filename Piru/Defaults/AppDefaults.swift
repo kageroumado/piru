@@ -40,12 +40,6 @@ nonisolated extension DefaultsKey {
         .init("updateNotice.\(notice).seen", default: false)
     }
 
-    /// The last time a daily update notice was shown, so it returns once a day while
-    /// eligible.
-    static func updateNoticeLastSeen(_ notice: String) -> DefaultsKey<Date?> {
-        .init("updateNotice.\(notice).lastSeen", default: nil)
-    }
-
     /// Whether the Discord invite has been raised once.
     static var discordPromptShown: DefaultsKey<Bool> {
         .init("discordPromptShown", default: false)

@@ -24,8 +24,8 @@ enum MascotScenery: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether only Piru Pro opens it.
-    var isClub: Bool {
+    /// Whether it comes only with Everything, Forever.
+    var comesWithEverything: Bool {
         self != .plain && self != .window
     }
 
@@ -62,11 +62,11 @@ enum MascotScenery: String, CaseIterable, Identifiable {
 }
 
 extension Outfit {
-    /// The scenery, or the plain one while it belongs to Piru Pro and is closed
-    /// to this person.
+    /// The scenery, or the plain one while it comes with Everything, Forever and
+    /// this person does not own it.
     @MainActor var background: MascotScenery {
         let chosen = MascotScenery(rawValue: scenery) ?? .plain
-        return chosen.isClub && !PiruClub.isOpen ? .plain : chosen
+        return chosen.comesWithEverything && !PiruClub.hasEverything ? .plain : chosen
     }
 }
 

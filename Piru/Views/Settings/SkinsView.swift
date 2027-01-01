@@ -247,7 +247,7 @@ struct SkinsView: View {
                             Text("Paid skins are in the App Store version. You can still try any of them on here.")
                                 .wrappingFooter()
                         } else {
-                            Text("Buy once, keep forever. Every skin is also included with Everything, Forever.")
+                            Text("Buy a skin once. It is yours to keep. Everything, Forever includes every skin.")
                                 .wrappingFooter()
                         }
                     }

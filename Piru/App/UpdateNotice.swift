@@ -4,18 +4,13 @@ import SwiftData
 /// Something a new build has to tell the people already using the app: a
 /// change that needs a decision, a migration, what's new. The App Store has no
 /// TestFlight-style "what to test" sheet and its release notes go unread, so
-/// the app says it itself — once, at launch, through ``LaunchSheetModifier``,
-/// or once a day for a notice that ``repeatsDaily``.
+/// the app says it itself, once, at launch, through ``LaunchSheetModifier``.
 ///
 /// To add one: a case, its ``introducedInBuild``, its ``isEligible(in:)`` rule,
 /// and a page in ``UpdateNoticeView``. Declaration order is priority.
 enum UpdateNotice: String, CaseIterable, Identifiable {
     /// Substance colors follow class; existing colors can move or stay.
     case classColors
-    /// A TestFlight build: Piru is on the App Store, updates come mainly
-    /// through it, and TestFlight skins stay in TestFlight. Shown every day the
-    /// app is opened until the person moves.
-    case appStoreRelease
     /// An App Store install that replaced a TestFlight one, which left its
     /// skins behind.
     case testFlightSkins
@@ -35,7 +30,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// which every install is owed however new.
     var introducedInBuild: Int? {
         switch self {
-        case .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
+        case .testFlightSkins, .skinsLeftTestFlight: nil
         case .classColors: 53
         case .piruProLaunch, .piruProGiftEnded: PiruClub.proLaunchBuild
         }
@@ -45,7 +40,6 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     func isEligible(in context: ModelContext) -> Bool {
         switch self {
         case .classColors: SubstanceColorStore.legacyRowCount(in: context) > 0
-        case .appStoreRelease: SkinShop.shared.handover.channel == .testFlight
         case .testFlightSkins: SkinShop.shared.handover.channel == .appStore && !SkinShop.shared.handover.stranded.isEmpty
         case .skinsLeftTestFlight: SkinShop.shared.handover.channel == .testFlight && !SkinShop.shared.handover.stranded.isEmpty
         case .piruProLaunch:
@@ -69,27 +63,14 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         self == .piruProLaunch || self == .piruProGiftEnded
     }
 
-    /// Whether the notice comes back on the first open of each day for as long
-    /// as it is eligible, instead of once.
-    var repeatsDaily: Bool {
-        self == .appStoreRelease
-    }
-
     // MARK: - Bookkeeping
 
-    /// Seen at all for a one-time notice; seen today for one that repeats daily.
     var hasBeenSeen: Bool {
-        guard repeatsDaily else { return Defaults[.updateNoticeSeen(rawValue)] }
-        guard let lastSeen = Defaults[.updateNoticeLastSeen(rawValue)] else { return false }
-        return Calendar.current.isDateInToday(lastSeen)
+        Defaults[.updateNoticeSeen(rawValue)]
     }
 
     func markSeen() {
-        if repeatsDaily {
-            Defaults[.updateNoticeLastSeen(rawValue)] = Date.now
-        } else {
-            Defaults[.updateNoticeSeen(rawValue)] = true
-        }
+        Defaults[.updateNoticeSeen(rawValue)] = true
     }
 
     /// The first notice this install is owed, in declaration order.
@@ -104,13 +85,6 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
             }
             return !notice.hasBeenSeen && isNewToInstall && notice.isEligible(in: context)
         }
-    }
-
-    /// The daily notice owed today, for an app brought back to the front
-    /// after the launch has had its turn.
-    @MainActor
-    static func nextDaily(in context: ModelContext) -> UpdateNotice? {
-        allCases.first { $0.repeatsDaily && !$0.hasBeenSeen && $0.isEligible(in: context) }
     }
 }
 

@@ -43,7 +43,9 @@ struct CaptionedRowLabel<CustomIcon: View>: View {
             Label {
                 titleStack
             } icon: {
-                Image(systemName: systemImage)
+                // A catalog symbol in a Label draws nothing until it has a scale.
+                Image(symbol: systemImage)
+                    .imageScale(.medium)
                     .foregroundStyle(Theme.accent)
             }
         } else {

@@ -20,37 +20,31 @@ struct ClubView: View {
 
     var body: some View {
         let standing = PiruClub.standing
+        // A subscription or the gift never opens these, so the sheet sells the one purchase that does.
+        let sellsEverything = lead?.comesWithEverything == true && !PiruClub.hasEverything
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.xxl) {
                     // Someone who already has Pro is here to see what it holds, not to be sold it.
                     if standing == .visitor || lead != nil { ClubLeadHeader(lead: lead) }
-                    ClubFeaturesCard()
 
-                    switch standing {
-                    case .open:
-                        ClubNote("Piru Pro is included in this copy of Piru.")
-                    case .member:
-                        ClubActiveCard(ownsEverything: shop.ownsEverything) {
-                            showManageSubscriptions = true
-                        }
-                    case let .grace(daysLeft):
-                        ClubGraceBanner(daysLeft: daysLeft)
+                    if sellsEverything {
+                        EverythingContentsCard()
                         ClubPlans(
                             shop: shop,
-                            showContinueFree: false,
+                            onlyEverything: true,
+                            showContinueFree: standing == .visitor,
                             onDismiss: { dismiss() },
                         )
-                    case .visitor:
-                        if PiruClub.giftHasEnded { ClubGiftEndedBanner() }
-                        ClubPlans(
-                            shop: shop,
-                            showContinueFree: true,
-                            onDismiss: { dismiss() },
-                        )
+                    } else {
+                        ClubFeaturesCard()
+                        standingSection(standing)
+                        Text("Skins, scenes, and app icons are sold apart from Piru Pro. Everything, Forever has all of them.")
+                            .captionSecondary()
+                            .multilineTextAlignment(.center)
                     }
 
-                    Text("Core logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.")
+                    Text("Logging, curves, interactions, tolerance, Sleep Horizon, reminders, sync, and backups stay free.")
                         .captionSecondary()
                         .multilineTextAlignment(.center)
 
@@ -65,7 +59,7 @@ struct ClubView: View {
             }
             .themedPage()
             .skinShopNotices()
-            .navigationTitle("Piru Pro")
+            .navigationTitle(sellsEverything ? "Everything, Forever" : "Piru Pro")
             .inlineNavigationTitle()
             // A free-tier person who has seen this sheet, by any route, has had the offer:
             // What Changed? raises none of its own after that.
@@ -81,6 +75,32 @@ struct ClubView: View {
             #endif
         }
     }
+
+    @ViewBuilder
+    private func standingSection(_ standing: PiruClub.Standing) -> some View {
+        switch standing {
+        case .open:
+            ClubNote("Piru Pro is included in this copy of Piru.")
+        case .member:
+            ClubActiveCard(ownsEverything: shop.ownsEverything) {
+                showManageSubscriptions = true
+            }
+        case let .grace(daysLeft):
+            ClubGraceBanner(daysLeft: daysLeft)
+            ClubPlans(
+                shop: shop,
+                showContinueFree: false,
+                onDismiss: { dismiss() },
+            )
+        case .visitor:
+            if PiruClub.giftHasEnded { ClubGiftEndedBanner() }
+            ClubPlans(
+                shop: shop,
+                showContinueFree: true,
+                onDismiss: { dismiss() },
+            )
+        }
+    }
 }
 
 /// The sheet's first words: the feature that was tapped, and what it does.
@@ -89,7 +109,7 @@ private struct ClubLeadHeader: View {
 
     private var icon: String {
         switch lead {
-        case nil: "sparkles"
+        case nil: Image.piruProSymbol
         case .calibration: "waveform.path.ecg"
         case .weekEffects: "chart.line.uptrend.xyaxis"
         case .comparisons, .firstWeek: "calendar"
@@ -97,16 +117,16 @@ private struct ClubLeadHeader: View {
         case .publicLink: "link"
         case .wardrobe: "hanger"
         case .scenery: "photo"
-        case .appIcons: "app"
+        case .appIcons: "apps.iphone"
         }
     }
 
     private var title: LocalizedStringKey {
         switch lead {
-        case nil: "See further than today"
+        case nil: "Piru Pro"
         case .calibration: "Curves fitted to you"
         case .weekEffects: "Your last 7 days as one curve"
-        case .comparisons: "Compare 4 weeks, or since your last visit"
+        case .comparisons: "Compare longer stretches"
         case .firstWeek: "Keep comparing your weeks"
         case .appointmentSummary: "One page for your appointment"
         case .publicLink: "A link anyone can open"
@@ -119,31 +139,31 @@ private struct ClubLeadHeader: View {
     private var text: LocalizedStringKey {
         switch lead {
         case nil:
-            "Curves fitted to your own check-ins, a rolling 7-day view, 4-week comparisons, and a one-page summary for your next appointment."
+            "Piru Pro shows more of your journal at once. It also fits your curves to you."
         case .calibration:
-            "Piru adjusts its effect curves and Sleep Horizon to your own check-ins, and to your sleep and heart rate from Apple Health."
+            "Piru fits its effect curves and Sleep Horizon to your check-ins. It also reads your sleep and heart rate from Apple Health."
         case .weekEffects:
-            "Mood, Focus, and Body across the whole week, with each day carried into the next."
+            "Mood, Focus, and Body across the whole week. Each day carries into the next."
         case .comparisons:
-            "The same questions over a longer stretch: 4 weeks beside the 4 before, or everything since your last appointment."
+            "Compare 4 weeks with the 4 weeks before. Or compare everything since your last appointment."
         case .firstWeek:
-            "Your first compared week is free. Piru Pro compares every week after it, 4 weeks at a time, and everything since your last appointment."
+            "Your first compared week is free. Piru Pro compares every week after it."
         case .appointmentSummary:
-            "Your questions, what changed, and your diary notes since the last visit, as a PDF. You choose which sections go in."
+            "A PDF with your questions, what changed, and your diary notes since the last visit. You choose what goes in."
         case .publicLink:
-            "Share a session as a live, end-to-end encrypted web page. Opening a link is always free."
+            "Share a session as a live web page. The page is end-to-end encrypted. Opening a link is always free."
         case .wardrobe:
-            "Every piece in every color, and outfits saved under a name."
+            "Every piece in every color. Save outfits under a name."
         case .scenery:
-            "4 backgrounds behind Piru: a garden, a rainy night, the stars, and a reading room."
+            "4 scenes behind Piru: Garden, Rainy Night, Stars, and Reading Room. They come with Everything, Forever."
         case .appIcons:
-            "8 more app icons for your Home Screen."
+            "8 more colors for Piru on your Home Screen. They come with Everything, Forever."
         }
     }
 
     var body: some View {
         VStack(spacing: Spacing.md) {
-            Image(systemName: icon)
+            Image(symbol: icon)
                 .font(.largeTitle)
                 .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
@@ -169,24 +189,44 @@ private struct ClubFeaturesCard: View {
         VStack(spacing: Spacing.xl) {
             ClubReason(
                 icon: "waveform.path.ecg",
-                title: "Personalized Curves & Sleep",
-                text: "Calibrate effect curves and Sleep Horizon from your check-ins and Apple Health sleep and heart rate.",
+                title: "Curves fitted to you",
+                text: "Effect curves and Sleep Horizon follow your check-ins and Apple Health.",
             )
             ClubReason(
                 icon: "chart.line.uptrend.xyaxis",
                 title: "7-Day Effects",
-                text: "Rolling 7-day Mood, Focus, and Body curves that carry each day into the next.",
+                text: "Mood, Focus, and Body across your last 7 days.",
             )
             ClubReason(
                 icon: "stethoscope",
-                title: "What Changed? & Next Appointment",
-                text: "Compare 4 weeks or since your last visit, and export a one-page PDF summary.",
+                title: "What Changed? and Next Appointment",
+                text: "Compare 4 weeks or everything since your last visit. Export a one-page summary.",
             )
             ClubReason(
                 icon: "link",
-                title: "Public Links, Wardrobe & Icons",
-                text: "Share live encrypted session links, plus the full wardrobe, backgrounds, and app icons.",
+                title: "Public links",
+                text: "Share a live session through an encrypted link.",
             )
+            ClubReason(
+                icon: "hanger",
+                title: "The whole wardrobe",
+                text: "Every wardrobe piece in every color. Save your outfits.",
+            )
+        }
+        .padding(Spacing.xxl)
+        .themeCard()
+    }
+}
+
+/// What the one-time purchase holds: Piru Pro, and everything sold apart from it.
+private struct EverythingContentsCard: View {
+    var body: some View {
+        VStack(spacing: Spacing.xl) {
+            ClubReason(icon: Image.piruProSymbol, title: "Piru Pro for good", text: "Every Piru Pro feature. You pay once.")
+            ClubReason(icon: "paintpalette", title: "Every skin", text: "Every skin in the shop. New skins are included.")
+            ClubReason(icon: "photo", title: "Every scene", text: "Garden, Rainy Night, Stars, and Reading Room behind Piru.")
+            ClubReason(icon: "apps.iphone", title: "Every app icon", text: "8 more colors for Piru on your Home Screen.")
+            ClubReason(icon: "person.2", title: "Family Sharing", text: "Your Family Sharing group gets it too.")
         }
         .padding(Spacing.xxl)
         .themeCard()
@@ -200,7 +240,7 @@ private struct ClubReason: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xl) {
-            Image(systemName: icon)
+            Image(symbol: icon)
                 .font(.title3)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 30)
@@ -249,7 +289,7 @@ private struct ClubActiveCard: View {
                 .accessibilityHidden(true)
             Text("Piru Pro is active.")
                 .font(.headline)
-            Text(ownsEverything ? LocalizedStringKey("Unlocked with Everything, Forever.") : "Active App Store subscription.")
+            Text(ownsEverything ? LocalizedStringKey("You own Everything, Forever.") : "Your App Store subscription is active.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)
@@ -280,7 +320,7 @@ private struct ClubGraceBanner: View {
                 .font(.headline)
                 .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
-            Text("30-Day Gift Active · ^[\(daysLeft) day](inflect: true) remaining — thank you for being here early.")
+            Text("Piru Pro is free for you for ^[\(daysLeft) more day](inflect: true).")
                 .font(.subheadline.weight(.medium))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -301,7 +341,7 @@ private struct ClubGiftEndedBanner: View {
                 .font(.headline)
                 .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
-            Text("Your 30-day gift has ended. Thank you for being here early.")
+            Text("Your 30 free days of Piru Pro have ended.")
                 .font(.subheadline.weight(.medium))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -317,6 +357,8 @@ private struct ClubGiftEndedBanner: View {
 /// Annual, Monthly, and Everything, Forever options at the App Store's own localized prices.
 private struct ClubPlans: View {
     let shop: SkinShop
+    /// Offers Everything, Forever alone, for what no subscription opens.
+    var onlyEverything = false
     let showContinueFree: Bool
     let onDismiss: () -> Void
 
@@ -326,11 +368,11 @@ private struct ClubPlans: View {
     @State private var isAnnualTrialEligible: Bool?
 
     private var annualProduct: Product? {
-        shop.products[ClubProducts.annual]
+        onlyEverything ? nil : shop.products[ClubProducts.annual]
     }
 
     private var monthlyProduct: Product? {
-        shop.products[ClubProducts.monthly]
+        onlyEverything ? nil : shop.products[ClubProducts.monthly]
     }
 
     private var foreverProduct: Product? {
@@ -373,13 +415,13 @@ private struct ClubPlans: View {
         guard let product = selectedProduct else { return "Continue" }
         return switch activeSelection {
         case .annual where trialEligible:
-            "Start 14-Day Free Trial"
+            "Try 14 days free"
         case .annual:
-            "Subscribe Annually · \(product.displayPrice)"
+            "Subscribe for \(product.displayPrice) a year"
         case .monthly:
-            "Subscribe Monthly · \(product.displayPrice)"
+            "Subscribe for \(product.displayPrice) a month"
         case .forever:
-            "Buy Everything, Forever · \(product.displayPrice)"
+            "Buy for \(product.displayPrice)"
         }
     }
 
@@ -394,9 +436,9 @@ private struct ClubPlans: View {
                         if failedLoads > 1 {
                             Text("Still no answer from the App Store.").sectionLabel()
                         } else {
-                            Text("Piru Pro’s plans didn’t load.").sectionLabel()
+                            Text("The prices didn’t load.").sectionLabel()
                         }
-                        Text("Check your connection, then try again.")
+                        Text("Check your connection. Then try again.")
                             .captionSecondary()
                             .multilineTextAlignment(.center)
                         Button("Try Again") {
@@ -433,7 +475,7 @@ private struct ClubPlans: View {
                     .accessibilityIdentifier("pro.cta.continueFree")
             }
 
-            if hasAnyProduct {
+            if annualProduct != nil || monthlyProduct != nil {
                 Text("Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.")
                     .captionSecondary()
                     .multilineTextAlignment(.center)
@@ -488,10 +530,10 @@ private struct ClubPlanOptions: View {
             if let annual = annualProduct {
                 ClubPlanCard(
                     title: "Annual",
-                    badge: trialEligible ? "14-Day Free Trial" : nil,
+                    badge: trialEligible ? "14 days free" : nil,
                     subtitle: trialEligible
-                        ? "14 days free, then \(annual.displayPrice)/year"
-                        : "\(annual.displayPrice)/year",
+                        ? "Free for 14 days. Then \(annual.displayPrice) a year."
+                        : "\(annual.displayPrice) a year",
                     price: annual.displayPrice,
                     isSelected: activeSelection == .annual,
                 ) {
@@ -504,7 +546,7 @@ private struct ClubPlanOptions: View {
                 ClubPlanCard(
                     title: "Monthly",
                     badge: nil,
-                    subtitle: "\(monthly.displayPrice)/month",
+                    subtitle: "\(monthly.displayPrice) a month",
                     price: monthly.displayPrice,
                     isSelected: activeSelection == .monthly,
                 ) {
@@ -516,8 +558,8 @@ private struct ClubPlanOptions: View {
             if let forever = foreverProduct {
                 ClubPlanCard(
                     title: "Everything, Forever",
-                    badge: "Pay Once · Family Sharing",
-                    subtitle: "Piru Pro forever + every current and future app skin",
+                    badge: "Pay once",
+                    subtitle: "Piru Pro with every skin, scene, and app icon",
                     price: forever.displayPrice,
                     isSelected: activeSelection == .forever,
                 ) {

@@ -406,7 +406,6 @@ private let excludedSettingKeys: [String: String] = [
     "reviewPrompt.firstSeen": "rating-prompt bookkeeping",
     "reviewPrompt.lastAsked": "rating-prompt bookkeeping",
     "updateNotice.*.seen": "update-notice bookkeeping",
-    "updateNotice.*.lastSeen": "update-notice bookkeeping",
     "friendCheckInSessions": "the shared sessions this device left friend check-in reminders pending for",
 ]
 

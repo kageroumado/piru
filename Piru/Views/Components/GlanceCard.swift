@@ -19,7 +19,7 @@ struct GlanceCardHeader<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: Spacing.lg) {
-            Image(systemName: icon)
+            Image(symbol: icon)
                 .cardTitle()
                 .foregroundStyle(iconTint)
                 .frame(width: iconWidth, alignment: .center)

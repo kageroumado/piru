@@ -16,6 +16,14 @@ struct AppIconView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                if !PiruClub.hasEverything {
+                    // One line for all 8 recolors: a mark under each would wrap in the grid.
+                    Text("The 8 colors come with Everything, Forever.")
+                        .captionSecondary()
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, Spacing.xxl)
+                        .padding(.top, Spacing.xl)
+                }
                 LazyVGrid(columns: columns, spacing: Spacing.xxl) {
                     ForEach(PiruAppIcon.visibleCases(isFounder: PiruClub.isFounder)) { icon in
                         Button { choose(icon) } label: {
@@ -31,8 +39,6 @@ struct AppIconView: View {
                                 Text(icon.title).font(.caption.weight(.medium))
                                 if icon.isFounderOnly {
                                     FounderMark()
-                                } else if icon != .piru, !PiruClub.isOpen {
-                                    ClubMark()
                                 }
                             }
                             .contentShape(Rectangle())
@@ -57,7 +63,7 @@ struct AppIconView: View {
     }
 
     private func choose(_ icon: PiruAppIcon) {
-        guard icon.isUnlocked(isClubOpen: PiruClub.isOpen, isFounder: PiruClub.isFounder) else {
+        guard icon.isUnlocked(hasEverything: PiruClub.hasEverything, isFounder: PiruClub.isFounder) else {
             navigator.present(.club(lead: .appIcons))
             return
         }
