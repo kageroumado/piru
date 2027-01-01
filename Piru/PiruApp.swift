@@ -185,10 +185,16 @@ struct PiruApp: App {
         #if os(macOS)
             WindowGroup(id: Self.mainWindowID) {
                 window
+                    // The sidebar's minimum plus a record column the toolbar and its tabs fit over.
+                    .frame(minWidth: 760, minHeight: 560)
             }
             // Room for the sidebar, a journal column and the Log sheet over it.
             .defaultSize(width: 1100, height: 760)
-            .commands { ProfileCommands(directory: profiles) }
+            .windowResizability(.contentMinSize)
+            .commands {
+                SettingsCommands()
+                ProfileCommands(directory: profiles)
+            }
             .onChange(of: scenePhase) { _, phase in scenePhaseChanged(phase) }
 
             PiruMenuBar()
