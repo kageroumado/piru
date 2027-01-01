@@ -383,19 +383,7 @@ struct InsightsView: View {
             } else {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     if let a = model.adherence, a.hasData {
-                        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                            Text(verbatim: "\(a.taken)/\(a.due)")
-                                .font(.piru(.title2, design: .rounded, weight: .bold))
-                            Text("scheduled")
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.secondaryLabel)
-                            Spacer()
-                            Text(Date.now, format: .dateTime.month(.wide))
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.secondaryLabel)
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("\(a.taken) of \(a.due) scheduled doses"))
+                        AdherenceCardFigures(taken: a.taken, due: a.due)
                     }
                     miniCalendar
                 }
@@ -454,23 +442,86 @@ struct InsightsView: View {
 
 // MARK: - Usage card
 
+/// The card's two figures. Each number stays on one line with its unit; at a text
+/// size where both don't fit side by side, the second drops under the first.
 private struct UsageCardFigures: View {
     let usage: UsageWindowCount
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xl) {
+                entries
+                perDay
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                entries
+                perDay
+            }
+        }
+    }
+
+    private var entries: some View {
+        CardFigure(value: Text("\(usage.entryCount)"), unit: Text("entries"))
+    }
+
+    private var perDay: some View {
+        CardFigure(value: Text(usage.averagePerDayText), unit: Text("/day"))
+    }
+}
+
+/// A bold number and its unit, never broken across lines.
+private struct CardFigure: View {
+    let value: Text
+    let unit: Text
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-            Text("\(usage.entryCount)")
+            value
                 .font(.piru(.title2, design: .rounded, weight: .bold))
-            Text("entries")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
-            Text(usage.averagePerDayText)
-                .font(.piru(.title2, design: .rounded, weight: .bold))
-                .padding(.leading, Spacing.lg)
-            Text("/day")
+            unit
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
         }
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+/// "12/12 scheduled" and the month the grid below is drawn for. At a text size
+/// where both don't fit side by side, the month drops under the count.
+private struct AdherenceCardFigures: View {
+    let taken: Int
+    let due: Int
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                count
+                Spacer(minLength: Spacing.lg)
+                month
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                count
+                month
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(taken) of \(due) scheduled doses"))
+    }
+
+    private var count: some View {
+        CardFigure(value: Text(verbatim: "\(taken)/\(due)"), unit: Text("scheduled"))
+    }
+
+    private var month: some View {
+        // The journal day's month: after midnight and before the day turns over,
+        // the grid is still last month's.
+        Text(Calendar.current.journalDay(for: .now), format: .dateTime.month(.wide))
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
+            .lineLimit(1)
+            .fixedSize()
     }
 }
 

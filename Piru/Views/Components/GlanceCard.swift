@@ -12,18 +12,17 @@ struct GlanceCardHeader<Trailing: View>: View {
     var titleColor: Color = .primary
     @ViewBuilder var trailing: () -> Trailing
 
-    /// Fixed icon column width — wide enough for the broadest `.headline` symbol
-    /// so nothing clips, narrow enough to read as an inline icon.
-    static var iconWidth: CGFloat {
-        26
-    }
+    /// The icon column's width: wide enough for the broadest `.headline` symbol so
+    /// nothing clips, narrow enough to read as an inline icon. It grows with the
+    /// text size, as the symbol does.
+    @ScaledMetric(relativeTo: .headline) private var iconWidth: CGFloat = 26
 
     var body: some View {
         HStack(spacing: Spacing.lg) {
             Image(systemName: icon)
                 .cardTitle()
                 .foregroundStyle(iconTint)
-                .frame(width: Self.iconWidth, alignment: .center)
+                .frame(width: iconWidth, alignment: .center)
                 .accessibilityHidden(true)
             title
                 .cardTitle()
