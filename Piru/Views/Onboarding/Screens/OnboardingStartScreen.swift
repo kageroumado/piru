@@ -27,12 +27,17 @@ struct OnboardingStartScreen: View {
             }
             ICloudRestoreCard(arrival: flow.arrival)
         } footer: {
-            if flow.selectedKinds.isEmpty {
-                GlassPillButton(title: "Import Journal") { flow.path.append(.sources) }
-            } else {
-                GlassPillButton(title: "Continue") { flow.continueFromStart() }
+            // Continue is the one main button and waits for a choice. Bringing a journal
+            // from elsewhere and skipping are the two ways around it, side by side.
+            GlassPillButton(title: "Continue") { flow.continueFromStart() }
+                .disabled(flow.selectedKinds.isEmpty)
+                .accessibilityIdentifier("onboarding.start.continue")
+            HStack(spacing: 0) {
+                OnboardingLinkButton(title: "Import Journal") { flow.path.append(.sources) }
+                    .accessibilityIdentifier("onboarding.start.import")
+                OnboardingLinkButton(title: "Skip") { flow.finish() }
+                    .accessibilityIdentifier("onboarding.start.skip")
             }
-            OnboardingLinkButton(title: "Skip") { flow.finish() }
         }
         .animation(.snappy(duration: 0.2), value: flow.selectedKinds.isEmpty)
         .toolbar(.hidden, for: .automatic)
