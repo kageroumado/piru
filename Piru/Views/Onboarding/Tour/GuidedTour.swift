@@ -320,15 +320,21 @@ extension GuidedTour.Step {
         }
     }
 
-    func title(for _: OnboardingAudienceProfile) -> LocalizedStringResource {
+    func title(for profile: OnboardingAudienceProfile) -> LocalizedStringResource {
         switch self {
         case .logButton: "Log anything in one tap"
         case .quickLogSearch: "Search by name or brand"
         case .quickLogDetails: "Dose, time and context"
         case .scanner: "Or scan the box"
-        case .journalViews: "Read the journal your way"
+        case .journalViews: "Change the journal's view"
         case .tools: "Tools for what you take"
-        case .insights: "Your journal, read back"
+        case .insights:
+            switch profile.heroInsight {
+            case .diaryReview: "Compare your weeks"
+            case .insight(.effectInsights): "See how each day went"
+            case .insight(.hormoneLevels): "Track your hormone levels"
+            default: "Know when it wears off"
+            }
         case .search: "Find anything"
         }
     }
@@ -364,7 +370,7 @@ extension GuidedTour.Step {
         case .insights:
             switch profile.heroInsight {
             case .diaryReview:
-                "What Changed? sets two stretches of your diary side by side, so a shift in a rating is easy to see."
+                "What Changed? shows two stretches of your diary ratings side by side."
             case .insight(.effectInsights):
                 "7-Day Effects models the last week from your log: each day's effects, tolerance and sleep."
             case .insight(.hormoneLevels):

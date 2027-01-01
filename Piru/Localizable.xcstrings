@@ -87577,6 +87577,70 @@
         }
       }
     },
+    "Change the journal's view" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia la vista del diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia la vista del diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change la vue du journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録の表示を切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널 보기 바꾸기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mude a visualização do diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смени вид журнала"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğün görünümünü değiştir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换日记视图"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換日記檢視"
+          }
+        }
+      }
+    },
     "Change the server?" : {
       "localizations" : {
         "es" : {
@@ -191864,6 +191928,70 @@
         }
       }
     },
+    "Know when it wears off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubre cuándo se pasa el efecto"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descubre cuándo se pasa el efecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sache quand l’effet retombe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効果が切れる時間を知る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제 효과가 빠지는지 알기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saiba quando o efeito passa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знай, когда проходит действие"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinin ne zaman geçtiğini bil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道它何时消退"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道它何時消退"
+          }
+        }
+      }
+    },
     "Know when it wears off for you" : {
       "localizations" : {
         "es" : {
@@ -284795,70 +284923,6 @@
         }
       }
     },
-    "Read the journal your way" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee el diario a tu manera"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee el diario a tu manera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lire le journal à ta façon"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録を好きな形で表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원하는 방식으로 저널 보기"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leia o diário do seu jeito"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Читай журнал по-своему"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlüğü istediğin gibi oku"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按你的方式查看日记"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依你的方式查看日記"
-          }
-        }
-      }
-    },
     "Reading Room" : {
       "localizations" : {
         "es" : {
@@ -310915,6 +310979,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "並排查看彼此的時間軸。"
+          }
+        }
+      }
+    },
+    "See how each day went" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo fue cada día"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira cómo fue cada día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vois comment s’est passé chaque jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一日ごとの様子を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루하루가 어땠는지 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como foi cada dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотри, как прошёл каждый день"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her günün nasıl geçtiğini gör"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看每天过得怎么样"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看看每天過得怎麼樣"
           }
         }
       }
@@ -377032,6 +377160,70 @@
         }
       }
     },
+    "Track your hormone levels" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue tus niveles hormonales"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue tus niveles hormonales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suis tes niveaux hormonaux"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホルモン値を追う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호르몬 수치 살펴보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acompanhe seus níveis hormonais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следи за уровнями гормонов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hormon düzeylerini takip et"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追踪你的激素水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追蹤你的荷爾蒙濃度"
+          }
+        }
+      }
+    },
     "Tracking started." : {
       "localizations" : {
         "es" : {
@@ -394445,66 +394637,66 @@
         }
       }
     },
-    "What Changed? sets two stretches of your diary side by side, so a shift in a rating is easy to see." : {
+    "What Changed? shows two stretches of your diary ratings side by side." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“¿Qué cambió?” pone lado a lado dos periodos de tu diario personal, así un cambio en una valoración se ve enseguida."
+            "value" : "“¿Qué cambió?” muestra lado a lado las valoraciones de dos periodos de tu diario personal."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“¿Qué cambió?” pone lado a lado dos periodos de tu diario personal, así un cambio en una valoración se ve enseguida."
+            "value" : "“¿Qué cambió?” muestra lado a lado las valoraciones de dos periodos de tu diario personal."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Qu’est-ce qui a changé ? » place deux périodes de ton journal intime côte à côte, pour qu’un changement de note saute aux yeux."
+            "value" : "« Qu’est-ce qui a changé ? » montre côte à côte les notes de deux périodes de ton journal intime."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「何が変わりましたか？」はダイアリーの2つの期間を並べて表示し、評価の変化がひと目でわかります。"
+            "value" : "「何が変わりましたか？」はダイアリーの2つの期間の評価を並べて表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘무엇이 달라졌나요?’는 다이어리의 두 기간을 나란히 놓아, 평가가 달라진 것을 쉽게 볼 수 있게 해 줍니다."
+            "value" : "‘무엇이 달라졌나요?’는 다이어리의 두 기간 평가를 나란히 보여 줍니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“O que mudou?” coloca dois períodos do seu diário lado a lado, para que uma mudança numa nota fique fácil de ver."
+            "value" : "“O que mudou?” mostra lado a lado as notas de dois períodos do seu diário."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Что изменилось?» ставит рядом два периода дневника, чтобы сдвиг в оценке было легко заметить."
+            "value" : "«Что изменилось?» показывает рядом оценки дневника за два периода."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Ne değişti?”, güncendeki iki dönemi yan yana koyar; böylece bir puandaki değişim kolayca görülür."
+            "value" : "“Ne değişti?”, güncendeki iki dönemin puanlarını yan yana gösterir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“有什么变化？”把手账里的两段时间并排放在一起，评分的变化一眼就能看出。"
+            "value" : "“有什么变化？”把手账里两段时间的评分并排显示。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「有什麼變化？」把手帳裡的兩段時間並排呈現，評分的變化一眼就能看出。"
+            "value" : "「有什麼變化？」把手帳裡兩段時間的評分並排顯示。"
           }
         }
       }
@@ -407883,70 +408075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的日記、個人檔案、用藥、庫存和快捷記錄快捷項目"
-          }
-        }
-      }
-    },
-    "Your journal, read back" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu diario, en perspectiva"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu diario, en perspectiva"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton journal, relu"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録を振り返る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "되짚어 보는 저널"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu diário em retrospecto"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журнал в ретроспективе"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlüğüne geri bakış"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回看你的日记"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回顧你的日記"
           }
         }
       }
