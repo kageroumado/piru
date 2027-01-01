@@ -68,13 +68,16 @@ nonisolated enum PinnedScreen: Hashable {
             .volumetric, .pharma, .receptorSearch, .benzoEquivalence, .opioidEquivalence, .ceiling,
             .toleranceInfo, .recovery, .drugClasses, .effects,
         ]
-        let insights: [Insight] = [
-            .adherence, .usage, .effectInsights, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
-        ]
-        // Android draws none of Piru's own screens.
+        // Android draws none of Piru's own screens, and sells no Pro to open 7-Day Effects.
         #if os(Android)
+            let insights: [Insight] = [
+                .adherence, .usage, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
+            ]
             let hubs: [PinnedScreen] = [.myMeds, .dataStorage]
         #else
+            let insights: [Insight] = [
+                .adherence, .usage, .effectInsights, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
+            ]
             let hubs: [PinnedScreen] = [.myMeds, .diary, .wardrobe, .focus, .dataStorage]
         #endif
         return tools.map(PinnedScreen.tool) + hubs

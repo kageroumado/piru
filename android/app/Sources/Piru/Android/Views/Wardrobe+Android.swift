@@ -49,6 +49,15 @@ struct ClubView: View {
     }
 }
 
+/// Draws nothing: Android sells no Pro, so no feature wears its mark.
+struct ClubMark: View {
+    var title: LocalizedStringKey = "Pro"
+
+    var body: some View {
+        EmptyView()
+    }
+}
+
 struct SharePiruView: View {
     var body: some View {
         EmptyView()
